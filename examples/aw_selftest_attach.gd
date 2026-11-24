@@ -8,6 +8,13 @@ var _entered := 0
 var _finished := 0
 var _checks := 0
 var _failures := 0
+var _section := "(before the first section)"
+var _section_started_msec := 0
+var _watchdog: Thread
+var _watchdog_stop := false
+## A section that makes no progress for this long is a hang: fail loudly and name it instead of waiting for a kill.
+const SECTION_TIMEOUT_SEC := 120
+
 
 
 ## A row's third-person hold off the grip: a launcher forward and nose up, a gun without one on the bare grip.
@@ -242,12 +249,35 @@ func _def(defs: Array[GSWeaponDef], id: StringName) -> GSWeaponDef:
 
 func _begin(name: String) -> void:
 	_entered += 1
+	_section = name
+	_section_started_msec = Time.get_ticks_msec()
+	if _watchdog == null:
+		_watchdog = Thread.new()
+		_watchdog.start(_watch)
 	print("")
 	print("-- %s" % name)
 
 
 func _end() -> void:
 	_finished += 1
+	_section_started_msec = Time.get_ticks_msec()
+
+
+## Runs off the main thread, since a hung section blocks the main thread and no timer there would ever fire.
+func _watch() -> void:
+	while not _watchdog_stop:
+		OS.delay_msec(1000)
+		if Time.get_ticks_msec() - _section_started_msec > SECTION_TIMEOUT_SEC * 1000:
+			print("!! HANG: no progress for %d s in section \"%s\"" % [SECTION_TIMEOUT_SEC, _section])
+			print("RESULT: FAIL")
+			OS.kill(OS.get_process_id())
+			return
+
+
+func _exit_tree() -> void:
+	_watchdog_stop = true
+	if _watchdog != null:
+		_watchdog.wait_to_finish()
 
 
 func _check(label: String, passed: bool) -> void:
