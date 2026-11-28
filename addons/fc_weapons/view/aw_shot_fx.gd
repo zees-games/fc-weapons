@@ -616,17 +616,13 @@ func _trace(
 	var collider: Object = null
 	var shape := -1
 
-	var space := get_world_3d().direct_space_state if get_world_3d() != null else null
-	if space != null:
-		var query := PhysicsRayQueryParameters3D.create(eye, eye + dir * reach, collision_mask, exclude)
-		query.collide_with_areas = false
-		var found := space.intersect_ray(query)
-		if not found.is_empty():
-			end = found["position"]
-			normal = found["normal"]
-			hit = true
-			collider = found.get("collider")
-			shape = int(found.get("shape", -1))
+	var found := trace_ray(eye, dir, reach)
+	if not found.is_empty():
+		end = found["position"]
+		normal = found["normal"]
+		hit = true
+		collider = found.get("collider")
+		shape = int(found.get("shape", -1))
 
 	if rail:
 		_rail_beam(muzzle, end)
@@ -637,6 +633,20 @@ func _trace(
 
 	if hit:
 		play_impact(end, normal, collider, weapon_class, shape)
+
+
+## Where the game says a shot meets its characters, or unset: [code]func(eye, dir, reach) -> Dictionary[/code] with
+## position, normal and collider (the character, so it draws as flesh) for the nearest body the shot really hits
+## within reach, or empty for none. With this set the ray ignores [CharacterBody3D]s and the game's answer decides
+## every body; unset, a character's movement capsule is the body. See AwShotTrace.
+var body_trace: Callable
+
+## Where the presentation ray from [param eye] along [param dir] lands within [param reach]: a dictionary with
+## position, normal, collider and shape, or empty for a miss. See [member body_trace] for the bodies.
+func trace_ray(eye: Vector3, dir: Vector3, reach: float) -> Dictionary:  # perf-lint: allow untyped_array a ray hit is an engine dictionary
+	var world := get_world_3d()  # perf-lint: allow singleton_lookup once per shot
+	var space: PhysicsDirectSpaceState3D = world.direct_space_state if world != null else null  # perf-lint: allow singleton_lookup once per shot
+	return AwShotTrace.ray(space, eye, dir, reach, collision_mask, exclude, body_trace)
 
 
 ## [param follow] (first person): the muzzle's current transform; the tracer's tail stays on the barrel while the shot's kick moves it, instead of

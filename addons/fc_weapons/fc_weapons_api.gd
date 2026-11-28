@@ -115,7 +115,11 @@ extends RefCounted
 #     skips its rays and sweep in open air, the same barrel. Additive.
 # 58: AwViewModel.body_min_distance (0.28 m) and aimed_body_min_distance (0.1 m): the weapon body is slid along the
 #     line of sight to stay that far from the eye, and the hands frame now holds the nearer of both hands off it. Additive.
-const LEVEL := 58
+# 59: AwShotFx.trace_ray(eye, dir, reach), the presentation ray, and AwShotFx.body_trace: a game's
+#     func(eye, dir, reach) -> {position, normal, collider} that decides where a shot meets its characters (the ray
+#     then ignores CharacterBody3Ds), so a flesh spark lands on the zones the game hurts, not the wider movement capsule
+#     or nothing when a client holds no capsule. Additive.
+const LEVEL := 59
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,
