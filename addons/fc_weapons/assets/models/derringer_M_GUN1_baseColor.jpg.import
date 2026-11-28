@@ -2,23 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dbiiwjfnby2qu"
-path="res://.godot/imported/derringer_0.jpg-326f6d906eb4bc385ad40a0d6a41f9fb.ctex"
+uid="uid://cvpan4we0pwx4"
+path="res://.godot/imported/derringer_M_GUN1_baseColor.jpg-a48429b660ae1f34e92531ececa977f3.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "f1b18a04302feecdded42b97a559edf5"
+"md5": "4f24a482bc05eb8f41f4970ea2328e8b"
 }
 
 [deps]
 
-source_file="res://addons/fc_weapons/assets/models/derringer_0.jpg"
-dest_files=["res://.godot/imported/derringer_0.jpg-326f6d906eb4bc385ad40a0d6a41f9fb.ctex"]
+source_file="res://addons/fc_weapons/assets/models/derringer_M_GUN1_baseColor.jpg"
+dest_files=["res://.godot/imported/derringer_M_GUN1_baseColor.jpg-a48429b660ae1f34e92531ececa977f3.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

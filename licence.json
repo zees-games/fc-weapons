@@ -42,6 +42,27 @@
         "title": "Battle rifle (Sketchfab, CC BY 4.0; scope, suppressor and bipod left out, magazine split, rescaled by tools/build_sf_rifles.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/smg.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "Rotuma",
+        "url": "https://sketchfab.com/3d-models/mp5-submachine-gun-a73b61932a0e4eecb5db5c63c158aa24",
+        "title": "Submachine gun (Sketchfab, CC BY 4.0; split into nodes and rescaled by tools/build_sf_rifles.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/models/carbine.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "SpatialNeglect",
+        "url": "https://sketchfab.com/3d-models/classic-m4-31a6d8c46eae4750bcf3458dee2d4b45",
+        "title": "Carbine (Sketchfab, CC BY 4.0; optic and sling left out, split into nodes and rescaled by tools/build_sf_rifles.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/models/derringer.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "Alexandar Dushkov",
+        "url": "https://sketchfab.com/3d-models/remington-model-95-double-derringer-d5730f07610f4d6586999d7489370d6e",
+        "title": "Double derringer (Sketchfab, CC BY 4.0; rescaled by tools/build_sf_rifles.py)"
+    },
+    {
         "paths": ["tools/detail"],
         "licence": "CC0-1.0",
         "author": "ambientCG",

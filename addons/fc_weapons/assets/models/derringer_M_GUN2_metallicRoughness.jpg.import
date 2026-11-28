@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dcsjq4v2ndyba"
-path="res://.godot/imported/smg_2.jpg-cd03505fb25ee6819ee570e07bac356f.ctex"
+uid="uid://cpji7430qw4k6"
+path="res://.godot/imported/derringer_M_GUN2_metallicRoughness.jpg-700ebaa5f37bbf9b920f25553780ab6e.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "4f3ec271a0544a2f9a8aee18ea3a6712"
+"md5": "426d348587b7532c587eed0d60084c8d"
 }
 
 [deps]
 
-source_file="res://addons/fc_weapons/assets/models/smg_2.jpg"
-dest_files=["res://.godot/imported/smg_2.jpg-cd03505fb25ee6819ee570e07bac356f.ctex"]
+source_file="res://addons/fc_weapons/assets/models/derringer_M_GUN2_metallicRoughness.jpg"
+dest_files=["res://.godot/imported/derringer_M_GUN2_metallicRoughness.jpg-700ebaa5f37bbf9b920f25553780ab6e.ctex"]
 
 [params]
 

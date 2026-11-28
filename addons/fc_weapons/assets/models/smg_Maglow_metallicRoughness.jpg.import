@@ -2,23 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b0umniednqedt"
-path="res://.godot/imported/derringer_1.jpg-3e67cfd6345a694a82ab5212fbf5defd.ctex"
+uid="uid://dnvn8tmkos3ha"
+path="res://.godot/imported/smg_Maglow_metallicRoughness.jpg-61203495527f6a5618456d72de626d56.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "d051d832403f4937f4a59f2e33a7317b"
+"md5": "06af40ebcbfbeb10c1be1d6c71c465a7"
 }
 
 [deps]
 
-source_file="res://addons/fc_weapons/assets/models/derringer_1.jpg"
-dest_files=["res://.godot/imported/derringer_1.jpg-3e67cfd6345a694a82ab5212fbf5defd.ctex"]
+source_file="res://addons/fc_weapons/assets/models/smg_Maglow_metallicRoughness.jpg"
+dest_files=["res://.godot/imported/smg_Maglow_metallicRoughness.jpg-61203495527f6a5618456d72de626d56.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

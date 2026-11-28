@@ -27,6 +27,17 @@ RECIPES = {
 	# Sci-fi energy rifle by Fainclaw (CC-BY-4.0), the charge_rifle. Source: Z up, muzzle -Y, 0.84 units long; 0.9 m here. No
 	# magazine (the cell reload brings its own), so every mesh, the optic glass too, is the body.
 	'energy_rifle': {'length': 0.9, 'muzzle': '-Y', 'grip': (0.0, 0.1066, -0.045), 'drop': ()},
+	# MP5 by Rotuma (CC-BY-4.0). Source: Z up, muzzle -Y, 0.652 units long; 0.68 m real (fixed stock). The magazine has its own
+	# material and mesh; the bolt is the piece seen through the ejection port.
+	'smg': {'length': 0.68, 'muzzle': '-Y', 'grip': (0.0, 0.045, 0.0),
+		'parts': {'magazine': ('Mag_low',), 'bolt': ('Bolt_low',)}, 'drop': ()},
+	# M4 by SpatialNeglect (CC-BY-4.0). Source: Z up, muzzle -Y, 0.667 units; 0.76 m real (stock half out). The red dot and
+	# the sling are left out (the pack seats iron sights on the rail and the gas block).
+	'carbine': {'length': 0.76, 'muzzle': '-Y', 'grip': (0.0, 0.075, -0.045),
+		'parts': {'magazine': ('Magazine_m4',), 'bolt': ('BoltCarrier_m4',)}, 'drop': ('Scope_scope', 'Sling_sling')},
+	# Double derringer by Alexandar Dushkov (CC-BY-4.0). Source: Z up, muzzle -X, 0.917 units; 0.124 m real. One body node:
+	# the reload breaks the barrels open by the view runtime's launcher style.
+	'derringer': {'length': 0.124, 'muzzle': '-X', 'grip': (0.2, 0.0, 0.1), 'drop': ()},
 }
 
 args = sys.argv[sys.argv.index('--') + 1:]

@@ -2,25 +2,25 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c6sq67mo8kwak"
-path="res://.godot/imported/derringer_2.jpg-e9ca1499eb1bc4c88382ed343272d3b1.ctex"
+uid="uid://bx6x3bkyqfm6f"
+path="res://.godot/imported/smg_material_emissive.jpg-a8c3fd2c20fd62cf20ebe3c26dd75219.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "aff71c4ccb308ff649c2a51ff7b5b334"
+"md5": "b5cfa9d6c8febd618f91ac2843d50a1c"
 }
 
 [deps]
 
-source_file="res://addons/fc_weapons/assets/models/derringer_2.jpg"
-dest_files=["res://.godot/imported/derringer_2.jpg-e9ca1499eb1bc4c88382ed343272d3b1.ctex"]
+source_file="res://addons/fc_weapons/assets/models/smg_material_emissive.jpg"
+dest_files=["res://.godot/imported/smg_material_emissive.jpg-a8c3fd2c20fd62cf20ebe3c26dd75219.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
-compress/lossy_quality=0.9
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

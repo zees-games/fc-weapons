@@ -39,25 +39,27 @@ def notch(cz, y0, line, half_gap, half_w, depth):
 
 # name -> line y, rear mark z, front mark z, parts [(node name, shape)]; numbers come from top profiles of the model itself.
 SPECS = {
-    # Frame top 0.0597 at z -0.04 (the hammer stays under 0.047), barrel rib 0.0556: a low notch on the frame, a ramp blade on the rib.
-    'derringer': (0.0625, -0.037, -0.111, notch(-0.037, 0.0575, 0.0625, 0.0016, 0.0056, 0.008) + [
-        ('front_blade', taper((-0.0009, 0.0009, -0.116, -0.106, 0.0548), (-0.0009, 0.0009, -0.114, -0.106, 0.0625)))]),
+    # Own rib top (0.0292 at z -0.020) and own front blade (tip 0.0291 at z -0.083): marks only.
+    'derringer': (0.0291, -0.020, -0.083, []),
     # Own topstrap notch (shoulders 0.1317, gap 3 mm) and own front blade (tip 0.1348): two caps lift the shoulders to the tip.
     'revolver': (0.1348, -0.015, -0.220, [
         ('rear_cap-1', box(-0.0065, -0.0017, 0.1300, 0.1348, -0.019, -0.011)),
         ('rear_cap1', box(0.0017, 0.0065, 0.1300, 0.1348, -0.019, -0.011))]),
-    # Own rear ears (top 0.036) and front ears (0.0333); the cocking knob at z 0 reaches 0.033, so the line runs at the ear tops:
-    # a small peep between the rear ears and a post between the front ears.
-    'smg': (0.0360, 0.100, -0.100, [
-        ('rear_stem', box(-0.0014, 0.0014, 0.0212, 0.0325, 0.097, 0.103)),
-        ('rear_ring', ring(0.0360, 0.100, 0.0042, 0.0022, 0.005)),
-        ('front_post', taper((-0.0016, 0.0016, -0.104, -0.096, 0.0212), (-0.0011, 0.0011, -0.102, -0.096, 0.0360)))]),
+    # Own rear drum (aperture ring 0.0997-0.1259 at z 0) and own hooded front post (tip 0.1245 at z -0.342): marks only.
+    'smg': (0.1245, 0.000, -0.342, []),
     # Own notch (shoulders 0.1674, floor 0.1635) and own front post between ears (0.1637): marks only.
     'machine_pistol': (0.1640, -0.020, -0.202, []),
     # Own rear peep (top 0.0786 at z 0.03) and own front post in its ears (0.073 at z -0.41): marks only, on the peep centre.
     'burst_rifle': (0.0720, 0.033, -0.410, []),
     # Own rear drum (top 0.1123 at z 0.01) and own hooded front post (hood 0.1257 at z -0.54): marks only.
     'battle_rifle': (0.1120, 0.012, -0.535, []),
+    # Flat-top rail (0.0858 from z -0.06 to -0.005) and a low gas block (0.0731 at z -0.39): a peep on a rail base and a
+    # post on a tower over the block.
+    'carbine': (0.1000, -0.030, -0.392, [
+        ('rear_base', taper((-0.0090, 0.0090, -0.040, -0.020, 0.0840), (-0.0070, 0.0070, -0.038, -0.022, 0.0945))),
+        ('rear_ring', ring(0.1000, -0.030, 0.0060, 0.0026, 0.005)),
+        ('front_tower', taper((-0.0035, 0.0035, -0.400, -0.384, 0.0560), (-0.0030, 0.0030, -0.398, -0.386, 0.0900))),
+        ('front_post', taper((-0.0012, 0.0012, -0.394, -0.388, 0.0890), (-0.0008, 0.0008, -0.393, -0.388, 0.1000)))]),
     # Carry handle top 0.352 at its back (z -0.23), own front post 0.300 at z -0.648: a peep on the handle and a tower over
     # with ears on the native post.
     'lmg': (0.3630, -0.232, -0.648, [

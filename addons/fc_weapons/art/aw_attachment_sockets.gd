@@ -8,9 +8,9 @@ const SOCKETS := {
 	&"pistol_ph": {"muzzle": Vector3(0.0, 0.050, -0.151), "optic": Vector3(0.0, 0.056, -0.048), "side": Vector3(0.010, 0.050, -0.098), "magazine": Vector3(0.0, -0.042, -0.003), "mag": "magazine"},
 	&"revolver": {"optic": Vector3(0.0, 0.114, -0.045), "side": Vector3(0.018, 0.106, -0.135)},
 	&"machine_pistol": {"muzzle": Vector3(0.0, 0.128, -0.274), "optic": Vector3(0.0, 0.156, -0.023), "optic_scale": 1.2, "side": Vector3(0.032, 0.128, -0.144)},
-	&"derringer": {"optic": Vector3(0.0, 0.062, -0.074), "replaces": ["rear_notch-1", "rear_notch1", "front_blade"], "side": Vector3(0.016, 0.030, -0.072)},
-	&"smg": {"muzzle": Vector3(0.0, -0.003, -0.143), "optic": Vector3(0.0, 0.015, 0.014), "optic_scale": 0.65, "underbarrel": Vector3(0.0, -0.022, -0.072), "side": Vector3(0.016, -0.003, -0.062), "magazine": Vector3(0.0, -0.204, 0.025), "mag": "mac10magazine_low"},
-	&"carbine": {"muzzle": Vector3(0.0, 0.031, -0.548), "optic": Vector3(0.0, 0.079, -0.186), "underbarrel": Vector3(0.0, 0.021, -0.386), "side": Vector3(0.007, 0.031, -0.361), "magazine": Vector3(0.0, -0.179, -0.188), "mag": "akmagazine_low_001"},
+	&"derringer": {"optic": Vector3(-0.000, 0.029, -0.016), "side": Vector3(0.007, 0.011, -0.050)},  # 0.124 long
+	&"smg": {"muzzle": Vector3(-0.000, 0.049, -0.387), "optic": Vector3(-0.000, 0.126, 0.007), "underbarrel": Vector3(-0.000, -0.119, -0.210), "side": Vector3(0.023, 0.049, -0.183), "magazine": Vector3(0.000, -0.135, -0.157), "mag": "magazine"},  # 0.680 long
+	&"carbine": {"muzzle": Vector3(-0.001, 0.051, -0.477), "optic": Vector3(-0.001, 0.106, -0.036), "replaces": ["rear_base", "rear_ring"], "underbarrel": Vector3(-0.001, 0.022, -0.280), "side": Vector3(0.028, 0.051, -0.249), "magazine": Vector3(-0.001, -0.093, -0.123), "mag": "magazine"},  # 0.760 long
 	&"rifle": {"muzzle": Vector3(0.0, 0.029, -0.573), "optic": Vector3(0.0, 0.058, -0.077), "underbarrel": Vector3(0.0, 0.003, -0.350), "side": Vector3(0.017, 0.029, -0.316), "magazine": Vector3(0.0, -0.170, -0.190), "mag": "magazine"},
 	&"bullpup": {"muzzle": Vector3(0.0, 0.093, -0.451), "underbarrel": Vector3(0.0, 0.024, -0.256), "side": Vector3(0.048, 0.093, -0.226)},
 	&"battle_rifle": {"muzzle": Vector3(0.000, 0.062, -0.672), "optic": Vector3(0.000, 0.101, -0.078), "underbarrel": Vector3(0.000, 0.030, -0.406), "side": Vector3(0.024, 0.062, -0.365), "magazine": Vector3(0.000, -0.129, -0.163), "mag": "magazine"},  # 1.025 long
