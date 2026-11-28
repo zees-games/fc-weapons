@@ -77,8 +77,17 @@ var _belt: Node3D = null
 
 ## Sets [member hands_fov] from a horizontal field of view measured on a 4:3 frame, the
 ## convention a game's `field_of_view` setting already uses, so the two are comparable.
+## [constant SETTING_AUTHORED] (the menu's default) gives [constant REFERENCE_FOV], the lens the holds and the arms'
+## reach were tuned under and the one the view-arms suites draw at: read as a real 42-degree lens it magnified every
+## gun about twice under the default camera, its grip and firing hand off the screen (fc-vm-lens-fov-1).
+## Other values scale from there by the tangent of the half angle.
 func set_hands_fov_at_4_3(horizontal: float) -> void:
-	hands_fov = vertical_from_horizontal_4_3(horizontal)
+	var widen := tan(deg_to_rad(REFERENCE_FOV) * 0.5) / tan(deg_to_rad(vertical_from_horizontal_4_3(SETTING_AUTHORED)) * 0.5)
+	hands_fov = clampf(rad_to_deg(2.0 * atan(tan(deg_to_rad(vertical_from_horizontal_4_3(horizontal)) * 0.5) * widen)), 1.0, 170.0)
+
+
+## The `viewmodel_fov` setting (horizontal at 4:3) that draws the holds as tuned: gs-menu's default.
+const SETTING_AUTHORED := 54.0
 
 
 ## The vertical field of view that is [param horizontal] degrees across a 4:3 frame.

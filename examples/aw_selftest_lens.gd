@@ -16,11 +16,27 @@ func _init(host: Node) -> void:
 
 func run() -> void:
 	suite._begin("a hands lens keeps moves on screen and a stop does not pop the gun")
+	_menu_lens()
 	_move_share()
 	_turn()
 	_sprint_share()
 	_stop_dead()
 	suite._end()
+
+
+## The menu's default viewmodel_fov draws the holds at the lens they were tuned under, wider settings wider:
+## read as a real 42-degree lens it magnified every gun about twice, grip and hand off screen (fc-vm-lens-fov-1).
+func _menu_lens() -> void:
+	var view := AwViewModel.new()
+	view.set_hands_fov_at_4_3(AwViewModel.SETTING_AUTHORED)
+	var tuned := view.hands_fov
+	view.set_hands_fov_at_4_3(68.0)
+	var wide := view.hands_fov
+	view.set_hands_fov_at_4_3(40.0)
+	var narrow := view.hands_fov
+	view.free()
+	suite._check("menu lens: default setting draws at the reference lens (%.2f), 68 wider (%.2f), 40 narrower (%.2f)" % [tuned, wide, narrow],
+		absf(tuned - AwViewModel.REFERENCE_FOV) < 0.01 and wide > tuned + 5.0 and narrow < tuned - 5.0)
 
 
 ## Full depth compensation keeps every move; drawn near under a 54-degree (4:3) viewmodel lens a move is cut by the lens's size.
