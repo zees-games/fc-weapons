@@ -356,16 +356,30 @@ func _scan_uid_strings(dir: String, hits: Array[String]) -> void:
 			hits.append(path)
 
 
+## The largest gun view scale over the smallest, across every gun row (a knife and grenades are sized their own way).
+func _gun_scale_spread() -> float:
+	var low := INF
+	var high := 0.0
+	for id: StringName in AwWeaponArt.WEAPONS:
+		var row := AwWeaponArt.row_of(id)
+		if row["motion"] != "gun":
+			continue
+		var drawn := float(row["view"]["scale"])
+		low = minf(low, drawn)
+		high = maxf(high, drawn)
+	return high / low
+
+
 func _provider() -> void:
 	_begin("provider contract")
 	var rows := AwSpawnProvider.art_rows()
 	var entries := AwSpawnProvider.spawn_entries()
 	_check("one art row per weapon this pack defines", rows.size() == AwWeaponPack.IDS.size() and AwWeaponArt.WEAPONS.size() == AwWeaponPack.IDS.size())
 	var pistol := AwWeaponArt.row_of(&"pistol")
-	_check("the pistol row keeps its own hand scale, not the tier's 0.36", is_equal_approx(float(pistol["hand_scale"]), 0.5))
+	_check("the pistol's hands are the same size as every other gun's (0.5)", is_equal_approx(float(pistol["hand_scale"]), 0.5) and not AwWeaponArt.row_of(&"revolver").has("hand_scale"))
 	_check("the pistol row slims its forearm so it does not fill the lower right", float(pistol.get("forearm_scale", 1.0)) < 1.0)
 	_check("the pistol row names a support grip", (pistol["support_grip"] as Vector3).is_finite())
-	_check("the grenade launcher is drawn smaller than a long gun", float(AwWeaponArt.row_of(&"grenade_launcher")["view"]["scale"]) < 0.5)
+	_check("every gun is drawn within 2 times of every other's size (one hand-to-gun scale; it was 8.5): %.2f" % _gun_scale_spread(), _gun_scale_spread() <= 2.0)
 	_check("a pistol keeps the runtime's wall defaults", AwWeaponArt.wall_row(&"pistol").is_empty())
 	_check("a rifle retreats deeper from a wall than the 0.34 m default", float(AwWeaponArt.wall_row(&"rifle")["wall_max"]) > 0.34)
 	_check("a launcher retreats deeper than a rifle", float(AwWeaponArt.wall_row(&"launcher")["wall_max"]) > float(AwWeaponArt.wall_row(&"rifle")["wall_max"]))
