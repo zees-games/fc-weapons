@@ -61,6 +61,9 @@ var first_person_layer: int = 0
 ## What each effect still alive is: {node, age, life, kind, ...}.
 var _live: Array[Dictionary] = []
 
+## Metres a first-person flash light reaches when it cannot be limited to the view layer.
+const FIRST_PERSON_LIGHT_REACH := 1.0
+
 ## Pooled gs-fx flashes by `category/size name/first person`.
 var _pack_flashes: Dictionary = {}
 
@@ -173,7 +176,12 @@ func _flash_light(muzzle: Transform3D, size: float, profile: Dictionary, _parent
 		return null
 	var energy := 2.2 * size * float(profile["light"]) / maxf(0.01, float(profile["size"])) * flash_light_scale
 	var at := muzzle.origin - (-muzzle.basis.z.normalized()) * 0.05
-	var light: OmniLight3D = _lights.flash(at, Color(1.0, 0.72, 0.38), energy, 4.5 * size, 0.06)
+	# First person without a view layer lights the world too: at 4.5 m it threw a big orange blob on the floor and walls
+	# away from the gun, read as a second flash. The gun and hands are inside a metre.
+	var reach := 4.5 * size
+	if first_person and first_person_layer <= 0:
+		reach = minf(reach, FIRST_PERSON_LIGHT_REACH)
+	var light: OmniLight3D = _lights.flash(at, Color(1.0, 0.72, 0.38), energy, reach, 0.06)
 	# A first-person flash lights the view's own layer only: the world is lit by the gun's flash at the gun, and a second one at the eye washed the other cameras' views orange.
 	if light != null and first_person and first_person_layer > 0:
 		light.light_cull_mask = 1 << (first_person_layer - 1)

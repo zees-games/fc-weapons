@@ -33,6 +33,8 @@ signal fizzled
 func _init() -> void:
 	top_level = true
 	visible = false
+	# After the view model has posed the barrel this frame, so the orb is never a frame behind the muzzle.
+	process_priority = 100
 
 
 func _ready() -> void:
@@ -56,6 +58,9 @@ func set_charge(fraction: float) -> void:
 		_collapse = -1.0
 		_fizzle = false
 		_build()
+		if not visible and follow.is_valid() and is_inside_tree():
+			# Shown the first time at the muzzle, not at the origin until the next frame.
+			global_position = (follow.call() as Transform3D).origin  # perf-lint: allow dynamic_call Callable.call, not a call by name
 		visible = true
 		set_process(true)
 

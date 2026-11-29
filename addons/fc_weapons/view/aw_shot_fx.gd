@@ -109,6 +109,8 @@ func _ready() -> void:
 	# set_process(true). A fresh node otherwise kept the flag until its first frame ran, and a parked one
 	# (AwFxPool, process mode disabled) kept it for ever.
 	set_process(false)
+	# After the view model has posed (and kicked) the barrel this frame, so a first-person flash follows the muzzle as drawn, not as it was a frame ago.
+	process_priority = 100
 	top_level = true
 	# Placed at the world origin and never moved: every effect is written in world space.
 	global_transform = Transform3D.IDENTITY
