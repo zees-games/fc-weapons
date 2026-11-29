@@ -111,7 +111,7 @@ static func row_of(id: StringName) -> Dictionary:
 		out["view"] = view
 		# The Styloo models are baked with the origin at the grip, so the palm goes there. The Polyy ones are centred
 		# on their bounds, so a row marked measured_grip leaves the palm to HandReach's measurement of the mesh.
-		if not bool(src.get("measured_grip", false)):
+		if not bool(src.get("measured_grip", false)) and not src.has("grip_socket"):
 			out["grip_socket"] = Vector3.ZERO
 		if src["tier"] == "sidearm" and not out.has("forearm_scale"):
 			out["forearm_scale"] = 0.85
