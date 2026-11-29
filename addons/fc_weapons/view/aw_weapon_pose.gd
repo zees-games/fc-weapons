@@ -443,8 +443,8 @@ func reset() -> void:
 
 # --- The result -------------------------------------------------------------
 
-## Everything above, as one transform to apply on top of the weapon's resting place.
-func offset() -> Transform3D:
+## Everything above, as one transform to apply on top of the weapon's resting place; with [param kicked] off, the same without the recoil (its turn and its push back).
+func offset(kicked: bool = true) -> Transform3D:
 	var holstered := 1.0 - _deploy
 
 	# Aiming steadies what the hands add, and leaves what the weapon does (kick, reload,
@@ -467,7 +467,7 @@ func offset() -> Transform3D:
 	var position := Vector3(
 		_sway.x * rules.sway * steady_x + trail * trail_kept,
 		_sway.y * rules.sway * steady - _landing * rules.landing,
-		(_kick + _extra_back) * maxf(0.0, rules.kick) + _charge * tunables.charge_pull
+		(_kick + _extra_back) * maxf(0.0, rules.kick) * float(kicked) + _charge * tunables.charge_pull
 	)
 
 	var bob := _bob_offset() * rules.bob
@@ -513,17 +513,18 @@ func offset() -> Transform3D:
 	# The kick turns about the grip, inside everything else: sway and bob carry the
 	# kicking weapon around, rather than the kick being taken about wherever sway left it.
 	# Aimed, most of the turn stays (mp_vm_ads_kick): the front sight climbs and settles on every shot.
-	var held := lerpf(1.0, clampf(rules.ads_kick, 0.0, 1.0), _aim) * maxf(0.0, rules.kick)
-	var kick := Basis.from_euler(Vector3(
-		deg_to_rad((_kick_rotation.x + _extra_pitch) * held),
-		deg_to_rad(_kick_rotation.y * held),
-		deg_to_rad(_kick_rotation.z * held)
-	))
-	var about_grip := Transform3D(Basis.IDENTITY, pivot) \
-		* Transform3D(hand * kick, Vector3.ZERO) \
-		* Transform3D(Basis.IDENTITY, -pivot)
+	var held := lerpf(1.0, clampf(rules.ads_kick, 0.0, 1.0), _aim) * maxf(0.0, rules.kick) * float(kicked)
+	var kick := Basis.from_euler(Vector3(_kick_rotation.x + _extra_pitch, _kick_rotation.y, _kick_rotation.z) * deg_to_rad(held))
+	var about_grip := Transform3D(Basis.IDENTITY, pivot) * Transform3D(hand * kick, Vector3.ZERO) * Transform3D(Basis.IDENTITY, -pivot)
 
 	return Transform3D(basis, position * lens_share) * about_grip
+
+
+## The recoil's share of [method offset], in the weapon's own space ([code]offset() == offset(false) * kick_carry()[/code]): arms carried by it keep their pose on the gun through a shot.
+func kick_carry() -> Transform3D:
+	if is_zero_approx(_kick) and is_zero_approx(_extra_back) and _kick_rotation.is_zero_approx() and is_zero_approx(_extra_pitch):
+		return Transform3D.IDENTITY
+	return offset(false).affine_inverse() * offset()
 
 
 ## [param angle] (radians) turned so the muzzle swings as far on screen under a lens magnifying [code]1 / share[/code] as the angle did

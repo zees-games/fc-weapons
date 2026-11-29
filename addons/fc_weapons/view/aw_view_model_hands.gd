@@ -36,6 +36,10 @@ var _seq: ReloadSequence = null
 
 var _hands_frame: Node3D = null
 
+## The recoil's carry of the hands in the gun's own space, and the node it is taken in ([method hands_kick]).
+var _hands_carry := Transform3D.IDENTITY
+var _hands_anchor: Node3D = null
+
 ## How far the support hand is on a bolt's handle (0 to 1), so the arms can pinch it instead of fanning open; set by [method _cycle_hand].
 var _cycle_grip: float = 0.0
 
@@ -63,12 +67,16 @@ func _place_hands() -> void:
 		scale = AwHandsFrame.keep_distance(scale, (transform * _animated.transform * grip).length(), hands_min_distance)
 		AwHandsFrame.place(_hands_frame, self, _animated, scale)
 		anchor = _hands_frame
+	var carry := _pose.kick_carry()
+	_hands_carry = carry
+	_hands_anchor = anchor
 	hands_reached.emit(anchor, grip, fore, pose)
 	if _arms == null:
 		return
 	var into := Transform3D.IDENTITY
 	if _arms.get_parent() == _animated:
-		_arms.transform = _animated.transform.affine_inverse()
+		# The shoulders stay put in the view, but ride the recoil with the gun: held still, the forearm swung into it on every shot.
+		_arms.transform = carry * _animated.transform.affine_inverse()
 		into = _arms.transform.affine_inverse()
 	aim = into * aim
 	grip = into * grip
@@ -81,6 +89,18 @@ func _place_hands() -> void:
 	_arms.throw_grip = _pose.windup_fraction()
 	_arms.support_free = in_seq or (_has_well and not _feeds and _reload_fraction > 0.0 and _reload_fraction < 1.0)
 	_arms.reach(grip, fore, pose, aim.basis * _grip_axis, aim.basis * _fore_axis, _grip_radius)
+
+
+## How the recoil moved the hands this frame, in world space: a game that draws its own arms (with [member show_arms] off) applies it
+## on top of their shoulders ([code]arms.global_transform = hands_kick() * arms.global_transform[/code]), so the arm rides the kick
+## with the gun and keeps its idle pose on it, instead of the hands moving off still shoulders and the forearm swinging into the gun.
+## Taken in the anchor's place when asked: arms that tick before the view model would otherwise carry last frame's camera,
+## and a shot's view punch turned the shoulders several centimetres off the gun.
+func hands_kick() -> Transform3D:
+	if _hands_anchor == null or not is_instance_valid(_hands_anchor) or _hands_carry.is_equal_approx(Transform3D.IDENTITY):
+		return Transform3D.IDENTITY
+	var at := _hands_anchor.global_transform
+	return at * _hands_carry * at.affine_inverse()
 
 
 ## Whether [member _arms] has a `cycle_grip` field (AwViewArms has none; a game's subclass may), asked once per arms node.

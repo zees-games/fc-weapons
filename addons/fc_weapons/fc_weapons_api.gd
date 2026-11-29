@@ -94,7 +94,9 @@ extends RefCounted
 #     false on older ones). Same bits. Additive.
 # 49: AwWeaponVisual.bolt_lift / bolt_pivot (row keys `bolt_lift`, `bolt_pivot`), AwViewModel.lifted_stroke(f): a bolt-action's
 #     handle turns up, slides back and home, and turns down. Additive.
-const LEVEL := 49
+# 50: AwViewModel.hands_kick(), AwWeaponPose.kick_carry() and offset(kicked): a game's own arms ride the recoil with the gun
+#     (the built arms do already) instead of the forearm swinging into it on every shot. Additive.
+const LEVEL := 50
 const OLDEST := 1
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,
