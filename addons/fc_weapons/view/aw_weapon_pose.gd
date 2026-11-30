@@ -136,11 +136,6 @@ func set_windup(fraction: float) -> void:
 		_action = 1.0
 
 
-## How far the windup is drawn as shown, 0 to 1 (its blend times the meter's share).
-func windup_fraction() -> float:
-	return _windup_shown() * lerpf(tunables.windup_start, 1.0, clampf(_windup_f, 0.0, 1.0))
-
-
 ## Where in the running stride the hand is, 0 to 1 a stride (two steps), for an empty hand to pump against.
 func run_phase() -> float:
 	return fposmod(_bob_distance * tunables.bob_per_metre * 0.5, 1.0)

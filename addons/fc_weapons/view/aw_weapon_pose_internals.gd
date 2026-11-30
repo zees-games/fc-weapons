@@ -213,6 +213,11 @@ func _windup_shown() -> float:
 	return w * w * (3.0 - 2.0 * w)
 
 
+## How far the windup is drawn as shown, 0 to 1 (its blend times the meter's share).
+func windup_fraction() -> float:
+	return _windup_shown() * lerpf(tunables.windup_start, 1.0, clampf(_windup_f, 0.0, 1.0))
+
+
 ## The windup's [offset, degrees] as drawn this frame, zero when none is.
 func _windup_sample() -> Array[Vector3]:
 	var shown := _windup_shown()
