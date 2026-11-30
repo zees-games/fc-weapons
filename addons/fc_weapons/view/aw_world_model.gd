@@ -83,9 +83,52 @@ var _built: bool = false
 ## The person this hangs from (duck-typed, see [method _person]), the sprint carry blended in (read from
 ## it), and the support hand's place in the holder's space, [constant Vector3.INF] for one hand.
 var _owner_cache: Object = null
+## What the person answers, looked up once per person rather than every frame: [member _owner_ok] goes false on
+## entering or leaving the tree (the only way the ancestors change), and the carry's checks are kept for the
+## object last read. [member person_cache] off resolves all of it every frame (the old path, for parity checks).
+static var person_cache := true
+var _owner_ok := false
+var _person_grips := false
+var _carry_seen: Object = null
+var _carry_seen_ok := false
+## The reload and switch flags last written to [member _carry]; -1 unknown.
+var _told_reloading := -1
+var _told_switching := -1
+## [method _sprint_carry]'s offset and turn for this frame.
+var _sprint_offset := Vector3.ZERO
+var _sprint_turn := Basis.IDENTITY
 var _sprint: float = 0.0
+## Whether [method advance] hands the holder's pose arithmetic (the action keys, the Euler turns, the reload dip, the sprint carry,
+## the wall tilt and the compose) to GameSpice Sim's `GSSimWorldHold` when the library is loaded. Bit for bit the script's answer;
+## off (or without the library) the script does it. Reached through [ClassDB] by name only.
+static var native_hold := true
+## This model's `GSSimWorldHold`, made on first use; [member _hold_tried] stops a second lookup without the library.
+var _hold_native: Object = null
+var _hold_tried := false
+## The action keys changed since the kernel was last given them.
+var _hold_keys_dirty := true
 var _support_sent: bool = false
 var _sprint_was_on: bool = false
+## Whether `GSSimWorldHoldBatch` exists, looked up once: with it and [member native_hold], every gun joins the
+## ticker ([code]aw_world_ticks.gd[/code]), which poses all holders in one native call a frame.
+static var _batch_known := -1
+## This frame's row for the ticker's batch (see [code]GSSimWorldHoldBatch.step[/code] for the layout) and its flags.
+const ROW_SIZE := 16
+const ROW_ACTING := 1
+const ROW_LOOKING := 2
+const ROW_POSE := 4
+const ROW_SUPPORT := 8
+var _hold_row := PackedFloat64Array()
+var _row_flags := 0
+## The batch holding this gun's slot (-1 none), and what the slot was last given: the person, the
+## art (rest, sprint carry) and support point, the action keys.
+var _batch: Object = null
+var _batch_slot := -1
+var _batch_person: Object = null
+var _batch_art: Object = null
+var _batch_support := Vector3.INF
+var _batch_art_set := false
+var _batch_keys_dirty := true
 
 ## The person's gun-arm carry (gs-player-char API 22's `GSHumanoidFigure.carry`, duck-typed), the weapon id its class was last set for, and whether the character is mid-switch.
 ## While there is one it draws the kick, the reload roll and the sprint. Whether a held gun hands them to it (off: the model's own kick and reload dip, the clip's arms):
@@ -111,6 +154,22 @@ var _reload_period: float = 1.5
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_ENTER_TREE or what == NOTIFICATION_EXIT_TREE:
 		_draws_own_epoch = -1
+		_owner_ok = false
+		_wall_carrier_known = false
+		_wall_from = Vector3.INF
+	elif what == NOTIFICATION_PREDELETE and _batch_slot >= 0 and _batch != null:
+		_batch.call(&"close", _batch_slot)
+		_batch_slot = -1
+
+
+func _wants_central() -> bool:
+	if central_tick:
+		return true
+	if not native_hold:
+		return false
+	if _batch_known < 0:
+		_batch_known = int(ClassDB.class_exists(&"GSSimWorldHoldBatch"))
+	return _batch_known == 1
 
 
 func _ready() -> void:
@@ -160,7 +219,11 @@ func equip(art: AwWeaponVisual) -> GSResult:
 	_deferred = false
 	_late_wait = false
 
+	if _art != null and _art.changed.is_connected(_on_art_changed):
+		_art.changed.disconnect(_on_art_changed)
 	_art = art
+	if art != null:
+		art.changed.connect(_on_art_changed)
 
 	if art == null:
 		_id = &""
@@ -170,6 +233,8 @@ func equip(art: AwWeaponVisual) -> GSResult:
 	_holder.transform = _rest()
 	_support_local = Vector3.INF
 	_eject_local = Vector3.INF
+	_wall_from = Vector3.INF
+	_two_known = false
 
 	if not art.has_model():
 		return GSResult.success(null)
@@ -216,6 +281,7 @@ func _build_model(art: AwWeaponVisual) -> GSResult:
 
 	_apply_shadows()
 	_support_local = _support_point_for(art)
+	_two_known = false
 	_budget_spent += Time.get_ticks_usec() - started
 	return GSResult.success(null)
 
@@ -237,7 +303,10 @@ func clear() -> void:
 	_send_support(false)
 	_clear_models()
 	_deferred = false
+	if _art != null and _art.changed.is_connected(_on_art_changed):
+		_art.changed.disconnect(_on_art_changed)
 	_art = null
+	_two_known = false
 	_id = &""
 
 
@@ -343,14 +412,20 @@ func throw() -> void:
 ## Asked for a throw only, and duck-typed for [method attach_to]'s reason: every game already plays the slash on a swing itself, and the figure has no throw clip,
 ## so empty-handed arms are what a thrown weapon is held with.
 func _person() -> Object:
+	if _owner_ok and person_cache and is_instance_valid(_owner_cache):
+		return _owner_cache
 	if _owner_cache != null and is_instance_valid(_owner_cache) and _owner_cache is Node and (_owner_cache as Node).is_ancestor_of(self):
+		_owner_ok = true
 		return _owner_cache
 	_owner_cache = null
+	_owner_ok = false
 	var node := get_parent()
 	var depth := 0
 	while node != null and depth < 10:
 		if node.has_method(&"swing") and node.has_method(&"set_hold"):
 			_owner_cache = node
+			_owner_ok = true
+			_person_grips = node.has_method(&"set_support_grip")  # perf-lint: allow dynamic_call once per owner, cached
 			return node
 		node = node.get_parent()
 		depth += 1
@@ -364,6 +439,8 @@ func action_fraction() -> float:
 
 func _start_action(keys: Array, seconds: float, hides: bool) -> void:
 	_action_keys = keys
+	_hold_keys_dirty = true
+	_batch_keys_dirty = true
 	_action_seconds = seconds
 	_action_hides = hides
 	_action_release = THROW_RELEASE
@@ -460,9 +537,12 @@ func advance(delta: float) -> void:
 	if not is_finite(delta) or delta < 0.0:
 		return
 
+	# Run by the ticker with its native batch: the support hand and the pose go into a row (see _post_row).
+	var via: Node = _batch_via if native_hold else null
+	_row_flags = 0
 	_reload_blend = move_toward(_reload_blend, 1.0 if _reloading else 0.0, delta / 0.2)
 	_reload_time += delta
-	_follow_person()
+	_follow_person(via != null)
 	_advance_wall(delta)
 	if _wall_amount <= 0.0 and _wall_was and _kick <= 0.00001:
 		_wall_was = false
@@ -474,6 +554,8 @@ func advance(delta: float) -> void:
 	var looking := _inspect_shown > 0.0
 	if not _wall_was and _kick <= 0.00001 and _action >= 1.0 and _sprint <= 0.0 and not _sprint_was_on and _reload_blend <= 0.0 \
 			and not _reloading and not looking and not _inspect_was_on:
+		if _row_flags != 0:
+			_post_row(via, looked, false)
 		return
 	_inspect_was_on = looking
 	_sprint_was_on = _sprint > 0.0
@@ -482,10 +564,23 @@ func advance(delta: float) -> void:
 	# the spring the view model runs would be arithmetic nobody ever sees the result of.
 	_kick = move_toward(_kick, 0.0, _kick * 12.0 * delta + 0.0002)
 
+	var acting := _action < 1.0
+	if acting:
+		_action = minf(1.0, _action + delta / maxf(_action_seconds, 0.01))
+	if via != null:
+		_show_in_hand(not (_action_hides and _action >= THROW_RELEASE and _action < THROW_BACK))
+		_row_flags |= ROW_POSE | (ROW_ACTING if acting else 0) | (ROW_LOOKING if looking else 0)
+		_post_row(via, looked, true)
+		return
+	if native_hold and _hold_kernel() != null:
+		_show_in_hand(not (_action_hides and _action >= THROW_RELEASE and _action < THROW_BACK))
+		_holder.transform = _hold_natively(acting, looking, looked)
+		_finish_frame()
+		return
+
 	var turn := Basis.IDENTITY
 	var moved := Vector3.ZERO
-	if _action < 1.0:
-		_action = minf(1.0, _action + delta / maxf(_action_seconds, 0.01))
+	if acting:
 		var at := AwWeaponPose.sample_keys(_action_keys, _action)
 		moved = at[0]
 		var degrees: Vector3 = at[1]
@@ -509,11 +604,117 @@ func advance(delta: float) -> void:
 
 	# About the grip, which is where the hand is: the rest transform's origin.
 	var rest := _rest()
-	var carry := _sprint_carry()
+	_sprint_carry()
 	var low := Basis.from_euler(Vector3(-deg_to_rad(_wall_amount * wall_tilt_per_m), 0.0, 0.0))
 	_holder.transform = Transform3D(
-		low * carry.basis * turn * rest.basis, rest.origin + moved + carry.origin + Vector3(0.0, 0.0, _kick + _wall_amount)
+		low * _sprint_turn * turn * rest.basis, rest.origin + moved + _sprint_offset + Vector3(0.0, 0.0, _kick + _wall_amount)
 	)
+	_finish_frame()
+
+
+## The kernel when [member native_hold] may use it: made once through [ClassDB], null without the library.
+func _hold_kernel() -> Object:
+	if _hold_native == null and not _hold_tried:
+		_hold_tried = true
+		if ClassDB.class_exists(&"GSSimWorldHold"):
+			_hold_native = ClassDB.instantiate(&"GSSimWorldHold")
+	return _hold_native
+
+
+## The holder's transform from the kernel, given what the script settled this frame; the same inputs the script path reads.
+func _hold_natively(acting: bool, looking: bool, looked: Array) -> Transform3D:
+	if _hold_keys_dirty:
+		_hold_keys_dirty = false
+		_hold_native.call(&"set_keys", _key_rows(_action_keys))
+	var sprint := _sprint if _art != null else 0.0
+	var sprint_offset := Vector3.ZERO
+	var sprint_degrees := Vector3.ZERO
+	if sprint > 0.0:
+		var carry := _sprint_world()
+		sprint_offset = carry[0]
+		sprint_degrees = carry[1]
+	return _hold_native.call(&"hold", acting, _action, looking, looked[0], looked[1],
+		_reload_blend if _carry == null else 0.0, _rest(), sprint, sprint_offset, sprint_degrees,
+		_wall_amount * wall_tilt_per_m, _kick + _wall_amount)
+
+
+## The art's sprint carry at full blend: its own offset and degrees, or its pose's. Needs [member _art].
+func _sprint_world() -> Array:
+	var own_offset := _art.sprint_world_offset.is_finite()
+	var own_turn := _art.sprint_world_rotation.is_finite()
+	var base: Array = AwWeaponArtTable.sprint_world(_art.pose) if not (own_offset and own_turn) else _NO_SPRINT
+	return [_art.sprint_world_offset if own_offset else base[0], _art.sprint_world_rotation if own_turn else base[1]]
+
+
+## The art said it changed ([signal Resource.changed]; an edit that should show live calls its
+## [method Resource.emit_changed], since plain property sets do not): the batch slot gets the rest pose and sprint
+## carry again on the next row. The script and single-kernel holds read the art every frame already.
+func _on_art_changed() -> void:
+	_batch_art_set = false
+	_two_known = false
+
+
+## Posts this frame's row to the ticker [param via]: the support hand when [member _row_flags] asks for it, and the
+## holder's pose when [param posed] (the same inputs [method _hold_natively] passes). The slot is told about a new
+## person, art, support point or action keys first. The ticker's step runs it and calls [method _finish_frame].
+func _post_row(via: Variant, looked: Array, posed: bool) -> void:
+	var batch: Object = via.batch
+	if _batch_slot < 0 or batch != _batch:
+		_batch = batch
+		_batch_slot = batch.call(&"open", _holder)
+		_batch_person = null
+		_batch_art_set = false
+		_batch_keys_dirty = true
+		_hold_row.resize(ROW_SIZE)
+		if not via.support_keys_set:
+			via.support_keys_set = true
+			batch.call(&"set_support_keys", _key_rows(RELOAD_SUPPORT_KEYS))
+	if _row_flags & ROW_SUPPORT and _owner_cache != _batch_person:
+		_batch_person = _owner_cache
+		batch.call(&"set_person", _batch_slot, _owner_cache)
+	if not _batch_art_set or _art != _batch_art or _support_local != _batch_support:
+		_batch_art_set = true
+		_batch_art = _art
+		_batch_support = _support_local
+		var carry: Array = _sprint_world() if _art != null else [Vector3.ZERO, Vector3.ZERO]
+		batch.call(&"set_art", _batch_slot, _rest(), carry[0], carry[1], _support_local)
+	if posed and _batch_keys_dirty:
+		_batch_keys_dirty = false
+		batch.call(&"set_keys", _batch_slot, _key_rows(_action_keys))
+	_hold_row[0] = _batch_slot
+	_hold_row[1] = _row_flags
+	if posed:
+		var moved: Vector3 = looked[0]
+		var degrees: Vector3 = looked[1]
+		_hold_row[2] = _action
+		_hold_row[3] = moved.x
+		_hold_row[4] = moved.y
+		_hold_row[5] = moved.z
+		_hold_row[6] = degrees.x
+		_hold_row[7] = degrees.y
+		_hold_row[8] = degrees.z
+		_hold_row[9] = _reload_blend if _carry == null else 0.0
+		_hold_row[10] = _sprint if _art != null else 0.0
+		_hold_row[11] = _wall_amount * wall_tilt_per_m
+		_hold_row[12] = _kick + _wall_amount
+	_hold_row[13] = _reload_blend
+	_hold_row[14] = _reload_time
+	_hold_row[15] = _reload_period
+	via.post(self, _hold_row, posed)
+
+
+## Action keys as the kernels take them: seven floats a key (time, position, degrees).
+static func _key_rows(keys: Array) -> PackedFloat64Array:
+	var rows := PackedFloat64Array()
+	for key: Array in keys:
+		var pos: Vector3 = key[1]
+		var rot: Vector3 = key[2]
+		rows.append_array([float(key[0]), pos.x, pos.y, pos.z, rot.x, rot.y, rot.z])
+	return rows
+
+
+## The frame's end on either path: the magazine follows the hand, and goes back into the gun once the reload is over.
+func _finish_frame() -> void:
 	_move_magazine()
 	if _mag != null and _reload_blend <= 0.0 and not _reloading:
 		# Seated again and the reload over: the gun is one mesh once more.
@@ -548,6 +749,7 @@ static func wall_pull(hit: float, gun_length: float, arm: float = WALL_ARM, marg
 func _advance_wall(delta: float) -> void:
 	_wall_clock += delta
 	if wall_response and _wall_clock >= WALL_PROBE_EVERY and _weapon != null and _weapon.visible and is_inside_tree():
+		_wall_still += _wall_clock
 		_wall_clock = 0.0
 		_wall_target = _probe_wall()
 	elif not wall_response or _weapon == null:
@@ -556,7 +758,22 @@ func _advance_wall(delta: float) -> void:
 	if _wall_target == 0.0 and _wall_amount < 0.002:
 		_wall_amount = 0.0
 
+## Seconds a hand that has not moved since the last probe keeps that answer, so a door closing in front of a still
+## player still shows within this long.
+const WALL_STILL_SECONDS := 0.5
+
 var _wall_query: PhysicsRayQueryParameters3D
+## The probe's exclusions, assigned whole: [code]query.exclude[/code] hands back a copy, so appending to it excluded nothing.
+## The carrier's body first (looked up once per tree entry), then any character a hop passed this probe.
+var _wall_exclude: Array[RID] = []
+var _wall_carrier := RID()
+var _wall_carrier_known := false
+var _wall_exclude_grown := true
+## The last probe's ray start and direction, its answer and the seconds since it was asked of the physics server.
+var _wall_from := Vector3.INF
+var _wall_forward := Vector3.ZERO
+var _wall_last := 0.0
+var _wall_still := 0.0
 
 
 func _probe_wall() -> float:
@@ -572,7 +789,17 @@ func _probe_wall() -> float:
 	forward = forward.normalized()
 	var hand := _holder.global_position
 	var from := hand - forward * WALL_ARM
-	var length := hand.distance_to(muzzle_transform().origin)
+	if from == _wall_from and forward == _wall_forward and _wall_still < WALL_STILL_SECONDS:
+		return _wall_last
+	_wall_from = from
+	_wall_forward = forward
+	_wall_still = 0.0
+	_wall_last = _cast_wall(world.direct_space_state, from, forward, hand.distance_to(muzzle_transform().origin))
+	return _wall_last
+
+
+## The pull for a ray from [param from] along [param forward], past the carrier's own body and any character.
+func _cast_wall(space: PhysicsDirectSpaceState3D, from: Vector3, forward: Vector3, length: float) -> float:
 	if _wall_query == null:
 		_wall_query = PhysicsRayQueryParameters3D.new()  # perf-lint: allow alloc made once, then reused
 		_wall_query.collide_with_areas = false
@@ -580,17 +807,25 @@ func _probe_wall() -> float:
 	query.from = from
 	query.to = from + forward * (WALL_ARM + length + WALL_MARGIN)
 	query.collision_mask = wall_mask
-	query.exclude.clear()
-	var body := _carrier_body()
-	if body is CollisionObject3D:
-		query.exclude.append((body as CollisionObject3D).get_rid())
-	var space := world.direct_space_state
+	if not _wall_carrier_known:
+		_wall_carrier_known = true
+		var body := _carrier_body()
+		_wall_carrier = (body as CollisionObject3D).get_rid() if body is CollisionObject3D else RID()
+		_wall_exclude_grown = true
+	if _wall_exclude_grown:
+		_wall_exclude_grown = false
+		_wall_exclude.clear()
+		if _wall_carrier.is_valid():
+			_wall_exclude.append(_wall_carrier)
+		query.exclude = _wall_exclude
 	for _hop in range(6):
 		var found := space.intersect_ray(query)
 		if found.is_empty():
 			return 0.0
 		if found["collider"] is CharacterBody3D:
-			query.exclude.append(found["rid"])
+			_wall_exclude.append(found["rid"])
+			query.exclude = _wall_exclude
+			_wall_exclude_grown = true
 			continue
 		return wall_pull(from.distance_to(found["position"]), length, WALL_ARM, WALL_MARGIN, wall_max_pull)
 	return 0.0
@@ -609,31 +844,52 @@ func _rest() -> Transform3D:
 	return Transform3D(rest.basis.scaled(Vector3.ONE * AwWeaponArtTable.pose_world_factor(_art.pose)), rest.origin)
 
 
-## The sprint carry at the current blend: its offset and rotation basis, in the hand's frame, about the grip.
-func _sprint_carry() -> Transform3D:
+## The sprint carry at the current blend into [member _sprint_offset] and [member _sprint_turn], in the hand's frame, about the grip.
+func _sprint_carry() -> void:
 	if _art == null or _sprint <= 0.0:
-		return Transform3D.IDENTITY
-	var base := AwWeaponArtTable.sprint_world(_art.pose)
-	var offset: Vector3 = _art.sprint_world_offset if _art.sprint_world_offset.is_finite() else base[0]
-	var degrees: Vector3 = _art.sprint_world_rotation if _art.sprint_world_rotation.is_finite() else base[1]
+		_sprint_offset = Vector3.ZERO
+		_sprint_turn = Basis.IDENTITY
+		return
+	var own_offset := _art.sprint_world_offset.is_finite()
+	var own_turn := _art.sprint_world_rotation.is_finite()
+	var base: Array = AwWeaponArtTable.sprint_world(_art.pose) if not (own_offset and own_turn) else _NO_SPRINT
+	var offset: Vector3 = _art.sprint_world_offset if own_offset else base[0]
+	var degrees: Vector3 = _art.sprint_world_rotation if own_turn else base[1]
 	degrees *= _sprint
-	return Transform3D(Basis.from_euler(Vector3(deg_to_rad(degrees.x), deg_to_rad(degrees.y), deg_to_rad(degrees.z))), offset * _sprint)
+	_sprint_offset = offset * _sprint
+	_sprint_turn = Basis.from_euler(Vector3(deg_to_rad(degrees.x), deg_to_rad(degrees.y), deg_to_rad(degrees.z)))
+
+
+const _NO_SPRINT: Array = []
+
+
+## Whether the art held now takes a support hand ([member _two_art]); asked again after an equip, a model or an art edit.
+var _two_known := false
+var _two_art := false
 
 
 ## Reads the person's sprint blend and tells it where the support hand goes: every frame, because the holder moves.
-func _follow_person() -> void:
+func _follow_person(batching: bool = false) -> void:
 	var person := _person()
 	if person == null:
 		_sprint = 0.0
 		_carry = null
 		return
 	_tell_carry()
-	_sprint = clampf(float(person.get(&"sprint_blend")), 0.0, 1.0) if person.get(&"sprint_blend") != null else 0.0
-	if not person.has_method(&"set_support_grip"):
+	var blend: Variant = person.get(&"sprint_blend")
+	_sprint = clampf(float(blend), 0.0, 1.0) if blend != null else 0.0
+	if not (_person_grips if person_cache else person.has_method(&"set_support_grip")):
 		return
-	var two := _art != null and _weapon != null and visible and _weapon.visible and _support_local.is_finite() \
-		and (_art.hands == 2 or (_art.hands == 0 and AwWeaponArtTable.pose_two_handed(_art.pose)))
-	if two:
+	if not _two_known:
+		_two_known = true
+		_two_art = _art != null and _support_local.is_finite() \
+			and (_art.hands == 2 or (_art.hands == 0 and AwWeaponArtTable.pose_two_handed(_art.pose)))
+	var two := _two_art and _weapon != null and visible and _weapon.visible
+	if two and batching:
+		# The ticker's step computes _support_world natively and calls set_support_grip.
+		_row_flags |= ROW_SUPPORT
+		_support_sent = true
+	elif two:
 		person.call(&"set_support_grip", _support_world())
 		_support_sent = true
 	else:
@@ -647,7 +903,7 @@ func _support_world() -> Vector3:
 		return fore
 	var well := _holder.global_transform * (_support_local * 0.45)
 	var belt := well + Vector3.DOWN * 0.28
-	var at: Vector3 = AwWeaponPose.sample_keys(RELOAD_SUPPORT_KEYS, reload_fraction())[0]
+	var at: Vector3 = AwWeaponPose.sample_field(RELOAD_SUPPORT_KEYS, reload_fraction(), 1)
 	var path := fore.lerp(well, clampf(at.x, 0.0, 1.0)).lerp(belt, clampf(at.y, 0.0, 1.0))
 	return fore.lerp(path, smoothstep(0.0, 1.0, _reload_blend))
 
@@ -659,9 +915,12 @@ func _person_carry(any: bool = false) -> Object:
 	if person == null or not (person_carry or any):
 		return null
 	var carry: Variant = person.get(&"carry")
-	if carry is Object and (carry as Object).has_method(&"fired") and (carry as Object).has_method(&"set_class"):
-		return carry
-	return null
+	if not (carry is Object):
+		return null
+	if not person_cache or not is_same(carry, _carry_seen):
+		_carry_seen = carry
+		_carry_seen_ok = (carry as Object).has_method(&"fired") and (carry as Object).has_method(&"set_class")
+	return carry if _carry_seen_ok else null
 
 
 ## Gives the person's carry the class of the gun in hand when either changes, and the reload and switch flags.
@@ -678,9 +937,18 @@ func _tell_carry() -> void:
 	if carry != _carry or _carry_for != _id:
 		_carry = carry
 		_carry_for = _id
+		_told_reloading = -1
+		_told_switching = -1
 		carry.call(&"set_class", carry_class(_art))
-	carry.set(&"reloading", _reloading)
-	carry.set(&"switching", _switching)
+	# Written when they change: nothing else writes them, and two property sets by name a frame per gun added up.
+	var reloading := int(_reloading)
+	if reloading != _told_reloading or not person_cache:
+		_told_reloading = reloading
+		carry.set(&"reloading", _reloading)
+	var switching := int(_switching)
+	if switching != _told_switching or not person_cache:
+		_told_switching = switching
+		carry.set(&"switching", _switching)
 
 
 ## The carry class (gs-player-char's `GSHumanoidCarry.CLASSES`) [param art] is held as; see [code]aw_carry_class.gd[/code].
