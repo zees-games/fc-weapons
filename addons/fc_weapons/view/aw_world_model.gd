@@ -172,24 +172,6 @@ func equipped() -> StringName:
 	return _id
 
 
-## Where this weapon's muzzle is in the world, for an effect a watcher can see.
-func muzzle_transform() -> Transform3D:
-	if _weapon == null or _art == null:
-		return global_transform
-
-	var distance := _art.muzzle_distance
-
-	if distance <= 0.0:
-		distance = AwModelCache.muzzle_distance(_art.model_path, _art.model_forward)
-
-	distance = maxf(distance, float(_dressed.get("reach", 0.0)))  # perf-lint: allow dynamic_call Dictionary.get (the fitted optic's row)
-
-	return _weapon.global_transform * Transform3D(
-		Basis.IDENTITY,
-		_art.model_forward.normalized() * distance + _art.muzzle_offset
-	)
-
-
 # --- Being told what happened -----------------------------------------------
 
 ## A charged weapon's draw, 0 to 1, from the snapshot. Builds the ball on the first charge.
@@ -266,30 +248,6 @@ func throw() -> void:
 		person.call(&"swing", &"slash")
 
 
-## The person this hand belongs to: the nearest node above it that answers both `swing(which)` and `set_hold(kind)`, which gs-player-char's figure does.
-## Asked for a throw only, and duck-typed for [method attach_to]'s reason: every game already plays the slash on a swing itself, and the figure has no throw clip,
-## so empty-handed arms are what a thrown weapon is held with.
-func _person() -> Object:
-	if _owner_ok and person_cache and is_instance_valid(_owner_cache):
-		return _owner_cache
-	if _owner_cache != null and is_instance_valid(_owner_cache) and _owner_cache is Node and (_owner_cache as Node).is_ancestor_of(self):
-		_owner_ok = true
-		return _owner_cache
-	_owner_cache = null
-	_owner_ok = false
-	var node := get_parent()
-	var depth := 0
-	while node != null and depth < 10:
-		if node.has_method(&"swing") and node.has_method(&"set_hold"):
-			_owner_cache = node
-			_owner_ok = true
-			_person_grips = node.has_method(&"set_support_grip")  # perf-lint: allow dynamic_call once per owner, cached
-			return node
-		node = node.get_parent()
-		depth += 1
-	return null
-
-
 ## How far through the swing or throw playing, 0 to 1; 1 when none is.
 func action_fraction() -> float:
 	return _action
@@ -333,11 +291,6 @@ func on_reloading(reloading: bool) -> void:
 		_detach_magazine()
 	_reloading = reloading
 	_tell_carry()
-
-
-## How far into the watcher's reload, 0 to 1 per cycle; -1 when none is showing.
-func reload_fraction() -> float:
-	return fposmod(_reload_time / _reload_period, 1.0) if _reload_blend > 0.0 else -1.0
 
 
 ## One cycle of the support hand: the weapon's whole reload, or one round of a reload by the round.
