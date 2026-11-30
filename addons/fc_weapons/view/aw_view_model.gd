@@ -690,7 +690,7 @@ static var _parts_warmed := false
 var _prewarm_stage := -1
 
 ## The Dictionary [method AwAdsRules.strafe_for] refills every frame for the pose (no new one a frame).
-var _strafe_into: Dictionary = {}
+var _strafe_into: Dictionary = {}  # perf-lint: allow untyped_array AwAdsRules.strafe_for refills it (mixed float rows)
 ## Reload parts [method prewarm_step] still has to build and drop, one a call.
 var _parts_left: Array = []
 ## The parts' material kinds go first, one shader compile a call: the cell built and dressed in one call was a

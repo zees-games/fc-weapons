@@ -622,10 +622,10 @@ func _hold_kernel() -> Object:
 
 
 ## The holder's transform from the kernel, given what the script settled this frame; the same inputs the script path reads.
-func _hold_natively(acting: bool, looking: bool, looked: Array) -> Transform3D:
+func _hold_natively(acting: bool, looking: bool, looked: Array[Vector3]) -> Transform3D:
 	if _hold_keys_dirty:
 		_hold_keys_dirty = false
-		_hold_native.call(&"set_keys", _key_rows(_action_keys))
+		_hold_native.call(&"set_keys", _key_rows(_action_keys))  # perf-lint: allow dynamic_call GSSimWorldHold is made through ClassDB (optional library); keys change per action
 	var sprint := _sprint if _art != null else 0.0
 	var sprint_offset := Vector3.ZERO
 	var sprint_degrees := Vector3.ZERO
@@ -633,17 +633,23 @@ func _hold_natively(acting: bool, looking: bool, looked: Array) -> Transform3D:
 		var carry := _sprint_world()
 		sprint_offset = carry[0]
 		sprint_degrees = carry[1]
-	return _hold_native.call(&"hold", acting, _action, looking, looked[0], looked[1],
+	return _hold_native.call(&"hold", acting, _action, looking, looked[0], looked[1],  # perf-lint: allow dynamic_call GSSimWorldHold is made through ClassDB (optional library)
 		_reload_blend if _carry == null else 0.0, _rest(), sprint, sprint_offset, sprint_degrees,
 		_wall_amount * wall_tilt_per_m, _kick + _wall_amount)
 
 
 ## The art's sprint carry at full blend: its own offset and degrees, or its pose's. Needs [member _art].
-func _sprint_world() -> Array:
+func _sprint_world() -> Array[Vector3]:
 	var own_offset := _art.sprint_world_offset.is_finite()
 	var own_turn := _art.sprint_world_rotation.is_finite()
-	var base: Array = AwWeaponArtTable.sprint_world(_art.pose) if not (own_offset and own_turn) else _NO_SPRINT
-	return [_art.sprint_world_offset if own_offset else base[0], _art.sprint_world_rotation if own_turn else base[1]]
+	var base: Array = AwWeaponArtTable.sprint_world(_art.pose) if not (own_offset and own_turn) else _NO_SPRINT  # perf-lint: allow untyped_array AwWeaponArtTable.sprint_world's row
+	_sprint_world_out[0] = _art.sprint_world_offset if own_offset else base[0]
+	_sprint_world_out[1] = _art.sprint_world_rotation if own_turn else base[1]
+	return _sprint_world_out
+
+
+## [method _sprint_world]'s answer, refilled each call: [offset, degrees]. Read it before the next call.
+var _sprint_world_out: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 
 
 ## The art said it changed ([signal Resource.changed]; an edit that should show live calls its
@@ -657,30 +663,30 @@ func _on_art_changed() -> void:
 ## Posts this frame's row to the ticker [param via]: the support hand when [member _row_flags] asks for it, and the
 ## holder's pose when [param posed] (the same inputs [method _hold_natively] passes). The slot is told about a new
 ## person, art, support point or action keys first. The ticker's step runs it and calls [method _finish_frame].
-func _post_row(via: Variant, looked: Array, posed: bool) -> void:
+func _post_row(via: Variant, looked: Array[Vector3], posed: bool) -> void:
 	var batch: Object = via.batch
 	if _batch_slot < 0 or batch != _batch:
 		_batch = batch
-		_batch_slot = batch.call(&"open", _holder)
+		_batch_slot = batch.call(&"open", _holder)  # perf-lint: allow dynamic_call GSSimWorldHoldBatch is optional (ClassDB); once per slot
 		_batch_person = null
 		_batch_art_set = false
 		_batch_keys_dirty = true
 		_hold_row.resize(ROW_SIZE)
 		if not via.support_keys_set:
 			via.support_keys_set = true
-			batch.call(&"set_support_keys", _key_rows(RELOAD_SUPPORT_KEYS))
+			batch.call(&"set_support_keys", _key_rows(RELOAD_SUPPORT_KEYS))  # perf-lint: allow dynamic_call once per batch
 	if _row_flags & ROW_SUPPORT and _owner_cache != _batch_person:
 		_batch_person = _owner_cache
-		batch.call(&"set_person", _batch_slot, _owner_cache)
+		batch.call(&"set_person", _batch_slot, _owner_cache)  # perf-lint: allow dynamic_call only when the person changes
 	if not _batch_art_set or _art != _batch_art or _support_local != _batch_support:
 		_batch_art_set = true
 		_batch_art = _art
 		_batch_support = _support_local
-		var carry: Array = _sprint_world() if _art != null else [Vector3.ZERO, Vector3.ZERO]
-		batch.call(&"set_art", _batch_slot, _rest(), carry[0], carry[1], _support_local)
+		var carry: Array[Vector3] = _sprint_world() if _art != null else _NO_CARRY
+		batch.call(&"set_art", _batch_slot, _rest(), carry[0], carry[1], _support_local)  # perf-lint: allow dynamic_call only when the art changes
 	if posed and _batch_keys_dirty:
 		_batch_keys_dirty = false
-		batch.call(&"set_keys", _batch_slot, _key_rows(_action_keys))
+		batch.call(&"set_keys", _batch_slot, _key_rows(_action_keys))  # perf-lint: allow dynamic_call only when the action keys change
 	_hold_row[0] = _batch_slot
 	_hold_row[1] = _row_flags
 	if posed:
@@ -704,12 +710,21 @@ func _post_row(via: Variant, looked: Array, posed: bool) -> void:
 
 
 ## Action keys as the kernels take them: seven floats a key (time, position, degrees).
-static func _key_rows(keys: Array) -> PackedFloat64Array:
+static func _key_rows(keys: Array) -> PackedFloat64Array:  # perf-lint: allow untyped_array key rows mix a float and Vectors
 	var rows := PackedFloat64Array()
-	for key: Array in keys:
+	rows.resize(keys.size() * 7)
+	var i := 0
+	for key: Array in keys:  # perf-lint: allow untyped_array key rows mix a float and Vectors
 		var pos: Vector3 = key[1]
 		var rot: Vector3 = key[2]
-		rows.append_array([float(key[0]), pos.x, pos.y, pos.z, rot.x, rot.y, rot.z])
+		rows[i] = float(key[0])
+		rows[i + 1] = pos.x
+		rows[i + 2] = pos.y
+		rows[i + 3] = pos.z
+		rows[i + 4] = rot.x
+		rows[i + 5] = rot.y
+		rows[i + 6] = rot.z
+		i += 7
 	return rows
 
 
@@ -852,7 +867,7 @@ func _sprint_carry() -> void:
 		return
 	var own_offset := _art.sprint_world_offset.is_finite()
 	var own_turn := _art.sprint_world_rotation.is_finite()
-	var base: Array = AwWeaponArtTable.sprint_world(_art.pose) if not (own_offset and own_turn) else _NO_SPRINT
+	var base: Array = AwWeaponArtTable.sprint_world(_art.pose) if not (own_offset and own_turn) else _NO_SPRINT  # perf-lint: allow untyped_array AwWeaponArtTable.sprint_world's row
 	var offset: Vector3 = _art.sprint_world_offset if own_offset else base[0]
 	var degrees: Vector3 = _art.sprint_world_rotation if own_turn else base[1]
 	degrees *= _sprint
@@ -860,7 +875,8 @@ func _sprint_carry() -> void:
 	_sprint_turn = Basis.from_euler(Vector3(deg_to_rad(degrees.x), deg_to_rad(degrees.y), deg_to_rad(degrees.z)))
 
 
-const _NO_SPRINT: Array = []
+const _NO_SPRINT: Array = []  # perf-lint: allow untyped_array matches AwWeaponArtTable.sprint_world's row
+const _NO_CARRY: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 
 
 ## Whether the art held now takes a support hand ([member _two_art]); asked again after an equip, a model or an art edit.

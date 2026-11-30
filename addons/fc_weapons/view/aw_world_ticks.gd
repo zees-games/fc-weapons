@@ -45,7 +45,7 @@ func post(model: Node, row: PackedFloat64Array, posed: bool) -> void:
 
 ## Runs [param models]' frames the way the ticker does, with the native step, outside the tree's
 ## frame: for a bench and a suite that step guns with a fixed delta.
-func advance_all(models: Array, delta: float) -> void:
+func advance_all(models: Array, delta: float) -> void:  # perf-lint: allow untyped_array bench and suite entry, not the frame
 	var via: Node = self if batch != null else null
 	for model: Variant in models:
 		model._batch_via = via
@@ -56,7 +56,7 @@ func advance_all(models: Array, delta: float) -> void:
 
 func _flush() -> void:
 	if not _rows.is_empty():
-		batch.call(&"step", _rows)
+		batch.call(&"step", _rows)  # perf-lint: allow dynamic_call GSSimWorldHoldBatch is optional (ClassDB); one call a frame for every gun
 		_rows.clear()
 	for model: Variant in _posed:
 		if is_instance_valid(model):

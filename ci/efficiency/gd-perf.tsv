@@ -190,7 +190,6 @@ addons/fc_weapons/view/aw_view_model_reload.gd::_default_reload_keys::untyped_ar
 addons/fc_weapons/view/aw_view_model_reload.gd::_fire_cues::untyped_array	1
 addons/fc_weapons/view/aw_view_model_reload.gd::reload_cue_plan::untyped_array	1
 addons/fc_weapons/view/aw_view_model_scope.gd::<members>::untyped_array	2
-addons/fc_weapons/view/aw_view_model_scope.gd::scope_ocular_points::alloc	2
 addons/fc_weapons/view/aw_view_model_scope.gd::scope_ocular_points::untyped_array	1
 addons/fc_weapons/view/aw_view_model_scope.gd::scope_style::untyped_array	2
 addons/fc_weapons/view/aw_view_model_scope.gd::zoom_scales::untyped_array	1
@@ -214,7 +213,7 @@ addons/fc_weapons/view/aw_weapon_pose.gd::_start_action::untyped_array	1
 addons/fc_weapons/view/aw_weapon_pose.gd::describe::untyped_array	1
 addons/fc_weapons/view/aw_weapon_pose.gd::offset::untyped_array	1
 addons/fc_weapons/view/aw_weapon_pose.gd::throw::untyped_array	1
-addons/fc_weapons/view/aw_weapon_pose_keys.gd::sample_keys::untyped_array	5
+addons/fc_weapons/view/aw_weapon_pose_keys.gd::sample_keys::untyped_array	1
 addons/fc_weapons/view/aw_weapon_pose_tunables.gd::<members>::untyped_array	9
 addons/fc_weapons/view/aw_weapon_pose_tunables.gd::apply_kick::untyped_array	1
 addons/fc_weapons/view/aw_weapon_pose_tunables.gd::kick_defaults::untyped_array	1
@@ -236,4 +235,3 @@ addons/fc_weapons/view/aw_world_model.gd::_walk_for_carrier_fx::dynamic_call	1
 addons/fc_weapons/view/aw_world_model.gd::describe::untyped_array	1
 addons/fc_weapons/view/aw_world_model_fit.gd::<members>::untyped_array	1
 addons/fc_weapons/view/aw_world_model_ticking.gd::_world_ticks::dynamic_call	1
-addons/fc_weapons/view/aw_world_ticks.gd::<members>::untyped_array	1

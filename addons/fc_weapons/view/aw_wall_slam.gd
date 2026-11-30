@@ -106,15 +106,15 @@ static func probe_from(space: PhysicsDirectSpaceState3D, eye: Transform3D, reach
 	var best := INF
 	var best_normal := Vector3.ZERO
 	for dir: Vector3 in [muzzle_dir, forward]:
-		# Exclusions are assigned whole: query.exclude hands back a copy, so appending to it excluded nothing.
-		var skip: Array[RID] = exclude.duplicate()
-		var query := PhysicsRayQueryParameters3D.create(from, from + dir * (reach + margin), mask, skip)
+		var query := PhysicsRayQueryParameters3D.create(from, from + dir * (reach + margin), mask, exclude)  # the query copies the list
 		query.collide_with_areas = false
 		for _hop in range(8):
 			var found := space.intersect_ray(query)
 			if found.is_empty():
 				break
 			if ignore_characters and found["collider"] is CharacterBody3D:
+				# Exclusions are assigned whole: query.exclude hands back a copy, so appending to it excluded nothing.
+				var skip: Array[RID] = query.exclude
 				skip.append(found["rid"])
 				query.exclude = skip
 				continue
@@ -154,8 +154,7 @@ static func probe_sides(space: PhysicsDirectSpaceState3D, eye: Transform3D, reac
 	var sides := {"up": 0.0, "down": 0.0, "left": 0.0, "right": 0.0}
 	for key: String in offsets:
 		var dir: Vector3 = (muzzle_dir * reach + (offsets[key] as Vector3) * spread).normalized()
-		var skip: Array[RID] = exclude.duplicate()
-		var q := PhysicsRayQueryParameters3D.create(from, from + dir * (reach + margin), mask, skip)
+		var q := PhysicsRayQueryParameters3D.create(from, from + dir * (reach + margin), mask, exclude)  # the query copies the list
 		q.collide_with_areas = false
 		var d := INF
 		for _hop in range(8):
@@ -163,6 +162,7 @@ static func probe_sides(space: PhysicsDirectSpaceState3D, eye: Transform3D, reac
 			if f.is_empty():
 				break
 			if ignore_characters and f["collider"] is CharacterBody3D:
+				var skip: Array[RID] = q.exclude
 				skip.append(f["rid"])
 				q.exclude = skip
 				continue
@@ -208,8 +208,7 @@ static func _sweep(space: PhysicsDirectSpaceState3D, from: Vector3, dir: Vector3
 	q.transform = Transform3D(Basis.IDENTITY, from)
 	q.motion = dir * maxf(length - radius, 0.0)
 	q.collision_mask = mask
-	var skip: Array[RID] = exclude.duplicate()
-	q.exclude = skip
+	q.exclude = exclude  # the setter copies it into the query
 	for _hop in range(4):
 		var fractions := space.cast_motion(q)
 		if fractions.size() < 2 or fractions[0] >= 1.0:
@@ -218,11 +217,13 @@ static func _sweep(space: PhysicsDirectSpaceState3D, from: Vector3, dir: Vector3
 		var probe_q := _sweep_probe
 		probe_q.transform = Transform3D(Basis.IDENTITY, at)
 		probe_q.collision_mask = mask
-		probe_q.exclude = skip
+		probe_q.exclude = q.exclude
 		var rest := space.get_rest_info(probe_q)
 		if ignore_characters and not rest.is_empty():
 			var body := instance_from_id(int(rest.get("collider_id", 0)))  # perf-lint: allow dynamic_call Dictionary.get (rest info)
 			if body is CharacterBody3D:
+				# Exclusions are assigned whole: q.exclude hands back a copy, so appending to it excluded nothing.
+				var skip: Array[RID] = q.exclude
 				skip.append(rest["rid"])
 				q.exclude = skip
 				continue
