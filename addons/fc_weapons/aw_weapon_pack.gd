@@ -13,7 +13,7 @@ const THROWN := "res://addons/gs_weapon/behaviour/gs_weapon_thrown.gd"
 const BEAM := "res://addons/gs_weapon/behaviour/gs_weapon_beam.gd"
 const MELEE := "res://addons/gs_weapon/behaviour/gs_weapon_melee.gd"
 ## Optional: a host with a view rig gets its kick numbers into each gun's params, so a profile can tune them.
-const POSE_SCRIPT := "res://addons/fc_weapons/view/aw_weapon_pose.gd"
+const POSE_SCRIPT := "res://addons/fc_weapons/view/aw_weapon_pose_state.gd"
 
 const SLOT_MELEE := 1
 const SLOT_SIDEARM := 2
