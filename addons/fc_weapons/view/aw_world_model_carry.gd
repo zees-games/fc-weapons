@@ -1,0 +1,349 @@
+@tool
+extends "aw_world_model_state.gd"
+
+## [AwWorldModel]'s wall pull-back, sprint carry, support hand and carrier handling, split out to keep each file small.
+
+
+## Metres the gun must be pulled back for a wall [param hit] away from a ray that starts [param arm] behind the hand (INF for none).
+static func wall_pull(hit: float, gun_length: float, arm: float = WALL_ARM, margin: float = WALL_MARGIN, max_pull: float = 0.3) -> float:
+	if not is_finite(hit) or not is_finite(gun_length):
+		return 0.0
+	return clampf(arm + gun_length + margin - hit, 0.0, maxf(max_pull, 0.0))
+
+
+## Probes forward from behind the hand every [constant WALL_PROBE_EVERY] and eases toward the answer.
+func _advance_wall(delta: float) -> void:
+	_wall_clock += delta
+	if wall_response and _wall_clock >= WALL_PROBE_EVERY and _weapon != null and _weapon.visible and is_inside_tree():
+		_wall_still += _wall_clock
+		_wall_clock = 0.0
+		_wall_target = _probe_wall()
+	elif not wall_response or _weapon == null:
+		_wall_target = 0.0
+	_wall_amount = lerpf(_wall_amount, _wall_target, 1.0 - exp(-wall_rate * clampf(delta, 0.0, 0.25)))
+	if _wall_target == 0.0 and _wall_amount < 0.002:
+		_wall_amount = 0.0
+
+## Seconds a hand that has not moved since the last probe keeps that answer, so a door closing in front of a still
+## player still shows within this long.
+const WALL_STILL_SECONDS := 0.5
+
+var _wall_query: PhysicsRayQueryParameters3D
+## The probe's exclusions, assigned whole: [code]query.exclude[/code] hands back a copy, so appending to it excluded nothing.
+## The carrier's body first (looked up once per tree entry), then any character a hop passed this probe.
+var _wall_exclude: Array[RID] = []
+var _wall_carrier := RID()
+var _wall_carrier_known := false
+var _wall_exclude_grown := true
+## The last probe's ray start and direction, its answer and the seconds since it was asked of the physics server.
+var _wall_from := Vector3.INF
+var _wall_forward := Vector3.ZERO
+var _wall_last := 0.0
+var _wall_still := 0.0
+
+
+func _probe_wall() -> float:
+	var world := get_world_3d()
+	if world == null:
+		return 0.0
+	var person := _person()
+	var facing: Node3D = person if person is Node3D else self
+	var forward := -facing.global_basis.z
+	forward.y = 0.0
+	if forward.length_squared() < 0.0001:
+		return 0.0
+	forward = forward.normalized()
+	var hand := _holder.global_position
+	var from := hand - forward * WALL_ARM
+	if from == _wall_from and forward == _wall_forward and _wall_still < WALL_STILL_SECONDS:
+		return _wall_last
+	_wall_from = from
+	_wall_forward = forward
+	_wall_still = 0.0
+	_wall_last = _cast_wall(world.direct_space_state, from, forward, hand.distance_to(muzzle_transform().origin))
+	return _wall_last
+
+
+## The pull for a ray from [param from] along [param forward], past the carrier's own body and any character.
+func _cast_wall(space: PhysicsDirectSpaceState3D, from: Vector3, forward: Vector3, length: float) -> float:
+	if _wall_query == null:
+		_wall_query = PhysicsRayQueryParameters3D.new()  # perf-lint: allow alloc made once, then reused
+		_wall_query.collide_with_areas = false
+	var query := _wall_query
+	query.from = from
+	query.to = from + forward * (WALL_ARM + length + WALL_MARGIN)
+	query.collision_mask = wall_mask
+	if not _wall_carrier_known:
+		_wall_carrier_known = true
+		var body := _carrier_body()
+		_wall_carrier = (body as CollisionObject3D).get_rid() if body is CollisionObject3D else RID()
+		_wall_exclude_grown = true
+	if _wall_exclude_grown:
+		_wall_exclude_grown = false
+		_wall_exclude.clear()
+		if _wall_carrier.is_valid():
+			_wall_exclude.append(_wall_carrier)
+		query.exclude = _wall_exclude
+	for _hop in range(6):
+		var found := space.intersect_ray(query)
+		if found.is_empty():
+			return 0.0
+		if found["collider"] is CharacterBody3D:
+			_wall_exclude.append(found["rid"])
+			query.exclude = _wall_exclude
+			_wall_exclude_grown = true
+			continue
+		return wall_pull(from.distance_to(found["position"]), length, WALL_ARM, WALL_MARGIN, wall_max_pull)
+	return 0.0
+
+
+## The pull-back now, for a suite and a tool.
+func wall_amount() -> float:
+	return _wall_amount
+
+
+## The art's third-person transform, scaled by its pose's share of the figure's hand scale.
+func _rest() -> Transform3D:
+	if _art == null:
+		return Transform3D.IDENTITY
+	var rest := _art.world_transform()
+	return Transform3D(rest.basis.scaled(Vector3.ONE * AwWeaponArtTable.pose_world_factor(_art.pose)), rest.origin)
+
+
+## The sprint carry at the current blend into [member _sprint_offset] and [member _sprint_turn], in the hand's frame, about the grip.
+func _sprint_carry() -> void:
+	if _art == null or _sprint <= 0.0:
+		_sprint_offset = Vector3.ZERO
+		_sprint_turn = Basis.IDENTITY
+		return
+	var own_offset := _art.sprint_world_offset.is_finite()
+	var own_turn := _art.sprint_world_rotation.is_finite()
+	var base: Array = AwWeaponArtTable.sprint_world(_art.pose) if not (own_offset and own_turn) else _NO_SPRINT  # perf-lint: allow untyped_array AwWeaponArtTable.sprint_world's row
+	var offset: Vector3 = _art.sprint_world_offset if own_offset else base[0]
+	var degrees: Vector3 = _art.sprint_world_rotation if own_turn else base[1]
+	degrees *= _sprint
+	_sprint_offset = offset * _sprint
+	_sprint_turn = Basis.from_euler(Vector3(deg_to_rad(degrees.x), deg_to_rad(degrees.y), deg_to_rad(degrees.z)))
+
+
+const _NO_SPRINT: Array = []  # perf-lint: allow untyped_array matches AwWeaponArtTable.sprint_world's row
+const _NO_CARRY: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+
+
+## Whether the art held now takes a support hand ([member _two_art]); asked again after an equip, a model or an art edit.
+var _two_known := false
+var _two_art := false
+
+
+## Reads the person's sprint blend and tells it where the support hand goes: every frame, because the holder moves.
+func _follow_person(batching: bool = false) -> void:
+	var person := _person()
+	if person == null:
+		_sprint = 0.0
+		_carry = null
+		return
+	_tell_carry()
+	var blend: Variant = person.get(&"sprint_blend")
+	_sprint = clampf(float(blend), 0.0, 1.0) if blend != null else 0.0
+	if not (_person_grips if person_cache else person.has_method(&"set_support_grip")):
+		return
+	if not _two_known:
+		_two_known = true
+		_two_art = _art != null and _support_local.is_finite() \
+			and (_art.hands == 2 or (_art.hands == 0 and AwWeaponArtTable.pose_two_handed(_art.pose)))
+	var two := _two_art and _weapon != null and visible and _weapon.visible
+	if two and batching:
+		# The ticker's step computes _support_world natively and calls set_support_grip.
+		_row_flags |= ROW_SUPPORT
+		_support_sent = true
+	elif two:
+		person.call(&"set_support_grip", _support_world())
+		_support_sent = true
+	else:
+		_send_support(false)
+
+
+## The support hand's point in the world: on the fore-end, or on the reload's path (well, belt) while one shows.
+func _support_world() -> Vector3:
+	var fore := _holder.global_transform * _support_local
+	if _reload_blend <= 0.0:
+		return fore
+	var well := _holder.global_transform * (_support_local * 0.45)
+	var belt := well + Vector3.DOWN * 0.28
+	var at: Vector3 = AwWeaponPose.sample_field(RELOAD_SUPPORT_KEYS, reload_fraction(), 1)
+	var path := fore.lerp(well, clampf(at.x, 0.0, 1.0)).lerp(belt, clampf(at.y, 0.0, 1.0))
+	return fore.lerp(path, smoothstep(0.0, 1.0, _reload_blend))
+
+
+## The person's carry, if it has one and [member person_carry] is on (or [param any]): an object answering `fired`
+## and `set_class` on its `carry` property.
+func _person_carry(any: bool = false) -> Object:
+	var person := _person()
+	if person == null or not (person_carry or any):
+		return null
+	var carry: Variant = person.get(&"carry")
+	if not (carry is Object):
+		return null
+	if not person_cache or not is_same(carry, _carry_seen):
+		_carry_seen = carry
+		_carry_seen_ok = (carry as Object).has_method(&"fired") and (carry as Object).has_method(&"set_class")
+	return carry if _carry_seen_ok else null
+
+
+## Gives the person's carry the class of the gun in hand when either changes, and the reload and switch flags.
+func _tell_carry() -> void:
+	var carry := _person_carry(true)
+	if carry != null and not person_carry:
+		if _carry_for != &"off":
+			carry.call(&"set_class", null)
+			_carry_for = &"off"
+		carry = null
+	if carry == null:
+		_carry = null
+		return
+	if carry != _carry or _carry_for != _id:
+		_carry = carry
+		_carry_for = _id
+		_told_reloading = -1
+		_told_switching = -1
+		carry.call(&"set_class", carry_class(_art))
+	# Written when they change: nothing else writes them, and two property sets by name a frame per gun added up.
+	var reloading := int(_reloading)
+	if reloading != _told_reloading or not person_cache:
+		_told_reloading = reloading
+		carry.set(&"reloading", _reloading)
+	var switching := int(_switching)
+	if switching != _told_switching or not person_cache:
+		_told_switching = switching
+		carry.set(&"switching", _switching)
+
+
+## The carry class (gs-player-char's `GSHumanoidCarry.CLASSES`) [param art] is held as; see [code]aw_carry_class.gd[/code].
+static func carry_class(art: AwWeaponVisual) -> Variant:
+	return CarryClass.of(art)
+
+
+func _send_support(_on: bool) -> void:
+	if not _support_sent:
+		return
+	_support_sent = false
+	var person := _person()
+	if person != null and person.has_method(&"set_support_grip"):
+		person.call(&"set_support_grip", Vector3.INF)
+
+
+func _show_in_hand(shown: bool) -> void:
+	if _weapon != null and _weapon.visible != shown:
+		_weapon.visible = shown
+	for part in _attachments:
+		if part.visible != shown:
+			part.visible = shown
+
+
+# --- Internals --------------------------------------------------------------
+
+## The effects node, taken from [AwFxPool] the first time this hand fires, or built then
+## when no pool has one parked.
+func _shot_fx() -> AwShotFx:
+	if _fx != null and is_instance_valid(_fx):
+		# Read every shot, not only at creation: a game that turns sounds off after the
+		# first shot (a settings change) would otherwise keep hearing them.
+		_fx.sounds = sounds
+		return _fx
+
+	_fx = AwFxPool.take_shot_fx()
+	if _fx == null:
+		_fx = AwShotFx.new()
+	_fx.name = "ShotFx"
+	_fx.sounds = sounds
+	add_child(_fx)
+	_fx.exclude_carrier(_carrier_body())
+	return _fx
+
+
+## The nearest physics body above this hand: the character carrying it, whose own capsule
+## the barrel starts inside.
+func _carrier_body() -> Node:
+	var node := get_parent()
+	var depth := 0
+
+	while node != null and depth < 8:
+		if node is CollisionObject3D:
+			return node
+		node = node.get_parent()
+		depth += 1
+
+	return null
+
+
+## Whether a first-person rig with its own effects carries this hand on this machine. Asked of the tree, not configured:
+## a game that forgot to switch the local player's world model off would play every shot twice. Kept until [member rig_epoch]
+## moves or this model does, because the walk visits every sibling of every ancestor and a watcher asks on every shot.
+func _carrier_draws_its_own() -> bool:
+	if _draws_own_epoch == rig_epoch:
+		return _draws_own
+	_draws_own = _walk_for_carrier_fx()
+	_draws_own_epoch = rig_epoch
+	return _draws_own
+
+
+func _walk_for_carrier_fx() -> bool:
+	var node := get_parent()
+	var depth := 0
+
+	while node != null and depth < 8:
+		for child in node.get_children():
+			# By method, not by class: the rig names this script, so naming the rig here closed a parser cycle.
+			if child.has_method(&"shot_fx") and child.call(&"shot_fx") != null:
+				return true
+		node = node.get_parent()
+		depth += 1
+
+	return false
+
+
+## Where this weapon's muzzle is in the world, for an effect a watcher can see.
+func muzzle_transform() -> Transform3D:
+	if _weapon == null or _art == null:
+		return global_transform
+
+	var distance := _art.muzzle_distance
+
+	if distance <= 0.0:
+		distance = AwModelCache.muzzle_distance(_art.model_path, _art.model_forward)
+
+	distance = maxf(distance, float(_dressed.get("reach", 0.0)))  # perf-lint: allow dynamic_call Dictionary.get (the fitted optic's row)
+
+	return _weapon.global_transform * Transform3D(
+		Basis.IDENTITY,
+		_art.model_forward.normalized() * distance + _art.muzzle_offset
+	)
+
+
+## The person this hand belongs to: the nearest node above it that answers both `swing(which)` and `set_hold(kind)`, which gs-player-char's figure does.
+## Asked for a throw only, and duck-typed for [method attach_to]'s reason: every game already plays the slash on a swing itself, and the figure has no throw clip,
+## so empty-handed arms are what a thrown weapon is held with.
+func _person() -> Object:
+	if _owner_ok and person_cache and is_instance_valid(_owner_cache):
+		return _owner_cache
+	if _owner_cache != null and is_instance_valid(_owner_cache) and _owner_cache is Node and (_owner_cache as Node).is_ancestor_of(self):
+		_owner_ok = true
+		return _owner_cache
+	_owner_cache = null
+	_owner_ok = false
+	var node := get_parent()
+	var depth := 0
+	while node != null and depth < 10:
+		if node.has_method(&"swing") and node.has_method(&"set_hold"):
+			_owner_cache = node
+			_owner_ok = true
+			_person_grips = node.has_method(&"set_support_grip")  # perf-lint: allow dynamic_call once per owner, cached
+			return node
+		node = node.get_parent()
+		depth += 1
+	return null
+
+
+## How far into the watcher's reload, 0 to 1 per cycle; -1 when none is showing.
+func reload_fraction() -> float:
+	return fposmod(_reload_time / _reload_period, 1.0) if _reload_blend > 0.0 else -1.0

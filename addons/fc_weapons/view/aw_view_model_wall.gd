@@ -169,7 +169,10 @@ func _drawn_gun_world_share() -> float:
 			if found.is_empty():
 				break
 			if wall_ignore_characters and found["collider"] is CharacterBody3D:
-				query.exclude.append(found["rid"])
+				# Exclusions are assigned whole: query.exclude hands back a copy, so appending to it excluded nothing.
+				var skip: Array[RID] = query.exclude
+				skip.append(found["rid"])
+				query.exclude = skip
 				continue
 			share = minf(share, eye.distance_to(found["position"]) / length)
 			break
