@@ -74,7 +74,7 @@ func _detach_magazine() -> void:
 	var box := MagCarve.recall(_art.model_path)
 	if box.size == Vector3.ZERO:
 		return
-	_mag = MagCarve.carve(_weapon, _holder, Transform3D.IDENTITY, box, "%s|%s" % [_art.model_path, box])
+	_mag = MagCarve.carve(_weapon, _holder, Transform3D.IDENTITY, box, MagCarve.key_of(_art.model_path, box))
 	if _mag != null:
 		_mag_local = _mag.transform
 		_apply_shadows()

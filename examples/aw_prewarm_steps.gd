@@ -35,24 +35,26 @@ func _ready() -> void:
 		while began:
 			call += 1
 			var stage := view._prewarm_stage
+			var part: StringName = view._parts_left.front() if not view._parts_left.is_empty() else &""
 			if stage == 2 and probe:
 				_probe_fit(view, role)
 			t = Time.get_ticks_usec()
 			var more := view.prewarm_step()
 			ms = (Time.get_ticks_usec() - t) / 1000.0
-			_report(role, call, stage, ms)
+			_report(role, call, stage, ms, part)
 			if ms > worst:
 				worst = ms
-				worst_at = "%s stage %d" % [role, stage]
+				worst_at = "%s stage %d %s" % [role, stage, part]
 			if not more:
 				break
 	print("PREWARM_STEPS_MAX %.1f %s" % [worst, worst_at])
 	get_tree().quit(0)
 
 
-func _report(role: StringName, call: int, stage: int, ms: float) -> void:
+## [param part] names the reload part a stage -1 call warms (empty for the others).
+func _report(role: StringName, call: int, stage: int, ms: float, part: StringName = &"") -> void:
 	if ms >= over_ms:
-		print("PREWARM_STEP %s call %d stage %d %.1f ms" % [role, call, stage, ms])
+		print("PREWARM_STEP %s call %d stage %d %.1f ms %s" % [role, call, stage, ms, part])
 
 
 ## With --probe: the parts of the sight fit (stage 2) timed one by one, before the stage runs them again.

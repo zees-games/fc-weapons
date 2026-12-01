@@ -313,45 +313,45 @@ const MAG_BOXES := {
 	"bullpup.glb": [],
 }
 
-func _carve_magazine(art: AwWeaponVisual) -> void:
+## The magazine's box in holder space (empty AABB: none), split out unless [param box_only] (a stepped prewarm splits later).
+func _carve_magazine(art: AwWeaponVisual, box_only := false) -> AABB:
 	_carved = null
 	if art.hide_during_reload != &"" or art.has_magazine() or _weapon == null or feel_rules.reload_detail <= 0.0:
-		return
+		return AABB()
 	var style := ReloadSequence.style_of(art)
 	if style not in [&"magazine", &"pistol", &"cell", &"belt"]:
-		return
-	var to_aim := _holder.transform
-	var well: Variant = _well if _has_well and art.reload.is_empty() else null
-	var anchors := ReloadSequence.anchors_for(_grip_at, _fore_at, to_aim * (_weapon.transform * _muzzle), well, art.reload.get("anchors", {}), to_aim)
-	var seq := ReloadSequence.new()
-	seq.compose(art, anchors, 30, 15)
-	var ps: float = seq.prop_scale
-	var box := AABB()
+		return AABB()
+	var box: AABB
 	var held: Variant = MAG_BOXES.get(art.model_path.get_file(), null)
-	if held is Array and (held as Array).is_empty():
-		return
-	if style == &"belt" and held == null and art.reload.get("mag_box", null) == null:
-		return
 	var given: Variant = art.reload.get("mag_box", null)
+	if (held is Array and (held as Array).is_empty()) or (style == &"belt" and held == null and given == null):
+		return AABB()
 	if held is Array and given == null:
 		var h: Array = held
 		box = AABB(Vector3(h[0], h[1], h[2]), Vector3(h[3] - h[0], h[4] - h[1], h[5] - h[2]))
-		MagCarve.remember(art.model_path, box)
-		_carved = MagCarve.carve(_weapon, _holder, Transform3D.IDENTITY, box, "%s|%s" % [art.model_path, box])
-		if _carved != null:
-			_set_on_top(_carved)
-		return
-	if given is Array and (given as Array).size() == 6:
-		var g: Array = given
-		box = AABB(Vector3(g[0], g[1], g[2]), Vector3(g[3] - g[0], g[4] - g[1], g[5] - g[2]))
 	else:
-		var w: Vector3 = anchors[&"well"]
-		var half := Vector3(0.03, 0.0, 0.045) * ps
-		box = AABB(w - Vector3(half.x, 0.17 * ps, half.z), Vector3(half.x * 2.0, 0.18 * ps, half.z * 2.0))
-	# In the holder's space, where the watcher's model of the gun finds it too.
-	box = to_aim.affine_inverse() * box
+		var to_aim := _holder.transform
+		if given is Array and (given as Array).size() == 6:
+			var g: Array = given
+			box = AABB(Vector3(g[0], g[1], g[2]), Vector3(g[3] - g[0], g[4] - g[1], g[5] - g[2]))
+		else:
+			var well: Variant = _well if _has_well and art.reload.is_empty() else null
+			var anchors := ReloadSequence.anchors_for(_grip_at, _fore_at, to_aim * (_weapon.transform * _muzzle), well, art.reload.get("anchors", {}), to_aim)
+			var seq := ReloadSequence.new()
+			seq.compose(art, anchors, 30, 15)
+			var ps: float = seq.prop_scale
+			var w: Vector3 = anchors[&"well"]
+			var half := Vector3(0.03, 0.0, 0.045) * ps
+			box = AABB(w - Vector3(half.x, 0.17 * ps, half.z), Vector3(half.x * 2.0, 0.18 * ps, half.z * 2.0))
+		# In the holder's space, where the watcher's model of the gun finds it too.
+		box = to_aim.affine_inverse() * box
 	MagCarve.remember(art.model_path, box)
-	_carved = MagCarve.carve(_weapon, _holder, Transform3D.IDENTITY, box, "%s|%s" % [art.model_path, box])
+	if not box_only:
+		_carve_at(art, box)
+	return box
+
+func _carve_at(art: AwWeaponVisual, box: AABB) -> void:
+	_carved = MagCarve.carve(_weapon, _holder, Transform3D.IDENTITY, box, MagCarve.key_of(art.model_path, box))
 	if _carved != null:
 		_set_on_top(_carved)
 

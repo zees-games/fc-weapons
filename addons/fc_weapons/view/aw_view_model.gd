@@ -597,6 +597,8 @@ const FIT_STAGE := 2
 const CUT_STAGE := 3
 ## The stage that measures the hand reach, whose mesh walk [method prewarm_step] works in slices too.
 const REACH_STAGE := 6
+## The stage that splits the magazine out, a slice a call too (a 20-103 ms frame in one).
+const CARVE_STAGE := 9
 const Slices := preload("aw_prewarm_slices.gd")
 ## The sliced stages' jobs between calls (aw_prewarm_slices.gd).
 var _slices := Slices.new()
@@ -643,7 +645,7 @@ func _equip_stage(art: AwWeaponVisual, stage: int) -> void:
 				ArmsColour.surface_albedos(_weapon)
 		8:
 			_reach_for(art)
-		9:
+		CARVE_STAGE:
 			_carve_magazine(art)
 
 
@@ -698,6 +700,9 @@ func _prewarm_head(art: AwWeaponVisual) -> bool:
 ## The first weapon stepped in a process then warms the reload parts, one part a call: all of them at once were a 593 ms frame.
 func prewarm_step() -> bool:
 	if not _parts_left.is_empty():
+		# The rocket's model is read on a loader thread first, a call each while it reads (in one it was a 142 ms call).
+		if _parts_left.front() == &"rocket" and AwModelCache.request(ReloadParts.ROCKET_MODEL) and AwModelCache.reading(ReloadParts.ROCKET_MODEL):
+			return true
 		_warm_part(_parts_left.pop_front())
 		return not _parts_left.is_empty()
 	if _prewarm_stage == LOAD_STAGE and _prewarm_art != null:
@@ -717,6 +722,9 @@ func prewarm_step() -> bool:
 			return true
 	elif _prewarm_stage == REACH_STAGE and not _slices.reach(self, _art):
 		return true
+	elif _prewarm_stage == CARVE_STAGE:
+		if not _slices.carve(self, _art):
+			return true
 	else:
 		_equip_stage(_art, _prewarm_stage)
 	_prewarm_stage += 1

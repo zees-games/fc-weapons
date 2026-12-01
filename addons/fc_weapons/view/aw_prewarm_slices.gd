@@ -1,12 +1,13 @@
 extends RefCounted
 
-## The three stages of [method AwViewModel.prewarm_step] that work a few milliseconds a call instead of in one frame:
-## the sight line's own-sight sweep, the sight hole's cut and the hand reach's mesh walk. Each runs the same work as
+## The four stages of [method AwViewModel.prewarm_step] that work a few milliseconds a call instead of in one frame:
+## the sight line's own-sight sweep, the sight hole's cut, the hand reach's mesh walk and the magazine's split. Each runs the same work as
 ## the one-call stage, only spread over frames. Holds the jobs between calls; [method reset] drops them for the next weapon.
 ## No `class_name`: preloaded by path.
 
 const SightFit := preload("aw_sight_fit.gd")
 const HandReach := preload("aw_hand_reach.gd")
+const MagCarve := preload("aw_mag_carve.gd")
 
 ## What one call spends on a sliced stage: the rest waits for the next frame.
 const SLICE_USEC := 6000
@@ -18,6 +19,9 @@ var _reach_job: RefCounted
 var _reach_begun := false
 var _fit_job: RefCounted
 var _fit_begun := false
+var _carve_job: RefCounted
+var _carve_box := AABB()
+var _carve_begun := false
 
 
 func reset() -> void:
@@ -28,6 +32,9 @@ func reset() -> void:
 	_reach_begun = false
 	_fit_job = null
 	_fit_begun = false
+	_carve_job = null
+	_carve_box = AABB()
+	_carve_begun = false
 
 
 ## The sight line's fit: the call that gathers the gun's faces, then the own-sight sweep a slice a call, then the fit,
@@ -81,4 +88,24 @@ func reach(view: AwViewModel, art: AwWeaponVisual) -> bool:
 			return false
 		HandReach.spans_store(art, view._holder, _reach_job)
 		_reach_job = null
+	return true
+
+
+## The magazine's split (MagCarve): the call that finds the box, then the split a slice a call, then the carve, which
+## finds the split cached. True once the magazine is carved (or there is none).
+func carve(view: AwViewModel, art: AwWeaponVisual) -> bool:
+	if not _carve_begun:
+		_carve_begun = true
+		_carve_box = view._carve_magazine(art, true)
+		if _carve_box.size == Vector3.ZERO:
+			return true
+		_carve_job = MagCarve.split_job(view._weapon, view._holder, Transform3D.IDENTITY, _carve_box, MagCarve.key_of(art.model_path, _carve_box))
+		if _carve_job != null:
+			return false
+	if _carve_job != null:
+		if not _carve_job.step(SLICE_USEC):
+			return false
+		MagCarve.split_store(_carve_job)
+		_carve_job = null
+	view._carve_at(art, _carve_box)
 	return true
