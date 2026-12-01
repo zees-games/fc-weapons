@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cbrmcmjo6nvq7"
-path="res://.godot/imported/round_shell_0.jpg-cb4561e0890a213728c5fd9e4f87f713.ctex"
+path.s3tc="res://.godot/imported/round_shell_0.jpg-cb4561e0890a213728c5fd9e4f87f713.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c37bd5cc0c572443d4746923871cbcbe"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/round_shell_0.jpg"
-dest_files=["res://.godot/imported/round_shell_0.jpg-cb4561e0890a213728c5fd9e4f87f713.ctex"]
+dest_files=["res://.godot/imported/round_shell_0.jpg-cb4561e0890a213728c5fd9e4f87f713.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

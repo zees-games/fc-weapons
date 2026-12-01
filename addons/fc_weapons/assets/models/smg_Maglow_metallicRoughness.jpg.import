@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dnvn8tmkos3ha"
-path="res://.godot/imported/smg_Maglow_metallicRoughness.jpg-61203495527f6a5618456d72de626d56.ctex"
+path.s3tc="res://.godot/imported/smg_Maglow_metallicRoughness.jpg-61203495527f6a5618456d72de626d56.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "06af40ebcbfbeb10c1be1d6c71c465a7"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/smg_Maglow_metallicRoughness.jpg"
-dest_files=["res://.godot/imported/smg_Maglow_metallicRoughness.jpg-61203495527f6a5618456d72de626d56.ctex"]
+dest_files=["res://.godot/imported/smg_Maglow_metallicRoughness.jpg-61203495527f6a5618456d72de626d56.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

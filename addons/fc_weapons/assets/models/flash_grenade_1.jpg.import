@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://oey8xtsk11q0"
-path="res://.godot/imported/flash_grenade_1.jpg-c636aea22975daa2e816cf1866fa2e23.ctex"
+path.s3tc="res://.godot/imported/flash_grenade_1.jpg-c636aea22975daa2e816cf1866fa2e23.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b9473947e1cc4ae36b8689b6cfb93041"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/flash_grenade_1.jpg"
-dest_files=["res://.godot/imported/flash_grenade_1.jpg-c636aea22975daa2e816cf1866fa2e23.ctex"]
+dest_files=["res://.godot/imported/flash_grenade_1.jpg-c636aea22975daa2e816cf1866fa2e23.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

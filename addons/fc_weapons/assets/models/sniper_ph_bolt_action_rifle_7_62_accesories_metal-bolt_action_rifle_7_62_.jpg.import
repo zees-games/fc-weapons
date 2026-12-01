@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cnkjbfhoddgkw"
-path="res://.godot/imported/sniper_ph_bolt_action_rifle_7_62_accesories_metal-bolt_action_rifle_7_62_.jpg-b4f3ad79b5e14e9b34855c7cd15a4065.ctex"
+path.s3tc="res://.godot/imported/sniper_ph_bolt_action_rifle_7_62_accesories_metal-bolt_action_rifle_7_62_.jpg-b4f3ad79b5e14e9b34855c7cd15a4065.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0b016da2977284952372778338212ebd"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/sniper_ph_bolt_action_rifle_7_62_accesories_metal-bolt_action_rifle_7_62_.jpg"
-dest_files=["res://.godot/imported/sniper_ph_bolt_action_rifle_7_62_accesories_metal-bolt_action_rifle_7_62_.jpg-b4f3ad79b5e14e9b34855c7cd15a4065.ctex"]
+dest_files=["res://.godot/imported/sniper_ph_bolt_action_rifle_7_62_accesories_metal-bolt_action_rifle_7_62_.jpg-b4f3ad79b5e14e9b34855c7cd15a4065.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

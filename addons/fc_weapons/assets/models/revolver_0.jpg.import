@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://khp4b8g3k76q"
-path="res://.godot/imported/revolver_0.jpg-b6c8a4d8fd8683b062ed1d2f552566b8.ctex"
+path.s3tc="res://.godot/imported/revolver_0.jpg-b6c8a4d8fd8683b062ed1d2f552566b8.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "dbbc6844c51c36b821f91048f55f0f2a"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/revolver_0.jpg"
-dest_files=["res://.godot/imported/revolver_0.jpg-b6c8a4d8fd8683b062ed1d2f552566b8.ctex"]
+dest_files=["res://.godot/imported/revolver_0.jpg-b6c8a4d8fd8683b062ed1d2f552566b8.s3tc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -39,5 +40,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=0

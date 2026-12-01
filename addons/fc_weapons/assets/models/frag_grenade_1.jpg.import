@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cjfbx8cmcdwgi"
-path="res://.godot/imported/frag_grenade_1.jpg-5bcd57f645d2843faba386fe62e07210.ctex"
+path.s3tc="res://.godot/imported/frag_grenade_1.jpg-5bcd57f645d2843faba386fe62e07210.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/frag_grenade_1.jpg"
-dest_files=["res://.godot/imported/frag_grenade_1.jpg-5bcd57f645d2843faba386fe62e07210.ctex"]
+dest_files=["res://.godot/imported/frag_grenade_1.jpg-5bcd57f645d2843faba386fe62e07210.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

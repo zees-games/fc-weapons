@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bci2si6f7g315"
-path="res://.godot/imported/smg_Maglow_baseColor.jpg-de7f2b336df0cb30b360e577c862b4b5.ctex"
+path.s3tc="res://.godot/imported/smg_Maglow_baseColor.jpg-de7f2b336df0cb30b360e577c862b4b5.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "055cc50d4aa2e6d00509ee38eb76a137"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/smg_Maglow_baseColor.jpg"
-dest_files=["res://.godot/imported/smg_Maglow_baseColor.jpg-de7f2b336df0cb30b360e577c862b4b5.ctex"]
+dest_files=["res://.godot/imported/smg_Maglow_baseColor.jpg-de7f2b336df0cb30b360e577c862b4b5.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

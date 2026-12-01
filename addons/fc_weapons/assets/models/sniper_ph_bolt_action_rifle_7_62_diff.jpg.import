@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bwxwbw1y5g41f"
-path="res://.godot/imported/sniper_ph_bolt_action_rifle_7_62_diff.jpg-21a7b9f768a0971eecf35c8798736a91.ctex"
+path.s3tc="res://.godot/imported/sniper_ph_bolt_action_rifle_7_62_diff.jpg-21a7b9f768a0971eecf35c8798736a91.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "daed93fcb80226edebf36813cbfdf3f2"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/sniper_ph_bolt_action_rifle_7_62_diff.jpg"
-dest_files=["res://.godot/imported/sniper_ph_bolt_action_rifle_7_62_diff.jpg-21a7b9f768a0971eecf35c8798736a91.ctex"]
+dest_files=["res://.godot/imported/sniper_ph_bolt_action_rifle_7_62_diff.jpg-21a7b9f768a0971eecf35c8798736a91.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

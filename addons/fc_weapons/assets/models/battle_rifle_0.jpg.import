@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://kpvkhhppjjv"
-path="res://.godot/imported/battle_rifle_0.jpg-83412878bcc70b01b099e7584b4c161c.ctex"
+path.s3tc="res://.godot/imported/battle_rifle_0.jpg-83412878bcc70b01b099e7584b4c161c.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b0c4f2c27baab4fa2a2fd27e53f10777"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/battle_rifle_0.jpg"
-dest_files=["res://.godot/imported/battle_rifle_0.jpg-83412878bcc70b01b099e7584b4c161c.ctex"]
+dest_files=["res://.godot/imported/battle_rifle_0.jpg-83412878bcc70b01b099e7584b4c161c.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

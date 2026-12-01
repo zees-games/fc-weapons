@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://mcc57vjyxaj7"
-path="res://.godot/imported/grenade_launcher_1.jpg-b7f2ff2c2bcbe730eb92253e1e3ecba0.ctex"
+path.s3tc="res://.godot/imported/grenade_launcher_1.jpg-b7f2ff2c2bcbe730eb92253e1e3ecba0.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "1b7234fb94a7a63fade1b5d86b31d9b4"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/grenade_launcher_1.jpg"
-dest_files=["res://.godot/imported/grenade_launcher_1.jpg-b7f2ff2c2bcbe730eb92253e1e3ecba0.ctex"]
+dest_files=["res://.godot/imported/grenade_launcher_1.jpg-b7f2ff2c2bcbe730eb92253e1e3ecba0.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
