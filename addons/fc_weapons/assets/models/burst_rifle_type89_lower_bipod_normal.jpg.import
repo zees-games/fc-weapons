@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://4lqqff24eptf"
-path="res://.godot/imported/burst_rifle_type89_lower_bipod_normal.jpg-2b7fb1f8d5393f058e77e457e15b0c83.ctex"
+path.s3tc="res://.godot/imported/burst_rifle_type89_lower_bipod_normal.jpg-2b7fb1f8d5393f058e77e457e15b0c83.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b49dd7eb0c617599fc0ab5af0c6c7f85"
@@ -14,17 +15,17 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/burst_rifle_type89_lower_bipod_normal.jpg"
-dest_files=["res://.godot/imported/burst_rifle_type89_lower_bipod_normal.jpg-2b7fb1f8d5393f058e77e457e15b0c83.ctex"]
+dest_files=["res://.godot/imported/burst_rifle_type89_lower_bipod_normal.jpg-2b7fb1f8d5393f058e77e457e15b0c83.s3tc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dehsv18ce23rv"
-path="res://.godot/imported/drum_shotgun_0.jpg-7799b6e9bc9897fb74bdbcfd45c7ff1e.ctex"
+path.s3tc="res://.godot/imported/drum_shotgun_0.jpg-7799b6e9bc9897fb74bdbcfd45c7ff1e.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "faa35c28f6dab66d2fb342ab47d81f82"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/drum_shotgun_0.jpg"
-dest_files=["res://.godot/imported/drum_shotgun_0.jpg-7799b6e9bc9897fb74bdbcfd45c7ff1e.ctex"]
+dest_files=["res://.godot/imported/drum_shotgun_0.jpg-7799b6e9bc9897fb74bdbcfd45c7ff1e.s3tc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

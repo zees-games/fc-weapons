@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cuuvv8wp6bt2t"
-path="res://.godot/imported/pistol_ph_1.jpg-b8fa0fe50c37185409a7ae8a5abafb8c.ctex"
+path.s3tc="res://.godot/imported/pistol_ph_1.jpg-b8fa0fe50c37185409a7ae8a5abafb8c.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "8d1aeaa343b0de72fbcdfa56e105509d"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/pistol_ph_1.jpg"
-dest_files=["res://.godot/imported/pistol_ph_1.jpg-b8fa0fe50c37185409a7ae8a5abafb8c.ctex"]
+dest_files=["res://.godot/imported/pistol_ph_1.jpg-b8fa0fe50c37185409a7ae8a5abafb8c.s3tc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

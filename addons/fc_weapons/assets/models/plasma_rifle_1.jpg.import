@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ccl7mdmv55mg2"
-path="res://.godot/imported/plasma_rifle_1.jpg-41cac8cf18367e59ca0c6adc9c6dc00c.ctex"
+path.s3tc="res://.godot/imported/plasma_rifle_1.jpg-41cac8cf18367e59ca0c6adc9c6dc00c.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "eaf08a25ff98a5c8146da31b4bef5678"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/plasma_rifle_1.jpg"
-dest_files=["res://.godot/imported/plasma_rifle_1.jpg-41cac8cf18367e59ca0c6adc9c6dc00c.ctex"]
+dest_files=["res://.godot/imported/plasma_rifle_1.jpg-41cac8cf18367e59ca0c6adc9c6dc00c.s3tc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

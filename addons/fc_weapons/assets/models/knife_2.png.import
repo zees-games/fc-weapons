@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b382soj5u3idv"
-path="res://.godot/imported/knife_2.png-442e32728dd63333678a17ed7b1a9157.ctex"
+path.s3tc="res://.godot/imported/knife_2.png-442e32728dd63333678a17ed7b1a9157.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6bd4965e555fe65f766804a508e16776"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/knife_2.png"
-dest_files=["res://.godot/imported/knife_2.png-442e32728dd63333678a17ed7b1a9157.ctex"]
+dest_files=["res://.godot/imported/knife_2.png-442e32728dd63333678a17ed7b1a9157.s3tc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

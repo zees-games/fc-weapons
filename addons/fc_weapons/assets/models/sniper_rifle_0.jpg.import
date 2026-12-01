@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cyf0y7nipqkc5"
-path="res://.godot/imported/sniper_rifle_0.jpg-02af26ca4cfb934d04275ec2e82e8b34.ctex"
+path.s3tc="res://.godot/imported/sniper_rifle_0.jpg-02af26ca4cfb934d04275ec2e82e8b34.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "484c3dd49088d253029b59e8dac82765"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/sniper_rifle_0.jpg"
-dest_files=["res://.godot/imported/sniper_rifle_0.jpg-02af26ca4cfb934d04275ec2e82e8b34.ctex"]
+dest_files=["res://.godot/imported/sniper_rifle_0.jpg-02af26ca4cfb934d04275ec2e82e8b34.s3tc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

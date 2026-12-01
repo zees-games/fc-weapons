@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dlby88f7tkobs"
-path="res://.godot/imported/burst_rifle_type89_upper_baseColor.jpg-0cd2984518182e0d605fdfaa803bd945.ctex"
+path.s3tc="res://.godot/imported/burst_rifle_type89_upper_baseColor.jpg-0cd2984518182e0d605fdfaa803bd945.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "2d4d14734ff30f2e606c77c6ccdfad5a"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/burst_rifle_type89_upper_baseColor.jpg"
-dest_files=["res://.godot/imported/burst_rifle_type89_upper_baseColor.jpg-0cd2984518182e0d605fdfaa803bd945.ctex"]
+dest_files=["res://.godot/imported/burst_rifle_type89_upper_baseColor.jpg-0cd2984518182e0d605fdfaa803bd945.s3tc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0
