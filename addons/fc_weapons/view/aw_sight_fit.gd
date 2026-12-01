@@ -71,6 +71,24 @@ static func fit(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, dressed_lin
 	return {"line": line, "aim": Transform3D(basis, Vector3(0.0, 0.0, -relief) - basis * (line.rear as Vector3)), "sight": sight}
 
 
+## The own-sight sweep [method fit] would run for [param art] as a job to `step(usec)` a frame at a time, then [method own_store];
+## null when fit would not sweep (no own sight, marked, scoped, or the line or the sweep cached already).
+static func own_job(art: AwWeaponVisual, weapon: Node3D, holder: Node3D) -> RefCounted:
+	if not art.sight_own or not art.aim_enabled or art.aim_scoped or weapon == null:
+		return null
+	var key := _line_key(art, weapon, holder, art.orientation().scaled(Vector3.ONE * art.view_scale))
+	if key != "" and _lines.has(key):
+		return null
+	if weapon.find_child(IronSight.MARK_REAR, true, false) != null and weapon.find_child(IronSight.MARK_FRONT, true, false) != null:
+		return null
+	return OwnSight.job(weapon, holder, art.model_forward, art.model_path)
+
+
+## Keeps the sweep of a done [param job] from [method own_job]; the next [method fit] reads it back.
+static func own_store(job: RefCounted) -> void:
+	OwnSight.store(job)
+
+
 ## [method IronSight.from_marks] with the back end read natively ([Extent]) instead of by a script walk over every triangle (50-100 ms for a rifle):
 ## the same line, the corners walked from the same faces.
 static func marked_line(weapon: Node, space: Node3D, forward: Vector3) -> Dictionary:
@@ -82,7 +100,7 @@ static func marked_line(weapon: Node, space: Node3D, forward: Vector3) -> Dictio
 	var r := to_space * rear.global_transform.origin
 	var fr := to_space * front.global_transform.origin
 	var f := forward.normalized()
-	var back_t := minf(r.dot(f), Extent.range_along(IronSight.faces_of(weapon, space), f).x)
+	var back_t := minf(r.dot(f), Extent.range_along(Extent.faces_of(weapon, space), f).x)
 	return {"rear": r, "front": fr, "back": r + f * (back_t - r.dot(f)), "marked": true}
 
 
