@@ -220,6 +220,39 @@ func _utility_fx() -> void:
 	_check("three fx defs: two clouds from the game's folder and a screen flash", fx_defs.size() == 3 and fx_defs[0].scene_path == "res://fx/smoke_cloud.tscn" and fx_defs[2].kind == GSFxDef.Kind.SCREEN)
 	_check("the flash decay follows the blind, clamped", AwGrenadeFx.flash_decay_ms(0.01) == AwGrenadeFx.BLIND_MIN_MS and AwGrenadeFx.flash_decay_ms(3.0) == 3000 and AwGrenadeFx.flash_decay_ms(99.0) == AwGrenadeFx.BLIND_MAX_MS)
 	_check("showing with no fx host is a no-op", AwGrenadeFx.show(null, null, {"fx": AwUtilityZones.Fx.SMOKE, "seconds": 1.0, "radius": 1.0, "position": Vector3.ZERO, "victim": 0}, 0) == null)
+	_cloud_pool()
+
+
+## `cl_fx_pool`: a cloud goes back to gs-fx's pool when it ends and the next one reuses it; 0 is the old timer path.
+func _cloud_pool() -> void:
+	var fx := GSFxManager.new()
+	fx.catalogue = GSFxCatalogue.new()
+	AwGrenadeFx.add_defs(fx.catalogue)
+	add_child(fx)
+	var _ok := fx.setup()
+	var smoke := fx.catalogue.find(AwGrenadeFx.SMOKE_ID)
+	var info := {"fx": AwUtilityZones.Fx.SMOKE, "seconds": 0.0, "radius": 4.0, "position": Vector3(0, 0, -2), "victim": 0}
+	if not (&"pooled" in smoke):
+		for i in 6:
+			_check("this gs-fx has no scene pool; the clouds are built per grenade as before", true)
+		fx.queue_free()
+		return
+	_check("the clouds are pooled by default", AwGrenadeFx.pool_clouds and AwGrenadeFx.is_pooled(smoke) and AwGrenadeFx.is_pooled(fx.catalogue.find(AwGrenadeFx.FIRE_ID)))
+	var first := AwGrenadeFx.show(fx, get_tree(), info, 0)
+	_check("a pooled cloud lives for its own seconds, not the old 30 s", first != null and smoke.lifetime_ms == 0 and fx.live_count() == 1)
+	fx.advance(0.016)
+	_check("when it ends it goes back to the pool instead of being freed", fx.live_count() == 0 and fx.pooled_count() == 1 and is_instance_valid(first) and not first.is_queued_for_deletion())
+	var second := AwGrenadeFx.show(fx, get_tree(), info, 0)
+	_check("the next grenade's cloud is that same node", second == first and fx.pooled_count() == 0)
+	fx.advance(0.016)
+
+	AwGrenadeFx.configure_pool(fx, false)
+	_check("cl_fx_pool 0 turns pooling off and drops what the pool held", not AwGrenadeFx.is_pooled(smoke) and fx.pooled_count() == 0)
+	info["seconds"] = 5.0
+	var old := AwGrenadeFx.show(fx, get_tree(), info, 0)
+	_check("and a cloud is built fresh with the old lifetime and its timer", old != null and old != first and smoke.lifetime_ms == AwGrenadeFx.CLOUD_LIFETIME_MS)
+	AwGrenadeFx.configure_pool(fx, true)
+	fx.queue_free()
 
 
 func _thrown() -> bool:

@@ -104,7 +104,9 @@ extends RefCounted
 # 53: with native_hold on and gs-sim's GSSimWorldHoldBatch loaded, every held gun joins the central ticker (as with
 #     central_tick) and the ticker poses all holders and support hands in one native call a frame, same bits.
 #     set_ticking still starts and stops a gun. Additive.
-const LEVEL := 53
+# 54: AwGrenadeFx.pool_clouds (`cl_fx_pool`, default on; --cl_fx_pool=0) and configure_pool(fx, on): smoke and fire
+#     clouds come from gs-fx's scene pool (level 13) and go back when they end; 0 frees each on a timer as before. Additive.
+const LEVEL := 54
 const OLDEST := 1
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,
