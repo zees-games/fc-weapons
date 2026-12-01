@@ -33,7 +33,7 @@ static func measure(weapon: Node, space: Node3D, forward: Vector3, rear_t: float
 
 ## The key [method measure] caches the sweep of model [param key] along [param f] (normalised) by.
 static func cache_key_of(key: String, f: Vector3) -> String:
-	return "%s|%s" % [key, f]
+	return "%s|%s" % [key, f]  # perf-lint: allow string_build once per weapon fit (equip or prewarm), never per frame
 
 
 ## The sweep as a job to step a frame at a time ([code]aw_own_sight_job.gd[/code]), keyed for [method store]; null when [param key]'s

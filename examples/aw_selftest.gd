@@ -75,6 +75,7 @@ func _ready() -> void:
 	slices.posed()
 	slices.refit()
 	preload("aw_selftest_face_extent.gd").new(self).run()
+	preload("aw_selftest_sight_job.gd").new(self).run()
 	preload("aw_selftest_cycle.gd").new(self).run()
 	preload("aw_selftest_bake.gd").new(self).run()
 	await _finish()

@@ -236,8 +236,6 @@ func _own_sights() -> void:
 	_check("%d guns aim down a notch, aperture or post of their own" % own, own >= OWN_SIGHTED)
 	_check("each own sight line runs through the screen's centre (worst %.4f m)" % worst, worst < 0.002)
 	_check("no gun has any of its model inside the see-through cone round the aim line (%s)" % str(blocked), blocked.is_empty())
-	_check_stepped_prewarm()
-	_check_own_sight_job()
 	_end()
 
 
@@ -254,86 +252,6 @@ func _check_sight_cache(view: AwViewModel, art: AwWeaponVisual) -> void:
 	AwViewModel.SightFit.line_cache = true
 	_check("a gun's sight line from the cache matches a fresh measurement",
 		not AwViewModel.SightFit._lines.is_empty() and cached == measured)
-
-
-## A weapon prewarmed a stage at a time ends dropped again, in as many calls as it has stages.
-func _check_stepped_prewarm() -> void:
-	var view := AwViewModel.new()
-	view.show_arms = false
-	add_child(view)
-	var rows := AwWeaponArt.weapon_rows("")
-	var role: StringName = &""
-	for r: StringName in rows:
-		if rows[r]["motion"] == "gun":
-			role = r
-			break
-	var art := AwWeaponVisual.make(role)
-	AwArtDress.apply(art, rows[role])
-	var spans: Dictionary = AwViewModel.HandReach._span_cache
-	for key: String in spans.keys():
-		if key.begins_with("%s|" % art.id):
-			spans.erase(key)
-	var before := spans.size()
-	var ready := [0]
-	view.model_ready.connect(func(_id: StringName, _node: Node3D) -> void: ready[0] += 1)
-	var steps := 0
-	var parts_cold := not AwViewModel._parts_warmed
-	var part_steps := AwViewModel.WARM_KINDS.size() + AwViewModel.ReloadParts.part_names().size() if parts_cold else 0
-	# Cold, so the model is read on a loader thread first (where they run beside the frame); the head runs in the step that finds it read.
-	AwModelCache._scenes.erase(art.model_path)
-	var began := view.prewarm_begin(art)
-	var off_frame := view._prewarm_stage == AwViewModel.LOAD_STAGE and view.weapon_node() == null
-	var polls := 0
-	while began and view._prewarm_stage == AwViewModel.LOAD_STAGE and view.prewarm_step():
-		polls += 1
-	var weapon_loaded := view.weapon_node() != null
-	_check("stepped prewarm reads a cold model on a loader thread, the head in a later step (%d polls)" % polls,
-		off_frame == GSLoadBudget.loader_threads_usable() and AwModelCache._scenes.has(art.model_path) and weapon_loaded)
-	while began and view.prewarm_step():
-		steps += 1
-	view.queue_free()
-	_check("stepped prewarm loads the model, then runs %d stages and drops the weapon" % AwViewModel.EQUIP_STAGES, began and weapon_loaded and steps >= AwViewModel.EQUIP_STAGES - 1 + part_steps and view.weapon_node() == null)
-	_check("stepped prewarm leaves every reload part warmed (one a step when cold: %d)" % part_steps, AwViewModel._parts_warmed and view._parts_left.is_empty() and view._kinds_held.is_empty())
-	var warmed := spans.size()
-	var hot := AwViewModel.new()
-	hot.show_arms = false
-	add_child(hot)
-	var _r := hot.equip(art)
-	hot.queue_free()
-	_check("stepped prewarm warms what equip reads, as prewarm does (model_ready %d, hand spans %d -> %d, equip adds %d)" % [ready[0], before, warmed, spans.size() - warmed], ready[0] == 1 and warmed > before and spans.size() == warmed)
-
-
-## The own-sight sweep stepped in slices of a microsecond finds what the one-call sweep finds, on every own-sight model.
-func _check_own_sight_job() -> void:
-	var own := AwViewModel.SightFit.OwnSight
-	var rows := AwWeaponArt.weapon_rows("")
-	var space := Node3D.new()
-	add_child(space)
-	var models := 0
-	var most := 0
-	var differ: Array[StringName] = []
-	for role: StringName in rows:
-		var art := AwWeaponVisual.make(role)
-		AwArtDress.apply(art, rows[role])
-		if not art.sight_own or not art.has_model():
-			continue
-		var model := AwModelCache.instantiate(art.model_path)
-		if model == null:
-			continue
-		space.add_child(model)
-		var f := art.model_forward.normalized()
-		var job: RefCounted = own.Job.new(own.Extent.faces_of(model, space), f)
-		var calls := 1
-		while not job.step(1):
-			calls += 1
-		most = maxi(most, calls)
-		if job.result != own._profile(model, space, f):
-			differ.append(role)
-		models += 1
-		model.free()
-	space.free()
-	_check("own-sight sweep stepped (up to %d calls) equals the one-call sweep on %d models (differ: %s)" % [most, models, str(differ)],
-		models > 0 and most > 1 and differ.is_empty())
 
 
 ## Rays from the aimed eye inside the sight cone, as far as the front post, hit nothing of the gun.

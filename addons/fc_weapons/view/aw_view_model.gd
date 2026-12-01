@@ -554,60 +554,6 @@ func _cut_sight(art: AwWeaponVisual) -> void:
 	_place_sight(red)
 
 
-## [method _cut_sight] a slice at a time for [method prewarm_step]: starts the cut on the first call, works [constant CUT_SLICE_USEC] on each;
-## true once it is done and the sight placed. The cut is the same, only spread over frames.
-func _cut_sight_slice(art: AwWeaponVisual) -> bool:
-	if _cut_job == null:
-		var roots := _cut_roots()
-		if _cone_begun.is_empty():
-			_cone_begun = SightFit.cone_begin(art, ads_rules, roots, _holder, _aim_target(), _sight_line)
-		# The walk over the gun's faces that stops the hole short of a front post, a slice a call too.
-		if _cone_begun.front != null and not _cone_begun.front.step(CUT_SLICE_USEC):
-			return false
-		_cut_cone = SightFit.cone_end(_cone_begun)
-		_cone_begun = {}
-		if _cut_cone.is_empty():
-			_place_sight(null)
-			return true
-		_cut_job = SightFit.begin(roots, _holder, _cut_cone)
-	if not _cut_job.step(CUT_SLICE_USEC):
-		return false
-	var red := SightFit.finish(art, ads_rules, _cut_cone, _cut_job)
-	_cut_job = null
-	_place_sight(red)
-	return true
-
-
-## [method _fit_sight_line] for [method prewarm_step]: the call that gathers the gun's faces, then the own-sight sweep a slice a call,
-## then the fit, which reads the sweep back. True once the line is fitted.
-func _fit_slice(art: AwWeaponVisual) -> bool:
-	if not _fit_begun:
-		_fit_begun = true
-		_fit_job = SightFit.own_job(art, _weapon, _holder)
-		if _fit_job != null:
-			return false
-	if _fit_job != null:
-		if not _fit_job.step(CUT_SLICE_USEC):
-			return false
-		SightFit.own_store(_fit_job)
-		_fit_job = null
-	_fit_sight_line(art)
-	return true
-
-
-## [method HandReach.measure]'s mesh walk a slice at a time for [method prewarm_step]; true once the spans are cached.
-func _reach_slice(art: AwWeaponVisual) -> bool:
-	if not _reach_begun:
-		_reach_begun = true
-		_reach_job = HandReach.spans_job(art, _weapon, _holder)
-	if _reach_job != null:
-		if not _reach_job.step(CUT_SLICE_USEC):
-			return false
-		HandReach.spans_store(art, _holder, _reach_job)
-		_reach_job = null
-	return true
-
-
 func _cut_roots() -> Array:
 	var parts: Array = _dressed.get("parts", [])
 	return [_weapon] + parts
@@ -649,17 +595,11 @@ const EQUIP_STAGES := 10
 const FIT_STAGE := 2
 ## The stage that cuts the sight hole, which [method prewarm_step] works in slices.
 const CUT_STAGE := 3
-## What one [method prewarm_step] spends on the cut: the rest waits for the next frame.
-const CUT_SLICE_USEC := 6000
 ## The stage that measures the hand reach, whose mesh walk [method prewarm_step] works in slices too.
 const REACH_STAGE := 6
-var _cut_job: RefCounted
-var _cut_cone: Dictionary = {}
-var _cone_begun: Dictionary = {}
-var _reach_job: RefCounted
-var _reach_begun := false
-var _fit_job: RefCounted
-var _fit_begun := false
+const Slices := preload("aw_prewarm_slices.gd")
+## The sliced stages' jobs between calls (aw_prewarm_slices.gd).
+var _slices := Slices.new()
 
 
 func _equip_stage(art: AwWeaponVisual, stage: int) -> void:
@@ -733,12 +673,7 @@ var _prewarm_art: AwWeaponVisual = null
 func prewarm_begin(art: AwWeaponVisual) -> bool:
 	_prewarm_stage = -1
 	_prewarm_art = null
-	_cut_job = null
-	_cone_begun = {}
-	_reach_job = null
-	_reach_begun = false
-	_fit_job = null
-	_fit_begun = false
+	_slices.reset()
 	if not _parts_left.is_empty():
 		_warm_parts()
 	if art != null and art.has_model() and AwModelCache.request(art.model_path):
@@ -775,12 +710,12 @@ func prewarm_step() -> bool:
 		_prewarm_stage = -1
 		return false
 	if _prewarm_stage == FIT_STAGE:
-		if not _fit_slice(_art):
+		if not _slices.fit(self, _art):
 			return true
 	elif _prewarm_stage == CUT_STAGE:
-		if not _cut_sight_slice(_art):
+		if not _slices.cut(self, _art):
 			return true
-	elif _prewarm_stage == REACH_STAGE and not _reach_slice(_art):
+	elif _prewarm_stage == REACH_STAGE and not _slices.reach(self, _art):
 		return true
 	else:
 		_equip_stage(_art, _prewarm_stage)

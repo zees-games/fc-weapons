@@ -20,9 +20,9 @@ static func range_along(faces: PackedVector3Array, direction: Vector3) -> Vector
 ## rifle). Not [method Mesh.get_faces]: its TriangleMesh snaps every corner to 0.1 mm and builds a BVH the first time.
 static func faces_of(node: Node, space: Node3D) -> PackedVector3Array:
 	var out := PackedVector3Array()
-	var stack: Array[Node] = [node]
+	var stack: Array[Node] = [node]  # perf-lint: allow alloc once per weapon fit, at equip or prewarm
 	var tool := SurfaceTool.new()
-	var only := []
+	var only := []  # perf-lint: allow alloc once per weapon fit, reused for every surface
 	only.resize(Mesh.ARRAY_MAX)
 	while not stack.is_empty():
 		var n: Node = stack.pop_back()
