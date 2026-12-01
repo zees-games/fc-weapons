@@ -4,6 +4,7 @@ extends RefCounted
 ## its marked one, or the built ring and post. No `class_name`: [AwViewModel] preloads it by path.
 
 const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
+const GSWeaponApi := preload("res://addons/gs_weapon/gs_weapon_api.gd")
 const OwnSight := preload("aw_own_sight.gd")
 const Extent := preload("aw_face_extent.gd")
 const Cut := preload("aw_sight_cut.gd")
@@ -38,6 +39,15 @@ static var _parts: Dictionary = {}
 static var line_cache := true
 ## model path|forward|weapon-in-holder transform -> [line, built]
 static var _lines: Dictionary = {}
+
+## The gs-weapon level with `IronSight.measure_job`.
+const IRON_JOB_LEVEL := 62
+const JOB_CVAR := &"cl_sight_job"
+const JOB_ARG := "--cl_sight_job="
+## `cl_sight_job`: a prewarm measures a built ring and post's line with gs-weapon's `IronSight.measure_job`, a slice a call
+## ([method iron_job]); off (`--cl_sight_job=0`) measures it in one call inside [method fit] (13-85 ms).
+## The same line either way. Without gs-weapon 62 it stays off.
+static var sight_job := _job_from_cmdline()
 
 
 ## `{line, aim, sight}` for [param art] on [param weapon] under [param holder] (`sight` a node to add under the holder, or
@@ -89,6 +99,35 @@ static func own_store(job: RefCounted) -> void:
 	OwnSight.store(job)
 
 
+## The built ring and post's line measure [method fit] would run for [param art] (gs-weapon's `IronSight.measure_job`), to `step(usec)`
+## a frame at a time, then [method iron_store]; null when fit would not measure it (no iron sight, marked, an own sight found,
+## the line cached already, [member sight_job] off or gs-weapon older than [constant IRON_JOB_LEVEL]). After [method own_job]'s sweep is stored.
+static func iron_job(art: AwWeaponVisual, weapon: Node3D, holder: Node3D) -> RefCounted:
+	if not sight_job or GSWeaponApi.LEVEL < IRON_JOB_LEVEL:
+		return null
+	if not art.iron_sight or not art.aim_enabled or art.aim_scoped or weapon == null:
+		return null
+	var basis := art.orientation().scaled(Vector3.ONE * art.view_scale)
+	var key := _line_key(art, weapon, holder, basis)
+	if key == "" or _lines.has(key):
+		return null
+	if weapon.find_child(IronSight.MARK_REAR, true, false) != null and weapon.find_child(IronSight.MARK_FRONT, true, false) != null:
+		return null
+	if art.sight_own and not _own_line(art, weapon, holder, basis).is_empty():
+		return null
+	# By name: a gs-weapon older than 62 has no measure_job, and a direct call would not parse there.
+	var iron: Script = IronSight
+	return iron.call(&"measure_job", weapon, holder, art.model_forward)
+
+
+## Keeps the line of a done [param job] from [method iron_job] as [method fit]'s measured line for [param art] on [param weapon]
+## under [param holder] (unchanged since the job began); the next fit reads it back.
+static func iron_store(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, job: RefCounted) -> void:
+	var key := _line_key(art, weapon, holder, art.orientation().scaled(Vector3.ONE * art.view_scale))
+	if key != "":
+		_lines[key] = [job.get(&"result"), true]
+
+
 ## [method IronSight.from_marks] with the back end read natively ([Extent]) instead of by a script walk over every triangle (50-100 ms for a rifle):
 ## the same line, the corners walked from the same faces.
 static func marked_line(weapon: Node, space: Node3D, forward: Vector3) -> Dictionary:
@@ -100,7 +139,7 @@ static func marked_line(weapon: Node, space: Node3D, forward: Vector3) -> Dictio
 	var r := to_space * rear.global_transform.origin
 	var fr := to_space * front.global_transform.origin
 	var f := forward.normalized()
-	var back_t := minf(r.dot(f), Extent.range_along(Extent.faces_of(weapon, space), f).x)
+	var back_t := minf(r.dot(f), Extent.range_along(IronSight.faces_of(weapon, space), f).x)
 	return {"rear": r, "front": fr, "back": r + f * (back_t - r.dot(f)), "marked": true}
 
 
@@ -109,9 +148,7 @@ static func _measure_line(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, b
 	# Marks a modeller placed win over anything read off the mesh.
 	var line := marked_line(weapon, holder, art.model_forward)
 	if line.is_empty() and art.sight_own:
-		# The rear point stays where the written hold had it, so the eye keeps its distance from the gun.
-		var written := basis.inverse() * (Vector3(0.0, 0.0, -art.aim_eye_relief) - art.aim_offset)
-		line = OwnSight.measure(weapon, holder, art.model_forward, written.dot(art.model_forward.normalized()), art.model_path)
+		line = _own_line(art, weapon, holder, basis)
 	if line.is_empty() and art.iron_sight:
 		return [IronSight.measure(weapon, holder, art.model_forward), true]
 	return [line, false]
@@ -446,3 +483,17 @@ static func sharpen(material: BaseMaterial3D) -> void:
 			material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS:
 			material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS_ANISOTROPIC
+
+
+## The model's own sight line for [param art] (cached by model path after the first sweep).
+static func _own_line(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, basis: Basis) -> Dictionary:
+	# The rear point stays where the written hold had it, so the eye keeps its distance from the gun.
+	var written := basis.inverse() * (Vector3(0.0, 0.0, -art.aim_eye_relief) - art.aim_offset)
+	return OwnSight.measure(weapon, holder, art.model_forward, written.dot(art.model_forward.normalized()), art.model_path)
+
+
+static func _job_from_cmdline() -> bool:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with(JOB_ARG):
+			return a.get_slice("=", 1) not in ["0", "false", "off"]
+	return true

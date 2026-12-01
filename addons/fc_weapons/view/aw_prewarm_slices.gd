@@ -19,6 +19,8 @@ var _reach_job: RefCounted
 var _reach_begun := false
 var _fit_job: RefCounted
 var _fit_begun := false
+var _iron_job: RefCounted
+var _iron_begun := false
 var _carve_job: RefCounted
 var _carve_box := AABB()
 var _carve_begun := false
@@ -32,13 +34,15 @@ func reset() -> void:
 	_reach_begun = false
 	_fit_job = null
 	_fit_begun = false
+	_iron_job = null
+	_iron_begun = false
 	_carve_job = null
 	_carve_box = AABB()
 	_carve_begun = false
 
 
-## The sight line's fit: the call that gathers the gun's faces, then the own-sight sweep a slice a call, then the fit,
-## which reads the sweep back. True once the line is fitted.
+## The sight line's fit: the call that gathers the gun's faces, then the own-sight sweep a slice a call, then the built ring
+## and post's measure a slice a call (`cl_sight_job`), then the fit, which reads both back. True once the line is fitted.
 func fit(view: AwViewModel, art: AwWeaponVisual) -> bool:
 	if not _fit_begun:
 		_fit_begun = true
@@ -50,6 +54,16 @@ func fit(view: AwViewModel, art: AwWeaponVisual) -> bool:
 			return false
 		SightFit.own_store(_fit_job)
 		_fit_job = null
+	if not _iron_begun:
+		_iron_begun = true
+		_iron_job = SightFit.iron_job(art, view._weapon, view._holder)
+		if _iron_job != null:
+			return false
+	if _iron_job != null:
+		if not _iron_job.step(SLICE_USEC):
+			return false
+		SightFit.iron_store(art, view._weapon, view._holder, _iron_job)
+		_iron_job = null
 	view._fit_sight_line(art)
 	return true
 

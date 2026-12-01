@@ -65,7 +65,7 @@ func _probe_fit(view: AwViewModel, role: StringName) -> void:
 	var _rings := AwViewModel.Describe.find_rear_rings(view._weapon)
 	var rings := (Time.get_ticks_usec() - t) / 1000.0
 	t = Time.get_ticks_usec()
-	var faces := fit.Extent.faces_of(view._weapon, view._holder)
+	var faces := fit.IronSight.faces_of(view._weapon, view._holder)
 	var gather := (Time.get_ticks_usec() - t) / 1000.0
 	t = Time.get_ticks_usec()
 	var _marked := fit.marked_line(view._weapon, view._holder, art.model_forward)

@@ -4,7 +4,6 @@ extends RefCounted
 ## No `class_name`: preloaded by path, as gs_weapon_iron_sight.gd is. The mesh is sliced along its centre line and swept from the top down.
 
 const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
-const Extent := preload("aw_face_extent.gd")
 const Job := preload("aw_own_sight_job.gd")
 
 static var _cache: Dictionary = {}
@@ -42,7 +41,7 @@ static func job(weapon: Node, space: Node3D, forward: Vector3, key: String) -> R
 	var f := forward.normalized()
 	if key == "" or f == Vector3.ZERO or absf(f.dot(Vector3.UP)) > 0.5 or _cache.has(cache_key_of(key, f)):
 		return null
-	return Job.new(Extent.faces_of(weapon, space), f, cache_key_of(key, f))
+	return Job.new(IronSight.faces_of(weapon, space), f, cache_key_of(key, f))
 
 
 ## Keeps the answer of a done [param done_job] from [method job], which the next [method measure] reads back.
@@ -52,4 +51,4 @@ static func store(done_job: RefCounted) -> void:
 
 ## The sweep at once: `{kind, y, s, front_t, back_t}` in the forward/side/up frame, or `{}`.
 static func _profile(weapon: Node, space: Node3D, f: Vector3) -> Dictionary:
-	return Job.new(Extent.faces_of(weapon, space), f).run()
+	return Job.new(IronSight.faces_of(weapon, space), f).run()

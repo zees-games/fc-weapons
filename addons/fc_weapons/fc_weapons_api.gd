@@ -106,7 +106,10 @@ extends RefCounted
 #     set_ticking still starts and stops a gun. Additive.
 # 54: AwGrenadeFx.pool_clouds (`cl_fx_pool`, default on; --cl_fx_pool=0) and configure_pool(fx, on): smoke and fire
 #     clouds come from gs-fx's scene pool (level 13) and go back when they end; 0 frees each on a timer as before. Additive.
-const LEVEL := 54
+# 55: AwViewModel.SightFit.sight_job (`cl_sight_job`, default on; --cl_sight_job=0), iron_job() and iron_store(): with gs-weapon 62
+#     a prewarm measures a built ring and post's sight line with IronSight.measure_job a slice a frame instead of in one call;
+#     the same line. The pack's own faces_of copy is gone: the sight and hand-reach walks read gs-weapon's IronSight.faces_of. Additive.
+const LEVEL := 55
 const OLDEST := 1
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,
