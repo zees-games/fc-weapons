@@ -309,7 +309,7 @@ func _material(colour: Color, roughness: float, _layer: int, weave: float = 0.0)
 		m.uv1_scale = Vector3.ONE * weave
 		m.normal_enabled = true
 		m.normal_texture = _noise(true, 0.9)
-		m.normal_scale = 0.6
+		m.normal_scale = 0.35
 		m.albedo_texture = _noise(false, 0.0)
 		m.rim_enabled = true
 		m.rim = 0.25
@@ -342,8 +342,9 @@ static func _noise(as_normal: bool, bump: float) -> Texture2D:
 	if _noise_cache.has(key):
 		return _noise_cache[key]
 	var n := FastNoiseLite.new()
-	n.noise_type = FastNoiseLite.TYPE_CELLULAR if as_normal else FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	n.frequency = 0.08 if as_normal else 0.02
+	# Smooth noise both ways: a cellular normal map drew a field of round dimples (navy dotted arms at the shipped fov).
+	n.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	n.frequency = 0.03 if as_normal else 0.02
 	var t := NoiseTexture2D.new()
 	t.width = 128
 	t.height = 128
@@ -351,7 +352,7 @@ static func _noise(as_normal: bool, bump: float) -> Texture2D:
 	t.noise = n
 	if as_normal:
 		t.as_normal_map = true
-		t.bump_strength = bump * 4.0
+		t.bump_strength = bump * 1.5
 	else:
 		var g := Gradient.new()
 		g.set_color(0, Color(0.82, 0.82, 0.82))
