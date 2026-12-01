@@ -3,6 +3,7 @@ extends RefCounted
 ## Where a weapon's hands go, measured from its own mesh. No `class_name`: [AwViewModel] preloads it by path.
 
 const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
+const Extent := preload("aw_face_extent.gd")
 
 ## How far above the body's underside a hand's centre may sit, as a fraction of the gun's length.
 const REACH := 0.06
@@ -134,7 +135,7 @@ static func meshes(node: Node) -> Array[MeshInstance3D]:
 static func spans_for(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, forward: Vector3) -> Array:
 	var key := _span_key(art, holder, forward)
 	if not _span_cache.has(key):
-		_span_cache[key] = IronSight.spans(IronSight.faces_of(weapon, holder), forward, [art.fore_along, 0.30])
+		_span_cache[key] = IronSight.spans(Extent.faces_of(weapon, holder), forward, [art.fore_along, 0.30])
 	return _span_cache[key]
 
 
@@ -144,7 +145,7 @@ static func spans_job(art: AwWeaponVisual, weapon: Node3D, holder: Node3D) -> Re
 	var forward := art.model_forward.normalized()
 	if weapon == null or _span_cache.has(_span_key(art, holder, forward)):
 		return null
-	return IronSight.spans_job(IronSight.faces_of(weapon, holder), forward, [art.fore_along, 0.30])
+	return IronSight.spans_job(Extent.faces_of(weapon, holder), forward, [art.fore_along, 0.30])
 
 
 ## Keeps the answer of a done [param job] from [method spans_job].

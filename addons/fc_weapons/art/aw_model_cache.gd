@@ -133,6 +133,12 @@ static func scene(path: String) -> GSResult:
 	if _scenes.has(path):
 		return GSResult.success(_scenes[path])
 
+	# A read begun by [method request] is waited for here rather than raced by a second, synchronous one.
+	if _reading.has(path):
+		var _done := reading(path, true)
+		if _scenes.has(path):
+			return GSResult.success(_scenes[path])
+
 	var real := _locate(resolve(path))
 
 	if not ResourceLoader.exists(real):
@@ -155,10 +161,56 @@ static func scene(path: String) -> GSResult:
 			GSError.CODE_INVALID, "%s is not a scene." % path
 		)
 
-	_scenes[path] = loaded
-	if shrink_textures_headless and DisplayServer.get_name() == "headless":
-		_shrink(loaded as PackedScene, path)
+	_keep(path, loaded as PackedScene)
 	return GSResult.success(loaded)
+
+
+## Caches [param packed] as [param path]'s scene.
+static func _keep(path: String, packed: PackedScene) -> void:
+	_scenes[path] = packed
+	if shrink_textures_headless and DisplayServer.get_name() == "headless":
+		_shrink(packed, path)
+
+
+## model path -> resolved path, for each read [method request] began and [method reading] has not yet collected.
+static var _reading: Dictionary = {}
+
+
+## Begins reading [param path]'s scene on a loader thread, so a prewarm's frame does not wait on the file (a rifle up to 166 ms).
+## True while that read runs; poll [method reading] until false, then [method scene] answers from the cache. False when the scene is
+## cached already, cannot be found (left to [method scene] to say why), or loader threads do not run beside the frame
+## ([method GSLoadBudget.loader_threads_usable]): the caller then loads it synchronously as before.
+static func request(path: String) -> bool:
+	if path == "" or _scenes.has(path):
+		return false
+	if _reading.has(path):
+		return true
+	if not GSLoadBudget.loader_threads_usable():
+		return false
+	var real := _locate(resolve(path))
+	if not ResourceLoader.exists(real) or not _imported(real):
+		return false
+	if ResourceLoader.load_threaded_request(real) != OK:
+		return false
+	_reading[path] = real
+	return true
+
+
+## True while [param path]'s read from [method request] is still running. Once it is done the scene is cached; a read that failed
+## leaves nothing cached, and [method scene] then tries the file itself and reports. [param wait] blocks until the read ends.
+static func reading(path: String, wait: bool = false) -> bool:
+	if not _reading.has(path):
+		return false
+	var real: String = _reading[path]
+	if not wait and ResourceLoader.load_threaded_get_status(real) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		return true
+	_reading.erase(path)
+	if ResourceLoader.load_threaded_get_status(real) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		return false
+	var loaded := ResourceLoader.load_threaded_get(real)
+	if loaded is PackedScene:
+		_keep(path, loaded as PackedScene)
+	return false
 
 
 ## Whether a headless build swaps a loaded model's textures for 4x4 downsamples. The dummy renderer

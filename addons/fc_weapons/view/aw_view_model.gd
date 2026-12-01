@@ -578,6 +578,23 @@ func _cut_sight_slice(art: AwWeaponVisual) -> bool:
 	return true
 
 
+## [method _fit_sight_line] for [method prewarm_step]: the call that gathers the gun's faces, then the own-sight sweep a slice a call,
+## then the fit, which reads the sweep back. True once the line is fitted.
+func _fit_slice(art: AwWeaponVisual) -> bool:
+	if not _fit_begun:
+		_fit_begun = true
+		_fit_job = SightFit.own_job(art, _weapon, _holder)
+		if _fit_job != null:
+			return false
+	if _fit_job != null:
+		if not _fit_job.step(CUT_SLICE_USEC):
+			return false
+		SightFit.own_store(_fit_job)
+		_fit_job = null
+	_fit_sight_line(art)
+	return true
+
+
 ## [method HandReach.measure]'s mesh walk a slice at a time for [method prewarm_step]; true once the spans are cached.
 func _reach_slice(art: AwWeaponVisual) -> bool:
 	if not _reach_begun:
@@ -628,6 +645,8 @@ func _add_built(part: Node3D, at: Transform3D) -> Node3D:
 ## The stages the tail of [method equip] runs in, after the model is in the holder; [method prewarm_step] runs them one a call.
 ## The belt, the two halves of the sight fit and the hand reach's two measurements are separate stages: together they were a 50-234 ms frame per weapon at game-fatal-contact startup.
 const EQUIP_STAGES := 10
+## The stage that fits the sight line, whose own-sight sweep [method prewarm_step] works in slices.
+const FIT_STAGE := 2
 ## The stage that cuts the sight hole, which [method prewarm_step] works in slices.
 const CUT_STAGE := 3
 ## What one [method prewarm_step] spends on the cut: the rest waits for the next frame.
@@ -639,6 +658,8 @@ var _cut_cone: Dictionary = {}
 var _cone_begun: Dictionary = {}
 var _reach_job: RefCounted
 var _reach_begun := false
+var _fit_job: RefCounted
+var _fit_begun := false
 
 
 func _equip_stage(art: AwWeaponVisual, stage: int) -> void:
@@ -700,16 +721,35 @@ const WARM_KINDS := [&"kind_plain", &"kind_plain_view", &"kind_glow", &"kind_glo
 var _kinds_held: Array[Material] = []
 
 
+## [member _prewarm_stage] while the model of [member _prewarm_art] is read on a loader thread ([method AwModelCache.request]).
+const LOAD_STAGE := -2
+## The weapon [method prewarm_begin] was given while its model is still being read; null otherwise.
+var _prewarm_art: AwWeaponVisual = null
+
+
 ## Starts [method prewarm] over several calls: [method equip]'s head (pose, holder, model load) now, its stages one per [method prewarm_step].
+## Where loader threads run beside the frame, a model not yet cached is read on one, and the head waits for it in the steps.
 ## Returns false when there is nothing to step (no art, no model, or the load failed); the weapon is then already as warm as it gets.
 func prewarm_begin(art: AwWeaponVisual) -> bool:
 	_prewarm_stage = -1
+	_prewarm_art = null
 	_cut_job = null
 	_cone_begun = {}
 	_reach_job = null
 	_reach_begun = false
+	_fit_job = null
+	_fit_begun = false
 	if not _parts_left.is_empty():
 		_warm_parts()
+	if art != null and art.has_model() and AwModelCache.request(art.model_path):
+		_prewarm_art = art
+		_prewarm_stage = LOAD_STAGE
+		return true
+	return _prewarm_head(art)
+
+
+## [method prewarm_begin]'s head once the model is at hand: true when there are stages to step.
+func _prewarm_head(art: AwWeaponVisual) -> bool:
 	var head := _equip_head(art)
 	if head.ok and head.value_or(null) != null:
 		_prewarm_stage = 0
@@ -725,10 +765,19 @@ func prewarm_step() -> bool:
 	if not _parts_left.is_empty():
 		_warm_part(_parts_left.pop_front())
 		return not _parts_left.is_empty()
+	if _prewarm_stage == LOAD_STAGE and _prewarm_art != null:
+		if AwModelCache.reading(_prewarm_art.model_path):
+			return true
+		var art := _prewarm_art
+		_prewarm_art = null
+		return _prewarm_head(art)
 	if _prewarm_stage < 0 or _art == null:
 		_prewarm_stage = -1
 		return false
-	if _prewarm_stage == CUT_STAGE:
+	if _prewarm_stage == FIT_STAGE:
+		if not _fit_slice(_art):
+			return true
+	elif _prewarm_stage == CUT_STAGE:
 		if not _cut_sight_slice(_art):
 			return true
 	elif _prewarm_stage == REACH_STAGE and not _reach_slice(_art):
