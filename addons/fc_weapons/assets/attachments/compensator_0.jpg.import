@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dgsn2svcxvi26"
-path="res://.godot/imported/compensator_0.jpg-37fa644d6423add225d4354f3ba14af7.ctex"
+path.s3tc="res://.godot/imported/compensator_0.jpg-37fa644d6423add225d4354f3ba14af7.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "971855867308612edba1c6a5e71d5522"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/attachments/compensator_0.jpg"
-dest_files=["res://.godot/imported/compensator_0.jpg-37fa644d6423add225d4354f3ba14af7.ctex"]
+dest_files=["res://.godot/imported/compensator_0.jpg-37fa644d6423add225d4354f3ba14af7.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

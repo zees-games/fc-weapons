@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxu8yo2xealm3"
-path="res://.godot/imported/red_dot_0.jpg-8833899b627c66675c8723f1ba8035f6.ctex"
+path.s3tc="res://.godot/imported/red_dot_0.jpg-8833899b627c66675c8723f1ba8035f6.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "2ae7f2520a727d1bf4ab31edc6180f84"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/attachments/red_dot_0.jpg"
-dest_files=["res://.godot/imported/red_dot_0.jpg-8833899b627c66675c8723f1ba8035f6.ctex"]
+dest_files=["res://.godot/imported/red_dot_0.jpg-8833899b627c66675c8723f1ba8035f6.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

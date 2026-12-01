@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b0m1edsspyw1j"
-path="res://.godot/imported/laser_0.jpg-48c59c1976892eef5303b7d0c6135ee6.ctex"
+path.s3tc="res://.godot/imported/laser_0.jpg-48c59c1976892eef5303b7d0c6135ee6.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "359fc764d61a46cc9c0e55d9212c16ac"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/attachments/laser_0.jpg"
-dest_files=["res://.godot/imported/laser_0.jpg-48c59c1976892eef5303b7d0c6135ee6.ctex"]
+dest_files=["res://.godot/imported/laser_0.jpg-48c59c1976892eef5303b7d0c6135ee6.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

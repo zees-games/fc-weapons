@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://caaqi7pus8afa"
-path="res://.godot/imported/scope_6x_1.jpg-2e77dfb0ec54c5d536f3aae98286e5b5.ctex"
+path.s3tc="res://.godot/imported/scope_6x_1.jpg-2e77dfb0ec54c5d536f3aae98286e5b5.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "53cf0e7db2036a850906f491ed7f2ba9"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/attachments/scope_6x_1.jpg"
-dest_files=["res://.godot/imported/scope_6x_1.jpg-2e77dfb0ec54c5d536f3aae98286e5b5.ctex"]
+dest_files=["res://.godot/imported/scope_6x_1.jpg-2e77dfb0ec54c5d536f3aae98286e5b5.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

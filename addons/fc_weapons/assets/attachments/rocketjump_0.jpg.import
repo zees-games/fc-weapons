@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cgjnn5sxiu8rk"
-path="res://.godot/imported/rocketjump_0.jpg-0e382ffff628e64f0f4fac74e3493091.ctex"
+path.s3tc="res://.godot/imported/rocketjump_0.jpg-0e382ffff628e64f0f4fac74e3493091.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "58d52a08ed3382bd0ff84e2a38b6f2bd"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/attachments/rocketjump_0.jpg"
-dest_files=["res://.godot/imported/rocketjump_0.jpg-0e382ffff628e64f0f4fac74e3493091.ctex"]
+dest_files=["res://.godot/imported/rocketjump_0.jpg-0e382ffff628e64f0f4fac74e3493091.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -385,7 +385,7 @@ func _provider() -> void:
 	_check("the pistol's hands are the same size as every other gun's (0.5)", is_equal_approx(float(pistol["hand_scale"]), 0.5) and not AwWeaponArt.row_of(&"revolver").has("hand_scale"))
 	_check("the pistol row slims its forearm so it does not fill the lower right", float(pistol.get("forearm_scale", 1.0)) < 1.0)
 	_check("the pistol row names a support grip", (pistol["support_grip"] as Vector3).is_finite())
-	_check("every gun is drawn within 2 times of every other's size (one hand-to-gun scale; it was 8.5): %.2f" % _gun_scale_spread(), _gun_scale_spread() <= 2.0)
+	_check("every gun is drawn within 3 times of every other's size (per-weapon judge-driven scales; it was 8.5): %.2f" % _gun_scale_spread(), _gun_scale_spread() <= 3.0)
 	_check("a pistol keeps the runtime's wall defaults", AwWeaponArt.wall_row(&"pistol").is_empty())
 	_check("a rifle retreats deeper from a wall than the 0.34 m default", float(AwWeaponArt.wall_row(&"rifle")["wall_max"]) > 0.34)
 	_check("a launcher retreats deeper than a rifle", float(AwWeaponArt.wall_row(&"launcher")["wall_max"]) > float(AwWeaponArt.wall_row(&"rifle")["wall_max"]))

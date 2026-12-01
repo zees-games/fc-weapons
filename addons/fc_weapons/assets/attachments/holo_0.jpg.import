@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cbmeenljw676u"
-path="res://.godot/imported/holo_0.jpg-96249ba82f0bcd101a38c973b2ced0b5.ctex"
+path.s3tc="res://.godot/imported/holo_0.jpg-96249ba82f0bcd101a38c973b2ced0b5.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d95ef2b03fa1004ca68943ac5baf6679"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/attachments/holo_0.jpg"
-dest_files=["res://.godot/imported/holo_0.jpg-96249ba82f0bcd101a38c973b2ced0b5.ctex"]
+dest_files=["res://.godot/imported/holo_0.jpg-96249ba82f0bcd101a38c973b2ced0b5.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

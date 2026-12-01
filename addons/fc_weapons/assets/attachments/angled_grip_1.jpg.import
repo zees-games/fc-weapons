@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ddxsg4m3sjj51"
-path="res://.godot/imported/angled_grip_1.jpg-1bc92e07d61b9a0fe51123ed3aec31fc.ctex"
+path.s3tc="res://.godot/imported/angled_grip_1.jpg-1bc92e07d61b9a0fe51123ed3aec31fc.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4cf95f9ae1560c7cbbf4603492afbb5e"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/attachments/angled_grip_1.jpg"
-dest_files=["res://.godot/imported/angled_grip_1.jpg-1bc92e07d61b9a0fe51123ed3aec31fc.ctex"]
+dest_files=["res://.godot/imported/angled_grip_1.jpg-1bc92e07d61b9a0fe51123ed3aec31fc.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
