@@ -215,6 +215,10 @@ func _wall_exclusions() -> void:
 	var hand := held._holder.global_position
 	var forward := Vector3.FORWARD
 	var length := hand.distance_to(held.muzzle_transform().origin)
+	var flash := held.muzzle_transform()
+	suite._check("a world model's muzzle transform is unscaled and looks down the barrel, so a flash on it is drawn true (scale %s, off the barrel by %.3f)"
+		% [flash.basis.get_scale(), (-flash.basis.z).distance_to(held.muzzle_direction())],
+		flash.basis.get_scale().is_equal_approx(Vector3.ONE) and (-flash.basis.z).is_equal_approx(held.muzzle_direction()))
 	var flat := Vector3(4.0, 4.0, 0.1)
 	var own := CollisionShape3D.new()
 	var own_box := BoxShape3D.new()
