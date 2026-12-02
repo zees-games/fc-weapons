@@ -273,6 +273,19 @@ func _shot_bolt(rows: Dictionary) -> void:
 	var ends := AwViewModel.cycle_back(0.0) == 0.0 and AwViewModel.cycle_back(1.0) == 0.0
 	suite._check("the sniper's bolt cycles with a handle to reach and the rifle's does not (%s %.2f s, peak %.2f, ends home %s, handle %s, rifle %s)" % [sniper.cycle_style, sniper.cycle_time, peak, ends, sniper.cycle_at, rifle.cycle_style],
 		sniper.cycle_style == &"bolt" and sniper.cycle_time > 0.0 and sniper.bolt_node != &"" and sniper.bolt_travel > 0.0 and sniper.cycle_at != Vector3.ZERO and peak > 0.99 and ends and rifle.cycle_style == &"")
+	var pistol := AwWeaponVisual.make(&"pistol")
+	AwArtDress.apply(pistol, rows[&"pistol"])
+	var slide_peak := 0.0
+	var slide_peak_at := 0.0
+	for k in 201:
+		var back := AwViewModel.slide_back(float(k) / 200.0)
+		if back > slide_peak:
+			slide_peak = back
+			slide_peak_at = float(k) / 200.0
+	var slide_ends := AwViewModel.slide_back(0.0) == 0.0 and AwViewModel.slide_back(1.0) == 0.0
+	suite._check("the pistol's slide is blown back by the shot, early, and is home at both ends with no cue of its own (%s %.2f s, %.3f m, peak %.2f at %.2f, ends home %s)" % [pistol.cycle_style, pistol.cycle_time, pistol.bolt_travel, slide_peak, slide_peak_at, slide_ends],
+		pistol.cycle_style == &"slide" and pistol.bolt_node == &"slide" and pistol.bolt_travel > 0.0 and pistol.cycle_time > 0.0 and pistol.cycle_time <= 0.15
+		and slide_peak > 0.99 and slide_peak_at <= 0.3 and slide_ends and not AwViewModel.CYCLE_CUES.has(&"slide"))
 	var reach := AwViewModel.cycle_reach(0.5, 0.3)
 	suite._check("the shotgun's pump cycles after a shot and the hand is on it mid-stroke, off it at both ends (%s %.2f s, reach %.2f, before %.2f, after %.2f)" % [shotgun.cycle_style, shotgun.cycle_time, reach, AwViewModel.cycle_reach(-0.3, 0.3), AwViewModel.cycle_reach(1.0, 0.3)],
 		shotgun.cycle_style == &"pump" and shotgun.cycle_time > 0.0 and shotgun.bolt_node != &"" and shotgun.bolt_travel > 0.0 and reach > 0.99 and AwViewModel.cycle_reach(-0.3, 0.3) == 0.0 and AwViewModel.cycle_reach(1.0, 0.3) == 0.0)

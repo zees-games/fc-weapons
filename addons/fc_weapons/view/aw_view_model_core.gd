@@ -371,15 +371,20 @@ func _animate_sequence(f: float) -> void:
 	_set_bolt(stroke.y, stroke.x)
 
 
-## The cycle a bolt or pump gun works after a shot ([member AwWeaponVisual.cycle_style]): seconds since the shot, -1 when none
+## The cycle a bolt, pump or slide gun works after a shot ([member AwWeaponVisual.cycle_style]): seconds since the shot, -1 when none
 ## runs. It waits a beat for the recoil, works the part back, holds, and closes it, all inside the fire interval so the gun is
 ## ready again as the next shot is. A reload cuts it short.
 func _start_cycle(interval: float) -> void:
 	if _art == null or _art.cycle_style == &"" or _art.cycle_time <= 0.0 or _art.bolt_node == &"" or _seq != null:
 		return
 	var gap := interval if interval > 0.0 else _art.cycle_time + CYCLE_WAIT
-	_cycle_wait = minf(CYCLE_WAIT, gap * 0.25)
-	_cycle_len = maxf(minf(_art.cycle_time, gap - _cycle_wait - 0.02), 0.05)
+	if _art.cycle_style == &"slide":
+		# A slide is blown back by the shot itself: no beat for the recoil, home before the next round.
+		_cycle_wait = 0.0
+		_cycle_len = maxf(minf(_art.cycle_time, gap * 0.8), 0.03)
+	else:
+		_cycle_wait = minf(CYCLE_WAIT, gap * 0.25)
+		_cycle_len = maxf(minf(_art.cycle_time, gap - _cycle_wait - 0.02), 0.05)
 	_cycle_t = 0.0
 	_cycle_heard = 0
 
@@ -392,7 +397,9 @@ func _advance_cycle(delta: float) -> void:
 		return
 	_cycle_t += delta
 	var f := (_cycle_t - _cycle_wait) / _cycle_len
-	if _art.bolt_lift != 0.0:
+	if _art.cycle_style == &"slide":
+		_set_bolt(slide_back(f), 0.0)
+	elif _art.bolt_lift != 0.0:
 		var stroke := lifted_stroke(f)
 		_set_bolt(stroke.y, stroke.x)
 	else:

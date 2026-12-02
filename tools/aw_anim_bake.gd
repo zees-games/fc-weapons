@@ -27,7 +27,8 @@ var _props: Dictionary = {}
 ## The clips a weapon has, in play order, each {name, loop}.
 static func clip_names(art: AwWeaponVisual, def: GSWeaponDef) -> Array[Dictionary]:
 	var out: Array[Dictionary] = [{"name": "fire", "loop": false}]
-	if art.cycle_style != &"" and art.bolt_node != &"":
+	# A slide cycles inside the fire clip; only a hand-worked bolt or pump gets a clip of its own.
+	if art.cycle_style in [&"bolt", &"pump"] and art.bolt_node != &"":
 		out.append({"name": "%s_cycle" % art.cycle_style, "loop": false})
 	if def != null and def.magazine > 0:
 		out.append({"name": "reload", "loop": false})

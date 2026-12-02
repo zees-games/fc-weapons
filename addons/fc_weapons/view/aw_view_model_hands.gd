@@ -120,7 +120,7 @@ func _support_hand() -> Vector3:
 	var f := _reload_fraction
 	if _seq != null and f > 0.0 and f < 1.0:
 		return _seq.left_hand(f)
-	if _cycle_t >= 0.0 and _art != null:
+	if _cycle_t >= 0.0 and _art != null and _art.cycle_style != &"slide":
 		return _cycle_hand()
 	var rest := _fore_at.lerp(_fore_aimed_at, clampf(_aim_fraction, 0.0, 1.0)) if is_finite(_aim_fraction) else _fore_at
 	if not _has_well or f <= 0.0 or f >= 1.0:

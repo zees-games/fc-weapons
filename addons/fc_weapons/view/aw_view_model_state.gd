@@ -218,6 +218,17 @@ static func cycle_back(f: float) -> float:
 	return 1.0 - smoothstep(CYCLE_SPLIT[1], CYCLE_SPLIT[2], f)
 
 
+## A self-loader's slide ([member AwWeaponVisual.cycle_style] `&"slide"`): the recoil throws it back at once (fully back by
+## [constant SLIDE_SPLIT]) and the spring returns it over the rest. No wait, no hand on it.
+const SLIDE_SPLIT := 0.25
+static func slide_back(f: float) -> float:
+	if f <= 0.0 or f >= 1.0:
+		return 0.0
+	if f < SLIDE_SPLIT:
+		return sin(f / SLIDE_SPLIT * PI * 0.5)
+	return 1.0 - smoothstep(SLIDE_SPLIT, 1.0, f)
+
+
 ## A bolt with a lift ([member AwWeaponVisual.bolt_lift]): its handle turns up over the first [constant LIFT_SPLIT][0], slides back
 ## and home between, and turns down over the last stretch. [code]x[/code] is the lift (0 to 1), [code]y[/code] how far back it is.
 const LIFT_SPLIT: Array[float] = [0.15, 0.85]

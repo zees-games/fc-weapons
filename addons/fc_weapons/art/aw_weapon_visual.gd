@@ -268,8 +268,9 @@ static var _dress_script: Script = null
 @export var bolt_travel: float = 0.0
 
 ## What the weapon's action does after each shot: `&"bolt"` (a bolt-action's handle drawn back and closed),
-## `&"pump"` (a pump-action's fore-end racked), or empty for a self-loading gun, whose action is not shown.
-## [member bolt_node] is the part that moves; the support hand works it (see [member cycle_at]).
+## `&"pump"` (a pump-action's fore-end racked), `&"slide"` (a self-loader's slide blown back by the shot and returned by its
+## spring, no hand on it), or empty for a self-loading gun whose action is not shown.
+## [member bolt_node] is the part that moves; for a bolt or pump the support hand works it (see [member cycle_at]).
 @export var cycle_style: StringName = &""
 
 ## Seconds the cycle takes at most, starting a beat after the recoil; the view model shortens it to
