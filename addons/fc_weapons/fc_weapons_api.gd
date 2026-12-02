@@ -109,10 +109,12 @@ extends RefCounted
 # 55: AwViewModel.SightFit.sight_job (`cl_sight_job`, default on; --cl_sight_job=0), iron_job() and iron_store(): with gs-weapon 62
 #     a prewarm measures a built ring and post's sight line with IronSight.measure_job a slice a frame instead of in one call;
 #     the same line. The pack's own faces_of copy is gone: the sight and hand-reach walks read gs-weapon's IronSight.faces_of. Additive.
-const LEVEL := 55
-const OLDEST := 1
+# 56: the grenade stack left the pack: AwGrenade, AwGrenadeBlast, AwGrenadeRules, AwUtilityZones and AwBlindLedger are gone, use
+#     gs-weapon API 71 GSGrenade, GSGrenadeBlast, GSGrenadeRules, GSUtilityZones and GSBlindLedger (same code). OLDEST rises to 56.
+const LEVEL := 56
+const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,
 ## or older than GS_SIM_MIN, the spread tick stays in GDScript).
-const GS_WEAPON_MIN := 49
+const GS_WEAPON_MIN := 71
 const GS_SIM_MIN := "1a28540"

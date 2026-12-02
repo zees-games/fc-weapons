@@ -1,13 +1,8 @@
 # Runtime scripts checked by gs-ci scripts/check-gd-perf.py (tools/gd_perf_lint.py).
 # One fnmatch glob per line over tracked paths. Baseline: ci/efficiency/gd-perf.tsv.
-addons/fc_weapons/aw_blind_ledger.gd
-addons/fc_weapons/aw_grenade.gd
-addons/fc_weapons/aw_grenade_blast.gd
 addons/fc_weapons/aw_grenade_fx.gd
-addons/fc_weapons/aw_grenade_rules.gd
 addons/fc_weapons/aw_rocket_jump.gd
 addons/fc_weapons/aw_rocket_rules.gd
-addons/fc_weapons/aw_utility_zones.gd
 addons/fc_weapons/aw_weapon_groups.gd
 addons/fc_weapons/behaviour/aw_weapon_bash.gd
 addons/fc_weapons/fc_weapons_api.gd

@@ -73,7 +73,7 @@ Every stat of every weapon is tunable in `cfg/addons/fc_weapons/weapon/<id>.yml`
 | Setting | What it does |
 | --- | --- |
 | `fire_modes` | Fire modes of a weapon. The first entry is the starting mode. Automatic guns also fire semi. SMGs, carbines and rifles also burst. |
-| `sv_grenade_*` cvars | Grenade flight, bounce, stick and fuse rules (`AwGrenadeRules`) |
+| `sv_grenade_*` cvars | Grenade flight, bounce, stick and fuse rules (`GSGrenadeRules`) |
 
 The host binds `GSWeaponCommand.BUTTON_FIRE_MODE` to switch modes.
 
@@ -93,7 +93,7 @@ The host binds `GSWeaponCommand.BUTTON_FIRE_MODE` to switch modes.
 
 ## Features for a host game
 
-- **Grenades and utility zones.** `AwUtilityZones` runs flash, smoke and incendiary grenades. The game calls `detonate(grenade, def)` when one goes off and `tick(delta)` once per game tick, and supplies its combat rules (`victims`, `los`, `damage`) so friendly fire and armour stay its own. On the client `AwGrenadeFx` plays the effects. Needs gs-fx.
+- **Grenades and utility zones.** `GSUtilityZones` runs flash, smoke and incendiary grenades. The game calls `detonate(grenade, def)` when one goes off and `tick(delta)` once per game tick, and supplies its combat rules (`victims`, `los`, `damage`) so friendly fire and armour stay its own. On the client `AwGrenadeFx` plays the effects. Needs gs-fx.
 - **Attachments.** Ten attachments (`att_<id>`): red dot, holographic, 3x prism, 6x scope, suppressor, compensator, vertical and angled grips, laser, extended magazine. Each gun lists the mounts its model has. The server checks a fitting with `validate_fitting`.
 - **Sounds.** Each gun has its own layered shot sound in `assets/sounds/`. Other sounds (reload, dry click, equip) come from gs-audio's stock by sound class (`AwSpawnProvider.sound_classes()`).
 - **Inspect and holster.** `AwViewModel.inspect()` plays a look-over of the gun. It moves only the view, never the shot or the net.

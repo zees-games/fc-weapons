@@ -1,16 +1,7 @@
 # gd-perf
 # Baselines only shrink: scripts/<gate> --update lowers or drops entries and refuses to add.
-addons/fc_weapons/aw_blind_ledger.gd::<members>::untyped_array	2
-addons/fc_weapons/aw_grenade.gd::step::untyped_array	1
-addons/fc_weapons/aw_grenade_blast.gd::detonate::untyped_array	1
 addons/fc_weapons/aw_grenade_fx.gd::show::untyped_array	1
-addons/fc_weapons/aw_grenade_rules.gd::fields::untyped_array	1
 addons/fc_weapons/aw_rocket_rules.gd::fields::untyped_array	1
-addons/fc_weapons/aw_utility_zones.gd::_burn::untyped_array	1
-addons/fc_weapons/aw_utility_zones.gd::_emit::alloc	1
-addons/fc_weapons/aw_utility_zones.gd::describe::untyped_array	1
-addons/fc_weapons/aw_utility_zones.gd::utility_ids::untyped_array	1
-addons/fc_weapons/aw_utility_zones.gd::victim::untyped_array	1
 addons/fc_weapons/aw_weapon_groups.gd::groups_for::untyped_array	1
 addons/fc_weapons/behaviour/aw_weapon_bash.gd::_use::alloc	1
 addons/fc_weapons/behaviour/aw_weapon_bash.gd::describe::untyped_array	1

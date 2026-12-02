@@ -94,7 +94,7 @@ static func _pool_from_cmdline() -> bool:
 	return true
 
 
-## Shows an [signal AwUtilityZones.effect] on [param fx]; a blind only for [param own_id]. Returns the cloud, or null.
+## Shows an [signal GSUtilityZones.effect] on [param fx]; a blind only for [param own_id]. Returns the cloud, or null.
 static func show(fx: GSFxManager, tree: SceneTree, info: Dictionary, own_id: int) -> Node:
 	if fx == null or fx.catalogue == null:
 		return null
@@ -102,15 +102,15 @@ static func show(fx: GSFxManager, tree: SceneTree, info: Dictionary, own_id: int
 	var seconds := float(info["seconds"])
 	var strength := clampf(float(info.get("strength", 1.0)), 0.0, 1.0)
 	match int(info["fx"]):
-		AwUtilityZones.Fx.BLIND:
+		GSUtilityZones.Fx.BLIND:
 			var def := fx.catalogue.find(BLIND_ID)
 			if int(info["victim"]) == own_id and def != null:
 				# The decay is set per flash: it is how long this blind lasts.
 				def.flash_decay_ms = flash_decay_ms(seconds)
 				def.flash_peak = maxf(strength, 0.05)
 				var _shown := fx.flash(BLIND_ID)
-		AwUtilityZones.Fx.SMOKE, AwUtilityZones.Fx.FIRE:
-			var id := SMOKE_ID if int(info["fx"]) == AwUtilityZones.Fx.SMOKE else FIRE_ID
+		GSUtilityZones.Fx.SMOKE, GSUtilityZones.Fx.FIRE:
+			var id := SMOKE_ID if int(info["fx"]) == GSUtilityZones.Fx.SMOKE else FIRE_ID
 			var scale := Vector3.ONE * float(info["radius"]) * 0.5
 			var def := fx.catalogue.find(id)
 			var pooled := is_pooled(def)

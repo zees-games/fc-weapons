@@ -6,21 +6,21 @@ extends "aw_selftest_attach.gd"
 func _grenades() -> void:
 	_begin("grenade gameplay")
 	var defs := AwSpawnProvider.weapon_defs()
-	var rules := AwGrenadeRules.new()
+	var rules := GSGrenadeRules.new()
 	var floor_y := func(_from: Vector3, to: Vector3) -> Dictionary:
 		if to.y > 0.0:
 			return {}
 		return {"position": Vector3(to.x, 0.0, to.z), "normal": Vector3.UP}
-	var make := func(id: StringName, vel: Vector3, fuse: int) -> AwGrenade:
+	var make := func(id: StringName, vel: Vector3, fuse: int) -> GSGrenade:
 		var s := GSWeaponSpawn.make(id, Vector3(0, 1, 0), vel, 7)
 		s.fuse_ticks = fuse
 		s.gravity_scale = 1.0
-		return AwGrenade.from_spawn(s, _def(defs, id), rules)
+		return GSGrenade.from_spawn(s, _def(defs, id), rules)
 
 	_check("flash, smoke and incendiary are weapons with their own kinds", [&"aw_flash", &"aw_smoke", &"aw_incendiary"].all(func(i: StringName) -> bool: return _def(defs, i).slot == 5 and _def(defs, i).params.has(&"kind")))
 	_check("they wear the baked grenade models", [&"flash", &"smoke", &"incendiary"].all(func(i: StringName) -> bool: return ResourceLoader.exists(AwWeaponArt.row_of(i)["model"])))
 
-	var g: AwGrenade = make.call(&"aw_frag", Vector3(4, 0, 0), 64)
+	var g: GSGrenade = make.call(&"aw_frag", Vector3(4, 0, 0), 64)
 	var ticks := 0
 	while ticks < 200:
 		var gone := g.step(floor_y, 64)
@@ -30,12 +30,12 @@ func _grenades() -> void:
 	_check("a frag bounces off the floor and goes off when the fuse runs out (%d ticks)" % ticks, g.bounces > 0 and ticks == 64 and g.position.y >= 0.0)
 	_check("a bounce loses speed", g.velocity.length() < 12.0)
 
-	var st: AwGrenade = make.call(&"aw_sticky", Vector3(2, 0, 0), 500)
+	var st: GSGrenade = make.call(&"aw_sticky", Vector3(2, 0, 0), 500)
 	for i in 100:
 		var _gone := st.step(floor_y, 64)
 	_check("a sticky stays where it landed", st.stuck and st.velocity == Vector3.ZERO)
 
-	var inc: AwGrenade = make.call(&"aw_incendiary", Vector3(0, -3, 0), 500)
+	var inc: GSGrenade = make.call(&"aw_incendiary", Vector3(0, -3, 0), 500)
 	var burst := false
 	for i in 100:
 		burst = inc.step(floor_y, 64)
@@ -43,7 +43,7 @@ func _grenades() -> void:
 			break
 	_check("an incendiary bursts on first contact, fuse not spent", burst and inc.fuse > 300)
 
-	var cooked: AwGrenade = make.call(&"aw_frag", Vector3.ZERO, 0)
+	var cooked: GSGrenade = make.call(&"aw_frag", Vector3.ZERO, 0)
 	_check("a grenade cooked past its fuse goes off at once", cooked.step(floor_y, 64))
 
 	g.position = Vector3.ZERO
@@ -55,74 +55,74 @@ func _grenades() -> void:
 	]
 	var clear := func(_a: Vector3, b: Vector3) -> bool: return b.x != 1.0
 	var hurt := {}
-	for e in AwGrenadeBlast.detonate(g, _def(defs, &"aw_frag"), victims, clear):
+	for e in GSGrenadeBlast.detonate(g, _def(defs, &"aw_frag"), victims, clear):
 		if e["event"] == "damage":
 			hurt[e["victim"]] = e["damage"]
 	_check("splash falls off with distance and the thrower is hurt", hurt.has(7) and hurt.has(2) and hurt[7] > hurt[2] and hurt[2] > 0.0)
 	_check("outside the radius or behind cover takes nothing", not hurt.has(3) and not hurt.has(4))
 
-	var flash := AwGrenade.from_spawn(GSWeaponSpawn.make(&"aw_flash", Vector3.ZERO, Vector3.ZERO, 7), _def(defs, &"aw_flash"), rules)
+	var flash := GSGrenade.from_spawn(GSWeaponSpawn.make(&"aw_flash", Vector3.ZERO, Vector3.ZERO, 7), _def(defs, &"aw_flash"), rules)
 	var look: Array = [
 		{"id": 2, "position": Vector3(0, 0, -4), "eye": Vector3(0, 1.6, -4), "forward": Vector3(0, 0, 1)},
 		{"id": 3, "position": Vector3(0, 0, -4), "eye": Vector3(0, 1.6, -4), "forward": Vector3(0, 0, -1)},
 	]
 	var blind := {}
-	for e in AwGrenadeBlast.detonate(flash, _def(defs, &"aw_flash"), look, func(_a: Vector3, _b: Vector3) -> bool: return true):
+	for e in GSGrenadeBlast.detonate(flash, _def(defs, &"aw_flash"), look, func(_a: Vector3, _b: Vector3) -> bool: return true):
 		if e["event"] == "blind":
 			blind[e["victim"]] = e["seconds"]
 	_check("a flash blinds who faces it and spares who looks away", blind.has(2) and not blind.has(3) and blind[2] <= rules.flash_seconds)
 
-	var sm := AwGrenade.from_spawn(GSWeaponSpawn.make(&"aw_smoke", Vector3.ZERO, Vector3.ZERO, 7), _def(defs, &"aw_smoke"), rules)
-	var sev := AwGrenadeBlast.detonate(sm, _def(defs, &"aw_smoke"), [], clear)
+	var sm := GSGrenade.from_spawn(GSWeaponSpawn.make(&"aw_smoke", Vector3.ZERO, Vector3.ZERO, 7), _def(defs, &"aw_smoke"), rules)
+	var sev := GSGrenadeBlast.detonate(sm, _def(defs, &"aw_smoke"), [], clear)
 	_check("smoke leaves a cloud and no damage", sev.any(func(e: Dictionary) -> bool: return e["event"] == "smoke") and not sev.any(func(e: Dictionary) -> bool: return e["event"] == "damage"))
 
 	var _set := rules.set_cvar("sv_grenade_bounce", "5")
-	_check("cvars clamp to their range and have sane defaults", is_equal_approx(rules.bounce, 0.95) and is_equal_approx(AwGrenadeRules.new().friction, 0.7))
+	_check("cvars clamp to their range and have sane defaults", is_equal_approx(rules.bounce, 0.95) and is_equal_approx(GSGrenadeRules.new().friction, 0.7))
 	_grenade_bounce(defs, floor_y)
 	_end()
 
 
 ## A dropped grenade rebounds as high as sv_grenade_bounce says; sv_grenade_damping drags it; a sticky still sticks.
 func _grenade_bounce(defs: Array[GSWeaponDef], floor_y: Callable) -> void:
-	var throw := func(id: StringName, vel: Vector3, r: AwGrenadeRules) -> AwGrenade:
+	var throw := func(id: StringName, vel: Vector3, r: GSGrenadeRules) -> GSGrenade:
 		var s := GSWeaponSpawn.make(id, Vector3(0, 1, 0), vel, 7)
 		s.fuse_ticks = 5000
 		s.gravity_scale = 1.0
-		return AwGrenade.from_spawn(s, _def(defs, id), r)
-	var rebound := func(r: AwGrenadeRules) -> float:
-		var g: AwGrenade = throw.call(&"aw_frag", Vector3.ZERO, r)
+		return GSGrenade.from_spawn(s, _def(defs, id), r)
+	var rebound := func(r: GSGrenadeRules) -> float:
+		var g: GSGrenade = throw.call(&"aw_frag", Vector3.ZERO, r)
 		var top := 0.0
 		for i in 200:
 			var _gone := g.step(floor_y, 64)
 			if g.bounces == 1:
 				top = maxf(top, g.position.y)
 		return top
-	var soft := AwGrenadeRules.new()
+	var soft := GSGrenadeRules.new()
 	soft.set_cvar("sv_grenade_bounce", "0.2")
-	var hard := AwGrenadeRules.new()
+	var hard := GSGrenadeRules.new()
 	hard.set_cvar("sv_grenade_bounce", "0.8")
 	var low: float = rebound.call(soft)
 	var high: float = rebound.call(hard)
 	_check("a dropped grenade bounces up off the floor, higher with sv_grenade_bounce (%.2f m, %.2f m)" % [low, high], low > 0.02 and high > low * 4.0 and high < 1.0)
 
 	var none := func(_a: Vector3, _b: Vector3) -> Dictionary: return {}
-	var drag := AwGrenadeRules.new()
+	var drag := GSGrenadeRules.new()
 	drag.set_cvar("sv_grenade_damping", "2")
-	var free: AwGrenade = throw.call(&"aw_frag", Vector3(10, 0, 0), AwGrenadeRules.new())
-	var slowed: AwGrenade = throw.call(&"aw_frag", Vector3(10, 0, 0), drag)
+	var free: GSGrenade = throw.call(&"aw_frag", Vector3(10, 0, 0), GSGrenadeRules.new())
+	var slowed: GSGrenade = throw.call(&"aw_frag", Vector3(10, 0, 0), drag)
 	for i in 32:
 		var _a := free.step(none, 64)
 		var _b := slowed.step(none, 64)
 	_check("sv_grenade_damping slows a flying grenade (%.1f against %.1f m/s)" % [slowed.velocity.x, free.velocity.x], is_equal_approx(free.velocity.x, 10.0) and slowed.velocity.x < 4.0 and slowed.velocity.x > 3.0)
 
-	var once := AwGrenadeRules.new()
+	var once := GSGrenadeRules.new()
 	once.set_cvar("sv_grenade_max_bounces", "1")
-	var dead: AwGrenade = throw.call(&"aw_frag", Vector3.ZERO, once)
+	var dead: GSGrenade = throw.call(&"aw_frag", Vector3.ZERO, once)
 	while dead.bounces == 0:
 		var _gone := dead.step(floor_y, 64)
-	_check("sv_grenade_max_bounces stops it dead; 0 keeps bouncing", dead.velocity == Vector3.ZERO and AwGrenadeRules.new().max_bounces == 0.0)
+	_check("sv_grenade_max_bounces stops it dead; 0 keeps bouncing", dead.velocity == Vector3.ZERO and GSGrenadeRules.new().max_bounces == 0.0)
 
-	var sticky: AwGrenade = throw.call(&"aw_sticky", Vector3(2, -2, 0), hard)
+	var sticky: GSGrenade = throw.call(&"aw_sticky", Vector3(2, -2, 0), hard)
 	for i in 60:
 		var _gone := sticky.step(floor_y, 64)
 	_check("a sticky sticks however bouncy the cvar", sticky.stuck and sticky.velocity == Vector3.ZERO and sticky.bounces <= 1)
@@ -131,48 +131,48 @@ func _grenade_bounce(defs: Array[GSWeaponDef], floor_y: Callable) -> void:
 func _utility() -> void:
 	_begin("utility grenade glue")
 	var defs := AwSpawnProvider.weapon_defs()
-	var ids := AwUtilityZones.utility_ids(defs)
+	var ids := GSUtilityZones.utility_ids(defs)
 	_check("utility ids are the flash, smoke and incendiary, not the frags", ids.size() == 3 and ids.has(&"aw_flash") and not ids.has(&"aw_frag"))
 
-	var z := AwUtilityZones.new()
+	var z := GSUtilityZones.new()
 	var people: Array = [
-		AwUtilityZones.victim(2, Vector3(1, 0, 0), Vector3(1, 1.6, 0), Vector3.LEFT),
-		AwUtilityZones.victim(3, Vector3(30, 0, 0), Vector3(30, 1.6, 0), Vector3.LEFT),
-		AwUtilityZones.victim(4, Vector3(1, 5, 0), Vector3(1, 6.6, 0), Vector3.LEFT),
+		GSUtilityZones.victim(2, Vector3(1, 0, 0), Vector3(1, 1.6, 0), Vector3.LEFT),
+		GSUtilityZones.victim(3, Vector3(30, 0, 0), Vector3(30, 1.6, 0), Vector3.LEFT),
+		GSUtilityZones.victim(4, Vector3(1, 5, 0), Vector3(1, 6.6, 0), Vector3.LEFT),
 	]
 	var hits: Array[Dictionary] = []
 	z.victims = func() -> Array: return people
-	z.los = AwUtilityZones.los_from_ray(func(_f: Vector3, _d: Vector3, _n: float) -> bool: return false)
+	z.los = GSUtilityZones.los_from_ray(func(_f: Vector3, _d: Vector3, _n: float) -> bool: return false)
 	z.damage = func(attacker: int, victim: int, amount: float, type: Variant, _w: StringName) -> void:
 		hits.append({"a": attacker, "v": victim, "n": amount, "t": type})
 	var seen: Array[Dictionary] = []
 	z.effect.connect(func(i: Dictionary) -> void: seen.append(i))
 
-	var blocked := AwUtilityZones.los_from_ray(func(_f: Vector3, _d: Vector3, _n: float) -> bool: return true)
+	var blocked := GSUtilityZones.los_from_ray(func(_f: Vector3, _d: Vector3, _n: float) -> bool: return true)
 	_check("the ray adapter says clear when nothing is hit and blocked when something is", z.los.call(Vector3.ZERO, Vector3.ONE) and not blocked.call(Vector3.ZERO, Vector3.ONE) and z.los.call(Vector3.ONE, Vector3.ONE) and blocked.call(Vector3.ONE, Vector3.ONE))
 
-	var inc := AwGrenade.from_spawn(GSWeaponSpawn.make(&"aw_incendiary", Vector3.ZERO, Vector3.ZERO, 7), _def(defs, &"aw_incendiary"), z.rules)
+	var inc := GSGrenade.from_spawn(GSWeaponSpawn.make(&"aw_incendiary", Vector3.ZERO, Vector3.ZERO, 7), _def(defs, &"aw_incendiary"), z.rules)
 	inc.owner_entity = 9
 	var _ev := z.detonate(inc, _def(defs, &"aw_incendiary"))
-	_check("an incendiary opens one fire zone and tells the host", z.active_fires() == 1 and seen.size() == 1 and int(seen[0]["fx"]) == AwUtilityZones.Fx.FIRE)
+	_check("an incendiary opens one fire zone and tells the host", z.active_fires() == 1 and seen.size() == 1 and int(seen[0]["fx"]) == GSUtilityZones.Fx.FIRE)
 	for i in 10:
 		z.tick(0.1)
 	var burned := hits.filter(func(h: Dictionary) -> bool: return h["v"] == 2)
-	_check("the fire pulses damage as the thrower, twice a second", burned.size() == 2 and burned[0]["a"] == 9 and burned[0]["t"] == AwUtilityZones.FIRE_TYPE)
+	_check("the fire pulses damage as the thrower, twice a second", burned.size() == 2 and burned[0]["a"] == 9 and burned[0]["t"] == GSUtilityZones.FIRE_TYPE)
 	_check("fire spares who stands far off or a floor above", not hits.any(func(h: Dictionary) -> bool: return h["v"] == 3 or h["v"] == 4))
 	for i in int(z.rules.fire_seconds * 10.0) + 10:
 		z.tick(0.1)
 	_check("a fire zone burns out", z.active_fires() == 0)
 
-	var smoke := AwGrenade.from_spawn(GSWeaponSpawn.make(&"aw_smoke", Vector3.ZERO, Vector3.ZERO, 7), _def(defs, &"aw_smoke"), z.rules)
+	var smoke := GSGrenade.from_spawn(GSWeaponSpawn.make(&"aw_smoke", Vector3.ZERO, Vector3.ZERO, 7), _def(defs, &"aw_smoke"), z.rules)
 	var _sev := z.detonate(smoke, _def(defs, &"aw_smoke"))
-	_check("smoke is a cloud that expires", z.active_smokes() == 1 and int(seen[-1]["fx"]) == AwUtilityZones.Fx.SMOKE)
+	_check("smoke is a cloud that expires", z.active_smokes() == 1 and int(seen[-1]["fx"]) == GSUtilityZones.Fx.SMOKE)
 	z.tick(z.rules.smoke_seconds + 1.0)
 	_check("smoke is gone after its seconds", z.active_smokes() == 0)
 
-	var flash := AwGrenade.from_spawn(GSWeaponSpawn.make(&"aw_flash", Vector3.ZERO, Vector3.ZERO, 7), _def(defs, &"aw_flash"), z.rules)
+	var flash := GSGrenade.from_spawn(GSWeaponSpawn.make(&"aw_flash", Vector3.ZERO, Vector3.ZERO, 7), _def(defs, &"aw_flash"), z.rules)
 	var _fev := z.detonate(flash, _def(defs, &"aw_flash"))
-	var blinds := seen.filter(func(i: Dictionary) -> bool: return int(i["fx"]) == AwUtilityZones.Fx.BLIND)
+	var blinds := seen.filter(func(i: Dictionary) -> bool: return int(i["fx"]) == GSUtilityZones.Fx.BLIND)
 	_check("a flash blinds the one facing it and the ledger holds the blind", blinds.any(func(i: Dictionary) -> bool: return int(i["victim"]) == 2) and z.ledger.is_blind(2) and not z.ledger.is_blind(3))
 	var before := z.ledger.remaining(2)
 	z.tick(1.0)
@@ -180,7 +180,7 @@ func _utility() -> void:
 	z.tick(60.0)
 	_check("and ends", not z.ledger.is_blind(2) and z.ledger.count() == 0)
 
-	var l := AwBlindLedger.new()
+	var l := GSBlindLedger.new()
 	var _a := l.blind(1, 3.0)
 	var _b := l.blind(1, 1.0)
 	_check("a shorter flash never shortens a blind", is_equal_approx(l.remaining(1), 3.0))
@@ -193,7 +193,7 @@ func _utility() -> void:
 
 	z.apply_blast_damage = true
 	hits.clear()
-	var frag := AwGrenade.from_spawn(GSWeaponSpawn.make(&"aw_frag", Vector3.ZERO, Vector3.ZERO, 7), _def(defs, &"aw_frag"), z.rules)
+	var frag := GSGrenade.from_spawn(GSWeaponSpawn.make(&"aw_frag", Vector3.ZERO, Vector3.ZERO, 7), _def(defs, &"aw_frag"), z.rules)
 	var _gev := z.detonate(frag, _def(defs, &"aw_frag"))
 	_check("blast damage goes through the host's callable when asked", hits.any(func(h: Dictionary) -> bool: return h["v"] == 2))
 
@@ -219,7 +219,7 @@ func _utility_fx() -> void:
 	var fx_defs := AwGrenadeFx.defs("res://fx")
 	_check("three fx defs: two clouds from the game's folder and a screen flash", fx_defs.size() == 3 and fx_defs[0].scene_path == "res://fx/smoke_cloud.tscn" and fx_defs[2].kind == GSFxDef.Kind.SCREEN)
 	_check("the flash decay follows the blind, clamped", AwGrenadeFx.flash_decay_ms(0.01) == AwGrenadeFx.BLIND_MIN_MS and AwGrenadeFx.flash_decay_ms(3.0) == 3000 and AwGrenadeFx.flash_decay_ms(99.0) == AwGrenadeFx.BLIND_MAX_MS)
-	_check("showing with no fx host is a no-op", AwGrenadeFx.show(null, null, {"fx": AwUtilityZones.Fx.SMOKE, "seconds": 1.0, "radius": 1.0, "position": Vector3.ZERO, "victim": 0}, 0) == null)
+	_check("showing with no fx host is a no-op", AwGrenadeFx.show(null, null, {"fx": GSUtilityZones.Fx.SMOKE, "seconds": 1.0, "radius": 1.0, "position": Vector3.ZERO, "victim": 0}, 0) == null)
 	_cloud_pool()
 
 
@@ -231,7 +231,7 @@ func _cloud_pool() -> void:
 	add_child(fx)
 	var _ok := fx.setup()
 	var smoke := fx.catalogue.find(AwGrenadeFx.SMOKE_ID)
-	var info := {"fx": AwUtilityZones.Fx.SMOKE, "seconds": 0.0, "radius": 4.0, "position": Vector3(0, 0, -2), "victim": 0}
+	var info := {"fx": GSUtilityZones.Fx.SMOKE, "seconds": 0.0, "radius": 4.0, "position": Vector3(0, 0, -2), "victim": 0}
 	if not (&"pooled" in smoke):
 		for i in 6:
 			_check("this gs-fx has no scene pool; the clouds are built per grenade as before", true)
