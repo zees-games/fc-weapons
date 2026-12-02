@@ -182,11 +182,6 @@ func simulate_idle_row(command: GSWeaponCommand, tick: int, row: PackedFloat64Ar
 	return _idle_tick(command, tick, prof, row, still)
 
 
-## Whether this gs-weapon has [method GSWeaponArsenal.idle_tick_row] (API 44); named through call(), so this parses on older ones.
-const _ROW_LEVEL := 44
-static var _row_arsenal: bool = GSWeaponApi.LEVEL >= _ROW_LEVEL
-
-
 ## What [method simulate_tick] does when [method GSWeaponArsenal.is_idle_for] holds: with no button
 ## down there is no aim, bash or use, so only the bookkeeping that every tick does is left.
 func _idle_tick(command: GSWeaponCommand, tick: int, prof: bool = false, row := PackedFloat64Array(), still := false) -> GSWeaponOutcome:
@@ -194,8 +189,8 @@ func _idle_tick(command: GSWeaponCommand, tick: int, prof: bool = false, row := 
 	if prof:
 		_lap(PH_IDLE_PRE)
 	var outcome: GSWeaponOutcome
-	if _row_arsenal and not row.is_empty():
-		outcome = arsenal.call(&"idle_tick_row", row, still)
+	if not row.is_empty():
+		outcome = arsenal.idle_tick_row(row, still)
 	else:
 		outcome = arsenal.idle_tick()
 	if prof:
@@ -231,21 +226,17 @@ func _idle_after(command: GSWeaponCommand, tick: int, prof: bool = false) -> voi
 		_lap(PH_COPY)
 
 
-## Whether this gs-weapon has [method GSWeaponArsenal.idle_batch_add] (API 57); named through call(), so this parses on older ones.
-const _BATCH_LEVEL := 57
-static var _batch_arsenal: bool = GSWeaponApi.LEVEL >= _BATCH_LEVEL
-
-
 ## [method simulate_idle_row] on a server, its weapon's native idle call joined to a batch (fc-weapons 45, gs-weapon API
 ## 57, [method GSWeaponArsenal.idle_batch_add]): appends this rig's entry to [param entries] for gs-sim's
 ## [code]GSSimWeaponIdleBatch.run[/code] over the posture rows (row [param k], still flag at its [code][9][/code]) and does
-## the rig's whole idle tick around it. Null (nothing done) when it cannot join: not a server, phase timers on, an older
-## gs-weapon, or a weapon with no twin that provably holds; then call [method simulate_idle_row]. The caller runs the batch
+## the rig's whole idle tick around it. Null (nothing done) when it cannot join: not a server, phase timers on, or a
+## weapon with no twin that provably holds; then call [method simulate_idle_row]. The caller runs the batch
 ## before reading the weapon's state, and calls [method idle_batch_declined] for each entry the batch declines.
 func idle_batch(command: GSWeaponCommand, tick: int, entries: Array, k: int) -> GSWeaponOutcome:
-	if not _batch_arsenal or role != Role.SERVER or phase_timers:
+	if role != Role.SERVER or phase_timers:
 		return null
-	var outcome: GSWeaponOutcome = arsenal.call(&"idle_batch_add", entries, k)
+	# Typed calls, not call(&"...") (GS_WEAPON_MIN is past every level these need): one dispatch less per join.
+	var outcome := arsenal.idle_batch_add(entries, k)
 	if outcome == null:
 		return null
 	_batch_cooling = false
@@ -277,15 +268,11 @@ static var idle_batch_lean := true
 ## changed nothing).
 func idle_batch_declined() -> void:
 	if _batch_cooling:
-		arsenal.call(&"cooling_batch_declined")
+		arsenal.cooling_batch_declined()
 	else:
 		arsenal.idle_tick()
 
 
-## Whether this gs-weapon has the cooling lane (API 59, [method GSWeaponArsenal.cooling_row_for]); named through call(),
-## so this parses on older ones.
-const _COOL_LEVEL := 59
-static var _cool_arsenal: bool = GSWeaponApi.LEVEL >= _COOL_LEVEL
 ## Whether the entry this rig last joined to a batch was a cooling one ([method cooling_batch]), for [method idle_batch_declined].
 var _batch_cooling := false
 
@@ -296,9 +283,8 @@ var _batch_cooling := false
 ## context would say. Then [method simulate_cooling_row] (or [method cooling_batch]) does the same as the full tick with no
 ## context built.
 func would_cool(command: GSWeaponCommand, tick: int, sprinting: bool, blocks_fire: bool) -> bool:
-	return _cool_arsenal and _ready_for_use and role == Role.SERVER and arsenal != null \
-		and (command.buttons & ads_button) == 0 \
-		and arsenal.call(&"cooling_row_for", command, _previous_command, tick, sprinting, blocks_fire)
+	return _ready_for_use and role == Role.SERVER and arsenal != null and (command.buttons & ads_button) == 0 \
+		and arsenal.cooling_row_for(command, _previous_command, tick, sprinting, blocks_fire)
 
 
 ## [method simulate_tick] for a command [method would_cool] just answered true for, with the arsenal's
@@ -306,7 +292,7 @@ func would_cool(command: GSWeaponCommand, tick: int, sprinting: bool, blocks_fir
 func simulate_cooling_row(command: GSWeaponCommand, tick: int, row: PackedFloat64Array) -> GSWeaponOutcome:
 	_last_tick = tick
 	_cool_before(tick)
-	var outcome: GSWeaponOutcome = arsenal.call(&"cooling_tick_row", tick, row)
+	var outcome := arsenal.cooling_tick_row(tick, row)
 	_cool_after(command, tick)
 	return outcome
 
@@ -317,7 +303,7 @@ func simulate_cooling_row(command: GSWeaponCommand, tick: int, row: PackedFloat6
 func cooling_batch(command: GSWeaponCommand, tick: int, entries: Array, k: int) -> GSWeaponOutcome:
 	if phase_timers:
 		return null
-	var outcome: GSWeaponOutcome = arsenal.call(&"cooling_batch_add", entries, k, tick)
+	var outcome := arsenal.cooling_batch_add(entries, k, tick)
 	if outcome == null:
 		return null
 	_batch_cooling = true
