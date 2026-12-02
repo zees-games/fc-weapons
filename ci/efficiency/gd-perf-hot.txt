@@ -54,6 +54,7 @@ addons/fc_weapons/view/aw_view_describe.gd
 addons/fc_weapons/view/aw_view_feel.gd
 addons/fc_weapons/view/aw_view_model.gd
 addons/fc_weapons/view/aw_view_model_core.gd
+addons/fc_weapons/view/aw_view_model_cycle.gd
 addons/fc_weapons/view/aw_view_model_hands.gd
 addons/fc_weapons/view/aw_view_model_materials.gd
 addons/fc_weapons/view/aw_view_model_reload.gd

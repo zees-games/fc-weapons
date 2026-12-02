@@ -1,5 +1,5 @@
 @tool
-extends "aw_view_model_materials.gd"
+extends "aw_view_model_cycle.gd"
 
 ## Build, hands, belt and teardown half of AwViewModel, split out for file size.
 
@@ -369,89 +369,6 @@ func _animate_sequence(f: float) -> void:
 		_props.show_at(_seq, f if f > 0.0 and f < 1.0 else -1.0, _holder.transform.affine_inverse(), float(_seq.prop_scale) / scale)
 	var stroke: Vector2 = _seq.bolt_stroke(f) if f > 0.0 and f < 1.0 else Vector2.ZERO
 	_set_bolt(stroke.y, stroke.x)
-
-
-## The cycle a bolt, pump or slide gun works after a shot ([member AwWeaponVisual.cycle_style]): seconds since the shot, -1 when none
-## runs. It waits a beat for the recoil, works the part back, holds, and closes it, all inside the fire interval so the gun is
-## ready again as the next shot is. A reload cuts it short.
-func _start_cycle(interval: float) -> void:
-	if _art == null or _art.cycle_style == &"" or _art.cycle_time <= 0.0 or _art.bolt_node == &"" or _seq != null:
-		return
-	var gap := interval if interval > 0.0 else _art.cycle_time + CYCLE_WAIT
-	if _art.cycle_style == &"slide":
-		# A slide is blown back by the shot itself: no beat for the recoil, home before the next round.
-		_cycle_wait = 0.0
-		_cycle_len = maxf(minf(_art.cycle_time, gap * 0.8), 0.03)
-	else:
-		_cycle_wait = minf(CYCLE_WAIT, gap * 0.25)
-		_cycle_len = maxf(minf(_art.cycle_time, gap - _cycle_wait - 0.02), 0.05)
-	_cycle_t = 0.0
-	_cycle_heard = 0
-
-
-func _advance_cycle(delta: float) -> void:
-	if _cycle_t < 0.0:
-		return
-	if _seq != null or _art == null:
-		_end_cycle()
-		return
-	_cycle_t += delta
-	var f := (_cycle_t - _cycle_wait) / _cycle_len
-	if _art.cycle_style == &"slide":
-		_set_bolt(slide_back(f), 0.0)
-	elif _art.bolt_lift != 0.0:
-		var stroke := lifted_stroke(f)
-		_set_bolt(stroke.y, stroke.x)
-	else:
-		_set_bolt(cycle_back(f))
-	var cues: Array = CYCLE_CUES.get(_art.cycle_style, NO_CUES)
-	if cues.size() == 2:
-		if _cycle_heard == 0 and f >= 0.0:
-			_cycle_heard = 1
-			cycle_cue.emit(cues[0], -3.0)
-		elif _cycle_heard == 1 and f >= CYCLE_SPLIT[1]:
-			_cycle_heard = 2
-			cycle_cue.emit(cues[1], -3.0)
-	if f >= 1.0:
-		_end_cycle()
-
-
-func _end_cycle() -> void:
-	_cycle_t = -1.0
-	_cycle_back = 0.0
-	_cycle_shift = Vector3.ZERO
-
-
-## Draws the art's [member AwWeaponVisual.bolt_node] [param back] (0 rest, 1 fully charged) of [member AwWeaponVisual.bolt_travel]
-## along [member AwWeaponVisual.bolt_axis] toward the stock, turned [param lift] (0 to 1, below 0: up whenever it is back) of
-## [member AwWeaponVisual.bolt_lift] about [member AwWeaponVisual.bolt_pivot]. The rest transform is kept on the node the first time
-## it moves, so a sequence cut short puts it back. How the handle moved, in the holder's space, is left in [member _cycle_shift].
-func _set_bolt(back: float, lift: float = -1.0) -> void:
-	if _art == null or _art.bolt_node == &"" or _art.bolt_travel <= 0.0 or not is_instance_valid(_weapon):
-		return
-	var bolt := _weapon.find_child(String(_art.bolt_node), true, false) as Node3D
-	if bolt == null:
-		return
-	if not bolt.has_meta(&"aw_bolt_rest"):
-		bolt.set_meta(&"aw_bolt_rest", bolt.transform)
-	var rest: Transform3D = bolt.get_meta(&"aw_bolt_rest")
-	back = clampf(back, 0.0, 1.0)
-	lift = clampf(back * 4.0 if lift < 0.0 else lift, 0.0, 1.0)
-	var moved := rest.translated(_art.bolt_axis * (_art.bolt_travel * back))
-	if _art.bolt_lift != 0.0 and lift > 0.0:
-		var turn := Transform3D(Basis(_art.bolt_axis.normalized(), deg_to_rad(_art.bolt_lift * lift)), Vector3.ZERO)
-		var pivot := Transform3D(Basis.IDENTITY, _art.bolt_pivot)
-		moved = pivot * turn * pivot.affine_inverse() * moved
-	bolt.transform = moved
-	_cycle_back = back
-	_cycle_shift = _shift_of(bolt, moved * rest.affine_inverse() * _art.cycle_at - _art.cycle_at)
-
-
-## [method _set_bolt]'s [param moved] (the handle's move in the bolt's parent's space) taken through the parents up to the holder.
-func _shift_of(bolt: Node3D, moved: Vector3) -> Vector3:
-	var parent := bolt.get_parent() as Node3D
-	var world := parent.global_transform.basis * moved
-	return _holder.transform.basis * (_holder.global_transform.basis.inverse() * world)
 
 
 ## The scale that draws the hands at [member hands_fov]. See there.
