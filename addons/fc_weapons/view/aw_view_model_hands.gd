@@ -122,36 +122,29 @@ func _support_hand() -> Vector3:
 		return _seq.left_hand(f)
 	if _cycle_t >= 0.0 and _art != null:
 		return _cycle_hand()
+	var rest := _fore_at.lerp(_fore_aimed_at, clampf(_aim_fraction, 0.0, 1.0)) if is_finite(_aim_fraction) else _fore_at
 	if not _has_well or f <= 0.0 or f >= 1.0:
-		return _fore_at.lerp(_fore_aimed_at, clampf(_aim_fraction, 0.0, 1.0)) if is_finite(_aim_fraction) else _fore_at
+		return rest
 	if _feeds:
 		return AwWeaponPose.sample_keys(_feed_keys, f)[0]
-	var below := _well + Vector3(0.0, -0.24, 0.08)
-	# The magazine-swap keys, rewritten in place each frame (one array kept, no ten-row literal per frame).
-	var keys := _well_keys
-	(keys[0] as Array)[1] = _fore_at
-	(keys[1] as Array)[1] = _fore_at
-	(keys[2] as Array)[1] = _well + Vector3(0.0, -0.03, 0.0)
-	(keys[3] as Array)[1] = below
-	(keys[4] as Array)[1] = below + Vector3(0.0, -0.04, 0.0)
-	(keys[5] as Array)[1] = _well + Vector3(0.0, -0.08, 0.0)
-	(keys[6] as Array)[1] = _well + Vector3(0.0, -0.035, 0.0)
-	(keys[7] as Array)[1] = _well + Vector3(0.0, -0.03, 0.0)
-	(keys[8] as Array)[1] = _fore_at
-	(keys[9] as Array)[1] = _fore_at
-	return AwWeaponPose.sample_keys(keys, f)[0]
+	# gs-player-char's magazine change on this pack's timings (_animate_magazine); the hand holds the
+	# magazine GENERIC_GRAB below the well, where the fresh one is drawn from the hand to its seat.
+	_generic_reload.well = _well + Vector3.UP * (_generic_reload.length * 0.55 - GENERIC_GRAB)
+	_generic_reload.sample(f, rest)
+	return _generic_reload.hand
 
 
-## The times of [method _support_hand]'s magazine-swap keys; the positions are written each frame.
-const WELL_KEY_TIMES := [0.0, 0.08, 0.16, 0.30, 0.40, 0.50, 0.58, 0.64, 0.78, 1.0]
-var _well_keys: Array[Array] = _make_well_keys()
+## The generic reload's support hand ([GSViewReload]): its grab below the well, and marks on this pack's magazine
+## timings (on the magazine at 0.16, fetched by 0.36, seated at 0.58, home by 0.78).
+const GENERIC_GRAB := 0.035
+var _generic_reload := _make_generic_reload()
 
 
-static func _make_well_keys() -> Array[Array]:
-	var out: Array[Array] = []
-	for t: float in WELL_KEY_TIMES:
-		out.append([t, Vector3.ZERO, Vector3.ZERO])
-	return out
+static func _make_generic_reload() -> GSViewReload:
+	var r := GSViewReload.for_magazine(Vector3.ZERO, 0.15)
+	r.away = Vector3(0.0, -0.205, 0.08)
+	r.marks = PackedFloat32Array([0.16, 0.24, 0.36, 0.5, 0.58, 0.78])
+	return r
 
 ## The support hand through a bolt's or pump's cycle: from the fore-end to the handle, riding it back and home, and away again. A pump's
 ## handle is the fore-end itself ([member AwWeaponVisual.cycle_at] empty), so the hand stays and travels with it.

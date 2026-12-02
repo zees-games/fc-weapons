@@ -178,7 +178,37 @@ func drop_charge() -> void:
 	_reload_bolt(rows)
 	_sniper_feed(rows)
 	_shot_bolt(rows)
+	_generic_hand()
 	suite._end()
+
+
+## A gun with no reload sequence: the support hand is gs-player-char's GSViewReload, down and away mid-change, under the
+## well at the seat, home after.
+func _generic_hand() -> void:
+	var view := AwViewModel.new()
+	view.show_arms = false
+	suite.add_child(view)
+	var art := AwWeaponVisual.make(&"rifle")
+	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[&"rifle"])
+	view.equip(art)
+	view.advance(1.0 / 60.0)
+	# A dressed row's model has no separate magazine, so the well is given: the hand's path is what is checked.
+	view._seq = null
+	view._has_well = true
+	view._feeds = false
+	view._well = view._fore_at + Vector3(0.0, -0.06, 0.12)
+	var rest: Vector3 = view._support_hand()
+	var hand_at := func(f: float) -> Vector3:
+		view._reload_fraction = f
+		return view._support_hand()
+	var away: Vector3 = hand_at.call(0.4)
+	var seat: Vector3 = hand_at.call(0.58)
+	var home: Vector3 = hand_at.call(0.9)
+	var well: Vector3 = view._well
+	suite._check("the generic reload's hand fetches below the well, seats under it and returns (%s, %s)" % [away - well, seat - well],
+		view._has_well and away.y < well.y - 0.15 and seat.distance_to(well + Vector3.DOWN * view.GENERIC_GRAB) < 0.01
+		and home.distance_to(rest) < 0.0001)
+	view.queue_free()
 
 
 ## The rifle's own bolt node rides back with the charging hand and is home again before the reload ends.
