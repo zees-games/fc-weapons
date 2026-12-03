@@ -51,7 +51,7 @@ func _advance_bob(step: float, speed: float, on_floor: bool, crouched: bool) -> 
 	# air — which is the tell that a bob is driven by a timer rather than by walking.
 	var target := 0.0
 	if on_floor:
-		target = clampf(ground / maxf(0.1, tunables.bob_reference), 0.0, 1.0)
+		target = pow(clampf(ground / maxf(0.1, tunables.bob_reference), 0.0, 1.0), maxf(0.05, tunables.bob_walk_curve))
 	if crouched:
 		target *= 0.45
 

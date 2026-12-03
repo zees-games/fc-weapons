@@ -46,6 +46,16 @@ var bob_lateral: float = 1.4
 ## Ground speed producing the full bob.
 var bob_reference: float = 6.0
 
+## How the bob's share grows with speed below [member bob_reference]: the share is (speed / reference) to this power.
+## Under 1 a walk keeps more of the bob than its speed's share: linear, a 2.5 m/s walk carried 40% of it and the
+## SWAT judge read the walking gun as static.
+var bob_walk_curve: float = 0.6
+
+## Degrees the weapon pitches (muzzle down on each footfall) and rolls (with the sway) at the full bob, about the grip.
+## A bob of translation alone reads as the camera sliding, not the gun being carried by a walking body.
+var bob_pitch: float = 1.4
+var bob_roll: float = 1.6
+
 ## Bob cycles per metre travelled. [b]Per metre, not per second:[/b] a bob driven by time keeps bobbing when the
 ## player walks into a wall, and slides rather than steps when they slow down.
 var bob_per_metre: float = 0.55

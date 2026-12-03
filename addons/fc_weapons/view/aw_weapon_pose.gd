@@ -353,6 +353,11 @@ func offset(kicked: bool = true) -> Transform3D:
 	# A strafe right drags the muzzle left (positive yaw, about the grip).
 	acted.y += _strafe * tunables.strafe_yaw * carried * _strafe_rule(&"tilt", rules.strafe_tilt) * _strafe_rule(&"yaw", rules.strafe_yaw) * strafe_hold
 	acted.z += sin(_bob_distance * tunables.bob_per_metre * PI) * tunables.sprint_bob_roll * _sprint * _bob_amount
+	# The walk's turn: the same figure of eight as the bob's travel, in degrees. Muzzle dips as the weight lands, the gun rolls with the sway.
+	if tunables.bob_amount > 0.0:
+		var stepped := bob / tunables.bob_amount
+		acted.x -= stepped.y * 2.0 * tunables.bob_pitch * bob_kept
+		acted.z += stepped.x / maxf(0.1, tunables.bob_lateral) * tunables.bob_roll * steady_x
 	position += keyed_pos + tunables.sprint_offset * _sprint + Vector3(drift.x, drift.y, 0.0) * Breath.HIP_REACH
 	var stride := TAU * run_phase()
 	# Forward and up together, back and down: the running arm's arc.
