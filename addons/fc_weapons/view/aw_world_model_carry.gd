@@ -20,6 +20,9 @@ func _advance_wall(delta: float) -> void:
 		_wall_target = _probe_wall()
 	elif not wall_response or _weapon == null:
 		_wall_target = 0.0
+	# Settled away from any wall (nearly every gun nearly every frame): nothing to ease, so no exp.
+	if _wall_target == 0.0 and _wall_amount == 0.0:
+		return
 	_wall_amount = lerpf(_wall_amount, _wall_target, 1.0 - exp(-wall_rate * clampf(delta, 0.0, 0.25)))
 	if _wall_target == 0.0 and _wall_amount < 0.002:
 		_wall_amount = 0.0
@@ -142,7 +145,7 @@ func _follow_person(batching: bool = false) -> void:
 		_sprint = 0.0
 		_carry = null
 		return
-	_tell_carry()
+	_tell_carry(person)
 	var blend: Variant = person.get(&"sprint_blend")
 	_sprint = clampf(float(blend), 0.0, 1.0) if blend != null else 0.0
 	if not (_person_grips if person_cache else person.has_method(&"set_support_grip")):
@@ -177,8 +180,8 @@ func _support_world() -> Vector3:
 
 ## The person's carry, if it has one and [member person_carry] is on (or [param any]): an object answering `fired`
 ## and `set_class` on its `carry` property.
-func _person_carry(any: bool = false) -> Object:
-	var person := _person()
+func _person_carry(any: bool = false, known: Object = null) -> Object:
+	var person := known if known != null else _person()
 	if person == null or not (person_carry or any):
 		return null
 	var carry: Variant = person.get(&"carry")
@@ -191,8 +194,8 @@ func _person_carry(any: bool = false) -> Object:
 
 
 ## Gives the person's carry the class of the gun in hand when either changes, and the reload and switch flags.
-func _tell_carry() -> void:
-	var carry := _person_carry(true)
+func _tell_carry(person: Object = null) -> void:
+	var carry := _person_carry(true, person)
 	if carry != null and not person_carry:
 		if _carry_for != &"off":
 			carry.call(&"set_class", null)

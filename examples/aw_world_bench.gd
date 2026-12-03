@@ -68,6 +68,7 @@ func _ready() -> void:
 		g._batch_via = null
 	var parts := {
 		"advance_batch": batch_one,
+		"batch_rows": batch_one,
 		"advance": func(g: AwWorldModel) -> void: g.advance(STEP),
 		"advance_script": func(g: AwWorldModel) -> void: g.advance(STEP),
 		"follow_person": func(g: AwWorldModel) -> void: g._follow_person(),
@@ -86,7 +87,15 @@ func _ready() -> void:
 	for part: String in parts:
 		# "advance" runs with the native hold where the library has it, "advance_script" with the switch off.
 		AwWorldModel.native_hold = part != "advance_script"
-		var usec := _run(parts[part], Callable(ticks, &"_flush") if part == "advance_batch" else Callable())
+		var after := Callable()
+		if part == "advance_batch":
+			after = Callable(ticks, &"_flush")
+		elif part == "batch_rows":
+			# The rows alone: dropped without the native step, so advance_batch minus this is the step and the finish.
+			after = func() -> void:
+				ticks._rows.clear()
+				ticks._posed.clear()
+		var usec := _run(parts[part], after)
 		print("aw_world_bench: %-14s %7.2f us/gun/frame" % [part, float(usec) / float(GUNS * FRAMES)])
 	AwWorldModel.native_hold = was
 	ticks.free()

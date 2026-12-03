@@ -85,12 +85,14 @@ func run() -> void:
 		await suite.get_tree().process_frame
 	suite._check("set_ticking(false) stops both, ticker or not",
 		not own.is_ticking() and not central.is_ticking() and central._holder.transform == frozen and own._holder.transform == frozen)
+	suite._check("a stopped gun is off the ticker's list (count %d)" % ticks.count(), ticks.count() == 0 and central._parked)
 	for held: AwWorldModel in guns:
 		held.set_ticking(true)
 	for _i in range(5):
 		await suite.get_tree().process_frame
 	suite._check("set_ticking(true) starts both again, still the same",
 		central._holder.transform != frozen and central._holder.transform == own._holder.transform)
+	suite._check("set_ticking(true) puts it back on the list once (count %d)" % ticks.count(), ticks.count() == 1 and not central._parked)
 
 	# The native hold keeps a gun on the ticker by itself when the batch is there; off, the switch hands it back.
 	AwWorldModel.native_hold = false

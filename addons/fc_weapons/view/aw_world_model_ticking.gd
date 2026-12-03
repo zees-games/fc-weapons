@@ -27,6 +27,9 @@ var _tick_wanted := true
 var _central := false
 var _ticked_frame := -1
 var _own_tick := false
+## Off the ticker's list while [method set_ticking] has it stopped (a thinned far body's gun): the
+## ticker's loop then never visits it, and [method set_ticking] puts it back.
+var _parked := false
 ## The ticker running this frame when it batches the holder poses, else null: [method _tick] posts its
 ## row there instead of posing the holder itself.
 var _batch_via: Node = null
@@ -39,6 +42,11 @@ func set_ticking(on: bool) -> void:
 	_tick_wanted = on
 	if not _central:
 		set_process(on)
+	elif on and _parked:
+		_parked = false
+		var ticks := _world_ticks()
+		if ticks != null:
+			ticks.join(self)
 
 
 ## Whether this gun's frame runs, by [method set_ticking] or by `set_process` while it ticks itself.
@@ -71,9 +79,13 @@ func _join_central() -> void:
 func _central_step(frame: int, delta: float, via: Node = null) -> bool:
 	if not _central or not _wants_central():
 		_central = false
+		_parked = false
 		set_process(_tick_wanted)
 		return false
-	if not _tick_wanted or _ticked_frame == frame or not is_inside_tree() or not can_process():
+	if not _tick_wanted:
+		_parked = true
+		return false
+	if _ticked_frame == frame or not is_inside_tree() or not can_process():
 		return true
 	_ticked_frame = frame
 	_batch_via = via
