@@ -46,8 +46,8 @@ var _cycle_grip: float = 0.0
 ## The size of a game's own arms against life size: [signal hands_reached]'s anchor shrinks the weapon to match, about the eye.
 @export var hands_scale: float = 1.0
 
-## The nearest the hands frame brings the grip to the eye, metres (0 = no limit): a weapon drawn close, a pistol, would
-## otherwise put a life-size hand over the whole view.
+## The nearest the hands frame brings either hand (the grip and the support hand, on a reload too) to the eye, metres (0 = no limit):
+## a weapon drawn close, a pistol, would otherwise put a life-size hand over the whole view.
 @export var hands_min_distance: float = 0.0
 
 ## Every frame, the arms onto the hands: the hands follow the gun while the built arms' shoulders stay
@@ -64,7 +64,9 @@ func _place_hands() -> void:
 	if hands_scale != 1.0 or hands_min_distance > 0.0:
 		var to_holder := transform * _animated.transform * aim * _holder.transform
 		var scale := AwHandsFrame.life_scale(to_holder, _art) / maxf(hands_scale, 0.01)
-		scale = AwHandsFrame.keep_distance(scale, (transform * _animated.transform * grip).length(), hands_min_distance)
+		# Both hands: the support hand on a reload's prop, or a derringer's breech tipped up by a wall, came nearer than the grip.
+		var to_eye := transform * _animated.transform
+		scale = AwHandsFrame.keep_distance(scale, minf((to_eye * grip).length(), (to_eye * fore).length()), hands_min_distance)
 		AwHandsFrame.place(_hands_frame, self, _animated, scale)
 		anchor = _hands_frame
 	var carry := _pose.kick_carry()

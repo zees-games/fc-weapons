@@ -113,7 +113,9 @@ extends RefCounted
 #     gs-weapon API 71 GSGrenade, GSGrenadeBlast, GSGrenadeRules, GSUtilityZones and GSBlindLedger (same code). OLDEST rises to 56.
 # 57: AwWallSlam.bound_first (static, default on; FC's `fc_wall_bound`): barrel_turn asks one sphere round the eye first and
 #     skips its rays and sweep in open air, the same barrel. Additive.
-const LEVEL := 57
+# 58: AwViewModel.body_min_distance (0.28 m) and aimed_body_min_distance (0.1 m): the weapon body is slid along the
+#     line of sight to stay that far from the eye, and the hands frame now holds the nearer of both hands off it. Additive.
+const LEVEL := 58
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,

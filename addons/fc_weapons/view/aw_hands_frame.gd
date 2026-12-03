@@ -17,7 +17,7 @@ static func life_scale(to_holder: Transform3D, art: AwWeaponVisual) -> float:
 	return maxf(across / world, 0.001)
 
 
-## [param scale], lowered so a grip drawn [param drawn] metres from the eye lands no nearer than [param nearest].
+## [param scale], lowered so the nearer hand, drawn [param drawn] metres from the eye, lands no nearer than [param nearest].
 static func keep_distance(scale: float, drawn: float, nearest: float) -> float:
 	return minf(scale, drawn / nearest) if nearest > 0.0 and drawn > 0.0 else scale
 

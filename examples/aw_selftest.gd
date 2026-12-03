@@ -5,7 +5,7 @@ extends "aw_selftest_sight.gd"
 ## What it cannot see is how they look: tools/screenshot.sh in game-fatal-contact renders the hands.
 
 const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
-const CHECKS := 743
+const CHECKS := 745
 
 func _ready() -> void:
 	print("fc-weapons self-test")
@@ -37,6 +37,7 @@ func _ready() -> void:
 	preload("aw_selftest_reload.gd").new(self).drop_charge()
 	await _floor_clip()
 	await _near_plane_clip()
+	await preload("aw_selftest_body_off_eye.gd").new(self).run()
 	await _shot_fx_pool()
 	await _fx_pool()
 	await _previews()

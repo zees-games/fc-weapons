@@ -62,6 +62,14 @@ func _drawn_gun_in_world(delta: float) -> bool:
 ## wall snapped the gun toward the eye in one frame (a 0.09 m pop on the launcher); the wall-free pass draws it clear while it closes.
 @export var world_pull_attack: float = 2.5
 
+## The nearest any drawn part of the weapon (its body, its reload props) comes to the eye, metres (0 = no limit): after the wall push and the
+## pull, a nearer part slides the whole gun straight away from the eye, which shrinks it on screen. A wall tipped a launcher's tube to 0.07 m
+## and its reload sleeve over 40% of the view. Lerped to [member aimed_body_min_distance] over the aim; a grown scope body is left alone.
+@export var body_min_distance: float = 0.28
+
+## [member body_min_distance] fully aimed: the sights sit near the eye, and the slide is along the line of sight, so they stay on it.
+@export var aimed_body_min_distance: float = 0.1
+
 ## Share of the way to the world the pulled gun stops at, so it stays a little in front of it.
 const PULL_MARGIN := 0.92
 ## How far the pull goes (1 - pull) before the pulled gun is cleared of the near plane by the whole of its cut, not only the
@@ -113,7 +121,49 @@ func _pull_out_of_world(delta: float) -> bool:
 		# against a wall (the launcher running into one) comes back through the plane: clear what the pull brought through.
 		if not scoped:
 			_clear_pulled_gun_of_near_plane(_pull_drawn)
+	if not scoped and _keep_body_off_eye() > 0.0 and share < 1.0:
+		# Slid away from the eye, the gun may now reach further into the wall: probe it as it stands.
+		return _drawn_gun_world_share() < 1.0
 	return share < 1.0 and _pull_drawn > share * 0.995
+
+
+## Slides the drawn gun straight away from the eye until no drawn part of it (not the arms) is nearer than [member body_min_distance]
+## (over the aim, [member aimed_body_min_distance]). Returns the slide, metres. The nearest point of each mesh's box is used, as a part
+## seen edge-on reaches the eye before any corner does.
+func _keep_body_off_eye() -> float:
+	var keep := lerpf(body_min_distance, aimed_body_min_distance, clampf(_aim_fraction, 0.0, 1.0))
+	var camera := get_parent() as Camera3D
+	if keep <= 0.0 or camera == null or _animated == null or not _animated.visible:
+		return 0.0
+	var total := 0.0
+	# Each box's nearest point shifts along the box as it slides: a second look takes up what the first fell short by.
+	for _pass in 2:
+		var slide := _body_slide(camera, keep)
+		if slide <= 0.0:
+			break
+		_animated.global_position -= camera.global_basis.z * slide
+		total += slide
+	return total
+
+
+## The slide away from the eye along the view axis that puts every drawn part's nearest box point [param keep] from the eye: a point at
+## depth z and off the axis by r is sqrt((z + s)^2 + r^2) away after a slide s, so s = sqrt(keep^2 - r^2) - z. 0 when nothing is nearer.
+func _body_slide(camera: Camera3D, keep: float) -> float:
+	var eye := camera.global_transform
+	var inverse := eye.affine_inverse()
+	var slide := 0.0
+	for mesh in _drawn_meshes(_animated):
+		if mesh.mesh == null or mesh.skin != null or not mesh.is_visible_in_tree() or (_arms != null and _arms.is_ancestor_of(mesh)):
+			continue
+		var to_mesh := mesh.global_transform
+		var box := mesh.get_aabb()
+		var near := to_mesh * (to_mesh.affine_inverse() * eye.origin).clamp(box.position, box.end)
+		if near.distance_squared_to(eye.origin) >= keep * keep:
+			continue
+		var at := inverse * near
+		var off_axis := Vector2(at.x, at.y).length_squared()
+		slide = maxf(slide, sqrt(maxf(keep * keep - off_axis, 0.0)) + at.z)
+	return slide
 
 
 ## The drawn gun's life size as a share of its drawn size: the nearest the pull may bring it, so it never comes in front of the hands. 1 when unknown.
