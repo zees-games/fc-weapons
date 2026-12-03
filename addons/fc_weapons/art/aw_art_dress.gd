@@ -132,7 +132,7 @@ static func _sockets(art: AwWeaponVisual, row: Dictionary) -> void:
 		var bv: Variant = row.get(key)
 		if bv is Array and (bv as Array).size() == 3:
 			art.set(key, Vector3(float(bv[0]), float(bv[1]), float(bv[2])))
-	for key: String in ["fore_along", "fore_up", "grip_along", "grip_up", "hand_scale", "forearm_scale", "scope_arms_hide", "max_lean", "eject_speed"]:
+	for key: String in ["fore_along", "fore_up", "grip_along", "grip_up", "hand_scale", "forearm_scale", "scope_arms_hide", "max_lean", "eject_speed", "weight"]:
 		if row.has(key):
 			art.set(key, float(row[key]))
 	var box: Variant = row.get("clear_box")
