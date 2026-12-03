@@ -277,6 +277,41 @@ func reset() -> void:
 	normal_local = Vector3.ZERO
 
 
+## On (FC's cvar fc_wall_bound): [method barrel_turn] first asks one sphere over everything its probes could touch and answers the common open-air case
+## with no rays or sweep (the same answer: a probe's hit lies inside the sphere). Off: every probe runs.
+static var bound_first: bool = true
+## Metres added round the probes' reach: a sphere a little too big only costs the full probe.
+const BOUND_SLACK := 0.1
+## The most bodies the sphere lists; a full list may have dropped one, so it counts as not clear.
+const BOUND_MAX := 8
+static var _bound_sphere: SphereShape3D
+static var _bound_q: PhysicsShapeQueryParameters3D
+
+
+## True when nothing but (with [param ignore_characters]) a character body is within [param radius] of [param from]: no probe can hit.
+static func _open_air(space: PhysicsDirectSpaceState3D, from: Vector3, radius: float, mask: int, ignore_characters: bool, exclude: Array[RID]) -> bool:
+	if _bound_q == null:
+		_bound_sphere = SphereShape3D.new()  # perf-lint: allow alloc made once, then reused
+		_bound_q = PhysicsShapeQueryParameters3D.new()  # perf-lint: allow alloc made once, then reused
+		_bound_q.shape = _bound_sphere
+		_bound_q.collide_with_areas = false
+	if _bound_sphere.radius != radius:
+		_bound_sphere.radius = radius
+	var q := _bound_q
+	q.transform = Transform3D(Basis.IDENTITY, from)
+	q.collision_mask = mask
+	q.exclude = exclude  # the setter copies it into the query
+	var hits := space.intersect_shape(q, BOUND_MAX)
+	if hits.size() >= BOUND_MAX:
+		return false
+	if not ignore_characters:
+		return hits.is_empty()
+	for hit: Dictionary in hits:
+		if not (hit["collider"] is CharacterBody3D):
+			return false
+	return true
+
+
 ## Where the barrel points against a wall, as a pure function of the carrier's own state: the rotation (view space, applied to the forward axis) the settled spring would hold.
 ## The shot and the picture share [method probe_from], [method set_lean] and [method offset], so a server with no view model gets the answer the client draws.
 ## [param muzzle] is the muzzle at hip in view space, [param aim] the fraction aimed (the push fades with it), [param w] the gun's `wall_*` numbers.
@@ -287,6 +322,10 @@ static func barrel_turn(space: PhysicsDirectSpaceState3D, eye: Transform3D, muzz
 		return Basis.IDENTITY
 	var to_muzzle: Vector3 = eye.basis * muzzle
 	var reach := reach_of(dist, view_scale, w["reach"])
+	# Rays run reach + margin from the eye; the sweep's sphere ends no further than that or its own radius.
+	if bound_first and reach > 0.01 and _open_air(space, eye.origin, maxf(reach + float(w["margin"]), float(w["cast"])) + BOUND_SLACK,
+			mask, ignore_characters, exclude):
+		return Basis.IDENTITY
 	# The side rays only shape the lean of a gun already touching something: probed after the depth, not with it.
 	var hit := probe_from(space, eye, reach, mask, ignore_characters, exclude, to_muzzle / dist, w["margin"], w["max"],
 		w["floor_look"], 0.0, w["cast"])

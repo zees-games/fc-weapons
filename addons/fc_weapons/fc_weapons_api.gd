@@ -111,7 +111,9 @@ extends RefCounted
 #     the same line. The pack's own faces_of copy is gone: the sight and hand-reach walks read gs-weapon's IronSight.faces_of. Additive.
 # 56: the grenade stack left the pack: AwGrenade, AwGrenadeBlast, AwGrenadeRules, AwUtilityZones and AwBlindLedger are gone, use
 #     gs-weapon API 71 GSGrenade, GSGrenadeBlast, GSGrenadeRules, GSUtilityZones and GSBlindLedger (same code). OLDEST rises to 56.
-const LEVEL := 56
+# 57: AwWallSlam.bound_first (static, default on; FC's `fc_wall_bound`): barrel_turn asks one sphere round the eye first and
+#     skips its rays and sweep in open air, the same barrel. Additive.
+const LEVEL := 57
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,
