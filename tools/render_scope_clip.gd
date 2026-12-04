@@ -6,6 +6,7 @@ const W := 960
 const H := 540
 const FPS := 30
 var _view: AwViewModel
+var _overlay: AwScopeOverlay
 var _cam: Camera3D
 var _frame := 0
 var _dir := ""
@@ -25,10 +26,18 @@ func _initialize() -> void:
 	_view = AwViewModel.new()
 	_view.ads_rules = AwAdsRules.load_config()  # the game sets it: it sizes the hip pose and holds the zoom levels
 	_view.hands_fov = 55.0
+	_view.scope_body = true  # the game default: the rifle's own scope body, not a flat lens over a hidden gun
 	_cam.add_child(_view)
 	var art := AwWeaponVisual.make(id)
 	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[id])
 	_view.equip(art)
+	_overlay = AwScopeOverlay.new()  # the HUD's scope: the zoomed picture in the ocular, as the game draws it
+	var hud := CanvasLayer.new()
+	root.add_child(hud)
+	hud.add_child(_overlay)
+	_overlay.bind_camera(_cam)
+	_overlay.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_overlay.size = Vector2(W, H)
 	for _i in 60:
 		await _step(false)
 	var only := a[2] if a.size() > 2 else ""  # one clip name, default all
@@ -63,6 +72,7 @@ func _clip(out: String, id: StringName, name: String, frames: int, drive: Callab
 
 func _step(_save: bool) -> void:
 	_view.advance(1.0 / float(FPS))
+	_overlay.follow(_view)
 	await process_frame
 
 
