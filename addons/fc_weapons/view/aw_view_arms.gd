@@ -37,8 +37,8 @@ const ARM_RIGHT := "arm-right"
 ## Swaps the glove for [member glove_light_color] when the held gun's mean albedo is within [member glove_contrast_min] of it in luminance (rigged arms only). Off keeps [member glove_color].
 @export var glove_contrast: bool = true
 
-## The glove used against a dark gun: tan leather, readable against black metal and a dark sleeve.
-@export var glove_light_color: Color = Color(0.6, 0.52, 0.4)
+## The glove used against a dark gun: grey khaki, readable against black metal and a dark sleeve (tan read as a bare arm).
+@export var glove_light_color: Color = Color(0.47, 0.46, 0.41)
 
 ## The luminance gap below which the glove counts as merging with the gun.
 @export_range(0.0, 0.5, 0.01) var glove_contrast_min: float = 0.2
@@ -460,8 +460,10 @@ func _reach_rigged(
 		open = lerpf(open, THROW_OPEN, clampf(throw_grip, 0.0, 1.0))
 	# A hand with nothing in it closes on nothing: the radius a fist makes.
 	var radius := grip_radius if grip_radius > 0.0 and pose != &"fists" else FIST_RADIUS
+	# A gun's trigger hand lies along the gun, not toward the shoulder (that put the palm in front of the grip).
+	var rear := -fore_axis if pose not in [&"melee", &"thrown", &"fists"] else Vector3.ZERO
 	_rigged_arm(
-		_right, hands["right_shoulder"], hands["right"], grip_axis, false, size, square, radius, open
+		_right, hands["right_shoulder"], hands["right"], grip_axis, false, size, square, radius, open, rear
 	)
 	var left_axis := grip_axis if pose == &"pistol" else fore_axis
 	if _runs_free(pose):
@@ -476,7 +478,7 @@ func _reach_rigged(
 
 func _rigged_arm(
 	arm: Node3D, shoulder: Vector3, hand: Vector3, axis: Vector3, mirror: bool, size: float,
-	square: bool, radius: float, open: float
+	square: bool, radius: float, open: float, rear: Vector3 = Vector3.ZERO
 ) -> void:
 	var rigged := arm as AwRiggedArm
 	if rigged == null:
@@ -487,6 +489,10 @@ func _rigged_arm(
 	if toward.length() < 0.001:
 		toward = Vector3.BACK
 	var z := toward - y * toward.dot(y)
+	var back := rear - y * rear.dot(y)
+	if back.length() > 0.3:
+		# The wrist bends to the shoulder; the palm stays on the grip's back, turned a little to the shoulder's side.
+		z = back.normalized().slerp(z.normalized(), GRIP_WRIST_TURN) if z.length() > 0.001 else back
 	if z.length() < 0.001:
 		z = y.cross(Vector3.RIGHT)
 	z = z.normalized()
@@ -509,6 +515,8 @@ const GRIP_RADIUS := Glove.GRIP_RADIUS
 ## The rigged arm's scale against the file (a 0.52 m arm and a 0.19 m hand): the weapons are
 ## drawn at about half size and the hand must not be a giant's beside them.
 const RIGGED_SCALE := 1.0
+## How far a trigger hand's frame turns from the gun's rear toward the shoulder (0 = straight along the gun).
+const GRIP_WRIST_TURN := 0.15
 
 ## One arm: a gloved hand (never stretched) and a faceted sleeve stretched from the wrist to
 ## the shoulder.
