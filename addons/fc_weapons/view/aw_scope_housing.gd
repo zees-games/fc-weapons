@@ -8,10 +8,10 @@ extends RefCounted
 ## eyepiece, taper, tube, objective bell and its face. It sits a few millimetres outside the baked surfaces so they never poke through.
 const PROFILE := [
 	[-0.15, 0.98, 1], [0.12, 1.02, 1], [0.24, 1.1, 1],
-	[0.28, 1.14], [0.3, 1.38], [0.24, 1.47], [0.1, 1.52],
-	[-2.2, 1.52], [-2.45, 1.47], [-3.4, 1.2],
-	[-11.1, 1.2], [-11.5, 1.26], [-12.8, 1.8], [-15.4, 1.82],
-	[-15.6, 1.76], [-15.6, 1.48],
+	[0.28, 1.14], [0.3, 1.26], [0.24, 1.3], [0.1, 1.34],
+	[-2.2, 1.34], [-2.45, 1.3], [-3.4, 1.2],
+	[-11.1, 1.2], [-11.5, 1.26], [-12.8, 1.4], [-15.4, 1.4],
+	[-15.6, 1.36], [-15.6, 1.3],
 ]
 const SIDES := 64
 ## The body: near-black anodised aluminium, a little metallic so the key light draws a soft line along it.

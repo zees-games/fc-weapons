@@ -83,6 +83,36 @@ func run() -> void:
 	belt.queue_free()
 	suite._check("a belt round shrinks out of sight without ever getting a flat transform (smallest determinant %s)" % flattest,
 		flattest > 1e-12)
+	# Which guns are bolt-action is the art table's call: the sniper is the one bolt rifle. The marksman is a semi-auto
+	# designated marksman rifle (180 rpm, ten-round magazine) whose "bolt" is only a sound class, so it cycles nothing.
+	var bolts: Array = []
+	var broken: Array = []
+	for id: StringName in AwWeaponArt.weapon_rows(""):
+		var row: Dictionary = AwWeaponArt.row_of(id)
+		if str(row.get("cycle_style", "")) == "bolt":
+			bolts.append(id)
+			var shot := _fire(id, 1.0)
+			if shot.part < 0.06 or not shot.home or shot.cues != [&"bolt_back", &"bolt_fwd"]:
+				broken.append(id)
+	var marksman := _fire(&"marksman", 0.34)
+	suite._check("every bolt-action row cycles its bolt and closes it after a shot, and the marksman is a semi-auto that works no part (bolt guns %s, not cycling %s, marksman part %.3f m, %s)" % [bolts, broken, marksman.part, marksman.cues],
+		bolts == [&"sniper"] and broken.is_empty() and marksman.part == 0.0 and marksman.cues.is_empty())
+	# A scope body renders the gun's tube round the lens: its widest part, in lens radii, must stay a modest ring so the
+	# sniper's tube never fills the screen round a small lens, and the lens is about the same share of the screen on each gun.
+	var widest := {}
+	var shares := {}
+	for id: StringName in AwWeaponArt.weapon_rows(""):
+		var style: Dictionary = ((AwWeaponArt.row_of(id).get("view", {}) as Dictionary).get("scope", {}) as Dictionary)
+		if not style.has("ocular"):
+			continue
+		var profile: Array = style["housing"] if style.get("housing") is Array else (load("res://addons/fc_weapons/view/aw_scope_housing.gd") as GDScript).PROFILE
+		var reach := 0.0
+		for point: Array in profile:
+			reach = maxf(reach, float(point[1]))
+		widest[id] = snappedf(reach, 0.01)
+		shares[id] = float(style.get("lens_circle", 0.46))
+	suite._check("each scope body's tube is at most 1.45 lens radii wide and its lens fills 0.45 to 0.55 of the screen height (tube %s, lens %s)" % [widest, shares],
+		not widest.is_empty() and widest.values().all(func(r: float) -> bool: return r <= 1.45) and shares.values().all(func(c: float) -> bool: return c >= 0.45 and c <= 0.55))
 	suite._end()
 
 

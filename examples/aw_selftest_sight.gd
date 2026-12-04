@@ -65,7 +65,7 @@ func _scope_body() -> void:
 	overlay.size = get_viewport().get_visible_rect().size
 	overlay.follow(view)
 	var lens := overlay._body_lens()
-	var want := minf(overlay.size.x, overlay.size.y) * 0.62 * 0.5
+	var want := minf(overlay.size.x, overlay.size.y) * float(view.scope_style().get("lens_circle", 0.46)) * 0.5
 	_check("body: the ocular is the lens circle's size on screen", not lens.is_empty() and absf(float(lens.get("radius", 0.0)) / want - 1.0) < 0.05)
 	_check("body: the lens sits on the ocular, not shifted by the drawn motion", overlay.motion == Vector2.ZERO and (lens.get("centre", Vector2.ZERO) as Vector2).distance_to(overlay.size * 0.5) < want * 0.1)
 	view.scope_mode = AwViewModel.SCOPE_FULL
