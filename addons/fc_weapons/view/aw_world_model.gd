@@ -99,7 +99,8 @@ func equip(art: AwWeaponVisual) -> GSResult:
 
 	_late_wait = AwModelCache.late_pending()
 	_late_failed = false
-	if not _budget_left():
+	# A waiting spare costs nothing, so it is not held to the frame's budget.
+	if not AwModelSpares.has(art.model_path) and not _budget_left():
 		_deferred = true
 		return GSResult.success(null)
 
@@ -123,7 +124,10 @@ static func _budget_left() -> bool:
 ## Puts [param art]'s model in the hand, charging the time to this frame's budget.
 func _build_model(art: AwWeaponVisual) -> GSResult:
 	var started := Time.get_ticks_usec()
-	_weapon = AwModelCache.instantiate(art.model_path)
+	_weapon = AwModelSpares.take(art.model_path)
+	var spared := _weapon != null
+	if not spared:
+		_weapon = AwModelCache.instantiate(art.model_path)
 
 	if _weapon == null:
 		_budget_spent += Time.get_ticks_usec() - started
@@ -140,7 +144,8 @@ func _build_model(art: AwWeaponVisual) -> GSResult:
 	_apply_shadows()
 	_support_local = _support_point_for(art)
 	_two_known = false
-	_budget_spent += Time.get_ticks_usec() - started
+	if not spared:
+		_budget_spent += Time.get_ticks_usec() - started
 	return GSResult.success(null)
 
 
@@ -309,6 +314,8 @@ var _late_failed := false
 
 ## One frame of the gun however it is ticked.
 func _tick(delta: float) -> void:
+	if _budget_frame != Engine.get_process_frames() or _budget_spent == 0:
+		var _topped := AwModelSpares.pump()
 	if _late_wait and not AwModelCache.late_pending():
 		# The group is mounted now.
 		_late_wait = false

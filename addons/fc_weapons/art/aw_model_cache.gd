@@ -576,6 +576,7 @@ static func _collect_vertices(node: Node, at: Transform3D, into: Array[PackedVec
 
 ## Drops everything. For a test, and for a game unmounting content it will not remount.
 static func clear() -> void:
+	AwModelSpares.clear()
 	_scenes.clear()
 	_merged.clear()
 	_bounds.clear()

@@ -5,7 +5,7 @@ extends "aw_selftest_sight.gd"
 ## What it cannot see is how they look: tools/screenshot.sh in game-fatal-contact renders the hands.
 
 const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
-const CHECKS := 749
+const CHECKS := 757
 
 func _ready() -> void:
 	print("fc-weapons self-test")
@@ -71,6 +71,7 @@ func _ready() -> void:
 	preload("aw_selftest_throw.gd").new(self).run()
 	preload("aw_selftest_lens.gd").new(self).run()
 	await preload("aw_selftest_equip_cache.gd").new(self).run()
+	preload("aw_selftest_model_spares.gd").new(self).run()
 	var slices := preload("aw_selftest_sight_slices.gd").new(self)
 	slices.run()
 	slices.front()
@@ -660,6 +661,8 @@ func _equip_budget() -> void:
 	bare.add_child(first)
 	bare.add_child(second)
 	await get_tree().process_frame
+	AwModelSpares.clear()
+	AwModelSpares.enabled = false  # a waiting spare would skip the budget this section measures
 	AwWorldModel.equip_budget_usec = 1
 	first.equip(_dressed(&"rifle"))
 	second.equip(_dressed(&"shotgun"))
@@ -669,6 +672,7 @@ func _equip_budget() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	AwWorldModel.equip_budget_usec = 0
+	AwModelSpares.enabled = true
 	_check("a frame later it has its model", second.describe().has_model)
 	bare.free()
 	_end()
