@@ -39,7 +39,7 @@ static func measure(art: AwWeaponVisual, weapon: Node3D, holder: Node3D) -> Dict
 				&"melee":
 					# Round the handle, a hand's width up from its butt (the origin).
 					grip = forward * minf(0.055, (t_max - t_min) * 0.3)
-					grip_axis = forward
+					grip_axis = art.hand_axis.normalized() if art.hand_axis.length() > 0.001 else forward
 					radius = minf(box.size.x, box.size.z) * 0.38
 				&"thrown":
 					grip = centre

@@ -497,9 +497,21 @@ func art_hand_grip() -> Dictionary:
 	var out := _art.hand_grip.duplicate()
 	var b := _weapon.global_transform.basis.orthonormalized()
 	out["pose"] = _art.pose
-	out["forward"] = (b * _art.model_forward).normalized()
-	out["up"] = b.y if _art.pose != &"melee" else -b.z
+	var axis := hand_axis_of(_art)
+	out["forward"] = (b * axis).normalized()
+	if _art.pose != &"melee":
+		out["up"] = b.y
+	else:
+		# The side away from the edge (model -Z), square to the handle so a raked handle's fist is not twisted.
+		var back := Vector3.FORWARD - axis * Vector3.FORWARD.dot(axis)
+		out["up"] = (b * back).normalized() if back.length() > 0.001 else -b.z
 	return out
+
+
+## The model-space line [param art]'s first-person fist closes round: its `hand_axis`, else its forward.
+static func hand_axis_of(art: AwWeaponVisual) -> Vector3:
+	var axis := art.hand_axis if art.hand_axis.length() > 0.001 else art.model_forward
+	return axis.normalized()
 
 
 func art_forearm_scale() -> float:

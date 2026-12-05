@@ -192,6 +192,10 @@ static var _dress_script: Script = null
 ## How the first-person hands close on this weapon: `curl` and `support_curl` (finger bend, degrees), `support`
 ## (`under` the fore-end, palm up, or `side`, palm in, as on a pistol). Empty keeps the game's defaults.
 @export var hand_grip: Dictionary = {}
+## The line the first-person fist closes round, in model space; zero closes it round [member model_forward]. A knife
+## whose handle is raked off the model's +Y needs it, or the fist closes across the handle and the blade comes out
+## through its side (FC knife judge D2).
+@export var hand_axis: Vector3 = Vector3.ZERO
 ## Aim fraction at which this weapon's arms hide behind a scope; below 0 keeps [member AwViewModel.scope_arms_hide].
 @export var scope_arms_hide: float = -1.0
 ## Most the first-person arms lean toward an out-of-reach hand with this weapon; below 0 keeps the arms' own.
