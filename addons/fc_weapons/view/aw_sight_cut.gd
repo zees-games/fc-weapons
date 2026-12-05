@@ -216,4 +216,5 @@ static func split(poly: Array[Vector3], p: Array[Vector3], n: Vector3, d: float)
 static func warn_whole_surface(mesh: Mesh, surface: int) -> void:
 	if not _warned.has(mesh.get_instance_id()):
 		_warned[mesh.get_instance_id()] = true
-		GSLog.warn(CHANNEL, "sight cut removed a whole surface", {"mesh": mesh.resource_name, "surface": surface})
+		# Seen only on the carbine and lmg rear-ring meshes, once per mesh and harmless to play, so a debug line.
+		GSLog.debug(CHANNEL, "sight cut removed a whole surface", {"mesh": mesh.resource_name, "surface": surface})
