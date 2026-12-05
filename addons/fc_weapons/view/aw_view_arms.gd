@@ -45,7 +45,7 @@ const ARM_RIGHT := "arm-right"
 @export_range(0.0, 0.5, 0.01) var glove_contrast_min: float = 0.2
 
 ## The sleeve's colour (the forearms). A game hands in its team or the player's colour.
-@export var sleeve_color: Color = Color(0.16, 0.2, 0.15)
+@export var sleeve_color: Color = Color(0.3, 0.34, 0.22)
 
 ## Cloth and leather detail on the rigged arms (a triplanar bump, tone variation, a rim light). Off is the flat colour.
 @export var arm_detail: bool = true

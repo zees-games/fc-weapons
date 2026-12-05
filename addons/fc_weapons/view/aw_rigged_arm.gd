@@ -112,7 +112,7 @@ func setup(model: Node3D, glove: Color, sleeve: Color, layer: int) -> bool:
 	ArmSlim.apply(model, skeleton, FOREARM_SCALE)
 	_measure_rest()
 	_glove_mat = _material(glove, 0.8, layer, 28.0)
-	_sleeve_mat = _material(sleeve, 0.95, layer, 28.0, Cloth.texture())
+	_sleeve_mat = _material(sleeve, 0.95, layer, 14.0, Cloth.texture())
 	_paint(model, layer)
 	_ready_ok = true
 	return true
