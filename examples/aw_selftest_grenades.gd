@@ -221,9 +221,25 @@ func _utility_fx() -> void:
 	_check("the flash decay follows the blind, clamped", AwGrenadeFx.flash_decay_ms(0.01) == AwGrenadeFx.BLIND_MIN_MS and AwGrenadeFx.flash_decay_ms(3.0) == 3000 and AwGrenadeFx.flash_decay_ms(99.0) == AwGrenadeFx.BLIND_MAX_MS)
 	_check("showing with no fx host is a no-op", AwGrenadeFx.show(null, null, {"fx": GSUtilityZones.Fx.SMOKE, "seconds": 1.0, "radius": 1.0, "position": Vector3.ZERO, "victim": 0}, 0) == null)
 	_cloud_pool()
+	_clouds_fade_near_the_eye(own_defs)
 
 
 ## `cl_fx_pool`: a cloud goes back to gs-fx's pool when it ends and the next one reuses it; 0 is the old timer path.
+## A blended quad cloud at the lens sums to opaque white (owner footage 2026-12-05): both fade by distance.
+func _clouds_fade_near_the_eye(defs: Array) -> void:
+	var bad: Array[String] = []
+	for def: GSFxDef in defs:
+		if def.kind == GSFxDef.Kind.SCREEN:
+			continue
+		var scene := (load(def.scene_path) as PackedScene).instantiate()
+		for p: Node in scene.find_children("*", "CPUParticles3D", true, false):
+			var mat := (p as CPUParticles3D).mesh.surface_get_material(0) as BaseMaterial3D
+			if mat == null or mat.distance_fade_mode == BaseMaterial3D.DISTANCE_FADE_DISABLED or mat.distance_fade_max_distance < 2.0:
+				bad.append(def.scene_path.get_file())
+		scene.free()
+	_check("both clouds fade out near the camera instead of summing to white (not: %s)" % ", ".join(bad), bad.is_empty() and defs.size() >= 2)
+
+
 func _cloud_pool() -> void:
 	var fx := GSFxManager.new()
 	fx.catalogue = GSFxCatalogue.new()
