@@ -157,7 +157,7 @@ var swing_seconds: float = 0.36
 ## A throw, as keys over [member throw_seconds].
 var throw_keys: Array = _Keys.THROW_KEYS
 
-var throw_seconds: float = 0.45
+var throw_seconds: float = 0.62
 
 ## A throw's windup ([method AwWeaponPose.set_windup]): keys over the meter, the share of them shown at an empty
 ## meter, and seconds easing in, holding once the meter stops (the release usually lands then) and easing out.
@@ -168,7 +168,7 @@ var windup_hold_seconds: float = 0.15
 var windup_out_seconds: float = 0.2
 ## A throw from a windup: keys after the cocked pose, over [member throw_release_seconds].
 var throw_release_keys: Array = _Keys.THROW_RELEASE_KEYS
-var throw_release_seconds: float = 0.4
+var throw_release_seconds: float = 0.7
 
 ## A thrown weapon caught back into the hand, as keys over [member catch_seconds].
 var catch_keys: Array = _Keys.CATCH_KEYS

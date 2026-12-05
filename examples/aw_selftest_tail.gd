@@ -12,6 +12,7 @@ func _init(host: Node) -> void:
 
 func run() -> void:
 	preload("aw_selftest_throw.gd").new(suite).run()
+	preload("aw_selftest_anim_clips.gd").new(suite).run()
 	preload("aw_selftest_lens.gd").new(suite).run()
 	await preload("aw_selftest_equip_cache.gd").new(suite).run()
 	preload("aw_selftest_model_spares.gd").new(suite).run()

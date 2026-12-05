@@ -116,8 +116,8 @@ const WINDUP_KEYS := [
 ## A throw released from a windup: these keys follow the cocked pose (key 0, filled in from where the windup
 ## was), whipping forward and down past the middle of the screen and back into the hand.
 const THROW_RELEASE_KEYS := [
-	[0.2, Vector3(-0.04, -0.02, -0.20), Vector3(-35.0, 10.0, 6.0)],
-	[0.45, Vector3(-0.08, -0.15, -0.08), Vector3(-50.0, 16.0, 10.0)],
+	[0.3, Vector3(-0.04, -0.02, -0.20), Vector3(-35.0, 10.0, 6.0)],
+	[0.55, Vector3(-0.08, -0.15, -0.08), Vector3(-50.0, 16.0, 10.0)],
 	[0.8, Vector3(0.0, -0.08, 0.0), Vector3(-10.0, 4.0, 0.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
@@ -126,7 +126,7 @@ const THROW_RELEASE_KEYS := [
 ## thrown weapon is out of the hand: from the forward key, where it leaves, to the lowest one, where the next is
 ## taken up from below the screen's edge. A grenade still drawn after the projectile left is two grenades.
 const THROW_OUT := Vector2(0.45, 0.62)
-const THROW_RELEASE_OUT := Vector2(0.18, 0.45)
+const THROW_RELEASE_OUT := Vector2(0.2, 0.55)
 
 ## While a throw plays: the fractions of it between which the thrown weapon is out of the hand (x to y). Zero when
 ## no throw is playing.
