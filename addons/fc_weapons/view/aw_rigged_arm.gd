@@ -29,6 +29,7 @@ const THUMB_CURL := [0.55, 0.8, 0.8]
 ## Where the file's two surfaces are named, so a game's colours land on the right one.
 const SURFACE_GLOVE := "Glove"
 const SURFACE_SLEEVE := "Sleeve"
+const Cloth := preload("aw_sleeve_cloth.gd")
 
 ## How far the palm's bone line sits behind the surface of what it holds, in metres (the mesh's
 ## skin is this far outside the bone).
@@ -111,7 +112,7 @@ func setup(model: Node3D, glove: Color, sleeve: Color, layer: int) -> bool:
 	ArmSlim.apply(model, skeleton, FOREARM_SCALE)
 	_measure_rest()
 	_glove_mat = _material(glove, 0.8, layer, 28.0)
-	_sleeve_mat = _material(sleeve, 0.95, layer, 40.0)
+	_sleeve_mat = _material(sleeve, 0.95, layer, 28.0, Cloth.texture())
 	_paint(model, layer)
 	_ready_ok = true
 	return true
@@ -304,7 +305,7 @@ func _child_of(bone: int) -> int:
 	return children[0]
 
 
-func _material(colour: Color, roughness: float, _layer: int, weave: float = 0.0) -> StandardMaterial3D:
+func _material(colour: Color, roughness: float, _layer: int, weave: float = 0.0, cloth: Texture2D = null) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = colour
 	m.roughness = roughness
@@ -316,7 +317,8 @@ func _material(colour: Color, roughness: float, _layer: int, weave: float = 0.0)
 		m.normal_enabled = true
 		m.normal_texture = _noise(true, 0.9)
 		m.normal_scale = 0.35
-		m.albedo_texture = _noise(false, 0.0)
+		# The sleeve gets woven cloth (aw_sleeve_cloth.gd), the glove the soft tone.
+		m.albedo_texture = cloth if cloth != null else _noise(false, 0.0)
 		m.rim_enabled = true
 		m.rim = 0.25
 		m.rim_tint = 0.4

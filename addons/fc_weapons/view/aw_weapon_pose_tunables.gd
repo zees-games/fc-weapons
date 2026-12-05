@@ -141,6 +141,11 @@ var sprint_rotation := Vector3.ZERO
 var sprint_bob: float = 1.0
 var sprint_bob_roll: float = 0.0
 
+## The hold a weapon rests in (see [code]aw_ready_hold.gd[/code]): metres and degrees (pitch, yaw, roll) added to the pose at the hip, and the idle breath's size against a gun's. Zero and 1 leave a gun where its row puts it.
+var ready_offset := Vector3.ZERO
+var ready_rotation := Vector3.ZERO
+var ready_breath: float = 1.0
+
 ## A melee swing, as keys over its own time (see [member swing_seconds]). Empty is none.
 var swing_keys: Array = _Keys.SWING_KEYS
 

@@ -101,6 +101,7 @@ func _equip_head(art: AwWeaponVisual, reuse: bool = false) -> GSResult:
 	_pose.tunables.sprint_bob = bob.x
 	_pose.tunables.sprint_bob_roll = bob.y
 	_pose.tunables.sprint_pump = AwWeaponArtTable.sprint_pump(art.pose)
+	AwReadyHold.apply(_pose.tunables, art.pose)
 	_reload_fraction = 0.0
 
 	_holder.transform = art.view_transform()

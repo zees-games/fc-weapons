@@ -62,6 +62,9 @@ var _strafe: float = 0.0
 ## Smoothed bob amplitude, 0 to 1.
 var _bob_amount: float = 0.0
 
+## How far the ready hold ([member Tunables.ready_rotation]) is taken up, 0 to 1: it follows the draw, so a drawn blade settles into its hold rather than snapping to it.
+var _ready_w: float = 0.0
+
 ## The running hand's stride as shown: follows the sprint and bob at once going up, but lets go at most
 ## [constant RUN_FALL_PER_SECOND] a second, so the free fist settles rather than snapping out of view.
 var _run_shown: float = 0.0
