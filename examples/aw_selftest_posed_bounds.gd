@@ -48,5 +48,8 @@ func run() -> void:
 	suite._check("the probe's box holds the posed forearm with its skin (%s in %s)" % [hand, posed],
 		posed.has_point(hand) and posed.grow(-AwViewModel.SKIN_PAD + 0.005).has_point(hand))
 	suite._check("an unskinned part keeps its own box", AwViewModel.posed_bounds(plain).is_equal_approx(plain.global_transform * plain.get_aabb()))
+	suite._check("the walk's cached skeleton boxes the same as a lookup, and an unskinned part has none",
+		AwViewModel.skeleton_of(skinned) == skeleton and AwViewModel.posed_bounds(skinned, skeleton).is_equal_approx(posed)
+		and AwViewModel.skeleton_of(plain) == null)
 	root.queue_free()
 	suite._end()

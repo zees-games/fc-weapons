@@ -190,7 +190,7 @@ func _drawn_gun_world_share() -> float:
 	for mesh in _drawn_meshes(_animated):
 		if mesh.mesh == null or not mesh.is_visible_in_tree():
 			continue
-		var bounds := posed_bounds(mesh)
+		var bounds := posed_bounds(mesh, _posed_skeleton(mesh))
 		box = bounds if first else box.merge(bounds)
 		first = false
 	if first:
@@ -235,11 +235,13 @@ const SKIN_PAD := 0.04
 ## A drawn mesh's box in world space, as it is posed. A skinned mesh's own box is its bind pose's: the rigged arm is posed
 ## away from it, so a wall over the reaching forearm was missed by the probe, the wall-free pass stayed off and the arm
 ## vanished for a frame. A skinned mesh is boxed round its skeleton's posed bones instead, grown by [constant SKIN_PAD].
-static func posed_bounds(mesh: MeshInstance3D) -> AABB:
+## [param skeleton] is the mesh's own (the probe passes the one its mesh walk found); null looks it up.
+static func posed_bounds(mesh: MeshInstance3D, skeleton: Skeleton3D = null) -> AABB:
 	var bounds := mesh.global_transform * mesh.get_aabb()
 	if mesh.skin == null:
 		return bounds
-	var skeleton := mesh.get_node_or_null(mesh.skeleton) as Skeleton3D
+	if skeleton == null:
+		skeleton = skeleton_of(mesh)
 	if skeleton == null or skeleton.get_bone_count() == 0:
 		return bounds
 	var to_world := skeleton.global_transform
@@ -247,6 +249,19 @@ static func posed_bounds(mesh: MeshInstance3D) -> AABB:
 	for bone in range(1, skeleton.get_bone_count()):
 		box = box.expand(to_world * skeleton.get_bone_global_pose(bone).origin)
 	return box.grow(SKIN_PAD)
+
+
+## The skeleton a skinned mesh is posed by, or null. Looked up by the mesh walk (every MESH_WALK_FRAMES) and the suite, not per frame.
+static func skeleton_of(mesh: MeshInstance3D) -> Skeleton3D:
+	if mesh.skin == null:
+		return null
+	return mesh.get_node_or_null(mesh.skeleton) as Skeleton3D  # perf-lint: allow node_lookup once per mesh walk, cached in _mesh_skeletons
+
+
+## A walked mesh's skeleton, from the cache the walk filled; null for an unskinned mesh or a freed skeleton.
+func _posed_skeleton(mesh: MeshInstance3D) -> Skeleton3D:
+	var found: Variant = _mesh_skeletons.get(mesh.get_instance_id())
+	return found as Skeleton3D if is_instance_valid(found) else null
 
 
 var _near_query: PhysicsShapeQueryParameters3D = null
@@ -258,6 +273,8 @@ const MESH_WALK_FRAMES := 30
 ## Root instance id -> [frame walked, meshes]: the wall and near-clip probes walked the whole drawn tree twice a
 ## frame, allocating an array per node (about 0.1 ms of the view model's 0.37 ms a frame).
 var _mesh_walks: Dictionary = {}
+## Skinned mesh instance id -> its Skeleton3D, filled by the walk so the per-frame box needs no node lookup.
+var _mesh_skeletons: Dictionary[int, Skeleton3D] = {}
 
 
 ## The meshes under [param root], walked again only every [constant MESH_WALK_FRAMES] frames or when one has been freed.
@@ -277,6 +294,11 @@ func _drawn_meshes(root: Node) -> Array[MeshInstance3D]:
 	var walked := HandReach.meshes(root)
 	if _mesh_walks.size() > 8:
 		_mesh_walks.clear()
+		_mesh_skeletons.clear()
+	for mesh in walked:
+		var skeleton := skeleton_of(mesh)
+		if skeleton != null:
+			_mesh_skeletons[mesh.get_instance_id()] = skeleton
 	_mesh_walks[key] = [frame, walked]
 	return walked
 
@@ -284,6 +306,7 @@ func _drawn_meshes(root: Node) -> Array[MeshInstance3D]:
 ## Forgets the walked mesh lists, so the next probe walks the drawn tree again (a new weapon, a re-dress).
 func _forget_mesh_walks() -> void:
 	_mesh_walks.clear()
+	_mesh_skeletons.clear()
 
 
 ## Whether anything the wall probe stops on lies within [param radius] of [param eye]; a ray from the eye no longer

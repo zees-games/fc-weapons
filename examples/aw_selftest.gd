@@ -5,7 +5,7 @@ extends "aw_selftest_sight.gd"
 ## What it cannot see is how they look: tools/screenshot.sh in game-fatal-contact renders the hands.
 
 const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
-const CHECKS := 832
+const CHECKS := 833
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
 const SUPPORT_ON_MESH := 0.05
 
@@ -79,21 +79,7 @@ func _ready() -> void:
 	_carrier_cache()
 	_holster_and_inspect()
 	_native_spread()
-	preload("aw_selftest_throw.gd").new(self).run()
-	preload("aw_selftest_lens.gd").new(self).run()
-	await preload("aw_selftest_equip_cache.gd").new(self).run()
-	preload("aw_selftest_model_spares.gd").new(self).run()
-	await preload("aw_selftest_trace_ray.gd").new(self).run()
-	var slices := preload("aw_selftest_sight_slices.gd").new(self)
-	slices.run()
-	slices.front()
-	slices.posed()
-	slices.refit()
-	preload("aw_selftest_face_extent.gd").new(self).run()
-	preload("aw_selftest_sight_job.gd").new(self).run()
-	preload("aw_selftest_mag_carve.gd").new(self).run()
-	preload("aw_selftest_cycle.gd").new(self).run()
-	preload("aw_selftest_bake.gd").new(self).run()
+	await preload("aw_selftest_tail.gd").new(self).run()
 	await _finish()
 
 
