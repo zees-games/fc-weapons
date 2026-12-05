@@ -165,12 +165,13 @@ func would_idle(command: GSWeaponCommand) -> bool:
 static var empty_hands := true
 
 
-## [method simulate_tick] for a carrier with nothing in hand (no slot, nothing switching or reloading), whatever is
+## [method simulate_tick] for a carrier that carries nothing (no slot at all, nothing switching or reloading), whatever is
 ## pressed: the same rig state without a context, which nothing in that tick reads (no aim, bash, charge or use without
 ## a weapon). Null, with nothing done, when the hands are not empty; the host then ticks as before (API 60).
 func simulate_empty(command: GSWeaponCommand, tick: int) -> GSWeaponOutcome:
 	if not empty_hands or not _ready_for_use or arsenal == null or arsenal.disabled or arsenal.current() != null \
-			or arsenal.is_switching() or arsenal.is_reloading():
+			or arsenal.is_switching() or arsenal.is_reloading() or not arsenal.slots().is_empty():
+		# Something carried but not in hand: a slot or next/previous press would start a draw; simulate_tick does it.
 		return null
 	_last_tick = tick
 	# simulate_tick's view sprint and holster notice, and _simulate_aimed's reset for no weapon.

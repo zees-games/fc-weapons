@@ -50,6 +50,14 @@ func _empty_parity(cat: GSWeaponCatalogue) -> void:
 	r.give_everything()
 	var armed := r.arsenal.current() != null or r.arsenal.is_switching()
 	_check("simulate_empty answers null once the hands hold or draw a weapon", armed and r.simulate_empty(GSWeaponCommand.new(), 40) == null)
+	# Carried but holstered (nothing in hand, no switch): a slot press must draw, so simulate_tick takes it.
+	r.arsenal.set(&"_current", 0)
+	r.arsenal.set(&"_switch_done_tick", -1)
+	r.arsenal.set(&"_holstering", false)
+	var press := GSWeaponCommand.new()
+	press.slot = r.arsenal.slots()[0]
+	_check("simulate_empty answers null for a carrier holding nothing but carrying a weapon (a slot press draws)",
+		r.arsenal.current() == null and not r.arsenal.is_switching() and r.simulate_empty(press, 42) == null)
 	AwWeaponRig.empty_hands = false
 	var off := rigs[0].simulate_empty(GSWeaponCommand.new(), 41) == null
 	AwWeaponRig.empty_hands = true
