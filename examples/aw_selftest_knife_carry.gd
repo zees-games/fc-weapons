@@ -1,0 +1,25 @@
+extends RefCounted
+
+## The knife's third-person size (FC knife judge 2026-12-05: "reaches past the knee", "reads as a machete", and the
+## long blade lay across the thigh on the run); split out of aw_selftest.gd for file size.
+## Reports through the suite's `_check`, inside the section that calls it.
+
+var suite: Node
+
+
+func _init(host: Node) -> void:
+	suite = host
+
+
+## A combat knife is about 0.30 m end to end, a little longer than a hand and shorter than a forearm (~0.26 m plus the
+## fist). Measured on the mesh along its length (+Y, the melee models' axis) times the carry's `world_scale`.
+func run() -> void:
+	var row := AwWeaponArt.row_of(&"knife")
+	var art := AwWeaponVisual.new()
+	AwArtDress.apply(art, row)
+	var size := AwModelCache.bounds(art.model_path).size
+	suite._check("the knife model loads for its carry size", art.model_path != "" and size != Vector3.ZERO)
+	var drawn := size.y * art.world_scale
+	suite._check("the carried knife draws combat-knife long, not a machete past the knee (%.3f m at scale %.2f)" % [drawn, art.world_scale],
+		drawn > 0.24 and drawn < 0.33)
+	suite._check("the first-person hands frame keeps its own life size, so the carry size does not move the view hands", is_equal_approx(art.hands_life, 1.0))
