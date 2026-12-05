@@ -49,6 +49,9 @@ const MAX_STRETCH := 0.96
 
 const FINGERS: Array[String] = ["index", "middle", "ring", "pinky"]
 
+## The sleeve slimmed to a forearm's proportions (the file's is a cone twice the fist's width). By path, not by class_name.
+const ArmSlim := preload("aw_arm_slim.gd")
+
 var skeleton: Skeleton3D = null
 
 var _upper := -1
@@ -103,6 +106,7 @@ func setup(model: Node3D, glove: Color, sleeve: Color, layer: int) -> bool:
 		if i < 0:
 			return false
 
+	ArmSlim.apply(model, skeleton, FOREARM_SCALE)
 	_measure_rest()
 	_glove_mat = _material(glove, 0.8, layer, 28.0)
 	_sleeve_mat = _material(sleeve, 0.95, layer, 40.0)

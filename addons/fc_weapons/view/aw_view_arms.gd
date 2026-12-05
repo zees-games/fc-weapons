@@ -311,9 +311,16 @@ static func _hands_for(pose: StringName, grip: Vector3, fore: Vector3) -> Dictio
 		_:
 			left = fore
 
+	# A heavy weapon's body hangs below and behind its grip: from the usual shoulder (out to the
+	# right) the forearm ran behind that body and the glove floated beside the grip with no arm.
+	# Under the hand, it drops down the camera's side of the body instead.
+	var right_shoulder := Vector3(right.x + 0.08, -0.44, minf(right.z + 0.24, -0.09))
+	if pose == &"heavy":
+		right_shoulder = Vector3(right.x + HEAVY_SHOULDER_OUT, -0.52, minf(right.z + 0.2, -0.09))
+
 	return {
 		"right": right,
-		"right_shoulder": Vector3(right.x + 0.08, -0.44, minf(right.z + 0.24, -0.09)),
+		"right_shoulder": right_shoulder,
 		"left": left,
 		"left_shoulder": Vector3(minf(left.x - 0.05, -0.05), -0.46, minf(left.z + 0.26, -0.09)),
 	}
@@ -517,6 +524,8 @@ const GRIP_RADIUS := Glove.GRIP_RADIUS
 const RIGGED_SCALE := 1.0
 ## How far a trigger hand's frame turns from the gun's rear toward the shoulder (0 = straight along the gun).
 const GRIP_WRIST_TURN := 0.15
+## How far right of the trigger hand a heavy weapon's shoulder is (metres, view space); see [method _hands_for].
+const HEAVY_SHOULDER_OUT := 0.0
 
 ## One arm: a gloved hand (never stretched) and a faceted sleeve stretched from the wrist to
 ## the shoulder.
