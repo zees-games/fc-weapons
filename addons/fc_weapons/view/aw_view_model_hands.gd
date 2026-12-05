@@ -7,6 +7,10 @@ extends "aw_view_model_state.gd"
 const SightFit := preload("aw_sight_fit.gd")
 
 const HandReach := preload("aw_hand_reach.gd")
+const Stow := preload("aw_view_stow.gd")
+
+## How much of the common stow this frame ([code]aw_view_stow.gd[/code]): 1 at deploy 0, 0 from its band up.
+var _stow_w := 0.0
 
 ## The server's amounts for sway, strafe tilt, bob and the landing (the `mp_vm_*` cvars). One
 ## object per view model, shared with its pose; assign a game's own to share it between rigs.
@@ -60,6 +64,15 @@ func _place_hands() -> void:
 	var fore := aim * _support_hand()
 	var in_seq := _seq != null and _reload_fraction > 0.0 and _reload_fraction < 1.0
 	var grip := aim * (_grip_at + (_seq.right_offset(_reload_fraction) if in_seq else Vector3.ZERO))
+	var grip_axis := aim.basis * _grip_axis
+	var fore_axis := aim.basis * _fore_axis
+	if _stow_w > 0.0:
+		# Near deploy 0 the hands go to the same places on the stowed gun for every weapon (aw_view_stow.gd).
+		var gun := Stow.rigid(aim * _holder.transform * (_weapon.transform if _weapon != null else Transform3D.IDENTITY))
+		grip = grip.lerp(gun.origin, _stow_w)
+		fore = fore.lerp(gun * Stow.FORE, _stow_w)
+		grip_axis = grip_axis.normalized().slerp((gun.basis * Stow.GRIP_AXIS).normalized(), _stow_w)
+		fore_axis = fore_axis.normalized().slerp((gun.basis * Stow.FORE_AXIS).normalized(), _stow_w)
 	var anchor := _animated
 	if hands_scale != 1.0 or hands_min_distance > 0.0:
 		var to_holder := transform * _animated.transform * aim * _holder.transform
@@ -67,6 +80,7 @@ func _place_hands() -> void:
 		# Both hands: the support hand on a reload's prop, or a derringer's breech tipped up by a wall, came nearer than the grip.
 		var to_eye := transform * _animated.transform
 		scale = AwHandsFrame.keep_distance(scale, minf((to_eye * grip).length(), (to_eye * fore).length()), hands_min_distance)
+		scale = Stow.frame_scale(scale, _stow_w)
 		AwHandsFrame.place(_hands_frame, self, _animated, scale)
 		anchor = _hands_frame
 	var carry := _pose.kick_carry()
@@ -83,6 +97,8 @@ func _place_hands() -> void:
 	aim = into * aim
 	grip = into * grip
 	fore = into * fore
+	grip_axis = into.basis * grip_axis
+	fore_axis = into.basis * fore_axis
 	# _arms is an AwViewArms: its fields and reach are set directly (no lookup by name each frame).
 	_arms.run = _pose.run_amount()
 	_arms.run_phase = _pose.run_phase()
@@ -90,7 +106,7 @@ func _place_hands() -> void:
 		_arms.set(&"cycle_grip", _cycle_grip if _cycle_t >= 0.0 else 0.0)  # perf-lint: allow dynamic_call a game's arms subclass may add it; looked up once per arms
 	_arms.throw_grip = _pose.windup_fraction()
 	_arms.support_free = in_seq or (_has_well and not _feeds and _reload_fraction > 0.0 and _reload_fraction < 1.0)
-	_arms.reach(grip, fore, pose, aim.basis * _grip_axis, aim.basis * _fore_axis, _grip_radius)
+	_arms.reach(grip, fore, pose, grip_axis, fore_axis, _grip_radius)
 
 
 ## How the recoil moved the hands this frame, in world space: a game that draws its own arms (with [member show_arms] off) applies it
