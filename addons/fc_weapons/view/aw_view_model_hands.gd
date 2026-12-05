@@ -211,9 +211,10 @@ func muzzle_transform() -> Transform3D:
 
 	return _weapon.global_transform * Transform3D(Basis.IDENTITY, _muzzle)
 
-## 0 at the hip to 1 at full aim.
+## 0 at the hip to 1 at full aim: how far the gun is along its aim-in, eased as the gun moves. A game's arms size their
+## hands by it; on the raw timer they kept moving 4 cm a frame after the gun had slowed, then stopped dead (charge_rifle ads #14).
 func aim_fraction() -> float:
-	return _aim_fraction
+	return smoothstep(0.0, 1.0, _aim_fraction)
 
 
 

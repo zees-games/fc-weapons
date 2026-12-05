@@ -4,6 +4,7 @@ extends RefCounted
 ## Split out of aw_selftest.gd for file size; reports through the suite's `_begin`, `_check` and `_end`.
 
 const STEP := 1.0 / 60.0
+const ReloadSequence := preload("../addons/fc_weapons/view/aw_reload_sequence.gd")
 
 var suite: Node
 
@@ -15,6 +16,9 @@ func _init(host: Node) -> void:
 func run() -> void:
 	suite._begin("anim_review clips do not jump")
 	_throw_release()
+	_pin_off_body()
+	_aim_eases_in()
+	_belt_left_off_grip()
 	suite._end()
 
 
@@ -47,5 +51,142 @@ func _throw_release() -> void:
 			prev = now
 		view.queue_free()
 	suite._check("a grenade's throw, tapped or cooked, moves its hand under 9 cm a frame (the lab limit) at 60 fps (%.3f m)" % worst, worst < 0.088)
+	_tap_mid_release()
 
 
+## The lab's fire clip cooks, releases, and taps again 20 frames into the release: the tap's cook used to cut the release
+## and snap the hand to rest (smoke fire #65, 0.181 m and 57.6 degrees in a frame). Cook and release are the rig's calls.
+func _tap_mid_release() -> void:
+	var view := AwViewModel.new()
+	view.show_arms = false
+	suite.add_child(view)
+	var art := AwWeaponVisual.make(&"smoke")
+	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[&"smoke"])
+	art.pose = AwWeaponArtTable.POSE_THROWN
+	view.equip(art)
+	for i in 10:
+		view.advance(STEP)
+	var moves: Array[float] = []
+	var turns: Array[float] = []
+	var prev := Transform3D()
+	# 40 frames cooking, the release, then a 6-frame tap press 20 frames into it, twice over.
+	for frame in 160:
+		var cook := -1.0
+		if frame < 40:
+			cook = minf(1.0, float(frame + 1) / 40.0)
+		elif frame >= 60 and frame < 66:
+			cook = 0.0125 * float(frame - 59)
+		elif frame >= 76 and frame < 82:
+			cook = 0.0125 * float(frame - 75)
+		view.on_charge(cook)
+		if frame == 40 or frame == 66 or frame == 82:
+			view._pose.throw()
+		view.advance(STEP)
+		var node := view.weapon_node()
+		var now: Transform3D = view.global_transform.affine_inverse() * node.global_transform if node != null else prev
+		if frame > 0:
+			moves.append(now.origin.distance_to(prev.origin))
+			turns.append(rad_to_deg(now.basis.get_rotation_quaternion().angle_to(prev.basis.get_rotation_quaternion())))
+		prev = now
+	view.queue_free()
+	var snap := _spike(moves, 0.088)
+	var whip := _spike(turns, 12.5)
+	suite._check("a tap 20 frames into a cooked release eases in: no frame over 9 cm or 12.5 degrees and 3 times its neighbours (%.3f m, %.1f deg)" % [snap, whip],
+		moves.size() == 159 and snap == 0.0 and whip == 0.0)
+
+
+## The pin pulled on a cook swings near the eye: kept off the eye like the grenade's body, it slid the grenade 10 cm
+## forward until the pin hid, then the grenade snapped back (smoke fire #18, 0.104 m). The pin is not body.
+func _pin_off_body() -> void:
+	var cam := Camera3D.new()
+	suite.add_child(cam)
+	var view := AwViewModel.new()
+	view.show_arms = false
+	cam.add_child(view)
+	var art := AwWeaponVisual.make(&"smoke")
+	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[&"smoke"])
+	art.pose = AwWeaponArtTable.POSE_THROWN
+	view.equip(art)
+	for i in 10:
+		view.advance(STEP)
+	view.on_charge(0.1)
+	view.advance(STEP)
+	var ring := view.weapon_node().find_child("pull_ring", true, false) as Node3D
+	var body := view.weapon_node().global_position.distance_to(cam.global_position)
+	var slide := -1.0
+	if ring != null:
+		ring.global_position = cam.global_position + Vector3(0.0, -0.05, -0.05)
+		slide = view._keep_body_off_eye()
+	cam.queue_free()
+	suite._check("a pulled pin at the eye does not slide the grenade off it (slide %.3f m, body %.2f m away)" % [slide, body],
+		ring != null and body > view.body_min_distance and slide == 0.0)
+
+
+## A game's arms size the hands by `aim_fraction()`: on the raw timer the hand kept moving 4 cm a frame after the gun had
+## slowed and stopped dead at full aim (charge_rifle ads #14, Middle1.R 0.042 m). It eases like the gun: the last step in is
+## a small part of the largest.
+func _aim_eases_in() -> void:
+	var view := AwViewModel.new()
+	view.show_arms = false
+	suite.add_child(view)
+	var art := AwWeaponVisual.make(&"charge_rifle")
+	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[&"charge_rifle"])
+	view.equip(art)
+	for i in 30:
+		view.advance(STEP)
+	var steps: Array[float] = []
+	var prev := view.aim_fraction()
+	view.aim(true)
+	for i in 120:
+		view.advance(STEP)
+		var now := view.aim_fraction()
+		if now > prev:
+			steps.append(now - prev)
+		prev = now
+	view.queue_free()
+	var peak := 0.0
+	for s in steps:
+		peak = maxf(peak, s)
+	var last: float = steps[-1] if not steps.is_empty() else 1.0
+	suite._check("the aim fraction a game's arms follow eases into full aim (last step %.3f of peak %.3f, ends at %.2f)" % [last, peak, prev],
+		steps.size() > 4 and is_equal_approx(prev, 1.0) and last < 0.35 * peak)
+
+
+## The lmg's belt reload lifts, opens and slaps the feed cover with the left hand: with the cover just ahead of the grip the
+## left hand came nearer the grip than the right (lmg reload_empty, 13 wrong-hand frames from #27). Measured on the view
+## model's own anchors, the left hand's target on the cover stays 0.11 m clear of the grip through every phase the right hand holds it.
+func _belt_left_off_grip() -> void:
+	var view := AwViewModel.new()
+	view.show_arms = false
+	suite.add_child(view)
+	var art := AwWeaponVisual.make(&"lmg")
+	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[&"lmg"])
+	view.equip(art)
+	view.advance(STEP)
+	var to_aim: Transform3D = view._holder.transform
+	var anchors := ReloadSequence.anchors_for(view._grip_at, view._fore_at, to_aim * (view._weapon.transform * view._muzzle), null, art.reload.get("anchors", {}), to_aim)
+	view.queue_free()
+	var nearest := _cover_nearest(art, anchors)
+	suite._check("the lmg's belt reload keeps the left hand on the feed cover 0.11 m off the grip the right hand holds (nearest %.3f m; 0.074 failed the lab)" % nearest,
+		nearest >= 0.11)
+
+
+## The nearest the left hand's target comes to the grip where it rests on the feed cover, the right hand on the grip.
+func _cover_nearest(art: AwWeaponVisual, anchors: Dictionary) -> float:
+	var seq := ReloadSequence.new()
+	seq.compose(art, anchors, 0, 0)
+	var grip: Vector3 = anchors[&"grip"]
+	var nearest := INF
+	for phase in [&"lift", &"cover_open", &"belt_lay", &"cover_close", &"slap"] as Array[StringName]:
+		nearest = minf(nearest, seq.left_hand(seq._t1(phase)).distance_to(grip))
+	return nearest
+
+
+## The lab's pop rule (anim_review `_spikes`): the worst step over [param limit] and over 3 times both neighbours, 0 when none.
+func _spike(steps: Array[float], limit: float) -> float:
+	var worst := 0.0
+	for i in steps.size():
+		var near := maxf(steps[i - 1] if i > 0 else 0.0, steps[i + 1] if i + 1 < steps.size() else 0.0)
+		if steps[i] > limit and steps[i] > 3.0 * maxf(near, limit * 0.1):
+			worst = maxf(worst, steps[i])
+	return worst

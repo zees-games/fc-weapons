@@ -105,19 +105,29 @@ func swing() -> void:
 
 ## Plays a throw ([member Tunables.throw_keys]). From a windup it starts where the windup has the hand and
 ## plays [member Tunables.throw_release_keys], so the release never jumps back to rest first.
+## Either one starts from the hand as drawn, an earlier throw still playing included: a tap mid-release does not snap it.
 func throw() -> void:
 	var cocked := _windup_sample()
+	var from_pos: Vector3 = cocked[0]
+	var from_rot: Vector3 = cocked[1]
+	if _action < 1.0:
+		from_pos += sample_field(_action_keys, _action, 1)
+		from_rot += sample_field(_action_keys, _action, 2)
 	var shown := _windup_shown()
 	_windup_target = -1.0
 	_windup_w = 0.0
 	_windup_f = 0.0
 	_windup_hold = 0.0
 	if shown > 0.05 and tunables.throw_release_keys.size() >= 1:
-		var keys: Array = [[0.0, cocked[0], cocked[1]]]
+		var keys: Array = [[0.0, from_pos, from_rot]]
 		keys.append_array(tunables.throw_release_keys)
 		_start_action(keys, tunables.throw_release_seconds, THROW_RELEASE_OUT)
 		return
-	_start_action(tunables.throw_keys, tunables.throw_seconds, THROW_OUT)
+	var tap: Array = tunables.throw_keys
+	if tap.size() >= 2 and (from_pos != Vector3.ZERO or from_rot != Vector3.ZERO):
+		tap = tap.duplicate()
+		tap[0] = [0.0, from_pos, from_rot]
+	_start_action(tap, tunables.throw_seconds, THROW_OUT)
 
 
 ## Plays a catch ([member Tunables.catch_keys]): the hand snaps forward to meet a returning weapon and gives with it.
@@ -130,11 +140,10 @@ func catch() -> void:
 
 
 ## A throw's meter, 0 to 1 while it winds up and below 0 when not: the hand draws back past the ear, further
-## the fuller the meter ([member Tunables.windup_keys]).
+## the fuller the meter ([member Tunables.windup_keys]). A throw still playing plays out under it: the windup eases in on top,
+## where cutting the throw snapped the hand to rest in a frame (smoke fire's tap, 0.18 m and 58 degrees).
 func set_windup(fraction: float) -> void:
 	_windup_target = clampf(fraction, 0.0, 1.0) if is_finite(fraction) and fraction >= 0.0 else -1.0
-	if _windup_target >= 0.0 and _action < 1.0:
-		_action = 1.0
 
 
 ## Where in the running stride the hand is, 0 to 1 a stride (two steps), for an empty hand to pump against.

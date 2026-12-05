@@ -24,7 +24,6 @@ signal model_ready(id: StringName, weapon: Node3D)
 @export_group("Behaviour")
 
 const ChargeFx := preload("aw_charge_fx.gd")
-const GrenadePin := preload("aw_grenade_pin.gd")
 ## The shortest time (seconds) a scope takes to lower from full aim.
 const SCOPE_LOWER_TIME := 0.3
 var _charge_fx: Node3D = null

@@ -13,6 +13,8 @@ var _strafe_now: float = 0.0
 
 var _overlay: AwViewOverlay = null
 
+## A grenade's pin ([code]aw_grenade_pin.gd[/code]), pulled on the cook; the body keep skips it.
+const GrenadePin := preload("aw_grenade_pin.gd")
 ## Seconds the wall-free pass stays on after the drawn gun last reached into the world, so it does not flicker at the edge of contact.
 const CLIP_HOLD := 0.25
 
@@ -128,7 +130,7 @@ func _pull_out_of_world(delta: float) -> bool:
 
 
 ## Slides the drawn gun straight away from the eye until no drawn part of it (not the arms) is nearer than [member body_min_distance]
-## (over the aim, [member aimed_body_min_distance]). Returns the slide, metres. The nearest point of each mesh's box is used, as a part
+## (over the aim, [member aimed_body_min_distance]); a grenade's pin is not body. Returns the slide, metres. The nearest point of each mesh's box is used, as a part
 ## seen edge-on reaches the eye before any corner does.
 func _keep_body_off_eye() -> float:
 	var keep := lerpf(body_min_distance, aimed_body_min_distance, clampf(_aim_fraction, 0.0, 1.0))
@@ -153,7 +155,7 @@ func _body_slide(camera: Camera3D, keep: float) -> float:
 	var inverse := eye.affine_inverse()
 	var slide := 0.0
 	for mesh in _drawn_meshes(_animated):
-		if mesh.mesh == null or mesh.skin != null or not mesh.is_visible_in_tree() or (_arms != null and _arms.is_ancestor_of(mesh)):
+		if mesh.mesh == null or mesh.skin != null or not mesh.is_visible_in_tree() or (_arms != null and _arms.is_ancestor_of(mesh)) or GrenadePin.is_part(mesh):
 			continue
 		var to_mesh := mesh.global_transform
 		var box := mesh.get_aabb()

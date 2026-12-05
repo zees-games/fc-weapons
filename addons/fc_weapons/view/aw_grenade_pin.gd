@@ -46,6 +46,12 @@ func pulled() -> bool:
 	return _t >= 0.0
 
 
+## Whether [param node] is a pin part or under one. The view keeps the grenade's body off the eye, not its pin: the
+## pulled pin swinging near the eye slid the grenade 10 cm forward until the pin was gone, then it snapped back.
+static func is_part(node: Node) -> bool:
+	return node != null and (node.has_meta(&"pin_rest") or (node.get_parent() != null and node.get_parent().has_meta(&"pin_rest")))
+
+
 ## The pin back in the fuze: a fresh grenade.
 func reset() -> void:
 	_t = -1.0
