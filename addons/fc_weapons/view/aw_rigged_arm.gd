@@ -41,9 +41,11 @@ const FINGER_THICKNESS := 0.011
 ## knuckle and a little less at the others, and a fist is the limit.
 const MAX_CURL := 1.65
 ## The forearm's scale, uniform so the hand keeps its size under a counter-scale of its own
-## (a non-uniform one does not survive the wrist's rotation). The rigged mesh's forearm is thin
-## beside its hand; its length grows with it and the IK uses the longer bone.
-const FOREARM_SCALE := 1.3
+## (a non-uniform one does not survive the wrist's rotation); the IK uses the scaled bone. It was
+## 1.3, to thicken a forearm thin beside its hand, which made it 3 hands long (wrist to middle
+## knuckle; a person's is about 2.5). The sleeve's width is now set in [code]aw_arm_slim.gd[/code],
+## so the file's own length stands.
+const FOREARM_SCALE := 1.0
 ## How far the shoulder-to-wrist span may use of the arm's length before the arm is scaled up.
 const MAX_STRETCH := 0.96
 
