@@ -80,15 +80,18 @@ const INSPECT_KEYS := [
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 
-## A melee swing: cut down and left across the screen from the first frame (no wind-up that passes back through rest, which a capture
-## taken a frame or two after the button would catch at nothing), held at the end of the cut, brought back. Keys, because a melee
-## weapon has no recoil spring to show a strike.
+## A melee swing: a short cock up and right (the anticipation, already 5 cm and 19 degrees off the hold by the third frame, so a
+## capture a frame after the button still catches motion), the cut down and left through the hold, a follow-through past the
+## strike, brought back. The blade turns at most about 50 degrees off its hold: at 75 (the old peak, the edge rolled flat to the
+## left) a judge sheet read the strike as a 90 degree flip between upright and flat with no in-between (FC knife judge,
+## 2026-12-05). Keys, because a melee weapon has no recoil spring to show a strike.
 const SWING_KEYS := [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
-	[0.12, Vector3(-0.06, -0.025, -0.05), Vector3(-20.0, 20.0, 12.0)],
-	[0.34, Vector3(-0.11, -0.05, -0.10), Vector3(-40.0, 38.0, 24.0)],
-	[0.50, Vector3(-0.14, -0.08, -0.08), Vector3(-52.0, 46.0, 30.0)],
-	[0.76, Vector3(-0.04, -0.03, -0.02), Vector3(-14.0, 12.0, 8.0)],
+	[0.14, Vector3(0.03, 0.035, 0.02), Vector3(14.0, -12.0, -6.0)],
+	[0.30, Vector3(-0.03, -0.005, -0.06), Vector3(-12.0, 14.0, 8.0)],
+	[0.44, Vector3(-0.10, -0.05, -0.09), Vector3(-30.0, 28.0, 18.0)],
+	[0.58, Vector3(-0.13, -0.08, -0.07), Vector3(-36.0, 32.0, 21.0)],
+	[0.80, Vector3(-0.05, -0.035, -0.025), Vector3(-12.0, 10.0, 7.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 
