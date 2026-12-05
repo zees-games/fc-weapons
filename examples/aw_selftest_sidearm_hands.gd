@@ -3,7 +3,6 @@ extends RefCounted
 ## The suite's sidearm hands section: the pistol and revolver carry a closed finger
 ## curl (their hand size stays the family's, see the hands check), and the revolver is drawn well under the view-scale limit. Reports through the suite's `_check`.
 
-const HAND_MAX := 0.5
 const REVOLVER_TALL_MAX := 0.25
 
 var suite: Node
