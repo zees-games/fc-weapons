@@ -20,7 +20,7 @@ signal equipped(id: StringName)
 ## and keeps the answer until this moves.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_ENTER_TREE or what == NOTIFICATION_EXIT_TREE:
-		AwWorldModel.rig_epoch += 1
+		rig_epoch += 1
 
 
 func _ready() -> void:
@@ -535,13 +535,14 @@ func attach_world_model(character: Object = null) -> bool:
 	return _world.attach_to(target)
 
 
-func view_model() -> AwViewModel:
+## An AwViewModel, or null.
+func view_model() -> Node3D:
 	return _view
 
 
 ## The shot effects, or null on a server, without a view model, or with [member effects]
 ## off. For a game that wants to set the bus or turn the sound down.
-func shot_fx() -> AwShotFx:
+func shot_fx() -> Node3D:
 	return _fx
 
 
@@ -551,7 +552,7 @@ func view_punch() -> Vector2:
 	return _view.view_punch() if _view != null else Vector2.ZERO
 
 
-func world_model() -> AwWorldModel:
+func world_model() -> Node3D:
 	return _world
 
 

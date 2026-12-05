@@ -134,7 +134,11 @@ var _switching: bool = false
 
 ## Bumped whenever a rig enters or leaves the tree or builds its shot effects, so each model's
 ## [method _carrier_draws_its_own] answer goes stale at once. -1 in [member _draws_own_epoch]: not asked yet.
-static var rig_epoch := 0
+static var rig_epoch: int:
+	get:
+		return AwWeaponRig.rig_epoch
+	set(v):
+		AwWeaponRig.rig_epoch = v
 var _draws_own_epoch := -1
 var _draws_own := false
 

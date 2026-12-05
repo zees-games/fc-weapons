@@ -5,6 +5,7 @@ extends "aw_weapon_rig_reload.gd"
 ## presentation nodes a rig drives. Behaviour lives in [AwWeaponRig], which extends this.
 
 const CHANNEL := "aw.rig"
+const FX_SCRIPT := "res://addons/fc_weapons/view/aw_shot_fx.gd"
 
 const BASH_BEHAVIOUR := "res://addons/fc_weapons/behaviour/aw_weapon_bash.gd"
 const AwApi := preload("../fc_weapons_api.gd")
@@ -92,7 +93,7 @@ func _resolve_presentation() -> void:
 
 	if role == Role.LOCAL and view_model_ref != null:
 		var view := view_model_ref.resolve(self)
-		if view.ok and view.value is AwViewModel:
+		if view.ok and view.value is Node3D and view.value.has_method(&"on_landed"):  # perf-lint: allow dynamic_call once per rig build
 			_view = view.value
 			_view.ads_rules = ads_rules
 			# The bolt's and the pump's own sounds, after a shot.
@@ -104,19 +105,19 @@ func _resolve_presentation() -> void:
 
 	if world_model_ref != null:
 		var world := world_model_ref.resolve(self)
-		if world.ok and world.value is AwWorldModel:
+		if world.ok and world.value is Node3D and world.value.has_method(&"attach_to"):  # perf-lint: allow dynamic_call once per rig build
 			_world = world.value
 
 	# Only a first-person rig draws its own shots. Without a view model there is no muzzle
 	# this rig owns, and the world model draws them from the hand instead.
 	if effects and _view != null:
-		_fx = AwShotFx.new()
+		_fx = load(FX_SCRIPT).new()
 		_fx.name = "ShotFx"
 		_fx.first_person = true
 		_fx.catalogue = catalogue
 		add_child(_fx)
 		_fx.exclude_carrier(_player)
-		AwWorldModel.rig_epoch += 1
+		rig_epoch += 1
 		_view.wall_mask = _fx.collision_mask | wall_extra_mask
 
 

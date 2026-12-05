@@ -94,10 +94,15 @@ var charge_shown: float = 0.0
 ## What the last use was, as a [AwWeaponNet] kind number.
 var fire_kind: int = AwWeaponNet.KIND_NONE
 
-var _view: AwViewModel = null
+## The three below are AwViewModel, AwWorldModel and AwShotFx. Typed as Node3D so a dedicated
+## server never compiles the 670 KB of view code; [method _resolve_presentation] loads them.
+var _view: Node3D = null
 var _standalone_feel: AwViewFeel = null
-var _world: AwWorldModel = null
-var _fx: AwShotFx = null
+var _world: Node3D = null
+var _fx: Node3D = null
+
+## Bumped whenever a rig enters or leaves the tree or builds its shot effects; see AwWorldModel.rig_epoch.
+static var rig_epoch := 0
 var _player: Node = null
 
 var _bash: AwWeaponBash = null

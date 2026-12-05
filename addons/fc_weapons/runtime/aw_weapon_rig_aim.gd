@@ -76,7 +76,7 @@ func wall_barrel(origin: Vector3, direction: Vector3, art: AwWeaponVisual, speed
 	exclude.clear()
 	if node is CollisionObject3D:
 		exclude.append((node as CollisionObject3D).get_rid())
-	var mask := (_fx.collision_mask if _fx != null else wall_shot_mask) | wall_extra_mask
+	var mask: int = (_fx.collision_mask if _fx != null else wall_shot_mask) | wall_extra_mask
 	return AwWallSlam.barrel_turn(world.direct_space_state, eye, art.hip_muzzle(arsenal.fitting_at(arsenal.current_slot()) if arsenal != null else null), ads_rules.view_scale_for(art.id),
 		ads_rules.wall_for(art.id), 1.0, 1.0, speed, aim, mask, true, exclude, strafe)
 
