@@ -123,11 +123,16 @@ func throw() -> void:
 		keys.append_array(tunables.throw_release_keys)
 		_start_action(keys, tunables.throw_release_seconds, THROW_RELEASE_OUT)
 		return
-	var tap: Array = tunables.throw_keys
+	_start_action(_tap_keys(from_pos, from_rot), tunables.throw_seconds, THROW_OUT)
+
+
+## The tap throw's keys, the first one replaced by the hand as drawn when it is not at rest.
+func _tap_keys(from_pos: Vector3, from_rot: Vector3) -> Array:  # perf-lint: allow untyped_array key rows are mixed
+	var tap: Array = tunables.throw_keys  # perf-lint: allow untyped_array Tunables.throw_keys is a row table
 	if tap.size() >= 2 and (from_pos != Vector3.ZERO or from_rot != Vector3.ZERO):
-		tap = tap.duplicate()
-		tap[0] = [0.0, from_pos, from_rot]
-	_start_action(tap, tunables.throw_seconds, THROW_OUT)
+		tap = tap.duplicate()  # perf-lint: allow alloc once per throw
+		tap[0] = [0.0, from_pos, from_rot]  # perf-lint: allow alloc once per throw
+	return tap
 
 
 ## Plays a catch ([member Tunables.catch_keys]): the hand snaps forward to meet a returning weapon and gives with it.
