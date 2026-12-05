@@ -5,7 +5,7 @@ extends "aw_selftest_sight.gd"
 ## What it cannot see is how they look: tools/screenshot.sh in game-fatal-contact renders the hands.
 
 const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
-const CHECKS := 820
+const CHECKS := 823
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
 const SUPPORT_ON_MESH := 0.05
 
@@ -51,6 +51,7 @@ func _ready() -> void:
 	preload("aw_selftest_late_art.gd").new(self).run()
 	preload("aw_selftest_arm_slim.gd").new(self).run()
 	await preload("aw_selftest_forearm.gd").new(self).run()
+	preload("aw_selftest_posed_bounds.gd").new(self).run()
 	_arm_look()
 	_grenades()
 	_rockets()

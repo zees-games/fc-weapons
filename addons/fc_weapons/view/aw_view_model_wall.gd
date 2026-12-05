@@ -190,7 +190,7 @@ func _drawn_gun_world_share() -> float:
 	for mesh in _drawn_meshes(_animated):
 		if mesh.mesh == null or not mesh.is_visible_in_tree():
 			continue
-		var bounds := mesh.global_transform * mesh.get_aabb()
+		var bounds := posed_bounds(mesh)
 		box = bounds if first else box.merge(bounds)
 		first = false
 	if first:
@@ -227,6 +227,27 @@ func _drawn_gun_world_share() -> float:
 			share = minf(share, eye.distance_to(found["position"]) / length)
 			break
 	return share
+
+## How far a skinned mesh's skin reaches past its bones, metres (a forearm is about 4 cm to the bone).
+const SKIN_PAD := 0.04
+
+
+## A drawn mesh's box in world space, as it is posed. A skinned mesh's own box is its bind pose's: the rigged arm is posed
+## away from it, so a wall over the reaching forearm was missed by the probe, the wall-free pass stayed off and the arm
+## vanished for a frame. A skinned mesh is boxed round its skeleton's posed bones instead, grown by [constant SKIN_PAD].
+static func posed_bounds(mesh: MeshInstance3D) -> AABB:
+	var bounds := mesh.global_transform * mesh.get_aabb()
+	if mesh.skin == null:
+		return bounds
+	var skeleton := mesh.get_node_or_null(mesh.skeleton) as Skeleton3D
+	if skeleton == null or skeleton.get_bone_count() == 0:
+		return bounds
+	var to_world := skeleton.global_transform
+	var box := AABB(to_world * skeleton.get_bone_global_pose(0).origin, Vector3.ZERO)
+	for bone in range(1, skeleton.get_bone_count()):
+		box = box.expand(to_world * skeleton.get_bone_global_pose(bone).origin)
+	return box.grow(SKIN_PAD)
+
 
 var _near_query: PhysicsShapeQueryParameters3D = null
 
