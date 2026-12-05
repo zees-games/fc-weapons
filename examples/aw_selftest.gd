@@ -5,7 +5,7 @@ extends "aw_selftest_sight.gd"
 ## What it cannot see is how they look: tools/screenshot.sh in game-fatal-contact renders the hands.
 
 const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
-const CHECKS := 767
+const CHECKS := 768
 
 func _ready() -> void:
 	print("fc-weapons self-test")
@@ -617,12 +617,13 @@ func _person_carry() -> void:
 	_check("a knife clears the class (%s)" % [carry.kinds], carry.kinds.size() == 2 and carry.kinds[1] == null)
 	var classes := {}
 	AwWeaponSound.set_class(&"aw_drum_shotgun", &"autoshot")
-	for id: StringName in [&"pistol", &"sniper", &"marksman", &"smg", &"lmg", &"minigun", &"launcher", &"rifle", &"aw_drum_shotgun"]:
+	for id: StringName in [&"pistol", &"sniper", &"marksman", &"smg", &"lmg", &"minigun", &"launcher", &"quad_launcher", &"grenade_launcher", &"rifle", &"aw_drum_shotgun"]:
 		classes[id] = AwWorldModel.carry_class(_dressed(id))
 	AwWeaponSound.set_class(&"aw_drum_shotgun", &"")
 	_check("guns read as the carry's classes, a prefixed id by its host's sound class (%s)" % [classes], classes == {
 		&"pistol": &"pistol", &"sniper": &"sniper", &"marksman": &"sniper", &"smg": &"smg", &"lmg": &"rifle",
-		&"minigun": &"heavy", &"launcher": &"heavy", &"rifle": &"rifle", &"aw_drum_shotgun": &"shotgun"})
+		&"minigun": &"heavy", &"launcher": &"heavy", &"quad_launcher": &"heavy", &"grenade_launcher": &"heavy", &"rifle": &"rifle", &"aw_drum_shotgun": &"shotgun"})
+	_heavy_support()
 	held.equip(_dressed(&"rifle"))
 	held.advance(0.02)
 	AwWorldModel.person_carry = false
@@ -725,3 +726,22 @@ func _free_credit(c: Dictionary) -> bool:
 	var named := not str(c.get("author", "")).is_empty()
 	var free := lic.begins_with("CC0") or ((lic.begins_with("CC BY") or lic.begins_with("CC-BY") or lic.begins_with("MIT")) and named)
 	return free and str(c["url"]).begins_with("https://")
+
+
+## The heavy guns' support hand sits on a fore-end: finite, ahead of the grip, within a forearm of the barrel's axis, and
+## no gun's world model is shifted far from the hand (the quad launcher floated above the shoulder, off both hands).
+func _heavy_support() -> void:
+	var bad: Array = []
+	for id: StringName in [&"launcher", &"quad_launcher", &"grenade_launcher", &"minigun"]:
+		var row := AwWeaponArt.row_of(id)
+		var grip: Vector3 = row.get("grip_socket", Vector3.ZERO)
+		var fore: Vector3 = row.get("support_grip", Vector3(INF, INF, INF))
+		var off: Vector3 = row.get("world_offset", Vector3.ZERO)
+		if id == &"grenade_launcher" or id == &"minigun":
+			if not row.get("measured_grip", false) and not fore.is_finite():
+				bad.append("%s: no support point" % id)
+		elif not fore.is_finite() or fore.z >= grip.z or absf(fore.x) > 0.25:
+			bad.append("%s: support %s vs grip %s" % [id, fore, grip])
+		if off.length() > 0.3:
+			bad.append("%s: world_offset %s floats the model" % [id, off])
+	_check("heavy guns put the support hand on the fore-end, the model near the hand (%s)" % [bad], bad.is_empty())
