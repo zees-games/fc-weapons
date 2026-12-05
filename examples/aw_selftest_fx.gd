@@ -414,6 +414,7 @@ func _would_idle() -> void:
 				break
 	_check("a set-up rig with nothing pressed idles on a weapon that needs no context", idles)
 	_idle_parity(r2, cat, cmd)
+	_empty_parity(cat)
 	_batch_parity(cat, r2.arsenal.current_slot() if ok else 0)
 	_cool_parity(cat)
 	cmd.buttons = GSWeaponCommand.BUTTON_ATTACK

@@ -160,6 +160,29 @@ func would_idle(command: GSWeaponCommand) -> bool:
 	return _ready_for_use and arsenal != null and arsenal.is_idle_for(command, _previous_command)
 
 
+## Cvar [code]fc_weapon_empty_hands[/code]: 1 lets [method simulate_empty] take a carrier with nothing in hand; 0 makes
+## it answer null, so the host builds the context and calls [method simulate_tick] as before.
+static var empty_hands := true
+
+
+## [method simulate_tick] for a carrier with nothing in hand (no slot, nothing switching or reloading), whatever is
+## pressed: the same rig state without a context, which nothing in that tick reads (no aim, bash, charge or use without
+## a weapon). Null, with nothing done, when the hands are not empty; the host then ticks as before (API 60).
+func simulate_empty(command: GSWeaponCommand, tick: int) -> GSWeaponOutcome:
+	if not empty_hands or not _ready_for_use or arsenal == null or arsenal.disabled or arsenal.current() != null \
+			or arsenal.is_switching() or arsenal.is_reloading():
+		return null
+	_last_tick = tick
+	# simulate_tick's view sprint and holster notice, and _simulate_aimed's reset for no weapon.
+	_idle_before(tick)
+	_notice_switch_end()
+	_charge_started = -1
+	_trigger_down = command.is_pressed(GSWeaponCommand.BUTTON_ATTACK)
+	_update_presentation(tick)
+	_keep_previous(command)
+	return GSWeaponOutcome.nothing("Nothing in hand.")
+
+
 ## [method simulate_tick] with no context, for a host whose [method would_idle] just answered true for this
 ## command: the same idle tick without asking the arsenal a second time. Call it only then.
 func simulate_idle(command: GSWeaponCommand, tick: int) -> GSWeaponOutcome:

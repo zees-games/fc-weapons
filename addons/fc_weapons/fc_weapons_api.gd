@@ -119,7 +119,9 @@ extends RefCounted
 #     func(eye, dir, reach) -> {position, normal, collider} that decides where a shot meets its characters (the ray
 #     then ignores CharacterBody3Ds), so a flesh spark lands on the zones the game hurts, not the wider movement capsule
 #     or nothing when a client holds no capsule. Additive.
-const LEVEL := 59
+# 60: AwWeaponRig.simulate_empty(command, tick) (static empty_hands, FC's `fc_weapon_empty_hands`): a carrier with nothing in
+#     hand ticks without a context, whatever it presses; null when it holds something. Same rig state. Additive.
+const LEVEL := 60
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,

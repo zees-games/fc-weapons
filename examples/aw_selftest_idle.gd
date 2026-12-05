@@ -21,6 +21,43 @@ func _idle_parity(r2: AwWeaponRig, cat: GSWeaponCatalogue, cmd: GSWeaponCommand)
 	r3.queue_free()
 
 
+## With nothing in hand, simulate_empty leaves the rig where simulate_tick with a context does, tick by tick over attack,
+## aim, alt and slot presses (the rig fields and the outcome), then answers null once a weapon is given and switching.
+func _empty_parity(cat: GSWeaponCatalogue) -> void:
+	var rigs: Array[AwWeaponRig] = []
+	var same := true
+	for i in 2:
+		var r := AwWeaponRig.new()
+		r.catalogue = cat
+		r.role = AwWeaponRig.Role.SERVER
+		add_child(r)
+		same = same and r.setup().ok and r.arsenal.current() == null
+		rigs.append(r)
+	var presses := [0, GSWeaponCommand.BUTTON_ATTACK, GSWeaponCommand.BUTTON_ATTACK, GSWeaponCommand.BUTTON_AIM | GSWeaponCommand.BUTTON_ATTACK,
+		GSWeaponCommand.BUTTON_ALT, 0, GSWeaponCommand.BUTTON_ATTACK | GSWeaponCommand.BUTTON_RELOAD, 0]
+	var took := 0
+	for tick in range(10, 10 + presses.size() * 2):
+		var cmd := GSWeaponCommand.new()
+		cmd.buttons = presses[tick % presses.size()]
+		cmd.slot = 2 if tick % 3 == 0 else 0
+		var a := rigs[0].simulate_tick(cmd, tick, GSWeaponContext.new())
+		var b := rigs[1].simulate_empty(cmd, tick) if same else null
+		took += 1 if b != null else 0
+		same = same and b != null and a.used == b.used and a.kind == b.kind and a.refusal == b.refusal \
+			and _rig_fields(rigs[0]) == _rig_fields(rigs[1]) and rigs[0].arsenal.current() == null
+	_check("simulate_empty with nothing in hand matches simulate_tick with a context (%d ticks)" % took, same and took == presses.size() * 2)
+	var r := rigs[1]
+	r.give_everything()
+	var armed := r.arsenal.current() != null or r.arsenal.is_switching()
+	_check("simulate_empty answers null once the hands hold or draw a weapon", armed and r.simulate_empty(GSWeaponCommand.new(), 40) == null)
+	AwWeaponRig.empty_hands = false
+	var off := rigs[0].simulate_empty(GSWeaponCommand.new(), 41) == null
+	AwWeaponRig.empty_hands = true
+	_check("empty_hands off: simulate_empty answers null", off)
+	for x in rigs:
+		x.queue_free()
+
+
 ## On a server rig with an idle posture, idle_batch plus one native GSSimWeaponIdleBatch run leaves the rig, the outcome and
 ## the weapon's state where simulate_idle_row does, over moving and settled postures (skipped without that gs-sim class).
 ## Run with [member AwWeaponRig.idle_batch_lean] on and off: the straight bookkeeping writes and the helpers it stands for agree.
