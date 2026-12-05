@@ -80,14 +80,15 @@ const INSPECT_KEYS := [
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 
-## A melee swing: back and up right (0-0.18), cut down and left across the screen (0.18-0.5), held, brought back.
-## Keys, because a melee weapon has no recoil spring to show a strike.
+## A melee swing: cut down and left across the screen from the first frame (no wind-up that passes back through rest, which a capture
+## taken a frame or two after the button would catch at nothing), held at the end of the cut, brought back. Keys, because a melee
+## weapon has no recoil spring to show a strike.
 const SWING_KEYS := [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
-	[0.18, Vector3(0.04, 0.035, 0.03), Vector3(22.0, -16.0, -14.0)],
-	[0.40, Vector3(-0.11, -0.05, -0.10), Vector3(-40.0, 38.0, 24.0)],
-	[0.52, Vector3(-0.14, -0.08, -0.08), Vector3(-52.0, 46.0, 30.0)],
-	[0.78, Vector3(-0.04, -0.03, -0.02), Vector3(-14.0, 12.0, 8.0)],
+	[0.12, Vector3(-0.06, -0.025, -0.05), Vector3(-20.0, 20.0, 12.0)],
+	[0.34, Vector3(-0.11, -0.05, -0.10), Vector3(-40.0, 38.0, 24.0)],
+	[0.50, Vector3(-0.14, -0.08, -0.08), Vector3(-52.0, 46.0, 30.0)],
+	[0.76, Vector3(-0.04, -0.03, -0.02), Vector3(-14.0, 12.0, 8.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 

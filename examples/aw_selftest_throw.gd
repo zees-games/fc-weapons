@@ -45,6 +45,8 @@ func run() -> void:
 	_frames(pose, 0.6, 0.0)
 	suite._check("and comes back to rest (%.3f m)" % pose.offset().origin.distance_to(rest), pose.offset().origin.distance_to(rest) < 0.01 and pose.windup_fraction() == 0.0)
 
+	_early_swing()
+
 	_lobbed()
 
 	var melee := AwWeaponArtTable.sprint_pump(AwWeaponArtTable.POSE_MELEE)
@@ -87,6 +89,18 @@ func run() -> void:
 
 
 ## A grenade lobbed: out of the hand once and early, the next back; and held through a cook, gone on the release.
+func _early_swing() -> void:
+	var slasher := AwWeaponPose.make()
+	_frames(slasher, 0.3, 0.0)
+	var slash_rest := slasher.offset()
+	slasher.swing()
+	_frames(slasher, 0.05, 0.0)
+	var early := slasher.offset()
+	suite._check("a swing has moved the blade 3 cm and 12 degrees within 3 frames of the button (%.3f m, %.1f deg)"
+		% [early.origin.distance_to(slash_rest.origin), rad_to_deg(early.basis.get_rotation_quaternion().angle_to(slash_rest.basis.get_rotation_quaternion()))],
+		early.origin.distance_to(slash_rest.origin) > 0.03 and early.basis.get_rotation_quaternion().angle_to(slash_rest.basis.get_rotation_quaternion()) > deg_to_rad(12.0))
+
+
 func _lobbed() -> void:
 	var lobber := AwWeaponPose.make()
 	_frames(lobber, 0.3, 0.0)
