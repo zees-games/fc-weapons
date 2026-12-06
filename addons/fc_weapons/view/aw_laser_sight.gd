@@ -10,8 +10,9 @@ extends Node3D
 var reach := 100.0
 ## The physics layers the ray stops on (all by default).
 var mask := 0xFFFFFFFF
-## In first person the beam is drawn only this far from the gun (metres) and fades along it, as a long line from the eye reads as a stick.
-var first_person_beam := 0.6
+## In first person the beam is drawn only this far from the gun (metres) and fades along it, as a long line from the eye reads as a stick;
+## 0.6 m left a red speck at the muzzle that read as no laser at all (the 2026-12-06 rifle judge), 3 m reaches toward the crosshair.
+var first_person_beam := 3.0
 ## The beam's half thickness and the dot's size per metre away (with its floor), in metres: about the same few pixels at any range,
 ## as a 25 mm floor drew a disc over a red-dot's window up close and 2.5 mm a metre vanished on a far wall (the 2026-12-06 captures).
 var beam_radius := 0.0012

@@ -90,6 +90,16 @@ func _attachments() -> void:
 	dressed = Dress.apply(gun, dot, art.model_forward, dressed)
 	_check("a red dot swaps in unscoped at its own zoom", dressed.parts.size() == 1 and not dressed.scoped and is_equal_approx(dressed.zoom, 0.83))
 	_check("a red dot has no ocular: it is no lens view", (dressed.ocular as Array).is_empty())
+	_optic_lines(gun, art, rifle)
+	_sidearm_optic(_def(defs, &"aw_pistol"))
+	gun.free()
+	_sniper_optic(_def(defs, &"aw_sniper"))
+	_mounts_valid(defs, cat)
+	_end()
+
+
+## Every optic's sight line on [param gun] runs along the bore.
+func _optic_lines(gun: Node3D, art: AwWeaponVisual, rifle: GSWeaponDef) -> void:
 	var skew := PackedStringArray()
 	for optic: StringName in [&"red_dot", &"holo", &"prism_3x", &"scope_6x"]:
 		var one := GSWeaponFitting.make(rifle.id)
@@ -100,10 +110,21 @@ func _attachments() -> void:
 		if d.line.is_empty() or ray.length() < 0.001 or off > 0.02 * absf(ray.z):
 			skew.append("%s %.3f" % [optic, off / maxf(absf(ray.z), 0.0001)])
 	_check("every optic's sight line runs along the bore, not skewed by its lens (%s)" % [", ".join(skew)], skew.is_empty())
-	gun.free()
-	_sniper_optic(_def(defs, &"aw_sniper"))
-	_mounts_valid(defs, cat)
-	_end()
+
+
+## A sidearm's red dot is a compact sight, not a tube half the slide long (the 2026-12-06 pistol judge read a rifle scope on a handgun).
+func _sidearm_optic(pistol: GSWeaponDef) -> void:
+	var pistol_art := AwWeaponVisual.new()
+	AwArtDress.apply(pistol_art, AwWeaponArt.row_of(&"pistol"))
+	var pistol_gun := AwModelCache.instantiate(pistol_art.model_path)
+	var red := GSWeaponFitting.make(pistol.id)
+	red.fit(GSWeaponAttachment.MOUNT_OPTIC, &"red_dot")
+	var d := Dress.apply(pistol_gun, red, pistol_art.model_forward, {})
+	var f := pistol_art.model_forward.normalized()
+	var gun_len := absf(Dress._bounds(pistol_gun, pistol_gun).size.dot(f))
+	var optic_len := absf(Dress._bounds(d.parts[0], pistol_gun).size.dot(f)) if not (d.parts as Array).is_empty() else 0.0
+	_check("a pistol's red dot is a compact sight (%.3f of a %.3f m gun)" % [optic_len, gun_len], optic_len > 0.0 and optic_len < 0.25 * gun_len)
+	pistol_gun.free()
 
 
 ## A fitted optic on the sniper hides its built-in scope and takes over the sight picture; clearing the fitting brings the scope back.
