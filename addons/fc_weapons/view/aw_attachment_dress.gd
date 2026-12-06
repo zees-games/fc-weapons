@@ -21,7 +21,9 @@ static func art_parts(art: AwWeaponVisual, parent: Node3D) -> Array[Node3D]:
 	return out
 
 
-## The eye-end peephole of a fitted scope in model metres, the built-in scopes' size: the lens view fills the screen through it, so the gun stays up as without a fitting.
+## The narrowest eye end a fitted scope is given, in model metres. Its real one is its glass's radius (the built-in scopes' are
+## 0.0145 to 0.027): a smaller cue grew the body about the eye until the eye was inside the eyepiece (the 2026-12-06 ring round
+## the lens) and the mounts filled the screen.
 const OCULAR_RADIUS := 0.006
 
 ## Replaces [param before] with [param fitting]'s models on [param weapon]'s sockets; a mount with no socket or no art draws nothing.
@@ -69,9 +71,16 @@ static func apply(weapon: Node3D, fitting: GSWeaponFitting, forward: Vector3, be
 			out.scoped = aim == &"scoped"
 			if out.scoped:
 				var rear: Vector3 = out.line.rear
-				out.ocular = [rear.x, rear.y, rear.z, OCULAR_RADIUS]
+				out.ocular = [rear.x, rear.y, rear.z, ocular_radius(box, f)]
 			out.zoom = float(entry.get("zoom", 0.0))
 	return out
+
+
+## The radius of a scope glass [param box] across [param f]: half its narrower width, the eye end the lens circle is filled with.
+static func ocular_radius(box: AABB, f: Vector3) -> float:
+	var across := box.size - (box.size * f).abs()
+	var wide := Vector3(across.x if absf(f.x) < 0.5 else INF, across.y if absf(f.y) < 0.5 else INF, across.z if absf(f.z) < 0.5 else INF)
+	return maxf(OCULAR_RADIUS, minf(wide.x, minf(wide.y, wide.z)) * 0.5)
 
 
 ## The lit red of a red-dot or holographic reticle: unshaded, so the dot glows in a dark corner as in shade.

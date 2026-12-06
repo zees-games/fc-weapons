@@ -79,7 +79,9 @@ func _attachments() -> void:
 	var mag_socket := gun.find_child("socket_magazine", true, false)
 	_check("the magazine extension rides on the magazine", mag_socket != null and mag_socket.get_parent().name == &"magazine")
 	_check("the scope gives the sight picture: scoped, its zoom, a line through the glass", dressed.scoped and is_equal_approx(dressed.zoom, 0.17) and dressed.line.has("front"))
-	_check("a fitted scope brings its own ocular (the gun stays up through it)", (dressed.ocular as Array).size() == 4 and is_equal_approx(float(dressed.ocular[3]), Dress.OCULAR_RADIUS))
+	_check("a fitted scope brings its own ocular (the gun stays up through it)", (dressed.ocular as Array).size() == 4)
+	var eye_r := float(dressed.ocular[3]) if (dressed.ocular as Array).size() == 4 else 0.0
+	_check("the fitted scope's ocular is its glass's eye end, never a peephole the eye is grown inside (%.4f m)" % eye_r, eye_r > Dress.OCULAR_RADIUS * 1.5)
 	var socket_z := absf((gun.find_child("socket_muzzle", true, false) as Node3D).position.z)
 	_check("the suppressor moves the muzzle out (%.3f past %.3f)" % [dressed.reach, socket_z], dressed.reach > socket_z + 0.1)
 	_check("the server measures the same reach", is_equal_approx(Dress.muzzle_reach(art, full), dressed.reach))
