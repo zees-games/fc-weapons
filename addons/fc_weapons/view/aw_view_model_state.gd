@@ -241,6 +241,21 @@ static func lifted_stroke(f: float) -> Vector2:
 	return Vector2(lift, cycle_back((f - LIFT_SPLIT[0]) / (LIFT_SPLIT[1] - LIFT_SPLIT[0])))
 
 
+## A turn-bolt with a handle ([member AwWeaponVisual.bolt_lift] and [member AwWeaponVisual.cycle_at]) is worked by the firing hand,
+## as a bolt rifle is, while the support hand keeps the fore-end: the support arm sent across the receiver to a handle on the far
+## side read as a forearm through the stock. The grip hand leaves the grip for the handle and comes back to it ([method _bolt_hand]).
+func _grip_works_bolt() -> bool:
+	return _art != null and _art.bolt_lift != 0.0 and _art.cycle_style == &"bolt" and _art.cycle_at.length_squared() > 0.000001
+
+
+## Where in its cycle a hand-worked turn-bolt's stroke is at the cycle's [param f]: the whole lift, slide and turn down are done by
+## [constant _BOLT_DOWN_BY], so the hand rides the handle until it is turned down and locked ([method cycle_reach] lets go from 0.8)
+## and is back on the grip for the next shot; the handle no longer turns down by itself after the hand has gone.
+const _BOLT_DOWN_BY := 0.8
+func _stroke_f(f: float) -> float:
+	return f / _BOLT_DOWN_BY if _grip_works_bolt() else f
+
+
 ## How much of the support hand is on the cycled part [param f] (the cycle's own 0 to 1, below 0 before it starts): it reaches
 ## over the wait and the first twentieth, stays through the stroke, lets go over the last fifth.
 static func cycle_reach(f: float, lead: float) -> float:

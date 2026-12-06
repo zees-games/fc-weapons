@@ -33,7 +33,7 @@ func _advance_cycle(delta: float) -> void:
 	if _art.cycle_style == &"slide":
 		_set_bolt(slide_back(f), 0.0)
 	elif _art.bolt_lift != 0.0:
-		var stroke := lifted_stroke(f)
+		var stroke := lifted_stroke(_stroke_f(f))
 		_set_bolt(stroke.y, stroke.x)
 	else:
 		_set_bolt(cycle_back(f))
@@ -41,7 +41,7 @@ func _advance_cycle(delta: float) -> void:
 		if _cycle_heard == 0 and f >= 0.0:
 			_cycle_heard = 1
 			cycle_cue.emit(CYCLE_CUES[_art.cycle_style][0], -3.0)
-		elif _cycle_heard == 1 and f >= CYCLE_SPLIT[1]:
+		elif _cycle_heard == 1 and _stroke_f(f) >= CYCLE_SPLIT[1]:
 			_cycle_heard = 2
 			cycle_cue.emit(CYCLE_CUES[_art.cycle_style][1], -3.0)
 	if f >= 1.0:

@@ -31,31 +31,42 @@ func _fire(id: StringName, interval: float) -> Dictionary:
 	var part := view.weapon_node().find_child(String(art.bolt_node), true, false) as Node3D if art.bolt_node != &"" else null
 	var home := part.position if part != null else Vector3.ZERO
 	view.advance(1.0 / 60.0)
-	var rest_hand: Vector3 = view._support_hand()
+	var rest_hand := _working_hand(view)
+	var rest_support: Vector3 = view._support_hand()
 	var shot := GSWeaponOutcome.of(GSWeaponOutcome.KIND_SHOT)
 	shot.used = true
 	view.on_used(shot)
 	var part_far := 0.0
 	var hand_far := 0.0
+	var support_far := 0.0
 	var done_at := -1.0
 	for i in 90:
 		view.advance(1.0 / 60.0)
 		if part != null:
 			part_far = maxf(part_far, part.position.distance_to(home))
-		hand_far = maxf(hand_far, (view._support_hand() as Vector3).distance_to(rest_hand))
+		hand_far = maxf(hand_far, _working_hand(view).distance_to(rest_hand))
+		support_far = maxf(support_far, (view._support_hand() as Vector3).distance_to(rest_support))
 		if done_at < 0.0 and view._cycle_t < 0.0:
 			done_at = float(i + 1) / 60.0
-	var out := {"part": part_far, "hand": hand_far, "done": done_at, "cues": _cues.duplicate(),
-		"home": part == null or part.position.distance_to(home) < 0.000001, "hand_home": (view._support_hand() as Vector3).distance_to(rest_hand) < 0.0001}
+	var out := {"part": part_far, "hand": hand_far, "support": support_far, "done": done_at, "cues": _cues.duplicate(),
+		"home": part == null or part.position.distance_to(home) < 0.000001, "hand_home": _working_hand(view).distance_to(rest_hand) < 0.0001}
 	view.queue_free()
 	return out
+
+
+
+## The hand that works the part: the firing hand on a turn-bolt ([method AwViewModel._grip_works_bolt]), else the support hand.
+func _working_hand(view: AwViewModel) -> Vector3:
+	if view._grip_works_bolt():
+		return view._bolt_hand() if view._cycle_t >= 0.0 else view._grip_at
+	return view._support_hand()
 
 
 func run() -> void:
 	suite._begin("a bolt or pump gun works its part after a shot, with the support hand on it, inside the fire interval")
 	var sniper := _fire(&"sniper", 1.0)
-	suite._check("the sniper's bolt goes back and home, the hand rides it and returns, one sound each way, inside the fire interval (bolt %.3f m, hand %.3f m, done %.2f s, %s)" % [sniper.part, sniper.hand, sniper.done, sniper.cues],
-		sniper.part > 0.06 and sniper.hand > 0.04 and sniper.home and sniper.hand_home and sniper.done > 0.0 and sniper.done <= 1.0 and sniper.cues == [&"bolt_back", &"bolt_fwd"])
+	suite._check("the sniper's bolt goes back and home, the firing hand rides it and returns to the grip while the support hand keeps the fore-end, one sound each way, inside the fire interval (bolt %.3f m, hand %.3f m, support %.4f m, done %.2f s, %s)" % [sniper.part, sniper.hand, sniper.support, sniper.done, sniper.cues],
+		sniper.part > 0.06 and sniper.hand > 0.04 and sniper.support < 0.0001 and sniper.home and sniper.hand_home and sniper.done > 0.0 and sniper.done <= 1.0 and sniper.cues == [&"bolt_back", &"bolt_fwd"])
 	var shotgun := _fire(&"shotgun", 0.8)
 	suite._check("the shotgun's pump goes back and home with the fore-end hand, one sound each way, inside 0.8 s (pump %.3f m, hand %.3f m, done %.2f s, %s)" % [shotgun.part, shotgun.hand, shotgun.done, shotgun.cues],
 		shotgun.part > 0.04 and shotgun.hand > 0.03 and shotgun.home and shotgun.hand_home and shotgun.done > 0.0 and shotgun.done <= 0.8 and shotgun.cues == [&"pump_back", &"pump_fwd"])
@@ -69,8 +80,8 @@ func run() -> void:
 	suite._check("the sniper works its bolt after each of three shots at its own fire interval, and is ready again before the next (interval %.2f s, bolt travel per shot %s, idle at each next shot %s)" % [strung.interval, strung.travel, strung.idle],
 		strung.interval >= 0.6 and strung.travel.size() == 3 and strung.travel.all(func(t: float) -> bool: return t > 0.06) and strung.idle.all(func(i: bool) -> bool: return i))
 	var lift := _lift_through_cycle()
-	suite._check("the sniper's handle turns up before the bolt slides, stays up through the stroke and turns down after it closes, square at rest (turn before slide %.1f deg, turn at rearmost %.1f deg, slide while turning %.3f m, rest %s)" % [lift.early, lift.mid, lift.slide_early, lift.square],
-		lift.early > 50.0 and lift.mid > 55.0 and lift.slide_early < 0.005 and lift.square)
+	suite._check("the sniper's handle turns up before the bolt slides, stays up through the stroke and turns down after it closes, square at rest and down before the hand lets go (turn before slide %.1f deg, turn at rearmost %.1f deg, slide while turning %.3f m, rest %s, turn once the hand lets go %.1f deg)" % [lift.early, lift.mid, lift.slide_early, lift.square, lift.turned_at_release],
+		lift.early > 50.0 and lift.mid > 55.0 and lift.slide_early < 0.005 and lift.square and lift.turned_at_release < 0.5)
 	var belt: Node3D = load("res://addons/fc_weapons/view/aw_belt_feed.gd").new()
 	suite.add_child(belt)
 	belt.build(Vector3.ZERO, Vector3(0.0, 0.0, -0.3))
@@ -204,12 +215,16 @@ func _lift_through_cycle() -> Dictionary:
 	var shot := GSWeaponOutcome.of(GSWeaponOutcome.KIND_SHOT)
 	shot.used = true
 	view.on_used(shot)
-	var out := {"early": 0.0, "mid": 0.0, "slide_early": 0.0, "square": false}
+	var out := {"early": 0.0, "mid": 0.0, "slide_early": 0.0, "square": false, "turned_at_release": 0.0}
 	var axis := art.bolt_axis.normalized()
 	for i in 120:
 		view.advance(1.0 / 60.0)
 		var turn := rad_to_deg((rest.basis.inverse() * bolt.transform.basis).get_rotation_quaternion().get_angle())
 		var f: float = (view._cycle_t - view._cycle_wait) / view._cycle_len if view._cycle_t >= 0.0 else -1.0
+		if f >= 0.8:
+			# The hand lets go from 0.8 (cycle_reach): the handle must be down and locked by then, not turning on its own.
+			out.turned_at_release = maxf(out.turned_at_release, turn)
+		f = view._stroke_f(f) if f >= 0.0 else f
 		var slide := (bolt.transform * rest.affine_inverse() * art.bolt_pivot - art.bolt_pivot).dot(axis)
 		if f > 0.0 and f < AwViewModel.LIFT_SPLIT[0]:
 			out.slide_early = maxf(out.slide_early, absf(slide))

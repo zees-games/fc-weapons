@@ -274,7 +274,8 @@ static var _dress_script: Script = null
 ## What the weapon's action does after each shot: `&"bolt"` (a bolt-action's handle drawn back and closed),
 ## `&"pump"` (a pump-action's fore-end racked), `&"slide"` (a self-loader's slide blown back by the shot and returned by its
 ## spring, no hand on it), or empty for a self-loading gun whose action is not shown.
-## [member bolt_node] is the part that moves; for a bolt or pump the support hand works it (see [member cycle_at]).
+## [member bolt_node] is the part that moves; the support hand works a pump or a straight-pull bolt, the firing hand a turn-bolt
+## (one with a [member bolt_lift]) while the support hand keeps the fore-end (see [member cycle_at]).
 @export var cycle_style: StringName = &""
 
 ## Seconds the cycle takes at most, starting a beat after the recoil; the view model shortens it to
@@ -291,8 +292,8 @@ static var _dress_script: Script = null
 ## The bolt's own axis, a point on it in its parent's space: what [member bolt_lift] turns the bolt about.
 @export var bolt_pivot: Vector3 = Vector3.ZERO
 
-## Where the support hand takes hold of a bolt's handle, in the model's own space; zero keeps the hand
-## on the fore-end (a pump's fore-end is where the hand already is).
+## Where the hand takes hold of a bolt's handle (the knob), in the model's own space: the firing hand's on a turn-bolt, the
+## support hand's otherwise; zero keeps the hand on the fore-end (a pump's fore-end is where the hand already is).
 @export var cycle_at: Vector3 = Vector3.ZERO
 
 ## A part built in code instead of a file (`&"cell"`, `&"ammo_box"`: `view/aw_reload_parts.gd`),

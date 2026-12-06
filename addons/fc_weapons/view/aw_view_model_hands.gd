@@ -63,7 +63,7 @@ func _place_hands() -> void:
 	var pose := _art.pose if _art.has_model() else &"fists"
 	var fore := aim * _support_hand()
 	var in_seq := _seq != null and _reload_fraction > 0.0 and _reload_fraction < 1.0
-	var grip := aim * (_grip_at + (_seq.right_offset(_reload_fraction) if in_seq else Vector3.ZERO))
+	var grip := aim * (_bolt_hand() if _cycle_t >= 0.0 and not in_seq and _grip_works_bolt() else _grip_at + (_seq.right_offset(_reload_fraction) if in_seq else Vector3.ZERO))
 	var grip_axis := aim.basis * _grip_axis
 	var fore_axis := aim.basis * _fore_axis
 	if _stow_w > 0.0:
@@ -138,7 +138,7 @@ func _support_hand() -> Vector3:
 	var f := _reload_fraction
 	if _seq != null and f > 0.0 and f < 1.0:
 		return _seq.left_hand(f)
-	if _cycle_t >= 0.0 and _art != null and _art.cycle_style != &"slide":
+	if _cycle_t >= 0.0 and _art != null and _art.cycle_style != &"slide" and not _grip_works_bolt():
 		return _cycle_hand()
 	var rest := _fore_at.lerp(_fore_aimed_at, clampf(_aim_fraction, 0.0, 1.0)) if is_finite(_aim_fraction) else _fore_at
 	if not _has_well or f <= 0.0 or f >= 1.0:
@@ -175,6 +175,21 @@ func _cycle_hand() -> Vector3:
 	var w := cycle_reach(f, _cycle_wait / _cycle_len)
 	_cycle_grip = w if _art.cycle_at.length_squared() > 0.000001 else 0.0
 	return rest.lerp(handle + _cycle_shift, w)
+
+
+## How far out (+x, away from the stock) and up the firing hand bows on its way between the grip and a turn-bolt's handle, at
+## its widest halfway, in the hands' space: straight, the knuckles and wrist went through the stock's comb and cheek riser.
+const _BOLT_ARC := Vector3(0.035, 0.02, 0.0)
+
+## The firing hand through a turn-bolt's cycle ([method _grip_works_bolt]): off the grip over the recoil's beat, out round the
+## stock to the handle, lifting it, drawing it back and pushing it home, turning it down, and back onto the grip by the next shot.
+## It is on the gun the whole way: at the grip, on the handle, or travelling between the two.
+func _bolt_hand() -> Vector3:
+	var handle := _holder.transform * _art.cycle_at + _cycle_shift
+	var f := (_cycle_t - _cycle_wait) / _cycle_len
+	var w := cycle_reach(f, _cycle_wait / _cycle_len)
+	_cycle_grip = 0.0  # the support hand's pinch; that hand stays on the fore-end here
+	return _grip_at.lerp(handle, w) + _BOLT_ARC * sin(PI * w)
 
 ## The support hand's keys for a gun fed by hand ([member AwWeaponVisual.load_from]): bolt back, each round fetched, carried and pushed home, bolt closed. Built once per weapon.
 ## The round is drawn at the hand ([constant FEED_CARRY] above it) for the whole trip, because [method _animate_magazine] reads the hand and the two must not part.
