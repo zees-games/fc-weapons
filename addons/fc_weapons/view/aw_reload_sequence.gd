@@ -439,7 +439,7 @@ func _bound_turns() -> void:
 
 
 ## Draws key [param to] toward key [param from] until the turn between them fits the time between them.
-func _reach(from: Array, to: Array) -> void:
+func _reach(from: Array, to: Array) -> void:  # perf-lint: allow untyped_array key rows mix time, position and rotation
 	var dt := absf(float(to[0]) - float(from[0])) * _seconds
 	var allowed := TURN_RATE * dt
 	var turn := _turn(from[2], to[2])
