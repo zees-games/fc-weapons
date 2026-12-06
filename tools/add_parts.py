@@ -20,6 +20,7 @@ TAG = 'aw_parts_v1'
 TAG2 = 'aw_parts_v2'
 TAG3 = 'aw_parts_v3'
 TAG4 = 'aw_parts_v4'
+TAG5 = 'aw_parts_v5'
 
 
 def edit_mesh(j, b, node, fn):
@@ -545,6 +546,51 @@ def marksman_v4(j, b, p):
     p.cyl('part_blued', (0.0875, y - 0.0377, z), 0.0125, 0.008, 0.008, 'x', 24, rot=rz)
 
 
+def split_world(j, b, node, pred, name):
+    """Moves the triangles of a mesh node whose world centroid satisfies pred(C) into a new sibling node `name` (same vertices, material
+    and frame, its own index list), so the game can hide or fold the part. The original keeps the rest."""
+    i0 = next(i for i, n in enumerate(j['nodes']) if n.get('name') == node)
+    nd = j['nodes'][i0]
+    m = g.node_world(j, i0)
+    pr = j['meshes'][nd['mesh']]['primitives'][0]
+    P = g.accessor(j, b, pr['attributes']['POSITION']).astype(np.float64)
+    I = g.accessor(j, b, pr['indices']).reshape(-1, 3).astype(np.int64)
+    take = pred(P[I].mean(1) @ m[:3, :3].T + m[:3, 3])
+    part = I[take]
+    edit_mesh(j, b, node, lambda P_, I_: (P_, I_[~take]))
+    while len(b) % 4:
+        b.append(0)
+    data = part.astype(np.uint32).reshape(-1).tobytes()
+    j['bufferViews'].append({'buffer': 0, 'byteOffset': len(b), 'byteLength': len(data), 'target': 34963})
+    b += data
+    acc = dict(j['accessors'][pr['indices']])
+    acc.update(bufferView=len(j['bufferViews']) - 1, byteOffset=0, count=int(part.size), componentType=5125)
+    acc.pop('min', None)
+    acc.pop('max', None)
+    j['accessors'].append(acc)
+    npr = dict(pr)
+    npr['indices'] = len(j['accessors']) - 1
+    j['meshes'].append({'name': name, 'primitives': [npr]})
+    child = {k: v for k, v in nd.items() if k in ('translation', 'rotation', 'scale', 'matrix')}
+    child.update(name=name, mesh=len(j['meshes']) - 1)
+    j['nodes'].append(child)
+    idx = len(j['nodes']) - 1
+    for n in j['nodes']:
+        if i0 in n.get('children', []):
+            n['children'].append(idx)
+    for sc in j.get('scenes', []):
+        if i0 in sc.get('nodes', []):
+            sc['nodes'].append(idx)
+    return int(take.sum())
+
+
+def marksman_v5(j, b, p):
+    """The bipod (hinge stub and both legs, z -0.56..-0.46 under the barrel) as its own node `bipod`, so AwWorldModel can hide it while the
+    carrier sprints (a folded bipod); it was part of geometry_0. Nothing is added."""
+    n = split_world(j, b, 'geometry_0', lambda C: (C[:, 2] > -0.56) & (C[:, 2] < -0.46) & (C[:, 1] < 0.05), 'bipod')
+    print('bipod triangles', n)
+
+
 def _rename_bolt(j, tag):
     for key in ('nodes', 'meshes'):
         for n in j[key]:
@@ -558,10 +604,11 @@ DONE2 = {'marksman': marksman, 'drum_shotgun': drum_shotgun}
 DONE3 = {'bullpup': bullpup_v3, 'machine_pistol': machine_pistol_v3, 'drum_shotgun': drum_shotgun_v3, 'battle_rifle': battle_rifle_v3,
          'quad_rocket_launcher': quad_rocket_launcher_v3}
 DONE4 = {'marksman': marksman_v4}
+DONE5 = {'marksman': marksman_v5}
 
 
 def main(names):
-    for tag, done in ((TAG, DONE), (TAG2, DONE2), (TAG3, DONE3), (TAG4, DONE4)):
+    for tag, done in ((TAG, DONE), (TAG2, DONE2), (TAG3, DONE3), (TAG4, DONE4), (TAG5, DONE5)):
         for n in names or list(done):
             f = done.get(n)
             if not f:
@@ -574,7 +621,8 @@ def main(names):
                 continue
             p = g.Parts(j, b)
             f(j, b, p)
-            p.finish(n + {TAG: '', TAG2: '_v2', TAG3: '_v3', TAG4: '_v4'}[tag])
+            if tag != TAG5:
+                p.finish(n + {TAG: '', TAG2: '_v2', TAG3: '_v3', TAG4: '_v4'}[tag])
             if tag == TAG4:
                 _rename_bolt(j, n + '_v4')
             ex[tag] = True

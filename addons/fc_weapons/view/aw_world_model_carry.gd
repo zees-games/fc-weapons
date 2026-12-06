@@ -148,6 +148,7 @@ func _follow_person(batching: bool = false) -> void:
 	_tell_carry(person)
 	var blend: Variant = person.get(&"sprint_blend")
 	_sprint = clampf(float(blend), 0.0, 1.0) if blend != null else 0.0
+	_fold_bipod()
 	if not (_person_grips if person_cache else person.has_method(&"set_support_grip")):
 		return
 	if not _two_known:
@@ -164,6 +165,23 @@ func _follow_person(batching: bool = false) -> void:
 		_support_sent = true
 	else:
 		_send_support(false)
+
+
+## Folds the bipod while the carrier sprints: a weapon glb with a separable mesh node `bipod` (marksman) has it scaled to zero from a
+## sprint blend of half, since a rigid mesh cannot swing its legs in; it is back at full size when the sprint ends. Models without one
+## cost a cached miss.
+func _fold_bipod() -> void:
+	if _weapon == null:
+		return
+	if _bipod_for != _weapon:
+		_bipod_for = _weapon
+		_bipod = _weapon.find_child("bipod", true, false) as Node3D
+	if _bipod != null:
+		_bipod.scale = Vector3.ZERO if _sprint >= 0.5 else Vector3.ONE
+
+
+var _bipod_for: Node3D = null
+var _bipod: Node3D = null
 
 
 ## The support hand's point in the world: on the fore-end, or on the reload's path (well, belt) while one shows.
