@@ -118,6 +118,7 @@ func run() -> void:
 	flagged.sort()
 	suite._check("every bolt-action row cycles its bolt and closes it after a shot, the pack flags the same guns bolt-action, and each one's fire interval holds its cycle (bolt guns %s, flagged %s, not cycling %s, interval short %s)" % [bolts, flagged, broken, short],
 		bolts == [&"marksman", &"sniper"] and flagged == bolts and broken.is_empty() and short.is_empty())
+	_check_knobs(bolts)
 	var marksman_scope := _aim_through_cycle(&"marksman")
 	suite._check("the marksman leaves its scope while it works the bolt and looks through it again after (aim %.2f in, %.2f cycling, %.2f after)" % marksman_scope,
 		marksman_scope[0] > 0.99 and marksman_scope[1] < 0.5 and marksman_scope[2] > 0.99)
@@ -235,3 +236,50 @@ func _lift_through_cycle() -> Dictionary:
 	out.square = bolt.transform.is_equal_approx(rest)
 	view.queue_free()
 	return out
+
+
+func _check_knobs(bolts: Array) -> void:
+	var off_knob := {}
+	for id: StringName in bolts:
+		var miss := _knob_miss(id)
+		if miss > 0.01:
+			off_knob[id] = snappedf(miss, 0.001)
+	suite._check("each bolt gun's handle mark (cycle_at) is within 1 cm of its bolt's knob, the outer 30%% of the bolt mesh across the gun, so the hand reaches the handle (off the knob %s)" % [off_knob],
+		bolts.size() == 2 and off_knob.is_empty())
+
+
+## How far a bolt gun's [code]cycle_at[/code] is from its handle's knob: the middle of the bolt mesh's vertices in the outer 30% of
+## its span across the gun, both in the holder's space (the one [method AwViewModel._bolt_hand] reads the mark in).
+func _knob_miss(id: StringName) -> float:
+	var view := AwViewModel.new()
+	view.show_arms = false
+	suite.add_child(view)
+	var art := AwWeaponVisual.make(id)
+	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[id])
+	view.equip(art)
+	var bolt := view.weapon_node().find_child(String(art.bolt_node), true, false) as Node3D
+	var to_holder := view._holder.global_transform.affine_inverse()
+	var points := PackedVector3Array()
+	var meshes: Array = bolt.find_children("*", "MeshInstance3D", true, false)
+	if bolt is MeshInstance3D:
+		meshes.append(bolt)
+	for m: MeshInstance3D in meshes:
+		var into := to_holder * m.global_transform
+		for v in m.mesh.get_faces():
+			points.append(into * v)
+	var miss := INF
+	if not points.is_empty():
+		var lo := INF
+		var hi := -INF
+		for v in points:
+			lo = minf(lo, v.x)
+			hi = maxf(hi, v.x)
+		var sum := Vector3.ZERO
+		var n := 0
+		for v in points:
+			if v.x > lo + 0.7 * (hi - lo):
+				sum += v
+				n += 1
+		miss = (sum / n).distance_to(art.cycle_at)
+	view.queue_free()
+	return miss

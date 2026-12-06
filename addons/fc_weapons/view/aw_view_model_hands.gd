@@ -177,9 +177,14 @@ func _cycle_hand() -> Vector3:
 	return rest.lerp(handle + _cycle_shift, w)
 
 
-## How far out (+x, away from the stock) and up the firing hand bows on its way between the grip and a turn-bolt's handle, at
-## its widest halfway, in the hands' space: straight, the knuckles and wrist went through the stock's comb and cheek riser.
-const _BOLT_ARC := Vector3(0.035, 0.02, 0.0)
+## How far out (+x, away from the stock) the firing hand bows on its way between the grip and a turn-bolt's handle, at its
+## widest halfway, in the hands' space: straight, the knuckles and wrist went through the stock's comb and cheek riser; bowed
+## up as well, the hand crossed the scope's rear bell.
+const _BOLT_ARC := Vector3(0.045, 0.0, 0.0)
+
+## Where the firing hand's anchor sits from the handle's knob while it works it, in the hands' space: out and below, so the
+## fingers close on the knob from the side. On the knob itself the palm lay flat on top of the scope's rear bell.
+const _BOLT_GRASP := Vector3(0.03, -0.025, 0.0)
 
 ## The firing hand through a turn-bolt's cycle ([method _grip_works_bolt]): off the grip over the recoil's beat, out round the
 ## stock to the handle, lifting it, drawing it back and pushing it home, turning it down, and back onto the grip by the next shot.
@@ -189,7 +194,7 @@ func _bolt_hand() -> Vector3:
 	var f := (_cycle_t - _cycle_wait) / _cycle_len
 	var w := cycle_reach(f, _cycle_wait / _cycle_len)
 	_cycle_grip = 0.0  # the support hand's pinch; that hand stays on the fore-end here
-	return _grip_at.lerp(handle, w) + _BOLT_ARC * sin(PI * w)
+	return _grip_at.lerp(handle + _BOLT_GRASP, w) + _BOLT_ARC * sin(PI * w)
 
 ## The support hand's keys for a gun fed by hand ([member AwWeaponVisual.load_from]): bolt back, each round fetched, carried and pushed home, bolt closed. Built once per weapon.
 ## The round is drawn at the hand ([constant FEED_CARRY] above it) for the whole trip, because [method _animate_magazine] reads the hand and the two must not part.
