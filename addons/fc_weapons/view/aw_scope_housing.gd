@@ -4,6 +4,9 @@ extends RefCounted
 ## The baked scopes are low-poly (twelve sides) with mottled texture, and the scope body view (aw_view_model.gd) brings the eyepiece up to fill the screen, so their facets and blotches were the whole picture round the lens. A scope style opts in with `housing`:
 ## `true` for [constant PROFILE], or an array of `[along, radius]` (or `[along, radius, 1]` for the bright lip) in the ocular's radii. `along` runs from the ocular toward the eye (+Z in the model's space, the muzzle is -Z), from the glass's lip round the eyecup and forward to the objective's face. `housing_sides` sets the sides (default [constant SIDES]). The ocular comes from the style's `ocular` ([x, y, z, radius]). Preloaded by path (no `class_name`), as aw_reload_parts.gd is.
 
+## The meta every built housing carries: a second housing built in the frame the first is freed in is renamed, so its name does not find it.
+const TAG := &"aw_scope_housing"
+
 ## The marksman's scope measured off its model (tools in the commit message), in ocular radii: lip, eyecup,
 ## eyepiece, taper, tube, objective bell and its face. It sits a few millimetres outside the baked surfaces so they never poke through.
 const PROFILE := [
@@ -38,6 +41,7 @@ static func build(style: Dictionary) -> Node3D:
 		return null
 	var root := Node3D.new()
 	root.name = "ScopeHousing"
+	root.set_meta(TAG, true)
 	root.position = origin(style)
 	var mesh_node := MeshInstance3D.new()
 	mesh_node.name = "Body"

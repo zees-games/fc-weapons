@@ -122,6 +122,7 @@ func _equip_head(art: AwWeaponVisual, reuse: bool = false) -> GSResult:
 
 	_reused = reuse and cache_equips and _unstow(_equip_key(art))
 	if _reused:
+		_show_own_scope()
 		_pin.bind(_weapon if art.pose == AwWeaponArtTable.POSE_THROWN else null)  # perf-lint: allow dynamic_call AwGrenadePin.bind, a typed method (not Callable.bind), once per equip
 		return GSResult.success(_weapon)
 
@@ -181,6 +182,7 @@ func _dress() -> void:
 	_forget_mesh_walks()
 	for part: Node3D in _dressed.parts:
 		_set_on_top(part)
+	_show_own_scope()
 
 
 ## The weapon currently drawn, or an empty name.
@@ -410,7 +412,8 @@ func advance(delta: float) -> void:
 	# A thrown weapon is gone from the hand from its release until the next, pin back in, is taken up from below.
 	if _weapon != null and _art != null and _art.pose == AwWeaponArtTable.POSE_THROWN:
 		_pin.follow(_weapon, not _pose.thrown_out(), delta)
-	if _scope_glass != null:
+	# Not while a fitted optic replaced the scope: an update shows the baked lens and eyecup again at the hip.
+	if _scope_glass != null and not _own_scope_off:
 		ScopeGlass.update(_scope_glass, get_parent() as Camera3D, scope_zoom_scale(), _animated.visible and is_visible_in_tree() and not scope_body_active(), _aim_fraction)
 	if _arms != null:
 		_arms.visible = not (scoped or scope_picture_up() or arms_hidden_by_scope())
@@ -640,6 +643,7 @@ func _equip_stage(art: AwWeaponVisual, stage: int) -> void:
 				_attachments.append(glass)
 				_scope_glass = glass
 				ScopeGlass.hide_baked(_holder, glass)
+			_show_own_scope()
 		6:
 			# The hand reach's mesh spans and the glove's texture means are cached by what they measure, so each is its own stage
 			# and [method _reach_for] after them reads both back: together they were a 50-90 ms frame for a rifle.

@@ -6,6 +6,9 @@ extends RefCounted
 var suite: Node
 
 
+const Laser := preload("res://addons/fc_weapons/view/aw_laser_sight.gd")
+
+
 func _init(host: Node) -> void:
 	suite = host
 
@@ -141,6 +144,9 @@ func run() -> void:
 	suite._check("and clearing the shared store frees them", kept.all(func(n) -> bool: return not is_instance_valid(n)))
 	await _late_checks()
 	_fitting_and_prewarm_checks()
+	_one_scope_checks()
+	_laser_checks()
+	_part_checks()
 	suite._end()
 
 
@@ -189,3 +195,114 @@ func _fitting_and_prewarm_checks() -> void:
 	view.queue_free()
 	spare.queue_free()
 	real.queue_free()
+
+
+## A fitted optic on the sniper takes the place of its own scope whole: the baked scope and the code-built housing round it go,
+## and they come back with the fitting off (the housing left drawn was the second scope in the 2026-12-06 footage).
+func _one_scope_checks() -> void:
+	AwAttachmentPack.register_art()
+	var view := _rig(true)
+	var fit := GSWeaponFitting.new()
+	fit.weapon_id = &"aw_sniper"
+	fit.fit(GSWeaponAttachment.MOUNT_OPTIC, &"scope_6x")
+	view.equip(_art(&"sniper"))
+	view.set_fitting(fit)  # after the equip, as the rig does: an equip clears the fitting
+	var housing := _housing(view)
+	var own := view.weapon_node().find_child("scope", true, false) as Node3D if view.weapon_node() != null else null
+	suite._check("a sniper with a fitted scope draws one scope: its own and the housing round it hidden",
+		housing != null and own != null and not housing.visible and not own.visible)
+	view.set_fitting(null)
+	suite._check("with the fitting off its own scope and housing are back", housing != null and own != null and housing.visible and own.visible)
+	view.set_fitting(fit)
+	view.equip(_art(&"rifle"))
+	view.set_fitting(null)
+	view.equip(_art(&"sniper"))
+	suite._check("a kept sniper build put back without a fitting shows its own scope", _housing(view) != null and _housing(view).visible)
+	view.queue_free()
+
+
+## A fitted laser draws a glowing beam from its emitter and a glowing dot where it lands (none on a miss); in first person the beam is short,
+## for the others it runs to the hit (the 2026-12-06 footage: a laser fitted drew nothing).
+func _laser_checks() -> void:
+	AwAttachmentPack.register_art()
+	var view := _rig(false)
+	var fit := GSWeaponFitting.new()
+	fit.weapon_id = &"aw_rifle"
+	fit.fit(GSWeaponAttachment.MOUNT_SIDE, &"laser")
+	view.equip(_art(&"rifle"))
+	view.set_fitting(fit)
+	var gun := view.weapon_node()
+	var laser := gun.find_child("LaserSight", true, false) as Node3D if gun != null else null
+	suite._check("a fitted laser hangs its beam on the laser part", laser != null and laser.get_parent() != gun)
+	if laser == null:
+		view.queue_free()
+		return
+	laser.call(&"place", Vector3.ZERO, Vector3.FORWARD, 5.0, Vector3.BACK, true)
+	var beam := laser.find_child("Beam", false, false) as MeshInstance3D
+	var dot := laser.find_child("Dot", false, false) as MeshInstance3D
+	var glow := dot.material_override as StandardMaterial3D if dot != null else null
+	suite._check("the laser's beam and dot are unshaded, additive and over-bright red", beam != null and glow != null
+		and glow.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED and glow.blend_mode == BaseMaterial3D.BLEND_MODE_ADD
+		and glow.albedo_color.r > 1.0 and (beam.material_override as StandardMaterial3D).albedo_color.r > 1.0)
+	suite._check("the dot sits on the hit, just off the surface, and the first-person beam stops short of it", dot != null and dot.visible
+		and dot.global_position.distance_to(Vector3(0, 0, -4.99)) < 0.001 and beam.global_basis.z.length() <= float(laser.get(&"first_person_beam")) + 0.001)
+	suite._check("the first-person dot is on the world's layer, the beam on the view model's", dot != null and dot.layers == 1 and beam.layers == 1 << (view.view_layer - 1))
+	laser.call(&"place", Vector3.ZERO, Vector3.FORWARD, 100.0, Vector3.ZERO, false)
+	suite._check("a laser that hits nothing draws no dot", not dot.visible)
+	var third := Node3D.new()
+	suite.add_child(third)
+	var other: Node3D = Laser.make(Vector3.ZERO)
+	third.add_child(other)
+	other.call(&"place", Vector3.ZERO, Vector3.FORWARD, 7.0, Vector3.BACK, true)
+	var long := other.find_child("Beam", false, false) as MeshInstance3D
+	suite._check("in third person the beam runs all the way to the dot", long != null and absf(long.global_basis.z.length() - 7.0) < 0.001)
+	third.queue_free()
+	view.queue_free()
+
+
+## Every attachment with art, fitted alone on a rifle (the warhead on the launcher) in the hands, draws a visible mesh of real size on its socket; a red-dot or
+## holographic sight draws its reticle with the lit, unshaded material, above the glass.
+func _part_checks() -> void:
+	AwAttachmentPack.register_art()
+	var unseen: PackedStringArray = []
+	var dull: PackedStringArray = []
+	for id: StringName in AwAttachmentPack.ROWS:
+		var row: Dictionary = AwAttachmentPack.ROWS[id]
+		if AwAttachmentArt.of(id).get("path", "") == "":
+			continue
+		# The warhead is the single-missile launcher's only mount; everything else goes on the rifle.
+		var gun: StringName = &"launcher" if row["mount"] == AwAttachmentSockets.MOUNT_WARHEAD else &"rifle"
+		var view := _rig(false)
+		var fit := GSWeaponFitting.new()
+		fit.weapon_id = StringName("aw_" + gun)
+		fit.fit(row["mount"], id)
+		view.equip(_art(gun))
+		view.set_fitting(fit)
+		var parts: Array = view._dressed.get("parts", [])
+		var seen := false
+		var lit := false
+		for part: Node3D in parts:
+			for mesh: MeshInstance3D in part.find_children("*", "MeshInstance3D", true, false):
+				if mesh.name == &"Beam" or mesh.name == &"Dot":
+					continue
+				if mesh.is_visible_in_tree() and mesh.mesh != null and mesh.get_aabb().get_volume() > 0.0:
+					seen = true
+				for s in mesh.mesh.get_surface_count() if mesh.mesh != null else 0:
+					var mat := mesh.get_active_material(s) as BaseMaterial3D
+					if mat != null and mat.resource_name == "reticle_lit" and mat.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED \
+							and mat.render_priority > 0:
+						lit = true
+		if not seen:
+			unseen.append(String(id))
+		if row.get("aim", &"") == &"glass" and not lit:
+			dull.append(String(id))
+		view.free()
+	suite._check("every attachment draws a visible mesh on its socket (unseen: %s)" % ", ".join(unseen), unseen.is_empty())
+	suite._check("every glass sight's reticle is lit, unshaded and above its glass (dull: %s)" % ", ".join(dull), dull.is_empty())
+
+
+func _housing(view: AwViewModel) -> Node3D:
+	for node in view._attachments:
+		if is_instance_valid(node) and node.has_meta(&"aw_scope_housing"):
+			return node
+	return null

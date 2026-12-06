@@ -15,6 +15,8 @@ var _weapon: Node3D = null
 var _magazine: Node3D = null
 ## The scope glass of the equipped weapon (see aw_scope_glass.gd), or null: headless, or no scope.
 var _scope_glass: Node3D = null
+## A fitted optic replaced the model's own scope: its housing and glass are hidden and the glass is not driven (aw_view_model.gd).
+var _own_scope_off := false
 var _attachments: Array[Node3D] = []
 var _sight: Node3D = null
 ## Rear aperture ring nodes of the weapon in hand (see aw_view_model.gd).

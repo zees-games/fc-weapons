@@ -4,6 +4,8 @@ extends RefCounted
 ## The state it returns is a Dictionary: `parts` and `hidden` (nodes to undo), `reach` (the muzzle's end along the gun's forward),
 ## `scoped` and `zoom` (an optic's), `ocular` ([x, y, z, radius] of a scoped optic's eye end in the gun's space, for the scope body view), and `line` (`rear` and `front` through an optic's glass, in the gun's space).
 
+const Laser := preload("res://addons/fc_weapons/view/aw_laser_sight.gd")
+
 
 ## Draws [param art]'s own extra models (its `attachments` rows) on [param parent].
 static func art_parts(art: AwWeaponVisual, parent: Node3D) -> Array[Node3D]:
@@ -40,6 +42,9 @@ static func apply(weapon: Node3D, fitting: GSWeaponFitting, forward: Vector3, be
 		if mount == GSWeaponAttachment.MOUNT_OPTIC:
 			part.scale = Vector3.ONE * AwAttachmentSockets.optic_scale(weapon.scene_file_path)
 		out.parts.append(part)
+		light_reticles(part)
+		if entry.has("beam"):
+			part.add_child(Laser.make(entry["beam"]))
 		for hide: StringName in entry.get("hides", []):
 			var node := weapon.find_child(String(hide), true, false) as Node3D
 			if node != null:
@@ -67,6 +72,46 @@ static func apply(weapon: Node3D, fitting: GSWeaponFitting, forward: Vector3, be
 				out.ocular = [rear.x, rear.y, rear.z, OCULAR_RADIUS]
 			out.zoom = float(entry.get("zoom", 0.0))
 	return out
+
+
+## The lit red of a red-dot or holographic reticle: unshaded, so the dot glows in a dark corner as in shade.
+const RETICLE_RED := Color(1.0, 0.13, 0.08)
+## Above the sight's glass (0), which is see-through and drawn after the gun: the dot is never dimmed or hidden by it.
+const RETICLE_PRIORITY := 2
+
+static var _reticle: StandardMaterial3D
+
+
+## The one lit reticle material every sight's `reticle*` surface draws with (named `reticle_lit`, so the view finish leaves it).
+static func reticle_material() -> StandardMaterial3D:
+	if _reticle == null:
+		var m := StandardMaterial3D.new()
+		m.resource_name = "reticle_lit"
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = RETICLE_RED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.render_priority = RETICLE_PRIORITY
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.disable_receive_shadows = true
+		_reticle = m
+	return _reticle
+
+
+## Gives every surface of [param part] whose material is a reticle (`reticle*`) the lit reticle: the imported one was shaded,
+## so in the hands' light a 2 mm dot read as a dull speck behind the glass. Returns how many surfaces it lit.
+static func light_reticles(part: Node3D) -> int:
+	var lit := 0
+	# A merged part holds its meshes as direct children (AwModelCache.merge_by_material).
+	for node in part.get_children():
+		var mesh := node as MeshInstance3D
+		if mesh == null or mesh.mesh == null:
+			continue
+		for s in mesh.mesh.get_surface_count():
+			var mat := mesh.get_active_material(s)
+			if mat != null and mat.resource_name.to_lower().begins_with("reticle"):
+				mesh.set_surface_override_material(s, reticle_material())
+				lit += 1
+	return lit
 
 
 ## How far along [param forward] a muzzle attachment's mesh ends, in [param weapon]'s space; the one measure client and server share.

@@ -20,7 +20,7 @@ const ROWS := {
 	&"compensator": {"name": "Compensator", "mount": &"muzzle", "scale": {"recoil_pitch": 0.75, "recoil_yaw": 0.8}},
 	&"vertical_grip": {"name": "Vertical Grip", "mount": &"underbarrel", "scale": {"recoil_pitch": 0.8}},
 	&"angled_grip": {"name": "Angled Grip", "mount": &"underbarrel", "scale": {"recoil_yaw": 0.7, "spread_moving": 0.85}},
-	&"laser": {"name": "Laser Sight", "mount": &"side", "scale": {"spread": 0.8, "spread_moving": 0.85}},
+	&"laser": {"name": "Laser Sight", "mount": &"side", "beam": Vector3(0.018, 0.004, -0.0468), "scale": {"spread": 0.8, "spread_moving": 0.85}},
 	&"extended_mag": {"name": "Extended Magazine", "mount": &"magazine", "scale": {"magazine": 1.5, "reload_ticks": 1.15}},
 	# Its damage cut is the sv_rocket_jump_damage_scale cvar, so [method attachments] sets it from the rules.
 	&"rocketjump": {"name": "Rocketjump", "mount": &"warhead", "params": {"rocketjump": true}},
@@ -63,12 +63,15 @@ static func catalogue(rocket_rules: AwRocketRules = null) -> GSWeaponAttachments
 	return out
 
 
-## [AwAttachmentArt]'s entry for [param id]: `{path, hides, aim, zoom}`, empty for an id this pack does not draw.
+## [AwAttachmentArt]'s entry for [param id]: `{path, hides, aim, zoom}` and, for a laser, `beam` (its emitter's face in the part's space, from tools/make_attachments.gd), empty for an id this pack does not draw.
 static func art_of(id: StringName) -> Dictionary:
 	if not ROWS.has(id):
 		return {}
 	var row: Dictionary = ROWS[id]
-	return {"path": MODEL_DIR + String(id) + ".tscn", "hides": [], "aim": row.get("aim", &""), "zoom": float(row.get("zoom", 0.0))}
+	var out := {"path": MODEL_DIR + String(id) + ".tscn", "hides": [], "aim": row.get("aim", &""), "zoom": float(row.get("zoom", 0.0))}
+	if row.has("beam"):
+		out["beam"] = row["beam"]
+	return out
 
 
 ## Draws the pack's attachments; idempotent.
