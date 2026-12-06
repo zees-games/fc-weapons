@@ -5,7 +5,8 @@ extends "aw_selftest_sight.gd"
 ## What it cannot see is how they look: tools/screenshot.sh in game-fatal-contact renders the hands.
 
 const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
-const CHECKS := 852
+const HipTall := preload("aw_selftest_hip_tall.gd")
+const CHECKS := 869
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
 const SUPPORT_ON_MESH := 0.05
 
@@ -265,6 +266,7 @@ func _sound_hooks() -> void:
 func _models() -> void:
 	_begin("models")
 	var all := AwWeaponArt.weapon_rows("")
+	var long_tall: Dictionary[StringName, float] = {}
 
 	for role: StringName in all:
 		var row: Dictionary = all[role]
@@ -292,8 +294,12 @@ func _models() -> void:
 		# The drum shotgun was drawn 0.29 m tall at the hip and ran off the top of the screen.
 		var drawn_tall := box.size.y * float((row["view"] as Dictionary).get("scale", 1.0))
 		_check("%s: drawn %.3f m tall at the hip, at most 0.27" % [role, drawn_tall], drawn_tall <= 0.27)
+		long_tall[role] = HipTall.at_default_scale(role, drawn_tall)
 		var aim: Vector3 = (row["view"] as Dictionary).get("aim", Vector3.ZERO)
 		_check("%s: at the sights the stock ends %.2f m ahead of the eye" % [role, -(aim.z + box.end.z)], aim.z + box.end.z < -0.1)
+
+	for verdict: Array in HipTall.verdicts(long_tall):
+		_check(verdict[0], verdict[1])
 
 	for prop in AwWeaponArt.PROPS:
 		_check("prop %s ships" % prop, ResourceLoader.exists(AwWeaponArt.model_path(prop)))
