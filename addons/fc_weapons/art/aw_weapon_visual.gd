@@ -296,6 +296,10 @@ static var _dress_script: Script = null
 ## support hand's otherwise; zero keeps the hand on the fore-end (a pump's fore-end is where the hand already is).
 @export var cycle_at: Vector3 = Vector3.ZERO
 
+## How the firing hand turns on a turn-bolt's handle, in degrees (Euler, the model's own axes), over the turn the handle's own
+## lift already gives it: zero closes the fist round the handle as it closes round the grip, turned with the bolt.
+@export var bolt_hand_turn: Vector3 = Vector3.ZERO
+
 ## A part built in code instead of a file (`&"cell"`, `&"ammo_box"`: `view/aw_reload_parts.gd`),
 ## used when [member magazine_path] is empty. Built, not vendored, because every game that
 ## draws this pack carries its own copy of `assets/`, and a new file there is a copy in seven

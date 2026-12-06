@@ -52,6 +52,8 @@ func _end_cycle() -> void:
 	_cycle_t = -1.0
 	_cycle_back = 0.0
 	_cycle_shift = Vector3.ZERO
+	_cycle_lift = 0.0
+	_bolt_w = 0.0
 
 
 ## Draws the art's [member AwWeaponVisual.bolt_node] [param back] (0 rest, 1 fully charged) of [member AwWeaponVisual.bolt_travel]
@@ -76,6 +78,7 @@ func _set_bolt(back: float, lift: float = -1.0) -> void:
 		moved = pivot * turn * pivot.affine_inverse() * moved
 	bolt.transform = moved
 	_cycle_back = back
+	_cycle_lift = lift if _art.bolt_lift != 0.0 else 0.0
 	_cycle_shift = _shift_of(bolt, moved * rest.affine_inverse() * _art.cycle_at - _art.cycle_at)
 
 

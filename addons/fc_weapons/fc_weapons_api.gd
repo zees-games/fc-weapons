@@ -124,7 +124,9 @@ extends RefCounted
 # 61: AwWeaponPack.BOLT_ACTION, a def param true on a bolt-action gun (sniper, marksman): one shot, then the bolt is worked
 #     with the scope dropped; its use interval covers the art's cycle_time. The marksman is now a bolt (60 rpm, was 180)
 #     with a bolt node, a stronger climb (3.0) and its own drawn kick. Additive.
-const LEVEL := 61
+# 62: AwViewModel.bolt_hand_forward() / bolt_hand_up(), the firing hand's axes while it works a turn-bolt's handle (turned with
+#     the handle's lift and the art's bolt_hand_turn, Vector3.INF on the grip), for a game's own arms; art key bolt_hand_turn. Additive.
+const LEVEL := 62
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,

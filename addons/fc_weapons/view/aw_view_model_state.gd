@@ -198,6 +198,13 @@ var _cycle_heard := 0
 ## How far the part is back and where the support hand stands on it this frame (in the hands' space), for [method _support_hand].
 var _cycle_back := 0.0
 var _cycle_shift := Vector3.ZERO
+## How far the bolt's handle is turned up (0 to 1 of its lift), and how much of the firing hand is on it (0 on the grip, 1 on the
+## handle), this frame: what turns the hand with it ([method AwViewModel.bolt_hand_forward]).
+var _cycle_lift := 0.0
+var _bolt_w := 0.0
+## The firing hand's axes on a turn-bolt's handle this frame, in world space; Vector3.INF when it holds the grip.
+var _bolt_fwd := Vector3.INF
+var _bolt_up := Vector3.INF
 const CYCLE_WAIT := 0.12
 const CYCLE_SPLIT: Array[float] = [0.4, 0.5, 1.0]
 ## The cycle of each style as {cue back, cue forward}: the sounds gs-audio ships.

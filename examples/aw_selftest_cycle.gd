@@ -40,8 +40,12 @@ func _fire(id: StringName, interval: float) -> Dictionary:
 	var hand_far := 0.0
 	var support_far := 0.0
 	var done_at := -1.0
+	var turned := 0.0
 	for i in 90:
 		view.advance(1.0 / 60.0)
+		if view.bolt_hand_forward().is_finite():
+			var held: Dictionary = view.art_hand_grip()
+			turned = maxf(turned, rad_to_deg(maxf(view.bolt_hand_forward().angle_to(held.forward), view.bolt_hand_up().angle_to(held.up))))
 		if part != null:
 			part_far = maxf(part_far, part.position.distance_to(home))
 		hand_far = maxf(hand_far, _working_hand(view).distance_to(rest_hand))
@@ -49,7 +53,8 @@ func _fire(id: StringName, interval: float) -> Dictionary:
 		if done_at < 0.0 and view._cycle_t < 0.0:
 			done_at = float(i + 1) / 60.0
 	var out := {"part": part_far, "hand": hand_far, "support": support_far, "done": done_at, "cues": _cues.duplicate(),
-		"home": part == null or part.position.distance_to(home) < 0.000001, "hand_home": _working_hand(view).distance_to(rest_hand) < 0.0001}
+		"home": part == null or part.position.distance_to(home) < 0.000001, "hand_home": _working_hand(view).distance_to(rest_hand) < 0.0001,
+		"turned": turned, "turn_home": not view.bolt_hand_forward().is_finite() and not view.bolt_hand_up().is_finite()}
 	view.queue_free()
 	return out
 
@@ -67,12 +72,14 @@ func run() -> void:
 	var sniper := _fire(&"sniper", 1.0)
 	suite._check("the sniper's bolt goes back and home, the firing hand rides it and returns to the grip while the support hand keeps the fore-end, one sound each way, inside the fire interval (bolt %.3f m, hand %.3f m, support %.4f m, done %.2f s, %s)" % [sniper.part, sniper.hand, sniper.support, sniper.done, sniper.cues],
 		sniper.part > 0.06 and sniper.hand > 0.04 and sniper.support < 0.0001 and sniper.home and sniper.hand_home and sniper.done > 0.0 and sniper.done <= 1.0 and sniper.cues == [&"bolt_back", &"bolt_fwd"])
+	suite._check("the sniper's firing hand turns with the bolt's handle as it works it and holds the grip square again after (%.1f degrees at most, back %s)" % [sniper.turned, sniper.turn_home],
+		sniper.turned > 30.0 and sniper.turn_home)
 	var shotgun := _fire(&"shotgun", 0.8)
 	suite._check("the shotgun's pump goes back and home with the fore-end hand, one sound each way, inside 0.8 s (pump %.3f m, hand %.3f m, done %.2f s, %s)" % [shotgun.part, shotgun.hand, shotgun.done, shotgun.cues],
 		shotgun.part > 0.04 and shotgun.hand > 0.03 and shotgun.home and shotgun.hand_home and shotgun.done > 0.0 and shotgun.done <= 0.8 and shotgun.cues == [&"pump_back", &"pump_fwd"])
 	var rifle := _fire(&"rifle", 0.1)
-	suite._check("a rifle works no part after a shot (part %.3f m, hand %.3f m, %s)" % [rifle.part, rifle.hand, rifle.cues],
-		rifle.part == 0.0 and rifle.hand < 0.0001 and rifle.cues.is_empty())
+	suite._check("a rifle works no part after a shot (part %.3f m, hand %.3f m, %s, hand turned %.1f degrees)" % [rifle.part, rifle.hand, rifle.cues, rifle.turned],
+		rifle.part == 0.0 and rifle.hand < 0.0001 and rifle.cues.is_empty() and rifle.turned == 0.0 and rifle.turn_home)
 	var scope := _aim_through_cycle()
 	suite._check("a scoped gun leaves the scope while it cycles and looks through it again after (aim %.2f in, %.2f cycling, %.2f after)" % [scope[0], scope[1], scope[2]],
 		scope[0] > 0.99 and scope[1] < 0.5 and scope[2] > 0.99)

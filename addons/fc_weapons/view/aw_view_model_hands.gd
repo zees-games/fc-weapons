@@ -63,7 +63,9 @@ func _place_hands() -> void:
 	var pose := _art.pose if _art.has_model() else &"fists"
 	var fore := aim * _support_hand()
 	var in_seq := _seq != null and _reload_fraction > 0.0 and _reload_fraction < 1.0
-	var grip := aim * (_bolt_hand() if _cycle_t >= 0.0 and not in_seq and _grip_works_bolt() else _grip_at + (_seq.right_offset(_reload_fraction) if in_seq else Vector3.ZERO))
+	var on_bolt := _cycle_t >= 0.0 and not in_seq and _grip_works_bolt()
+	var grip := aim * (_bolt_hand() if on_bolt else _grip_at + (_seq.right_offset(_reload_fraction) if in_seq else Vector3.ZERO))
+	_turn_bolt_hand(on_bolt)
 	var grip_axis := aim.basis * _grip_axis
 	var fore_axis := aim.basis * _fore_axis
 	if _stow_w > 0.0:
@@ -193,8 +195,38 @@ func _bolt_hand() -> Vector3:
 	var handle := _holder.transform * _art.cycle_at + _cycle_shift
 	var f := (_cycle_t - _cycle_wait) / _cycle_len
 	var w := cycle_reach(f, _cycle_wait / _cycle_len)
+	_bolt_w = w
 	_cycle_grip = 0.0  # the support hand's pinch; that hand stays on the fore-end here
 	return _grip_at.lerp(handle + _BOLT_GRASP, w) + _BOLT_ARC * sin(PI * w)
+
+
+## The firing hand's axes while it works a turn-bolt's handle, in world space ([member _bolt_fwd], [member _bolt_up]): the grip's
+## own axes turned with the handle's lift about [member AwWeaponVisual.bolt_axis] and the art's [member AwWeaponVisual.bolt_hand_turn],
+## eased in as the hand reaches the handle. Kept as the grip's ([code]Vector3.INF[/code]) while [param on_bolt] is false.
+func _turn_bolt_hand(on_bolt: bool) -> void:
+	if not on_bolt or _bolt_w <= 0.0 or _weapon == null:
+		_bolt_w = 0.0
+		_bolt_fwd = Vector3.INF
+		_bolt_up = Vector3.INF
+		return
+	var lift := Basis(_art.bolt_axis.normalized(), deg_to_rad(_art.bolt_lift * _cycle_lift))
+	var turn := Quaternion(lift * Basis.from_euler(_art.bolt_hand_turn * (PI / 180.0)))
+	var eased := Quaternion.IDENTITY.slerp(turn.normalized(), clampf(_bolt_w, 0.0, 1.0))
+	var b := _weapon.global_transform.basis.orthonormalized()
+	var axis := _art.hand_axis if _art.hand_axis.length() > 0.001 else _art.model_forward  # AwViewModel.hand_axis_of, a subclass's
+	_bolt_fwd = (b * (eased * axis.normalized())).normalized()
+	_bolt_up = (b * (eased * Vector3.UP)).normalized()
+
+
+## The firing hand's forward (the line its fist closes round) this frame while it works a turn-bolt's handle, in world space;
+## [code]Vector3.INF[/code] while it holds the grip ([method art_hand_grip]'s axes then). A game drawing its own arms turns the hand by it.
+func bolt_hand_forward() -> Vector3:
+	return _bolt_fwd
+
+
+## The firing hand's up (the back of the hand) with [method bolt_hand_forward]; [code]Vector3.INF[/code] while it holds the grip.
+func bolt_hand_up() -> Vector3:
+	return _bolt_up
 
 ## The support hand's keys for a gun fed by hand ([member AwWeaponVisual.load_from]): bolt back, each round fetched, carried and pushed home, bolt closed. Built once per weapon.
 ## The round is drawn at the hand ([constant FEED_CARRY] above it) for the whole trip, because [method _animate_magazine] reads the hand and the two must not part.

@@ -28,6 +28,7 @@ static func apply(art: AwWeaponVisual, row: Dictionary) -> void:
 	art.bolt_lift = float(row.get("bolt_lift", 0.0))
 	art.bolt_pivot = row.get("bolt_pivot", Vector3.ZERO)
 	art.cycle_at = row.get("cycle_at", Vector3.ZERO)
+	art.bolt_hand_turn = row.get("bolt_hand_turn", Vector3.ZERO)
 	art.attachments = []
 	art.reload = (row.get("reload", {}) as Dictionary).duplicate(true)
 
