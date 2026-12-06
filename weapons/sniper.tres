@@ -38,6 +38,7 @@ params = {
 &"bash_cooldown_ticks": 51,
 &"bash_damage": 42.0,
 &"bash_reach": 1.9,
+&"bolt_action": true,
 &"death_power": 1.0,
 &"death_reaction": &"power_launch",
 &"view_camera_share": 0.3,

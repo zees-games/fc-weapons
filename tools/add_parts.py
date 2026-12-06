@@ -2,7 +2,8 @@
 venturi, the lmg belt and a smaller ammo box, rear sights on lmg, machine_pistol and carbine;
 second pass (aw_parts_v2): the marksman's smooth scope, the drum_shotgun's green smudges off its steel; third pass (aw_parts_v3): the bullpup's red
 dot in place of the tan block and a de-blotched 2k receiver albedo, the drum_shotgun's rebuilt sights, the machine_pistol's sights and slide
-detail, the battle_rifle's Loop-subdivided stock, the quad launcher's modelled end cap. Parts are plain-material meshes named aw_part_*
+detail, the battle_rifle's Loop-subdivided stock, the quad launcher's modelled end cap; fourth pass (aw_parts_v4): the marksman's bolt as its own node `bolt` (the source baked a
+mirrored handle into both sides of the receiver, so nothing could cycle it). Parts are plain-material meshes named aw_part_*
 (see glb_parts.py); the glb's asset.extras.aw_parts marks a model as done, so a second run does nothing.
 Usage: python3 tools/add_parts.py [model ...]   (default: every model of every pass). Needs numpy; own geometry, no new licence."""
 import math
@@ -18,6 +19,7 @@ MODELS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'addons'
 TAG = 'aw_parts_v1'
 TAG2 = 'aw_parts_v2'
 TAG3 = 'aw_parts_v3'
+TAG4 = 'aw_parts_v4'
 
 
 def edit_mesh(j, b, node, fn):
@@ -528,15 +530,38 @@ def quad_rocket_launcher_v3(j, b, p):
     p.box('part_steel', (0, 0.008, 0.29775), (0.06, 0.022, 0.0015))
 
 
+def marksman_v4(j, b, p):
+    """The bolt (shroud, root, handle, knob) as one node the view model works (aw_weapon_art.gd marksman: bolt_node "bolt", turned about
+    the bore line y 0.11 then drawn back). The source's handle stood out of both sides at z -0.112 (a mirror artefact): cut, the right one
+    rebuilt here."""
+    cut_world(j, b, 'geometry_0', lambda C: (np.abs(C[:, 0]) > 0.036) & (C[:, 1] < 0.14) & (C[:, 2] > -0.17) & (C[:, 2] < -0.09))
+    y, z = 0.11, -0.112
+    p.cyl('part_blued', (0, y, -0.072), 0.0155, 0.014, 0.024, 'z', 32)                        # shroud out of the receiver's rear
+    p.cyl('part_blued', (0.026, y, z), 0.011, 0.011, 0.022, 'x', 24)                         # handle root at the receiver wall
+    a = math.radians(-35.0)                                                                  # stem: out and down
+    rz = np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]])
+    p.cyl('part_blued', (0.054, y - 0.0145, z), 0.0045, 0.0055, 0.042, 'x', 16, rot=rz)
+    p.cyl('part_blued', (0.078, y - 0.031, z), 0.0095, 0.0125, 0.014, 'x', 24, rot=rz)      # knob
+    p.cyl('part_blued', (0.0875, y - 0.0377, z), 0.0125, 0.008, 0.008, 'x', 24, rot=rz)
+
+
+def _rename_bolt(j, tag):
+    for key in ('nodes', 'meshes'):
+        for n in j[key]:
+            if n.get('name') == 'aw_part_%s_part_blued' % tag:
+                n['name'] = 'bolt'
+
+
 DONE = {'minigun': minigun, 'rocket_launcher_alt': launcher, 'lmg': lmg, 'machine_pistol': machine_pistol, 'carbine': carbine}
 # second pass (the judge's remodel list): its own tag, so a model done in the first pass still takes it once
 DONE2 = {'marksman': marksman, 'drum_shotgun': drum_shotgun}
 DONE3 = {'bullpup': bullpup_v3, 'machine_pistol': machine_pistol_v3, 'drum_shotgun': drum_shotgun_v3, 'battle_rifle': battle_rifle_v3,
          'quad_rocket_launcher': quad_rocket_launcher_v3}
+DONE4 = {'marksman': marksman_v4}
 
 
 def main(names):
-    for tag, done in ((TAG, DONE), (TAG2, DONE2), (TAG3, DONE3)):
+    for tag, done in ((TAG, DONE), (TAG2, DONE2), (TAG3, DONE3), (TAG4, DONE4)):
         for n in names or list(done):
             f = done.get(n)
             if not f:
@@ -549,7 +574,9 @@ def main(names):
                 continue
             p = g.Parts(j, b)
             f(j, b, p)
-            p.finish(n + {TAG: '', TAG2: '_v2', TAG3: '_v3'}[tag])
+            p.finish(n + {TAG: '', TAG2: '_v2', TAG3: '_v3', TAG4: '_v4'}[tag])
+            if tag == TAG4:
+                _rename_bolt(j, n + '_v4')
             ex[tag] = True
             b = g.compact(j, b)   # drop the buffer views this pass replaced
             g.write_glb(path, j, b)

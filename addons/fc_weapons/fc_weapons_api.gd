@@ -121,7 +121,10 @@ extends RefCounted
 #     or nothing when a client holds no capsule. Additive.
 # 60: AwWeaponRig.simulate_empty(command, tick) (static empty_hands, FC's `fc_weapon_empty_hands`): a carrier with nothing in
 #     hand ticks without a context, whatever it presses; null when it holds something. Same rig state. Additive.
-const LEVEL := 60
+# 61: AwWeaponPack.BOLT_ACTION, a def param true on a bolt-action gun (sniper, marksman): one shot, then the bolt is worked
+#     with the scope dropped; its use interval covers the art's cycle_time. The marksman is now a bolt (60 rpm, was 180)
+#     with a bolt node, a stronger climb (3.0) and its own drawn kick. Additive.
+const LEVEL := 61
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,

@@ -49,7 +49,7 @@ weapons:
     blurb: A fully automatic shotgun with a 20-round drum. Devastating in a doorway, slow to reload once it runs dry.
   marksman:
     class: Marksman rifle
-    blurb: A semi-auto precision rifle for players who want sniper reach without giving up follow-up shots.
+    blurb: A fast bolt-action precision rifle with sniper reach, one round and a breath to the next.
   lmg:
     class: LMG
     blurb: A 100-round belt and a bipod-steady crouched spread. Lock down a lane and keep the trigger held.

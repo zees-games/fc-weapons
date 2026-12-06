@@ -30,7 +30,7 @@ Pack id: `gamemann/fc-weapons` (it was `gamemann/fc-weapons` up to v1.3.x). The 
 | <a href="#burst-rifle"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/burst_rifle_thumb.webp" width="160" alt="Burst Rifle"></a> | [Burst Rifle](#burst-rifle) | Burst rifle | 24 | one shot every 0.25 s |
 | <a href="#shotgun"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/shotgun_thumb.webp" width="160" alt="Shotgun"></a> | [Shotgun](#shotgun) | Shotgun | 12 x 9 | one shot every 0.8 s |
 | <a href="#drum-shotgun"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/drum_shotgun_thumb.webp" width="160" alt="Drum Shotgun"></a> | [Drum Shotgun](#drum-shotgun) | Shotgun | 8 x 7 | one shot every 0.31 s |
-| <a href="#marksman-rifle"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/marksman_thumb.webp" width="160" alt="Marksman Rifle"></a> | [Marksman Rifle](#marksman-rifle) | Marksman rifle | 58 | one shot every 0.33 s |
+| <a href="#marksman-rifle"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/marksman_thumb.webp" width="160" alt="Marksman Rifle"></a> | [Marksman Rifle](#marksman-rifle) | Marksman rifle | 58 | one shot every 1 s |
 | <a href="#light-machine-gun"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/lmg_thumb.webp" width="160" alt="Light Machine Gun"></a> | [Light Machine Gun](#light-machine-gun) | LMG | 21 | 768 rpm |
 | <a href="#sniper-rifle"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/sniper_thumb.webp" width="160" alt="Sniper Rifle"></a> | [Sniper Rifle](#sniper-rifle) | Sniper rifle | 118 | one shot every 1.33 s |
 | <a href="#minigun"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/minigun_thumb.webp" width="160" alt="Minigun"></a> | [Minigun](#minigun) | Heavy | 11 | 1280 rpm |
@@ -398,18 +398,18 @@ Open `examples/aw_selftest.tscn` headless in Godot for the main suite, and `exam
 
 <img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/marksman.webp" width="1280" alt="Marksman Rifle, studio render">
 
-**Marksman rifle** `marksman`. A semi-auto precision rifle for players who want sniper reach without giving up follow-up shots.
+**Marksman rifle** `marksman`. A fast bolt-action precision rifle with sniper reach, one round and a breath to the next.
 
 | Default | |
 | --- | --- |
 | Damage | 58 (dart) |
-| Fire rate | one shot every 0.33 s |
+| Fire rate | one shot every 1 s |
 | Fire modes | semi |
 | Magazine | 10 + 40 reserve |
 | Reload | 2.59 s |
 | Spread | 0.08 deg standing, 4.5 moving, 0.3 crouched, 8 airborne |
 | Bloom | +1.4 deg per shot, up to 6 |
-| Recoil | 2 deg up, 0.2 deg side |
+| Recoil | 3 deg up, 0.2 deg side |
 | Range | 400 m |
 | Draw time | 0.45 s |
 | Weight | 5 kg |

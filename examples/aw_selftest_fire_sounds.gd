@@ -41,3 +41,40 @@ func run() -> void:
 	suite._check("every layer loads and is not near-empty %s" % [short], short.is_empty())
 	suite._check("no two guns share a fire sample %s" % [shared], shared.is_empty())
 	suite._end()
+	_audit()
+
+
+## What a player hears and feels from every gun, resolved through the runtime rather than the files: its layered
+## shot (every layer filled), the single-sound fallback, the dry click, both reload stages, a bullet climb and a drawn kick (the held beam excepted from the kick).
+func _audit() -> void:
+	suite._begin("every gun sounds and kicks")
+	var defs := AwSpawnProvider.weapon_defs()
+	var silent: Array[String] = []
+	var unlayered: Array[String] = []
+	var still: Array[String] = []
+	for gun: StringName in AwWeaponPack.SOUND_CLASSES:
+		if AwWeaponSound.stream_for(gun, GSWeaponOutcome.KIND_SHOT) == null:
+			silent.append("%s/shot" % gun)
+		if AwWeaponSound.dry_stream(gun) == null:
+			silent.append("%s/dry" % gun)
+		for stage: StringName in [AwWeaponSound.RELOAD_OUT, AwWeaponSound.RELOAD_IN]:
+			if AwWeaponSound.reload_stream(gun, stage) == null:
+				silent.append("%s/%s" % [gun, stage])
+		if AwShotLayers.available():
+			var shot := AwShotLayers.gun_shot(gun)
+			if shot == null or AwShotLayers.GUN_LAYERS.any(func(layer: StringName) -> bool: return (shot.get(layer) as PackedStringArray).is_empty()):
+				unlayered.append(String(gun))
+		var def := suite._def(defs, StringName("aw_" + String(gun))) as GSWeaponDef
+		var b := def.tuning as GSWeaponBallistics if def != null else null
+		if def != null and def.behaviour_path == AwWeaponPack.BEAM:
+			continue  # a held beam has no shots to kick: it ramps instead, and any climb would drag its tracking off target
+		if b == null or b.recoil_pitch <= 0.0:
+			still.append("%s climb" % gun)
+			continue
+		var kick: Array[float] = suite._kick_trace(def.params, Vector2(b.recoil_pitch, b.recoil_yaw), float(def.use_interval_ticks) / float(AwWeaponPack.TICK_RATE))
+		if kick[0] <= 0.0 or kick[1] <= 0.0:
+			still.append("%s drawn %.2f/%.2f" % [gun, kick[0], kick[1]])
+	suite._check("every gun has a shot, a dry click and both reload sounds %s" % [silent], silent.is_empty())
+	suite._check("every gun's layered shot fills all four layers %s (layered player %s)" % [unlayered, AwShotLayers.available()], unlayered.is_empty())
+	suite._check("every gun climbs the bullets and kicks the camera and the drawn gun %s" % [still], still.is_empty())
+	suite._end()

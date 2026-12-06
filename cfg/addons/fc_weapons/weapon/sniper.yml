@@ -85,3 +85,4 @@ extra:
     bash_reach: 1.9
     bash_cooldown_ticks: 51
     death_power: 1.0
+    bolt_action: true

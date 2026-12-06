@@ -51,7 +51,7 @@ const BLURB := {
 	&"burst_rifle": "Three rounds a press, tight enough that all three land at range.",
 	&"shotgun": "Nine pellets in a fixed ring, so its range can be learned.",
 	&"drum_shotgun": "Automatic and fed from a drum: volume instead of one answer.",
-	&"marksman": "Semi-automatic and scoped: the answer to a rooftop.",
+	&"marksman": "Bolt-action and scoped: a fast bolt, still one shot and a breath to the next.",
 	&"sniper": "One shot takes most of a player, then a second and a half to the next.",
 	&"minigun": "Belt-fed: it never reloads, it simply runs out.",
 	&"launcher": "Low direct damage, high splash. Aim at the floor.",

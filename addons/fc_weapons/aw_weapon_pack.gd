@@ -36,6 +36,11 @@ const ENERGY := &"energy"
 
 const DEATH_REACTION := &"death_reaction"
 const DEATH_POWER := &"death_power"
+## True on a bolt-action gun: one shot, then the bolt is worked (scope drops while it is) before the next. Its fire interval, which the
+## server, the client and bots all wait out, is the bolt's cycle: aw_selftest checks it covers the art's cycle_time.
+const BOLT_ACTION := &"bolt_action"
+## Rounds a minute for the marksman: a fast bolt (the sniper's is 45), slower than a self-loader so the cycle fits.
+const MARKSMAN_RPM := 60.0
 
 ## Every weapon id, in wire order for a host that numbers them; append only.
 const IDS: Array[StringName] = [
@@ -67,7 +72,7 @@ const VIEW_FEEL := {
 	&"derringer": {&"view_kick_pitch": 6.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.008, &"view_kick_back_max": 0.06, &"view_kick_response": 16.0},
 	&"battle_rifle": {&"view_kick_pitch": 5.5, &"view_kick_back_max": 0.055},
 	&"shotgun": {&"view_kick_pitch": 6.0, &"view_kick_knee": 0.3, &"view_kick_back": 0.009, &"view_kick_back_max": 0.08, &"view_kick_response": 15.0, &"view_camera_share": 0.35},
-	&"marksman": {&"view_kick_pitch": 5.5, &"view_kick_knee": 0.3, &"view_kick_back": 0.008, &"view_kick_back_max": 0.06, &"view_kick_response": 16.0},
+	&"marksman": {&"view_kick_pitch": 6.5, &"view_kick_knee": 0.3, &"view_kick_back": 0.008, &"view_kick_back_max": 0.08, &"view_kick_response": 14.0, &"view_kick_min": 5.0, &"view_kick_min_back": 0.016, &"view_camera_share": 0.35},
 	&"sniper": {&"view_kick_pitch": 7.0, &"view_kick_knee": 0.25, &"view_kick_back": 0.007, &"view_kick_back_max": 0.1, &"view_kick_response": 13.0, &"view_kick_min": 6.0, &"view_kick_min_back": 0.02, &"view_camera_share": 0.35},
 	&"charge_rifle": {&"view_kick_pitch": 5.5, &"view_kick_knee": 0.3, &"view_kick_back": 0.008, &"view_kick_back_max": 0.07, &"view_kick_response": 15.0},
 	&"launcher": {&"view_kick_pitch": 5.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.01, &"view_kick_back_max": 0.08, &"view_kick_response": 12.0},
@@ -314,14 +319,15 @@ static func drum_shotgun(t: Dictionary = {}) -> GSWeaponDef:
 
 
 static func marksman(t: Dictionary = {}) -> GSWeaponDef:
-	var def := _gun(&"marksman", "Marksman Rifle", SLOT_PRIMARY, GSWeaponDef.Fire.SEMI, rpm_ticks(180.0), [&"primary", &"scoped"], AMMO_HEAVY, 10, 40, 2.6)
+	var def := _gun(&"marksman", "Marksman Rifle", SLOT_PRIMARY, GSWeaponDef.Fire.SEMI, rpm_ticks(MARKSMAN_RPM), [&"primary", &"scoped"], AMMO_HEAVY, 10, 40, 2.6)
 	def.deploy_ticks = sec_ticks(0.45)
 	def.holster_ticks = sec_ticks(0.3)
 	_art(def, "bolt")
+	def.params[BOLT_ACTION] = true
 	var b := _ballistics(t, 58.0)
 	_spread(b, 0.08, 4.5, 8.0, 0.3)
 	_bloom(b, 1.4, 6.0)
-	_recoil(b, 2.0, 0.2)
+	_recoil(b, 3.0, 0.2)
 	b.max_range = 400.0
 	def.tuning = b
 	return def
@@ -347,6 +353,7 @@ static func sniper(t: Dictionary = {}) -> GSWeaponDef:
 	def.deploy_ticks = sec_ticks(0.7)
 	def.holster_ticks = sec_ticks(0.5)
 	_art(def, "bolt")
+	def.params[BOLT_ACTION] = true
 	var b := _ballistics(t, 118.0)
 	_spread(b, 0.0, 8.0, 14.0, 0.0)
 	_recoil(b, 4.0, 0.2)

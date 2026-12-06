@@ -9,7 +9,7 @@ deploy_ticks: 29
 holster_ticks: 19
 fire_mode: "semi"
 fire_modes: []
-use_interval_ticks: 21
+use_interval_ticks: 64
 burst_count: 3
 burst_interval_ticks: 3
 charge_ticks: 64
@@ -53,7 +53,7 @@ extra:
     settle_ticks: -1
     spread_flinch: -1.0
     bloom_crouch: -1.0
-    recoil_pitch: 2.0
+    recoil_pitch: 3.0
     recoil_yaw: 0.2
     recoil_build: 0.06
     recoil_build_max: 0.8
@@ -84,3 +84,4 @@ extra:
     bash_damage: 42.0
     bash_reach: 1.9
     bash_cooldown_ticks: 51
+    bolt_action: true

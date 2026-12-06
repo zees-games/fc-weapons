@@ -83,10 +83,16 @@ func run() -> void:
 	belt.queue_free()
 	suite._check("a belt round shrinks out of sight without ever getting a flat transform (smallest determinant %s)" % flattest,
 		flattest > 1e-12)
-	# Which guns are bolt-action is the art table's call: the sniper is the one bolt rifle. The marksman is a semi-auto
-	# designated marksman rifle (180 rpm, ten-round magazine) whose "bolt" is only a sound class, so it cycles nothing.
+	# Which guns are bolt-action is the art table's call (cycle_style "bolt") and the pack's (params bolt_action): the two must
+	# agree, and each bolt gun's fire interval (the one gate the server, the client and bots all wait out) holds its whole cycle.
 	var bolts: Array = []
 	var broken: Array = []
+	var flagged: Array = []
+	var short: Array = []
+	var defs := AwSpawnProvider.weapon_defs()
+	for d: GSWeaponDef in defs:
+		if bool(d.params.get(AwWeaponPack.BOLT_ACTION, false)):
+			flagged.append(StringName(String(d.id).trim_prefix("aw_")))
 	for id: StringName in AwWeaponArt.weapon_rows(""):
 		var row: Dictionary = AwWeaponArt.row_of(id)
 		if str(row.get("cycle_style", "")) == "bolt":
@@ -94,9 +100,16 @@ func run() -> void:
 			var shot := _fire(id, 1.0)
 			if shot.part < 0.06 or not shot.home or shot.cues != [&"bolt_back", &"bolt_fwd"]:
 				broken.append(id)
-	var marksman := _fire(&"marksman", 0.34)
-	suite._check("every bolt-action row cycles its bolt and closes it after a shot, and the marksman is a semi-auto that works no part (bolt guns %s, not cycling %s, marksman part %.3f m, %s)" % [bolts, broken, marksman.part, marksman.cues],
-		bolts == [&"sniper"] and broken.is_empty() and marksman.part == 0.0 and marksman.cues.is_empty())
+			var run := _string_of_shots(id, defs)
+			if run.interval < float(row.get("cycle_time", 0.0)) + 0.1 or not run.idle.all(func(i: bool) -> bool: return i):
+				short.append(id)
+	bolts.sort()
+	flagged.sort()
+	suite._check("every bolt-action row cycles its bolt and closes it after a shot, the pack flags the same guns bolt-action, and each one's fire interval holds its cycle (bolt guns %s, flagged %s, not cycling %s, interval short %s)" % [bolts, flagged, broken, short],
+		bolts == [&"marksman", &"sniper"] and flagged == bolts and broken.is_empty() and short.is_empty())
+	var marksman_scope := _aim_through_cycle(&"marksman")
+	suite._check("the marksman leaves its scope while it works the bolt and looks through it again after (aim %.2f in, %.2f cycling, %.2f after)" % marksman_scope,
+		marksman_scope[0] > 0.99 and marksman_scope[1] < 0.5 and marksman_scope[2] > 0.99)
 	# A scope body renders the gun's tube round the lens: its widest part, in lens radii, must stay a modest ring so the
 	# sniper's tube never fills the screen round a small lens, and the lens is about the same share of the screen on each gun.
 	var widest := {}
@@ -116,14 +129,14 @@ func run() -> void:
 	suite._end()
 
 
-## The aim fraction of a held scoped gun just before a shot, during its bolt cycle and after it.
-func _aim_through_cycle() -> Array:
+## The aim fraction of a held scoped gun ([param id]) just before a shot, during its bolt cycle and after it.
+func _aim_through_cycle(id: StringName = &"sniper") -> Array:
 	var view := AwViewModel.new()
 	view.show_arms = false
 	view.fire_interval = 1.0
 	suite.add_child(view)
-	var art := AwWeaponVisual.make(&"sniper")
-	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[&"sniper"])
+	var art := AwWeaponVisual.make(id)
+	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[id])
 	view.equip(art)
 	view.aim(true)
 	for i in 90:

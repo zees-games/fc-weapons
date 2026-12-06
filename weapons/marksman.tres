@@ -20,7 +20,7 @@ spread_airborne = 8.0
 spread_crouched = 0.3
 bloom = 1.4
 bloom_max = 6.0
-recoil_pitch = 2.0
+recoil_pitch = 3.0
 recoil_yaw = 0.2
 
 [resource]
@@ -40,16 +40,17 @@ params = {
 &"bash_cooldown_ticks": 51,
 &"bash_damage": 42.0,
 &"bash_reach": 1.9,
-&"view_camera_share": 0.3,
+&"bolt_action": true,
+&"view_camera_share": 0.35,
 &"view_kick_back": 0.008,
-&"view_kick_back_max": 0.045,
-&"view_kick_knee": 0.45,
-&"view_kick_min": 2.0,
-&"view_kick_min_back": 0.012,
-&"view_kick_pitch": 4.0,
+&"view_kick_back_max": 0.08,
+&"view_kick_knee": 0.3,
+&"view_kick_min": 5.0,
+&"view_kick_min_back": 0.016,
+&"view_kick_pitch": 6.5,
 &"view_kick_rate_max": 1.8,
 &"view_kick_rate_ref": 0.12,
-&"view_kick_response": 22.0,
+&"view_kick_response": 14.0,
 &"view_kick_roll": 1.5,
 &"view_kick_yaw": 3.0
 }
@@ -59,7 +60,7 @@ authored_tick_rate = 64
 slot = 3
 deploy_ticks = 29
 holster_ticks = 19
-use_interval_ticks = 21
+use_interval_ticks = 64
 fire_modes = PackedStringArray()
 ammo_type = &"darts_heavy"
 magazine = 10
