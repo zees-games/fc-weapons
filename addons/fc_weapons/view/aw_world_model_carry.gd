@@ -148,7 +148,7 @@ func _follow_person(batching: bool = false) -> void:
 	_tell_carry(person)
 	var blend: Variant = person.get(&"sprint_blend")
 	_sprint = clampf(float(blend), 0.0, 1.0) if blend != null else 0.0
-	_fold_bipod()
+	_fold_bipod(person)
 	if not (_person_grips if person_cache else person.has_method(&"set_support_grip")):
 		return
 	if not _two_known:
@@ -167,21 +167,41 @@ func _follow_person(batching: bool = false) -> void:
 		_send_support(false)
 
 
-## Folds the bipod while the carrier sprints: a weapon glb with a separable mesh node `bipod` (marksman) has it scaled to zero from a
-## sprint blend of half, since a rigid mesh cannot swing its legs in; it is back at full size when the sprint ends. Models without one
-## cost a cached miss.
-func _fold_bipod() -> void:
+## Folds the bipod while the carrier sprints: a weapon glb with a separable mesh node `bipod` (marksman) has its legs swung back along
+## the underside of the gun about the top of the mesh (the hinge), over the sprint blend from a quarter to three quarters, and
+## swung out again when the sprint ends. A node that is not a mesh has no hinge to find and is scaled to zero instead. Models without
+## one cost a cached miss.
+func _fold_bipod(person: Object) -> void:
 	if _weapon == null:
 		return
 	if _bipod_for != _weapon:
 		_bipod_for = _weapon
 		_bipod = _weapon.find_child("bipod", true, false) as Node3D
-	if _bipod != null:
+		_bipod_rest = _bipod.transform if _bipod != null else Transform3D.IDENTITY
+		var mesh := _bipod as MeshInstance3D
+		_bipod_hinge = Vector3.INF
+		if mesh != null and mesh.mesh != null:
+			var box := mesh.mesh.get_aabb()
+			_bipod_hinge = _bipod_rest * (box.position + Vector3(box.size.x * 0.5, box.size.y, box.size.z * 0.5))
+	if _bipod == null:
+		return
+	if not _bipod_hinge.is_finite():
 		_bipod.scale = Vector3.ZERO if _sprint >= 0.5 else Vector3.ONE
+		return
+	# The person's own sprint, not `sprint_blend`: that is 0 whenever the figure draws the carry, and the fold never fired.
+	var raw: Variant = person.get(&"sprint_raw")
+	var sprint := clampf(float(raw), 0.0, 1.0) if raw != null else _sprint
+	var fold := smoothstep(0.25, 0.75, sprint)
+	# About the gun's sideways axis through the hinge: the legs' feet go from below it to behind it (the muzzle is -Z).
+	var swing := Transform3D(Basis(Vector3.RIGHT, -FOLD_ANGLE * fold), Vector3.ZERO)
+	_bipod.transform = Transform3D(Basis(), _bipod_hinge) * swing * Transform3D(Basis(), -_bipod_hinge) * _bipod_rest
 
 
+const FOLD_ANGLE := PI * 0.5
 var _bipod_for: Node3D = null
 var _bipod: Node3D = null
+var _bipod_rest := Transform3D.IDENTITY
+var _bipod_hinge := Vector3.INF
 
 
 ## The support hand's point in the world: on the fore-end, or on the reload's path (well, belt) while one shows.

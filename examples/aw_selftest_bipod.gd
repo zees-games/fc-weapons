@@ -1,6 +1,6 @@
 extends RefCounted
 
-## The suite's bipod section: marksman.glb carries its bipod as its own mesh node, and a third-person model folds it (scale zero)
+## The suite's bipod section: marksman.glb carries its bipod as its own mesh node, and a third-person model folds it (swung back, still shown)
 ## while its carrier sprints and unfolds it after. Reports through the suite's `_begin` and `_check`.
 
 class Person extends Node3D:
@@ -23,7 +23,7 @@ func _init(host: Node) -> void:
 
 
 func run() -> void:
-	suite._begin("bipod: its own node on the marksman, folded away while the carrier sprints")
+	suite._begin("bipod: its own node on the marksman, swung back while the carrier sprints")
 	var person := Person.new()
 	suite.add_child(person)
 	var held := AwWorldModel.new()
@@ -36,13 +36,14 @@ func run() -> void:
 	var bipod := held.find_child("bipod", true, false) as Node3D
 	suite._check("the marksman's glb has a node named bipod", bipod != null)
 	if bipod != null:
+		var rest := bipod.transform
 		suite._check("it is unfolded at rest", bipod.scale == Vector3.ONE)
 		person.sprint_blend = 1.0
 		held.advance(1.0 / 60.0)
-		suite._check("a sprint folds it (scale zero)", bipod.scale == Vector3.ZERO)
+		suite._check("a sprint folds it (swung back, still shown)", bipod.scale == Vector3.ONE and not bipod.transform.is_equal_approx(rest))
 		person.sprint_blend = 0.0
 		held.advance(1.0 / 60.0)
-		suite._check("it unfolds when the sprint ends", bipod.scale == Vector3.ONE)
+		suite._check("it unfolds when the sprint ends", bipod.scale == Vector3.ONE and bipod.transform.is_equal_approx(rest))
 	var rifle := AwWorldModel.new()
 	person.add_child(rifle)
 	rifle.equip(suite._dressed(&"rifle"))
