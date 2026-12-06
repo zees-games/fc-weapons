@@ -106,6 +106,7 @@ func _place_hands() -> void:
 	_arms.run_phase = _pose.run_phase()
 	if _arms_cycle_grip:
 		_arms.set(&"cycle_grip", _cycle_grip if _cycle_t >= 0.0 else 0.0)  # perf-lint: allow dynamic_call a game's arms subclass may add it; looked up once per arms
+		_arms.set(&"bolt_grip", _bolt_w if _cycle_t >= 0.0 else 0.0)  # perf-lint: allow dynamic_call same gate as cycle_grip
 	_arms.throw_grip = _pose.windup_fraction()
 	_arms.support_free = in_seq or (_has_well and not _feeds and _reload_fraction > 0.0 and _reload_fraction < 1.0)
 	_arms.reach(grip, fore, pose, grip_axis, fore_axis, _grip_radius)
