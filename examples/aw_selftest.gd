@@ -6,7 +6,7 @@ extends "aw_selftest_sight.gd"
 
 const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
 const HipTall := preload("aw_selftest_hip_tall.gd")
-const CHECKS := 882
+const CHECKS := 883
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
 const SUPPORT_ON_MESH := 0.05
 

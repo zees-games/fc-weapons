@@ -251,6 +251,12 @@ func _laser_checks() -> void:
 	suite._check("the dot lies flat on the surface it hit and stays a small spot (a glowing disc facing the eye sank into slanted walls and hid the sight)",
 		dot != null and dot.global_basis.z.normalized().dot(Vector3.BACK) > 0.999 and dot.global_basis.z.length() < 0.03
 		and (dot.material_override as StandardMaterial3D).billboard_mode == BaseMaterial3D.BILLBOARD_DISABLED)
+	laser.call(&"place", Vector3.ZERO, Vector3.FORWARD, 10.0, Vector3.BACK, true)
+	var far_size := dot.global_basis.z.length() if dot != null else 0.0
+	laser.call(&"place", Vector3.ZERO, Vector3.FORWARD, 1.0, Vector3.BACK, true)
+	var near_size := dot.global_basis.z.length() if dot != null else 1.0
+	suite._check("the dot keeps a few pixels at any range: 3 cm or more at 10 m, under 1 cm at 1 m (a 2.5 mm a metre dot vanished on a far wall, a 25 mm floor hid the sight up close; got %.4f, %.4f)" % [far_size, near_size],
+		far_size >= 0.03 and far_size <= 0.08 and near_size < 0.01)
 	suite._check("the first-person dot is on the world's layer, the beam on the view model's", dot != null and dot.layers == 1 and beam.layers == 1 << (view.view_layer - 1))
 	laser.call(&"place", Vector3.ZERO, Vector3.FORWARD, 100.0, Vector3.ZERO, false)
 	suite._check("a laser that hits nothing draws no dot", not dot.visible)

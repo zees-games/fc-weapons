@@ -12,11 +12,11 @@ var reach := 100.0
 var mask := 0xFFFFFFFF
 ## In first person the beam is drawn only this far from the gun (metres) and fades along it, as a long line from the eye reads as a stick.
 var first_person_beam := 0.6
-## The beam's half thickness and the dot's size per metre away (with its floor), in metres: a small spot, as a big glowing one
-## hid a red-dot's window and a target's head (the 2026-12-06 capture).
+## The beam's half thickness and the dot's size per metre away (with its floor), in metres: about the same few pixels at any range,
+## as a 25 mm floor drew a disc over a red-dot's window up close and 2.5 mm a metre vanished on a far wall (the 2026-12-06 captures).
 var beam_radius := 0.0012
-var dot_per_metre := 0.0025
-var dot_min := 0.012
+var dot_per_metre := 0.0055
+var dot_min := 0.004
 ## The render layers the dot is on in first person: the world's, as the view model's own layer is drawn over everything by its own camera.
 var world_layers := 1
 
@@ -34,9 +34,9 @@ static var _beam_material: StandardMaterial3D = null
 static var _dot_mesh: QuadMesh = null
 static var _dot_material: StandardMaterial3D = null
 
-## The laser's red, above 1 so the glow catches it; the dot less so, as its bloom grew it to a disc a hand wide.
+## The laser's red, above 1 so the glow catches it; the dot a little less, as its bloom grew it to a disc a hand wide.
 const RED := Color(4.0, 0.12, 0.06)
-const DOT_RED := Color(1.8, 0.08, 0.04)
+const DOT_RED := Color(3.0, 0.1, 0.05)
 
 
 ## A laser for a part whose emitter face is at [param at] in the part's space.
