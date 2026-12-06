@@ -12,10 +12,11 @@ var reach := 100.0
 var mask := 0xFFFFFFFF
 ## In first person the beam is drawn only this far from the gun (metres) and fades along it, as a long line from the eye reads as a stick.
 var first_person_beam := 0.6
-## The beam's half thickness and the dot's size per metre away (with its floor), in metres.
+## The beam's half thickness and the dot's size per metre away (with its floor), in metres: a small spot, as a big glowing one
+## hid a red-dot's window and a target's head (the 2026-12-06 capture).
 var beam_radius := 0.0012
-var dot_per_metre := 0.004
-var dot_min := 0.025
+var dot_per_metre := 0.0025
+var dot_min := 0.012
 ## The render layers the dot is on in first person: the world's, as the view model's own layer is drawn over everything by its own camera.
 var world_layers := 1
 
@@ -33,8 +34,9 @@ static var _beam_material: StandardMaterial3D = null
 static var _dot_mesh: QuadMesh = null
 static var _dot_material: StandardMaterial3D = null
 
-## The laser's red, above 1 so the glow catches it.
+## The laser's red, above 1 so the glow catches it; the dot less so, as its bloom grew it to a disc a hand wide.
 const RED := Color(4.0, 0.12, 0.06)
+const DOT_RED := Color(1.8, 0.08, 0.04)
 
 
 ## A laser for a part whose emitter face is at [param at] in the part's space.
@@ -56,11 +58,17 @@ func _enter_tree() -> void:
 		up = up.get_parent()
 
 
+## Builds the beam and dot once, deferred to the end of the frame that added the laser, so the view model's material and layer
+## pass over the part's meshes has run (it would put the first-person dot on the view model's layer) and no frame builds anything.
+func _ready() -> void:
+	build.call_deferred()
+
+
 func _process(_delta: float) -> void:
 	if not is_visible_in_tree():
 		return
 	if _beam == null:
-		_build()
+		return
 	if _space == null:
 		_space = get_world_3d().direct_space_state  # perf-lint: allow singleton_lookup once per entering the tree
 	var from := global_position
@@ -75,9 +83,10 @@ func _process(_delta: float) -> void:
 
 
 ## Draws the beam from [param from] along [param forward] for [param distance] metres and, on a hit, the dot there facing [param normal].
+## Does nothing before [method build].
 func place(from: Vector3, forward: Vector3, distance: float, normal: Vector3, landed: bool) -> void:
 	if _beam == null:
-		_build()
+		return
 	hit = landed
 	hit_point = from + forward * distance
 	var shown := minf(distance, first_person_beam) if _first_person else distance
@@ -90,11 +99,24 @@ func place(from: Vector3, forward: Vector3, distance: float, normal: Vector3, la
 	_dot.visible = landed
 	if landed:
 		var size := maxf(dot_min, distance * dot_per_metre)
-		# Off the surface by a little, so it never sinks into it; the material faces it to the eye.
-		_dot.global_transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * size), hit_point + normal * 0.01)
+		# Flat on the surface and off it by a little: a spot facing the eye sank half into a wall seen at a slant.
+		_dot.global_transform = Transform3D(_facing(normal) * Basis.from_scale(Vector3.ONE * size), hit_point + normal * 0.01)
 
 
-func _build() -> void:
+## A basis whose +Z (the quad's face) is [param normal].
+static func _facing(normal: Vector3) -> Basis:
+	var z := normal.normalized() if normal.length_squared() > 0.0001 else Vector3.BACK
+	var x := Vector3.UP.cross(z)
+	if x.length_squared() < 0.0001:
+		x = Vector3.RIGHT.cross(z)
+	x = x.normalized()
+	return Basis(x, z.cross(x), z)
+
+
+## Makes the beam, the dot and the ray query; once (later calls do nothing).
+func build() -> void:
+	if _beam != null:
+		return
 	_shared()
 	var layers := _part_layers()
 	_beam = MeshInstance3D.new()
@@ -105,16 +127,20 @@ func _build() -> void:
 	_dot.name = "Dot"
 	_dot.mesh = _dot_mesh
 	_dot.material_override = _dot_material
-	for node: MeshInstance3D in [_beam, _dot]:
-		node.top_level = true
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		node.layers = world_layers if node == _dot and _first_person else layers
-		node.sorting_offset = 100.0
-		add_child(node)
+	_hang(_beam, layers)
+	_hang(_dot, world_layers if _first_person else layers)
 	_query = PhysicsRayQueryParameters3D.new()
 	_query.collision_mask = mask
 	_query.collide_with_areas = false
 	_query.hit_from_inside = false
+
+
+func _hang(node: MeshInstance3D, layers: int) -> void:
+	node.top_level = true
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.layers = layers
+	node.sorting_offset = 100.0
+	add_child(node)
 
 
 ## The render layers of the laser part's own meshes (1 when it has none): who sees the part sees the beam.
@@ -149,7 +175,7 @@ static func _shared() -> void:
 	_dot_mesh = QuadMesh.new()
 	_dot_mesh.size = Vector2.ONE
 	_dot_material = _glow()
-	_dot_material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	_dot_material.albedo_color = DOT_RED
 	_dot_material.albedo_texture = _dot_texture()
 
 
