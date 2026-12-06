@@ -7,9 +7,9 @@
 			"id": "gamemann/fc-weapons",
 			"into": "addons/fc_weapons/assets/models",
 			"kind": "store",
-			"manifest_sha256": "ab33748e7011f3a321c7ef6906d3e3e2395e16a87c582fbbeaef3915eec003f2",
+			"manifest_sha256": "0e5277d7a7fa58e18867e969531319226b28e132014919f8bb9fdd2f17db4860",
 			"optional": false,
-			"version": "1.3.0"
+			"version": "1.4.85"
 		}
 	]
 }
