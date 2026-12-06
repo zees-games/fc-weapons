@@ -83,6 +83,7 @@ func cues() -> void:
 	suite._check("cues run in order inside 0..1 (%s)" % str(unsorted), unsorted.is_empty())
 	suite._check("ticking a reload fires each cue once, at most one tick late (%s)" % str(late.slice(0, 5)), late.is_empty())
 	_sniper_rounds(rows)
+	_turn_rate(rows)
 	var have := 0
 	for cue in ReloadCues.all_cues():
 		if GSWeaponSound.count(StringName("cue_%s" % cue)) > 0:
@@ -105,6 +106,47 @@ func _sniper_rounds(rows: Dictionary) -> void:
 	var rounds := bolt.props.filter(func(p: Dictionary) -> bool: return p.part == &"cartridge").size()
 	suite._check("the sniper's empty reload loads 5 single rounds, each with a clip_in and a clip_press cue (%d rounds, %d in, %d press)" % [rounds, ins, presses],
 		rounds == 5 and ins == 5 and presses == 5)
+
+
+## The shotgun's single-shell top-up runs 0.3 s and rolled the gun 66 degrees in three frames (20 a frame at 60 fps):
+## with the reload's length handed in, every gun's motion, a tube's top-up, three shells and a full load, turns at most
+## 12 degrees a 60 fps frame. Without a length the keys are the written ones.
+func _turn_rate(rows: Dictionary) -> void:
+	var Keys := preload("../addons/fc_weapons/view/aw_weapon_pose_keys.gd")
+	var fast: Array[String] = []
+	var runs := 0
+	var unbounded := 0.0
+	for role: StringName in rows:
+		if rows[role]["motion"] != "gun":
+			continue
+		var art := AwWeaponVisual.make(role)
+		AwArtDress.apply(art, rows[role])
+		if ReloadSequence.style_of(art) == &"generic":
+			continue
+		var anchors := ReloadSequence.anchors_for(Vector3.ZERO, Vector3(0, 0, -0.3), Vector3(0, 0, -0.6), null, art.reload.get("anchors", {}), Transform3D.IDENTITY)
+		var tube := ReloadSequence.style_of(art) == &"tube"
+		# [left, start share, seconds]: by the round 0.3 s to the first shell, 0.42 s each after; a magazine 1.2 s and 2.5 s.
+		var cases: Array = [[7, 1.0, 0.3], [5, 0.3 / 1.14, 1.14], [0, 0.3 / 3.24, 3.24]] if tube else [[7, 0.0, 1.2], [0, 0.0, 2.5]]
+		for c: Array in cases:
+			for bounded in [true, false]:
+				var seq := ReloadSequence.new()
+				seq.compose(art, anchors, 8, int(c[0]), float(c[1]), float(c[2]) if bounded else 0.0)
+				var frames := maxi(1, roundi(float(c[2]) * 60.0))
+				var worst := 0.0
+				var prev := Quaternion.IDENTITY
+				for f in frames + 1:
+					var q := Basis.from_euler(Keys.sample_field(seq.gun_keys, float(f) / frames, 2) * (PI / 180.0)).get_rotation_quaternion()
+					if f > 0:
+						worst = maxf(worst, rad_to_deg(prev.angle_to(q)))
+					prev = q
+				if bounded:
+					runs += 1
+					if worst > 12.0:
+						fast.append("%s left %d: %.1f" % [role, int(c[0]), worst])
+				elif role == &"shotgun" and int(c[0]) == 7:
+					unbounded = worst
+	suite._check("%d reloads with their length turn the gun at most 12 degrees a 60 fps frame (%s); the shotgun's top-up unbounded turned %.1f" % [runs, str(fast.slice(0, 5)), unbounded],
+		runs > 0 and fast.is_empty() and unbounded > 12.0)
 
 
 ## A magazine reload drops the old magazine on every reload by default (`cl_vm_reload_drop` 1) and works the action

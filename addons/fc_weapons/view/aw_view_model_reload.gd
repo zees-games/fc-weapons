@@ -88,7 +88,7 @@ var _cue_next := 0
 
 ## A reload began with [param left] of [param magazine] rounds in: plays the weapon's own phases, sized to what is there.
 ## [param start_share] is the part before the first round of a reload by the round. Off under `cl_vm_reload_detail` 0.
-func on_reload_begin(left: int, magazine: int, start_share: float = 0.0) -> void:
+func on_reload_begin(left: int, magazine: int, start_share: float = 0.0, seconds: float = 0.0) -> void:
 	_end_sequence()
 	if _art == null or _weapon == null or _holder == null or feel_rules.reload_detail <= 0.0:
 		return
@@ -103,7 +103,7 @@ func on_reload_begin(left: int, magazine: int, start_share: float = 0.0) -> void
 	var seq := ReloadSequence.new()
 	seq.drop_always = feel_rules.reload_drop >= 0.5
 	seq.charge_always = feel_rules.reload_charge >= 0.5
-	seq.compose(_art, anchors, magazine, left, start_share)
+	seq.compose(_art, anchors, magazine, left, start_share, seconds)
 	if seq.phases.is_empty():
 		return
 	_seq = seq

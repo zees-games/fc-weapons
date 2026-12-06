@@ -23,6 +23,9 @@ const GUN := {
 
 ## A prop's height above the hand that carries it, so it reads as held between the fingers.
 const CARRY := Vector3(0.0, 0.035, 0.0)
+## The fastest the gun may turn between two keys, in degrees a second on average: the keys are joined by a
+## Catmull-Rom curve, whose peak runs about half again over the average, so this keeps a 60 fps frame near 10 degrees.
+const TURN_RATE := 400.0
 ## Where a bolt gun's single rounds are taken from after the first: loops on the support side, just below and behind the port.
 const LOOPS := Vector3(-0.10, -0.08, 0.06)
 ## Gun length per style the parts are sized for; a model drawn at another size scales them with it.
@@ -57,6 +60,8 @@ var charged := false
 var _anchors: Dictionary = {}
 var _grip := Vector3.ZERO
 var _spec: Dictionary = {}
+## The reload's length in seconds (0 when the caller does not know it): bounds how far the gun turns between keys.
+var _seconds := 0.0
 
 
 ## The style a row names, else the one its art implies; "generic" only for an art with nothing to say.
@@ -123,7 +128,9 @@ static func anchors_for(grip: Vector3, fore: Vector3, muzzle: Vector3, well: Var
 
 ## Builds the sequence for [param art] with [param left] of [param magazine] rounds in it. [param start_share] is the part
 ## of the reload before the first round arrives, for a reload by the round (the arsenal's own timing); 0 otherwise.
-func compose(art: AwWeaponVisual, anchors: Dictionary, magazine: int, left: int, start_share: float = 0.0) -> void:
+## [param seconds] is how long the reload runs: a short one (a shotgun's single shell) turns the gun less, never faster.
+func compose(art: AwWeaponVisual, anchors: Dictionary, magazine: int, left: int, start_share: float = 0.0, seconds: float = 0.0) -> void:
+	_seconds = maxf(seconds, 0.0)
 	_spec = art.reload if art != null else {}
 	_anchors = anchors
 	_grip = anchors.get(&"grip", Vector3.ZERO)
@@ -410,12 +417,44 @@ func _finish() -> void:
 		left_keys.append([1.0, fore, Vector3.ZERO])
 		right_keys.append([1.0, Vector3.ZERO, Vector3.ZERO])
 		gun_keys.append([1.0, Vector3.ZERO, Vector3.ZERO])
+	_bound_turns()
 	for prop: Dictionary in props:
 		for s: Array in prop.segments:
 			s[0] = clampf(float(s[0]) / total, 0.0, 1.0)
 			s[1] = clampf(float(s[1]) / total, 0.0, 1.0)
 	if own_out.size() == 2:
 		own_out = [float(own_out[0]) / total, float(own_out[1]) / total]
+
+
+## With the reload's length known, a key the gun cannot reach at [constant TURN_RATE] is drawn back toward the key
+## before it (position with it), so a short reload tips the gun less instead of snapping it; the keys keep their times,
+## so rounds and props stay in step. The last key (home) never moves, so a pass back pulls the keys before it in.
+func _bound_turns() -> void:
+	if _seconds <= 0.0 or gun_keys.size() < 3:
+		return
+	for i in range(1, gun_keys.size() - 1):
+		_reach(gun_keys[i - 1], gun_keys[i])
+	for i in range(gun_keys.size() - 2, 0, -1):
+		_reach(gun_keys[i + 1], gun_keys[i])
+
+
+## Draws key [param to] toward key [param from] until the turn between them fits the time between them.
+func _reach(from: Array, to: Array) -> void:
+	var dt := absf(float(to[0]) - float(from[0])) * _seconds
+	var allowed := TURN_RATE * dt
+	var turn := _turn(from[2], to[2])
+	if turn <= allowed or turn <= 0.0:
+		return
+	var k := allowed / turn
+	to[1] = (from[1] as Vector3).lerp(to[1], k)
+	to[2] = (from[2] as Vector3).lerp(to[2], k)
+
+
+## Degrees between two gun rotations written as Euler degrees.
+static func _turn(a: Vector3, b: Vector3) -> float:
+	var qa := Basis.from_euler(a * (PI / 180.0)).get_rotation_quaternion()
+	var qb := Basis.from_euler(b * (PI / 180.0)).get_rotation_quaternion()
+	return rad_to_deg(qa.angle_to(qb))
 
 
 func _phase(name: StringName) -> Dictionary:
