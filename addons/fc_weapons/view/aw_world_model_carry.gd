@@ -194,7 +194,9 @@ func _fold_bipod(person: Object) -> void:
 	# Folded too unless the carrier is crouched: a standing carry draws the legs tucked under the gun, not splayed past the hips (FC judge, marksman carry).
 	var crouch: Variant = person.get(&"crouch_amount")
 	var stowed := 1.0 - smoothstep(0.4, 0.8, float(crouch)) if crouch != null else 0.0
-	var fold := maxf(smoothstep(0.25, 0.75, sprint), stowed)
+	# A figure that draws a carry has the gun held at the chest, where a deployed bipod reads as a broken silhouette: tucked there too.
+	var carried := 1.0 if person.get(&"carry") != null else 0.0
+	var fold := maxf(maxf(smoothstep(0.25, 0.75, sprint), stowed), carried)
 	# About the gun's sideways axis through the hinge: the legs' feet go from below it to behind it (the muzzle is -Z).
 	var swing := Transform3D(Basis(Vector3.RIGHT, FOLD_ANGLE * fold), Vector3.ZERO)
 	_bipod.transform = Transform3D(Basis(), _bipod_hinge) * swing * Transform3D(Basis(), -_bipod_hinge) * _bipod_rest
