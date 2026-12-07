@@ -2,24 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bbeqhvx7qtc04"
-path.s3tc="res://.godot/imported/marksman_4.png-578e07a15d39ebc1430121578c8f2453.s3tc.ctex"
+uid="uid://4bukjwohlk5v"
+path="res://.godot/imported/marksman_magazine_baseColor.jpg-58a4301dcc16db2b843cb97da8771915.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
-"md5": "c4b3dd4a4d06c2dc72809f7984fe2cad"
+"md5": "7f40fa8440956a535656bdfdeaf630de"
 }
 
 [deps]
 
-source_file="res://addons/fc_weapons/assets/models/marksman_4.png"
-dest_files=["res://.godot/imported/marksman_4.png-578e07a15d39ebc1430121578c8f2453.s3tc.ctex"]
+source_file="res://addons/fc_weapons/assets/models/marksman_magazine_baseColor.jpg"
+dest_files=["res://.godot/imported/marksman_magazine_baseColor.jpg-58a4301dcc16db2b843cb97da8771915.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

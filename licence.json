@@ -70,6 +70,13 @@
         "title": "Remington 870 (Sketchfab, CC BY 4.0; shells left out, forend split to a node and rescaled by tools/build_sf_rifles.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/marksman.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "8sianDude",
+        "url": "https://sketchfab.com/3d-models/fn-spr-a3g-9931c4b26dab4a878cdff7989731d25b",
+        "title": "FN SPR A3G (Sketchfab, CC BY 4.0; spare magazine, rounds and display plate left out, bolt split to a node and rescaled by tools/build_sf_rifles.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/derringer.glb"],
         "licence": "CC-BY-4.0",
         "author": "Alexandar Dushkov",

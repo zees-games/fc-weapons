@@ -555,11 +555,11 @@ def _rename_bolt(j, tag):
 
 DONE = {'minigun': minigun, 'rocket_launcher_alt': launcher, 'machine_pistol': machine_pistol, 'carbine': carbine}
 # second pass (the judge's remodel list): its own tag, so a model done in the first pass still takes it once
-DONE2 = {'marksman': marksman, 'drum_shotgun': drum_shotgun}
+DONE2 = {'drum_shotgun': drum_shotgun}
 DONE3 = {'bullpup': bullpup_v3, 'machine_pistol': machine_pistol_v3, 'drum_shotgun': drum_shotgun_v3, 'battle_rifle': battle_rifle_v3,
          'quad_rocket_launcher': quad_rocket_launcher_v3}
-DONE4 = {'marksman': marksman_v4}
-DONE5 = {'marksman': marksman_v5}
+DONE4 = {}
+DONE5 = {}
 
 
 def main(names):

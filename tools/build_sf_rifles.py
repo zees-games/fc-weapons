@@ -47,6 +47,11 @@ RECIPES = {
 	# split into loose pieces, the pump forend (y 1.38 to 3.42) is the slide. The two loose shell meshes are left out.
 	'pump_shotgun': {'length': 1.06, 'muzzle': '+Y', 'grip': (0.0, -1.6, 0.1), 'drop': ('Object_2', 'Object_3'),
 		'loose': ('Object_4',), 'boxes': {'shotgunpomp': ((-0.3, 1.38, 0.0), (0.3, 3.42, 0.6))}},
+	# FN SPR A3G by 8sianDude (CC-BY-4.0). Source: Z up, muzzle +Y, 9.57 units; 1.14 m real. The scope stays on the body (its own
+	# glass and rings). The spare magazine, the rounds and the display plate are left out; the bolt handle and the bolt body are the
+	# 'bolt' part (the loose island boxes below).
+	'marksman': {'length': 1.14, 'muzzle': '+Y', 'grip': (0.0, -2.3, 0.8), 'drop': ('Object_5',), 'loose': ('Object_6',),
+		'boxes': {'bolt': ((-0.05, -1.7, 0.5), (0.6, -1.3, 1.25)), 'drop': ((-1.0, -10.0, -1.0), (1.0, 10.0, 0.25))}},
 }
 
 args = sys.argv[sys.argv.index('--') + 1:]
