@@ -182,13 +182,16 @@ func _cycle_hand() -> Vector3:
 
 ## How far out (+x, away from the stock) the firing hand bows on its way between the grip and a turn-bolt's handle, at its
 ## widest halfway, in the hands' space: straight, the knuckles and wrist went through the stock's comb and cheek riser; bowed
-## up as well, the hand crossed the scope's rear bell.
-const _BOLT_ARC := Vector3(0.045, 0.0, 0.0)
+## up as well, the hand crossed the scope's rear bell, so it bows out and a little down, under the scope's eyepiece.
+const _BOLT_ARC := Vector3(0.06, -0.02, 0.0)
 
 ## Where the firing hand's anchor sits from the handle's knob while it works it, in the hands' space: out and below, so the
 ## fingers close on the knob from the side. On the knob itself the palm lay flat on top of the scope's rear bell; 3 cm out
-## and 2.5 cm down the knuckles still rose over the scope's tube on a low-mounted scope (FC judge, sniper).
-const _BOLT_GRASP := Vector3(0.045, -0.045, 0.0)
+## and 2.5 cm down the knuckles still rose over the scope's tube on a low-mounted scope (FC judge, sniper). The rifles' rows turn the
+## hand back against most of the handle's 60 degree lift (bolt_hand_turn -45): rolled with it the hand tipped over the
+## scope's eyepiece, rolled -130 it lay open palm up beside it (FC stills 2026-12-07); kept near the stock-wrist pose it
+## closes on the knob from the right with the palm toward the gun.
+const _BOLT_GRASP := Vector3(0.03, -0.03, 0.0)
 
 ## The firing hand through a turn-bolt's cycle ([method _grip_works_bolt]): off the grip over the recoil's beat, out round the
 ## stock to the handle, lifting it, drawing it back and pushing it home, turning it down, and back onto the grip by the next shot.
