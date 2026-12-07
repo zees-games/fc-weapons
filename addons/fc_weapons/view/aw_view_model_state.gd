@@ -255,12 +255,24 @@ func _grip_works_bolt() -> bool:
 	return _art != null and _art.bolt_lift != 0.0 and _art.cycle_style == &"bolt" and _art.cycle_at.length_squared() > 0.000001
 
 
-## Where in its cycle a hand-worked turn-bolt's stroke is at the cycle's [param f]: the whole lift, slide and turn down are done by
-## [constant _BOLT_DOWN_BY], so the hand rides the handle until it is turned down and locked ([method cycle_reach] lets go from 0.8)
-## and is back on the grip for the next shot; the handle no longer turns down by itself after the hand has gone.
-const _BOLT_DOWN_BY := 0.8
+## Where in its cycle a hand-worked turn-bolt's stroke is at the cycle's [param f]: the handle waits for the hand until
+## [constant _BOLT_ON] and the whole lift, slide and turn down are done by [constant _BOLT_DOWN_BY], so the hand rides the handle
+## until it is turned down and locked ([method bolt_reach] lets go from there) and is back on the grip for the next shot; the
+## handle no longer turns down by itself after the hand has gone. The hand's way out and back takes the stretches either side
+## (about a quarter second each on the sniper): over the support hand's 0.17 s it read at 4 fps as a hand that popped onto the
+## handle with no travel (FC judge 2026-12-07).
+const _BOLT_ON := 0.2
+const _BOLT_DOWN_BY := 0.7
 func _stroke_f(f: float) -> float:
-	return f / _BOLT_DOWN_BY if _grip_works_bolt() else f
+	return clampf((f - _BOLT_ON) / (_BOLT_DOWN_BY - _BOLT_ON), 0.0, 1.0) if _grip_works_bolt() and f > 0.0 and f < 1.0 else f
+
+
+## How much of the firing hand is on a turn-bolt's handle at the cycle's [param f]: out from the grip over the wait and up to
+## [constant _BOLT_ON], on it through the stroke, back to the grip from [constant _BOLT_DOWN_BY].
+static func bolt_reach(f: float, lead: float) -> float:
+	if f >= 1.0:
+		return 0.0
+	return smoothstep(-lead, _BOLT_ON, f) * (1.0 - smoothstep(_BOLT_DOWN_BY, 1.0, f))
 
 
 ## How much of the support hand is on the cycled part [param f] (the cycle's own 0 to 1, below 0 before it starts): it reaches

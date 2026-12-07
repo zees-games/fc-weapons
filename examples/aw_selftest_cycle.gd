@@ -225,12 +225,13 @@ func _lift_through_cycle() -> Dictionary:
 	view.on_used(shot)
 	var out := {"early": 0.0, "mid": 0.0, "slide_early": 0.0, "square": false, "turned_at_release": 0.0}
 	var axis := art.bolt_axis.normalized()
-	for i in 120:
-		view.advance(1.0 / 60.0)
+	# Sampled at 240 Hz: the stroke's first 0.03 is under a 60 Hz frame long now the hand has its own way out and back.
+	for i in 480:
+		view.advance(1.0 / 240.0)
 		var turn := rad_to_deg((rest.basis.inverse() * bolt.transform.basis).get_rotation_quaternion().get_angle())
 		var f: float = (view._cycle_t - view._cycle_wait) / view._cycle_len if view._cycle_t >= 0.0 else -1.0
-		if f >= 0.8:
-			# The hand lets go from 0.8 (cycle_reach): the handle must be down and locked by then, not turning on its own.
+		if f >= AwViewModel._BOLT_DOWN_BY:
+			# The hand lets go from _BOLT_DOWN_BY (bolt_reach): the handle must be down and locked by then, not turning on its own.
 			out.turned_at_release = maxf(out.turned_at_release, turn)
 		f = view._stroke_f(f) if f >= 0.0 else f
 		var slide := (bolt.transform * rest.affine_inverse() * art.bolt_pivot - art.bolt_pivot).dot(axis)

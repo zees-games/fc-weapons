@@ -196,7 +196,7 @@ const _BOLT_GRASP := Vector3(0.045, -0.045, 0.0)
 func _bolt_hand() -> Vector3:
 	var handle := _holder.transform * _art.cycle_at + _cycle_shift
 	var f := (_cycle_t - _cycle_wait) / _cycle_len
-	var w := cycle_reach(f, _cycle_wait / _cycle_len)
+	var w := bolt_reach(f, _cycle_wait / _cycle_len)
 	_bolt_w = w
 	_cycle_grip = 0.0  # the support hand's pinch; that hand stays on the fore-end here
 	return _grip_at.lerp(handle + _BOLT_GRASP, w) + _BOLT_ARC * sin(PI * w)
