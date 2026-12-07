@@ -3,7 +3,8 @@
 edges past 40 degrees. Import it from a script run by blender -b -P (the builder puts tools/ on sys.path)."""
 import bpy, bmesh, os, math
 
-SEG = 32
+SEG = int(os.environ.get('KIT_SEG', 32))  # the attachment builder raises it for high-poly output
+BOX_SEG = int(os.environ.get('KIT_BOX_SEG', 2))
 ROUND_SEG = 80
 MATS = {  # name -> (base colour, metallic, roughness, extra)
     'metal': ((0.30, 0.30, 0.32), 0.4, 0.45), 'dark': ((0.045, 0.045, 0.05), 0.0, 0.7), 'bore': ((0.0, 0.0, 0.0), 0.0, 1.0),
@@ -104,7 +105,7 @@ def chamfered_ring(r_out, length, r_in, mat, c=None, segs=SEG, teeth=0, depth=0.
     return lathe(prof, mat, segs, 'z', closed=True, teeth=teeth, depth=depth)
 
 
-def box(sx, sy, sz, mat, bevel=None, seg=2):
+def box(sx, sy, sz, mat, bevel=None, seg=BOX_SEG):
     b = bmesh.new()
     bmesh.ops.create_cube(b, size=1.0)
     for v in b.verts:

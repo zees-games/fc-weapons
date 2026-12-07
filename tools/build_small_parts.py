@@ -1,7 +1,7 @@
 """Models the small parts of this pack (the 11 attachments) as source GLBs for the shared texture bake.
 Run: blender -b -P tools/build_small_parts.py -- <out dir> [<name>...]   (no names: all)
 The attachments keep the layout of tools/make_attachments.gd PARTS (read from that file, so the sockets, optic lines and `*_glass` meshes stay
-where the game expects them); each part is rebuilt as a bevelled box or a chamfered lathe at 32 segments, then dressed: picatinny cross bars on
+where the game expects them); each part is rebuilt as a bevelled box or a chamfered lathe at KIT_SEG=128 KIT_BOX_SEG=10 (env, see blender_mesh_kit.py) for the high-poly attachments, then dressed: picatinny cross bars on
 rails, hex screws on mounts, knurled bands and dials, turret caps, seam rings on long tubes.
 Output: <out>/<name>.glb for every part (attachments by id). Textures come from addons/gs_weapon/tools/texbake/tex_pipeline.sh."""
 import bpy, bmesh, sys, os, re, math
@@ -83,6 +83,15 @@ def attachment(parts):
                     off = [0.0, 0.0, 0.0]
                     off[along] = sgn2 * 0.3 * L
                     ms.append(('%s_screw' % name, screw((pos[0] - sx / 2, pos[1] + off[1], pos[2] + off[2]), (-1, 0, 0), rs)))
+        if kind == 'tube' and mat == 'practice' and name == 'band':
+            # rivets round the painted band, seated on its rim (the band is a short fat drum)
+            r0 = size[0]
+            for i in range(28):
+                a = 2 * math.pi * i / 28
+                for dz in (-0.45, 0.45):
+                    sc = screw((r0, 0, 0), (1, 0, 0), 0.0016)
+                    sc.xf([('z', math.degrees(a))], (pos[0], pos[1], pos[2] + dz * 0.016))
+                    ms.append(('band_rivet', sc))
         if kind == 'tube' and name.startswith('turret') and not glass:
             r0 = size[0]
             cap = chamfered_ring(r0 * 1.32, 0.0026, r0 * 0.5, 'dark', segs=SEG, teeth=24, depth=0.06)
