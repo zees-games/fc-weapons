@@ -233,6 +233,17 @@ func bolt_hand_forward() -> Vector3:
 func bolt_hand_up() -> Vector3:
 	return _bolt_up
 
+
+## How far the firing hand has closed from its grip to the turn-bolt's hooked knob grip (0 off the bolt cycle), for a game
+## drawing its own arms (they have no `bolt_grip` to set here: [member _arms] is the model's own hidden one).
+func bolt_grip_amount() -> float:
+	return _bolt_w if _cycle_t >= 0.0 else 0.0
+
+
+## How far the support hand has closed to the bolt handle's pinch (0 off the cycle), with [method bolt_grip_amount].
+func cycle_grip_amount() -> float:
+	return _cycle_grip if _cycle_t >= 0.0 else 0.0
+
 ## The support hand's keys for a gun fed by hand ([member AwWeaponVisual.load_from]): bolt back, each round fetched, carried and pushed home, bolt closed. Built once per weapon.
 ## The round is drawn at the hand ([constant FEED_CARRY] above it) for the whole trip, because [method _animate_magazine] reads the hand and the two must not part.
 func _build_feed_keys(art: AwWeaponVisual) -> Array:
