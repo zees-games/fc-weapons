@@ -418,32 +418,32 @@ def rocket_round():
     """The reload round, dressed: a finer ogive, a yellow stencil band and a white one, a fuze cap with a ring seam, six rivets round the
     warhead joint, grooved motor tube with a seam, a swept nozzle bell and four bevelled fins with root fillets."""
     ms = [('warhead', y_solid([(0.0045, 0.4325), (0.0058, 0.4300), (0.0062, 0.4260), (0.0062, 0.4030), (0.0095, 0.4025), (0.0105, 0.4000),
-                               (0.0105, 0.3950)], 'steel', 48))]                                                              # fuse probe
+                               (0.0105, 0.3950)], 'steel', 40))]                                                              # fuse probe
     og = [(0.0105, 0.405)]
     for i in range(1, 13):                                                               # tangent ogive from the probe to the body
         t = i / 12.0
         og.append((0.0105 + (0.042 - 0.0105) * math.sin(t * math.pi / 2) ** 1.25, 0.405 - 0.105 * t))
-    ms.append(('warhead', y_solid(og, 'od', 64)))
-    ms.append(('warhead', y_solid([(0.0415, 0.301), (0.0415, 0.240), (0.038, 0.232), (0.031, 0.221), (0.024, 0.212), (0.021, 0.205)], 'od', 64)))
-    ms.append(('warhead', y_solid([(0.0430, 0.263), (0.0432, 0.262), (0.0432, 0.250), (0.0430, 0.249)], 'park', 64)))     # band
-    ms.append(('warhead', y_solid([(0.0422, 0.292), (0.0424, 0.291), (0.0424, 0.282), (0.0422, 0.281)], 'yellow', 64)))    # stencil band
-    ms.append(('warhead', y_solid([(0.0422, 0.274), (0.0424, 0.2735), (0.0424, 0.2685), (0.0422, 0.268)], 'white', 64)))   # second band
-    ms.append(('warhead', y_solid([(0.0420, 0.3105), (0.0422, 0.3100), (0.0422, 0.3085), (0.0420, 0.308)], 'steel', 64)))  # joint ring
+    ms.append(('warhead', y_solid(og, 'od', 40)))
+    ms.append(('warhead', y_solid([(0.0415, 0.301), (0.0415, 0.240), (0.038, 0.232), (0.031, 0.221), (0.024, 0.212), (0.021, 0.205)], 'od', 40)))
+    ms.append(('warhead', y_solid([(0.0430, 0.263), (0.0432, 0.262), (0.0432, 0.250), (0.0430, 0.249)], 'park', 40)))     # band
+    ms.append(('warhead', y_solid([(0.0422, 0.292), (0.0424, 0.291), (0.0424, 0.282), (0.0422, 0.281)], 'yellow', 40)))    # stencil band
+    ms.append(('warhead', y_solid([(0.0422, 0.274), (0.0424, 0.2735), (0.0424, 0.2685), (0.0422, 0.268)], 'white', 40)))   # second band
+    ms.append(('warhead', y_solid([(0.0420, 0.3105), (0.0422, 0.3100), (0.0422, 0.3085), (0.0420, 0.308)], 'steel', 40)))  # joint ring
     for k in range(12):                                                                  # rivets round the joint
         a = math.radians(30 * k)
         ms.append(('warhead', lathe([(0, 0.0010), (0.0010, 0.0008), (0.0016, 0.0), (0.0016, -0.0006), (0, -0.0006)], 'steel', 16, 'z')
                    .xf([('y', 90 - 30 * k)], (0.0421 * math.cos(a), 0.2995, 0.0421 * math.sin(a)))))
-    ms.append(('motor', y_solid([(0.021, 0.207), (0.0215, 0.205), (0.0215, 0.188), (0.021, 0.186)], 'steel', 64)))   # collar
-    ms.append(('motor', y_solid([(0.016, 0.188), (0.016, 0.030)], 'park', 64)))                                       # booster
+    ms.append(('motor', y_solid([(0.021, 0.207), (0.0215, 0.205), (0.0215, 0.188), (0.021, 0.186)], 'steel', 40)))   # collar
+    ms.append(('motor', y_solid([(0.016, 0.188), (0.016, 0.030)], 'park', 40)))                                       # booster
     for k in range(6):                                                                   # grooves along the booster
         y = 0.178 - 0.026 * k
-        ms.append(('motor', y_solid([(0.0165, y), (0.0166, y - 0.0005), (0.0166, y - 0.0035), (0.0165, y - 0.004)], 'steel', 64)))
+        ms.append(('motor', y_solid([(0.0165, y), (0.0166, y - 0.0005), (0.0166, y - 0.0035), (0.0165, y - 0.004)], 'steel', 40)))
     ns = [(0.017, 0.032)]
     for i in range(1, 9):
         t = i / 8.0
         ns.append((0.017 + 0.004 * t * t + 0.0005 * t, 0.032 - 0.032 * t))
-    ms.append(('motor', y_solid(ns, 'steel', 64)))                                                                    # nozzle bell
-    ms.append(('motor', y_solid([(0.0145, 0.0005), (0.0145, -0.0015)], 'core', 48)))                                  # throat
+    ms.append(('motor', y_solid(ns, 'steel', 40)))                                                                    # nozzle bell
+    ms.append(('motor', y_solid([(0.0145, 0.0005), (0.0145, -0.0015)], 'core', 40)))                                  # throat
     ms.append(('motor', y_solid([(0.0090, -0.0010), (0.0090, -0.0030), (0.0040, -0.0040)], 'steel', 32)))             # igniter plug
     for k in range(4):
         ms.append(('motor', box(0.026, 0.070, 0.0024, 'steel', 0.0006).xf(None, (0.029, 0.068, 0)).xf([('y', 45 + 90 * k)])))
