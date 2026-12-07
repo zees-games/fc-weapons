@@ -130,6 +130,40 @@ func _apply_shadows() -> void:
 		mesh.cast_shadow = mode
 
 
+## Matte copies of the imported materials, by the source material's instance id: made once per material, shared by every carrier.
+static var _matte_materials: Dictionary[String, BaseMaterial3D] = {}
+
+
+## Gives the model's surfaces [param art]'s `world_matte` finish as surface overrides (the imported materials stay as they are:
+## the first-person model shares them). Off (a negative `world_matte`) clears any override a spare kept from an earlier art.
+func _apply_matte(art: AwWeaponVisual) -> void:
+	if _weapon == null:
+		return
+	for mesh in _meshes(_weapon):
+		if mesh.mesh == null:
+			continue
+		for i in mesh.mesh.get_surface_count():
+			var source := mesh.mesh.surface_get_material(i)
+			mesh.set_surface_override_material(i, _matte_of(source, art.world_matte, art.world_matte_rough) if art.world_matte >= 0.0 else null)
+
+
+static func _matte_of(source: Material, metal: float, rough: float) -> Material:
+	# Glossy glass (a lens, metallic 0) mirrors the sky as much as bare metal does: it is dulled too.
+	if not (source is BaseMaterial3D) or ((source as BaseMaterial3D).metallic <= metal and (source as BaseMaterial3D).roughness >= rough):
+		return null
+	var key := "%d/%.3f/%.3f" % [source.get_instance_id(), metal, rough]  # perf-lint: allow string_build once per surface, when a model is dressed
+	if not _matte_materials.has(key):
+		var matte := source.duplicate() as BaseMaterial3D  # perf-lint: allow alloc once per source material, cached
+		# The maps scale these numbers, so they go too: a glossy texel under a high factor still mirrored the sky (a blue scope).
+		matte.metallic = minf(matte.metallic, metal)
+		matte.metallic_texture = null
+		matte.roughness = maxf(matte.roughness, rough)
+		matte.roughness_texture = null
+		matte.metallic_specular = minf(matte.metallic_specular, 0.3)
+		_matte_materials[key] = matte
+	return _matte_materials[key]
+
+
 func _meshes(node: Node) -> Array[MeshInstance3D]:
 	var out: Array[MeshInstance3D] = []
 

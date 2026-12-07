@@ -37,13 +37,13 @@ func run() -> void:
 	suite._check("the marksman's glb has a node named bipod", bipod != null)
 	if bipod != null:
 		var rest := bipod.transform
-		suite._check("it is unfolded at rest", bipod.scale == Vector3.ONE)
+		suite._check("it is unfolded and shown at rest", bipod.scale == Vector3.ONE and bipod.visible)
 		person.sprint_blend = 1.0
 		held.advance(1.0 / 60.0)
-		suite._check("a sprint folds it (swung back, still shown)", bipod.scale == Vector3.ONE and not bipod.transform.is_equal_approx(rest))
+		suite._check("a full sprint folds it (swung back, then not drawn)", bipod.scale == Vector3.ONE and not bipod.transform.is_equal_approx(rest) and not bipod.visible)
 		person.sprint_blend = 0.0
 		held.advance(1.0 / 60.0)
-		suite._check("it unfolds when the sprint ends", bipod.scale == Vector3.ONE and bipod.transform.is_equal_approx(rest))
+		suite._check("it unfolds and shows when the sprint ends", bipod.scale == Vector3.ONE and bipod.transform.is_equal_approx(rest) and bipod.visible)
 	var rifle := AwWorldModel.new()
 	person.add_child(rifle)
 	rifle.equip(suite._dressed(&"rifle"))

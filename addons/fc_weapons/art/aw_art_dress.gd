@@ -65,11 +65,7 @@ static func apply(art: AwWeaponVisual, row: Dictionary) -> void:
 	art.iron_sight = bool(view.get("iron", not view.has("aim")))
 	art.sight_red_dot = str(view.get("sight", "")) == "red_dot"
 	art.aim_eye_relief = SIGHT_RELIEF
-	# The third-person hold off the grip, for a gun whose length behind the grip runs into the body (`world_offset`,
-	# metres in the hand's frame) or that the carry holds nose-down (`world_rotation`, degrees); none is the bare grip.
-	art.world_offset = _vec(row.get("world_offset"), Vector3.ZERO)
-	art.world_rotation = _vec(row.get("world_rotation"), Vector3.ZERO)
-	art.world_scope = (row.get("world_scope", {}) as Dictionary).duplicate(true)
+	_world(art, row)
 	art.aim_rotation = Vector3.ZERO
 	art.view_scale = float(view.get("scale", 1.0))
 	art.view_drop = PackedStringArray(view.get("drop", []))
@@ -90,6 +86,17 @@ static func apply(art: AwWeaponVisual, row: Dictionary) -> void:
 		art.aim_offset = Vector3(-sight.x, -sight.y, -SIGHT_RELIEF - sight.z)
 
 	_aim_view(art, view)
+
+
+## The third-person look from the row: the hold off the grip, for a gun whose length behind the grip runs into the body
+## (`world_offset`, metres in the hand's frame) or that the carry holds nose-down (`world_rotation`, degrees), none being
+## the bare grip; the world scope; and `world_matte` (the metallic cap, -1 = the model's own) with its roughness floor.
+static func _world(art: AwWeaponVisual, row: Dictionary) -> void:
+	art.world_offset = _vec(row.get("world_offset"), Vector3.ZERO)
+	art.world_rotation = _vec(row.get("world_rotation"), Vector3.ZERO)
+	art.world_scope = (row.get("world_scope", {}) as Dictionary).duplicate(true)
+	art.world_matte = float(row.get("world_matte", -1.0))
+	art.world_matte_rough = float(row.get("world_matte_rough", 0.75))
 
 
 ## The row's zoom, scope look, arc on the way to the sight and own draw, from its `view`.

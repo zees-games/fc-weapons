@@ -191,6 +191,12 @@ static var _dress_script: Script = null
 ## `housing_sides`), for a model whose own scope is too small to read at range. Empty builds none.
 @export var world_scope: Dictionary = {}
 
+## The third-person model's metal at most this metallic and at least [member world_matte_rough] rough (-1 leaves the imported
+## materials). Dark metallic paint seen at range under an open sky mirrored it as a saturated blue, and lost the gun against a
+## dark vest as flat black; matte, its own dark grey shades with the light (FC carry judge 2026-12-07).
+@export var world_matte: float = -1.0
+@export var world_matte_rough: float = 0.75
+
 ## Where the firing hand's palm goes and where the bore ends, in the weapon model's own space; [constant Vector3.INF] measures them.
 @export var grip_socket: Vector3 = Vector3.INF
 @export var muzzle_socket: Vector3 = Vector3.INF

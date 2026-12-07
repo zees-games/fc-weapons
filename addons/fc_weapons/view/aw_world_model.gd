@@ -153,6 +153,7 @@ func _build_model(art: AwWeaponVisual) -> GSResult:
 			_attachments.append(housing)
 
 	_apply_shadows()
+	_apply_matte(art)
 	_support_local = _support_point_for(art)
 	_two_known = false
 	if not spared:

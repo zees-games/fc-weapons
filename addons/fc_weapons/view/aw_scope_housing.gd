@@ -21,6 +21,8 @@ const SIDES := 64
 const BODY_COLOR := Color(0.05, 0.052, 0.058)
 ## The lip round the glass: bright turned metal, which outlines the lens circle.
 const LIP_COLOR := Color(0.32, 0.33, 0.35)
+## The matte third-person body (`housing_matte`): a dark grey a shade lighter than [constant BODY_COLOR], so it still reads at range.
+const MATTE_COLOR := Color(0.085, 0.085, 0.08)
 
 static var _materials: Dictionary = {}
 
@@ -46,6 +48,8 @@ static func build(style: Dictionary) -> Node3D:
 	var mesh_node := MeshInstance3D.new()
 	mesh_node.name = "Body"
 	mesh_node.mesh = turn(profile, float(ocular[3]), sides)
+	if bool(style.get("housing_matte", false)):
+		mesh_node.material_override = _matte()
 	root.add_child(mesh_node)
 	return root
 
@@ -134,6 +138,21 @@ static func _material(lip: bool) -> StandardMaterial3D:
 		material.albedo_texture = _rings()
 		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	_materials[key] = material
+	return material
+
+
+## A third-person housing's finish (`housing_matte`): dark matte paint, no metal. Seen at range under an open sky the anodised
+## body's sheen read as a saturated blue tube (FC carry judge 2026-12-07); a matte body stays the dark grey of the gun.
+static func _matte() -> StandardMaterial3D:
+	if _materials.has("matte"):
+		return _materials["matte"]
+	var material := StandardMaterial3D.new()
+	material.albedo_color = MATTE_COLOR
+	material.metallic = 0.0
+	material.metallic_specular = 0.2
+	material.roughness = 0.9
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_materials["matte"] = material
 	return material
 
 

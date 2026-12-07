@@ -200,6 +200,9 @@ func _fold_bipod(person: Object) -> void:
 	# About the gun's sideways axis through the hinge: the legs' feet go from below it to behind it (the muzzle is -Z).
 	var swing := Transform3D(Basis(Vector3.RIGHT, FOLD_ANGLE * fold), Vector3.ZERO)
 	_bipod.transform = Transform3D(Basis(), _bipod_hinge) * swing * Transform3D(Basis(), -_bipod_hinge) * _bipod_rest
+	# Folded all the way it is not drawn: the swung legs still stood out of the fore-end as a spike from the front and hung
+	# below it from behind (FC carry judge 2026-12-07), and a folded bipod is not something an opponent reads at range.
+	_bipod.visible = fold < 0.999
 
 
 const FOLD_ANGLE := PI * 0.5
