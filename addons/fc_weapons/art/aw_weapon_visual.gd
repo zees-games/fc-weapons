@@ -100,6 +100,9 @@ static var _dress_script: Script = null
 ## A scope's zoom levels as fields of view in degrees against the 90 degree hip, widest first (an AWP 40 then 10, a scout 40 then 15);
 ## empty keeps the single [member aim_zoom]. The aim key `zoom_cycle` steps through them ([method AwViewModel.cycle_zoom]).
 @export var aim_zoom_levels: Array = []
+## Where the stock is cut off the body mesh so the aim can fade it out ({"node": mesh name, "z": model metres behind which a
+## triangle is stock}); empty leaves the gun whole. See [AwAdsStock].
+@export var ads_cut: Dictionary = {}
 
 ## Whether full aim looks through a scope: the model is hidden and the game draws a scope
 ## over the screen ([AwScopeOverlay]). For the long-range weapons.

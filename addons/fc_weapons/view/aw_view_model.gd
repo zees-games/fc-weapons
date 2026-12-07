@@ -482,6 +482,7 @@ func _apply_aim(f: float) -> void:
 	if _sight != null:
 		SightFit.fade(_sight, f)
 	_fade_rear_rings(f)
+	_fade_ads_stock(f)
 	if f <= 0.0:
 		_aim_node.transform = Transform3D.IDENTITY
 		_pose.pivot = hip.origin
@@ -542,6 +543,7 @@ func _fit_sight_line(art: AwWeaponVisual) -> void:
 			_set_clear(ring, 0.0)
 	_ring_fade = -1.0
 	_rear_rings = Describe.find_rear_rings(_weapon)
+	_ads_stock = AdsStock.split(_weapon, art.ads_cut)
 	var camera := get_parent() as Camera3D
 	var near := (camera.near if camera != null else 0.05) + NEAR_MARGIN
 	var dot := ads_rules.sight_dot_for(art.id) if ads_rules != null else float(AwAdsRules.SPECS["sight_dot"]["default"])

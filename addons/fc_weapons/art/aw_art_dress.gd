@@ -113,6 +113,8 @@ static func _aim_view(art: AwWeaponVisual, view: Dictionary) -> void:
 	if view.get("zoom_levels") is Array:
 		art.aim_zoom_levels = (view["zoom_levels"] as Array).duplicate()
 	art.aim_scoped = bool(view.get("scoped", false))
+	if view.get("ads_cut") is Dictionary:
+		art.ads_cut = (view["ads_cut"] as Dictionary).duplicate()
 	# The gun's own scope look (`scope`: overlay exports such as lens_circle and reticle_colour), set on the overlay by its follow().
 	if view.get("scope") is Dictionary:
 		art.scope_style = (view["scope"] as Dictionary).duplicate()

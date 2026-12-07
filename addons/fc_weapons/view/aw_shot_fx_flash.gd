@@ -26,7 +26,7 @@ const FLASH := {
 	&"carbine": {"size": 0.9, "light": 0.9, "petals": 2, "length": 0.9, "case": 0.039},
 	&"battle": {"size": 1.2, "light": 1.2, "petals": 3, "length": 1.1, "case": 0.051},
 	&"marksman": {"size": 1.3, "light": 1.3, "petals": 2, "length": 1.5, "case": 0.051},
-	&"lmg": {"size": 1.2, "light": 1.1, "petals": 3, "length": 1.1, "case": 0.045},
+	&"lmg": {"size": 1.2, "light": 0.6, "light_reach": 1.1, "petals": 3, "length": 1.1, "case": 0.045},
 	&"autoshot": {"size": 1.5, "light": 1.4, "petals": 4, "length": 0.9, "case": 0.055, "hull": true},
 	&"grenade": {"size": 1.6, "light": 1.5, "petals": 4, "length": 1.0},
 	&"rail": {"size": 1.1, "light": 1.2, "petals": 2, "length": 1.6},
@@ -213,6 +213,9 @@ func _flash_light(muzzle: Transform3D, size: float, profile: Dictionary, _parent
 	# First person without a view layer lights the world too: at 4.5 m it threw a big orange blob on the floor and walls
 	# away from the gun, read as a second flash. The gun and hands are inside a metre.
 	var reach := 4.5 * size
+	# A long gun's own stock sits 0.8 m behind the muzzle: a profile "light_reach" keeps the orange off it (the LMG's stock went gold on every shot).
+	if profile.has("light_reach"):
+		reach = minf(reach, float(profile["light_reach"]))
 	if first_person and first_person_layer <= 0:
 		reach = minf(reach, FIRST_PERSON_LIGHT_REACH)
 	var light: OmniLight3D = _lights.flash(at, Color(1.0, 0.72, 0.38), energy, reach, 0.06)

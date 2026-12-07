@@ -23,6 +23,8 @@ var _sight: Node3D = null
 var _rear_rings: Array[Node3D] = []
 ## The fade last drawn on [member _rear_rings] (-1 none yet), so the walk over their meshes runs only when it changes.
 var _ring_fade := -1.0
+## The stock split off the gun in hand ([AwAdsStock]), faded out by the aim; null for a gun with no cut.
+var _ads_stock: MeshInstance3D = null
 ## The aim the rings were last faded for, to tell a raise from a lower.
 var _ring_aim_last := 0.0
 

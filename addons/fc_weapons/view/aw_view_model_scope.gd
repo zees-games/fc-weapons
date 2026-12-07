@@ -21,6 +21,7 @@ var _style_ocular: Array = []
 var _style: Dictionary = {}
 
 const Describe := preload("aw_view_describe.gd")
+const AdsStock := preload("aw_ads_stock.gd")
 const ScopeView := preload("res://addons/gs_weapon/view/gs_weapon_scope_view.gd")
 
 ## The scope views: the scope as a lens on a normal screen, and the scope filling it.
@@ -124,9 +125,12 @@ func scope_arms_hide_at() -> float:
 	return _art.scope_arms_hide if _art != null and _art.scope_arms_hide >= 0.0 else scope_arms_hide
 
 
-## Whether a scoped weapon's arms are hidden: from [method scope_arms_hide_at] of the aim-in on.
+## Whether a scoped weapon's arms are hidden: from [method scope_arms_hide_at] of the aim-in on, and in the scope body view as soon
+## as the scope's surround starts to fade in, so the arms do not pop out half way through the overlay while the 3D scope is still drawn.
 func arms_hidden_by_scope() -> bool:
-	return _art != null and _aim_scoped() and _aim_fraction >= scope_arms_hide_at()
+	if _art == null or not _aim_scoped():
+		return false
+	return _aim_fraction >= scope_arms_hide_at() or (scope_body_active() and scope_fraction() > 0.0)
 
 
 ## Whether the weapon in hand is looked through (a scope), at any point of the aim-in.
@@ -263,6 +267,20 @@ func _fade_rear_rings(f: float) -> void:
 		if is_instance_valid(ring):
 			ring.visible = clear < 1.0
 			_set_clear(ring, clear)
+
+
+## The aim at which the split-off stock starts to fade, and at which it is gone.
+const ADS_STOCK_FADE_FROM := 0.1
+const ADS_STOCK_GONE_AT := 0.5
+
+
+## Fades the stock split off the gun ([AwAdsStock]) out as the aim comes in, so the butt does not fill the view at the sights.
+func _fade_ads_stock(f: float) -> void:
+	if _ads_stock == null or not is_instance_valid(_ads_stock):
+		return
+	var clear := smoothstep(ADS_STOCK_FADE_FROM, ADS_STOCK_GONE_AT, f)
+	_ads_stock.visible = clear < 1.0
+	_ads_stock.transparency = clear
 
 
 static func _set_clear(node: Node, clear: float) -> void:
