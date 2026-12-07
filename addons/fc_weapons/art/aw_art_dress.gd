@@ -90,13 +90,16 @@ static func apply(art: AwWeaponVisual, row: Dictionary) -> void:
 
 ## The third-person look from the row: the hold off the grip, for a gun whose length behind the grip runs into the body
 ## (`world_offset`, metres in the hand's frame) or that the carry holds nose-down (`world_rotation`, degrees), none being
-## the bare grip; the world scope; and `world_matte` (the metallic cap, -1 = the model's own) with its roughness floor.
+## the bare grip; the world scope; and `world_matte` (the metallic cap, -1 = the model's own) with its roughness floor,
+## specular cap and per-material tints.
 static func _world(art: AwWeaponVisual, row: Dictionary) -> void:
 	art.world_offset = _vec(row.get("world_offset"), Vector3.ZERO)
 	art.world_rotation = _vec(row.get("world_rotation"), Vector3.ZERO)
 	art.world_scope = (row.get("world_scope", {}) as Dictionary).duplicate(true)
 	art.world_matte = float(row.get("world_matte", -1.0))
 	art.world_matte_rough = float(row.get("world_matte_rough", 0.75))
+	art.world_matte_specular = float(row.get("world_matte_specular", 0.3))
+	art.world_tints = (row.get("world_tints", {}) as Dictionary).duplicate()
 
 
 ## The row's zoom, scope look, arc on the way to the sight and own draw, from its `view`.

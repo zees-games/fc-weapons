@@ -144,22 +144,26 @@ func _apply_matte(art: AwWeaponVisual) -> void:
 			continue
 		for i in mesh.mesh.get_surface_count():
 			var source := mesh.mesh.surface_get_material(i)
-			mesh.set_surface_override_material(i, _matte_of(source, art.world_matte, art.world_matte_rough) if art.world_matte >= 0.0 else null)
+			var tint: Color = art.world_tints.get(String(source.resource_name) if source != null else "", Color(0, 0, 0, 0))
+			mesh.set_surface_override_material(i, _matte_of(source, art.world_matte, art.world_matte_rough, art.world_matte_specular, tint) if art.world_matte >= 0.0 else null)
 
 
-static func _matte_of(source: Material, metal: float, rough: float) -> Material:
+## A matte copy of [param source], or null when it is already as matte and untinted; [param tint] (alpha 0 = none) replaces its base colour.
+static func _matte_of(source: Material, metal: float, rough: float, specular: float = 0.3, tint := Color(0, 0, 0, 0)) -> Material:
 	# Glossy glass (a lens, metallic 0) mirrors the sky as much as bare metal does: it is dulled too.
-	if not (source is BaseMaterial3D) or ((source as BaseMaterial3D).metallic <= metal and (source as BaseMaterial3D).roughness >= rough):
+	if not (source is BaseMaterial3D) or (tint.a <= 0.0 and (source as BaseMaterial3D).metallic <= metal and (source as BaseMaterial3D).roughness >= rough and (source as BaseMaterial3D).metallic_specular <= specular):
 		return null
-	var key := "%d/%.3f/%.3f" % [source.get_instance_id(), metal, rough]  # perf-lint: allow string_build once per surface, when a model is dressed
+	var key := "%d/%.3f/%.3f/%.3f/%s" % [source.get_instance_id(), metal, rough, specular, tint.to_html()]  # perf-lint: allow string_build once per surface, when a model is dressed
 	if not _matte_materials.has(key):
 		var matte := source.duplicate() as BaseMaterial3D  # perf-lint: allow alloc once per source material, cached
+		if tint.a > 0.0:
+			matte.albedo_color = tint
 		# The maps scale these numbers, so they go too: a glossy texel under a high factor still mirrored the sky (a blue scope).
 		matte.metallic = minf(matte.metallic, metal)
 		matte.metallic_texture = null
 		matte.roughness = maxf(matte.roughness, rough)
 		matte.roughness_texture = null
-		matte.metallic_specular = minf(matte.metallic_specular, 0.3)
+		matte.metallic_specular = minf(matte.metallic_specular, specular)
 		_matte_materials[key] = matte
 	return _matte_materials[key]
 

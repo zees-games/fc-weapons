@@ -196,6 +196,12 @@ static var _dress_script: Script = null
 ## dark vest as flat black; matte, its own dark grey shades with the light (FC carry judge 2026-12-07).
 @export var world_matte: float = -1.0
 @export var world_matte_rough: float = 0.75
+## The matte copy's specular at most this: a dark scope body still showed the open sky as a blue-grey sheen at 0.3 (FC carry
+## judge, marksman scope).
+@export var world_matte_specular: float = 0.3
+## The matte copy's base colour by the imported material's name (`part_scope`: Color), its texture kept: a near-black scope
+## body with a blue bias read slate blue against a tan gun under an open sky (FC carry judge, marksman scope). Empty tints none.
+@export var world_tints: Dictionary = {}
 
 ## Where the firing hand's palm goes and where the bore ends, in the weapon model's own space; [constant Vector3.INF] measures them.
 @export var grip_socket: Vector3 = Vector3.INF
