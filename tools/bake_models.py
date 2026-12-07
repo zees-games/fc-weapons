@@ -6,10 +6,10 @@ import bpy, sys, os, math, mathutils
 args = sys.argv[sys.argv.index('--') + 1:]
 srcs, dst = args[:-1], args[-1]
 # name -> (source file, scale, quarter turns about up so the muzzle ends at -Z, grip point in the source's glTF frame or None to keep its origin)
-M = {'smg': ('mac10.glb', 1.15, 1, None), 'rifle': ('ak47.glb', 1.15, 1, None), 'carbine': ('ak47variant.glb', 1.15, 1, None),
-     # Polyy's packs: about one unit long, centred, so the scale is the gun's length in metres.
-     'derringer': ('pocket_derringer_low.glb', 0.16, 1, (-0.25, 0.0, 0)),
-     'battle_rifle': ('semi_auto_service_rifle_low.glb', 1.0, 1, (-0.2, -0.03, 0)), 'burst_rifle': ('modern_tactical_carbine_low.glb', 0.8, 1, (-0.12, -0.08, 0))}
+M = {
+    # Empty: smg, rifle, carbine, derringer, battle_rifle and burst_rifle were baked here from the old Styloo and Polyy sources and are now
+    # rebuilt by tools/build_sf_rifles.py and tools/build_own_ak.py (CC-BY high-poly models). Add a new source model here.
+}
 
 
 def find(name):

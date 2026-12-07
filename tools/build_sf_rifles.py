@@ -64,7 +64,7 @@ RECIPES = {
 	'machine_pistol': {'length': 0.42, 'muzzle': '-Y', 'grip': (0.258, 3.80, 0.893),
 		'drop': ('minebea_pm_9.001', 'minebea_pm_9.002', 'minebea_pm_9.003')},
 	# AA-12 Redesign by Naudaff3D (CC-BY-4.0), the drum_shotgun. Source: Z up, muzzle +X, 14.98 units; 0.99 m real. No texture images
-	# (flat PBR material factors). The red dot and scope are left out (the pack seats its own sights); the drum is `drum_magazine`.
+	# (flat PBR material factors); tools/finish_drum_shotgun.py then gives it the procedural PBR finish (steel, receiver, polymer, rail). The red dot and scope are left out (the pack seats its own sights); the drum is `drum_magazine`.
 	'drum_shotgun': {'length': 0.99, 'muzzle': '+X', 'grip': (-2.3, 0.0, 2.3),
 		'parts': {'drum_magazine': ('Object_15', 'Object_16')},
 		'drop': ('Object_25', 'Object_26', 'Object_27', 'Object_28', 'Object_29')},

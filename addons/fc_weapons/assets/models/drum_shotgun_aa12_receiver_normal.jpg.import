@@ -2,26 +2,25 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cj3vainkfhpmc"
-path.s3tc="res://.godot/imported/pistol_2.png-d27933f0929bb8851cd3490744ae95d1.s3tc.ctex"
+uid="uid://c8ngysg8v1vbo"
+path="res://.godot/imported/drum_shotgun_aa12_receiver_normal.jpg-c22d611b8573f62665b1b1e4bae92ff4.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
-"md5": "5235c99e0ffa4bc06b31a37e669e3bbe"
+"md5": "ae9b16ecc166d0617a6c8405a01cabe2"
 }
 
 [deps]
 
-source_file="res://addons/fc_weapons/assets/models/pistol_2.png"
-dest_files=["res://.godot/imported/pistol_2.png-d27933f0929bb8851cd3490744ae95d1.s3tc.ctex"]
+source_file="res://addons/fc_weapons/assets/models/drum_shotgun_aa12_receiver_normal.jpg"
+dest_files=["res://.godot/imported/drum_shotgun_aa12_receiver_normal.jpg-c22d611b8573f62665b1b1e4bae92ff4.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
-compress/lossy_quality=0.9
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

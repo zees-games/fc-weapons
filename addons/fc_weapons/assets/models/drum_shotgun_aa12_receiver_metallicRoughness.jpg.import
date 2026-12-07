@@ -2,24 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://buyhhajkwcklp"
-path.s3tc="res://.godot/imported/pistol_1.jpg-ec4be1ce1c0cdb48b18f1e60d273c286.s3tc.ctex"
+uid="uid://cs5ukyxsg7mw7"
+path="res://.godot/imported/drum_shotgun_aa12_receiver_metallicRoughness.jpg-26a89d88777591c6b0160a623b176f39.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
-"md5": "7505c27c4dcc9b86154156de205ab6d1"
+"md5": "ffe2c64e4fccfed3835199d08eb9355f"
 }
 
 [deps]
 
-source_file="res://addons/fc_weapons/assets/models/pistol_1.jpg"
-dest_files=["res://.godot/imported/pistol_1.jpg-ec4be1ce1c0cdb48b18f1e60d273c286.s3tc.ctex"]
+source_file="res://addons/fc_weapons/assets/models/drum_shotgun_aa12_receiver_metallicRoughness.jpg"
+dest_files=["res://.godot/imported/drum_shotgun_aa12_receiver_metallicRoughness.jpg-26a89d88777591c6b0160a623b176f39.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
