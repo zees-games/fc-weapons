@@ -83,6 +83,8 @@ func _detach_magazine() -> void:
 ## Where the support hand holds [param art]'s model, in the holder's space: its own `support_grip`, else
 ## the fractions [member AwWeaponVisual.fore_along] and [member AwWeaponVisual.fore_up] over the mesh's bounds.
 func _support_point_for(art: AwWeaponVisual) -> Vector3:
+	if art.world_support_grip.is_finite():
+		return art.world_support_grip
 	if art.support_grip.is_finite():
 		return art.support_grip
 	if _weapon == null:

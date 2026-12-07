@@ -9,6 +9,9 @@ extends "aw_world_model_carry.gd"
 # No CHANNEL: a drawer. Its one failure, a model that will not load, is reported once by
 # AwModelCache and handed back as a GSResult; "nowhere to attach" is headless, not wrong.
 
+const _WorldScope := preload("aw_scope_housing.gd")
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_ENTER_TREE or what == NOTIFICATION_EXIT_TREE:
 		_draws_own_epoch = -1
@@ -140,6 +143,14 @@ func _build_model(art: AwWeaponVisual) -> GSResult:
 	# out at range, and thirty players each carrying one extra mesh they cannot see is
 	# thirty meshes being culled every frame for nothing.
 	_attachments.append_array(Dress.art_parts(art, _holder))
+	# A model whose own scope is a stub too small to read at range has a housing built over it (`world_scope`); on the
+	# holder, never under the weapon (a spare is reused), and freed with the attachments.
+	if not art.world_scope.is_empty() and DisplayServer.get_name() != "headless":
+		var housing := _WorldScope.build(art.world_scope)
+		if housing != null:
+			housing.transform = _weapon.transform * housing.transform
+			_holder.add_child(housing)
+			_attachments.append(housing)
 
 	_apply_shadows()
 	_support_local = _support_point_for(art)

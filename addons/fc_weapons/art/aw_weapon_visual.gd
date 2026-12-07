@@ -183,6 +183,14 @@ static var _dress_script: Script = null
 ## from [member fore_along] and [member fore_up] over the mesh's bounds.
 @export var support_grip: Vector3 = Vector3.INF
 
+## Where the third-person support hand goes, in the weapon model's own space, when the world model wants it somewhere
+## else than the first-person [member support_grip] (out on the fore-end, clear of the magazine). [constant Vector3.INF] keeps [member support_grip].
+@export var world_support_grip: Vector3 = Vector3.INF
+
+## A scope housing built on the third-person model ([code]view/aw_scope_housing.gd[/code]'s style: `ocular`, `housing`,
+## `housing_sides`), for a model whose own scope is too small to read at range. Empty builds none.
+@export var world_scope: Dictionary = {}
+
 ## Where the firing hand's palm goes and where the bore ends, in the weapon model's own space; [constant Vector3.INF] measures them.
 @export var grip_socket: Vector3 = Vector3.INF
 @export var muzzle_socket: Vector3 = Vector3.INF

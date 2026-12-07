@@ -69,6 +69,7 @@ static func apply(art: AwWeaponVisual, row: Dictionary) -> void:
 	# metres in the hand's frame) or that the carry holds nose-down (`world_rotation`, degrees); none is the bare grip.
 	art.world_offset = _vec(row.get("world_offset"), Vector3.ZERO)
 	art.world_rotation = _vec(row.get("world_rotation"), Vector3.ZERO)
+	art.world_scope = (row.get("world_scope", {}) as Dictionary).duplicate(true)
 	art.aim_rotation = Vector3.ZERO
 	art.view_scale = float(view.get("scale", 1.0))
 	art.view_drop = PackedStringArray(view.get("drop", []))
@@ -128,7 +129,7 @@ static func _loose_hold(art: AwWeaponVisual, view: Dictionary) -> void:
 
 ## A row's declared sockets (model space, 3-number arrays or vectors) and hand fractions, where the mesh bounds would be measured.
 static func _sockets(art: AwWeaponVisual, row: Dictionary) -> void:
-	for key: String in ["grip_socket", "muzzle_socket", "support_grip"]:
+	for key: String in ["grip_socket", "muzzle_socket", "support_grip", "world_support_grip"]:
 		var v: Variant = row.get(key)
 		if v is Array and (v as Array).size() == 3:
 			art.set(key, Vector3(float(v[0]), float(v[1]), float(v[2])))
