@@ -126,7 +126,9 @@ extends RefCounted
 #     with a bolt node, a stronger climb (3.0) and its own drawn kick. Additive.
 # 62: AwViewModel.bolt_hand_forward() / bolt_hand_up(), the firing hand's axes while it works a turn-bolt's handle (turned with
 #     the handle's lift and the art's bolt_hand_turn, Vector3.INF on the grip), for a game's own arms; art key bolt_hand_turn. Additive.
-const LEVEL := 62
+# 63: AwViewModelHands.bolt_grip_amount() / cycle_grip_amount(), how closed the firing and support hands are on a cycling bolt
+#     (0 outside a cycle), for a game's own arms. Additive.
+const LEVEL := 63
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,
