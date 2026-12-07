@@ -160,6 +160,10 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 		_add(petal, pfx)
 
 
+## Most muzzle-smoke puffs alive at once for the local gun. A puff lives 0.8 s, so a held heavy gun
+## would otherwise keep growing the pool; a shot past the cap draws no puff (the older ones still hang there).
+const MAX_MUZZLE_SMOKE := 4
+
 ## The slow heavy guns whose first-person shot leaves smoke at the muzzle: their flash is one frame in a
 ## second or more between shots, and a still or a 4 fps capture showed no shot at all (judge 2026-12-07).
 const SMOKE_CLASSES := [AwWeaponSound.SNIPER, AwWeaponSound.HEAVY, &"marksman", &"battle"]
@@ -170,13 +174,21 @@ const SMOKE_CLASSES := [AwWeaponSound.SNIPER, AwWeaponSound.HEAVY, &"marksman", 
 func _muzzle_smoke(muzzle: Transform3D, weapon_class: StringName) -> void:
 	if not SMOKE_CLASSES.has(weapon_class) or first_person_flash_scale <= 0.0:
 		return
+	# Capped: the puffs outlive the flash, and uncapped they took quads the impacts' prewarm counted on
+	# (headless_shot_nodes built a node mid-fire, 2026-12-07).
+	var puffs := 0
+	for fx in _live:
+		if fx.get("smoke", false):
+			puffs += 1
+	if puffs >= MAX_MUZZLE_SMOKE:
+		return
 	var forward := -muzzle.basis.z.normalized()
 	var smoke := _mesh(_quad_mesh(), _smoke_mat())
 	smoke.global_position = muzzle.origin + forward * 0.04
 	var size := 0.07 * first_person_flash_scale * randf_range(0.9, 1.1)
 	smoke.scale = Vector3.ONE * size
 	_on_view_layer(smoke)
-	_add(smoke, {"kind": &"mist", "life": 0.8, "size": size, "origin": smoke.global_position,  # perf-lint: allow alloc one per heavy shot, as every effect here
+	_add(smoke, {"kind": &"mist", "smoke": true, "life": 0.8, "size": size, "origin": smoke.global_position,  # perf-lint: allow alloc one per heavy shot, as every effect here
 		"drift": Vector3.UP * 0.1 + forward * 0.06})
 
 
