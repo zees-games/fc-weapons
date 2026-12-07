@@ -351,7 +351,11 @@ func _advance_wall(delta: float) -> void:
 	_wall.step(target, delta, w["stiffness"], w["damping"], w["lean_rate"])
 	if _wall.amount > 0.0:
 		var rest := _animated.global_position
-		_animated.transform = _wall.offset(feel_rules.wall_retract, feel_rules.wall_tilt, w["push"], w["nudge"], aim_fraction(), w["impulse"], lens_move_share()) * _animated.transform
+		# The tip turns the gun about its grip, not the eye: turned about the eye a 20 degree tip swung the whole rifle up and across
+		# the screen, out of the support hand's reach. The slide (back, up, aside) is along the view axes either way.
+		var slam := _wall.offset(feel_rules.wall_retract, feel_rules.wall_tilt, w["push"], w["nudge"], aim_fraction(), w["impulse"], lens_move_share())
+		var grip := (_animated.transform * _aim_node.transform * _holder.transform).origin if _aim_node != null and _holder != null else _animated.transform.origin
+		_animated.transform = Transform3D(Basis.IDENTITY, grip + slam.origin) * Transform3D(slam.basis, Vector3.ZERO) * Transform3D(Basis.IDENTITY, -grip) * _animated.transform
 		_keep_off_near_plane(rest)
 
 ## Slides the view model away from the eye until no part of the hands is nearer than the near plane plus a margin and no part of the weapon is cut by it where it shows
