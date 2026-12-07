@@ -32,6 +32,12 @@ static func kind_of(material_name: String) -> StringName:
 		return METAL
 	if n == "black" or n == "green":
 		return POLYMER
+	# The fitted attachments' (assets/attachments) own names: nickel hardware, moulded polymer, dark rubber and steel. Left
+	# unfinished they kept a metallic factor of 0.9 with nothing to reflect, which read as flat grey.
+	if n == "nickel":
+		return METAL
+	if n == "polymer" or n == "dark":
+		return POLYMER
 	return &""
 
 

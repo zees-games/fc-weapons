@@ -64,6 +64,12 @@ static func fit(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, dressed_lin
 	var built: bool = found[1]
 	if line.get("marked", false):
 		line.merge(dressed_line, true)
+	elif not dressed_line.is_empty() and not line.is_empty():
+		# A fitted optic is the sight: aim through its glass, and draw no built notch and ring (or dot) floating over the
+		# gun beside it, which read as a detached grey frame above the receiver.
+		line.merge(dressed_line, true)
+		line.post = false
+		built = false
 	if line.is_empty():
 		return {}
 	# The eye stands back far enough to keep the gun's back end past the near plane (a clip plane slices).
