@@ -43,6 +43,10 @@ RECIPES = {
 	# bipod legs are left out; the top cover, the belt rounds in the tray and the carry handle stay on the body (the belt reload
 	# places its hands by the view runtime's numbers, not by model nodes).
 	'lmg': {'length': 1.105, 'muzzle': '-Y', 'grip': (0.0, 0.41, 0.31), 'level': 'gee_low2', 'drop': ('BiL_low2', 'BiLegA_low2')},
+	# Remington 870 by a Sketchfab artist (CC-BY-4.0; see CREDITS.md). Source: Z up, muzzle +Y, 9.75 units; 1.06 m real. One merged mesh:
+	# split into loose pieces, the pump forend (y 1.38 to 3.42) is the slide. The two loose shell meshes are left out.
+	'pump_shotgun': {'length': 1.06, 'muzzle': '+Y', 'grip': (0.0, -1.6, 0.1), 'drop': ('Object_2', 'Object_3'),
+		'loose': ('Object_4',), 'boxes': {'shotgunpomp': ((-0.3, 1.38, 0.0), (0.3, 3.42, 0.6))}},
 }
 
 args = sys.argv[sys.argv.index('--') + 1:]

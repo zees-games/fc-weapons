@@ -63,6 +63,13 @@
         "title": "M60 (Sketchfab, CC BY 4.0; levelled and rescaled by tools/build_sf_rifles.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/pump_shotgun.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "8sianDude",
+        "url": "https://sketchfab.com/3d-models/remington-870-police-magnum-12-gauge-shotgun-eea11de7e9d24b6683962b8388c319eb",
+        "title": "Remington 870 (Sketchfab, CC BY 4.0; shells left out, forend split to a node and rescaled by tools/build_sf_rifles.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/derringer.glb"],
         "licence": "CC-BY-4.0",
         "author": "Alexandar Dushkov",

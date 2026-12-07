@@ -2,24 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://lqyy40povwsb"
-path.s3tc="res://.godot/imported/pump_shotgun_2.jpg-8101f3821c972f16574cf930c0198b0a.s3tc.ctex"
+uid="uid://crw2f2qkgvkxm"
+path="res://.godot/imported/pump_shotgun_R870_baseColor.jpg-7a63416926e85c7cdb1306f974c57fd3.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
-"md5": "869785077d9e04c2a3fc9a4e2079a550"
+"md5": "a5727465e95d82bc39331a7c992da0cc"
 }
 
 [deps]
 
-source_file="res://addons/fc_weapons/assets/models/pump_shotgun_2.jpg"
-dest_files=["res://.godot/imported/pump_shotgun_2.jpg-8101f3821c972f16574cf930c0198b0a.s3tc.ctex"]
+source_file="res://addons/fc_weapons/assets/models/pump_shotgun_R870_baseColor.jpg"
+dest_files=["res://.godot/imported/pump_shotgun_R870_baseColor.jpg-7a63416926e85c7cdb1306f974c57fd3.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

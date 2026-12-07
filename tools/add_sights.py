@@ -68,18 +68,9 @@ SPECS = {
     'quad_rocket_launcher': (0.1850, 0.364, -0.400, []),
     # Own hooded rear aperture (centre 0.110 at z -0.030) and own front post between ears (tip 0.110 at z -0.460): marks only.
     'rocket_launcher': (0.1100, -0.030, -0.460, []),
-    # Receiver top 0.094 at z 0.08 (0.088 at its edges, x 0.016), barrel 0.082-0.088 at z -0.42. The ghost ring hides at the hip, so
-    # the rear reads there by two ears on a flared base, their tops on the line, and the front by a brass bead topping the post.
-    'pump_shotgun': (0.1113, 0.080, -0.420, [
-        ('rear_base', taper((-0.0150, 0.0150, 0.072, 0.088, 0.0878), (-0.0235, 0.0235, 0.073, 0.087, 0.0953))),
-        ('rear_stem', box(-0.0060, 0.0060, 0.0893, 0.0973, 0.076, 0.084)),
-        ('rear_ring', ring(0.1113, 0.080, 0.016, 0.008, 0.008)),
-        ('rear_ear-1', box(-0.0225, -0.0175, 0.0953, 0.1113, 0.075, 0.085)),
-        ('rear_ear1', box(0.0175, 0.0225, 0.0953, 0.1113, 0.075, 0.085)),
-        ('front_post', box(-0.0021, 0.0021, 0.0822, 0.1088, -0.423, -0.417)),
-        ('front_ear-1', box(-0.0071, -0.0041, 0.0812, 0.1113, -0.423, -0.417)),
-        ('front_ear1', box(0.0041, 0.0071, 0.0812, 0.1113, -0.423, -0.417)),
-        ('front_bead', ring(0.1088, -0.420, 0.0025, 0.0003, 0.005))]),
+    # Remington 870 (8sianDude): receiver top 0.0721 (strip 7 mm wide, z -0.152 to -0.007), own front blade (tip 0.0751 at z -0.626).
+    # Two shoulders on the receiver strip lift the rear to the blade tip.
+    'pump_shotgun': (0.0751, -0.100, -0.626, notch(-0.100, 0.0700, 0.0751, 0.0022, 0.0036, 0.010)),
 }
 
 

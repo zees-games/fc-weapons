@@ -2,24 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bu5s7mtsocd2c"
-path.s3tc="res://.godot/imported/pump_shotgun_1.jpg-12e5856232e51932dedec7eab83357a5.s3tc.ctex"
+uid="uid://c61ku2xm4q5r2"
+path="res://.godot/imported/pump_shotgun_R870_emissive.jpg-7b29d7b7a74a7b3cf30c86df0d0b7ea7.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
-"md5": "a735ffb914821623034c60b6d11e0883"
+"md5": "2df1f3d97109c6ccbdbb672850b98dd4"
 }
 
 [deps]
 
-source_file="res://addons/fc_weapons/assets/models/pump_shotgun_1.jpg"
-dest_files=["res://.godot/imported/pump_shotgun_1.jpg-12e5856232e51932dedec7eab83357a5.s3tc.ctex"]
+source_file="res://addons/fc_weapons/assets/models/pump_shotgun_R870_emissive.jpg"
+dest_files=["res://.godot/imported/pump_shotgun_R870_emissive.jpg-7b29d7b7a74a7b3cf30c86df0d0b7ea7.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
