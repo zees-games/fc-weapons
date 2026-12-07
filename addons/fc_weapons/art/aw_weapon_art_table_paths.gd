@@ -6,8 +6,8 @@ extends RefCounted
 const ARMS_MODEL := "res://assets/arms/character-a.glb"
 ## The rigged arm [AwViewArms] draws by default (`style = &"rigged"`): one right arm with finger bones, built by art-src/arms/ from a CC0 base. Without the file the arms fall back to the code-built gloves, so a game that has not synced it loses nothing.
 const RIGGED_ARMS_MODEL := "res://assets/arms/arms-rigged.glb"
-## The frag grenade (Kenney Blaster Kit grenade-a, CC0), carried by this pack.
-const FRAG_GRENADE := "res://addons/fc_weapons/assets/models/frag_grenade/frag_grenade.glb"
+## The frag grenade (this pack's own model, tools/build_thrown_melee.py), carried by this pack.
+const FRAG_GRENADE := "res://addons/fc_weapons/assets/models/frag_grenade.glb"
 const MELEE := "res://assets/melee/"
 ## The real-world guns (kitbashed from CC0 Quaternius and Kenney parts by art-src/guns/): one file per role, the muzzle on -Z and the origin at the bounds' centre like the blasters, a magazine split off as `<role>_magazine.glb` where the source had one.
 const GUNS := "res://assets/low-poly-guns/"
