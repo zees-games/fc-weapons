@@ -89,6 +89,8 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 		id: StringName = &"", first_person: bool = false, follow: Callable = Callable()) -> void:
 	_pack_drew = false
 	_pack_node = null
+	if first_person:
+		_muzzle_smoke(muzzle, weapon_class)
 	if binbun_flash and _pack_flash(muzzle, size, weapon_class, id, first_person) and not _pack_drew:
 		return
 	# A pack flash drawn still gets the core and petals below: alone it was lost on a pale barrel (renders 2026-11).
@@ -156,6 +158,26 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 			pfx["follow"] = follow
 			pfx["rel"] = muzzle.affine_inverse() * petal.global_transform
 		_add(petal, pfx)
+
+
+## The slow heavy guns whose first-person shot leaves smoke at the muzzle: their flash is one frame in a
+## second or more between shots, and a still or a 4 fps capture showed no shot at all (judge 2026-12-07).
+const SMOKE_CLASSES := [AwWeaponSound.SNIPER, AwWeaponSound.HEAVY, &"marksman", &"battle"]
+
+
+## A grey puff left at the muzzle that drifts up and thins out over [code]0.8 s[/code]; world-placed, so it stays behind
+## as the gun kicks away. First person only: a remote shooter is read by its tracer and report.
+func _muzzle_smoke(muzzle: Transform3D, weapon_class: StringName) -> void:
+	if not SMOKE_CLASSES.has(weapon_class) or first_person_flash_scale <= 0.0:
+		return
+	var forward := -muzzle.basis.z.normalized()
+	var smoke := _mesh(_quad_mesh(), _smoke_mat())
+	smoke.global_position = muzzle.origin + forward * 0.04
+	var size := 0.07 * first_person_flash_scale * randf_range(0.9, 1.1)
+	smoke.scale = Vector3.ONE * size
+	_on_view_layer(smoke)
+	_add(smoke, {"kind": &"mist", "life": 0.8, "size": size, "origin": smoke.global_position,  # perf-lint: allow alloc one per heavy shot, as every effect here
+		"drift": Vector3.UP * 0.1 + forward * 0.06})
 
 
 ## Puts [param node] and everything under it that draws on [member first_person_layer] (nothing when it is 0).
@@ -333,6 +355,8 @@ func _mesh(mesh: Mesh, material: Material) -> MeshInstance3D:
 	var node := _meshes.acquire(mesh, Transform3D.IDENTITY, material)
 	node.top_level = true
 	node.transparency = 0.0
+	# A quad the view layer had (a first-person flash or smoke) is back on the world's: reused for an impact it drew only in the view.
+	node.layers = 1
 	return node
 
 

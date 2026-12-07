@@ -186,8 +186,9 @@ func _cycle_hand() -> Vector3:
 const _BOLT_ARC := Vector3(0.045, 0.0, 0.0)
 
 ## Where the firing hand's anchor sits from the handle's knob while it works it, in the hands' space: out and below, so the
-## fingers close on the knob from the side. On the knob itself the palm lay flat on top of the scope's rear bell.
-const _BOLT_GRASP := Vector3(0.03, -0.025, 0.0)
+## fingers close on the knob from the side. On the knob itself the palm lay flat on top of the scope's rear bell; 3 cm out
+## and 2.5 cm down the knuckles still rose over the scope's tube on a low-mounted scope (FC judge, sniper).
+const _BOLT_GRASP := Vector3(0.045, -0.045, 0.0)
 
 ## The firing hand through a turn-bolt's cycle ([method _grip_works_bolt]): off the grip over the recoil's beat, out round the
 ## stock to the handle, lifting it, drawing it back and pushing it home, turning it down, and back onto the grip by the next shot.

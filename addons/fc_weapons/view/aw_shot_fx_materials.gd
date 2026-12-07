@@ -11,6 +11,7 @@ static var _puff_material: StandardMaterial3D = null
 static var _hit_material: StandardMaterial3D = null
 static var _petal_material: StandardMaterial3D = null
 static var _mist_material: StandardMaterial3D = null
+static var _smoke_material: StandardMaterial3D = null
 static var _mark_material: StandardMaterial3D = null
 static var _brass_material: StandardMaterial3D = null
 static var _hull_material: StandardMaterial3D = null
@@ -175,6 +176,13 @@ static func _mist_mat() -> StandardMaterial3D:
 	return _mist_material
 
 
+## A heavy gun's muzzle smoke: a pale grey, mixed (smoke hides what is behind it, it does not glow).
+static func _smoke_mat() -> StandardMaterial3D:
+	if _smoke_material == null:
+		_smoke_material = _glow(Color(0.62, 0.6, 0.56, 0.55), true, false)
+	return _smoke_material
+
+
 ## A soft dark disc laid on the surface, not a billboard. Mixed, not added: added black is
 ## nothing at all.
 static func _mark_mat() -> StandardMaterial3D:
@@ -229,7 +237,7 @@ static func warm() -> Array:
 	return [
 		_streak_mesh(), _quad_mesh(), _shell_mesh_unit(), _soft_disc(),
 		_tracer_mat(), _beam_mat(), _flash_mat(), _spark_mat(), _puff_mat(), _petal_mat(),
-		_hit_mat(), _mist_mat(), _mark_mat(), _brass_mat(), _hull_mat(),
+		_hit_mat(), _mist_mat(), _smoke_mat(), _mark_mat(), _brass_mat(), _hull_mat(),
 	] + _over_warm()
 
 
