@@ -40,6 +40,9 @@ var _seq: ReloadSequence = null
 
 var _hands_frame: Node3D = null
 
+## The near-limit's share of the hands' life size, eased over frames ([method _place_hands]); 0 until the first frame.
+var _keep_eased: float = 0.0
+
 ## The recoil's carry of the hands in the gun's own space, and the node it is taken in ([method hands_kick]).
 var _hands_carry := Transform3D.IDENTITY
 var _hands_anchor: Node3D = null
@@ -81,7 +84,13 @@ func _place_hands() -> void:
 		var scale := AwHandsFrame.life_scale(to_holder, _art) / maxf(hands_scale, 0.01)
 		# Both hands: the support hand on a reload's prop, or a derringer's breech tipped up by a wall, came nearer than the grip.
 		var to_eye := transform * _animated.transform
+		var raw := scale
 		scale = AwHandsFrame.keep_distance(scale, minf((to_eye * grip).length(), (to_eye * fore).length()), hands_min_distance)
+		# The shrink the near limit asks for is eased in time: the support hand's distance to the eye jumps as the bolt cycles
+		# and the recoil kicks, and the glove changed size between frames (FC judge, sniper burst).
+		var keep := scale / maxf(raw, 0.0001)
+		_keep_eased = keep if _keep_eased <= 0.0 else lerpf(_keep_eased, keep, 1.0 - exp(-14.0 * get_process_delta_time()))
+		scale = raw * _keep_eased
 		scale = Stow.frame_scale(scale, _stow_w)
 		AwHandsFrame.place(_hands_frame, self, _animated, scale)
 		anchor = _hands_frame
