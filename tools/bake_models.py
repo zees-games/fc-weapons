@@ -11,11 +11,9 @@ M = {'pistol': ('pew.glb', 1.35, 1, None), 'smg': ('mac10.glb', 1.15, 1, None), 
      'ammo_box': ('ammobox_low.glb', 1.0, 0, None),
      'round_pistol': ('bulletPEW.glb', 1.0, 0, None), 'round_rifle': ('bullet1.glb', 1.0, 0, None), 'round_shell': ('bulletshotgun.glb', 1.0, 0, None), 'round_sniper': ('bulletsniper.glb', 1.0, 0, None),
      # Polyy's packs: about one unit long, centred, so the scale is the gun's length in metres.
-     'revolver': ('six_shot_revolver_low.glb', 0.32, 2, (0, -0.1, -0.22)), 'machine_pistol': ('machine_pistol_low.glb', 0.42, 2, (0, 0.0, -0.15)),
-     'derringer': ('pocket_derringer_low.glb', 0.16, 1, (-0.25, 0.0, 0)), 'bullpup': ('bullpup_rifle_low.glb', 0.75, 2, (0, -0.1, -0.1)),
+     'derringer': ('pocket_derringer_low.glb', 0.16, 1, (-0.25, 0.0, 0)), 
      'battle_rifle': ('semi_auto_service_rifle_low.glb', 1.0, 1, (-0.2, -0.03, 0)), 'burst_rifle': ('modern_tactical_carbine_low.glb', 0.8, 1, (-0.12, -0.08, 0)),
      'drum_shotgun': ('bullpup_box_shotgun_low.glb', 0.85, -1, (-0.05, -0.1, 0)),
-     'minigun': ('handheld_minigun_low.glb', 0.95, 0, (0, -0.05, 0.3)),
      'plasma_rifle': ('plasma_rifle_low.glb', 0.85, 0, (0, -0.08, 0.2)),
      # Blade along +Y (a melee model's forward is up), origin in the handle already.
      'knife': ('Knife.obj', 0.85, 0, None)}

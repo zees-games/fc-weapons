@@ -52,6 +52,17 @@ RECIPES = {
 	# 'bolt' part (the loose island boxes below).
 	'marksman': {'length': 1.14, 'muzzle': '+Y', 'grip': (0.0, -2.3, 0.8), 'drop': ('Object_5',), 'loose': ('Object_6',),
 		'boxes': {'bolt': ((-0.05, -1.7, 0.5), (0.6, -1.3, 1.25)), 'drop': ((-1.0, -10.0, -1.0), (1.0, 10.0, 0.25))}},
+	# M-134 minigun by Nik Vega (CC-BY-4.0). Source: skinned, Z up, muzzle -Y, 0.94 m. Armature applied; the bone-shape sphere is left out.
+	'minigun': {'length': 0.94, 'muzzle': '-Y', 'grip': (0.0, 0.115, 0.237), 'drop': ('Icosphere',)},
+	# Monster Hunter's .666 revolver by Mateusz Wolinski (CC-BY-4.0). Source: Z up, muzzle -X, 1005 units; 0.32 m real. The rosary
+	# beads hanging from the grip are left out; the drum is the `cylinder` part, the hammer the `bolt`.
+	'revolver': {'length': 0.32, 'muzzle': '-X', 'grip': (318.0, 0.0, -50.0), 'parts': {'cylinder': ('drum',), 'bolt': ('cock',)},
+		'drop': ('rosary', 'Sphere.018', 'Plane')},
+	# Bullpup assault rifle by hunter26 (CC-BY-4.0). Source tiny, long axis Y; 0.75 m real.
+	'bullpup': {'length': 0.75, 'muzzle': '-Y', 'grip': (0.006, 0.001, 0.0188), 'drop': ()},
+	# Minebea PM-9 by 8sianDude (CC-BY-4.0). Source long axis Y; spare magazines and loose rounds laid out beside it are left out.
+	'machine_pistol': {'length': 0.42, 'muzzle': '-Y', 'grip': (0.258, 3.80, 0.893),
+		'drop': ('minebea_pm_9.001', 'minebea_pm_9.002', 'minebea_pm_9.003')},
 }
 
 args = sys.argv[sys.argv.index('--') + 1:]
@@ -69,6 +80,11 @@ for o in [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith(
 	bpy.ops.mesh.select_all(action='SELECT')
 	bpy.ops.mesh.separate(type='LOOSE')
 	bpy.ops.object.mode_set(mode='OBJECT')
+# A skinned source (the minigun) is baked in its rest pose: the evaluated mesh replaces the armature-driven one.
+_dg = bpy.context.evaluated_depsgraph_get()
+for o in [o for o in bpy.data.objects if o.type == 'MESH' and any(m.type == 'ARMATURE' for m in o.modifiers)]:
+	o.data = bpy.data.meshes.new_from_object(o.evaluated_get(_dg))
+	o.modifiers.clear()
 meshes = [o for o in bpy.data.objects if o.type == 'MESH']
 LEVEL = Matrix.Identity(4)
 if 'level' in R:

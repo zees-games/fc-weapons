@@ -41,14 +41,12 @@ def notch(cz, y0, line, half_gap, half_w, depth):
 SPECS = {
     # Own rib top (0.0292 at z -0.020) and own front blade (tip 0.0291 at z -0.083): marks only.
     'derringer': (0.0291, -0.020, -0.083, []),
-    # Own topstrap notch (shoulders 0.1317, gap 3 mm) and own front blade (tip 0.1348): two caps lift the shoulders to the tip.
-    'revolver': (0.1348, -0.015, -0.220, [
-        ('rear_cap-1', box(-0.0065, -0.0017, 0.1300, 0.1348, -0.019, -0.011)),
-        ('rear_cap1', box(0.0017, 0.0065, 0.1300, 0.1348, -0.019, -0.011))]),
+    # Own hammer spur (top 0.047 at z 0.003) and own front blade (tip 0.045 at z -0.247): marks only.
+    'revolver': (0.0460, 0.003, -0.245, []),
     # Own rear drum (aperture ring 0.0997-0.1259 at z 0) and own hooded front post (tip 0.1245 at z -0.342): marks only.
     'smg': (0.1245, 0.000, -0.342, []),
-    # Own notch (shoulders 0.1674, floor 0.1635) and own front post between ears (0.1637): marks only.
-    'machine_pistol': (0.1640, -0.020, -0.202, []),
+    # Own flip-up rear aperture (top 0.093 at z -0.098) and own front post (0.078 at z -0.152): marks only.
+    'machine_pistol': (0.0850, -0.098, -0.152, []),
     # Own rear peep (top 0.0786 at z 0.03) and own front post in its ears (0.073 at z -0.41): marks only, on the peep centre.
     'burst_rifle': (0.0720, 0.033, -0.410, []),
     # Own rear drum (top 0.1123 at z 0.01) and own hooded front post (hood 0.1257 at z -0.54): marks only.
