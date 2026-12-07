@@ -1,5 +1,5 @@
 """Adds modelled detail parts to the shipped weapon GLBs in place (pure python + numpy, no Blender): minigun barrel clamps and bores, the launcher
-venturi, the lmg belt and a smaller ammo box, rear sights on lmg, machine_pistol and carbine;
+venturi, rear sights on machine_pistol and carbine (the lmg's belt and sight pass left with its low-poly model);
 second pass (aw_parts_v2): the marksman's smooth scope, the drum_shotgun's green smudges off its steel; third pass (aw_parts_v3): the bullpup's red
 dot in place of the tan block and a de-blotched 2k receiver albedo, the drum_shotgun's rebuilt sights, the machine_pistol's sights and slide
 detail, the battle_rifle's Loop-subdivided stock, the quad launcher's modelled end cap; fourth pass (aw_parts_v4): the marksman's bolt as its own node `bolt` (the source baked a
@@ -94,22 +94,6 @@ def degreen_tris(j, b, node, pred, dilate=3):
     return int(green.sum())
 
 
-def brown_tris(j, b, node):
-    """Boolean per triangle: the albedo under its UV centroid is orange-brown (rust, belt, wood)."""
-    import io
-    from PIL import Image
-    nd = next(n for n in j['nodes'] if n.get('name') == node)
-    pr = j['meshes'][nd['mesh']]['primitives'][0]
-    I = g.accessor(j, b, pr['indices']).reshape(-1, 3).astype(np.int64)
-    uv = g.accessor(j, b, pr['attributes']['TEXCOORD_0']).astype(np.float64)[I].mean(1)
-    ti = j['materials'][pr['material']]['pbrMetallicRoughness']['baseColorTexture']['index']
-    bv = j['bufferViews'][j['images'][j['textures'][ti]['source']]['bufferView']]
-    im = np.array(Image.open(io.BytesIO(bytes(b[bv['byteOffset']:bv['byteOffset'] + bv['byteLength']]))).convert('RGB')).astype(np.float64)
-    h, w, _ = im.shape
-    px = im[(uv[:, 1] % 1 * h).astype(int).clip(0, h - 1), (uv[:, 0] % 1 * w).astype(int).clip(0, w - 1)]
-    return (px[:, 0] > px[:, 2] * 1.25) & (px[:, 0] > 60)
-
-
 def mark(j, name, y=None):
     n = next((x for x in j['nodes'] if x.get('name') == name), None)
     if n and y is not None:
@@ -154,35 +138,6 @@ def launcher(j, b, p):
     p.cyl('part_blued', (0, cy, 0.475), 0.056, 0.092, 0.11, 'z', 40, False, inner=0.046)
     p.cyl('part_steel', (0, cy, 0.531), 0.094, 0.094, 0.008, 'z', 40, True, inner=0.082)
     p.cyl('part_black', (0, cy, 0.46), 0.046, 0.046, 0.004, 'z', 32)
-
-
-def lmg(j, b, p):
-    # the lmg mesh is in its own frame (x long axis, scene parent scales 1.05 and turns it); regions below are in that local frame
-    brown = brown_tris(j, b, 'geometry_0')
-
-    def fn(P, I):
-        # the belt blobs are the brown-albedo triangles inside the feed volume; remove them and the facets sharing their vertices
-        c = P[I].mean(1)
-        box = np.all((c > (-0.1, -0.01, -0.125)) & (c < (0.01, 0.116, 0.125)), 1)
-        hit = np.zeros(len(P), bool)
-        hit[I[box & brown].reshape(-1)] = True
-        kill = np.all((c > (-0.1, 0.0, -0.125)) & (c < (0.01, 0.1, 0.125)), 1) | (box & hit[I].any(1))
-        return P, I[~kill]
-    edit_mesh(j, b, 'geometry_0', fn)
-    # belt in the scene frame: brass rounds (axis across the gun) with steel links, laid in the box and rising to the feed tray
-    for y in (0.092, 0.108):
-        for i in range(7):
-            z = -0.275 + i * 0.0165
-            p.cyl('part_brass', (0, y, z), 0.0085, 0.0085, 0.07, 'x', 12)
-            p.cyl('part_steel', (0, y, z + 0.0082), 0.0035, 0.0035, 0.076, 'x', 6)
-    # feed cover closes the opening left where the belt blobs were
-    p.box('part_blued', (0, 0.205, -0.215), (0.086, 0.07, 0.125))
-    p.box('part_steel', (0, 0.243, -0.215), (0.09, 0.008, 0.13))
-    # rear sight: base plate and the two protective wings around the existing aperture
-    p.box('part_blued', (0, 0.343, -0.232), (0.04, 0.006, 0.05))
-    for s in (-1, 1):
-        p.box('part_blued', (s * 0.019, 0.358, -0.232), (0.004, 0.032, 0.03))
-    p.box('part_blued', (0, 0.372, -0.246), (0.042, 0.005, 0.006))
 
 
 def machine_pistol(j, b, p):
@@ -598,7 +553,7 @@ def _rename_bolt(j, tag):
                 n['name'] = 'bolt'
 
 
-DONE = {'minigun': minigun, 'rocket_launcher_alt': launcher, 'lmg': lmg, 'machine_pistol': machine_pistol, 'carbine': carbine}
+DONE = {'minigun': minigun, 'rocket_launcher_alt': launcher, 'machine_pistol': machine_pistol, 'carbine': carbine}
 # second pass (the judge's remodel list): its own tag, so a model done in the first pass still takes it once
 DONE2 = {'marksman': marksman, 'drum_shotgun': drum_shotgun}
 DONE3 = {'bullpup': bullpup_v3, 'machine_pistol': machine_pistol_v3, 'drum_shotgun': drum_shotgun_v3, 'battle_rifle': battle_rifle_v3,

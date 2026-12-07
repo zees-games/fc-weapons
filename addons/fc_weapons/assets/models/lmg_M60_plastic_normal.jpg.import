@@ -2,24 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://vcmosudaqhkr"
-path.s3tc="res://.godot/imported/lmg_1.jpg-37776482f1f5e373a9c9594030f00329.s3tc.ctex"
+uid="uid://287ox145djpp"
+path="res://.godot/imported/lmg_M60_plastic_normal.jpg-79a27368462b8952b66b2210119d4da2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
-"md5": "75bb174b86a19d17d897bf821257e4d4"
+"md5": "f848bbe0103c2ccbedd536ef8f9d8ecc"
 }
 
 [deps]
 
-source_file="res://addons/fc_weapons/assets/models/lmg_1.jpg"
-dest_files=["res://.godot/imported/lmg_1.jpg-37776482f1f5e373a9c9594030f00329.s3tc.ctex"]
+source_file="res://addons/fc_weapons/assets/models/lmg_M60_plastic_normal.jpg"
+dest_files=["res://.godot/imported/lmg_M60_plastic_normal.jpg-79a27368462b8952b66b2210119d4da2.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

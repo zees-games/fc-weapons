@@ -60,15 +60,10 @@ SPECS = {
         ('rear_ring', ring(0.1000, -0.030, 0.0060, 0.0026, 0.005)),
         ('front_tower', taper((-0.0035, 0.0035, -0.400, -0.384, 0.0560), (-0.0030, 0.0030, -0.398, -0.386, 0.0900))),
         ('front_post', taper((-0.0012, 0.0012, -0.394, -0.388, 0.0890), (-0.0008, 0.0008, -0.393, -0.388, 0.1000)))]),
-    # Carry handle top 0.352 at its back (z -0.23), own front post 0.300 at z -0.648: a peep on the handle and a tower over
-    # with ears on the native post.
-    'lmg': (0.3630, -0.232, -0.648, [
-        ('rear_base', taper((-0.012, 0.012, -0.240, -0.224, 0.3460), (-0.010, 0.010, -0.238, -0.226, 0.3540))),
-        ('rear_ring', ring(0.3630, -0.232, 0.0095, 0.0045, 0.008)),
-        ('front_tower', taper((-0.0120, 0.0120, -0.659, -0.637, 0.2400), (-0.0110, 0.0110, -0.654, -0.642, 0.3400))),
-        ('front_post', taper((-0.0018, 0.0018, -0.651, -0.645, 0.3390), (-0.0012, 0.0012, -0.650, -0.645, 0.3630))),
-        ('front_ear-1', box(-0.0105, -0.0070, 0.3390, 0.3660, -0.652, -0.644)),
-        ('front_ear1', box(0.0070, 0.0105, 0.3390, 0.3660, -0.652, -0.644))]),
+    # Own rear leaf (peep 0.160-0.176, centre 0.168 at z -0.151) and own front post (tip 0.162 at z -0.682, between ears at
+    # 0.156): a cap seated down in the post lifts its tip to the peep centre.
+    'lmg': (0.1680, -0.151, -0.682, [
+        ('front_post', taper((-0.0010, 0.0010, -0.6835, -0.6805, 0.1550), (-0.0008, 0.0008, -0.6830, -0.6810, 0.1680)))]),
     # Own hooded rear aperture (centre 0.185 at z 0.364) and own front post between guard ears (tip 0.185 at z -0.400): marks only.
     'quad_rocket_launcher': (0.1850, 0.364, -0.400, []),
     # Own hooded rear aperture (centre 0.110 at z -0.030) and own front post between ears (tip 0.110 at z -0.460): marks only.
@@ -238,6 +233,32 @@ def top_at(T, x, z):
     return best
 
 
+def hits_at(T, x, z):
+    """[(y, normal y)] where the vertical line at (x, z) crosses the model; the normal comes from the glTF (CCW) winding."""
+    out = []
+    for a, b, c in T:
+        d = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2])
+        if abs(d) < 1e-12:
+            continue
+        l1 = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / d
+        l2 = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / d
+        l3 = 1 - l1 - l2
+        if min(l1, l2, l3) >= -1e-9:
+            ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2])
+            out.append((l1 * a[1] + l2 * b[1] + l3 * c[1], ny))
+    return out
+
+
+def line_clear(T, z, line, gap=0.003):
+    """True when the sight line at z is in open air: nothing within `gap` of it, and the nearest surface above it (a carry
+    handle, a hood) faces down, so the line runs under the part rather than through the body."""
+    hits = hits_at(T, 0.0, z)
+    if any(abs(y - line) < gap for y, _ in hits):
+        return False
+    above = [h for h in hits if h[0] > line]
+    return not above or min(above)[1] < 0
+
+
 def faces(shape):
     """[(polygon verts, outward hint)]"""
     if shape[0] == 'frustum':
@@ -340,7 +361,7 @@ def run(path, name):
     for i in range(1, 20):
         z = rz + (fz - rz) * i / 20.0
         top = top_at(T, 0.0, z)
-        if top is not None and top > line + 0.0005:
+        if top is not None and top > line + 0.0005 and not line_clear(T, z, line):
             sys.exit('%s: model top %.4f at z %.3f is above the sight line %.4f' % (name, top, z, line))
     if parts:
         add_parts(j, bin_, parts, T, name)

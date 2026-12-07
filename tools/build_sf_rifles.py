@@ -38,6 +38,11 @@ RECIPES = {
 	# Double derringer by Alexandar Dushkov (CC-BY-4.0). Source: Z up, muzzle -X, 0.917 units; 0.124 m real. One body node:
 	# the reload breaks the barrels open by the view runtime's launcher style.
 	'derringer': {'length': 0.124, 'muzzle': '-X', 'grip': (0.2, 0.0, 0.1), 'drop': ()},
+	# M60 by Matej Ondra (CC-BY-4.0), the lmg. Source: Z up, muzzle -Y, 1.108 units; 1.105 m real. Its nodes carry a yaw and pitch
+	# tilt: `level` names the node whose rotation is taken out first (the grip point is in that levelled frame). The deployed
+	# bipod legs are left out; the top cover, the belt rounds in the tray and the carry handle stay on the body (the belt reload
+	# places its hands by the view runtime's numbers, not by model nodes).
+	'lmg': {'length': 1.105, 'muzzle': '-Y', 'grip': (0.0, 0.41, 0.31), 'level': 'gee_low2', 'drop': ('BiL_low2', 'BiLegA_low2')},
 }
 
 args = sys.argv[sys.argv.index('--') + 1:]
@@ -56,6 +61,10 @@ for o in [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith(
 	bpy.ops.mesh.separate(type='LOOSE')
 	bpy.ops.object.mode_set(mode='OBJECT')
 meshes = [o for o in bpy.data.objects if o.type == 'MESH']
+LEVEL = Matrix.Identity(4)
+if 'level' in R:
+	ref = next(o for o in meshes if o.name.startswith(R['level']))
+	LEVEL = ref.matrix_world.to_quaternion().to_matrix().to_4x4().inverted()
 lo = [min((o.matrix_world @ v.co)[i] for o in meshes for v in o.data.vertices) for i in range(3)]
 hi = [max((o.matrix_world @ v.co)[i] for o in meshes for v in o.data.vertices) for i in range(3)]
 
@@ -84,9 +93,9 @@ turn = {'-Y': Matrix.Rotation(math.pi, 4, 'Z'), '+Y': Matrix.Identity(4), '-X': 
 	'+X': Matrix.Rotation(math.pi / 2, 4, 'Z')}[axis]
 keep = [o for o in meshes if part_of(o) is not None]
 ax = 1 if axis.endswith('Y') else 0
-span = max((o.matrix_world @ v.co)[ax] for o in keep for v in o.data.vertices) - min((o.matrix_world @ v.co)[ax] for o in keep for v in o.data.vertices)
+span = max((LEVEL @ o.matrix_world @ v.co)[ax] for o in keep for v in o.data.vertices) - min((LEVEL @ o.matrix_world @ v.co)[ax] for o in keep for v in o.data.vertices)
 S = R['length'] / span
-TO_GUN = Matrix.Scale(S, 4) @ turn @ Matrix.Translation(-Vector(R['grip']))
+TO_GUN = Matrix.Scale(S, 4) @ turn @ Matrix.Translation(-Vector(R['grip'])) @ LEVEL
 
 groups = {}
 for o in meshes:

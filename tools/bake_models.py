@@ -15,7 +15,7 @@ M = {'pistol': ('pew.glb', 1.35, 1, None), 'smg': ('mac10.glb', 1.15, 1, None), 
      'derringer': ('pocket_derringer_low.glb', 0.16, 1, (-0.25, 0.0, 0)), 'bullpup': ('bullpup_rifle_low.glb', 0.75, 2, (0, -0.1, -0.1)),
      'battle_rifle': ('semi_auto_service_rifle_low.glb', 1.0, 1, (-0.2, -0.03, 0)), 'burst_rifle': ('modern_tactical_carbine_low.glb', 0.8, 1, (-0.12, -0.08, 0)),
      'drum_shotgun': ('bullpup_box_shotgun_low.glb', 0.85, -1, (-0.05, -0.1, 0)), 'marksman': ('bolt_action_sniper_rifle_low.glb', 1.1, 1, (-0.3, -0.05, 0)),
-     'minigun': ('handheld_minigun_low.glb', 0.95, 0, (0, -0.05, 0.3)), 'lmg': ('belt_fed_light_machine_gun_low.glb', 1.05, 1, (-0.25, -0.08, 0)),
+     'minigun': ('handheld_minigun_low.glb', 0.95, 0, (0, -0.05, 0.3)),
      'plasma_rifle': ('plasma_rifle_low.glb', 0.85, 0, (0, -0.08, 0.2)),
      # Blade along +Y (a melee model's forward is up), origin in the handle already.
      'knife': ('Knife.obj', 0.85, 0, None)}
@@ -29,7 +29,7 @@ def find(name):
     return None
 
 
-only = set(filter(None, os.environ.get('AW_ONLY', '').split(',')))  # AW_ONLY=bullpup,lmg bakes just those
+only = set(filter(None, os.environ.get('AW_ONLY', '').split(',')))  # AW_ONLY=bullpup,marksman bakes just those
 for name, (s, sc, rot, grip) in M.items():
     if only and name not in only:
         continue

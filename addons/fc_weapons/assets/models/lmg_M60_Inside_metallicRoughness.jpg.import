@@ -2,24 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b1pucf8yaaaer"
-path.s3tc="res://.godot/imported/lmg_0.jpg-0a5cc99c1dd14b202fa01e400fa8414a.s3tc.ctex"
+uid="uid://bqijbjxqjlk4g"
+path="res://.godot/imported/lmg_M60_Inside_metallicRoughness.jpg-2c899994fefd5a7e613d01d473badc34.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
-"md5": "7e22e6ad0f35e4f852811a8324c1ef46"
+"md5": "9d12fa5d58498b97ec1336ea1136673b"
 }
 
 [deps]
 
-source_file="res://addons/fc_weapons/assets/models/lmg_0.jpg"
-dest_files=["res://.godot/imported/lmg_0.jpg-0a5cc99c1dd14b202fa01e400fa8414a.s3tc.ctex"]
+source_file="res://addons/fc_weapons/assets/models/lmg_M60_Inside_metallicRoughness.jpg"
+dest_files=["res://.godot/imported/lmg_M60_Inside_metallicRoughness.jpg-2c899994fefd5a7e613d01d473badc34.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
