@@ -86,6 +86,6 @@ func run() -> void:
 		var spec: Dictionary = props[k]
 		prop_ok = prop_ok and not (spec.shapes as Array).is_empty() and _range(by.reload, "prop.%s" % str(k)) >= 0.0 and _range(by.reload, "prop.%s.visible" % str(k)) >= 0.0
 	_ok(prop_ok, "a reload bakes the parts it builds in code (shapes plus transform, scale and visibility tracks)")
-	var alt := Bake.new().bake(suite, &"sniper", defs[&"sniper"], "sniper_rifle")
-	_ok(alt.model == "sniper_rifle" and alt.asset != sc.asset and alt.clips.size() == sc.clips.size(), "an alias bakes on its own model file with the same clips")
+	var alt := Bake.new().bake(suite, &"sniper", defs[&"sniper"], "marksman")
+	_ok(alt.model == "marksman" and alt.asset != sc.asset and alt.clips.size() == sc.clips.size(), "an alias bakes on its own model file with the same clips")
 	suite._end()

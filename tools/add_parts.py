@@ -1,7 +1,6 @@
-"""Adds modelled detail parts to the shipped weapon GLBs in place (pure python + numpy, no Blender): minigun barrel clamps and bores, the launcher
-venturi, rear sights on machine_pistol and carbine (the lmg's belt and sight pass left with its low-poly model);
-second pass (aw_parts_v2): the marksman's smooth scope, the drum_shotgun's green smudges off its steel; third pass (aw_parts_v3): the bullpup's red
-dot in place of the tan block and a de-blotched 2k receiver albedo, the drum_shotgun's rebuilt sights, the machine_pistol's sights and slide
+"""Adds modelled detail parts to the shipped weapon GLBs in place (pure python + numpy, no Blender): minigun barrel clamps and bores, rear sights on machine_pistol and carbine (the lmg's belt and sight pass left with its low-poly model);
+second pass (aw_parts_v2): the marksman's smooth scope; third pass (aw_parts_v3): the bullpup's red
+dot in place of the tan block and a de-blotched 2k receiver albedo, the machine_pistol's sights and slide
 detail, the battle_rifle's Loop-subdivided stock, the quad launcher's modelled end cap; fourth pass (aw_parts_v4): the marksman's bolt as its own node `bolt` (the source baked a
 mirrored handle into both sides of the receiver, so nothing could cycle it). Parts are plain-material meshes named aw_part_*
 (see glb_parts.py); the glb's asset.extras.aw_parts marks a model as done, so a second run does nothing.
@@ -133,11 +132,6 @@ def minigun(j, b, p):
         p.cyl('part_blued', (s * 0.126, cy, -0.60), 0.008, 0.008, 0.016, 'x', 12)
 
 
-def launcher(j, b, p):
-    cy = -0.016
-    p.cyl('part_blued', (0, cy, 0.475), 0.056, 0.092, 0.11, 'z', 40, False, inner=0.046)
-    p.cyl('part_steel', (0, cy, 0.531), 0.094, 0.094, 0.008, 'z', 40, True, inner=0.082)
-    p.cyl('part_black', (0, cy, 0.46), 0.046, 0.046, 0.004, 'z', 32)
 
 
 def machine_pistol(j, b, p):
@@ -179,12 +173,6 @@ def marksman(j, b, p):
         p.cyl('part_steel', (0.019, 0.152, z), 0.0045, 0.0045, 0.006, 'x', 12)
 
 
-def drum_shotgun(j, b, p):
-    """Only the pistol grip and the foregrip are olive polymer; the green smudges on the steel receiver and stock block go grey."""
-    def steel(C):
-        grips = (C[:, 1] < 0.105) & (((C[:, 2] > -0.25) & (C[:, 2] < -0.13)) | ((C[:, 2] > -0.12) & (C[:, 2] < 0.19)))
-        return ~grips
-    print('drum_shotgun degreened texels', degreen_tris(j, b, 'geometry_0', steel))
 
 
 # ---- third pass helpers ----
@@ -446,22 +434,6 @@ def machine_pistol_v3(j, b, p):
     p.box('part_steel', (0.02605, 0.14, -0.09), (0.0003, 0.01, 0.026))     # bolt face in the port
 
 
-def drum_shotgun_v3(j, b, p):
-    """The source's faceted sight blocks (and the block between them) go; a protected front post and a ghost-ring rear
-    sight, both with round-topped ears."""
-    cut_world(j, b, 'geometry_0', lambda C: (C[:, 1] > 0.256) & (np.abs(C[:, 0]) < 0.04) & (C[:, 2] > -0.255) & (C[:, 2] < -0.083))
-    p.box('part_blued', (0, 0.264, -0.216), (0.068, 0.02, 0.07))             # front base
-    p.box('part_blued', (0, 0.26, -0.161), (0.05, 0.012, 0.042))            # bridge to the rear base
-    for s in (-1, 1):
-        p.box('part_blued', (s * 0.015, 0.284, -0.2155), (0.008, 0.02, 0.03))
-        p.cyl('part_blued', (s * 0.015, 0.293, -0.2155), 0.004, 0.004, 0.03, 'z', 16)
-    p.box('part_blued', (0, 0.274, -0.2155), (0.005, 0.022, 0.008))          # post, top 0.285
-    p.box('part_blued', (0, 0.265, -0.111), (0.068, 0.022, 0.06))            # rear base
-    p.cyl('part_blued', (0, 0.284, -0.116), 0.011, 0.011, 0.008, 'z', 32, True, inner=0.0075)   # ghost ring
-    for s in (-1, 1):
-        p.box('part_blued', (s * 0.0185, 0.284, -0.116), (0.007, 0.024, 0.03))
-        p.cyl('part_blued', (s * 0.0185, 0.296, -0.116), 0.0035, 0.0035, 0.03, 'z', 16)
-    sight_marks(j, 0.2842, -0.116, -0.2155)   # ring centre to post top; the ears stand above the line
 
 
 def battle_rifle_v3(j, b, p):
@@ -553,10 +525,10 @@ def _rename_bolt(j, tag):
                 n['name'] = 'bolt'
 
 
-DONE = {'rocket_launcher_alt': launcher, 'carbine': carbine}
+DONE = {'carbine': carbine}
 # second pass (the judge's remodel list): its own tag, so a model done in the first pass still takes it once
-DONE2 = {'drum_shotgun': drum_shotgun}
-DONE3 = {'drum_shotgun': drum_shotgun_v3, 'battle_rifle': battle_rifle_v3,
+DONE2 = {}
+DONE3 = {'battle_rifle': battle_rifle_v3,
          'quad_rocket_launcher': quad_rocket_launcher_v3}
 DONE4 = {}
 DONE5 = {}

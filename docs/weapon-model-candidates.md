@@ -15,7 +15,7 @@ Why: the current weapon art is 1024 px upstream art (Styloo, Polyy); the texture
 | OpenGameArt CC0 gun listings (`hunting-rifle`, `high-poly-ak-47`, `cc0-flat-guns-east`, `flintlock`) | https://opengameart.org/content/hunting-rifle, .../high-poly-ak-47, .../cc0-flat-guns-east | listed under the CC0 filter; each page must be re-checked before use | mixed | varies | `high-poly-ak-47` USED as `rifle` (Lamoot, CC0 re-checked 2026-11-09, `tools/build_own_ak.py`); the others not evaluated in depth, leads for the revolver, LMG and shotgun gaps |
 | Sketchfab CC0 "ArmsMuseum" scans (Vintorez sniper 36k faces, Mosin 1891 27k) | https://sketchfab.com/3d-models/special-sniper-rifle-vss-vintorez-4d5d8c1b7b79429abfa4816f18330089 | CC0 Public Domain (API) | museum scans, download needs a login | photoscan | Not downloaded: no Sketchfab token on this machine |
 | Sketchfab CC0 "treehero" low-poly rifles (264 to 432 faces) | https://sketchfab.com/treehero | CC0 Public Domain (API) | tiny low-poly rifles | vertex colour | Too low-detail; not downloaded (login) |
-| Styloo Guns Asset Pack, Polyy packs, Vinrax knife | see CREDITS.md | CC0 | the current set | 1024 px | In use; the limit this item is about |
+| Styloo Guns Asset Pack, Polyy packs, Vinrax knife | see CREDITS.md | CC0 | the old set | 1024 px | Replaced by the Sketchfab PBR models |
 | Sketchfab "Free Standard" packs from model-suggestions-1 | see that item | Free Standard (no redistribution) | references only | | NOT usable (licence) |
 
 Nothing with an unclear licence was committed.

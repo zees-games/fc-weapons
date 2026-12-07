@@ -1,16 +1,14 @@
-"""Models the small parts of this pack (the 11 attachments, the four rounds, the ammo box) as source GLBs for the shared texture bake.
+"""Models the small parts of this pack (the 11 attachments) as source GLBs for the shared texture bake.
 Run: blender -b -P tools/build_small_parts.py -- <out dir> [<name>...]   (no names: all)
 The attachments keep the layout of tools/make_attachments.gd PARTS (read from that file, so the sockets, optic lines and `*_glass` meshes stay
 where the game expects them); each part is rebuilt as a bevelled box or a chamfered lathe at 32 segments, then dressed: picatinny cross bars on
-rails, hex screws on mounts, knurled bands and dials, turret caps, seam rings on long tubes. The rounds and the ammo box are modelled here from
-scratch (case, primer, bullet ogive, cannelure; a stamped can with ribs, lid gasket, latches, hinge, handle, rivets).
-Output: <out>/<name>.glb for every part (attachments by id, round_*, ammo_box). Textures come from addons/gs_weapon/tools/texbake/tex_pipeline.sh."""
+rails, hex screws on mounts, knurled bands and dials, turret caps, seam rings on long tubes.
+Output: <out>/<name>.glb for every part (attachments by id). Textures come from addons/gs_weapon/tools/texbake/tex_pipeline.sh."""
 import bpy, bmesh, sys, os, re, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from blender_mesh_kit import *  # noqa: E402,F403  (Mesh, lathe, box, screw, build, ...)
 
-ROUND_SEG = 80
 
 
 # ------------------------------------------------------------------------------ attachments from make_attachments.gd
@@ -104,124 +102,6 @@ def attachment(parts):
     return ms
 
 
-# ------------------------------------------------------------------------------ rounds
-def case_bottle(y0, rim_r, body_r, body_top, shoulder_top, neck_r, neck_top, mat='brass', extractor=True):
-    """A cartridge case about Y, base at y0: base rebate, extractor groove, tapered body, shoulder, neck with a thin lip."""
-    p = []
-    p.append((0.0, y0 + 0.00025))
-    p.append((rim_r * 0.52, y0 + 0.00025))      # primer pocket floor (recessed ring)
-    p.append((rim_r * 0.60, y0 + 0.0))
-    p.append((rim_r - 0.0003, y0))
-    p.append((rim_r, y0 + 0.0003))
-    p.append((rim_r, y0 + 0.0011))
-    if extractor:
-        p.append((body_r * 0.88, y0 + 0.0013))  # extractor groove
-        p.append((body_r * 0.88, y0 + 0.0019))
-        p.append((body_r, y0 + 0.0022))
-    else:
-        p.append((body_r, y0 + 0.0012))
-    p.append((body_r * 0.965, body_top))
-    if shoulder_top > body_top:
-        p.append((neck_r + 0.0003, shoulder_top))
-    p.append((neck_r + 0.0001, neck_top - 0.0003))
-    p.append((neck_r + 0.00005, neck_top))
-    return lathe(p, mat, ROUND_SEG, 'y', teeth=0)
-
-
-def bullet(y0, y1, r, nose_r, boat=0.0, mat='copper', tip_from=None, cannelure=None):
-    """Ogive bullet about Y from y0 (base) to y1 (nose), radius r; a flat meplat of nose_r, optional boat-tail and cannelure groove."""
-    L = y1 - y0
-    p = [(0.0, y0), (r * (1 - boat), y0)] if boat else [(0.0, y0), (r * 0.98, y0)]
-    if boat:
-        p.append((r, y0 + 0.0012))
-    else:
-        p.append((r, y0 + 0.0003))
-    cyl_top = y0 + L * 0.46
-    if cannelure is not None:
-        p += [(r, cannelure - 0.0006), (r * 0.9, cannelure - 0.0002), (r * 0.9, cannelure + 0.0002), (r, cannelure + 0.0006)]
-    p.append((r, cyl_top))
-    steps = 9
-    for k in range(1, steps + 1):
-        t = k / steps
-        rr = nose_r + (r - nose_r) * (1 - t ** 1.6) ** 0.62 if nose_r < r else r
-        p.append((rr, cyl_top + (y1 - cyl_top) * t))
-    p.append((0.0, y1))
-    return lathe(p, mat, ROUND_SEG, 'y')
-
-
-def primer(y0, r, mat='nickel'):
-    return lathe([(0, y0 - 0.00015), (r, y0 - 0.00015), (r, y0 + 0.0002), (0, y0 + 0.0003)], mat, 32, 'y')
-
-
-def round_model(name):
-    ms = []
-    if name == 'round_pistol':
-        y0 = -0.0082
-        ms.append(('casing', case_bottle(y0, 0.0037, 0.0034, 0.0030, 0.0030, 0.0033, 0.0030, extractor=True)))
-        ms.append(('primer', primer(y0 + 0.0002, 0.0017)))
-        ms.append(('bullet', bullet(0.0014, 0.0130, 0.0033, 0.0014, cannelure=0.0021)))
-    elif name == 'round_rifle':
-        y0 = -0.0084
-        ms.append(('casing', case_bottle(y0, 0.0037, 0.0036, 0.0010, 0.0036, 0.0023, 0.0072, extractor=True)))
-        ms.append(('primer', primer(y0 + 0.0002, 0.0016)))
-        ms.append(('bullet', bullet(0.0030, 0.0184, 0.0022, 0.0003, mat='copper', tip_from=0.0150, cannelure=0.0046)))
-    elif name == 'round_sniper':
-        y0 = -0.0158
-        ms.append(('casing', case_bottle(y0, 0.0036, 0.0035, -0.0010, 0.0090, 0.0027, 0.0140, extractor=True)))
-        ms.append(('primer', primer(y0 + 0.0002, 0.0016)))
-        ms.append(('bullet', bullet(0.0100, 0.0282, 0.0027, 0.0003, boat=0.12, mat='copper', cannelure=0.0150)))
-        ms.append(('tip', lathe([(0.0003, 0.0282), (0.00135, 0.0252), (0.0017, 0.0230), (0.0, 0.0230)], 'tip', ROUND_SEG, 'y')))
-    elif name == 'round_shell':
-        y0 = -0.0174
-        head = 0.0085
-        ms.append(('head', lathe([(0, y0), (0.0050, y0), (0.0059, y0 + 0.0003), (0.0063, y0 + 0.0006), (0.0063, y0 + 0.0020), (0.0058, y0 + 0.0024), (0.0058, y0 + 0.0029), (0.0062, y0 + 0.0033),
-                                  (0.0062, y0 + head - 0.0003), (0.0059, y0 + head), (0.0, y0 + head)], 'brass', ROUND_SEG, 'y')))
-        ms.append(('primer', primer(y0 + 0.0002, 0.0024)))
-        top = 0.0174
-        ms.append(('hull', lathe([(0.0, y0 + head - 0.0005), (0.0059, y0 + head - 0.0005), (0.0060, y0 + head + 0.0002), (0.0060, top - 0.0030), (0.0055, top - 0.0016), (0.0045, top - 0.0004),
-                                  (0.0036, top), (0.0, top - 0.0004)], 'hull', ROUND_SEG, "y", teeth=24, depth=0.03)))
-        ms.append(('crimp', lathe([(0.0, top + 0.0001), (0.0034, top + 0.0001), (0.0034, top - 0.0003), (0.0, top - 0.0003)], 'tip', 12, 'y')))
-        ms.append(('band', lathe([(0.0061, y0 + head), (0.0061, y0 + head + 0.0009), (0.0059, y0 + head + 0.0009), (0.0059, y0 + head)], 'copper', ROUND_SEG, 'y', closed=True)))
-    return ms
-
-
-# ------------------------------------------------------------------------------ ammo box (0.2294 x 0.1456 x 0.1224, long axis X, handle on the lid)
-def ammo_box():
-    ms = []
-    W, D = 0.2294, 0.1224
-    yb0, yb1, yl1 = -0.0551, 0.0450, 0.0735
-    hb = yb1 - yb0
-    ms.append(('body', box(W - 0.010, hb, D - 0.010, 'olive', bevel=0.004, seg=3).xf(None, (0, (yb0 + yb1) / 2, 0))))
-    ms.append(('lid', box(W, yl1 - yb1 + 0.0015, D, 'olive', bevel=0.004, seg=3).xf(None, (0, (yb1 - 0.0015 + yl1) / 2, 0))))
-    ms.append(('gasket', box(W - 0.006, 0.0045, D - 0.006, 'dark', bevel=0.0015, seg=2).xf(None, (0, yb1 - 0.0010, 0))))
-    for sx in (-1, 1):
-        ms.append(('foot', box(0.022, 0.006, D - 0.008, 'olive', bevel=0.0015).xf(None, (sx * 0.075, yb0 - 0.002, 0))))
-    for side in (-1, 1):
-        zf = side * (D / 2 - 0.005)
-        for i in range(4):  # stamped stiffening ribs on both long faces
-            x = -0.075 + i * 0.050
-            ms.append(('rib', box(0.011, 0.060, 0.003, 'olive', bevel=0.0012).xf(None, (x, -0.0070, zf + side * 0.0010))))
-        ms.append(('stencil', box(0.060, 0.022, 0.0008, 'tip', bevel=0.0).xf(None, (0.0, 0.0070, zf + side * 0.0030))))
-        for sx in (-1, 1):  # latches on the lid seam
-            x = sx * 0.078
-            ms.append(('latch_plate', box(0.026, 0.020, 0.003, 'metal', bevel=0.001).xf(None, (x, yb1 - 0.0050, D / 2 * side + side * 0.0010))))
-            ms.append(('latch_hook', box(0.014, 0.010, 0.004, 'metal', bevel=0.0012).xf(None, (x, yb1 + 0.0100, D / 2 * side + side * 0.0020))))
-            ms.append(('rivet', screw((x - 0.009, yb1 - 0.0050, D / 2 * side + side * 0.0025), (0, 0, side), 0.0019)))
-            ms.append(('rivet', screw((x + 0.009, yb1 - 0.0050, D / 2 * side + side * 0.0025), (0, 0, side), 0.0019)))
-    for sx in (-1, 1):  # carry handle: bent bar on two brackets
-        ms.append(('handle_bracket', box(0.014, 0.012, 0.030, 'metal', bevel=0.0012).xf(None, (sx * 0.044, yl1 + 0.0050, 0))))
-        ms.append(('handle_post', chamfered_tube(0.0030, 0.0030, 0.0120, 'metal', segs=24).xf([('x', 90)], (sx * 0.044, yl1 + 0.0110, 0))))
-    ms.append(('handle', chamfered_tube(0.0036, 0.0036, 0.088, 'dark', segs=32, teeth=16, depth=0.05).xf([('y', 90)], (0, yl1 + 0.0170, 0))))
-    ms.append(('hinge', chamfered_tube(0.0040, 0.0040, W - 0.050, 'metal', segs=32).xf([('y', 90)], (0, yb1 + 0.0020, -(D / 2 + 0.0010)))))
-    for sx in (-1, 1):
-        ms.append(('hinge_knuckle', chamfered_tube(0.0048, 0.0048, 0.016, 'metal', segs=32).xf([('y', 90)], (sx * 0.060, yb1 + 0.0020, -(D / 2 + 0.0010)))))
-    for sx in (-0.080, 0.0, 0.080):
-        for sz in (-1, 1):
-            ms.append(('lid_rivet', screw((sx, yl1, sz * 0.045), (0, 1, 0), 0.0019)))
-    ms.append(('lid_ridge', box(0.150, 0.0020, 0.075, 'olive', bevel=0.0008).xf(None, (0, yl1 + 0.0003, 0))))
-    return ms
-
-
 def main():
     args = sys.argv[sys.argv.index('--') + 1:]
     out_dir, only = args[0], args[1:]
@@ -230,9 +110,6 @@ def main():
     models = {}
     for k, v in atts.items():
         models[k] = lambda v=v: attachment(v)
-    for r in ('round_pistol', 'round_rifle', 'round_sniper', 'round_shell'):
-        models[r] = lambda r=r: round_model(r)
-    models['ammo_box'] = ammo_box
     for name, fn in models.items():
         if only and name not in only:
             continue

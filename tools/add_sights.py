@@ -64,8 +64,12 @@ SPECS = {
         ('front_post', taper((-0.0010, 0.0010, -0.6835, -0.6805, 0.1550), (-0.0008, 0.0008, -0.6830, -0.6810, 0.1680)))]),
     # Own hooded rear aperture (centre 0.185 at z 0.364) and own front post between guard ears (tip 0.185 at z -0.400): marks only.
     'quad_rocket_launcher': (0.1850, 0.364, -0.400, []),
-    # Own hooded rear aperture (centre 0.110 at z -0.030) and own front post between ears (tip 0.110 at z -0.460): marks only.
-    'rocket_launcher': (0.1100, -0.030, -0.460, []),
+    # RPG-7 (paolinorenzo): own left-side leaf (top 0.176 at z 0.02) and front post (tip 0.174 at z -0.36): marks only.
+    'rocket_launcher': (0.1750, 0.020, -0.360, []),
+    # AA-12 (Naudaff3D): own front post (tip 0.138 at z -0.44) and rear block (top 0.129 at z 0.06): marks only.
+    'drum_shotgun': (0.1350, 0.060, -0.440, []),
+    # Plasma rifle (Manny Ruiz): own rear scope block (top 0.127 at z 0.16) and front fin (0.098 at z -0.32): marks only.
+    'plasma_rifle': (0.1270, 0.160, -0.320, []),
     # Remington 870 (8sianDude): receiver top 0.0721 (strip 7 mm wide, z -0.152 to -0.007), own front blade (tip 0.0751 at z -0.626).
     # Two shoulders on the receiver strip lift the rear to the blade tip.
     'pump_shotgun': (0.0751, -0.100, -0.626, notch(-0.100, 0.0700, 0.0751, 0.0022, 0.0036, 0.010)),

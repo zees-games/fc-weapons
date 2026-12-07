@@ -692,8 +692,8 @@ The models, textures, animations, sounds and maps in this pack are improved auto
 
 | What | Author | Licence |
 | --- | --- | --- |
-| Most primary guns, rocket launchers, grenades, ammo | Styloo (Guns Asset Pack), Polyy (two low-poly gun packs) | CC0 1.0 |
-| Knife, pistol, sniper, rifle, stick grenade | Vinrax, Mateusz Sadek, Lamoot, singaii | CC0 1.0 |
+| Most primary guns, the RPG-7 launcher, plasma rifle and AA-12 | Sketchfab authors listed in CREDITS.md (Naudaff3D, Manny Ruiz, paolinorenzo and others) | CC BY 4.0 |
+| Pistol, sniper, rifle, stick grenade | Mateusz Sadek, Lamoot, singaii | CC0 1.0 |
 | Attachments, finishing and wear maps | TMC (own work) | CC0 1.0 |
 | Per-gun shot sounds | Free Firearm Sound Library authors, KuraiWolf, Tabasco, Michel Baradari, jc-sounds, others | CC0 1.0, CC-BY 3.0 and 4.0 |
 | Code in this repository | TMC | MIT |

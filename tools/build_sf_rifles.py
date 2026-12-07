@@ -63,6 +63,17 @@ RECIPES = {
 	# Minebea PM-9 by 8sianDude (CC-BY-4.0). Source long axis Y; spare magazines and loose rounds laid out beside it are left out.
 	'machine_pistol': {'length': 0.42, 'muzzle': '-Y', 'grip': (0.258, 3.80, 0.893),
 		'drop': ('minebea_pm_9.001', 'minebea_pm_9.002', 'minebea_pm_9.003')},
+	# AA-12 Redesign by Naudaff3D (CC-BY-4.0), the drum_shotgun. Source: Z up, muzzle +X, 14.98 units; 0.99 m real. No texture images
+	# (flat PBR material factors). The red dot and scope are left out (the pack seats its own sights); the drum is `drum_magazine`.
+	'drum_shotgun': {'length': 0.99, 'muzzle': '+X', 'grip': (-2.3, 0.0, 2.3),
+		'parts': {'drum_magazine': ('Object_15', 'Object_16')},
+		'drop': ('Object_25', 'Object_26', 'Object_27', 'Object_28', 'Object_29')},
+	# Plasma Rifle by Manny Ruiz (CC-BY-4.0), the beamer. Source: one 35k-tri mesh with its own PBR maps, Z up, muzzle +Y, 3.4 units;
+	# 0.95 m here. The 4-tri sight card is left out.
+	'plasma_rifle': {'length': 0.95, 'muzzle': '+Y', 'grip': (0.225, -0.8, 1.2), 'drop': ('Object017',)},
+	# RPG-7 by paolinorenzo (CC-BY-4.0), the launcher. Source: 15 meshes with one PBR set, Z up, muzzle -X, 2.07 units with the
+	# warhead; the warhead (Ojiva) is left out because the game's rocket round is loaded at the breech; 1.1 m here.
+	'rocket_launcher': {'length': 1.1, 'muzzle': '-X', 'grip': (-0.26, 0.0, -0.12), 'drop': ('Ojiva',)},
 }
 
 args = sys.argv[sys.argv.index('--') + 1:]

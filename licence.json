@@ -8,9 +8,9 @@
     },
     {
         "paths": ["addons/fc_weapons/assets/models"],
-        "licence": "CC0-1.0",
-        "author": "Styloo, Polyy, Vinrax",
-        "url": "https://styloo.itch.io/guns-asset-pack",
+        "licence": "CC-BY-4.0",
+        "author": "Naudaff3D, Manny Ruiz, paolinorenzo and the other authors in CREDITS.md",
+        "url": "https://github.com/zees-games/fc-weapons/blob/main/CREDITS.md",
         "title": "FC weapon models (see CREDITS.md)"
     },
     {
