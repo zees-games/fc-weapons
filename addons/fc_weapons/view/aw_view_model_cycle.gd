@@ -3,6 +3,13 @@ extends "aw_view_model_materials.gd"
 
 ## The bolt, pump or slide of AwViewModel: the cycle it works after a shot, and drawing that part at any point of its stroke.
 
+## How far a lifted bolt's gun is rolled toward the eye at the middle of its stroke, degrees.
+const CYCLE_CANT_DEGREES := 20.0
+## Where the gun is brought, in the view's space, at the middle of a lifted bolt's stroke: nearer the eye and a little in, so the
+## receiver and the handle fill enough of the frame to read lifting, drawing back, pushing home and turning down (FC judge D4).
+const CYCLE_PRESENT := Vector3(-0.14, 0.07, 0.34)
+
+
 
 ## The cycle a bolt, pump or slide gun works after a shot ([member AwWeaponVisual.cycle_style]): seconds since the shot, -1 when none
 ## runs. It waits a beat for the recoil, works the part back, holds, and closes it, all inside the fire interval so the gun is
@@ -89,3 +96,13 @@ func _shift_of(bolt: Node3D, moved: Vector3) -> Vector3:
 	var parent := bolt.get_parent() as Node3D
 	var world := parent.global_transform.basis * moved
 	return _holder.transform.basis * (_holder.global_transform.basis.inverse() * world)
+
+
+## While a lifted bolt is worked the gun is rolled toward the eye about its grip (CYCLE_CANT_DEGREES at the stroke's middle), so the
+## handle, the port and the case read in the frame instead of a gun that only shakes.
+func _apply_cycle_cant() -> void:
+	if _aim_node == null or _cycle_cant <= 0.001 or _art == null or _art.bolt_lift == 0.0 or _aim_fraction > 0.0:
+		return
+	var turn := Basis(Vector3.BACK, deg_to_rad(CYCLE_CANT_DEGREES * _cycle_cant))
+	var about := _art.view_transform().origin
+	_aim_node.transform = Transform3D(turn, about - turn * about + CYCLE_PRESENT * _cycle_cant) * _aim_node.transform

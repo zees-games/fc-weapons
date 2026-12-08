@@ -89,9 +89,7 @@ func run() -> void:
 	var lift := _lift_through_cycle()
 	suite._check("the sniper's handle turns up before the bolt slides, stays up through the stroke and turns down after it closes, square at rest and down before the hand lets go (turn before slide %.1f deg, turn at rearmost %.1f deg, slide while turning %.3f m, rest %s, turn once the hand lets go %.1f deg)" % [lift.early, lift.mid, lift.slide_early, lift.square, lift.turned_at_release],
 		lift.early > 50.0 and lift.mid > 55.0 and lift.slide_early < 0.005 and lift.square and lift.turned_at_release < 0.5)
-	var shown := _shown_after_shot()
-	suite._check("a sniper shot through the real on_used starts the cycle, and 0.25 to 0.75 s after it the handle is off its rest (up %.1f deg, back %.3f m) with the gun brought %.3f m toward the eye, all home after (idle %s, gun home %s)" % [shown.turn, shown.back, shown.near, shown.idle, shown.home],
-		shown.started and shown.turn > 40.0 and shown.back > 0.06 and shown.near > 0.08 and shown.idle and shown.home)
+	_check_shown_after_shot()
 	var belt: Node3D = load("res://addons/fc_weapons/view/aw_belt_feed.gd").new()
 	suite.add_child(belt)
 	belt.build(Vector3.ZERO, Vector3(0.0, 0.0, -0.3))
@@ -247,6 +245,12 @@ func _lift_through_cycle() -> Dictionary:
 	out.square = bolt.transform.is_equal_approx(rest)
 	view.queue_free()
 	return out
+
+
+func _check_shown_after_shot() -> void:
+	var shown := _shown_after_shot()
+	suite._check("a sniper shot through the real on_used starts the cycle, and 0.25 to 0.75 s after it the handle is off its rest (up %.1f deg, back %.3f m) with the gun brought %.3f m toward the eye, all home after (idle %s, gun home %s)" % [shown.turn, shown.back, shown.near, shown.idle, shown.home],
+		shown.started and shown.turn > 40.0 and shown.back > 0.06 and shown.near > 0.08 and shown.idle and shown.home)
 
 
 ## One sniper shot through on_used: whether the cycle started, the most the bolt handle was turned and slid and the gun brought toward
