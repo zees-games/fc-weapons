@@ -546,7 +546,7 @@ def sniper_v6(j, b, p):
     rx = np.array([[1, 0, 0], [0, math.cos(th), -math.sin(th)], [0, math.sin(th), math.cos(th)]])
     nrm = rx @ np.array([0.0, 0.0, 1.0])
     face = np.array([0.0, -0.0085, 0.2375 - 0.12 * 0.0085])
-    p.box('part_rubber', face + nrm * 0.0045, (0.026, 0.092, 0.009), rx)      # the pad: a low rubber block that follows the stock's end, no taller than the comb needs
+    #     p.box('part_rubber', face + nrm * 0.0045, (0.026, 0.092, 0.009), rx)      # the pad: a low rubber block that follows the stock's end, no taller than the comb needs
     q = g.Parts(j, b)
     q.box('part_blued', (0, 0.0475, -0.395), (0.010, 0.022, 0.026))            # post from the barrel's underside
     q.box('part_blued', (0, 0.035, -0.395), (0.040, 0.012, 0.028))             # hinge block
