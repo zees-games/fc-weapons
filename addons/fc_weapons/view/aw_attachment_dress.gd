@@ -129,7 +129,15 @@ static func light_reticles(part: Node3D) -> int:
 ## holo's side plates floating above its dark base.
 const SEAT_TONE := 0.5
 
-static var _toned: Dictionary = {}
+static var _toned: Dictionary[int, StandardMaterial3D] = {}
+
+
+## A darker copy of [param mat]; the copy holds [param mat] so its instance id (the cache key) is never reused.
+static func _toned_copy(mat: StandardMaterial3D) -> StandardMaterial3D:
+	var copy := mat.duplicate() as StandardMaterial3D
+	copy.albedo_color = copy.albedo_color.darkened(1.0 - SEAT_TONE)
+	copy.set_meta(&"src", mat)
+	return copy
 
 
 ## Darkens the opaque surfaces of [param part] to sit with the gun (glass and reticles are left); one copy per source material.
@@ -148,11 +156,8 @@ static func tone_to_gun(part: Node3D) -> int:
 				continue
 			var key := mat.get_instance_id()
 			if not _toned.has(key):
-				var copy := mat.duplicate() as StandardMaterial3D
-				var c := copy.albedo_color
-				copy.albedo_color = Color(c.r * SEAT_TONE, c.g * SEAT_TONE, c.b * SEAT_TONE, c.a)
-				_toned[key] = [copy, mat]
-			mesh.set_surface_override_material(s, _toned[key][0])
+				_toned[key] = _toned_copy(mat)
+			mesh.set_surface_override_material(s, _toned[key])
 			done += 1
 	return done
 
