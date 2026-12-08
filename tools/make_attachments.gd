@@ -21,7 +21,7 @@ const PARTS := {
 	],
 	"holo": [
 		["rail", "box", Vector3(0.032, 0.005, 0.064), Vector3(0, 0.0025, 0), "dark"],
-		["base", "box", Vector3(0.034, 0.008, 0.058), Vector3(0, 0.009, 0), "metal"],
+		["base", "box", Vector3(0.034, 0.011, 0.058), Vector3(0, 0.0105, 0), "metal"],
 		["clamp_bolt_l", "tube", Vector3(0.0035, 0.006, 0), Vector3(-0.0185, 0.009, 0.010), "dark", Vector3(0, 0, 90)],
 		["clamp_bolt_r", "tube", Vector3(0.0035, 0.006, 0), Vector3(0.0185, 0.009, -0.010), "dark", Vector3(0, 0, 90)],
 		["side_l", "box", Vector3(0.0030, 0.0375, 0.040), Vector3(-0.0175, 0.0348, -0.011), "metal"],
@@ -40,7 +40,7 @@ const PARTS := {
 	],
 	"prism_3x": [
 		["rail", "box", Vector3(0.030, 0.006, 0.062), Vector3(0, 0.003, 0), "dark"],
-		["riser", "box", Vector3(0.022, 0.010, 0.040), Vector3(0, 0.011, 0), "metal"],
+		["riser", "box", Vector3(0.022, 0.014, 0.040), Vector3(0, 0.013, 0), "metal"],
 		["body", "ring", Vector3(0.0205, 0.074, 0.0180), Vector3(0, 0.0395, -0.004), "metal"],
 		["objective", "ring", Vector3(0.0285, 0.022, 0.0205), Vector3(0, 0.0395, -0.036), "metal"],
 		["objective_lip", "ring", Vector3(0.0300, 0.004, 0.0215), Vector3(0, 0.0395, -0.048), "dark"],
