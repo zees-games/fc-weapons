@@ -546,8 +546,11 @@ def sniper_v6(j, b, p):
     rx = np.array([[1, 0, 0], [0, math.cos(th), -math.sin(th)], [0, math.sin(th), math.cos(th)]])
     nrm = rx @ np.array([0.0, 0.0, 1.0])
     face = np.array([0.0, -0.0085, 0.2375 - 0.12 * 0.0085])
-    p.box('part_rubber', face + nrm * 0.0085, (0.029, 0.110, 0.017), rx)      # the pad
-    p.box('part_black', face + nrm * 0.0178, (0.025, 0.104, 0.003), rx)       # its harder rear plate
+    up = rx @ np.array([0.0, 1.0, 0.0])
+    p.box('part_drab', face + nrm * 0.0055, (0.029, 0.110, 0.011), rx)        # the pad, drab like the rifle's other plates so it reads as a part
+    p.box('part_black', face + nrm * 0.0115, (0.031, 0.114, 0.002), rx)       # its rim plate, proud of the pad all round
+    for k in range(-4, 5):                                                    # the pad's grip ribs, across its face
+        p.box('part_rubber', face + nrm * 0.0128 + up * (0.0105 * k), (0.025, 0.0042, 0.0026), rx)
     q = g.Parts(j, b)
     q.box('part_blued', (0, 0.0475, -0.395), (0.010, 0.022, 0.026))            # post from the barrel's underside
     q.box('part_blued', (0, 0.035, -0.395), (0.040, 0.012, 0.028))             # hinge block
