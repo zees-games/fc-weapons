@@ -19,7 +19,7 @@ const SOCKETS := {
 	&"drum_shotgun": {"muzzle": Vector3(0.0, 0.040, -0.676), "optic": Vector3(0.0, 0.140, -0.050), "optic_scale": 1.0, "underbarrel": Vector3(0.0, -0.010, -0.300), "side": Vector3(0.060, 0.040, -0.300)},
 	&"marksman": {"muzzle": Vector3(0.0, 0.0415, -0.840), "underbarrel": Vector3(0.0, 0.0, -0.50), "side": Vector3(0.03, 0.04, -0.45)},
 	&"lmg": {"muzzle": Vector3(0.000, 0.100, -0.769), "optic": Vector3(0.000, 0.196, -0.128), "optic_scale": 2.0, "underbarrel": Vector3(0.000, 0.034, -0.482), "side": Vector3(0.025, 0.100, -0.438)},
-	&"sniper_ph": {"optic": Vector3(0.0, 0.084, -0.074), "replaces": ["scope", "scope_lens", "scope_reticle", "scope_eyecup", "scope_eyecup_lip"], "muzzle": Vector3(0.0, 0.078, -0.804), "underbarrel": Vector3(0.0, 0.060, -0.532), "side": Vector3(0.013, 0.078, -0.490)},
+	&"sniper_ph": {"optic": Vector3(0.0, 0.084, -0.074), "replaces": ["scope", "scope_lens", "scope_reticle", "scope_eyecup", "scope_eyecup_lip"], "muzzle": Vector3(0.0, 0.078, -0.804), "underbarrel": Vector3(0.0, 0.058, -0.270), "side": Vector3(0.013, 0.078, -0.490)},
 	&"grenade_launcher": {"side": Vector3(0.052, 0.100, -0.410)},
 	&"plasma_rifle": {"underbarrel": Vector3(0.0, -0.100, -0.450), "side": Vector3(0.080, -0.086, -0.400)},
 	&"energy_rifle": {"underbarrel": Vector3(0.0, 0.03, -0.45), "side": Vector3(0.026, 0.06, -0.45)},
