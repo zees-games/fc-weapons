@@ -110,7 +110,7 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 	# Aimed down sights the muzzle is half a metre from the eye and the flash ignores depth: past ~10 cm it
 	# was an opaque orange sheet over the whole sight picture (video 2026-11).
 	if first_person:
-		across = minf(across, 0.1)
+		across = minf(across, 0.2 if weapon_class == AwWeaponSound.SNIPER else 0.1)
 	node.scale = Vector3.ONE * across
 
 	# Crossed petals along the barrel's line, so the flash has a direction and a shape and
@@ -123,7 +123,7 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 		var petal := _mesh(_quad_mesh(), _petal_mat())
 		var length := 0.16 * size * float(profile["length"]) * randf_range(0.85, 1.2)
 		if first_person:
-			length = minf(length, 0.2)
+			length = minf(length, 0.45 if weapon_class == AwWeaponSound.SNIPER else 0.2)
 		var width := 0.05 * size
 		var x := forward.cross(Vector3.UP if absf(forward.dot(Vector3.UP)) < 0.98 else Vector3.RIGHT).normalized()
 		x = x.rotated(forward, turn)
@@ -250,7 +250,7 @@ const CLASS_CATEGORY := {
 ## (a revolver's "magnum" and the heavy guns' "lmg"/"dmr" are all MEDIUM, a rifle's): a free scale, no other art.
 const PACK_GROW := {
 	AwWeaponSound.MAGNUM: 1.35, AwWeaponSound.HEAVY: 1.35, AwWeaponSound.MINIGUN: 1.4, AwWeaponSound.LAUNCHER: 1.3,
-	&"battle": 1.25, &"marksman": 1.3, &"lmg": 1.3, &"derringer": 1.2,
+	AwWeaponSound.SNIPER: 2.2, &"battle": 1.25, &"marksman": 1.3, &"lmg": 1.3, &"derringer": 1.2,
 }
 
 ## The Binbun flash materials a first-person flash was given, by the shared original: see [method _unfade].

@@ -27,7 +27,7 @@ const ChargeFx := preload("aw_charge_fx.gd")
 ## The shortest time (seconds) a scope takes to lower from full aim.
 const SCOPE_LOWER_TIME := 0.3
 ## How far a lifted bolt's gun is rolled toward the eye at the middle of its stroke, degrees.
-const CYCLE_CANT_DEGREES := 14.0
+const CYCLE_CANT_DEGREES := 26.0
 var _charge_fx: Node3D = null
 
 
