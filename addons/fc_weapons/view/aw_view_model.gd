@@ -30,7 +30,7 @@ const SCOPE_LOWER_TIME := 0.3
 const CYCLE_CANT_DEGREES := 20.0
 ## Where the gun is brought, in the view's space, at the middle of a lifted bolt's stroke: nearer the eye and a little in, so the
 ## receiver and the handle fill enough of the frame to read lifting, drawing back, pushing home and turning down (FC judge D4).
-const CYCLE_PRESENT := Vector3(-0.05, 0.0, 0.17)
+const CYCLE_PRESENT := Vector3(-0.14, 0.07, 0.34)
 var _charge_fx: Node3D = null
 
 
