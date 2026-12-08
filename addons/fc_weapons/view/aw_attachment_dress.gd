@@ -136,6 +136,10 @@ static var _toned: Dictionary[int, StandardMaterial3D] = {}
 static func _toned_copy(mat: StandardMaterial3D) -> StandardMaterial3D:
 	var copy := mat.duplicate() as StandardMaterial3D
 	copy.albedo_color = copy.albedo_color.darkened(1.0 - SEAT_TONE)
+	# The view finish reads the name: bare "metal" gets a metallic factor that mirrors the sky, so a red dot housing or a scope tube
+	# showed as a pale glossy ice block beside the gun's blued steel. A seated attachment is finished as satin polymer instead.
+	if AwWeaponFinish.kind_of(copy.resource_name) == AwWeaponFinish.METAL:
+		copy.resource_name = "polymer"
 	copy.set_meta(&"src", mat)
 	return copy
 
