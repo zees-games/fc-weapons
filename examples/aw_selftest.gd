@@ -6,7 +6,8 @@ extends "aw_selftest_sight.gd"
 
 const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
 const HipTall := preload("aw_selftest_hip_tall.gd")
-const CHECKS := 887
+const NoFallback := preload("aw_selftest_no_fallback.gd")
+const CHECKS := 889
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
 const SUPPORT_ON_MESH := 0.05
 
@@ -166,6 +167,8 @@ func _sound_classes() -> void:
 		if not plain.has(id):
 			_check("%s has a sound class" % id, false)
 	_check("every gun has a sound class (%d)" % gun_ids, plain.size() == gun_ids)
+	for verdict: Array in NoFallback.verdicts():
+		_check(verdict[0], verdict[1])
 	_check("lmg has its own sound class, not the rifle's", plain[&"lmg"] == &"lmg")
 	_check("a prefix is applied to the ids", AwWeaponPack.sound_classes("aw_").has(&"aw_quad_launcher"))
 	_check("the prefixed class is the same", AwWeaponPack.sound_classes("aw_")[&"aw_quad_launcher"] == &"launcher")

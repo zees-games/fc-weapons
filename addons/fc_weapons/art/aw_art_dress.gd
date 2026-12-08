@@ -5,6 +5,9 @@ extends RefCounted
 ## (`{model, muzzle, motion, world_scale (third-person size), world_offset, world_rotation (a gun's third-person hold off the grip), view: {hold, rot, scale, aim, zoom, scoped, iron, sight}}`, `sight: "red_dot"` for an optic); aimed, the model's own sight is used. The hip hold is a layer of its own
 ## (`view_offset`, `view_rotation`, `view_scale`) that a sprint or lowered pose blends over in [AwWeaponPose]; nothing here animates.
 
+## Weapon id -> model path the pack could not supply, so a stand-in is drawn (checked by the selftest and real-match runs).
+static var fallbacks := {}
+
 const SIGHT_RELIEF := 0.32
 ## The depth the view model's poses are authored at ([constant AwViewModel.REFERENCE_DEPTH]): a hold written nearer is moved out to it
 ## with its offsets and size scaled by the same ratio, which looks identical on a 90-degree lens and keeps the place under a narrower hands lens.
@@ -14,7 +17,12 @@ const AUTHORED_DEPTH := 0.55
 static func apply(art: AwWeaponVisual, row: Dictionary) -> void:
 	var model := str(row.get("model", ""))
 	if not AwModelCache.exists(model):
+		# Loud: a silent return left a stand-in (the low-poly launcher on a sniper) in the player's hands.
+		if model != "":
+			fallbacks[String(art.id)] = model
+			push_warning("AwArtDress: model '%s' for weapon '%s' is not in the pack; the stand-in is drawn" % [model, art.id])
 		return
+	fallbacks.erase(String(art.id))
 	var view: Dictionary = row.get("view", {})
 	var motion := str(row.get("motion", "gun"))
 	art.model_path = model

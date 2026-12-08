@@ -42,6 +42,9 @@ static func stand_in_art(defs: Array, provider: Script) -> Array[AwWeaponVisual]
 static func _base_for(def: GSWeaponDef) -> AwWeaponVisual:
 	if def.tags.has(&"sidearm"):
 		return AwWeaponArtTable.pistol()
+	# A scoped weapon (the sniper) is a rifle, not the launcher, whatever its slot weight: its stand-in must not be a rocket tube.
+	if def.tags.has(&"scoped"):
+		return AwWeaponArtTable.rifle()
 	if def.tags.has(&"heavy"):
 		return AwWeaponArtTable.launcher()
 	if def.tags.has(&"melee"):
