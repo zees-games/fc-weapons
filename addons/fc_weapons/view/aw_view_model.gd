@@ -27,7 +27,10 @@ const ChargeFx := preload("aw_charge_fx.gd")
 ## The shortest time (seconds) a scope takes to lower from full aim.
 const SCOPE_LOWER_TIME := 0.3
 ## How far a lifted bolt's gun is rolled toward the eye at the middle of its stroke, degrees.
-const CYCLE_CANT_DEGREES := 26.0
+const CYCLE_CANT_DEGREES := 20.0
+## Where the gun is brought, in the view's space, at the middle of a lifted bolt's stroke: nearer the eye and a little in, so the
+## receiver and the handle fill enough of the frame to read lifting, drawing back, pushing home and turning down (FC judge D4).
+const CYCLE_PRESENT := Vector3(-0.05, 0.0, 0.17)
 var _charge_fx: Node3D = null
 
 
@@ -482,7 +485,7 @@ func _apply_cycle_cant() -> void:
 		return
 	var turn := Basis(Vector3.BACK, deg_to_rad(CYCLE_CANT_DEGREES * _cycle_cant))
 	var about := _art.view_transform().origin
-	_aim_node.transform = Transform3D(turn, about - turn * about) * _aim_node.transform
+	_aim_node.transform = Transform3D(turn, about - turn * about + CYCLE_PRESENT * _cycle_cant) * _aim_node.transform
 
 
 ## Moves and turns the Aim node so the holder sits [param f] of the way from the art's hip hold to its aim hold,

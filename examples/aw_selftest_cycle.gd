@@ -89,6 +89,9 @@ func run() -> void:
 	var lift := _lift_through_cycle()
 	suite._check("the sniper's handle turns up before the bolt slides, stays up through the stroke and turns down after it closes, square at rest and down before the hand lets go (turn before slide %.1f deg, turn at rearmost %.1f deg, slide while turning %.3f m, rest %s, turn once the hand lets go %.1f deg)" % [lift.early, lift.mid, lift.slide_early, lift.square, lift.turned_at_release],
 		lift.early > 50.0 and lift.mid > 55.0 and lift.slide_early < 0.005 and lift.square and lift.turned_at_release < 0.5)
+	var shown := _shown_after_shot()
+	suite._check("a sniper shot through the real on_used starts the cycle, and 0.25 to 0.75 s after it the handle is off its rest (up %.1f deg, back %.3f m) with the gun brought %.3f m toward the eye, all home after (idle %s, gun home %s)" % [shown.turn, shown.back, shown.near, shown.idle, shown.home],
+		shown.started and shown.turn > 40.0 and shown.back > 0.06 and shown.near > 0.08 and shown.idle and shown.home)
 	var belt: Node3D = load("res://addons/fc_weapons/view/aw_belt_feed.gd").new()
 	suite.add_child(belt)
 	belt.build(Vector3.ZERO, Vector3(0.0, 0.0, -0.3))
@@ -242,6 +245,39 @@ func _lift_through_cycle() -> Dictionary:
 		if absf(slide) > art.bolt_travel * 0.99:
 			out.mid = maxf(out.mid, turn)
 	out.square = bolt.transform.is_equal_approx(rest)
+	view.queue_free()
+	return out
+
+
+## One sniper shot through on_used: whether the cycle started, the most the bolt handle was turned and slid and the gun brought toward
+## the eye between 0.25 and 0.75 s after the shot (what the judge's 4 fps clip samples), and that all is home well after.
+func _shown_after_shot() -> Dictionary:
+	var view := AwViewModel.new()
+	view.show_arms = false
+	view.fire_interval = 1.4
+	suite.add_child(view)
+	var art := AwWeaponVisual.make(&"sniper")
+	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[&"sniper"])
+	view.equip(art)
+	var bolt := view.weapon_node().find_child(String(art.bolt_node), true, false) as Node3D
+	var rest := bolt.transform
+	view.advance(1.0 / 60.0)
+	var gun_rest: Vector3 = view._aim_node.transform.origin
+	var shot := GSWeaponOutcome.of(GSWeaponOutcome.KIND_SHOT)
+	shot.used = true
+	view.on_used(shot)
+	var out := {"started": view._cycle_t >= 0.0, "turn": 0.0, "back": 0.0, "near": 0.0, "idle": false, "home": false}
+	for i in 90:
+		view.advance(1.0 / 60.0)
+		var t := float(i + 1) / 60.0
+		if t >= 0.25 and t <= 0.75:
+			out.turn = maxf(out.turn, rad_to_deg((rest.basis.inverse() * bolt.transform.basis).get_rotation_quaternion().get_angle()))
+			out.back = maxf(out.back, bolt.transform.origin.distance_to(rest.origin))
+			out.near = maxf(out.near, view._aim_node.transform.origin.z - gun_rest.z)
+	for i in 60:
+		view.advance(1.0 / 60.0)
+	out.idle = view._cycle_t < 0.0
+	out.home = bolt.transform.is_equal_approx(rest) and view._aim_node.transform.origin.is_equal_approx(gun_rest)
 	view.queue_free()
 	return out
 

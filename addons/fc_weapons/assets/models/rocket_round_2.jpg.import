@@ -3,18 +3,17 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://duej4bl5nwsfi"
-path.s3tc="res://.godot/imported/rocket_round_2.jpg-0a1cb494bc97b3c59a8233d5125706c8.s3tc.ctex"
+path.s3tc="res://.godot/imported/rocket_round_2.jpg-e3fa0b09505d63ee79c76a87dd9c5889.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
-generator_parameters={
-}
+generator_parameters={}
 
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/rocket_round_2.jpg"
-dest_files=["res://.godot/imported/rocket_round_2.jpg-0a1cb494bc97b3c59a8233d5125706c8.s3tc.ctex"]
+dest_files=["res://.godot/imported/rocket_round_2.jpg-e3fa0b09505d63ee79c76a87dd9c5889.s3tc.ctex"]
 
 [params]
 
