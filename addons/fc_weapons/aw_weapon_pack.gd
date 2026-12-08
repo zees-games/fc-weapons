@@ -73,7 +73,7 @@ const VIEW_FEEL := {
 	&"battle_rifle": {&"view_kick_pitch": 5.5, &"view_kick_back_max": 0.055},
 	&"shotgun": {&"view_kick_pitch": 6.0, &"view_kick_knee": 0.3, &"view_kick_back": 0.009, &"view_kick_back_max": 0.08, &"view_kick_response": 15.0, &"view_camera_share": 0.35},
 	&"marksman": {&"view_kick_pitch": 6.5, &"view_kick_knee": 0.3, &"view_kick_back": 0.008, &"view_kick_back_max": 0.08, &"view_kick_response": 14.0, &"view_kick_min": 5.0, &"view_kick_min_back": 0.016, &"view_camera_share": 0.35},
-	&"sniper": {&"view_kick_pitch": 7.0, &"view_kick_knee": 0.25, &"view_kick_back": 0.007, &"view_kick_back_max": 0.1, &"view_kick_response": 13.0, &"view_kick_min": 6.0, &"view_kick_min_back": 0.02, &"view_camera_share": 0.35},
+	&"sniper": {&"view_kick_pitch": 9.0, &"view_kick_knee": 0.25, &"view_kick_back": 0.014, &"view_kick_back_max": 0.14, &"view_kick_response": 13.0, &"view_kick_min": 6.0, &"view_kick_min_back": 0.02, &"view_camera_share": 0.35},
 	&"charge_rifle": {&"view_kick_pitch": 5.5, &"view_kick_knee": 0.3, &"view_kick_back": 0.008, &"view_kick_back_max": 0.07, &"view_kick_response": 15.0},
 	&"launcher": {&"view_kick_pitch": 5.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.01, &"view_kick_back_max": 0.08, &"view_kick_response": 12.0},
 	&"quad_launcher": {&"view_kick_pitch": 5.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.01, &"view_kick_back_max": 0.08, &"view_kick_response": 12.0},

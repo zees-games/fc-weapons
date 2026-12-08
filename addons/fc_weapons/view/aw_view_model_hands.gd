@@ -211,7 +211,8 @@ func _bolt_hand() -> Vector3:
 	var w := bolt_reach(f, _cycle_wait / _cycle_len)
 	_bolt_w = w
 	_cycle_grip = 0.0  # the support hand's pinch; that hand stays on the fore-end here
-	return _grip_at.lerp(handle + _BOLT_GRASP, w) + _BOLT_ARC * sin(PI * w)
+	var e := smoothstep(0.0, 1.0, w)  # eased so the hand settles onto the knob instead of sliding on linearly
+	return _grip_at.lerp(handle + _BOLT_GRASP, e) + _BOLT_ARC * sin(PI * w)
 
 
 ## The firing hand's axes while it works a turn-bolt's handle, in world space ([member _bolt_fwd], [member _bolt_up]): the grip's
