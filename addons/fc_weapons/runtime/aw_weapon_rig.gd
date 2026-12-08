@@ -677,7 +677,15 @@ func _record_use(outcome: GSWeaponOutcome) -> void:
 			_fx.first_person_layer = _view.view_layer if "view_layer" in _view else 0
 			_fx.rail_charge = charge_shown
 			_view.note_fired()
-			_fx.play_use(outcome, _view.muzzle_transform(), weapon_id, _view.muzzle_transform)
+			if _view.has_method(&"is_scoped") and _view.is_scoped():
+				# Through a scope the gun is drawn magnified and off the line of sight, so its muzzle is not where the barrel looks from:
+				# the streak and flash start on the sight line, just ahead of the eye, and are not tied to the model.
+				var through: Transform3D = _view.muzzle_transform()
+				var eye: Transform3D = _view.global_transform
+				through.origin = eye.origin - eye.basis.z.normalized() * 0.6 - eye.basis.y.normalized() * 0.02
+				_fx.play_use(outcome, through, weapon_id)
+			else:
+				_fx.play_use(outcome, _view.muzzle_transform(), weapon_id, _view.muzzle_transform)
 			if outcome.kind == GSWeaponOutcome.KIND_SHOT and _view.has_method(&"ejects") and _view.ejects():
 				_fx.play_eject(_view.eject_transform(), weapon_id, _view.eject_speed() if _view.has_method(&"eject_speed") else 1.0,
 						_view.eject_scale() if _view.has_method(&"eject_scale") else 1.0)

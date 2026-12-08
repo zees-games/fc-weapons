@@ -35,6 +35,7 @@ func _advance_cycle(delta: float) -> void:
 	elif _art.bolt_lift != 0.0:
 		var stroke := lifted_stroke(_stroke_f(f))
 		_set_bolt(stroke.y, stroke.x)
+		_cycle_cant = sin(PI * clampf(f, 0.0, 1.0))
 	else:
 		_set_bolt(cycle_back(f))
 	if CYCLE_CUES.has(_art.cycle_style):
@@ -53,6 +54,7 @@ func _end_cycle() -> void:
 	_cycle_back = 0.0
 	_cycle_shift = Vector3.ZERO
 	_cycle_lift = 0.0
+	_cycle_cant = 0.0
 	_bolt_w = 0.0
 
 

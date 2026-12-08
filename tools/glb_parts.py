@@ -137,6 +137,12 @@ class Parts:
 
     def _add(self, mat, v, n, f):
         g = self.groups.setdefault(mat, [[], [], []])
+        # glTF fronts are counter-clockwise; a triangle wound against its own normals is culled from outside and shows its inside
+        # (the sniper's butt pad drew as a hollow blue frame), so every triangle is turned to agree with its vertex normals.
+        f = np.array(f, np.uint32)
+        cr = np.cross(v[f[:, 1]].astype(np.float64) - v[f[:, 0]], v[f[:, 2]].astype(np.float64) - v[f[:, 0]])
+        back = np.einsum('ij,ij->i', cr, n[f].astype(np.float64).sum(1)) < 0
+        f[back] = f[back][:, [0, 2, 1]]
         base = sum(len(x) for x in g[0])
         g[0].append(v)
         g[1].append(n)

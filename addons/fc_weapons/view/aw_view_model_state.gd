@@ -203,6 +203,8 @@ var _cycle_shift := Vector3.ZERO
 ## How far the bolt's handle is turned up (0 to 1 of its lift), and how much of the firing hand is on it (0 on the grip, 1 on the
 ## handle), this frame: what turns the hand with it ([method AwViewModel.bolt_hand_forward]).
 var _cycle_lift := 0.0
+## 0 to 1 and back over a lifted bolt's stroke: how far the gun is turned toward the eye so the handle and port read between shots.
+var _cycle_cant := 0.0
 var _bolt_w := 0.0
 ## The firing hand's axes on a turn-bolt's handle this frame, in world space; Vector3.INF when it holds the grip.
 var _bolt_fwd := Vector3.INF
