@@ -20,6 +20,7 @@ TAG2 = 'aw_parts_v2'
 TAG3 = 'aw_parts_v3'
 TAG4 = 'aw_parts_v4'
 TAG5 = 'aw_parts_v5'
+TAG6 = 'aw_parts_v6'
 
 
 def edit_mesh(j, b, node, fn):
@@ -525,6 +526,46 @@ def _rename_bolt(j, tag):
                 n['name'] = 'bolt'
 
 
+def _aim_z(d):
+    """3x3 turning +Z onto the unit vector d (Rodrigues), for a rod from one point to another."""
+    z = np.array([0.0, 0.0, 1.0])
+    d = np.asarray(d, np.float64) / np.linalg.norm(d)
+    v = np.cross(z, d)
+    c = float(z @ d)
+    if np.linalg.norm(v) < 1e-9:
+        return np.eye(3) if c > 0 else np.diag([1.0, -1.0, -1.0])
+    k = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
+    return np.eye(3) + k + k @ k / (1.0 + c)
+
+
+def sniper_v6(j, b, p):
+    """The bolt rifle's rubber butt pad on its slanted stock end (z 0.233 at y -0.055 to 0.242 at y 0.02, so the pad is turned 6.8 degrees about X to
+    sit on the face) and a bipod, folded forward under the barrel as its own node `bipod` (AwWorldModel folds it while the carrier sprints):
+    hinge block on a post under the fore-end's end, two legs canted outward and forward, feet. Own geometry, plain materials."""
+    th = math.atan(0.12)
+    rx = np.array([[1, 0, 0], [0, math.cos(th), -math.sin(th)], [0, math.sin(th), math.cos(th)]])
+    nrm = rx @ np.array([0.0, 0.0, 1.0])
+    face = np.array([0.0, -0.0085, 0.2375 - 0.12 * 0.0085])
+    p.box('part_rubber', face + nrm * 0.0085, (0.029, 0.110, 0.017), rx)      # the pad
+    p.box('part_black', face + nrm * 0.0178, (0.025, 0.104, 0.003), rx)       # its harder rear plate
+    q = g.Parts(j, b)
+    q.box('part_blued', (0, 0.0475, -0.395), (0.010, 0.022, 0.026))            # post from the barrel's underside
+    q.box('part_blued', (0, 0.035, -0.395), (0.040, 0.012, 0.028))             # hinge block
+    for s in (-1, 1):
+        a = np.array([0.017 * s, 0.033, -0.40])
+        e = np.array([0.036 * s, 0.006, -0.62])
+        d = e - a
+        ln = float(np.linalg.norm(d))
+        q.cyl('part_blued', (a + e) / 2, 0.0035, 0.0035, ln, 'z', 12, True, rot=_aim_z(d))
+        q.cyl('part_blued', a, 0.0055, 0.0055, 0.012, 'x', 12)                   # knuckle
+        q.box('part_blued', e + np.array([0.0, -0.003, -0.004]), (0.014, 0.008, 0.022))   # foot
+    q.finish('sniper_bipod')
+    for key in ('nodes', 'meshes'):
+        for n in j[key]:
+            if n.get('name') == 'aw_part_sniper_bipod_part_blued':
+                n['name'] = 'bipod'
+
+
 DONE = {'carbine': carbine}
 # second pass (the judge's remodel list): its own tag, so a model done in the first pass still takes it once
 DONE2 = {}
@@ -532,10 +573,11 @@ DONE3 = {'battle_rifle': battle_rifle_v3,
          'quad_rocket_launcher': quad_rocket_launcher_v3}
 DONE4 = {}
 DONE5 = {}
+DONE6 = {'sniper_ph': sniper_v6}
 
 
 def main(names):
-    for tag, done in ((TAG, DONE), (TAG2, DONE2), (TAG3, DONE3), (TAG4, DONE4), (TAG5, DONE5)):
+    for tag, done in ((TAG, DONE), (TAG2, DONE2), (TAG3, DONE3), (TAG4, DONE4), (TAG5, DONE5), (TAG6, DONE6)):
         for n in names or list(done):
             f = done.get(n)
             if not f:
@@ -548,8 +590,10 @@ def main(names):
                 continue
             p = g.Parts(j, b)
             f(j, b, p)
-            if tag != TAG5:
+            if tag not in (TAG5, TAG6):
                 p.finish(n + {TAG: '', TAG2: '_v2', TAG3: '_v3', TAG4: '_v4'}[tag])
+            if tag == TAG6:
+                p.finish(n + '_v6')
             if tag == TAG4:
                 _rename_bolt(j, n + '_v4')
             ex[tag] = True
