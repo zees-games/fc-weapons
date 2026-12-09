@@ -2,14 +2,22 @@
 	"format": 1,
 	"mirrors": [],
 	"origin": "https://content.gamespice.net/content",
-	"packs": [
-		{
-			"id": "gamemann/fc-weapons",
-			"into": "addons/fc_weapons/assets/models",
-			"kind": "store",
-			"manifest_sha256": "0e5277d7a7fa58e18867e969531319226b28e132014919f8bb9fdd2f17db4860",
-			"optional": false,
-			"version": "1.4.85"
-		}
+	"packs": [],
+	"remove": [
+		"addons/fc_weapons/assets/models/addons",
+		"addons/fc_weapons/assets/models/_imported",
+		"addons/fc_weapons/assets/models/weapons",
+		"addons/fc_weapons/assets/models/assets-src",
+		"addons/fc_weapons/assets/models/fetch-content.sh",
+		"addons/fc_weapons/assets/models/fetch-content.ps1",
+		"addons/fc_weapons/assets/models/provides.json",
+		"addons/fc_weapons/assets/models/groups.json",
+		"addons/fc_weapons/assets/models/requires.json",
+		"addons/fc_weapons/assets/models/content.lock.json",
+		"addons/fc_weapons/assets/models/licence.json",
+		"addons/fc_weapons/assets/models/LICENSE",
+		"addons/fc_weapons/assets/models/icon.svg.import",
+		"addons/fc_weapons/assets/models/project.godot",
+		"addons/fc_weapons/assets/models/.gs-pack"
 	]
 }
