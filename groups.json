@@ -1,33 +1,33 @@
 {
  "weapon-revolver": [
   "addons/fc_weapons/assets/models/revolver.*",
-  "addons/fc_weapons/assets/models/revolver_?.*",
+  "addons/fc_weapons/assets/models/revolver_*",
   "_imported/revolver.glb-*",
-  "_imported/revolver_?.jpg-*"
+  "_imported/revolver_*.jpg-*"
  ],
  "weapon-machine_pistol": [
   "addons/fc_weapons/assets/models/machine_pistol.*",
-  "addons/fc_weapons/assets/models/machine_pistol_?.*",
+  "addons/fc_weapons/assets/models/machine_pistol_*",
   "_imported/machine_pistol.glb-*",
-  "_imported/machine_pistol_?.jpg-*"
+  "_imported/machine_pistol_*.jpg-*"
  ],
  "weapon-derringer": [
   "addons/fc_weapons/assets/models/derringer.*",
-  "addons/fc_weapons/assets/models/derringer_?.*",
+  "addons/fc_weapons/assets/models/derringer_*",
   "_imported/derringer.glb-*",
-  "_imported/derringer_?.jpg-*"
+  "_imported/derringer_*.jpg-*"
  ],
  "weapon-smg": [
   "addons/fc_weapons/assets/models/smg.*",
-  "addons/fc_weapons/assets/models/smg_?.*",
+  "addons/fc_weapons/assets/models/smg_*",
   "_imported/smg.glb-*",
-  "_imported/smg_?.jpg-*"
+  "_imported/smg_*.jpg-*"
  ],
  "weapon-carbine": [
   "addons/fc_weapons/assets/models/carbine.*",
-  "addons/fc_weapons/assets/models/carbine_?.*",
+  "addons/fc_weapons/assets/models/carbine_*",
   "_imported/carbine.glb-*",
-  "_imported/carbine_?.jpg-*"
+  "_imported/carbine_*.jpg-*"
  ],
  "weapon-rifle": [
   "addons/fc_weapons/assets/models/rifle.*",
@@ -37,9 +37,9 @@
  ],
  "weapon-bullpup": [
   "addons/fc_weapons/assets/models/bullpup.*",
-  "addons/fc_weapons/assets/models/bullpup_?.*",
+  "addons/fc_weapons/assets/models/bullpup_*",
   "_imported/bullpup.glb-*",
-  "_imported/bullpup_?.jpg-*"
+  "_imported/bullpup_*.jpg-*"
  ],
  "weapon-battle_rifle": [
   "addons/fc_weapons/assets/models/battle_rifle.*",
@@ -55,27 +55,27 @@
  ],
  "weapon-shotgun": [
   "addons/fc_weapons/assets/models/pump_shotgun.*",
-  "addons/fc_weapons/assets/models/pump_shotgun_?.*",
+  "addons/fc_weapons/assets/models/pump_shotgun_*",
   "_imported/pump_shotgun.glb-*",
-  "_imported/pump_shotgun_?.jpg-*"
+  "_imported/pump_shotgun_*.jpg-*"
  ],
  "weapon-drum_shotgun": [
   "addons/fc_weapons/assets/models/drum_shotgun.*",
-  "addons/fc_weapons/assets/models/drum_shotgun_?.*",
+  "addons/fc_weapons/assets/models/drum_shotgun_*",
   "_imported/drum_shotgun.glb-*",
-  "_imported/drum_shotgun_?.jpg-*"
+  "_imported/drum_shotgun_*.jpg-*"
  ],
  "weapon-marksman": [
   "addons/fc_weapons/assets/models/marksman.*",
-  "addons/fc_weapons/assets/models/marksman_?.*",
+  "addons/fc_weapons/assets/models/marksman_*",
   "_imported/marksman.glb-*",
-  "_imported/marksman_?.jpg-*"
+  "_imported/marksman_*.jpg-*"
  ],
  "weapon-lmg": [
   "addons/fc_weapons/assets/models/lmg.*",
-  "addons/fc_weapons/assets/models/lmg_?.*",
+  "addons/fc_weapons/assets/models/lmg_*",
   "_imported/lmg.glb-*",
-  "_imported/lmg_?.jpg-*"
+  "_imported/lmg_*.jpg-*"
  ],
  "weapon-sniper": [
   "addons/fc_weapons/assets/models/sniper_ph.*",
@@ -86,15 +86,15 @@
  ],
  "weapon-minigun": [
   "addons/fc_weapons/assets/models/minigun.*",
-  "addons/fc_weapons/assets/models/minigun_?.*",
+  "addons/fc_weapons/assets/models/minigun_*",
   "_imported/minigun.glb-*",
-  "_imported/minigun_?.jpg-*"
+  "_imported/minigun_*.jpg-*"
  ],
  "weapon-launcher": [
   "addons/fc_weapons/assets/models/rocket_launcher.*",
-  "addons/fc_weapons/assets/models/rocket_launcher_?.*",
+  "addons/fc_weapons/assets/models/rocket_launcher_*",
   "_imported/rocket_launcher.glb-*",
-  "_imported/rocket_launcher_?.jpg-*"
+  "_imported/rocket_launcher_*.jpg-*"
  ],
  "weapon-quad_launcher": [
   "addons/fc_weapons/assets/models/quad_rocket_launcher.*",
@@ -106,14 +106,13 @@
   "addons/fc_weapons/assets/models/grenade_launcher.*",
   "addons/fc_weapons/assets/models/grenade_launcher_?.*",
   "_imported/grenade_launcher.glb-*",
-  "_imported/grenade_launcher_?.jpg-*",
-  "_imported/grenade_launcher_?.png-*"
+  "_imported/grenade_launcher_?.jpg-*"
  ],
  "weapon-beamer": [
   "addons/fc_weapons/assets/models/plasma_rifle.*",
-  "addons/fc_weapons/assets/models/plasma_rifle_?.*",
+  "addons/fc_weapons/assets/models/plasma_rifle_*",
   "_imported/plasma_rifle.glb-*",
-  "_imported/plasma_rifle_?.jpg-*"
+  "_imported/plasma_rifle_*.jpg-*"
  ],
  "weapon-charge_rifle": [
   "addons/fc_weapons/assets/models/energy_rifle.*",
