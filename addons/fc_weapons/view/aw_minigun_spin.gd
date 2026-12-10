@@ -6,7 +6,7 @@ extends RefCounted
 
 enum State { IDLE, UP, LOOP, DOWN }
 
-## Seconds of the spin_up and spin_down recordings (tools/cut_user_sounds.py MINIGUN_UP / MINIGUN_DOWN).
+## Seconds of the spin_up and spin_down recordings (tools/make_fire_sounds.py SPIN_UP_SEC / SPIN_DOWN_SEC).
 const UP_SEC := 0.61
 const DOWN_SEC := 1.0
 

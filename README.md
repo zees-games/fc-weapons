@@ -723,7 +723,7 @@ The models, textures, animations, sounds and maps in this pack are improved auto
 | Most primary guns, the RPG-7 launcher, plasma rifle and AA-12 | Sketchfab authors listed in CREDITS.md (Naudaff3D, Manny Ruiz, paolinorenzo and others) | CC BY 4.0 |
 | Pistol, sniper, rifle, stick grenade | Mateusz Sadek, Lamoot, singaii | CC0 1.0 |
 | Attachments, finishing and wear maps | TMC (own work) | CC0 1.0 |
-| Per-gun shot sounds | Free Firearm Sound Library authors, KuraiWolf, Tabasco, Michel Baradari, jc-sounds, others | CC0 1.0, CC-BY 3.0 and 4.0 |
+| Per-gun shot sounds | Free Firearm Sound Library authors, Michel Baradari, jc-sounds, others | CC0 1.0, CC-BY 3.0 and 4.0 |
 | Code in this repository | TMC | MIT |
 
 Full per-asset author, link and licence tables are in [CREDITS.md](CREDITS.md). CC0 asks for no credit, but it is given anyway.

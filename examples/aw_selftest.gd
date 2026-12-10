@@ -7,7 +7,7 @@ extends "aw_selftest_sight.gd"
 const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
-const CHECKS := 889
+const CHECKS := 869
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
 const SUPPORT_ON_MESH := 0.05
 
@@ -184,7 +184,7 @@ func _sound_coverage() -> void:
 		_check("%s has its own detonation takes (%d)" % [id, AwGrenadeSound.count(id)], AwGrenadeSound.count(id) >= 1 and AwGrenadeSound.stream(id, 1) != null)
 	_check("an id that is not a grenade has none", AwGrenadeSound.stream(&"no_such_grenade") == null)
 	_check("an unknown id has no gaps hidden: it reports missing sounds", not AwSoundCoverage.gaps(&"no_such_weapon").is_empty())
-	# A gun's own handling cues: every file the manifest names exists and loads, and none sits in the folder unlisted.
+	# A gun's own handling cues: every file the manifest names exists and loads, and no gun folder holds one unlisted.
 	for gun: StringName in AwGunCues.CUES:
 		var cues: Dictionary = AwGunCues.CUES[gun]
 		for cue: StringName in cues:
@@ -193,20 +193,20 @@ func _sound_coverage() -> void:
 				if AwGunCues.stream(gun, cue, n) != null:
 					found += 1
 			_check("%s's cue %s has its %d files" % [gun, cue, int(cues[cue])], found == int(cues[cue]))
-		var listed := 0
-		for cue: StringName in cues:
-			listed += int(cues[cue])
-		var on_disk := 0
-		for file in DirAccess.get_files_at(AwShotLayers.GUN_SOUNDS + String(gun)):
-			if file.begins_with("cue_") and file.ends_with(".ogg"):
-				on_disk += 1
-		_check("%s has no cue file the manifest does not list (%d of %d)" % [gun, on_disk, listed], on_disk == listed)
+	var unlisted := 0
+	for folder in DirAccess.get_directories_at(AwShotLayers.GUN_SOUNDS):
+		var cues: Dictionary = AwGunCues.CUES.get(StringName(folder), {})
+		var extra := -int(cues.values().reduce(func(a: int, b: int) -> int: return a + b, 0))
+		for file in DirAccess.get_files_at(AwShotLayers.GUN_SOUNDS + folder):
+			extra += int(file.begins_with("cue_") and file.ends_with(".ogg"))
+		unlisted += absi(extra)
+	_check("no gun folder holds a cue file the manifest does not list (%d)" % unlisted, unlisted == 0)
 	_check("the minigun's spin up, loop and down exist", AwGunCues.SPIN.all(func(part: StringName) -> bool: return AwGunCues.spin_stream(part) != null))
 	_check("a gun with no cues of its own falls back to stock", AwGunCues.stream(&"aw_rifle", &"bolt_back", 0) == null and AwGunCues.stream(&"aw_sniper", &"mag_out", 0) == null)
 	_end()
 
 
-## The minigun's spin voice, the shotgun's own shell loads, and that the owner's raw recordings never ship.
+## The minigun's spin voice, the stock handling cues, and that nothing under assets-src ships.
 func _sound_hooks() -> void:
 	_begin("sound hooks")
 	var spin := AwMinigunSpin.new()
@@ -254,8 +254,7 @@ func _sound_hooks() -> void:
 	rig.free()
 	fx.free()
 	holder.queue_free()
-	_check("the shotgun has its own shell loads", AwGunCues.stream(&"aw_shotgun", &"shell_load", 3) != null and AwGunCues.stream(&"aw_rifle", &"shell_load", 0) == null)
-	_check("the AK has its own magazine and charging handle cues", AwGunCues.stream(&"aw_rifle", &"mag_out", 0) != null and AwGunCues.stream(&"aw_rifle", &"charge_back", 0) != null)
+	_check("the shotgun and AK play the stock shell, magazine and charging cues", AwGunCues.stream(&"aw_shotgun", &"shell_load", 3) == null and AwGunCues.stream(&"aw_rifle", &"mag_out", 0) == null and GSWeaponSound.count(&"cue_shell_load") > 0 and GSWeaponSound.count(&"cue_mag_out") > 0)
 	var publish := FileAccess.get_file_as_string("res://tools/publish.sh")
 	_check("publish.sh keeps assets-src (the raw recordings) out of the pack", publish.contains("--exclude-dir assets-src"))
 	var shipped_from_src := 0

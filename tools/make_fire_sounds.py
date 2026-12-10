@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds each gun's own layered fire sound (attack, body, open-air tail, far) from the CC0 Free Firearm Sound
-Library recordings (or, for the guns in cut_user_sounds.SHOTS, the owner's own recordings), with the layer splitting, tails and levels of gs-audio's tools/make_shot_layers.py, which this
+Library recordings, with the layer splitting, tails and levels of gs-audio's tools/make_shot_layers.py, which this
 runs rather than copies. Heavy guns get a generated low thump under the body. Two variants per gun: the take, and
 the same take a few percent lower with its own tail seeds. Room tails stay the stock class's (AwShotLayers).
 
@@ -10,7 +10,9 @@ the grenade launcher's tube pop, the plasma bolt and the rail shot are generated
 far reports are then levelled to a per-gun loudness (LEVELS) under a soft limiter, so a gun's weight no longer hangs
 on its take's crest factor.
 
-Needs numpy, scipy, ffmpeg and 7z. Run: python3 tools/make_fire_sounds.py [gun ...]  (default: every gun below).
+The minigun's spin up, loop and down are generated whole ("spin"), from no recording.
+
+Needs numpy, scipy, ffmpeg and 7z. Run: python3 tools/make_fire_sounds.py [gun ... | spin]  (default: every gun below and spin).
 """
 import os
 import subprocess
@@ -21,7 +23,6 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import cut_user_sounds as U  # noqa: E402  (the owner's own recordings, which replace the library takes where given)
 GS_AUDIO = os.environ.get("GS_AUDIO", os.path.join(HERE, "..", "..", "gs-audio"))
 if not os.path.isdir(os.path.join(GS_AUDIO, "tools")):
     GS_AUDIO = "/home/gamedev/godot/gs-audio"
@@ -90,10 +91,8 @@ LEVELS = {
     "launcher": (-16.0, -22.0), "quad_launcher": (-16.0, -22.0), "grenade_launcher": (-19.0, -26.0),
     "beamer": (-17.0, -25.0), "charge_rifle": (-15.0, -22.0),
 }
-# Guns whose owner recording is thin (a tinny crack, no chest): the CC0 library take of GUNS is layered under its body.
-LIB_BODY = {"marksman"}
-# Guns whose take is too bright: its high cut (Hz), the marksman's owner recording cracked at a 6 kHz centroid.
-SOFTEN = {"marksman": 3800.0}
+# Guns whose take is too bright: its high cut (Hz).
+SOFTEN = {}
 CEILING = 0.89  # -1 dBFS, the peak every layer was written at before
 MADE_ATTACK_DB = -13.5  # the made guns' first 50 ms, at the firearm takes' attack loudness (-13 to -16 LUFS)
 
@@ -285,19 +284,12 @@ def build(gun):
     os.makedirs(folder, exist_ok=True)
     body_db, far_db = LEVELS.get(gun, (None, None))
     hz = 0.0
-    mine = []
     if gun in MADE:
         maker, low = MADE[gun]
     else:
         folder_name, near, mid, hz, low = GUNS[gun]
-        mine = U.user_takes(gun)
-        if mine:
-            base = L["trim"](mine[0])
-            far_src = L["trim"](mine[1 % len(mine)])
-            hz = 0.0  # the recording's own weight; no generated thump or mid lift under it
-        else:
-            base = take(folder_name, near)
-            far_src = take(folder_name, mid)
+        base = take(folder_name, near)
+        far_src = take(folder_name, mid)
     for n in range(VARIANTS):
         factor = 1.0 if n == 0 else low
         if gun in MADE:
@@ -309,12 +301,9 @@ def build(gun):
             x = norm(lowpass(x, SOFTEN[gun], 2))
             f = norm(lowpass(f, SOFTEN[gun], 2))
         attack, body, late = L["split"](x)
-        if gun in LIB_BODY and mine:
-            lib = L["split"](norm(pitched(take(folder_name, near), factor)))[1]
-            body = norm(body) * 0.5 + norm(fit(lib, len(body))) + 0.3 * thump(len(body), GUNS[gun][3] * factor, 90 + n)
         if hz > 0.0:
             body = mid_lift(body, MID_LIFT_DB) + 0.3 * thump(len(body), hz * factor, 90 + n)
-        elif gun in SMALL_THUMP and not mine:
+        elif gun in SMALL_THUMP:
             t_hz, t_db = SMALL_THUMP[gun]
             boom = thump(len(body), t_hz * factor, 90 + n)
             body = body + boom * np.sqrt(band_energy(body, 200.0, 3000.0) / band_energy(boom, 20.0, 200.0) * 10 ** (t_db / 10.0))
@@ -327,5 +316,37 @@ def build(gun):
     print(gun, VARIANTS, "variants")
 
 
-for g in sys.argv[1:] or list(GUNS) + list(MADE):
-    build(g)
+SPIN_UP_SEC, SPIN_LOOP_SEC, SPIN_DOWN_SEC = 0.61, 3.2, 1.0  # AwMinigunSpin.UP_SEC / DOWN_SEC; the loop's length
+
+
+def spin_whir(speed):
+    """The barrel motor at [param speed] (0..1 per sample): band noise and a buzz whose pitch follows the speed, made
+    circular (FFT-filtered noise, whole-cycle tones over the loop) so a constant speed loops without a seam."""
+    n = len(speed)
+    rng = np.random.default_rng(650)
+    spec = np.fft.rfft(rng.standard_normal(n))
+    hz = np.fft.rfftfreq(n, 1.0 / RATE)
+    noise = np.fft.irfft(spec * ((hz > 250.0) & (hz < 1100.0)), n)
+    phase = 2 * np.pi * np.cumsum(speed) / RATE
+    tone = sum(np.sin(k * 320.0 * phase) / k for k in (1, 2, 3))
+    rattle = 1.0 + 0.35 * np.sin(18.0 * phase)  # six barrels passing, three times per motor cycle
+    return norm(norm(noise) * rattle * (0.35 + 0.65 * speed) + 0.3 * norm(tone) * speed)
+
+
+def build_spin():
+    """minigun/spin_up, spin_loop (looped, imported with loop=true) and spin_down, generated: no recording, no licence."""
+    folder = os.path.join(OUT, "minigun")
+    up = int(SPIN_UP_SEC * RATE)
+    loop_n = int(SPIN_LOOP_SEC * RATE)
+    down = int(SPIN_DOWN_SEC * RATE)
+    speed = np.concatenate([np.linspace(0.0, 1.0, up) ** 0.7, np.ones(loop_n), np.linspace(1.0, 0.0, down) ** 1.5])
+    y = spin_whir(speed)
+    L["write"](os.path.join(folder, "spin_up.ogg"), y[:up] * L["ramp"](up, 0, int(0.02 * RATE)), -6.0)
+    L["write"](os.path.join(folder, "spin_loop.ogg"), spin_whir(np.ones(loop_n)), -6.0)
+    tail = y[up + loop_n:] * (1.0 - L["ramp"](down, down - int(0.05 * RATE), down))
+    L["write"](os.path.join(folder, "spin_down.ogg"), tail, -6.0)
+    print("minigun spin generated")
+
+
+for g in sys.argv[1:] or list(GUNS) + list(MADE) + ["spin"]:
+    build_spin() if g == "spin" else build(g)
