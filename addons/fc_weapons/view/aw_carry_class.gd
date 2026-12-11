@@ -17,16 +17,20 @@ static func of(art: AwWeaponVisual) -> Variant:
 	var sound: StringName = AwWeaponPack.SOUND_CLASSES.get(art.id, &"")
 	if sound == &"":
 		sound = AwWeaponSound.class_for(art.id, &"")
-	# A sniper is a heavy-tier gun (it brings the wall tier) but is shouldered, not held at the hip like a launcher.
-	if art.pose == &"heavy" and sound not in [&"sniper", &"marksman", &"rail"]:
+	# A sniper is a heavy-tier gun (it brings the wall tier) but is shouldered, not held at the hip like a launcher; so is a
+	# stocked grenade launcher, shouldered like a shotgun: held as a tube at the shoulder it floated by the head in one hand, the
+	# other at the belt (FC judge, grenade launcher carry).
+	if art.pose == &"heavy" and sound not in [&"sniper", &"marksman", &"rail", &"grenade"]:
 		return &"heavy"
 	match sound:
+		&"grenade":
+			return &"shotgun"
 		&"shotgun", &"autoshot":
 			return &"shotgun"
 		&"sniper", &"marksman", &"rail":
 			return &"sniper"
 		&"smg", &"mpistol":
 			return &"smg"
-		&"minigun", &"launcher", &"grenade":
+		&"minigun", &"launcher":
 			return &"heavy"
 	return &"rifle"
