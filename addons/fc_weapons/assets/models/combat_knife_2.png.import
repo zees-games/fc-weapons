@@ -18,7 +18,7 @@ dest_files=["res://.godot/imported/combat_knife_2.png-0969735ed99c2a4e56908853e6
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

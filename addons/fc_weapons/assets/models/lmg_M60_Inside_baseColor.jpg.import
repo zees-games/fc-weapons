@@ -18,7 +18,7 @@ dest_files=["res://.godot/imported/lmg_M60_Inside_baseColor.jpg-268e55677c74dd91
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

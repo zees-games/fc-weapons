@@ -18,7 +18,7 @@ dest_files=["res://.godot/imported/lmg_M60_BIBolts_baseColor.jpg-a40ed9f5ffa27a0
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
