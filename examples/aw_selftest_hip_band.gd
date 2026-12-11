@@ -2,15 +2,16 @@ extends RefCounted
 
 ## Every gun's hip screen box against the reference hip band, measured here independently of the hold code: the model's
 ## bounds through [code]AwHipHold.sized[/code], projected through the hands' reference lens (90 degrees vertical, 16:9).
-## The band: the gun in the lower-right quadrant, its clipped box covering 18 to 30 per cent of the screen, its muzzle right
-## of and below the centre. Before the screen-box fit the revolver covered 0.05 and the grenade launcher 0.09 at eye height,
-## read as a small gun seen side-on. Measured under the pack's defaults and under a game tier that shifts every gun up and
+## The band: the gun in the lower-right quadrant, drawn 0.25 to 0.5 screen heights from grip to muzzle, its muzzle right of
+## and below the centre and inside the hip band (x 0.5..0.68, y 0.52..0.7). Before the fit the revolver covered 0.05 and the
+## grenade launcher 0.09 of the screen at eye height, read as a small gun seen side-on. Measured under the pack's defaults and under a game tier that shifts every gun up and
 ## right (view_shift 0.2, -0.02), as Fatal Contact's does: the band must hold under both.
 
 const HipHold := preload("res://addons/fc_weapons/view/aw_hip_hold.gd")
 
-const SHARE_MIN := 0.18
-const SHARE_MAX := 0.30
+const LENGTH_MIN := 0.25
+const LENGTH_MAX := 0.5
+const MUZZLE_BAND := Rect2(0.5, 0.52, 0.18, 0.18)
 const LENS_FOV := 90.0
 const ASPECT := 16.0 / 9.0
 
@@ -57,19 +58,20 @@ func _band(label: String, rules: AwAdsRules) -> void:
 			continue
 		var sized := HipHold.sized(art, rules, 0.0)
 		var rect := screen_box(sized, box)
-		var share := rect.get_area()
 		var centre := rect.get_center()
 		var muzzle := project(sized.hip_muzzle())
+		var grip := project(sized.view_offset)
+		var length := Vector2((muzzle.x - grip.x) * ASPECT, muzzle.y - grip.y).length()
 		measured += 1
 		if not (centre.x > 0.5 and centre.y > 0.5):
-			off_quadrant.append("%s (%.2f, %.2f)" % [role, centre.x, centre.y])
-		if share < SHARE_MIN or share > SHARE_MAX:
-			off_share.append("%s %.3f" % [role, share])
-		if not (muzzle.x >= 0.5 and muzzle.y >= 0.5):
+			off_quadrant.append("%s (%.2f, %.2f; grip %.2f m ahead, nearest corner %.2f, top %.2f)" % [role, centre.x, centre.y, -sized.view_offset.z, nearest(sized, box), rect.position.y])
+		if length < LENGTH_MIN or length > LENGTH_MAX:
+			off_share.append("%s %.3f" % [role, length])
+		if not MUZZLE_BAND.has_point(muzzle):
 			off_muzzle.append("%s (%.2f, %.2f)" % [role, muzzle.x, muzzle.y])
 	suite._check("%s: every gun's hip box centre is in the lower-right quadrant (%d measured; off: %s)" % [label, measured, ", ".join(off_quadrant)], measured > 0 and off_quadrant.is_empty())
-	suite._check("%s: every gun's hip box covers %.2f..%.2f of the screen (off: %s)" % [label, SHARE_MIN, SHARE_MAX, ", ".join(off_share)], measured > 0 and off_share.is_empty())
-	suite._check("%s: every gun's hip muzzle is right of and below the centre (off: %s)" % [label, ", ".join(off_muzzle)], measured > 0 and off_muzzle.is_empty())
+	suite._check("%s: every gun is drawn %.2f..%.2f screen heights from grip to muzzle (off: %s)" % [label, LENGTH_MIN, LENGTH_MAX, ", ".join(off_share)], measured > 0 and off_share.is_empty())
+	suite._check("%s: every gun's hip muzzle is in the band right of and below the centre (off: %s)" % [label, ", ".join(off_muzzle)], measured > 0 and off_muzzle.is_empty())
 
 
 ## [param p] (view space, metres) on a 0..1 screen, y down, through the reference lens; a point at or behind the eye
@@ -92,3 +94,12 @@ static func screen_box(art: AwWeaponVisual, box: AABB) -> Rect2:
 	lo = lo.clamp(Vector2.ZERO, Vector2.ONE)
 	hi = hi.clamp(Vector2.ZERO, Vector2.ONE)
 	return Rect2(lo, hi - lo)
+
+
+## How far in front of the eye [param art]'s nearest box corner is (negative: behind it).
+static func nearest(art: AwWeaponVisual, box: AABB) -> float:
+	var xf := art.view_transform()
+	var out := INF
+	for i in 8:
+		out = minf(out, -(xf * box.get_endpoint(i)).z)
+	return out

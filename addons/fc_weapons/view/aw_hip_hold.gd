@@ -5,7 +5,7 @@ extends RefCounted
 
 
 ## A copy of [param art] at [param rules]' size and place (the table's own is never changed); [param depth] is the
-## view model's own Z, the lens's pull-in. Null rules keep the art's size and place but still turn the barrel.
+## view model's own Z, the lens's pull-in. Null rules keep the art's size but still turn the barrel and fit its place by the default hip place.
 static func sized(art: AwWeaponVisual, rules: AwAdsRules, depth: float) -> AwWeaponVisual:
 	# A knife or a grenade sized like a rifle is a fist round a log: a grenade has its own span, a knife none.
 	if art.pose == AwWeaponArtTable.POSE_THROWN:
@@ -26,9 +26,12 @@ static func sized(art: AwWeaponVisual, rules: AwAdsRules, depth: float) -> AwWea
 		zero = rules.hip_zero_for(art.id)
 	var roll := art.view_rotation.z * cant
 	out.view_rotation = turned(out, roll, zero, lean, depth)
-	if rules != null and rules.hip_fit_for(art.id) and art.model_path != "":
-		var want := rules.hip_fit_box_for(art.id)
-		fit(out, AwModelCache.bounds(art.model_path), want.x, want.y, want.z, roll, zero, lean, depth)
+	# Null rules still fit, by the SPECS defaults: every caller (the game, the lab, a kill view) draws the same hip place.
+	var fits: bool = rules.hip_fit_for(art.id) if rules != null else bool(AwAdsRules.SPECS["hip_fit"]["default"])
+	if fits and art.model_path != "":
+		var want := rules.hip_fit_place_for(art.id) if rules != null else AwAdsRules.default_hip_fit_place()
+		var clear: float = rules.hip_fit_clear_for(art.id) if rules != null else float(AwAdsRules.SPECS["hip_fit_clear"]["default"])
+		fit(out, AwModelCache.bounds(art.model_path), Vector2(want.x, want.y), want.z, clear, roll, zero, lean, depth)
 	return out
 
 
@@ -71,7 +74,7 @@ static func hip_yaw(hold: Vector3, lean: float) -> float:
 	return -rad_to_deg(atan((hold.x - below * tan(deg_to_rad(lean))) / depth))
 
 
-## The lens a hip box is fitted under: the hands' authored one (the view lens keeps a model's apparent size at any other), 16:9.
+## The lens a hip place is fitted under: the hands' authored one (the view lens keeps a model's apparent size at any other), 16:9.
 const FIT_FOV := 90.0
 const FIT_ASPECT := 16.0 / 9.0
 ## How near and far a fitted grip may come (metres in front of the eye).
@@ -79,26 +82,39 @@ const FIT_NEAR := 0.1
 const FIT_FAR := 1.4
 
 
-## Places [param out] (already sized and turned) by its screen box instead of its written hold: its model's box seen through
-## the hands' lens starts [param left] across and [param top] down the screen (the muzzle just right of and below the
-## crosshair, the gun's top in view) and covers [param share] of the screen once clipped to it, moving only the grip's place.
-## A hold in metres reads very differently per model and lens, so the screen box decides where the gun is drawn.
-static func fit(out: AwWeaponVisual, box: AABB, left: float, top: float, share: float, roll: float, zero: float, lean: float, depth: float) -> void:
-	if box.size.length() <= 0.0 or share <= 0.0:
+## Places [param out] (already sized) by where it is drawn instead of its written hold: the grip (the model's origin) at
+## [param grip] on a 0..1 screen (y down) through the hands' lens, and the grip as deep as puts the muzzle, turned by the hip
+## turn toward the crosshair, [param muzzle_y] down the screen. So the gun runs from the lower right up toward the centre
+## and its side shows, the same size on screen whatever the model's metres. A model whose [param box] reaches back past
+## the eye from there is held further out, [param clear] in front of it (so no part is drawn through the head), and drawn shorter.
+static func fit(out: AwWeaponVisual, box: AABB, grip: Vector2, muzzle_y: float, clear: float, roll: float, zero: float, lean: float, depth: float) -> void:
+	var want := grip.y - muzzle_y
+	if want <= 0.0:
 		return
 	var t := tan(deg_to_rad(FIT_FOV) * 0.5)
-	for _i in 32:
-		var rect := screen_rect(out, box)
-		var lo := Vector2(rect.x, rect.y)
-		var clipped := rect.z
-		var ahead := clampf(-out.view_offset.z, FIT_NEAR, FIT_FAR)
-		# Screen fractions to metres at the grip's depth (the box's near corner is nearer, so this undershoots; the rounds close it).
-		out.view_offset.x += (left - lo.x) * 2.0 * t * FIT_ASPECT * ahead
-		out.view_offset.y -= (top - lo.y) * 2.0 * t * ahead
-		if clipped > 0.0:
-			ahead = clampf(ahead * clampf(sqrt(clipped / share), 0.85, 1.18), FIT_NEAR, FIT_FAR)
-		out.view_offset.z = -ahead
+	var ahead := clampf(-out.view_offset.z, FIT_NEAR, FIT_FAR)
+	for i in 33:
+		out.view_offset = Vector3((grip.x - 0.5) * 2.0 * t * FIT_ASPECT * ahead, -(grip.y - 0.5) * 2.0 * t * ahead, -ahead)
 		out.view_rotation = turned(out, roll, zero, lean, depth)
+		if i == 32:
+			break
+		var have := grip.y - screen_point(out.hip_muzzle()).y
+		# Nearer draws the grip-to-muzzle line longer; a muzzle at or below the grip means far too far.
+		var step := 0.8 if have <= 0.001 else clampf(have / want, 0.8, 1.25)
+		ahead = clampf(ahead * step, FIT_NEAR, FIT_FAR)
+		var xf := out.view_transform()
+		var nearest := INF
+		for c in 8:
+			nearest = minf(nearest, -(xf * box.get_endpoint(c)).z)
+		if nearest < clear:
+			ahead = clampf(-out.view_offset.z + clear - nearest, FIT_NEAR, FIT_FAR)
+
+
+## [param p] (view space, metres) on a 0..1 screen (y down) through the fit lens; a point at or behind the eye is held 2 cm in front of it.
+static func screen_point(p: Vector3) -> Vector2:
+	var t := tan(deg_to_rad(FIT_FOV) * 0.5)
+	var ahead := maxf(-p.z, 0.02)
+	return Vector2(0.5 + 0.5 * p.x / ahead / (t * FIT_ASPECT), 0.5 - 0.5 * p.y / ahead / t)
 
 
 ## The hip turn for [param out]'s place: converged on [param zero] metres, or [method hip_yaw] at zero 0.
@@ -106,21 +122,3 @@ static func turned(out: AwWeaponVisual, roll: float, zero: float, lean: float, d
 	if zero > 0.0:
 		return converged(out, roll, zero, depth)
 	return Vector3(out.view_rotation.x, hip_yaw(out.view_offset + Vector3(0.0, 0.0, depth), lean), roll)
-
-
-## [param art]'s model [param box] at its hip transform through the fit lens, on a 0..1 screen (y down): its top-left corner
-## unclipped (x, y) and the share of the screen it covers once clipped (z). A corner at or behind the eye is held 2 cm in front of it.
-static func screen_rect(art: AwWeaponVisual, box: AABB) -> Vector3:
-	var t := tan(deg_to_rad(FIT_FOV) * 0.5)
-	var xf := art.view_transform()
-	var lo := Vector2(INF, INF)
-	var hi := Vector2(-INF, -INF)
-	for i in 8:
-		var p := xf * box.get_endpoint(i)
-		var ahead := maxf(-p.z, 0.02)
-		var s := Vector2(0.5 + 0.5 * p.x / ahead / (t * FIT_ASPECT), 0.5 - 0.5 * p.y / ahead / t)
-		lo = lo.min(s)
-		hi = hi.max(s)
-	var c_lo := lo.clamp(Vector2.ZERO, Vector2.ONE)
-	var c_hi := hi.clamp(Vector2.ZERO, Vector2.ONE)
-	return Vector3(lo.x, lo.y, (c_hi.x - c_lo.x) * (c_hi.y - c_lo.y))

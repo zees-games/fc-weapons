@@ -47,13 +47,19 @@ const SPECS := {
 	"hip_lean": {"default": 25.0, "min": -30.0, "max": 60.0},
 	# FC: the hip barrel crosses the crosshair 20 m out, so the gun points forward; a near zero turns it across the screen
 	"hip_zero": {"default": 20.0, "min": 0.0, "max": 200.0},
-	# The hip place by screen box, not by a hold in metres: the gun's box through the hands' lens starts `hip_fit_left` across
-	# and `hip_fit_top` down the screen and covers `hip_fit_share` of it (the reference hip band: lower-right quadrant, 18-30%).
+	# The hip place by where the gun is drawn, not by a hold in metres: through the hands' lens the grip sits at
+	# (`hip_fit_grip_x`, `hip_fit_grip_y`) on a 0..1 screen, y down, and is as deep as puts the muzzle `hip_fit_muzzle_y`
+	# down (the reference hip band: grip low right, muzzle just right of and below the crosshair, the gun's side showing).
+	# A parallel barrel draws toward the screen centre, so the grip's place sets the line's slope: (0.77, 0.83) keeps it near
+	# 35 degrees; from (0.7, 0.86) it rose near 46 and a short gun held close read as canted.
 	# Off, the written hold and view_shift place the gun as before.
 	"hip_fit": {"default": true},
-	"hip_fit_left": {"default": 0.51, "min": 0.0, "max": 1.0},
-	"hip_fit_top": {"default": 0.53, "min": 0.0, "max": 1.0},
-	"hip_fit_share": {"default": 0.24, "min": 0.02, "max": 0.6},
+	"hip_fit_grip_x": {"default": 0.77, "min": 0.0, "max": 1.0},
+	"hip_fit_grip_y": {"default": 0.83, "min": 0.0, "max": 1.2},
+	"hip_fit_muzzle_y": {"default": 0.62, "min": 0.3, "max": 1.0},
+	# How far in front of the eye every corner of the fitted model's box stays (metres); a shoulder-carried tube sets it below 0,
+	# its rear beside the head.
+	"hip_fit_clear": {"default": 0.05, "min": -1.0, "max": 0.5},
 	"hit_flinch_multiplier": {"default": 1.0, "min": 0.0, "max": 5.0},
 	"sight_dot": {"default": 0.15, "min": 0.0, "max": 1.0},
 	"sight_cut": {"default": 2.0, "min": 0.0, "max": 15.0},
@@ -329,14 +335,24 @@ func hip_zero_for(id: StringName) -> float:
 	return float(value_for(id, "hip_zero"))
 
 
-## Whether [param id]'s hip place is fitted by its screen box (see `hip_fit` in [constant SPECS]).
+## Whether [param id]'s hip place is fitted by where it is drawn (see `hip_fit` in [constant SPECS]).
 func hip_fit_for(id: StringName) -> bool:
 	return bool(value_for(id, "hip_fit"))
 
 
-## [param id]'s hip screen box as (left, top, share): where its box starts across and down the screen and how much it covers.
-func hip_fit_box_for(id: StringName) -> Vector3:
-	return Vector3(float(value_for(id, "hip_fit_left")), float(value_for(id, "hip_fit_top")), float(value_for(id, "hip_fit_share")))
+## [param id]'s hip place as (grip x, grip y, muzzle y) on a 0..1 screen, y down (see `hip_fit_*` in [constant SPECS]).
+func hip_fit_place_for(id: StringName) -> Vector3:
+	return Vector3(float(value_for(id, "hip_fit_grip_x")), float(value_for(id, "hip_fit_grip_y")), float(value_for(id, "hip_fit_muzzle_y")))
+
+
+## How far in front of the eye [param id]'s fitted box stays (see `hip_fit_clear` in [constant SPECS]).
+func hip_fit_clear_for(id: StringName) -> float:
+	return float(value_for(id, "hip_fit_clear"))
+
+
+## The hip place with no rules at all: the [constant SPECS] defaults.
+static func default_hip_fit_place() -> Vector3:
+	return Vector3(float(SPECS["hip_fit_grip_x"]["default"]), float(SPECS["hip_fit_grip_y"]["default"]), float(SPECS["hip_fit_muzzle_y"]["default"]))
 
 
 ## How much a hit shakes the view and wobbles the aim while this weapon is held, on top of the server's `sv_hit_*` numbers: 0 steady, 1 as set.
