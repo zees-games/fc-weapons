@@ -10,6 +10,9 @@ static var _spark_material: StandardMaterial3D = null
 static var _puff_material: StandardMaterial3D = null
 static var _hit_material: StandardMaterial3D = null
 static var _petal_material: StandardMaterial3D = null
+## The world flash and petals: depth-tested, so somebody else's flash never draws through the wall between you.
+static var _flash_world_material: StandardMaterial3D = null
+static var _petal_world_material: StandardMaterial3D = null
 static var _mist_material: StandardMaterial3D = null
 static var _smoke_material: StandardMaterial3D = null
 static var _mark_material: StandardMaterial3D = null
@@ -129,7 +132,12 @@ static func _beam_mat() -> StandardMaterial3D:
 	return _beam_material
 
 
-static func _flash_mat() -> StandardMaterial3D:
+## [param through] (first person) draws over the gun; false (another player's gun) is depth-tested, so a wall hides it.
+static func _flash_mat(through: bool = true) -> StandardMaterial3D:
+	if not through:
+		if _flash_world_material == null:
+			_flash_world_material = _glow(Color(1.0, 0.74, 0.32, 1.0), true, true)
+		return _flash_world_material
 	if _flash_material == null:
 		_flash_material = _glow(Color(1.0, 0.74, 0.32, 1.0), true, true)
 		# The flash sits a few centimetres past the muzzle, inside the depth the barrel
@@ -155,7 +163,12 @@ static func _puff_mat() -> StandardMaterial3D:
 
 
 ## The flash's petals: additive like the flash and, like it, drawn over the barrel that made it.
-static func _petal_mat() -> StandardMaterial3D:
+static func _petal_mat(through: bool = true) -> StandardMaterial3D:
+	if not through:
+		if _petal_world_material == null:
+			_petal_world_material = _glow(Color(1.0, 0.62, 0.22, 0.95), false, true)
+			_petal_world_material.albedo_texture = _soft_disc()
+		return _petal_world_material
 	if _petal_material == null:
 		_petal_material = _glow(Color(1.0, 0.62, 0.22, 0.95), false, true)
 		_petal_material.albedo_texture = _soft_disc()

@@ -99,7 +99,8 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 	if size <= 0.0:
 		return
 
-	var node := _mesh(_quad_mesh(), _flash_mat())
+	# Only the first-person flash ignores depth (it must draw over its own barrel); a world flash behind a wall stays hidden.
+	var node := _mesh(_quad_mesh(), _flash_mat(first_person))
 	var forward := -muzzle.basis.z.normalized()
 	node.global_position = muzzle.origin
 	node.rotate_object_local(Vector3.FORWARD, randf() * TAU)
@@ -120,7 +121,7 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 	var count: int = int(profile["petals"])
 	for i in count:
 		var turn := PI * float(i) / float(count)
-		var petal := _mesh(_quad_mesh(), _petal_mat())
+		var petal := _mesh(_quad_mesh(), _petal_mat(first_person))
 		var length := 0.16 * size * float(profile["length"]) * randf_range(0.85, 1.2)
 		if first_person:
 			length = minf(length, 0.45 if weapon_class == AwWeaponSound.SNIPER else 0.2)

@@ -134,7 +134,7 @@ func prewarm_pools() -> void:
 		prewarm_voices()
 	else:
 		_lights.prewarm(mini(rules.remote_lights, REMOTE_PREWARM_LIGHTS))
-		_meshes.prewarm(_quad_mesh(), _flash_mat(), REMOTE_PREWARM_MESHES)
+		_meshes.prewarm(_quad_mesh(), _flash_mat(false), REMOTE_PREWARM_MESHES)
 
 
 ## Takes the pools this effect draws on: another shooter's shares the [AwFxPool]'s (one set of quads for the crowd, the

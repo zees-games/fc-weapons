@@ -263,6 +263,9 @@ func _shot_fx_sky(holder: Node3D) -> void:
 	_check("the same shot on a wall leaves a mark and an effect (%d, %d)" % [fx.mark_count(), fx.live_count()],
 		fx.mark_count() == 1 and fx.live_count() > 0)
 	fx.advance(5.0)
+	_check("a first-person flash draws over its barrel, another player's flash and petals are hidden by a wall",
+		AwShotFx._flash_mat(true).no_depth_test and AwShotFx._petal_mat(true).no_depth_test
+		and not AwShotFx._flash_mat(false).no_depth_test and not AwShotFx._petal_mat(false).no_depth_test)
 
 
 ## Each gun's round has its own tracer and impact, its impact sounds like what it hit, and handling carries less far than a report.

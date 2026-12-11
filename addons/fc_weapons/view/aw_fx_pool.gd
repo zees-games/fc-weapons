@@ -117,7 +117,7 @@ func _shared_fx_pools(fx: AwShotFx) -> Array:
 		_shared_light_pool.name = "SharedLights"
 		add_child(_shared_light_pool)
 		_shared_light_pool.prewarm(shared_lights)
-		_shared_mesh_pool.prewarm(fx._quad_mesh(), fx._flash_mat(), shared_meshes)
+		_shared_mesh_pool.prewarm(fx._quad_mesh(), fx._flash_mat(false), shared_meshes)
 	return [_shared_light_pool, _shared_mesh_pool]
 
 
