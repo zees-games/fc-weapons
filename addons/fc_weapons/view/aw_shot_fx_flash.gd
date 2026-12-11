@@ -63,6 +63,12 @@ var _live: Array[Dictionary] = []
 
 ## Metres a first-person flash light reaches when it cannot be limited to the view layer.
 const FIRST_PERSON_LIGHT_REACH := 1.0
+## Metres behind another shooter's muzzle its flash light is checked from for a wall the gun pokes through.
+const LIGHT_GUN_LENGTH := 1.0
+const _NO_HIT: Dictionary = {}
+
+## Physics layers the presentation ray stops on, and the walls that hide another shooter's flash light.
+@export_flags_3d_physics var collision_mask: int = 0xFFFFFFFF
 
 ## Pooled gs-fx flashes by `category/size name/first person`.
 var _pack_flashes: Dictionary = {}
@@ -219,11 +225,44 @@ func _flash_light(muzzle: Transform3D, size: float, profile: Dictionary, _parent
 		reach = minf(reach, float(profile["light_reach"]))
 	if first_person and first_person_layer <= 0:
 		reach = minf(reach, FIRST_PERSON_LIGHT_REACH)
+	if not first_person:
+		var seen: Variant = _light_seen(muzzle, at)
+		if seen == null:
+			return null
+		at = seen
 	var light: OmniLight3D = _lights.flash(at, Color(1.0, 0.72, 0.38), energy, reach, 0.06)
 	# A first-person flash lights the view's own layer only: the world is lit by the gun's flash at the gun, and a second one at the eye washed the other cameras' views orange.
 	if light != null and first_person and first_person_layer > 0:
 		light.light_cull_mask = 1 << (first_person_layer - 1)
 	return light
+
+
+## Where another shooter's flash light may go, or null for none. The light casts no shadow, so it lights whatever is in
+## its reach, walls or not: a muzzle pushed past a wall (the gun is longer than the body is wide) lit the far room, and
+## one behind a wall lit the near side of it. So the light is pulled back to the shooter's side of a wall between the
+## gun's [constant LIGHT_GUN_LENGTH] behind the muzzle and the muzzle, and dropped when a wall stands between the camera
+## and it. Only a [StaticBody3D] (walls, doors, props) counts: bodies and ragdolls never hide it.
+func _light_seen(muzzle: Transform3D, at: Vector3) -> Variant:
+	var viewport := get_viewport() if is_inside_tree() else null  # perf-lint: allow singleton_lookup once per lit remote shot, capped by cl_shotfx_remote_lights
+	var world := viewport.find_world_3d() if viewport != null else null
+	if world == null:
+		return at
+	var space := world.direct_space_state  # perf-lint: allow singleton_lookup see above
+	var back := muzzle.origin + muzzle.basis.z.normalized() * LIGHT_GUN_LENGTH
+	var hit := _wall_hit(space, back, at)
+	if not hit.is_empty():
+		at = (hit["position"] as Vector3) + (back - at).normalized() * 0.1
+	var camera := viewport.get_camera_3d()
+	if camera != null and not _wall_hit(space, camera.global_position, at).is_empty():
+		return null
+	return at
+
+
+## The wall ([StaticBody3D] on [member collision_mask]) between [param from] and [param to], or an empty dictionary.
+func _wall_hit(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -> Dictionary:  # perf-lint: allow untyped_array the engine's ray result
+	var query := PhysicsRayQueryParameters3D.create(from, to, collision_mask)  # perf-lint: allow all two rays per lit remote shot, capped by cl_shotfx_remote_lights
+	var found := space.intersect_ray(query) if space != null and not from.is_equal_approx(to) else _NO_HIT
+	return found if found.get("collider") is StaticBody3D else _NO_HIT  # perf-lint: allow dynamic_call a ray result
 
 
 ## Pack flashes draw no light of their own: ours is the one that is capped and cvar-controlled.

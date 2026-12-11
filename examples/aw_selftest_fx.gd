@@ -130,6 +130,7 @@ func _shot_fx_pool() -> void:
 		fx.advance(5.0)
 
 	_shot_fx_limits(holder)
+	await _shot_fx_walls(holder)
 	holder.queue_free()
 	camera.queue_free()
 	floor_body.queue_free()
@@ -185,6 +186,49 @@ func _shot_fx_limits(holder: Node3D) -> void:
 	_shot_fx_rounds(holder)
 	_shot_fx_unfade(holder)
 	_shot_fx_drawn_case(holder)
+
+
+## Another shooter's flash light never lights through a wall: none behind a wall from the camera, and one whose muzzle
+## pokes past a wall stays on the shooter's side of it (the video review: orange light on the far side of walls).
+func _shot_fx_walls(holder: Node3D) -> void:
+	var fx := AwShotFx.new()
+	fx.binbun_flash = false
+	fx.sounds = false
+	holder.add_child(fx)
+	var muzzle := Transform3D(Basis.looking_at(Vector3(0.0, -0.5, -1.0)), Vector3(0.0, 0.0, -10.0))
+	var at := muzzle.origin + muzzle.basis.z.normalized() * 0.05
+	var between := _wall_at(holder, -5.0)
+	for _i in 2:
+		await get_tree().physics_frame
+	GSFxLightBudget.reset()
+	fx.play_remote(AwWeaponNet.KIND_SHOT, muzzle, Vector3(0.0, -0.5, -1.0), &"rifle")
+	_check("a shot behind a wall from the camera draws its flash but no light", fx.live_count() > 0 and fx._lights_live() == 0)
+	fx.advance(5.0)
+	between.free()
+	var poked := _wall_at(holder, -9.6)
+	for _i in 2:
+		await get_tree().physics_frame
+	var seen: Variant = fx._light_seen(muzzle, at)
+	_check("a muzzle poked past a wall lights the shooter's side of it (%s)" % str(seen), seen is Vector3 and (seen as Vector3).z > -9.55)
+	poked.free()
+	for _i in 2:
+		await get_tree().physics_frame
+	seen = fx._light_seen(muzzle, at)
+	_check("with no wall the light stays at the muzzle", seen is Vector3 and (seen as Vector3).is_equal_approx(at))
+	fx.queue_free()
+
+
+## A thin wall across the view axis at [param z], 4 m square, under [param holder].
+func _wall_at(holder: Node3D, z: float) -> StaticBody3D:
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(4.0, 4.0, 0.1)
+	shape.shape = box
+	wall.add_child(shape)
+	wall.position = Vector3(0.0, 0.0, z)
+	holder.add_child(wall)
+	return wall
 
 
 ## A case thrown from a gun drawn twice life size (first person) is twice as long and thrown twice as fast, under twice

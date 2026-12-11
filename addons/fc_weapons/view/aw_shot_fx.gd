@@ -83,9 +83,6 @@ var rail_charge := 0.0
 ## How far a tracer is drawn when nothing is hit, in metres.
 @export_range(5.0, 1000.0, 1.0) var miss_distance: float = 120.0
 
-## Physics layers the presentation ray stops on.
-@export_flags_3d_physics var collision_mask: int = 0xFFFFFFFF
-
 ## Bodies the presentation ray must not stop on: the carrier's own. Filled by whoever
 ## owns this, see [method exclude_carrier].
 var exclude: Array[RID] = []
