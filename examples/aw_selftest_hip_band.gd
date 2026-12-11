@@ -1,0 +1,94 @@
+extends RefCounted
+
+## Every gun's hip screen box against the reference hip band, measured here independently of the hold code: the model's
+## bounds through [code]AwHipHold.sized[/code], projected through the hands' reference lens (90 degrees vertical, 16:9).
+## The band: the gun in the lower-right quadrant, its clipped box covering 18 to 30 per cent of the screen, its muzzle right
+## of and below the centre. Before the screen-box fit the revolver covered 0.05 and the grenade launcher 0.09 at eye height,
+## read as a small gun seen side-on. Measured under the pack's defaults and under a game tier that shifts every gun up and
+## right (view_shift 0.2, -0.02), as Fatal Contact's does: the band must hold under both.
+
+const HipHold := preload("res://addons/fc_weapons/view/aw_hip_hold.gd")
+
+const SHARE_MIN := 0.18
+const SHARE_MAX := 0.30
+const LENS_FOV := 90.0
+const ASPECT := 16.0 / 9.0
+
+var suite: Node
+
+
+func _init(host: Node) -> void:
+	suite = host
+
+
+func run() -> void:
+	suite._begin("hip band")
+	var defs := AwWeaponPack.weapons({}, "", false)
+	_band("pack defaults", _rules(defs, false))
+	_band("game tier shift", _rules(defs, true))
+	suite._end()
+
+
+func _rules(defs: Array, tier: bool) -> AwAdsRules:
+	var rules := AwAdsRules.new()
+	for d: GSWeaponDef in defs:
+		if d.params.has("ads"):
+			rules.set_def_row(d.id, d.params["ads"])
+	if tier:
+		var _x := rules.set_value(&"", "view_shift_x", 0.2)
+		var _y := rules.set_value(&"", "view_shift_y", -0.02)
+	return rules
+
+
+func _band(label: String, rules: AwAdsRules) -> void:
+	var off_quadrant: Array[String] = []
+	var off_share: Array[String] = []
+	var off_muzzle: Array[String] = []
+	var measured := 0
+	for role: StringName in AwWeaponArt.WEAPONS:
+		if str(AwWeaponArt.row_of(role).get("motion", "")) != "gun":
+			continue
+		var art := AwWeaponVisual.make(role)
+		AwArtDress.apply(art, AwWeaponArt.row_of(role))
+		if art == null or art.model_path == "" or not art.model_forward.is_equal_approx(Vector3.FORWARD):
+			continue
+		var box := AwModelCache.bounds(art.model_path)
+		if box.size.length() <= 0.0:
+			continue
+		var sized := HipHold.sized(art, rules, 0.0)
+		var rect := screen_box(sized, box)
+		var share := rect.get_area()
+		var centre := rect.get_center()
+		var muzzle := project(sized.hip_muzzle())
+		measured += 1
+		if not (centre.x > 0.5 and centre.y > 0.5):
+			off_quadrant.append("%s (%.2f, %.2f)" % [role, centre.x, centre.y])
+		if share < SHARE_MIN or share > SHARE_MAX:
+			off_share.append("%s %.3f" % [role, share])
+		if not (muzzle.x >= 0.5 and muzzle.y >= 0.5):
+			off_muzzle.append("%s (%.2f, %.2f)" % [role, muzzle.x, muzzle.y])
+	suite._check("%s: every gun's hip box centre is in the lower-right quadrant (%d measured; off: %s)" % [label, measured, ", ".join(off_quadrant)], measured > 0 and off_quadrant.is_empty())
+	suite._check("%s: every gun's hip box covers %.2f..%.2f of the screen (off: %s)" % [label, SHARE_MIN, SHARE_MAX, ", ".join(off_share)], measured > 0 and off_share.is_empty())
+	suite._check("%s: every gun's hip muzzle is right of and below the centre (off: %s)" % [label, ", ".join(off_muzzle)], measured > 0 and off_muzzle.is_empty())
+
+
+## [param p] (view space, metres) on a 0..1 screen, y down, through the reference lens; a point at or behind the eye
+## is held 2 cm in front of it, so it lands far off screen on its own side.
+static func project(p: Vector3) -> Vector2:
+	var t := tan(deg_to_rad(LENS_FOV) * 0.5)
+	var ahead := maxf(-p.z, 0.02)
+	return Vector2(0.5 + 0.5 * p.x / ahead / (t * ASPECT), 0.5 - 0.5 * p.y / ahead / t)
+
+
+## [param art]'s model [param box] drawn at its hip transform: the screen rectangle round its eight corners, clipped to the screen.
+static func screen_box(art: AwWeaponVisual, box: AABB) -> Rect2:
+	var xf := art.view_transform()
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for i in 8:
+		var s := project(xf * box.get_endpoint(i))
+		lo = lo.min(s)
+		hi = hi.max(s)
+	lo = lo.clamp(Vector2.ZERO, Vector2.ONE)
+	hi = hi.clamp(Vector2.ZERO, Vector2.ONE)
+	return Rect2(lo, hi - lo)

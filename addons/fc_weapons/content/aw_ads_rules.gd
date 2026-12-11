@@ -47,6 +47,13 @@ const SPECS := {
 	"hip_lean": {"default": 25.0, "min": -30.0, "max": 60.0},
 	# FC: the hip barrel crosses the crosshair 20 m out, so the gun points forward; a near zero turns it across the screen
 	"hip_zero": {"default": 20.0, "min": 0.0, "max": 200.0},
+	# The hip place by screen box, not by a hold in metres: the gun's box through the hands' lens starts `hip_fit_left` across
+	# and `hip_fit_top` down the screen and covers `hip_fit_share` of it (the reference hip band: lower-right quadrant, 18-30%).
+	# Off, the written hold and view_shift place the gun as before.
+	"hip_fit": {"default": true},
+	"hip_fit_left": {"default": 0.51, "min": 0.0, "max": 1.0},
+	"hip_fit_top": {"default": 0.53, "min": 0.0, "max": 1.0},
+	"hip_fit_share": {"default": 0.24, "min": 0.02, "max": 0.6},
 	"hit_flinch_multiplier": {"default": 1.0, "min": 0.0, "max": 5.0},
 	"sight_dot": {"default": 0.15, "min": 0.0, "max": 1.0},
 	"sight_cut": {"default": 2.0, "min": 0.0, "max": 15.0},
@@ -320,6 +327,16 @@ func hip_lean_for(id: StringName) -> float:
 ## Metres out at which the hip barrel crosses the screen's centre; 0 stands it up by `hip_lean` instead.
 func hip_zero_for(id: StringName) -> float:
 	return float(value_for(id, "hip_zero"))
+
+
+## Whether [param id]'s hip place is fitted by its screen box (see `hip_fit` in [constant SPECS]).
+func hip_fit_for(id: StringName) -> bool:
+	return bool(value_for(id, "hip_fit"))
+
+
+## [param id]'s hip screen box as (left, top, share): where its box starts across and down the screen and how much it covers.
+func hip_fit_box_for(id: StringName) -> Vector3:
+	return Vector3(float(value_for(id, "hip_fit_left")), float(value_for(id, "hip_fit_top")), float(value_for(id, "hip_fit_share")))
 
 
 ## How much a hit shakes the view and wobbles the aim while this weapon is held, on top of the server's `sv_hit_*` numbers: 0 steady, 1 as set.
