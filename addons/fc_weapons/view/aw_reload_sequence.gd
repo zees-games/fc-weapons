@@ -4,7 +4,7 @@ extends RefCounted
 ## Row keys: `style`, `eject`, `part`, `round`, `case`, `clip`, `loader`, `weights`, `hands`, `anchors`, `prop_scale`, `gun_scale`.
 ## Preloaded by path (no class_name), like aw_reload_parts.gd. Positions are in Aim space.
 
-const STYLES: Array[StringName] = [&"magazine", &"pistol", &"revolver", &"tube", &"bolt", &"belt", &"launcher", &"cell", &"generic"]
+const STYLES: Array[StringName] = [&"magazine", &"pistol", &"revolver", &"tube", &"bolt", &"belt", &"launcher", &"rocket_muzzle", &"cell", &"generic"]
 
 ## Gun offsets per pose, [position, rotation degrees], turned about the grip as AwWeaponPose's reload keys are.
 const GUN := {
@@ -17,6 +17,8 @@ const GUN := {
 	&"roll": [Vector3(-0.08, 0.07, 0.015), Vector3(14.0, 15.0, -62.0)],
 	&"port": [Vector3(-0.10, 0.095, 0.05), Vector3(10.0, 21.0, -6.0)],
 	&"heavy": [Vector3(-0.10, 0.09, 0.03), Vector3(11.0, 16.0, -32.0)],
+	## Level, pulled back toward the shoulder so the muzzle is in reach: a rocket is pushed in at the muzzle, never with the tube aimed at the sky.
+	&"level": [Vector3(-0.03, 0.02, 0.14), Vector3(0.0, 12.0, -14.0)],
 	&"break": [Vector3(-0.09, 0.09, 0.02), Vector3(-26.0, 28.0, -18.0)],
 	&"settle": [Vector3(0.0, -0.004, 0.02), Vector3(-2.0, 2.0, 0.0)],
 }
@@ -29,9 +31,9 @@ const TURN_RATE := 400.0
 ## Where a bolt gun's single rounds are taken from after the first: loops on the support side, just below and behind the port.
 const LOOPS := Vector3(-0.10, -0.08, 0.06)
 ## Gun length per style the parts are sized for; a model drawn at another size scales them with it.
-const REAL_LENGTH := {&"pistol": 0.22, &"revolver": 0.28, &"magazine": 0.85, &"cell": 0.8, &"tube": 1.0, &"bolt": 1.1, &"belt": 1.1, &"launcher": 0.75}
+const REAL_LENGTH := {&"pistol": 0.22, &"revolver": 0.28, &"magazine": 0.85, &"cell": 0.8, &"tube": 1.0, &"bolt": 1.1, &"belt": 1.1, &"launcher": 0.75, &"rocket_muzzle": 0.9}
 ## Which part each style reloads with.
-const PART := {&"magazine": &"box_magazine", &"pistol": &"box_magazine", &"cell": &"cell", &"belt": &"ammo_box", &"tube": &"shell", &"launcher": &"grenade", &"bolt": &"clip", &"revolver": &"speedloader"}
+const PART := {&"magazine": &"box_magazine", &"pistol": &"box_magazine", &"cell": &"cell", &"belt": &"ammo_box", &"tube": &"shell", &"launcher": &"grenade", &"rocket_muzzle": &"rocket", &"bolt": &"clip", &"revolver": &"speedloader"}
 
 var style: StringName = &"generic"
 var empty := false
@@ -157,6 +159,10 @@ func compose(art: AwWeaponVisual, anchors: Dictionary, magazine: int, left: int,
 			ejected = {"none": 0, "all": magazine}.get(eject, spent)
 			loaded = magazine if eject == "all" else missing
 			_launcher(ejected, loaded)
+		&"rocket_muzzle":
+			ejected = 0
+			loaded = missing
+			_rocket_muzzle(loaded)
 		&"tube":
 			loaded = missing
 			_tube(loaded, start_share)
@@ -255,6 +261,22 @@ func _launcher(eject: int, count: int) -> void:
 	_eject_cases(StringName(str(_spec.get("case", "grenade_case"))), eject, &"eject", &"breech")
 	for i in count:
 		props.append({"part": StringName(str(_spec.get("round", "grenade"))), "segments": [[_mid(StringName("fetch_%d" % i)), _t1(StringName("load_%d" % i)), "hand", Vector3.ZERO, 0]]})
+
+
+## A rocket launcher loaded from the muzzle: the gun comes level and back to the shoulder, the support hand takes a round from the
+## pouch, carries it tail first to the muzzle (its warhead toward the tube) and pushes it in; the tube stays level throughout.
+func _rocket_muzzle(count: int) -> void:
+	var span := 0.45 * prop_scale
+	_add(&"level", 0.10, &"level", &"fore")
+	for i in count:
+		_add(StringName("fetch_%d" % i), 0.26 / count, &"level", &"pouch" if i == 0 else &"near")  # perf-lint: allow all once per reload compose
+		_add(StringName("present_%d" % i), 0.18 / count, &"level", &"muzzle", Vector3(0.0, -0.03, -span - 0.06))  # perf-lint: allow all once per reload compose
+		_add(StringName("load_%d" % i), 0.22 / count, &"level", &"muzzle", Vector3(0.0, -0.03, -0.10))  # perf-lint: allow all once per reload compose
+	_add(&"seat", 0.08, &"level", &"muzzle", Vector3(0.0, -0.03, -0.08))  # perf-lint: allow all once per reload compose
+	_add(&"return", 0.10, &"settle", &"fore")
+	_add(&"rest", 0.04, &"rest", &"fore")
+	for i in count:
+		props.append({"part": StringName(str(_spec.get("round", "rocket"))), "segments": [[_mid(StringName("fetch_%d" % i)), _t1(StringName("seat")) if i == count - 1 else _t1(StringName("load_%d" % i)), "hand", Vector3.ZERO, 0, Vector3(90.0, 0.0, 0.0), Vector3(90.0, 0.0, 0.0)]]})  # perf-lint: allow all once per reload compose
 
 
 func _tube(count: int, start_share: float) -> void:

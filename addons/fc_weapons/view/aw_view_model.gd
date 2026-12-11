@@ -639,6 +639,7 @@ func _equip_stage(art: AwWeaponVisual, stage: int) -> void:
 			var housing := _add_built(ScopeHousing.build(art.scope_style), Transform3D(Basis.IDENTITY, ScopeHousing.origin(art.scope_style)))
 			if housing != null:
 				_attachments.append(housing)
+				ScopeHousing.hide_baked_body(_holder)
 			# Real glass in the lens, live while the scope is raised; the model's baked placeholders show the rest of the time.
 			var glass := ScopeGlass.build(art.scope_style, view_layer) if art.aim_scoped else null
 			if glass != null:

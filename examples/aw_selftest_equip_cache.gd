@@ -145,6 +145,7 @@ func run() -> void:
 	await _late_checks()
 	_fitting_and_prewarm_checks()
 	_one_scope_checks()
+	_single_scope_checks()
 	_laser_checks()
 	_part_checks()
 	suite._end()
@@ -311,6 +312,60 @@ func _part_checks() -> void:
 		view.free()
 	suite._check("every attachment draws a visible mesh on its socket (unseen: %s)" % ", ".join(unseen), unseen.is_empty())
 	suite._check("every glass sight's reticle is lit, unshaded and above its glass (dull: %s)" % ", ".join(dull), dull.is_empty())
+
+
+## Every drawn mesh under [param root] that reads as a scope tube, as [AABB]s in the view model's holder space: long along the bore (Z), at least
+## [constant TUBE_MIN_WIDTH] across, and named for a scope (a barrel is as long and as round, so a name keeps it out; the housing is told by its TAG).
+const TUBE_MIN_WIDTH := 0.02
+
+
+func _scope_tubes(view: AwViewModel) -> Array[AABB]:
+	var tubes: Array[AABB] = []
+	var holder := view._holder as Node3D
+	var inverse := holder.global_transform.affine_inverse()
+	for mesh: MeshInstance3D in holder.find_children("*", "MeshInstance3D", true, false):
+		if mesh.mesh == null or not mesh.is_visible_in_tree():
+			continue
+		var owner_node: Node = mesh
+		var tagged := false
+		var named := false
+		while owner_node != null and owner_node != holder:
+			tagged = tagged or owner_node.has_meta(&"aw_scope_housing")
+			named = named or String(owner_node.name).to_lower().contains("scope")
+			owner_node = owner_node.get_parent()
+		if not (tagged or named):
+			continue
+		var box := (inverse * mesh.global_transform) * mesh.get_aabb()
+		if box.size.z >= 2.0 * maxf(box.size.x, box.size.y) and maxf(box.size.x, box.size.y) >= TUBE_MIN_WIDTH:
+			tubes.append(box)
+	return tubes
+
+
+## One scope tube on a gun with a built housing: the model's own scope is wrapped by the housing (inside it, to a centimetre),
+## never a second tube beside it (sniper_ph's own scope nodes stood next to the housing in the 2026-12-11 footage).
+func _single_scope_checks() -> void:
+	var doubled: PackedStringArray = []
+	var seen := 0
+	for id: StringName in AwWeaponArt.weapon_rows("").keys():
+		var art := _art(id)
+		if not (art.scope_style.get("housing", false) is Array or art.scope_style.get("housing", false) == true):
+			continue
+		var view := _rig(false)
+		view.equip(art)
+		var tubes := _scope_tubes(view)
+		seen += 1
+		var outer: Array[AABB] = []
+		for box in tubes:
+			var wrapped := false
+			for other in tubes:
+				if other != box and other.grow(0.01).encloses(box):
+					wrapped = true
+			if not wrapped:
+				outer.append(box)
+		if outer.size() > 1:
+			doubled.append("%s:%d" % [id, outer.size()])
+		view.queue_free()
+	suite._check("every gun with a scope housing draws exactly one scope tube, hip (%d checked; wrong: %s)" % [seen, ", ".join(doubled)], seen > 0 and doubled.is_empty())
 
 
 func _housing(view: AwViewModel) -> Node3D:

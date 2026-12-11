@@ -83,6 +83,7 @@ func cues() -> void:
 	suite._check("cues run in order inside 0..1 (%s)" % str(unsorted), unsorted.is_empty())
 	suite._check("ticking a reload fires each cue once, at most one tick late (%s)" % str(late.slice(0, 5)), late.is_empty())
 	_sniper_rounds(rows)
+	_rocket_muzzle(rows)
 	_turn_rate(rows)
 	var have := 0
 	for cue in ReloadCues.all_cues():
@@ -95,6 +96,37 @@ func cues() -> void:
 
 ## The bolt's clip cues were keyed clip_c while its phases are clip_0 on, so they never played: the sniper's empty
 ## reload plays one clip_in and one clip_press per round it loads.
+## The RPG loads its rocket in at the muzzle: its own style, the tube kept level (never aimed at the sky), the support hand
+## fetching from the pouch then reaching the muzzle, the round in sight from the fetch to the end of the seat, cues in that order.
+func _rocket_muzzle(rows: Dictionary) -> void:
+	var art := AwWeaponVisual.make(&"launcher")
+	AwArtDress.apply(art, rows[&"launcher"])
+	var seq := ReloadSequence.new()
+	var anchors := ReloadSequence.anchors_for(Vector3.ZERO, Vector3(0, 0, -0.3), Vector3(0, 0, -0.9), null, art.reload.get("anchors", {}), Transform3D.IDENTITY)
+	seq.compose(art, anchors, 1, 0, 0.0)
+	var pitch := 0.0
+	for k: Array in seq.gun_keys:
+		pitch = maxf(pitch, absf((k[2] as Vector3).x))
+	var muzzle: Vector3 = anchors[&"muzzle"]
+	var nearest := INF
+	var pouch := INF
+	for k in range(0, 401):
+		var at := seq.left_hand(float(k) / 400.0)
+		nearest = minf(nearest, Vector2(at.x - muzzle.x, at.y - muzzle.y).length() + absf(at.z - (muzzle.z - 0.10)))
+		pouch = minf(pouch, at.distance_to(anchors[&"pouch"]))
+	var plan := ReloadCues.plan(seq)
+	var names: Array = plan.map(func(c: Dictionary) -> StringName: return c.cue)
+	var seen_round := false
+	var shown_at_end := false
+	for k in range(0, 401):
+		for e: Dictionary in seq.props_at(float(k) / 400.0):
+			if e.part == &"rocket" and e.shown:
+				seen_round = true
+				shown_at_end = k > 380
+	suite._check("the RPG reloads from the muzzle, level, round carried from the pouch to the muzzle (style %s, pitch %.1f, muzzle reach %.3f, pouch reach %.3f, cues %s, round shown %s, gone at end %s)" % [seq.style, pitch, nearest, pouch, str(names), seen_round, not shown_at_end],
+		seq.style == &"rocket_muzzle" and pitch <= 8.0 and nearest <= 0.06 and pouch <= 0.03 and names.find(&"pouch") >= 0 and names.find(&"pouch") < names.find(&"shell_load") and seen_round and not shown_at_end)
+
+
 func _sniper_rounds(rows: Dictionary) -> void:
 	var sniper := AwWeaponVisual.make(&"sniper")
 	AwArtDress.apply(sniper, rows[&"sniper"])

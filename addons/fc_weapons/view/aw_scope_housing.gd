@@ -27,6 +27,13 @@ const MATTE_COLOR := Color(0.085, 0.085, 0.08)
 static var _materials: Dictionary = {}
 
 
+## The housing is the scope tube: the model's own scope body would poke out beside it as a second scope, so it is hidden.
+static func hide_baked_body(holder: Node) -> void:
+	var body := holder.find_child("scope", true, false) as Node3D
+	if body != null:
+		body.visible = false
+
+
 ## The housing for [param style] (a weapon's scope style), placed in the model's space; null without `housing` and `ocular`.
 static func build(style: Dictionary) -> Node3D:
 	var wanted: Variant = style.get("housing", null)

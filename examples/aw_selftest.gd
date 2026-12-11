@@ -7,7 +7,7 @@ extends "aw_selftest_sight.gd"
 const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
-const CHECKS := 871
+const CHECKS := 873
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
 const SUPPORT_ON_MESH := 0.05
 
@@ -565,7 +565,7 @@ func _unstyled() -> Array[String]:
 	for role: StringName in rows:
 		var row: Dictionary = rows[role]
 		var style := str((row.get("reload", {}) as Dictionary).get("style", ""))
-		if row["motion"] == "gun" and not style in ["magazine", "pistol", "revolver", "tube", "bolt", "belt", "launcher", "cell"]:
+		if row["motion"] == "gun" and not style in ["magazine", "pistol", "revolver", "tube", "bolt", "belt", "launcher", "rocket_muzzle", "cell"]:
 			out.append(String(role))
 	return out
 
