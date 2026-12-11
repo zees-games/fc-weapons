@@ -84,6 +84,7 @@ func cues() -> void:
 	suite._check("ticking a reload fires each cue once, at most one tick late (%s)" % str(late.slice(0, 5)), late.is_empty())
 	_sniper_rounds(rows)
 	_rocket_muzzle(rows)
+	_grenade_launcher_swing(rows)
 	_turn_rate(rows)
 	var have := 0
 	for cue in ReloadCues.all_cues():
@@ -138,6 +139,21 @@ func _sniper_rounds(rows: Dictionary) -> void:
 	var rounds := bolt.props.filter(func(p: Dictionary) -> bool: return p.part == &"cartridge").size()
 	suite._check("the sniper's empty reload loads 5 single rounds, each with a clip_in and a clip_press cue (%d rounds, %d in, %d press)" % [rounds, ins, presses],
 		rounds == 5 and ins == 5 and presses == 5)
+
+
+## The grenade launcher is a drum gun: its reload swings the cylinder out level and loads by hand, not the shared break-open
+## that pitched the muzzle straight up. No pose in it lifts the muzzle (positive pitch) more than 10 degrees.
+func _grenade_launcher_swing(rows: Dictionary) -> void:
+	var art := AwWeaponVisual.make(&"grenade_launcher")
+	AwArtDress.apply(art, rows[&"grenade_launcher"])
+	var seq := ReloadSequence.new()
+	seq.compose(art, ReloadSequence.anchors_for(Vector3.ZERO, Vector3(0, 0, -0.3), Vector3(0, 0, -0.6), null, art.reload.get("anchors", {}), Transform3D.IDENTITY), 6, 0, 0.0)
+	var worst := -999.0
+	for p: Dictionary in seq.phases:
+		worst = maxf(worst, float((ReloadSequence.GUN[p.gun] as Array)[1].x))
+	var names := seq.phases.map(func(p: Dictionary) -> String: return String(p.name))
+	suite._check("the grenade launcher reloads as a swing-out cylinder (style %s, %d phases, worst muzzle pitch %.0f deg)" % [seq.style, names.size(), worst],
+		seq.style == &"cylinder" and worst <= 10.0 and names.has("eject") and names.has("close") and names.has("load_5"))
 
 
 ## The shotgun's single-shell top-up runs 0.3 s and rolled the gun 66 degrees in three frames (20 a frame at 60 fps):

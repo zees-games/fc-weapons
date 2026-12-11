@@ -46,6 +46,11 @@ const TABLE := {
 		&"fetch_0": [[0.5, &"pouch", -8.0]],
 		&"seat": [[0.5, &"break_close", 0.0]],
 	},
+	&"cylinder": {
+		&"open": [[0.2, &"cyl_open", 0.0]],
+		&"eject": [[0.4, &"case_eject", -2.0]],
+		&"close": [[0.9, &"cyl_close", 0.0]],
+	},
 	&"tube": {
 		&"pump_back": [[0.2, &"pump_back", 0.0]],
 		&"pump": [[0.3, &"pump_fwd", 0.0]],
@@ -75,6 +80,7 @@ const NUMBERED := {
 	&"revolver": {&"load_": [0.9, &"round_tick", -4.0]},
 	&"launcher": {&"load_": [0.9, &"shell_load", -2.0]},
 	&"rocket_muzzle": {&"load_": [0.9, &"shell_load", -2.0]},
+	&"cylinder": {&"load_": [0.9, &"shell_load", -2.0]},
 }
 
 ## A dropped magazine (a `drop` phase; an empty one in an older sequence's `mag_out`) lands.
