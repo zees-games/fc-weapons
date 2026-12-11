@@ -17,10 +17,7 @@ const AUTHORED_DEPTH := 0.55
 static func apply(art: AwWeaponVisual, row: Dictionary) -> void:
 	var model := str(row.get("model", ""))
 	if not AwModelCache.exists(model):
-		# Loud: a silent return left a stand-in (the low-poly launcher on a sniper) in the player's hands.
-		if model != "":
-			fallbacks[String(art.id)] = model
-			push_warning("AwArtDress: model '%s' for weapon '%s' is not in the pack; the stand-in is drawn" % [model, art.id])
+		_missing(art, model)
 		return
 	fallbacks.erase(String(art.id))
 	var view: Dictionary = row.get("view", {})
@@ -94,6 +91,15 @@ static func apply(art: AwWeaponVisual, row: Dictionary) -> void:
 		art.aim_offset = Vector3(-sight.x, -sight.y, -SIGHT_RELIEF - sight.z)
 
 	_aim_view(art, view)
+
+
+## A row whose model the pack cannot supply. Loud: a silent return left a stand-in (the low-poly launcher on a sniper) in the
+## player's hands. Except while a web shell is still streaming the late addon groups (the model's "weapon-<id>" group): the
+## table was built pending and is rebuilt, re-dressing this row, once they are mounted; a model still missing then warns.
+static func _missing(art: AwWeaponVisual, model: String) -> void:
+	if model != "" and not AwModelCache.late_pending():
+		fallbacks[String(art.id)] = model
+		push_warning("AwArtDress: model '%s' for weapon '%s' is not in the pack; the stand-in is drawn" % [model, art.id])
 
 
 ## The third-person look from the row: the hold off the grip, for a gun whose length behind the grip runs into the body
