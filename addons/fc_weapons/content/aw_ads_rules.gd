@@ -51,15 +51,25 @@ const SPECS := {
 	# (`hip_fit_grip_x`, `hip_fit_grip_y`) on a 0..1 screen, y down, and is as deep as puts the muzzle `hip_fit_muzzle_y`
 	# down (the reference hip band: grip low right, muzzle just right of and below the crosshair, the gun's side showing).
 	# A parallel barrel draws toward the screen centre, so the grip's place sets the line's slope: (0.77, 0.83) keeps it near
-	# 35 degrees; from (0.7, 0.86) it rose near 46 and a short gun held close read as canted.
+	# 35 degrees; from (0.7, 0.86) it rose near 46 and a short gun held close read as canted. Along that line, the muzzle's share
+	# of the grip's way to the centre sets how far out the gun is against its own length: a barrel near parallel to the view
+	# draws grip and muzzle at the same point seen from depths d and d + L, so the muzzle sits at d / (d + L) of the grip's
+	# offset. (0.77, 0.83) to 0.62 held every gun at 0.57 of its length from the eye, whatever its scale or the lens, and a
+	# revolver's steep near perspective read as rolled and pointing up-left; (0.75, 0.88) to 0.66 holds it at 0.73 (the pistol's
+	# muzzle, above its grip, keeps the line from starting further right: from 0.77 it left the band at x 0.69).
 	# Off, the written hold and view_shift place the gun as before.
 	"hip_fit": {"default": true},
-	"hip_fit_grip_x": {"default": 0.77, "min": 0.0, "max": 1.0},
-	"hip_fit_grip_y": {"default": 0.83, "min": 0.0, "max": 1.2},
-	"hip_fit_muzzle_y": {"default": 0.62, "min": 0.3, "max": 1.0},
+	"hip_fit_grip_x": {"default": 0.75, "min": 0.0, "max": 1.0},
+	"hip_fit_grip_y": {"default": 0.88, "min": 0.0, "max": 1.2},
+	"hip_fit_muzzle_y": {"default": 0.66, "min": 0.3, "max": 1.0},
 	# How far in front of the eye every corner of the fitted model's box stays (metres); a shoulder-carried tube sets it below 0,
 	# its rear beside the head.
 	"hip_fit_clear": {"default": 0.05, "min": -1.0, "max": 0.5},
+	# The hands' lens (vertical degrees) the menu's authored `viewmodel_fov` draws at, and the lens the hip place is fitted
+	# under: the reference hip view, 65 degrees across a 4:3 frame (51 vertical). Under the 90-degree lens the poses were first
+	# written at, a short gun drawn long enough had to sit a quarter metre from the eye, and the steep perspective there drew
+	# its grip-to-muzzle line as a cant. 0 keeps that 90-degree lens. The world camera is not touched.
+	"hands_fov": {"default": 51.0, "min": 0.0, "max": 120.0},
 	"hit_flinch_multiplier": {"default": 1.0, "min": 0.0, "max": 5.0},
 	"sight_dot": {"default": 0.15, "min": 0.0, "max": 1.0},
 	"sight_cut": {"default": 2.0, "min": 0.0, "max": 15.0},
@@ -348,6 +358,21 @@ func hip_fit_place_for(id: StringName) -> Vector3:
 ## How far in front of the eye [param id]'s fitted box stays (see `hip_fit_clear` in [constant SPECS]).
 func hip_fit_clear_for(id: StringName) -> float:
 	return float(value_for(id, "hip_fit_clear"))
+
+
+## The hands' lens the authored view-model setting draws at, vertical degrees (see `hands_fov` in [constant SPECS]); 0 rules give the 90-degree reference.
+func hands_fov() -> float:
+	return lens_of(float(value_for(&"", "hands_fov")))
+
+
+## The same with no rules at all.
+static func default_hands_fov() -> float:
+	return lens_of(float(SPECS["hands_fov"]["default"]))
+
+
+## A `hands_fov` value as a lens: 0 (or less than a degree) is the 90-degree reference the poses were first written under.
+static func lens_of(value: float) -> float:
+	return value if value >= 1.0 else GSViewLens.REFERENCE_FOV
 
 
 ## The hip place with no rules at all: the [constant SPECS] defaults.

@@ -1,18 +1,19 @@
 extends RefCounted
 
 ## Every gun's hip screen box against the reference hip band, measured here independently of the hold code: the model's
-## bounds through [code]AwHipHold.sized[/code], projected through the hands' reference lens (90 degrees vertical, 16:9).
+## bounds through [code]AwHipHold.sized[/code], projected through the hands' lens the rules name (`hands_fov`, the reference
+## hip lens: 51 degrees vertical; 16:9), with the view lens's pull-in given back as distance (the pack's view model) and not (the game's).
 ## The band: the gun in the lower-right quadrant, drawn 0.25 to 0.5 screen heights from grip to muzzle, its muzzle right of
 ## and below the centre and inside the hip band (x 0.5..0.68, y 0.52..0.7). Before the fit the revolver covered 0.05 and the
 ## grenade launcher 0.09 of the screen at eye height, read as a small gun seen side-on. Measured under the pack's defaults and under a game tier that shifts every gun up and
-## right (view_shift 0.2, -0.02), as Fatal Contact's does: the band must hold under both.
+## right (view_shift 0.2, -0.02), as Fatal Contact's does: the band must hold under both. Under the 90-degree lens the poses were first
+## written at, a short gun drawn 0.25 long sat a quarter metre from the eye and its steep perspective read as a cant.
 
 const HipHold := preload("res://addons/fc_weapons/view/aw_hip_hold.gd")
 
 const LENGTH_MIN := 0.25
 const LENGTH_MAX := 0.5
 const MUZZLE_BAND := Rect2(0.5, 0.52, 0.18, 0.18)
-const LENS_FOV := 90.0
 const ASPECT := 16.0 / 9.0
 
 var suite: Node
@@ -25,8 +26,8 @@ func _init(host: Node) -> void:
 func run() -> void:
 	suite._begin("hip band")
 	var defs := AwWeaponPack.weapons({}, "", false)
-	_band("pack defaults", _rules(defs, false))
-	_band("game tier shift", _rules(defs, true))
+	_band("pack defaults", _rules(defs, false), 1.0)
+	_band("game tier shift", _rules(defs, true), 0.0)
 	suite._end()
 
 
@@ -41,7 +42,10 @@ func _rules(defs: Array, tier: bool) -> AwAdsRules:
 	return rules
 
 
-func _band(label: String, rules: AwAdsRules) -> void:
+func _band(label: String, rules: AwAdsRules, depth_comp: float) -> void:
+	var fov := rules.hands_fov()
+	# The view model's Z as the view lens sets it (GSViewLens.apply): the size a narrow lens adds, given back as distance.
+	var depth := -maxf((tan(deg_to_rad(90.0) * 0.5) / tan(deg_to_rad(fov) * 0.5) - 1.0) * 0.55 * depth_comp, -0.1)
 	var off_quadrant: Array[String] = []
 	var off_share: Array[String] = []
 	var off_muzzle: Array[String] = []
@@ -56,15 +60,15 @@ func _band(label: String, rules: AwAdsRules) -> void:
 		var box := AwModelCache.bounds(art.model_path)
 		if box.size.length() <= 0.0:
 			continue
-		var sized := HipHold.sized(art, rules, 0.0)
-		var rect := screen_box(sized, box)
+		var sized := HipHold.sized(art, rules, depth, fov)
+		var rect := screen_box(sized, box, fov, depth)
 		var centre := rect.get_center()
-		var muzzle := project(sized.hip_muzzle())
-		var grip := project(sized.view_offset)
+		var muzzle := project(sized.hip_muzzle(), fov, depth)
+		var grip := project(sized.view_offset, fov, depth)
 		var length := Vector2((muzzle.x - grip.x) * ASPECT, muzzle.y - grip.y).length()
 		measured += 1
 		if not (centre.x > 0.5 and centre.y > 0.5):
-			off_quadrant.append("%s (%.2f, %.2f; grip %.2f m ahead, nearest corner %.2f, top %.2f)" % [role, centre.x, centre.y, -sized.view_offset.z, nearest(sized, box), rect.position.y])
+			off_quadrant.append("%s (%.2f, %.2f; grip %.2f m ahead, nearest corner %.2f, top %.2f)" % [role, centre.x, centre.y, -sized.view_offset.z, nearest(sized, box) - depth, rect.position.y])
 		if length < LENGTH_MIN or length > LENGTH_MAX:
 			off_share.append("%s %.3f" % [role, length])
 		if not MUZZLE_BAND.has_point(muzzle):
@@ -74,21 +78,21 @@ func _band(label: String, rules: AwAdsRules) -> void:
 	suite._check("%s: every gun's hip muzzle is in the band right of and below the centre (off: %s)" % [label, ", ".join(off_muzzle)], measured > 0 and off_muzzle.is_empty())
 
 
-## [param p] (view space, metres) on a 0..1 screen, y down, through the reference lens; a point at or behind the eye
-## is held 2 cm in front of it, so it lands far off screen on its own side.
-static func project(p: Vector3) -> Vector2:
-	var t := tan(deg_to_rad(LENS_FOV) * 0.5)
-	var ahead := maxf(-p.z, 0.02)
+## [param p] (the hands' space, metres) on a 0..1 screen, y down, through a [param fov]-degree hands lens with the view model
+## at Z [param depth]; a point at or behind the eye is held 2 cm in front of it, so it lands far off screen on its own side.
+static func project(p: Vector3, fov: float, depth: float) -> Vector2:
+	var t := tan(deg_to_rad(fov) * 0.5)
+	var ahead := maxf(-p.z - depth, 0.02)
 	return Vector2(0.5 + 0.5 * p.x / ahead / (t * ASPECT), 0.5 - 0.5 * p.y / ahead / t)
 
 
 ## [param art]'s model [param box] drawn at its hip transform: the screen rectangle round its eight corners, clipped to the screen.
-static func screen_box(art: AwWeaponVisual, box: AABB) -> Rect2:
+static func screen_box(art: AwWeaponVisual, box: AABB, fov: float, depth: float) -> Rect2:
 	var xf := art.view_transform()
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
 	for i in 8:
-		var s := project(xf * box.get_endpoint(i))
+		var s := project(xf * box.get_endpoint(i), fov, depth)
 		lo = lo.min(s)
 		hi = hi.max(s)
 	lo = lo.clamp(Vector2.ZERO, Vector2.ONE)
@@ -96,7 +100,7 @@ static func screen_box(art: AwWeaponVisual, box: AABB) -> Rect2:
 	return Rect2(lo, hi - lo)
 
 
-## How far in front of the eye [param art]'s nearest box corner is (negative: behind it).
+## How far in front of the hands' origin [param art]'s nearest box corner is (negative: behind it).
 static func nearest(art: AwWeaponVisual, box: AABB) -> float:
 	var xf := art.view_transform()
 	var out := INF

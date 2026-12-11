@@ -156,7 +156,19 @@ var _aim_fraction: float = 0.0
 ## The vertical field of view, in degrees, the hands are drawn at whatever the camera's is. 0 uses the camera's lens.
 ## Poses were set under 90 degrees; a different lens would make the same pose a different gun.
 ## Done by scaling X and Y by tan(camera/2)/tan(this/2) with Z alone, which is exact for a perspective projection and keeps depth sorting.
-@export var hands_fov: float = 90.0
+## Default: [AwAdsRules]' `hands_fov` (the reference hip lens). The hip place is fitted under it, so a change refits the held weapon.
+@export var hands_fov: float = 51.0:
+	set(value):
+		if is_equal_approx(value, hands_fov):
+			return
+		hands_fov = value
+		# Set by hand: the rules' lens no longer replaces it.
+		_lens_setting = -1.0
+		if _source_art != null and _art != null:
+			call(&"equip", _source_art)
+
+## The `viewmodel_fov` setting [member hands_fov] was last derived from (horizontal at 4:3), so new rules derive it again; -1 once it was set by hand.
+var _lens_setting: float = 54.0
 
 ## How much of the size a narrower [member hands_fov] adds is given back by drawing the hands farther away, 0 to 1.
 ## 1 keeps the size at [constant REFERENCE_FOV]; wider than the reference pulls the hands in, never past [constant MAX_PULL_IN].

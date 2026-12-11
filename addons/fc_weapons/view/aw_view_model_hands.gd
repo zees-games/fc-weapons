@@ -25,6 +25,12 @@ var ads_rules: AwAdsRules = null:
 	set(value):
 		ads_rules = value
 		_equip_cache.clear()
+		# The rules carry the hands' lens; one derived from the menu's setting follows them (one set by hand stays).
+		if _lens_setting >= 0.0:
+			var held := _source_art
+			_source_art = null
+			call(&"set_hands_fov_at_4_3", _lens_setting)
+			_source_art = held
 		if _source_art != null and _art != null:
 			call(&"equip", _source_art)
 

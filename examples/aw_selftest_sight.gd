@@ -345,8 +345,9 @@ func _lowest_vertex(view: AwViewModel) -> float:
 ## The web half of [method _floor_clip]: no wall-free pass there, so a stencil copy of each material draws the part the floor hides instead.
 func _floor_clip_web(camera: Camera3D) -> void:
 	# The judge-sized rifle, held at its fitted hip place, is short: from a standing or crouched eye it never reaches the floor, so the
-	# pass would rightly stay off. An eye 1.0 m above the floor (a slide) puts the floor within its reach, still out of the pulled gun's.
-	camera.position.y -= 0.6
+	# pass would rightly stay off. An eye 0.6 m above the floor (a slide, prone) puts the floor within its reach, still out of the pulled
+	# gun's (1.0 m did under the 90-degree fit; fitted under its own 55-degree lens the gun is drawn nearer the eye's axis).
+	camera.position.y -= 1.0
 	var web := AwViewModel.new()
 	web.show_arms = false
 	web.hands_fov = 55.0

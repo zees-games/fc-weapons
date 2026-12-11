@@ -24,8 +24,10 @@ func run() -> void:
 	suite._end()
 
 
-## The menu's default viewmodel_fov draws the holds at the lens they were tuned under, wider settings wider:
-## read as a real 42-degree lens it magnified every gun about twice, grip and hand off screen (fc-vm-lens-fov-1).
+## The menu's default viewmodel_fov draws the holds at the rules' hands lens (the reference hip lens, 51 degrees vertical),
+## wider settings wider; rules with `hands_fov` 0 give back the 90-degree lens the poses were first written under, and new
+## rules re-derive a lens taken from the menu. Read as a real 42-degree lens with the hip place written for 90 it magnified
+## every gun about twice, grip and hand off screen (fc-vm-lens-fov-1); the hip place is now fitted under the lens drawn.
 func _menu_lens() -> void:
 	var view := AwViewModel.new()
 	view.set_hands_fov_at_4_3(AwViewModel.SETTING_AUTHORED)
@@ -34,9 +36,14 @@ func _menu_lens() -> void:
 	var wide := view.hands_fov
 	view.set_hands_fov_at_4_3(40.0)
 	var narrow := view.hands_fov
+	view.set_hands_fov_at_4_3(AwViewModel.SETTING_AUTHORED)
+	var old := AwAdsRules.new()
+	var _set := old.set_value(&"", "hands_fov", 0.0)
+	view.ads_rules = old
+	var reference := view.hands_fov
 	view.free()
-	suite._check("menu lens: default setting draws at the reference lens (%.2f), 68 wider (%.2f), 40 narrower (%.2f)" % [tuned, wide, narrow],
-		absf(tuned - AwViewModel.REFERENCE_FOV) < 0.01 and wide > tuned + 5.0 and narrow < tuned - 5.0)
+	suite._check("menu lens: default setting draws at the rules' hands lens (%.2f, want %.2f), 68 wider (%.2f), 40 narrower (%.2f), hands_fov 0 rules at the reference lens (%.2f)" % [tuned, AwAdsRules.default_hands_fov(), wide, narrow, reference],
+		absf(tuned - AwAdsRules.default_hands_fov()) < 0.01 and absf(AwAdsRules.default_hands_fov() - 51.0) < 0.01 and wide > tuned + 5.0 and narrow < tuned - 5.0 and absf(reference - AwViewModel.REFERENCE_FOV) < 0.01)
 
 
 ## Full depth compensation keeps every move; drawn near under a 54-degree (4:3) viewmodel lens a move is cut by the lens's size.

@@ -77,13 +77,28 @@ var _belt: Node3D = null
 
 ## Sets [member hands_fov] from a horizontal field of view measured on a 4:3 frame, the
 ## convention a game's `field_of_view` setting already uses, so the two are comparable.
-## [constant SETTING_AUTHORED] (the menu's default) gives [constant REFERENCE_FOV], the lens the holds and the arms'
-## reach were tuned under and the one the view-arms suites draw at: read as a real 42-degree lens it magnified every
-## gun about twice under the default camera, its grip and firing hand off the screen (fc-vm-lens-fov-1).
-## Other values scale from there by the tangent of the half angle.
+## [constant SETTING_AUTHORED] (the menu's default) gives the rules' `hands_fov` ([AwAdsRules]; the reference hip lens, 51 degrees
+## vertical); other values scale from there by the tangent of the half angle. Read as a real 42-degree lens with the hip place
+## written for 90 it magnified every gun about twice, its grip and firing hand off the screen (fc-vm-lens-fov-1); the hip
+## place is now fitted under the lens it is drawn at ([method fit_lens]), so a narrow lens only flattens the perspective.
 func set_hands_fov_at_4_3(horizontal: float) -> void:
-	var widen := tan(deg_to_rad(REFERENCE_FOV) * 0.5) / tan(deg_to_rad(vertical_from_horizontal_4_3(SETTING_AUTHORED)) * 0.5)
+	var lens := ads_rules.hands_fov() if ads_rules != null else AwAdsRules.default_hands_fov()
+	var widen := tan(deg_to_rad(lens) * 0.5) / tan(deg_to_rad(vertical_from_horizontal_4_3(SETTING_AUTHORED)) * 0.5)
 	hands_fov = clampf(rad_to_deg(2.0 * atan(tan(deg_to_rad(vertical_from_horizontal_4_3(horizontal)) * 0.5) * widen)), 1.0, 170.0)
+	_lens_setting = horizontal
+
+
+## The lens the hip place is fitted under: (vertical degrees, the view model's Z) as [method _apply_hands_lens] will draw it.
+## Hung under no camera there is no lens, and the reference one is assumed.
+func fit_lens() -> Vector2:
+	var camera := get_parent() as Camera3D
+	if camera == null:
+		return Vector2(REFERENCE_FOV, 0.0)
+	var probe := Node3D.new()
+	GSViewLens.apply(probe, camera, hands_fov, hands_depth_comp)
+	var z := probe.position.z
+	probe.free()
+	return Vector2(hands_fov if hands_fov > 1.0 and hands_fov < 179.0 else camera.fov, z)
 
 
 ## The `viewmodel_fov` setting (horizontal at 4:3) that draws the holds as tuned: gs-menu's default.
