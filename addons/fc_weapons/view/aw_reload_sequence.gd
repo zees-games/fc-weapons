@@ -292,14 +292,14 @@ func _cylinder(eject: int, count: int) -> void:
 	_add(&"open", 0.12, &"swing", &"cylinder")
 	_add(&"eject", 0.10 + 0.02 * eject, &"swing", &"cylinder", Vector3(0.0, 0.02, 0.0))
 	for i in count:
-		_add(StringName("fetch_%d" % i), 0.30 / count, &"swing", &"pouch" if i == 0 else &"near")
-		_add(StringName("load_%d" % i), 0.22 / count, &"swing", &"cylinder", Vector3(0.0, 0.015, 0.02))
+		_add(StringName("fetch_%d" % i), 0.30 / count, &"swing", &"pouch" if i == 0 else &"near")  # perf-lint: allow all once per reload compose
+		_add(StringName("load_%d" % i), 0.22 / count, &"swing", &"cylinder", Vector3(0.0, 0.015, 0.02))  # perf-lint: allow all once per reload compose
 	_add(&"close", 0.10, &"cant", &"cylinder", Vector3(0.03, 0.0, 0.0))
 	_add(&"return", 0.08, &"settle", &"fore")
 	_add(&"rest", 0.04, &"rest", &"fore")
-	_eject_cases(StringName(str(_spec.get("case", "grenade_case"))), eject, &"eject", &"cylinder")
+	_eject_cases(StringName(str(_spec.get("case", "grenade_case"))), eject, &"eject", &"cylinder")  # perf-lint: allow all once per reload compose
 	for i in count:
-		props.append({"part": StringName(str(_spec.get("round", "grenade"))), "segments": [[_mid(StringName("fetch_%d" % i)), _t1(StringName("load_%d" % i)), "hand", Vector3.ZERO, 0]]})
+		props.append({"part": StringName(str(_spec.get("round", "grenade"))), "segments": [[_mid(StringName("fetch_%d" % i)), _t1(StringName("load_%d" % i)), "hand", Vector3.ZERO, 0]]})  # perf-lint: allow all once per reload compose
 
 
 func _tube(count: int, start_share: float) -> void:
