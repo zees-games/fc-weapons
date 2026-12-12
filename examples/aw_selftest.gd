@@ -398,7 +398,9 @@ func _provider() -> void:
 	var pistol := AwWeaponArt.row_of(&"pistol")
 	var rev := AwWeaponArt.row_of(&"revolver")
 	var rev_hand := AwWeaponArt.HAND_SCALE * maxf(float(rev["view"]["scale"]) / 1.15, AwWeaponArt.HAND_SIZE_FLOOR)
-	_check("hands follow the gun's drawn size: the pistol's are the family's (0.5), the rifle keeps the game's, the revolver (a sidearm drawn under its tier) gets %.3f, never under the floor (got %s)" % [rev_hand, rev.get("hand_scale")], is_equal_approx(float(pistol["hand_scale"]), 0.5) and not AwWeaponArt.row_of(&"rifle").has("hand_scale") and is_equal_approx(float(rev.get("hand_scale", 0.0)), rev_hand) and rev_hand < 0.5 and rev_hand >= 0.5 * AwWeaponArt.HAND_SIZE_FLOOR)
+	# The pistol is drawn at 0.75 of the sidearm's 1.15 too: a fixed family hand (0.5) on it drew gloves twice its frame (FC judge, pistol mitts).
+	var pistol_hand := AwWeaponArt.HAND_SCALE * maxf(float(pistol["view"]["scale"]) / 1.15, AwWeaponArt.HAND_SIZE_FLOOR)
+	_check("hands follow the gun's drawn size: the pistol gets %.3f (got %s), the rifle keeps the game's, the revolver (a sidearm drawn under its tier) gets %.3f, never under the floor (got %s)" % [pistol_hand, pistol.get("hand_scale"), rev_hand, rev.get("hand_scale")], is_equal_approx(float(pistol.get("hand_scale", 0.0)), pistol_hand) and pistol_hand < 0.4 and not AwWeaponArt.row_of(&"rifle").has("hand_scale") and is_equal_approx(float(rev.get("hand_scale", 0.0)), rev_hand) and rev_hand < 0.5 and rev_hand >= 0.5 * AwWeaponArt.HAND_SIZE_FLOOR)
 	_check("the pistol row slims its forearm so it does not fill the lower right", float(pistol.get("forearm_scale", 1.0)) < 1.0)
 	_check("the pistol row names a support grip", (pistol["support_grip"] as Vector3).is_finite())
 	_check("every gun is drawn within 3 times of every other's size (per-weapon judge-driven scales; it was 8.5): %.2f" % _gun_scale_spread(), _gun_scale_spread() <= 3.0)
