@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Calms the soft mid-frequency patches of a baked GLB's albedo (rsi_asset_audit TEXTURE_QUALITY, `tex_blotch`) without a re-bake.
-  python3 -I tools/deblotch_glb.py <strength 0..1> <glb>...
+  python3 -I tools/deblotch_glb.py <strength 0..1> [--tone L] <glb>...
 For every base-colour image: the 3-12 px band (blur3 - blur12, the audit's `mf`) is scaled by (1 - strength) and the fine detail
 (L - blur1) is left alone, so edges, screws and grain stay crisp while the mottling goes. The JPEG is re-encoded (q92) inside the GLB
 and written again as the extracted `<glb stem>_<i>.jpg` beside it, which is what Godot renders when the .import extracts images.
-Colour is kept: the same per-pixel gain is applied to R, G and B. Needs numpy and PIL."""
+Colour is kept: the same per-pixel gain is applied to R, G and B. --tone L (0..1) then scales the whole albedo so its mean
+luminance is L: a bake that came out far lighter than its material's base colour (a launcher's parkerized steel baked at 0.33
+instead of 0.10 read as pale blue-white chequer under a bright sky, its metal mirroring the sky). Needs numpy and PIL."""
 import io
 import json
 import os
@@ -45,17 +47,20 @@ def write_glb(path, gltf, binc):
         f.write(struct.pack("<II", len(binc), 0x004E4942) + binc)
 
 
-def calm(img, strength):
+def calm(img, strength, tone=None):
     rgb = np.asarray(img.convert("RGB"), np.float32)
     lum = rgb @ np.array([0.299, 0.587, 0.114], np.float32)
     band = gaussian_filter(lum, 3.0) - gaussian_filter(lum, 12.0)
     target = lum - strength * band
     gain = (target + 1.0) / (lum + 1.0)
-    out = np.clip(rgb * gain[..., None], 0, 255).astype(np.uint8)
+    rgb = rgb * gain[..., None]
+    if tone is not None:
+        rgb = rgb * (tone * 255.0 / max(float((rgb @ np.array([0.299, 0.587, 0.114], np.float32)).mean()), 1e-3))
+    out = np.clip(rgb, 0, 255).astype(np.uint8)
     return Image.fromarray(out, "RGB")
 
 
-def process(path, strength):
+def process(path, strength, tone=None):
     gltf, binc = read_glb(path)
     albedo = sorted({m["pbrMetallicRoughness"]["baseColorTexture"]["index"] for m in gltf["materials"]
                      if "baseColorTexture" in m.get("pbrMetallicRoughness", {})})
@@ -68,7 +73,7 @@ def process(path, strength):
     for i in sorted(set(src_of.values())):
         img = Image.open(io.BytesIO(bytes(chunks[i])))
         buf = io.BytesIO()
-        calm(img, strength).save(buf, "JPEG", quality=92)
+        calm(img, strength, tone).save(buf, "JPEG", quality=92)
         chunks[i] = bytearray(buf.getvalue())
         gltf["images"][i]["mimeType"] = "image/jpeg"
         with open("%s_%d.jpg" % (stem, i), "wb") as f:
@@ -89,6 +94,11 @@ def process(path, strength):
 
 if __name__ == "__main__":
     s = float(sys.argv[1])
-    for p in sys.argv[2:]:
-        process(p, s)
+    args = sys.argv[2:]
+    tone = None
+    if args[:1] == ["--tone"]:
+        tone = float(args[1])
+        args = args[2:]
+    for p in args:
+        process(p, s, tone)
         print("calmed", p)

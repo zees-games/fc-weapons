@@ -61,6 +61,10 @@ var first_person_layer: int = 0
 ## What each effect still alive is: {node, age, life, kind, ...}.
 var _live: Array[Dictionary] = []
 
+## Widest a first-person flash petal is drawn, in metres: a shotgun's. See [method _flash].
+const FIRST_PERSON_PETAL_WIDE := 0.08
+## Strongest a first-person flash light is, before [member flash_light_scale]: a shotgun's. See [method _flash_light].
+const FIRST_PERSON_LIGHT_MAX := 3.3
 ## Metres a first-person flash light reaches when it cannot be limited to the view layer.
 const FIRST_PERSON_LIGHT_REACH := 1.0
 ## Metres behind another shooter's muzzle its flash light is checked from for a wall the gun pokes through.
@@ -132,6 +136,10 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 		if first_person:
 			length = minf(length, 0.45 if weapon_class == AwWeaponSound.SNIPER else 0.2)
 		var width := 0.05 * size
+		# The length cap alone left a launcher's four petals 14 cm wide half a metre from the eye: together a disc a quarter of
+		# the screen across over its sight (judge 2026-12-11). A shotgun's 8 cm is the widest that still reads as streaks.
+		if first_person:
+			width = minf(width, FIRST_PERSON_PETAL_WIDE)
 		var x := forward.cross(Vector3.UP if absf(forward.dot(Vector3.UP)) < 0.98 else Vector3.RIGHT).normalized()
 		x = x.rotated(forward, turn)
 		# The quad lies in its X/Y plane: Y along the barrel, X across it.
@@ -216,6 +224,9 @@ func _flash_light(muzzle: Transform3D, size: float, profile: Dictionary, _parent
 			or _too_far(muzzle.origin, rules.light_distance):
 		return null
 	var energy := 2.2 * size * float(profile["light"]) / maxf(0.01, float(profile["size"])) * flash_light_scale
+	# In first person the light sits a hand's width from the receiver: a launcher's 5.5 blew the whole gun out to cream (judge 2026-12-11).
+	if first_person:
+		energy = minf(energy, FIRST_PERSON_LIGHT_MAX * flash_light_scale)
 	var at := muzzle.origin - (-muzzle.basis.z.normalized()) * 0.05
 	# First person without a view layer lights the world too: at 4.5 m it threw a big orange blob on the floor and walls
 	# away from the gun, read as a second flash. The gun and hands are inside a metre.
@@ -288,8 +299,9 @@ const CLASS_CATEGORY := {
 
 ## First-person pack flash size on top of the gs-fx category's, for the classes whose category size undersells them
 ## (a revolver's "magnum" and the heavy guns' "lmg"/"dmr" are all MEDIUM, a rifle's): a free scale, no other art.
+## A launcher is not grown: its grown flash covered the sight (judge 2026-12-11), and a low-pressure shot flashes less than a rifle.
 const PACK_GROW := {
-	AwWeaponSound.MAGNUM: 1.35, AwWeaponSound.HEAVY: 1.35, AwWeaponSound.MINIGUN: 1.4, AwWeaponSound.LAUNCHER: 1.3,
+	AwWeaponSound.MAGNUM: 1.35, AwWeaponSound.HEAVY: 1.35, AwWeaponSound.MINIGUN: 1.4,
 	AwWeaponSound.SNIPER: 2.2, &"battle": 1.25, &"marksman": 1.3, &"lmg": 1.3, &"derringer": 1.2,
 }
 

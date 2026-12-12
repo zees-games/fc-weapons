@@ -107,12 +107,13 @@ func _stop_dead() -> void:
 
 ## At the hip the support hand's target is drawn above the screen's bottom by `support_screen_margin`, and on a gun wider than a
 ## hand wraps it sits on the flank facing the camera: the grenade launcher's fore-end hold under its drum was hidden and cut by
-## the frame, and only the grip hand showed (FC judge). Margin 0 is the old placement; a narrow rifle keeps its hold.
+## the frame, and only the grip hand showed (FC judge). Margin 0 is the old placement; a narrow rifle keeps its hold. The launcher is
+## measured at that old hold under its drum ([constant UNDER_DRUM]): its row now holds the foregrip, in view without the margin.
 func _support_in_view() -> void:
 	var at := {}
 	for id: StringName in [&"grenade_launcher", &"rifle"]:
 		for margin: float in [0.0, 0.18]:
-			at["%s@%.2f" % [id, margin]] = _support_on_screen(id, margin)
+			at["%s@%.2f" % [id, margin]] = _support_on_screen(id, margin, 75.0, {}, {}, UNDER_DRUM if id == &"grenade_launcher" else {})
 	var gl_old: Vector2 = at["grenade_launcher@0.00"]
 	var gl_new: Vector2 = at["grenade_launcher@0.18"]
 	var rifle_old: Vector2 = at["rifle@0.00"]
@@ -120,6 +121,10 @@ func _support_in_view() -> void:
 	suite._check("the hip support hand is drawn in view, on a wide gun's camera-facing flank (%s: want y <= 0.821, the grenade launcher's 0.02 nearer the centre than its old hold, the rifle's unchanged)" % [at],
 		gl_new.y <= 0.821 and gl_new.x <= gl_old.x - 0.02 and gl_old.y > 0.821 and rifle_new.y <= 0.821 and rifle_new.distance_to(rifle_old) < 0.002)
 	_support_in_game_lens()
+	_launcher_fill()
+	_launcher_tone()
+	_launcher_support()
+	_launcher_flash()
 
 
 ## Under the game's own camera (83.6 degrees vertical) and the row's hip place, the grenade launcher's support target is
@@ -140,7 +145,7 @@ var _last_grip := Vector2.ZERO
 
 ## The support hand's target drawn on a 4:3 screen (0 to 1, from the top left) for [param id] at the hip under a [param fov]-degree camera,
 ## its view row merged with [param view_over] and drawn under rules holding [param ads_over] as its def row (none: no rules).
-func _support_on_screen(id: StringName, margin: float, fov := 75.0, view_over := {}, ads_over := {}) -> Vector2:
+func _support_on_screen(id: StringName, margin: float, fov := 75.0, view_over := {}, ads_over := {}, row_over := {}) -> Vector2:
 	var cam := Camera3D.new()
 	cam.fov = fov
 	suite.add_child(cam)
@@ -151,6 +156,7 @@ func _support_on_screen(id: StringName, margin: float, fov := 75.0, view_over :=
 	var art := AwWeaponVisual.make(id)
 	var row: Dictionary = (AwWeaponArt.weapon_rows("")[id] as Dictionary).duplicate(true)
 	(row["view"] as Dictionary).merge(view_over, true)
+	row.merge(row_over, true)
 	AwArtDress.apply(art, row)
 	if not ads_over.is_empty():
 		var rules := AwAdsRules.new()
@@ -171,3 +177,92 @@ func _support_on_screen(id: StringName, margin: float, fov := 75.0, view_over :=
 	_last_grip = Vector2(0.5 + 0.5 * gp.x / gd / (t * 4.0 / 3.0), 0.5 - 0.5 * gp.y / gd / t)
 	cam.queue_free()
 	return Vector2(0.5 + 0.5 * p.x / depth / (t * 4.0 / 3.0), 0.5 - 0.5 * p.y / depth / t)
+
+
+## The grenade launcher's hip box through the hands' lens the rules name, as the hip band measures it: its drum and side box
+## run off the right edge, so its drawn width is the screen it covers (at the old place 0.43 wide and 0.27 of the screen).
+func _launcher_fill() -> void:
+	var HB := preload("aw_selftest_hip_band.gd")
+	var rules := AwAdsRules.new()
+	rules.set_def_row(&"grenade_launcher", AwWeaponArt.wall_row(&"grenade_launcher"))
+	var fov := rules.hands_fov()
+	var depth := -maxf((tan(deg_to_rad(90.0) * 0.5) / tan(deg_to_rad(fov) * 0.5) - 1.0) * 0.55, -0.1)
+	var art := AwWeaponVisual.make(&"grenade_launcher")
+	AwArtDress.apply(art, AwWeaponArt.row_of(&"grenade_launcher"))
+	var sized: AwWeaponVisual = preload("res://addons/fc_weapons/view/aw_hip_hold.gd").sized(art, rules, depth, fov)
+	var rect: Rect2 = HB.screen_box(sized, AwModelCache.bounds(art.model_path), fov, depth)
+	suite._check("grenade launcher at the hip covers at most %.2f of the screen's width and %.2f of its area (got %.3f wide, %.3f of the area)" % [LAUNCHER_WIDE, LAUNCHER_AREA, rect.size.x, rect.get_area()],
+		rect.size.x <= LAUNCHER_WIDE and rect.get_area() <= LAUNCHER_AREA)
+
+
+## The grenade launcher's old support socket, under its drum: the hold the margin above was made for.
+const UNDER_DRUM := {"support_grip": Vector3(0.0, -0.06, -0.2)}
+const LAUNCHER_WIDE := 0.37
+const LAUNCHER_AREA := 0.2
+
+
+## The launcher's receiver atlas is dark and even: baked at 0.33 mean with a 0.14 spread over a metallic map, it reflected the sky
+## as a pale blue checker, read as placeholder art (judge 2026-12-11). The park colour the art was built for is 0.10.
+func _launcher_tone() -> void:
+	var image := Image.load_from_file(ProjectSettings.globalize_path(LAUNCHER_ATLAS))
+	var sum := 0.0
+	var sq := 0.0
+	var count := 0
+	if image != null and not image.is_empty():
+		for y in range(0, image.get_height(), 4):
+			for x in range(0, image.get_width(), 4):
+				var lum := image.get_pixel(x, y).get_luminance()
+				sum += lum
+				sq += lum * lum
+				count += 1
+	var mean := sum / maxf(1.0, count)
+	var spread := sqrt(maxf(0.0, sq / maxf(1.0, count) - mean * mean))
+	suite._check("grenade launcher receiver atlas is dark and even (mean %.3f <= %.2f, spread %.3f <= %.2f)" % [mean, LAUNCHER_TONE, spread, LAUNCHER_SPREAD],
+		count > 0 and mean <= LAUNCHER_TONE and spread <= LAUNCHER_SPREAD)
+
+
+## A launcher's first-person flash is drawn no bigger than a shotgun's: its four petals were 14 cm wide half a metre from the eye
+## and its light 5.5, a cream disc over the sight that blew the receiver out (judge 2026-12-11).
+func _launcher_flash() -> void:
+	var fx := AwShotFx.new()
+	fx.first_person = true
+	fx.sounds = false
+	fx.binbun_flash = false
+	suite.add_child(fx)
+	fx._flash(Transform3D(Basis(), Vector3(0.0, 1.0, -0.5)), 1.4, AwWeaponSound.LAUNCHER, &"grenade_launcher", true)
+	var wide := 0.0
+	var energy := 0.0
+	for one: Dictionary in fx._live:
+		var node := AwShotFx._node_of(one)
+		if one.get("kind") == &"petal" and node != null:
+			wide = maxf(wide, node.global_transform.basis.x.length())
+		energy = maxf(energy, float(one.get("energy", 0.0)))
+	suite._check("a launcher's first-person flash petals are no wider than a shotgun's and its light no stronger (%.3f m, %.2f)" % [wide, energy],
+		wide > 0.0 and wide <= 0.0801 and energy > 0.0 and energy <= 3.301)
+	fx.queue_free()
+
+
+## The launcher's support hand holds its fore-end, ahead of the cylinder: under the drum it held a turning part with its fingers open
+## round nothing (judge 2026-12-11). The socket sits in the barrel group's bounds (handguard and foregrip), past the drum's front face.
+func _launcher_support() -> void:
+	var art := AwWeaponVisual.make(&"grenade_launcher")
+	AwArtDress.apply(art, AwWeaponArt.row_of(&"grenade_launcher"))
+	var scene := load(art.model_path) as PackedScene
+	var model := scene.instantiate() as Node3D if scene != null else null
+	var drum := AABB()
+	var fore := AABB()
+	if model != null:
+		var parts := {}
+		for child: Node in model.find_children("*", "MeshInstance3D", true, false):
+			parts[child.name] = preload("res://addons/fc_weapons/view/aw_hand_reach.gd").bounds_in(model, child)
+		drum = parts.get(&"cylinder", AABB())
+		fore = parts.get(&"barrel", AABB())
+		model.free()
+	var at: Vector3 = art.support_grip
+	suite._check("grenade launcher's support hand holds the fore-end ahead of the cylinder (socket z %.3f, drum front %.3f, fore-end %s)" % [at.z, drum.position.z, fore],
+		drum.size != Vector3.ZERO and fore.size != Vector3.ZERO and at.z < drum.position.z and fore.grow(0.005).has_point(at))
+
+
+const LAUNCHER_ATLAS := "res://addons/fc_weapons/assets/models/grenade_launcher_0.jpg"
+const LAUNCHER_TONE := 0.2
+const LAUNCHER_SPREAD := 0.08
