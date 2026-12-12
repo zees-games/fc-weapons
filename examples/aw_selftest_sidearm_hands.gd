@@ -38,6 +38,7 @@ func run() -> void:
 	_grip_on_handle()
 	_grip_height()
 	_sidearm_view_scale()
+	_rigged_support_cup()
 	_no_glowing_metal()
 	suite._end()
 
@@ -91,6 +92,18 @@ func _sidearm_view_scale() -> void:
 	# weapon_rows fills a default hold; the written row is the table's own.
 	var held := ((AwWeaponArt.WEAPONS[&"revolver"] as Dictionary)["view"] as Dictionary).has("hold")
 	suite._check("revolver view scale %.2f matches the pistol's %.2f and its row writes a hold (%s)" % [rs, ps, held], is_equal_approx(rs, ps) and held)
+
+
+## A rigged pistol support hand closes over the trigger hand on the grip axis: its palm already stands its wrap radius plus
+## PALM_DEPTH off its point, so the glove's 0.03 m to the left put it a palm's width beside the grip (FC revolver judge D1).
+const SUPPORT_CUP_MAX_X := 0.011
+
+
+func _rigged_support_cup() -> void:
+	var grip := Vector3(0.12, -0.08, -0.33)
+	var hands: Dictionary = AwViewArms._hands_for(&"pistol", grip, grip + Vector3(0, 0, -0.1), true)
+	var dx := absf((hands["left"] as Vector3).x - grip.x)
+	suite._check("rigged pistol support hand stands %.3f m beside the grip axis (max %.3f)" % [dx, SUPPORT_CUP_MAX_X], dx <= SUPPORT_CUP_MAX_X)
 
 
 ## No weapon's own model glows: an emissive map drawn above its texture's light (the revolver's at 10 times) blew its chrome to

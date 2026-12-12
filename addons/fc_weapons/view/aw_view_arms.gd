@@ -248,7 +248,7 @@ func reach(
 	if not _built:
 		return
 
-	var hands := _hands_for(pose, grip, fore)
+	var hands := _hands_for(pose, grip, fore, _style_built == &"rigged")
 	if _runs_free(pose):
 		var s := sin(TAU * run_phase)
 		var fist := RUN_FIST + Vector3(0.0, -s * RUN_PUMP.y, s * RUN_PUMP.z)
@@ -297,13 +297,15 @@ func reach(
 ## shoulder behind it is sliced, and the cut face draws as a pale slab), so an arm enters
 ## from the bottom edge and only its forearm is seen. Two-handed poses put the left hand on
 ## the fore-end; a pistol cups the right hand; a melee weapon or a throwable has one hand.
-static func _hands_for(pose: StringName, grip: Vector3, fore: Vector3) -> Dictionary:
+static func _hands_for(pose: StringName, grip: Vector3, fore: Vector3, rigged: bool = false) -> Dictionary:
 	var right := grip
 	var left: Vector3
 
 	match pose:
 		&"pistol":
-			left = grip + Vector3(-0.03, -0.035, -0.01)
+			# A rigged palm already stands its wrap radius plus PALM_DEPTH off its point; the glove's extra 0.03 m to the
+			# left put the support palm a palm's width beside the grip, a mitten on air (FC revolver judge D1).
+			left = grip + (PISTOL_CUP_RIGGED if rigged else PISTOL_CUP)
 		&"melee", &"thrown":
 			left = Vector3(-0.17, -0.23, -0.36)
 		&"fists":
@@ -473,8 +475,10 @@ func _reach_rigged(
 		# Nothing in the running hand: a shut fist, thumb up.
 		RiggedHold.pose(_left, hands["left_shoulder"], hands["left"], Vector3.UP, true, size, true, fist, 0.0, arm_offset)
 	else:
+		# A pistol's support hand closes over the trigger hand's fingers, a finger's thickness further out than the grip.
+		var left_radius := radius + AwRiggedArm.FINGER_THICKNESS if pose == &"pistol" else radius
 		RiggedHold.pose(
-			_left, hands["left_shoulder"], hands["left"], left_axis, true, size, square, radius, open, arm_offset
+			_left, hands["left_shoulder"], hands["left"], left_axis, true, size, square, left_radius, open, arm_offset
 		)
 	_left.visible = _left_shown(pose)
 
@@ -483,6 +487,9 @@ func _reach_rigged(
 
 const GRIP_RADIUS := Glove.GRIP_RADIUS
 
+## Where a pistol's support hand goes from the trigger hand (view space): the glove's point is its palm, the rigged hand's its wrap axis.
+const PISTOL_CUP := Vector3(-0.03, -0.035, -0.01)
+const PISTOL_CUP_RIGGED := Vector3(0.0, -0.035, -0.01)
 ## How far right of the trigger hand a heavy weapon's shoulder is (metres, view space); see [method _hands_for].
 const HEAVY_SHOULDER_OUT := 0.0
 
