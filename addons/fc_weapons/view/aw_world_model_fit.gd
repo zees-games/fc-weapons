@@ -18,6 +18,8 @@ var attachments: GSWeaponAttachments = null
 var _holder: Node3D = null
 var _mag: Node3D = null
 var _mag_local := Transform3D.IDENTITY
+## Whether [member _mag] is the model's own magazine node (the row's `mag_node`), put back rather than merged back.
+var _mag_own := false
 var _support_local := Vector3.INF
 ## The ejection port in the model's space, measured on the first shot after an equip (INF until then).
 var _eject_local: Vector3 = Vector3.INF
@@ -66,10 +68,17 @@ func muzzle_direction() -> Vector3:
 	return (_weapon.global_basis * _art.model_forward).normalized()
 
 
-## The reload's magazine: split out of the gun on the reload's first frame (the first person view measured where it sits),
-## pulled out with the support hand, carried to the belt and back, and seated.
+## The reload's magazine: the model's own magazine node (the row's `mag_node`), else split out of the gun on the reload's
+## first frame (the first person view measured where it sits); pulled out with the support hand, carried to the belt and
+## back, and seated. Without the own node the rifle reloaded for others with its magazine seated throughout (FC judge D4).
 func _detach_magazine() -> void:
 	if _mag != null or _weapon == null or _art == null or not _support_local.is_finite():
+		return
+	if _art.hide_during_reload != &"":
+		_mag = _weapon.find_child(String(_art.hide_during_reload), true, false) as Node3D
+		_mag_own = _mag != null
+		if _mag != null:
+			_mag_local = _mag.transform
 		return
 	var box := MagCarve.recall(_art.model_path)
 	if box.size == Vector3.ZERO:

@@ -562,9 +562,13 @@ static func _key_rows(keys: Array) -> PackedFloat64Array:  # perf-lint: allow un
 func _finish_frame() -> void:
 	_move_magazine()
 	if _mag != null and _reload_blend <= 0.0 and not _reloading:
-		# Seated again and the reload over: the gun is one mesh once more.
-		MagCarve.merge_back(_mag)
+		# Seated again and the reload over: the gun is one mesh once more (its own node put back on its seat).
+		if _mag_own and is_instance_valid(_mag):
+			_mag.transform = _mag_local
+		else:
+			MagCarve.merge_back(_mag)
 		_mag = null
+		_mag_own = false
 
 
 ## Follows the support hand while it has the magazine: out of the well at a quarter of the cycle, down to the belt and back up with the fresh one, seated at three quarters.
@@ -585,6 +589,7 @@ func _move_magazine() -> void:
 
 func _clear_models() -> void:
 	_mag = null
+	_mag_own = false
 	if _weapon != null:
 		_weapon.queue_free()
 
