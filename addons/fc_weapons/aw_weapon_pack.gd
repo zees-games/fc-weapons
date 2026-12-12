@@ -167,6 +167,9 @@ static func revolver(t: Dictionary = {}) -> GSWeaponDef:
 	def.deploy_ticks = sec_ticks(0.3)
 	def.holster_ticks = sec_ticks(0.2)
 	_art(def, "revolver")
+	# The row sizes its flash (gs-weapon's GSWeaponMuzzle reads params.muzzle_flash): the magnum class's MEDIUM drew a flame
+	# cone as long as the holder's torso in third person and a wide sheet in first (FC judge, revolver round 4 D3).
+	def.params["muzzle_flash"] = "small"
 	var b := _ballistics(t, 45.0)
 	_spread(b, 0.2, 2.0, 5.0, 0.3)
 	_bloom(b, 1.2, 4.0)
