@@ -15,6 +15,10 @@ const METAL := &"metal"
 const POLYMER := &"polymer"
 const WOOD := &"wood"
 const GLASS := &"glass"
+## A material the finish does not know by name that carries its own metal map (a scanned or painted model's one texture
+## set). Its metallic factor scales the map: left at the import's 1.0 a bright map clipped to white chrome in the sun (the
+## revolver, the pistol's slide) and a dark one mirrored the sky as flat navy (the grenade launcher; FC judge 2026-12-12).
+const MAPPED := &"mapped"
 
 
 ## Which kind a material name is, or an empty name when it is not one of these.
@@ -51,6 +55,8 @@ static func apply(
 	polymer_rough: float, wood_rough: float, lift: float
 ) -> bool:
 	var kind := kind_of(material.resource_name)
+	if kind == &"" and material.metallic_texture != null:
+		kind = MAPPED
 	if kind == &"":
 		return false
 
@@ -68,6 +74,11 @@ static func apply(
 		GLASS:
 			material.metallic = 0.2
 			material.roughness = 0.08
+		MAPPED:
+			# Only capped: the map keeps telling bare steel from the grip, and the painted albedo is not lifted.
+			material.metallic = minf(material.metallic, clampf(metal_amount, 0.0, 1.0))
+			material.metallic_specular = minf(material.metallic_specular, 0.5)
+			return true
 
 	if kind != GLASS and lift != 1.0:
 		var c := material.albedo_color
