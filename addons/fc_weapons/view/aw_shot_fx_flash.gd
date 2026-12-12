@@ -65,6 +65,10 @@ var _live: Array[Dictionary] = []
 const FIRST_PERSON_PETAL_WIDE := 0.08
 ## Strongest a first-person flash light is, before [member flash_light_scale]: a shotgun's. See [method _flash_light].
 const FIRST_PERSON_LIGHT_MAX := 3.3
+## Metres ahead of the muzzle a first-person flash light sits, in the fire it lights. Behind the muzzle it sat on a pistol's slide
+## and support hand (a light of 2.2 at 3 cm against a key light of 0.3): every shot frame washed the gun pale silver and the
+## next went back to dark (judge 2026-12-11, "the pistol's material pops between neighbours"). A long gun's receiver is far either way.
+const FIRST_PERSON_LIGHT_AHEAD := 0.15
 ## Metres a first-person flash light reaches when it cannot be limited to the view layer.
 const FIRST_PERSON_LIGHT_REACH := 1.0
 ## Metres behind another shooter's muzzle its flash light is checked from for a wall the gun pokes through.
@@ -227,7 +231,8 @@ func _flash_light(muzzle: Transform3D, size: float, profile: Dictionary, _parent
 	# In first person the light sits a hand's width from the receiver: a launcher's 5.5 blew the whole gun out to cream (judge 2026-12-11).
 	if first_person:
 		energy = minf(energy, FIRST_PERSON_LIGHT_MAX * flash_light_scale)
-	var at := muzzle.origin - (-muzzle.basis.z.normalized()) * 0.05
+	var forward := -muzzle.basis.z.normalized()
+	var at := muzzle.origin + forward * (FIRST_PERSON_LIGHT_AHEAD if first_person else -0.05)
 	# First person without a view layer lights the world too: at 4.5 m it threw a big orange blob on the floor and walls
 	# away from the gun, read as a second flash. The gun and hands are inside a metre.
 	var reach := 4.5 * size

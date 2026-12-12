@@ -110,6 +110,7 @@ The host binds `GSWeaponCommand.BUTTON_FIRE_MODE` to switch modes.
 | `tools/` | Baking and measuring scripts (Blender models, sight points, attachments) |
 | `examples/aw_selftest.tscn` | The headless test suite |
 | `examples/aw_selftest_ads.tscn` | Checks motion down the sights and through a scope |
+| `examples/aw_selftest_flash_light.tscn` | Checks the first-person flash light sits in the fire, off a pistol's slide |
 
 ## Features for a host game
 
