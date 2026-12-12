@@ -81,6 +81,9 @@ const FIT_ASPECT := 16.0 / 9.0
 ## How near and far a fitted grip may come (metres in front of the eye, as drawn: the hands' Z plus the lens's pull).
 const FIT_NEAR := 0.1
 const FIT_FAR := 1.4
+## The farthest a fitted grip is drawn in front of the eye, metres, whatever the lens. A long gun fitted by distance alone went
+## 1.0 to 1.4 m out (the sniper 1.40), past where an arm reaches; past this the same picture is drawn with a smaller gun nearer.
+const GRIP_FAR := 0.95
 
 
 ## Places [param out] (already sized) by where it is drawn instead of its written hold: the grip (the model's origin) at
@@ -114,6 +117,20 @@ static func fit(out: AwWeaponVisual, box: AABB, grip: Vector2, muzzle_y: float, 
 		# Moving the grip along the view moves every corner as far: never step nearer than leaves the box [param clear] out.
 		# (Stepping first and pushing by the old gap let the last step pull a long stock to 3 cm from the eye.)
 		ahead = clampf(maxf(ahead * step, ahead + room - nearest), FIT_NEAR, far)
+	nearer(out, GRIP_FAR, depth)
+
+
+## Draws [param out] no further than [param most] metres in front of the eye (at Z -[param depth] in the hands' space) without
+## changing the picture: place, size and aim hold shrink together about the eye, and a perspective draws that the same.
+static func nearer(out: AwWeaponVisual, most: float, depth: float) -> void:
+	var ahead := -out.view_offset.z - depth
+	if most <= 0.0 or ahead <= most:
+		return
+	var k := most / ahead
+	var eye := Vector3(0.0, 0.0, -depth)
+	out.view_offset = eye + (out.view_offset - eye) * k
+	out.view_scale *= k
+	out.aim_offset *= k
 
 
 ## [param p] (the hands' space, metres) on a 0..1 screen (y down) through a [param fov]-degree hands lens with the view model at Z

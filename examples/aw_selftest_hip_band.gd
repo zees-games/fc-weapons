@@ -15,6 +15,8 @@ const LENGTH_MIN := 0.25
 const LENGTH_MAX := 0.5
 const MUZZLE_BAND := Rect2(0.5, 0.52, 0.18, 0.18)
 const ASPECT := 16.0 / 9.0
+## The farthest a hip grip is drawn in front of the eye, metres (measured here, not read from the hold code).
+const GRIP_FAR := 0.95
 
 var suite: Node
 
@@ -50,6 +52,7 @@ func _band(label: String, rules: AwAdsRules, depth_comp: float) -> void:
 	var off_quadrant: Array[String] = []
 	var off_share: Array[String] = []
 	var off_muzzle: Array[String] = []
+	var off_far: Array[String] = []
 	var measured := 0
 	var slope := {}
 	for role: StringName in AwWeaponArt.WEAPONS:
@@ -76,9 +79,14 @@ func _band(label: String, rules: AwAdsRules, depth_comp: float) -> void:
 			off_share.append("%s %.3f" % [role, length])
 		if not MUZZLE_BAND.has_point(muzzle):
 			off_muzzle.append("%s (%.2f, %.2f)" % [role, muzzle.x, muzzle.y])
+		if -sized.view_offset.z - depth > GRIP_FAR + 0.001:
+			off_far.append("%s %.2f m" % [role, -sized.view_offset.z - depth])
 	suite._check("%s: every gun's hip box centre is in the lower-right quadrant (%d measured; off: %s)" % [label, measured, ", ".join(off_quadrant)], measured > 0 and off_quadrant.is_empty())
 	suite._check("%s: every gun is drawn %.2f..%.2f screen heights from grip to muzzle (off: %s)" % [label, LENGTH_MIN, LENGTH_MAX, ", ".join(off_share)], measured > 0 and off_share.is_empty())
 	suite._check("%s: every gun's hip muzzle is in the band right of and below the centre (off: %s)" % [label, ", ".join(off_muzzle)], measured > 0 and off_muzzle.is_empty())
+	# A long gun fitted by distance alone went 1.0 to 1.4 m out (the sniper 1.40), past where an arm reaches; Fatal Contact's
+	# view arms check holds the grip within 1 m. Past the limit the fit draws the same picture with a smaller gun nearer.
+	suite._check("%s: every gun's hip grip is at most %.2f m out, a long gun drawn smaller and nearer instead (off: %s)" % [label, GRIP_FAR, ", ".join(off_far)], measured > 0 and off_far.is_empty())
 	# A short gun's grip-to-muzzle line drawn steeper than the rifle's reads as a cant, its muzzle up toward the sky (the
 	# revolver at the default place drew 49 degrees from level against the rifle's 44).
 	var rev: float = slope.get(&"revolver", 90.0)
