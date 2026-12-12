@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dv1js4vfwgsb1"
-path="res://.godot/imported/bullpup_04___Default_baseColor.jpg-c9a6f4d3545c361f7f7e265f19771912.ctex"
+path.s3tc="res://.godot/imported/bullpup_04___Default_baseColor.jpg-c9a6f4d3545c361f7f7e265f19771912.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "1a648c28e36e9e5bc58f372ea26cf1e9"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/bullpup_04___Default_baseColor.jpg"
-dest_files=["res://.godot/imported/bullpup_04___Default_baseColor.jpg-c9a6f4d3545c361f7f7e265f19771912.ctex"]
+dest_files=["res://.godot/imported/bullpup_04___Default_baseColor.jpg-c9a6f4d3545c361f7f7e265f19771912.s3tc.ctex"]
 
 [params]
 

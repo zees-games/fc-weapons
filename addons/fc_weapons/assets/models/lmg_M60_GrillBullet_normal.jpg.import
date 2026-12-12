@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cwp16fbmqyf8a"
-path="res://.godot/imported/lmg_M60_GrillBullet_normal.jpg-75444ba8b0c89cc5ccbb9d197255aa6b.ctex"
+path.s3tc="res://.godot/imported/lmg_M60_GrillBullet_normal.jpg-75444ba8b0c89cc5ccbb9d197255aa6b.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "be0dfe5c6b64955a5e184f3a2b21f356"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/lmg_M60_GrillBullet_normal.jpg"
-dest_files=["res://.godot/imported/lmg_M60_GrillBullet_normal.jpg-75444ba8b0c89cc5ccbb9d197255aa6b.ctex"]
+dest_files=["res://.godot/imported/lmg_M60_GrillBullet_normal.jpg-75444ba8b0c89cc5ccbb9d197255aa6b.s3tc.ctex"]
 
 [params]
 

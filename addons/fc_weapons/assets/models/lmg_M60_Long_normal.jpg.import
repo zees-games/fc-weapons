@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://hybk4ia5qda4"
-path="res://.godot/imported/lmg_M60_Long_normal.jpg-220fe65054bd48a486c2c24b0d0e5cbe.ctex"
+path.s3tc="res://.godot/imported/lmg_M60_Long_normal.jpg-220fe65054bd48a486c2c24b0d0e5cbe.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0dede8a7c4fef3b6e16c0f0d14038c77"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/lmg_M60_Long_normal.jpg"
-dest_files=["res://.godot/imported/lmg_M60_Long_normal.jpg-220fe65054bd48a486c2c24b0d0e5cbe.ctex"]
+dest_files=["res://.godot/imported/lmg_M60_Long_normal.jpg-220fe65054bd48a486c2c24b0d0e5cbe.s3tc.ctex"]
 
 [params]
 

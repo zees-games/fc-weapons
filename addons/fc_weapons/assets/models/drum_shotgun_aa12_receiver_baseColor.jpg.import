@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bnabak5nny0tv"
-path="res://.godot/imported/drum_shotgun_aa12_receiver_baseColor.jpg-6dee3f7ce7344f0c266423d09f2d4dd3.ctex"
+path.s3tc="res://.godot/imported/drum_shotgun_aa12_receiver_baseColor.jpg-6dee3f7ce7344f0c266423d09f2d4dd3.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "280d0a1834d68b5033722344c82e2e4d"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/drum_shotgun_aa12_receiver_baseColor.jpg"
-dest_files=["res://.godot/imported/drum_shotgun_aa12_receiver_baseColor.jpg-6dee3f7ce7344f0c266423d09f2d4dd3.ctex"]
+dest_files=["res://.godot/imported/drum_shotgun_aa12_receiver_baseColor.jpg-6dee3f7ce7344f0c266423d09f2d4dd3.s3tc.ctex"]
 
 [params]
 

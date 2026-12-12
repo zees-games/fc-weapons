@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dyfsduophqp1b"
-path="res://.godot/imported/rocket_launcher_VR_DefaultMaterial_normal.jpg-23cc0acfa99ee6bbceaa31432081a58c.ctex"
+path.s3tc="res://.godot/imported/rocket_launcher_VR_DefaultMaterial_normal.jpg-23cc0acfa99ee6bbceaa31432081a58c.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "be32b009a23a68d75c9c0d54310d1ac8"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/rocket_launcher_VR_DefaultMaterial_normal.jpg"
-dest_files=["res://.godot/imported/rocket_launcher_VR_DefaultMaterial_normal.jpg-23cc0acfa99ee6bbceaa31432081a58c.ctex"]
+dest_files=["res://.godot/imported/rocket_launcher_VR_DefaultMaterial_normal.jpg-23cc0acfa99ee6bbceaa31432081a58c.s3tc.ctex"]
 
 [params]
 

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bbtmdfv43nm6p"
-path="res://.godot/imported/machine_pistol_pm_9_grip_mag_normal.jpg-5c23341929131cbae883ff3ffc9a735d.ctex"
+path.s3tc="res://.godot/imported/machine_pistol_pm_9_grip_mag_normal.jpg-5c23341929131cbae883ff3ffc9a735d.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b5443aec1a0254ad80f0afc260e5be57"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/machine_pistol_pm_9_grip_mag_normal.jpg"
-dest_files=["res://.godot/imported/machine_pistol_pm_9_grip_mag_normal.jpg-5c23341929131cbae883ff3ffc9a735d.ctex"]
+dest_files=["res://.godot/imported/machine_pistol_pm_9_grip_mag_normal.jpg-5c23341929131cbae883ff3ffc9a735d.s3tc.ctex"]
 
 [params]
 

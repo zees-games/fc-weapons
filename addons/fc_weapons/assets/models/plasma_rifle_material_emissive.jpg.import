@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cw5no3kgkj30b"
-path="res://.godot/imported/plasma_rifle_material_emissive.jpg-d610b772dc5549e1892d0a390b9e4807.ctex"
+path.s3tc="res://.godot/imported/plasma_rifle_material_emissive.jpg-d610b772dc5549e1892d0a390b9e4807.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "3e1886c06eae3aaf32978996429045af"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/plasma_rifle_material_emissive.jpg"
-dest_files=["res://.godot/imported/plasma_rifle_material_emissive.jpg-d610b772dc5549e1892d0a390b9e4807.ctex"]
+dest_files=["res://.godot/imported/plasma_rifle_material_emissive.jpg-d610b772dc5549e1892d0a390b9e4807.s3tc.ctex"]
 
 [params]
 
