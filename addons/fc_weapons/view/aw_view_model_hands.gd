@@ -63,6 +63,49 @@ var _cycle_grip: float = 0.0
 ## a weapon drawn close, a pistol, would otherwise put a life-size hand over the whole view.
 @export var hands_min_distance: float = 0.0
 
+## The hip support hand's place against the view, shared by every gun: how far above the bottom of the screen (a share of its
+## height) its target stays so the palm and fingers show, and on a gun wider than [constant SUPPORT_WRAP] a hand moved onto the
+## flank that faces the camera. 0 turns both off. A big gun's fore-end hold sat under its drum: the hand was hidden and cut by
+## the frame, and only the grip hand showed (FC judge, grenade launcher).
+@export var support_screen_margin: float = 0.18
+## The most the hip support hand is lifted along the gun's up to come into view, metres in the model's space.
+const SUPPORT_LIFT_MAX := 0.12
+## Half the width a support hand wraps from underneath with its fingers showing over the side; a wider body hides the cupped
+## hand, so it holds the flank instead, by the width past this, in the view's metres.
+const SUPPORT_WRAP := 0.025
+
+
+## [param fore] (the animated node's space) moved onto the camera-facing flank of a wide gun along [param right], then lifted
+## along [param up] until it is drawn [member support_screen_margin] above the screen's bottom, both eased out down the sights
+## (the aimed hold keeps the hand low on purpose); unchanged with no camera parent.
+func _fore_in_view(fore: Vector3, up: Vector3, right: Vector3) -> Vector3:
+	var camera := get_parent() as Camera3D
+	var hip := 1.0 - (smoothstep(0.0, 1.0, clampf(_aim_fraction, 0.0, 1.0)) if is_finite(_aim_fraction) else 0.0)
+	if camera == null or support_screen_margin <= 0.0 or hip <= 0.0 or not up.is_finite() or not right.is_finite():
+		return fore
+	var to_cam := transform * _animated.transform
+	var eye := to_cam.affine_inverse().origin
+	var side := (_fore_half_width - SUPPORT_WRAP) * hip
+	if side > 0.0:
+		fore += right * (side if (eye - fore).dot(right) >= 0.0 else -side)
+	var t := tan(deg_to_rad(camera.fov) * 0.5)
+	var floor_y := -(1.0 - 2.0 * support_screen_margin) * t  # the lowest y/depth that is still in the margin
+	var lift := 0.0
+	for _i in 4:
+		var p := to_cam * (fore + up * lift)
+		var depth := -p.z
+		if depth <= 0.01:
+			return fore
+		var over := floor_y - p.y / depth  # > 0: below the line
+		if over <= 0.0005:
+			break
+		var rate := (to_cam.basis * up).y / depth
+		if rate <= 0.0001:
+			break
+		lift = minf(lift + over / rate, SUPPORT_LIFT_MAX)
+	return fore + up * (lift * hip)
+
+
 ## Every frame, the arms onto the hands: the hands follow the gun while the built arms' shoulders stay
 ## put in the view, so neither a wall's pull-back nor a reload swings them up into view or past the near plane.
 func _place_hands() -> void:
@@ -72,6 +115,9 @@ func _place_hands() -> void:
 	var pose := _art.pose if _art.has_model() else &"fists"
 	var fore := aim * _support_hand()
 	var in_seq := _seq != null and _reload_fraction > 0.0 and _reload_fraction < 1.0
+	if not in_seq and _cycle_t < 0.0:
+		var gun := aim.basis * _holder.transform.basis
+		fore = _fore_in_view(fore, (gun * Vector3.UP).normalized(), (gun * Vector3.RIGHT).normalized())
 	var on_bolt := _cycle_t >= 0.0 and not in_seq and _grip_works_bolt()
 	var grip := aim * (_bolt_hand() if on_bolt else _grip_at + (_seq.right_offset(_reload_fraction) if in_seq else Vector3.ZERO))
 	_turn_bolt_hand(on_bolt)

@@ -21,6 +21,7 @@ func run() -> void:
 	_turn()
 	_sprint_share()
 	_stop_dead()
+	_support_in_view()
 	suite._end()
 
 
@@ -102,3 +103,42 @@ func _stop_dead() -> void:
 				worst_at = i
 		prev = now
 	suite._check("stopped dead against a wall the gun moves at most %.3f m a frame (%.4f at frame %d)" % [MAX_STEP_M, worst, worst_at], worst <= MAX_STEP_M)
+
+
+## At the hip the support hand's target is drawn above the screen's bottom by `support_screen_margin`, and on a gun wider than a
+## hand wraps it sits on the flank facing the camera: the grenade launcher's fore-end hold under its drum was hidden and cut by
+## the frame, and only the grip hand showed (FC judge). Margin 0 is the old placement; a narrow rifle keeps its hold.
+func _support_in_view() -> void:
+	var at := {}
+	for id: StringName in [&"grenade_launcher", &"rifle"]:
+		for margin: float in [0.0, 0.18]:
+			at["%s@%.2f" % [id, margin]] = _support_on_screen(id, margin)
+	var gl_old: Vector2 = at["grenade_launcher@0.00"]
+	var gl_new: Vector2 = at["grenade_launcher@0.18"]
+	var rifle_old: Vector2 = at["rifle@0.00"]
+	var rifle_new: Vector2 = at["rifle@0.18"]
+	suite._check("the hip support hand is drawn in view, on a wide gun's camera-facing flank (%s: want y <= 0.821, the grenade launcher's 0.02 nearer the centre than its old hold, the rifle's unchanged)" % [at],
+		gl_new.y <= 0.821 and gl_new.x <= gl_old.x - 0.02 and gl_old.y > 0.821 and rifle_new.y <= 0.821 and rifle_new.distance_to(rifle_old) < 0.002)
+
+
+## The support hand's target drawn on a 4:3 screen (0 to 1, from the top left) for [param id] at the hip under a 75-degree camera.
+func _support_on_screen(id: StringName, margin: float) -> Vector2:
+	var cam := Camera3D.new()
+	cam.fov = 75.0
+	suite.add_child(cam)
+	var view := AwViewModel.new()
+	view.show_arms = false
+	view.support_screen_margin = margin
+	cam.add_child(view)
+	var art := AwWeaponVisual.make(id)
+	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[id])
+	view.equip(art)
+	var seen := [Vector3.INF]
+	view.hands_reached.connect(func(_a: Node3D, _g: Vector3, fore: Vector3, _p: StringName) -> void: seen[0] = fore)
+	for _i in 30:
+		view.advance(STEP)
+	var p: Vector3 = view.transform * view._animated.transform * (seen[0] as Vector3)
+	var t := tan(deg_to_rad(cam.fov) * 0.5)
+	var depth := maxf(-p.z, 0.001)
+	cam.queue_free()
+	return Vector2(0.5 + 0.5 * p.x / depth / (t * 4.0 / 3.0), 0.5 - 0.5 * p.y / depth / t)

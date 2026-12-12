@@ -24,9 +24,12 @@ static func measure(art: AwWeaponVisual, weapon: Node3D, holder: Node3D) -> Dict
 	var grip_axis := up
 	var fore_axis := forward
 	var radius := 0.0
+	# Half the gun's width across its side, for the support hand's flank hold at the hip.
+	var half_width := 0.0
 	if weapon != null:
 		var box := bounds_in(holder, weapon)
 		if box.size != Vector3.ZERO:
+			half_width = box.size.x * 0.5
 			var t_min := INF
 			var t_max := -INF
 			for i in 8:
@@ -86,7 +89,7 @@ static func measure(art: AwWeaponVisual, weapon: Node3D, holder: Node3D) -> Dict
 
 	if not fore_aimed.is_finite():
 		fore_aimed = fore
-	return {"grip": grip, "fore": fore, "fore_aimed": fore_aimed, "grip_axis": grip_axis, "fore_axis": fore_axis, "radius": radius}
+	return {"grip": grip, "fore": fore, "fore_aimed": fore_aimed, "grip_axis": grip_axis, "fore_axis": fore_axis, "radius": radius, "half_width": half_width}
 
 
 ## The bounds of every mesh under [param node], in [param space]'s own coordinates.
