@@ -4,6 +4,10 @@ extends RefCounted
 ## curl (their hand size stays the family's, see the hands check), and the revolver is drawn well under the view-scale limit. Reports through the suite's `_check`.
 
 const REVOLVER_TALL_MAX := 0.25
+## How far outside its handle a sidearm's grip point may sit, metres.
+const GRIP_AHEAD_MAX := 0.01
+## Each sidearm's handle, measured from its mesh: the z span (model space, -Z is the muzzle) of the part that hangs below the frame.
+const HANDLE_Z := {&"pistol": Vector2(-0.031, 0.029), &"revolver": Vector2(0.0, 0.066), &"machine_pistol": Vector2(-0.068, 0.032), &"derringer": Vector2(-0.008, 0.052)}
 
 var suite: Node
 
@@ -26,4 +30,30 @@ func run() -> void:
 	node.free()
 	var tall := box.size.y * float((rrow["view"] as Dictionary).get("scale", 1.0))
 	suite._check("revolver: drawn %.3f m tall at the hip, at most %.2f" % [tall, REVOLVER_TALL_MAX], tall <= REVOLVER_TALL_MAX)
+	_grip_on_handle()
 	suite._end()
+
+
+## Every sidearm's firing hand closes on its handle: the grip point sits within the handle's z span (HANDLE_Z) and not above the
+## origin, not ahead of the handle on the frame, where the revolver's measured grip put the glove beside the cylinder with the handle bare below it (FC judge).
+func _grip_on_handle() -> void:
+	var Reach := preload("res://addons/fc_weapons/view/aw_hand_reach.gd")
+	var off := {}
+	var measured := {}
+	for role: StringName in [&"pistol", &"revolver", &"machine_pistol", &"derringer"]:
+		var row: Dictionary = AwWeaponArt.weapon_rows("")[role]
+		var art := AwWeaponVisual.make(role)
+		AwArtDress.apply(art, row)
+		var holder := Node3D.new()
+		var weapon := (load(str(row["model"])) as PackedScene).instantiate() as Node3D
+		holder.add_child(weapon)
+		var grip: Vector3 = Reach.measure(art, weapon, holder)["grip"]
+		var socket := art.grip_socket
+		art.grip_socket = Vector3.INF
+		measured[role] = Reach.measure(art, weapon, holder)["grip"]
+		art.grip_socket = socket
+		holder.free()
+		var span: Vector2 = HANDLE_Z[role]
+		if grip.z < span.x - GRIP_AHEAD_MAX or grip.z > span.y + GRIP_AHEAD_MAX or grip.y > GRIP_AHEAD_MAX:
+			off[role] = grip
+	suite._check("each sidearm's grip point is on its handle, within %.3f m of its handle's z span and not above the origin (off: %s; from the mesh alone: %s)" % [GRIP_AHEAD_MAX, off, measured], off.is_empty())
