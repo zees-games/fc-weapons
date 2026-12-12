@@ -106,6 +106,11 @@ static func model_path(file: String) -> String:
 	return MODEL_DIR.path_join(file + ".glb")
 
 
+## The family's hand size (the pistol's, and the game's default for every gun).
+const HAND_SCALE := 0.5
+## The smallest share of [constant HAND_SCALE] a gun drawn under its tier's size sizes its hands to.
+const HAND_SIZE_FLOOR := 0.6
+
 ## One row with its model path resolved and its tier's hold filled in.
 static func row_of(id: StringName) -> Dictionary:
 	var src: Dictionary = WEAPONS[id]
@@ -124,6 +129,12 @@ static func row_of(id: StringName) -> Dictionary:
 			out["grip_socket"] = Vector3.ZERO
 		if src["tier"] == "sidearm" and not out.has("forearm_scale"):
 			out["forearm_scale"] = 0.85
+		# A sidearm drawn smaller than its tier (the revolver at 0.62 of 1.15) gets hands sized to it, never under
+		# HAND_SIZE_FLOOR of the family's: at the family's size the revolver's glove was three times its frame's width and hid
+		# the cylinder and grip (FC judge). Long guns hold at the fore-end and keep the game's hands at any drawn size.
+		var ratio := float(view["scale"]) / float(tier["scale"])
+		if src["tier"] == "sidearm" and ratio < 1.0 and not out.has("hand_scale"):
+			out["hand_scale"] = HAND_SCALE * maxf(ratio, HAND_SIZE_FLOOR)
 
 	return out
 
