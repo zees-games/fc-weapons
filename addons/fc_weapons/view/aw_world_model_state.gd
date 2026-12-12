@@ -141,6 +141,8 @@ static var rig_epoch: int:
 		AwWeaponRig.rig_epoch = v
 var _draws_own_epoch := -1
 var _draws_own := false
+## The carrier's rig [method _walk_for_carrier_fx] found (its effects built), or null; asked per shot whether it draws them.
+var _draws_own_rig: Node = null
 
 ## The reload a watcher sees: whether one is on, its blend in and out, time into it and one cycle's length.
 var _reloading: bool = false

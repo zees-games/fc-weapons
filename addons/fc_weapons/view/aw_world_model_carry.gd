@@ -20,6 +20,10 @@ func _advance_wall(delta: float) -> void:
 		_wall_target = _probe_wall()
 	elif not wall_response or _weapon == null:
 		_wall_target = 0.0
+	# The person's carry poses the arms and the gun with them: a pull here, pitched about the grip in the hand's frame,
+	# tipped the barrel to the floor out of the hand (the third-person "rod" against a wall). The reload dip skips it too.
+	if _carry != null:
+		_wall_target = 0.0
 	# Settled away from any wall (nearly every gun nearly every frame): nothing to ease, so no exp.
 	if _wall_target == 0.0 and _wall_amount == 0.0:
 		return
@@ -328,15 +332,21 @@ func _carrier_body() -> Node:
 ## Whether a first-person rig with its own effects carries this hand on this machine. Asked of the tree, not configured:
 ## a game that forgot to switch the local player's world model off would play every shot twice. Kept until [member rig_epoch]
 ## moves or this model does, because the walk visits every sibling of every ancestor and a watcher asks on every shot.
+## The rig is asked each shot ([code]draws_shots[/code], when it has it): with its view model hidden (a third-person camera) it
+## draws nothing, and this hand, the gun that camera sees, draws the shot from its own muzzle.
 func _carrier_draws_its_own() -> bool:
-	if _draws_own_epoch == rig_epoch:
-		return _draws_own
-	_draws_own = _walk_for_carrier_fx()
-	_draws_own_epoch = rig_epoch
-	return _draws_own
+	if _draws_own_epoch != rig_epoch:
+		_draws_own = _walk_for_carrier_fx()
+		_draws_own_epoch = rig_epoch
+	if not _draws_own:
+		return false
+	if is_instance_valid(_draws_own_rig) and _draws_own_rig.has_method(&"draws_shots"):
+		return bool(_draws_own_rig.call(&"draws_shots")) or not is_visible_in_tree()  # perf-lint: allow dynamic_call by method: naming the rig here closes a parser cycle; once per shot
+	return true
 
 
 func _walk_for_carrier_fx() -> bool:
+	_draws_own_rig = null
 	var node := get_parent()
 	var depth := 0
 
@@ -344,6 +354,7 @@ func _walk_for_carrier_fx() -> bool:
 		for child in node.get_children():
 			# By method, not by class: the rig names this script, so naming the rig here closed a parser cycle.
 			if child.has_method(&"shot_fx") and child.call(&"shot_fx") != null:
+				_draws_own_rig = child
 				return true
 		node = node.get_parent()
 		depth += 1

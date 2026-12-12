@@ -556,10 +556,22 @@ func world_model() -> Node3D:
 	return _world
 
 
+## Whether this rig draws its own shots (flash, tracer, brass, report) from the view model: it has effects and the view
+## model is on screen, or the scope is up. With the view hidden (a third-person camera) the gun the camera sees is the
+## carrier's world model, which then draws the shot from its own muzzle; drawn from the hidden view's muzzle the flash
+## hung beside the head at first-person size.
+func draws_shots() -> bool:
+	if _fx == null or _view == null:
+		return false
+	if _view.is_visible_in_tree():
+		return true
+	return _view.has_method(&"is_scoped") and _view.is_scoped()  # perf-lint: allow dynamic_call once per shot, as the scope check below
+
+
 ## Where the muzzle is, for an effect. Never for a shot — see
-## [method AwViewModel.muzzle_transform].
+## [method AwViewModel.muzzle_transform]. The world model's while the view model is hidden (see [method draws_shots]).
 func muzzle_transform() -> Transform3D:
-	if _view != null:
+	if _view != null and (_world == null or _view.is_visible_in_tree()):
 		return _view.muzzle_transform()
 
 	if _world != null:
@@ -670,7 +682,7 @@ func _record_use(outcome: GSWeaponOutcome) -> void:
 				_view.fire_interval = float(arsenal.ticks_for(shot_def, shot_def.use_interval_ticks)) / float(tick_rate)
 			_view.on_used(outcome)
 
-		if _fx != null:
+		if draws_shots():
 			var def := arsenal.current_def()
 			var weapon_id: StringName = def.id if def != null else &""
 			_fx.first_person_flash_scale = _view.flash_scale()
@@ -693,7 +705,7 @@ func _record_use(outcome: GSWeaponOutcome) -> void:
 		if _world != null:
 			# The world model draws the shot itself only when nothing here did.
 			_world.on_fired(
-				outcome.recoil, AwWeaponNet.kind_number(outcome.kind), effects and _fx == null
+				outcome.recoil, AwWeaponNet.kind_number(outcome.kind), effects and not draws_shots()
 			)
 
 
