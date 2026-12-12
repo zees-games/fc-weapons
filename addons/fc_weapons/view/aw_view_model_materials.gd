@@ -29,7 +29,13 @@ static var _view_materials: Dictionary = {}
 
 ## The held art's `view_tints` (imported material name -> Color multiplied into its base colour); set on equip, before the model's
 ## materials are made.
-var _view_tints: Dictionary = {}
+var _view_tints: Dictionary[String, Color] = {}
+
+## Takes [param art]'s `view_tints` into the typed [member _view_tints].
+func _set_view_tints(art: AwWeaponVisual) -> void:
+	_view_tints.clear()
+	for tint_name: Variant in art.view_tints:
+		_view_tints[String(tint_name)] = art.view_tints[tint_name]
 
 static var _view_sources: Array = []
 
