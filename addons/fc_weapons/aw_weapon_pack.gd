@@ -68,7 +68,7 @@ const SOUND_CLASSES := {
 ## but give the camera a smaller share, because the camera already follows the bullets' own climb.
 const VIEW_FEEL_AUTO := {&"view_kick_pitch": 10.0, &"view_kick_min": 2.5, &"view_camera_share": 0.12}
 const VIEW_FEEL := {
-	&"revolver": {&"view_kick_pitch": 6.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.008, &"view_kick_back_max": 0.06, &"view_kick_response": 16.0},
+	&"revolver": {&"view_kick_pitch": 10.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.012, &"view_kick_back_max": 0.07, &"view_kick_response": 14.0, &"view_kick_min": 5.0, &"view_kick_min_back": 0.016, &"view_camera_share": 0.35},
 	&"derringer": {&"view_kick_pitch": 6.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.008, &"view_kick_back_max": 0.06, &"view_kick_response": 16.0},
 	&"battle_rifle": {&"view_kick_pitch": 5.5, &"view_kick_back_max": 0.055},
 	&"shotgun": {&"view_kick_pitch": 6.0, &"view_kick_knee": 0.3, &"view_kick_back": 0.009, &"view_kick_back_max": 0.08, &"view_kick_response": 15.0, &"view_camera_share": 0.35},

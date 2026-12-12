@@ -7,7 +7,7 @@ extends "aw_selftest_sight.gd"
 const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
-const CHECKS := 893
+const CHECKS := 894
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
 const SUPPORT_ON_MESH := 0.05
 
@@ -409,6 +409,11 @@ func _provider() -> void:
 	_check("a knife shortens its wall reach", float(AwWeaponArt.wall_row(&"knife")["wall_reach"]) < 1.0)
 	var rifle_def := AwWeaponPack.weapons({}, "", false).filter(func(d: GSWeaponDef) -> bool: return d.id == &"rifle")[0] as GSWeaponDef
 	_check("the rifle def carries its wall row in params.ads", (rifle_def.params["ads"] as Dictionary).has("wall_max"))
+	var magnum := AwWeaponPack.weapons({}, "", false).filter(func(d: GSWeaponDef) -> bool: return d.id == &"revolver")[0] as GSWeaponDef
+	# The judge saw the revolver's flash but no recoil at 6 degrees and the default 2 degree floor (real match 2026-12-11).
+	_check("a revolver shot kicks visibly: climb 10+, floor 5+, a third of it on the camera",
+		float(magnum.params.get(&"view_kick_pitch", 0.0)) >= 10.0 and float(magnum.params.get(&"view_kick_min", 0.0)) >= 5.0
+		and float(magnum.params.get(&"view_camera_share", 0.0)) >= 0.35)
 	var rules := AwAdsRules.new()
 	rules.set_def_row(&"rifle", rifle_def.params["ads"])
 	_check("the ADS rules accept the rifle's wall row whole", float(rules.wall_for(&"rifle")["max"]) == float((rifle_def.params["ads"] as Dictionary)["wall_max"]))
