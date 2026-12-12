@@ -69,6 +69,9 @@ var _cycle_grip: float = 0.0
 ## arms that keep 0.28, and the hand slid 4 cm forward under the cylinder (FC judge round 11, D1).
 @export var hands_min_depth: float = 0.0
 
+## Most the depth limit ([member hands_min_depth]) may shrink the frame's scale, as a fraction of the scale before it.
+const DEPTH_KEEP_FLOOR := 0.7
+
 ## The hip support hand's place against the view, shared by every gun: how far above the bottom of the screen (a share of its
 ## height) its target stays so the palm and fingers show, and on a gun wider than [constant SUPPORT_WRAP] a hand moved onto the
 ## flank that faces the camera. 0 turns both off. A big gun's fore-end hold sat under its drum: the hand was hidden and cut by
@@ -149,7 +152,9 @@ func _place_hands() -> void:
 		var near_grip := to_eye * grip
 		var near_fore := to_eye * fore
 		scale = AwHandsFrame.keep_distance(scale, minf(near_grip.length(), near_fore.length()), hands_min_distance)
-		scale = AwHandsFrame.keep_depth(scale, minf(-near_grip.z, -near_fore.z), hands_min_depth)
+		# The firing grip only, as the arms keep only the firing wrist deep; bounded, so a grip swung near the eye's plane
+		# (a reload) never blows the frame up (headless_viewarms derringer reload: hands 1.06 m off with the support hand counted).
+		scale = maxf(AwHandsFrame.keep_depth(scale, -near_grip.z, hands_min_depth), scale * DEPTH_KEEP_FLOOR)
 		# The shrink the near limit asks for is eased in time: the support hand's distance to the eye jumps as the bolt cycles
 		# and the recoil kicks, and the glove changed size between frames (FC judge, sniper burst).
 		var keep := scale / maxf(raw, 0.0001)
