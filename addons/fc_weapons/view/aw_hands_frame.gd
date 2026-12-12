@@ -22,6 +22,13 @@ static func keep_distance(scale: float, drawn: float, nearest: float) -> float:
 	return minf(scale, drawn / nearest) if nearest > 0.0 and drawn > 0.0 else scale
 
 
+## [param scale], lowered so the shallower hand, drawn [param drawn] metres in front of the eye along the view, lands no
+## shallower than [param least]. A game's arms that keep each wrist that deep (gs-player-char's hand_min_depth) otherwise
+## slide a hand held nearer forward off its grip; a grip far off the view's axis meets a distance limit at a smaller depth.
+static func keep_depth(scale: float, drawn: float, least: float) -> float:
+	return minf(scale, drawn / least) if least > 0.0 and drawn > 0.0 else scale
+
+
 ## Places [param frame] (a child of [param view]) so its points are [param animated]'s, scaled about the eye by 1 / [param scale].
 static func place(frame: Node3D, view: Node3D, animated: Node3D, scale: float) -> void:
 	var shrink := Transform3D(Basis.from_scale(Vector3.ONE / scale), Vector3.ZERO)

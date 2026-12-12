@@ -63,6 +63,12 @@ var _cycle_grip: float = 0.0
 ## a weapon drawn close, a pistol, would otherwise put a life-size hand over the whole view.
 @export var hands_min_distance: float = 0.0
 
+## The shallowest the hands frame brings either hand in front of the eye along the view, metres (0 = no limit): a game whose
+## arms keep each wrist at least this deep sets it, so a hip grip far off the view's axis (the revolver, low right) is
+## held out where those arms leave the hand on it. The distance limit alone held the revolver's grip 0.252 m deep under
+## arms that keep 0.28, and the hand slid 4 cm forward under the cylinder (FC judge round 11, D1).
+@export var hands_min_depth: float = 0.0
+
 ## The hip support hand's place against the view, shared by every gun: how far above the bottom of the screen (a share of its
 ## height) its target stays so the palm and fingers show, and on a gun wider than [constant SUPPORT_WRAP] a hand moved onto the
 ## flank that faces the camera. 0 turns both off. A big gun's fore-end hold sat under its drum: the hand was hidden and cut by
@@ -134,13 +140,16 @@ func _place_hands() -> void:
 		grip_axis = grip_axis.normalized().slerp((gun.basis * Stow.GRIP_AXIS).normalized(), _stow_w)
 		fore_axis = fore_axis.normalized().slerp((gun.basis * Stow.FORE_AXIS).normalized(), _stow_w)
 	var anchor := _animated
-	if hands_scale != 1.0 or hands_min_distance > 0.0:
+	if hands_scale != 1.0 or hands_min_distance > 0.0 or hands_min_depth > 0.0:
 		var to_holder := transform * _animated.transform * aim * _holder.transform
 		var scale := AwHandsFrame.life_scale(to_holder, _art) / maxf(hands_scale, 0.01)
 		# Both hands: the support hand on a reload's prop, or a derringer's breech tipped up by a wall, came nearer than the grip.
 		var to_eye := transform * _animated.transform
 		var raw := scale
-		scale = AwHandsFrame.keep_distance(scale, minf((to_eye * grip).length(), (to_eye * fore).length()), hands_min_distance)
+		var near_grip := to_eye * grip
+		var near_fore := to_eye * fore
+		scale = AwHandsFrame.keep_distance(scale, minf(near_grip.length(), near_fore.length()), hands_min_distance)
+		scale = AwHandsFrame.keep_depth(scale, minf(-near_grip.z, -near_fore.z), hands_min_depth)
 		# The shrink the near limit asks for is eased in time: the support hand's distance to the eye jumps as the bolt cycles
 		# and the recoil kicks, and the glove changed size between frames (FC judge, sniper burst).
 		var keep := scale / maxf(raw, 0.0001)
