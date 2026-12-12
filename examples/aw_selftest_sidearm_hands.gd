@@ -8,6 +8,11 @@ const REVOLVER_TALL_MAX := 0.25
 const GRIP_AHEAD_MAX := 0.01
 ## Each sidearm's handle, measured from its mesh: the z span (model space, -Z is the muzzle) of the part that hangs below the frame.
 const HANDLE_Z := {&"pistol": Vector2(-0.031, 0.029), &"revolver": Vector2(0.0, 0.066), &"machine_pistol": Vector2(-0.068, 0.032), &"derringer": Vector2(-0.008, 0.052)}
+## A written grip socket's handle, measured from its mesh: the y span (model space) from the butt to where the handle meets the
+## frame (the pistol's beavertail, the revolver's backstrap under the cylinder).
+const HANDLE_Y := {&"pistol": Vector2(-0.041, 0.030), &"revolver": Vector2(-0.075, 0.0)}
+## Where on its handle's height a written grip socket may sit (0 = butt, 1 = frame): the palm's centre, so the hand covers the handle.
+const GRIP_HEIGHT := Vector2(0.4, 0.7)
 
 var suite: Node
 
@@ -31,6 +36,8 @@ func run() -> void:
 	var tall := box.size.y * float((rrow["view"] as Dictionary).get("scale", 1.0))
 	suite._check("revolver: drawn %.3f m tall at the hip, at most %.2f" % [tall, REVOLVER_TALL_MAX], tall <= REVOLVER_TALL_MAX)
 	_grip_on_handle()
+	_grip_height()
+	_sidearm_view_scale()
 	_no_glowing_metal()
 	suite._end()
 
@@ -58,6 +65,32 @@ func _grip_on_handle() -> void:
 		if grip.z < span.x - GRIP_AHEAD_MAX or grip.z > span.y + GRIP_AHEAD_MAX or grip.y > GRIP_AHEAD_MAX:
 			off[role] = grip
 	suite._check("each sidearm's grip point is on its handle, within %.3f m of its handle's z span and not above the origin (off: %s; from the mesh alone: %s)" % [GRIP_AHEAD_MAX, off, measured], off.is_empty())
+
+
+## A written grip socket holds its handle at the palm's height, not at its top: the revolver's socket at y -0.008 (0.89 of its
+## handle) put the glove on the frame while the ivory handle hung bare below it (FC judge, real_match 2026-12-12).
+func _grip_height() -> void:
+	var off := {}
+	for role: StringName in HANDLE_Y:
+		var socket: Vector3 = AwWeaponArt.weapon_rows("")[role].get("grip_socket", Vector3.INF)
+		var span: Vector2 = HANDLE_Y[role]
+		var at := (socket.y - span.x) / (span.y - span.x) if socket.is_finite() else -1.0
+		if at < GRIP_HEIGHT.x or at > GRIP_HEIGHT.y:
+			off[role] = snappedf(at, 0.01)
+	suite._check("each written sidearm grip socket sits %.1f..%.1f up its handle (off: %s)" % [GRIP_HEIGHT.x, GRIP_HEIGHT.y, off], off.is_empty())
+
+
+## The revolver is drawn like the pistol: the same view scale and a written hold. 0.62 with no hold was left from an older,
+## taller revolver model (c8178b4); the current one is 0.12 m tall, well under REVOLVER_TALL_MAX at the pistol's scale.
+func _sidearm_view_scale() -> void:
+	var rows := AwWeaponArt.weapon_rows("")
+	var pview: Dictionary = rows[&"pistol"]["view"]
+	var rview: Dictionary = rows[&"revolver"]["view"]
+	var ps := float(pview.get("scale", 1.0))
+	var rs := float(rview.get("scale", 1.0))
+	# weapon_rows fills a default hold; the written row is the table's own.
+	var held := ((AwWeaponArt.WEAPONS[&"revolver"] as Dictionary)["view"] as Dictionary).has("hold")
+	suite._check("revolver view scale %.2f matches the pistol's %.2f and its row writes a hold (%s)" % [rs, ps, held], is_equal_approx(rs, ps) and held)
 
 
 ## No weapon's own model glows: an emissive map drawn above its texture's light (the revolver's at 10 times) blew its chrome to
