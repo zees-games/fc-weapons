@@ -31,6 +31,7 @@ func run() -> void:
 	suite._end()
 
 
+
 func _rules(defs: Array, tier: bool) -> AwAdsRules:
 	var rules := AwAdsRules.new()
 	for d: GSWeaponDef in defs:
@@ -50,6 +51,7 @@ func _band(label: String, rules: AwAdsRules, depth_comp: float) -> void:
 	var off_share: Array[String] = []
 	var off_muzzle: Array[String] = []
 	var measured := 0
+	var slope := {}
 	for role: StringName in AwWeaponArt.WEAPONS:
 		if str(AwWeaponArt.row_of(role).get("motion", "")) != "gun":
 			continue
@@ -67,6 +69,7 @@ func _band(label: String, rules: AwAdsRules, depth_comp: float) -> void:
 		var grip := project(sized.view_offset, fov, depth)
 		var length := Vector2((muzzle.x - grip.x) * ASPECT, muzzle.y - grip.y).length()
 		measured += 1
+		slope[role] = rad_to_deg(atan2(-(muzzle.y - grip.y), -(muzzle.x - grip.x) * ASPECT))
 		if not (centre.x > 0.5 and centre.y > 0.5):
 			off_quadrant.append("%s (%.2f, %.2f; grip %.2f m ahead, nearest corner %.2f, top %.2f)" % [role, centre.x, centre.y, -sized.view_offset.z, nearest(sized, box) - depth, rect.position.y])
 		if length < LENGTH_MIN or length > LENGTH_MAX:
@@ -76,6 +79,11 @@ func _band(label: String, rules: AwAdsRules, depth_comp: float) -> void:
 	suite._check("%s: every gun's hip box centre is in the lower-right quadrant (%d measured; off: %s)" % [label, measured, ", ".join(off_quadrant)], measured > 0 and off_quadrant.is_empty())
 	suite._check("%s: every gun is drawn %.2f..%.2f screen heights from grip to muzzle (off: %s)" % [label, LENGTH_MIN, LENGTH_MAX, ", ".join(off_share)], measured > 0 and off_share.is_empty())
 	suite._check("%s: every gun's hip muzzle is in the band right of and below the centre (off: %s)" % [label, ", ".join(off_muzzle)], measured > 0 and off_muzzle.is_empty())
+	# A short gun's grip-to-muzzle line drawn steeper than the rifle's reads as a cant, its muzzle up toward the sky (the
+	# revolver at the default place drew 49 degrees from level against the rifle's 44).
+	var rev: float = slope.get(&"revolver", 90.0)
+	var rifle: float = slope.get(&"rifle", 0.0)
+	suite._check("%s: the revolver's hip line is drawn no steeper than the rifle's, or it reads as canted (revolver %.1f, rifle %.1f degrees from level)" % [label, rev, rifle], rev <= rifle)
 
 
 ## [param p] (the hands' space, metres) on a 0..1 screen, y down, through a [param fov]-degree hands lens with the view model
