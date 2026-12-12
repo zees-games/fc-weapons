@@ -119,26 +119,55 @@ func _support_in_view() -> void:
 	var rifle_new: Vector2 = at["rifle@0.18"]
 	suite._check("the hip support hand is drawn in view, on a wide gun's camera-facing flank (%s: want y <= 0.821, the grenade launcher's 0.02 nearer the centre than its old hold, the rifle's unchanged)" % [at],
 		gl_new.y <= 0.821 and gl_new.x <= gl_old.x - 0.02 and gl_old.y > 0.821 and rifle_new.y <= 0.821 and rifle_new.distance_to(rifle_old) < 0.002)
+	_support_in_game_lens()
 
 
-## The support hand's target drawn on a 4:3 screen (0 to 1, from the top left) for [param id] at the hip under a 75-degree camera.
-func _support_on_screen(id: StringName, margin: float) -> Vector2:
+## Under the game's own camera (83.6 degrees vertical) and the row's hip place, the grenade launcher's support target is
+## in frame unlifted and its grip hand above the screen's bottom: fitted at the long guns' place, its short body was drawn
+## so near that the grip hand was cut by the frame and the drum and fore-end hand sat at its edge (FC judge, every map).
+func _support_in_game_lens() -> void:
+	var fore := _support_on_screen(&"grenade_launcher", 0.0, GAME_FOV, {}, AwWeaponArt.wall_row(&"grenade_launcher"))
+	var grip := _last_grip
+	suite._check("grenade launcher at the hip under the game's %.1f-degree camera: support target %s unlifted (want y <= 0.8), grip hand %s (want y <= 0.95: the palm in frame)" % [GAME_FOV, fore, grip],
+		fore.y <= 0.8 and grip.y <= 0.95 and fore.x < 1.0 and grip.x < 1.0)
+
+
+## The game's camera: 100 degrees across at 4:3.
+const GAME_FOV := 83.6
+## The grip hand's target from the last [method _support_on_screen], on the same screen.
+var _last_grip := Vector2.ZERO
+
+
+## The support hand's target drawn on a 4:3 screen (0 to 1, from the top left) for [param id] at the hip under a [param fov]-degree camera,
+## its view row merged with [param view_over] and drawn under rules holding [param ads_over] as its def row (none: no rules).
+func _support_on_screen(id: StringName, margin: float, fov := 75.0, view_over := {}, ads_over := {}) -> Vector2:
 	var cam := Camera3D.new()
-	cam.fov = 75.0
+	cam.fov = fov
 	suite.add_child(cam)
 	var view := AwViewModel.new()
 	view.show_arms = false
 	view.support_screen_margin = margin
 	cam.add_child(view)
 	var art := AwWeaponVisual.make(id)
-	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[id])
+	var row: Dictionary = (AwWeaponArt.weapon_rows("")[id] as Dictionary).duplicate(true)
+	(row["view"] as Dictionary).merge(view_over, true)
+	AwArtDress.apply(art, row)
+	if not ads_over.is_empty():
+		var rules := AwAdsRules.new()
+		rules.set_def_row(id, ads_over)
+		view.ads_rules = rules
 	view.equip(art)
-	var seen := [Vector3.INF]
-	view.hands_reached.connect(func(_a: Node3D, _g: Vector3, fore: Vector3, _p: StringName) -> void: seen[0] = fore)
+	var seen := [Vector3.INF, Vector3.INF]
+	view.hands_reached.connect(func(_a: Node3D, g: Vector3, fore: Vector3, _p: StringName) -> void:
+		seen[0] = fore
+		seen[1] = g)
 	for _i in 30:
 		view.advance(STEP)
 	var p: Vector3 = view.transform * view._animated.transform * (seen[0] as Vector3)
 	var t := tan(deg_to_rad(cam.fov) * 0.5)
 	var depth := maxf(-p.z, 0.001)
+	var gp: Vector3 = view.transform * view._animated.transform * (seen[1] as Vector3)
+	var gd := maxf(-gp.z, 0.001)
+	_last_grip = Vector2(0.5 + 0.5 * gp.x / gd / (t * 4.0 / 3.0), 0.5 - 0.5 * gp.y / gd / t)
 	cam.queue_free()
 	return Vector2(0.5 + 0.5 * p.x / depth / (t * 4.0 / 3.0), 0.5 - 0.5 * p.y / depth / t)
