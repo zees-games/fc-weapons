@@ -31,6 +31,7 @@ func run() -> void:
 	var tall := box.size.y * float((rrow["view"] as Dictionary).get("scale", 1.0))
 	suite._check("revolver: drawn %.3f m tall at the hip, at most %.2f" % [tall, REVOLVER_TALL_MAX], tall <= REVOLVER_TALL_MAX)
 	_grip_on_handle()
+	_no_glowing_metal()
 	suite._end()
 
 
@@ -57,3 +58,25 @@ func _grip_on_handle() -> void:
 		if grip.z < span.x - GRIP_AHEAD_MAX or grip.z > span.y + GRIP_AHEAD_MAX or grip.y > GRIP_AHEAD_MAX:
 			off[role] = grip
 	suite._check("each sidearm's grip point is on its handle, within %.3f m of its handle's z span and not above the origin (off: %s; from the mesh alone: %s)" % [GRIP_AHEAD_MAX, off, measured], off.is_empty())
+
+
+## No weapon's own model glows: an emissive map drawn above its texture's light (the revolver's at 10 times) blew its chrome to
+## flat white in a dark room (FC judge, real_match 2026-12-11). Lit parts (a reticle, a glowing magazine) stay at 1.
+const EMISSION_MAX := 1.0
+
+
+func _no_glowing_metal() -> void:
+	var hot := {}
+	for role: StringName in AwWeaponArt.weapon_rows(""):
+		var path := str(AwWeaponArt.weapon_rows("")[role].get("model", ""))
+		if not path.ends_with(".glb") or hot.has(path) or not ResourceLoader.exists(path):
+			continue
+		var root := (load(path) as PackedScene).instantiate()
+		for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+			for i in mesh.mesh.get_surface_count():
+				var mat := mesh.mesh.surface_get_material(i) as BaseMaterial3D
+				if mat != null and mat.emission_enabled and mat.emission_texture != null and mat.emission_energy_multiplier > EMISSION_MAX:
+					hot[path] = mat.emission_energy_multiplier
+		root.free()
+	hot.erase("")
+	suite._check("no weapon model's emissive map glows above %.1f (over: %s)" % [EMISSION_MAX, hot], hot.is_empty())
