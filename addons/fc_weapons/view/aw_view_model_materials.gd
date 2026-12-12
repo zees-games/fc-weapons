@@ -27,6 +27,10 @@ extends "aw_view_model_wall.gd"
 
 static var _view_materials: Dictionary = {}
 
+## The held art's `view_tints` (imported material name -> Color multiplied into its base colour); set on equip, before the model's
+## materials are made.
+var _view_tints: Dictionary = {}
+
 static var _view_sources: Array = []
 
 ## Where the wall-free pass cannot run (the web), the gun is drawn again where the world hid it. Set in _ready.
@@ -63,8 +67,9 @@ func _set_on_top(root: Node) -> void:
 ## The view copy of [param source], made once per source and finish and kept for good.
 ## Kept for good: when the last copy dies the engine drops its shader, and recompiling it stalled 60 ms per switch.
 func _view_material(source: Material) -> Material:
-	var key := "%d|%s|%s|%s|%s|%s|%s|%s" % [source.get_instance_id() if source != null else 0, finish_materials,
-		finish_metal, finish_metal_roughness, finish_polymer_roughness, finish_wood_roughness, finish_lift, _reveal]
+	var tint: Color = _view_tints.get(String(source.resource_name) if source != null else "", Color(0, 0, 0, 0))
+	var key := "%d|%s|%s|%s|%s|%s|%s|%s|%s" % [source.get_instance_id() if source != null else 0, finish_materials,  # perf-lint: allow string_build once per surface, on equip
+		finish_metal, finish_metal_roughness, finish_polymer_roughness, finish_wood_roughness, finish_lift, _reveal, tint.to_html()]
 	if _view_materials.has(key):
 		return _view_materials[key]
 	var material: Material = (source as StandardMaterial3D).duplicate() \
@@ -76,6 +81,7 @@ func _view_material(source: Material) -> Material:
 		if finish_materials:
 			AwWeaponFinish.apply(base, finish_metal, finish_metal_roughness,
 				finish_polymer_roughness, finish_wood_roughness, finish_lift)
+		AwWeaponFinish.tint(base, tint)
 		if _reveal and base.next_pass == null:
 			_add_reveal_pass(base)
 	_view_materials[key] = material

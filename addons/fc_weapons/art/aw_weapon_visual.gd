@@ -205,6 +205,10 @@ static var _dress_script: Script = null
 ## The matte copy's base colour by the imported material's name (`part_scope`: Color), its texture kept: a near-black scope
 ## body with a blue bias read slate blue against a tan gun under an open sky (FC carry judge, marksman scope). Empty tints none.
 @export var world_tints: Dictionary = {}
+## The first-person copy's base colour by the imported material's name, multiplied into the authored one (its maps kept):
+## the revolver's painted nickel, drawn under the view light with no shadow, clipped to chalk white and outshone a dark room
+## (FC judge 2026-12-12, D2). Empty tints none.
+@export var view_tints: Dictionary = {}
 
 ## Where the firing hand's palm goes and where the bore ends, in the weapon model's own space; [constant Vector3.INF] measures them.
 @export var grip_socket: Vector3 = Vector3.INF

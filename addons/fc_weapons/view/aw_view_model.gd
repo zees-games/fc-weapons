@@ -84,6 +84,7 @@ func _equip_head(art: AwWeaponVisual, reuse: bool = false) -> GSResult:
 	var lens := fit_lens()
 	_art = HipHold.sized(art, ads_rules, lens.y, lens.x)
 	art = _art
+	_view_tints = art.view_tints
 	_id = art.id
 	_pose.weight = art.weight
 	_pose.rules = feel_rules

@@ -17,6 +17,8 @@ const MUZZLE_BAND := Rect2(0.5, 0.52, 0.18, 0.18)
 const ASPECT := 16.0 / 9.0
 ## The farthest a hip grip is drawn in front of the eye, metres (measured here, not read from the hold code).
 const GRIP_FAR := 0.95
+## The steepest the revolver's grip-to-muzzle line is drawn, degrees from level.
+const REVOLVER_SLOPE_MAX := 33.0
 
 var suite: Node
 
@@ -91,7 +93,9 @@ func _band(label: String, rules: AwAdsRules, depth_comp: float) -> void:
 	# revolver at the default place drew 49 degrees from level against the rifle's 44).
 	var rev: float = slope.get(&"revolver", 90.0)
 	var rifle: float = slope.get(&"rifle", 0.0)
-	suite._check("%s: the revolver's hip line is drawn no steeper than the rifle's, or it reads as canted (revolver %.1f, rifle %.1f degrees from level)" % [label, rev, rifle], rev <= rifle)
+	# No steeper than the rifle was not enough: at 42 degrees (rifle 44) the judge still read the revolver as canted 35-45
+	# degrees up-left from the corner, its grip out of frame (FC judge 2026-12-12, D6).
+	suite._check("%s: the revolver's hip line is drawn no steeper than the rifle's and at most %.0f degrees from level, or it reads as canted (revolver %.1f, rifle %.1f degrees from level)" % [label, REVOLVER_SLOPE_MAX, rev, rifle], rev <= rifle and rev <= REVOLVER_SLOPE_MAX)
 
 
 ## [param p] (the hands' space, metres) on a 0..1 screen, y down, through a [param fov]-degree hands lens with the view model

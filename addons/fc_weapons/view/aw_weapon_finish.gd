@@ -85,3 +85,12 @@ static func apply(
 		material.albedo_color = Color(
 			minf(1.0, c.r * lift), minf(1.0, c.g * lift), minf(1.0, c.b * lift), c.a)
 	return true
+
+
+## Multiplies [param by] (alpha 0 = none) into [param material]'s base colour, its texture kept: the view model's per-row
+## tint (`view_tints`).
+static func tint(material: BaseMaterial3D, by: Color) -> void:
+	if by.a <= 0.0:
+		return
+	var c := material.albedo_color
+	material.albedo_color = Color(c.r * by.r, c.g * by.g, c.b * by.b, c.a)
