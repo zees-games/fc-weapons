@@ -77,11 +77,14 @@ const SUPPORT_WRAP := 0.025
 
 ## [param fore] (the animated node's space) moved onto the camera-facing flank of a wide gun along [param right], then lifted
 ## along [param up] until it is drawn [member support_screen_margin] above the screen's bottom, both eased out down the sights
-## (the aimed hold keeps the hand low on purpose); unchanged with no camera parent.
+## (the aimed hold keeps the hand low on purpose); unchanged with no camera parent, or on a sidearm (its support hand wraps the grip).
 func _fore_in_view(fore: Vector3, up: Vector3, right: Vector3) -> Vector3:
 	var camera := get_parent() as Camera3D
 	var hip := 1.0 - (smoothstep(0.0, 1.0, clampf(_aim_fraction, 0.0, 1.0)) if is_finite(_aim_fraction) else 0.0)
-	if camera == null or support_screen_margin <= 0.0 or hip <= 0.0 or not up.is_finite() or not right.is_finite():
+	# A sidearm's support hand wraps the firing hand: lifted into view it rode up beside the slide, 0.03-0.08 m above the
+	# firing hand, and the back of its fist covered the gun (FC judge, real_match 2026-12-11: "mitten" support hands).
+	var wraps := _art != null and _art.pose == AwWeaponArtTable.POSE_PISTOL
+	if camera == null or support_screen_margin <= 0.0 or hip <= 0.0 or wraps or not up.is_finite() or not right.is_finite():
 		return fore
 	var to_cam := transform * _animated.transform
 	var eye := to_cam.affine_inverse().origin
