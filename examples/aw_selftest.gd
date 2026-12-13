@@ -7,7 +7,7 @@ extends "aw_selftest_sight.gd"
 const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
-const CHECKS := 915
+const CHECKS := 959
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
 const SUPPORT_ON_MESH := 0.05
 
@@ -32,6 +32,7 @@ func _ready() -> void:
 	_sound_classes()
 	_sound_coverage()
 	preload("aw_selftest_fire_sounds.gd").new(self).run()
+	preload("aw_selftest_handling_sounds.gd").new(self).run()
 	preload("aw_selftest_playback.gd").new(self).run()
 	await _sound_hooks()
 	_defs()
@@ -258,7 +259,7 @@ func _sound_hooks() -> void:
 	rig.free()
 	fx.free()
 	holder.queue_free()
-	_check("the shotgun and AK play the stock shell, magazine and charging cues", AwGunCues.stream(&"aw_shotgun", &"shell_load", 3) == null and AwGunCues.stream(&"aw_rifle", &"mag_out", 0) == null and GSWeaponSound.count(&"cue_shell_load") > 0 and GSWeaponSound.count(&"cue_mag_out") > 0)
+	_check("the shotgun's shell and the AK's mag release, which no recording has, play the stock cues", AwGunCues.stream(&"aw_shotgun", &"shell_load", 3) == null and AwGunCues.stream(&"aw_rifle", &"mag_release", 0) == null and GSWeaponSound.count(&"cue_shell_load") > 0 and GSWeaponSound.count(&"cue_mag_release") > 0)
 	var publish := FileAccess.get_file_as_string("res://tools/publish.sh")
 	_check("publish.sh keeps assets-src (the raw recordings) out of the pack", publish.contains("--exclude-dir assets-src"))
 	var shipped_from_src := 0

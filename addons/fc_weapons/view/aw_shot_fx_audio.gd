@@ -119,7 +119,8 @@ func play_dry(at: Vector3, weapon_id: StringName = &"") -> void:
 	if not sounds or not is_inside_tree() or now - _last_dry_msec < DRY_GAP_MSEC:
 		return
 	_last_dry_msec = now
-	_play(AwWeaponSound.dry_stream(weapon_id), at, -4.0, &"handling")
+	var own := AwGunCues.stream(weapon_id, &"dry", randi()) if weapon_id != &"" else null
+	_play(own if own != null else AwWeaponSound.dry_stream(weapon_id), at, -4.0, &"handling")
 
 
 ## A weapon coming up in the hands; a grenade ([param thrown]) is heard as its pin coming out.
@@ -127,7 +128,8 @@ func play_equip(at: Vector3, thrown: bool = false, weapon_id: StringName = &"") 
 	if not is_inside_tree():
 		return
 	var pin := GSWeaponSound.pick(&"pin_pull", randi()) if thrown else null
-	_play(pin if pin != null else AwWeaponSound.equip_stream(weapon_id), at, -6.0, &"handling")
+	var own := AwGunCues.stream(weapon_id, &"draw", randi()) if weapon_id != &"" and not thrown else null
+	_play(pin if pin != null else own if own != null else AwWeaponSound.equip_stream(weapon_id), at, -6.0, &"handling")
 
 
 ## One shell going into a tube magazine: a per-round reload plays this once per round. [param weapon_id]'s own shell

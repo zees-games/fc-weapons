@@ -194,5 +194,68 @@
         "author": "TMC",
         "url": "https://github.com/zees-games/fc-weapons",
         "title": "Attachment models (own work, primitives built by tools/make_attachments.gd; see CREDITS.md)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/handling/ar15/", "addons/fc_weapons/assets/sounds/handling/pistol/"],
+        "licence": "CC0-1.0",
+        "author": "wadaltmon",
+        "url": "https://freesound.org/s/263513/",
+        "title": "AR15 Various Sounds (Freesound 263513, CC0): handling cues ar15/ (magazine out, in, seated; charging handle), pistol/ magazine (pitched up), cut by tools/make_handling_sounds.py"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/handling/pistol/"],
+        "licence": "CC0-1.0",
+        "author": "NoonerBear",
+        "url": "https://freesound.org/s/589845/",
+        "title": "Taurus G2c magazine release (Freesound 589845, CC0): handling cues pistol/cue_mag_release, cut by tools/make_handling_sounds.py"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/handling/pistol/"],
+        "licence": "CC0-1.0",
+        "author": "NoonerBear",
+        "url": "https://freesound.org/s/589848/",
+        "title": "Taurus G2c dry trigger pull (Freesound 589848, CC0): handling cues pistol/cue_dry, cut by tools/make_handling_sounds.py"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/handling/pistol/"],
+        "licence": "CC0-1.0",
+        "author": "nikkolaus",
+        "url": "https://freesound.org/s/442560/",
+        "title": "Sig P229 slide rack (Freesound 442560, CC0): handling cues pistol/cue_rack_back, cue_rack_fwd, cut by tools/make_handling_sounds.py"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/handling/bolt/"],
+        "licence": "CC0-1.0",
+        "author": "Zott820",
+        "url": "https://freesound.org/s/370345/",
+        "title": "Mosin Nagant bolt cycle (Freesound 370345, CC0): handling cues bolt/ (bolt lift, back, forward, down), cut by tools/make_handling_sounds.py"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/handling/pump/"],
+        "licence": "CC0-1.0",
+        "author": "TotallyPhilip",
+        "url": "https://freesound.org/s/755495/",
+        "title": "Remington 870 pump (Freesound 755495, CC0): handling cues pump/ (pump back, forward), cut by tools/make_handling_sounds.py"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/handling/revolver/"],
+        "licence": "CC0-1.0",
+        "author": "Guy_Personface",
+        "url": "https://freesound.org/s/795318/",
+        "title": "Remington 1875 revolver cylinder (Freesound 795318, CC0): handling cues revolver/ (cylinder clicks, dry), cut by tools/make_handling_sounds.py"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/handling/ar15/", "addons/fc_weapons/assets/sounds/handling/bolt/", "addons/fc_weapons/assets/sounds/handling/pump/"],
+        "licence": "CC0-1.0",
+        "author": "serøutōnin--deprivəd",
+        "url": "https://freesound.org/s/725402/",
+        "title": "Ruger 10/22 dry fire (Freesound 725402, CC0): handling cues ar15/, bolt/, pump/ cue_dry, cut by tools/make_handling_sounds.py"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/handling/pistol/", "addons/fc_weapons/assets/sounds/handling/revolver/"],
+        "licence": "CC0-1.0",
+        "author": "huddwink",
+        "url": "https://freesound.org/s/239959/",
+        "title": "Gun draw from a leather holster (Freesound 239959, CC0): handling cues pistol/, revolver/ cue_draw, cut by tools/make_handling_sounds.py"
     }
 ]

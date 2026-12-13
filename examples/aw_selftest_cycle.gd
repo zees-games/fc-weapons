@@ -122,8 +122,8 @@ func run() -> void:
 			var run := _string_of_shots(id, defs)
 			if run.interval < float(row.get("cycle_time", 0.0)) + 0.1 or not run.idle.all(func(i: bool) -> bool: return i):
 				short.append(id)
-	bolts.sort()
-	flagged.sort()
+	bolts.sort_custom(_by_text)
+	flagged.sort_custom(_by_text)
 	suite._check("every bolt-action row cycles its bolt and closes it after a shot, the pack flags the same guns bolt-action, and each one's fire interval holds its cycle (bolt guns %s, flagged %s, not cycling %s, interval short %s)" % [bolts, flagged, broken, short],
 		bolts == [&"marksman", &"sniper"] and flagged == bolts and broken.is_empty() and short.is_empty())
 	_check_knobs(bolts)
@@ -331,3 +331,8 @@ func _knob_miss(id: StringName) -> float:
 		miss = (sum / n).distance_to(art.cycle_at)
 	view.queue_free()
 	return miss
+
+
+# StringName sorts by pointer, not by text: sort names as text so the order is stable.
+static func _by_text(a: StringName, b: StringName) -> bool:
+	return String(a) < String(b)
