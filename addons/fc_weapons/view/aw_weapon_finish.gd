@@ -19,6 +19,10 @@ const GLASS := &"glass"
 ## set). Its metallic factor scales the map: left at the import's 1.0 a bright map clipped to white chrome in the sun (the
 ## revolver, the pistol's slide) and a dark one mirrored the sky as flat navy (the grenade launcher; FC judge 2026-12-12).
 const MAPPED := &"mapped"
+## The roughness a mapped material is drawn with, its own roughness map dropped. The engine multiplies the factor into the
+## map, so no factor can lift a map's glossy texels: the revolver's dips to 0.09 across the cylinder and drew it as mirror
+## chrome under the view light (FC judge r7a). The metal map still tells steel from the grip.
+const MAPPED_ROUGH := 0.55
 
 
 ## Which kind a material name is, or an empty name when it is not one of these.
@@ -78,6 +82,8 @@ static func apply(
 			# Only capped: the map keeps telling bare steel from the grip, and the painted albedo is not lifted.
 			material.metallic = minf(material.metallic, clampf(metal_amount, 0.0, 1.0))
 			material.metallic_specular = minf(material.metallic_specular, 0.5)
+			material.roughness_texture = null
+			material.roughness = MAPPED_ROUGH
 			return true
 
 	if kind != GLASS and lift != 1.0:
