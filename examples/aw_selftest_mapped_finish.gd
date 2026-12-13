@@ -13,6 +13,8 @@ const METAL := 0.4
 const VIEW_TONE_MAX := 0.35
 ## The glossiest a mapped material may be drawn (roughness, see [method _mapped_roughness]); AwWeaponFinish.MAPPED_ROUGH.
 const MAPPED_ROUGH_MIN := 0.5
+## The revolver's grip panels are drawn at most this share of its frame's tone (see [method _revolver_grip]).
+const GRIP_TONE_RATIO := 0.6
 
 var suite: Node
 
@@ -49,6 +51,7 @@ func run() -> void:
 			% [METAL, mapped, worst, worst_at], mapped >= 3 and worst <= METAL + 0.001)
 	_mapped_roughness()
 	_revolver_tone()
+	_revolver_grip()
 	suite._end()
 
 
@@ -85,6 +88,64 @@ func _revolver_tone() -> void:
 	var tinted := art.world_tints.has(named)
 	suite._check("the revolver's third-person copy is matte (world_matte %.2f, at most %.2f) and tinted by name (%s)" % [art.world_matte, METAL, tinted],
 			art.world_matte >= 0.0 and art.world_matte <= METAL and tinted)
+
+
+## The revolver's grip panels as drawn in first person (the row's `view_regions` painted into its texture, times its tint)
+## read darker than its frame: at most [constant GRIP_TONE_RATIO] of the frame's tone. The panels are measured where the
+## mesh puts them (the body's triangles below the trigger guard, on its sides), sampled at each triangle's texture
+## coordinate, so a region painted in the wrong place still fails. The source paints them pearl, which in first person
+## read as a pale untextured plank wider than the hand (FC judge 2026-12-12, D2/D3).
+func _revolver_grip() -> void:
+	var row := AwWeaponArt.row_of(&"revolver")
+	var art := AwWeaponVisual.make(&"revolver")
+	AwArtDress.apply(art, row)
+	var scene := load("res://addons/fc_weapons/assets/models/revolver.glb") as PackedScene
+	var grip := -1.0
+	var frame := -1.0
+	if scene != null:
+		var root := scene.instantiate()
+		var body := root.find_child("body", true, false) as MeshInstance3D
+		if body != null and body.mesh != null:
+			var source := body.mesh.surface_get_material(0) as BaseMaterial3D
+			var drawn := source.duplicate() as BaseMaterial3D
+			AwWeaponFinish.apply(drawn, METAL, 0.38, 0.6, 0.85, 1.4)
+			AwWeaponFinish.tint(drawn, art.view_tints.get(String(source.resource_name), Color(0, 0, 0, 0)))
+			AwWeaponFinish.paint_regions(drawn, art.view_regions.get(String(source.resource_name), []))
+			var tones := _part_tones(body.mesh, drawn)
+			grip = tones.x
+			frame = tones.y
+		root.free()
+	suite._check("the revolver's grip panels are drawn at most %.2f of its frame's tone (grip %.3f, frame %.3f)"
+			% [GRIP_TONE_RATIO, grip, frame], grip >= 0.0 and frame > 0.0 and grip <= frame * GRIP_TONE_RATIO)
+
+
+## The mean drawn tone (sRGB luminance of texture times colour) at the texture coordinates of [param mesh]'s grip-panel
+## triangles (x) and its frame's (y): panels below y -0.02 m and more than 1 cm off the centre line, frame above y 0.01 m.
+static func _part_tones(mesh: Mesh, drawn: BaseMaterial3D) -> Vector2:
+	if drawn.albedo_texture == null or drawn.albedo_texture.get_image() == null:
+		return Vector2(-1, -1)
+	var image := drawn.albedo_texture.get_image().duplicate() as Image
+	if image.is_compressed():
+		var _err := image.decompress()
+	image.convert(Image.FORMAT_RGBA8)
+	var arrays := mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var colour := drawn.albedo_color
+	var sums := [0.0, 0.0]
+	var counts := [0, 0]
+	var size := Vector2(image.get_width() - 1, image.get_height() - 1)
+	for t in range(0, index.size(), 3):
+		var centre := (points[index[t]] + points[index[t + 1]] + points[index[t + 2]]) / 3.0
+		var part := 0 if centre.y < -0.02 and absf(centre.x) > 0.01 else (1 if centre.y > 0.01 else -1)
+		if part < 0:
+			continue
+		var uv := (uvs[index[t]] + uvs[index[t + 1]] + uvs[index[t + 2]]) / 3.0
+		var c := image.get_pixelv(Vector2i((uv.posmod(1.0) * size).round()))
+		sums[part] += 0.2126 * c.r * colour.r + 0.7152 * c.g * colour.g + 0.0722 * c.b * colour.b
+		counts[part] += 1
+	return Vector2(sums[0] / maxi(counts[0], 1) if counts[0] > 0 else -1.0, sums[1] / maxi(counts[1], 1) if counts[1] > 0 else -1.0)
 
 
 ## The roughness a mapped material is drawn with in its glossiest tenth (the factor times the map's 10th-percentile texel,

@@ -209,6 +209,11 @@ static var _dress_script: Script = null
 ## the revolver's painted nickel, drawn under the view light with no shadow, clipped to chalk white and outshone a dark room
 ## (FC judge 2026-12-12, D2). Empty tints none.
 @export var view_tints: Dictionary = {}
+## The first-person copy's texture painted over in places, by the imported material's name: a list of
+## `[Rect2 (texture coordinates), Color (alpha = how much)]`. One material can carry no per-part colour, so the revolver's
+## pearl grip panels, drawn under the view light, read as a pale untextured plank wider than the hand (FC judge 2026-12-12,
+## D2/D3); they are painted dark wood here, the grain kept under the paint. Empty paints none.
+@export var view_regions: Dictionary = {}
 
 ## Where the firing hand's palm goes and where the bore ends, in the weapon model's own space; [constant Vector3.INF] measures them.
 @export var grip_socket: Vector3 = Vector3.INF

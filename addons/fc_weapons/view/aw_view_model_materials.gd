@@ -31,11 +31,17 @@ static var _view_materials: Dictionary = {}
 ## materials are made.
 var _view_tints: Dictionary[String, Color] = {}
 
+## The held art's `view_regions` (imported material name -> `[Rect2, Color]` pairs painted over its texture); set with the tints.
+var _view_regions: Dictionary[String, Array] = {}
+
 ## Takes [param art]'s `view_tints` into the typed [member _view_tints].
 func _set_view_tints(art: AwWeaponVisual) -> void:
 	_view_tints.clear()
 	for tint_name: Variant in art.view_tints:
 		_view_tints[String(tint_name)] = art.view_tints[tint_name]
+	_view_regions.clear()
+	for region_name: Variant in art.view_regions:
+		_view_regions[String(region_name)] = art.view_regions[region_name]
 
 static var _view_sources: Array = []
 
@@ -73,9 +79,11 @@ func _set_on_top(root: Node) -> void:
 ## The view copy of [param source], made once per source and finish and kept for good.
 ## Kept for good: when the last copy dies the engine drops its shader, and recompiling it stalled 60 ms per switch.
 func _view_material(source: Material) -> Material:
-	var tint: Color = _view_tints.get(String(source.resource_name) if source != null else "", Color(0, 0, 0, 0))
-	var key := "%d|%s|%s|%s|%s|%s|%s|%s|%s" % [source.get_instance_id() if source != null else 0, finish_materials,  # perf-lint: allow string_build once per surface, on equip
-		finish_metal, finish_metal_roughness, finish_polymer_roughness, finish_wood_roughness, finish_lift, _reveal, tint.to_html()]
+	var source_name := String(source.resource_name) if source != null else ""
+	var tint: Color = _view_tints.get(source_name, Color(0, 0, 0, 0))
+	var regions: Array = _view_regions.get(source_name, [])  # perf-lint: allow untyped_array the row's plain data
+	var key := "%d|%s|%s|%s|%s|%s|%s|%s|%s|%s" % [source.get_instance_id() if source != null else 0, finish_materials,  # perf-lint: allow string_build once per surface, on equip
+		finish_metal, finish_metal_roughness, finish_polymer_roughness, finish_wood_roughness, finish_lift, _reveal, tint.to_html(), regions]
 	if _view_materials.has(key):
 		return _view_materials[key]
 	var material: Material = (source as StandardMaterial3D).duplicate() \
@@ -88,6 +96,7 @@ func _view_material(source: Material) -> Material:
 			AwWeaponFinish.apply(base, finish_metal, finish_metal_roughness,
 				finish_polymer_roughness, finish_wood_roughness, finish_lift)
 		AwWeaponFinish.tint(base, tint)
+		AwWeaponFinish.paint_regions(base, regions)
 		if _reveal and base.next_pass == null:
 			_add_reveal_pass(base)
 	_view_materials[key] = material

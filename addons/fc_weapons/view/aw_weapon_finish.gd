@@ -100,3 +100,53 @@ static func tint(material: BaseMaterial3D, by: Color) -> void:
 		return
 	var c := material.albedo_color
 	material.albedo_color = Color(c.r * by.r, c.g * by.g, c.b * by.b, c.a)
+
+
+## The painted copies [method paint_regions] made, by source texture and regions; kept for good, as the view materials are.
+static var _painted: Dictionary[String, Texture2D] = {}
+
+## The largest side a painted copy keeps: it is an uncompressed texture, so a 2K source is drawn from a 1K copy.
+const PAINT_SIZE_MAX := 1024
+
+## Paints [param regions] (`[Rect2 in texture coordinates, Color]` pairs, the colour's alpha how much) over
+## [param material]'s base texture, on a copy made once per texture and regions: the view model's `view_regions`. A
+## texture that cannot be read back (a compressed format this platform cannot decompress) is left as it is.
+static func paint_regions(material: BaseMaterial3D, regions: Array) -> void:  # perf-lint: allow untyped_array the row's plain data
+	var source := material.albedo_texture
+	if regions.is_empty() or source == null:
+		return
+	var key := "%d|%s" % [source.get_instance_id(), regions]  # perf-lint: allow string_build once per surface, on equip
+	if not _painted.has(key):
+		_painted[key] = _painted_copy(source, regions)
+	if _painted[key] != null:
+		material.albedo_texture = _painted[key]
+
+
+## [param source] with [param regions] blended over it, or null when it cannot be read back.
+static func _painted_copy(source: Texture2D, regions: Array) -> Texture2D:  # perf-lint: allow untyped_array the row's plain data
+	var read := source.get_image()
+	if read == null or read.is_empty():
+		return null
+	var image := read.duplicate() as Image  # perf-lint: allow alloc once per texture and regions, the copy is kept
+	if image.is_compressed() and image.decompress() != OK:
+		return null
+	image.clear_mipmaps()
+	image.convert(Image.FORMAT_RGBA8)
+	var side := maxi(image.get_width(), image.get_height())
+	if side > PAINT_SIZE_MAX:
+		image.resize(image.get_width() * PAINT_SIZE_MAX / side, image.get_height() * PAINT_SIZE_MAX / side, Image.INTERPOLATE_BILINEAR)
+	var size := Vector2(image.get_width(), image.get_height())
+	for region: Variant in regions:
+		var pair := region as Array
+		if pair == null or pair.size() < 2 or not (pair[0] is Rect2) or not (pair[1] is Color):
+			continue
+		var uv := pair[0] as Rect2
+		var rect := Rect2i(Vector2i((uv.position * size).round()), Vector2i((uv.size * size).round()))
+		rect = rect.intersection(Rect2i(Vector2i.ZERO, Vector2i(size)))
+		if rect.size.x <= 0 or rect.size.y <= 0:
+			continue
+		var paint := Image.create(rect.size.x, rect.size.y, false, Image.FORMAT_RGBA8)  # perf-lint: allow alloc once per region, the copy is kept
+		paint.fill(pair[1] as Color)
+		image.blend_rect(paint, Rect2i(Vector2i.ZERO, rect.size), rect.position)
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
