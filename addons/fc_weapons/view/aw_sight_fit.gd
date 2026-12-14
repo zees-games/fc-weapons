@@ -235,7 +235,10 @@ static func cone_begin(art: AwWeaponVisual, rules: AwAdsRules, roots: Array, hol
 	var red := _red(art, rules)
 	var is_red := art.sight_red_dot or bool(red.on)
 	var degrees: float = float(red.window) if is_red else (rules.sight_cut_for(art.id) if rules != null else float(AwAdsRules.SPECS["sight_cut"]["default"]))
-	var cone := Cut.cone(aim, degrees, line.front if line.get("post", false) and not is_red else null)
+	# A marked line names its front post: the hole runs to it. Guessing the post from the first thing on the axis stopped the
+	# LMG's hole at its top cover's front lip, 0.12 m past the rear sight, and left the lip across the screen's centre.
+	var post: bool = line.get("post", false) or line.get("marked", false)
+	var cone := Cut.cone(aim, degrees, line.front if post and not is_red else null)
 	var front: RefCounted = Cut.front_job(cone, roots[0], holder) if not is_red else null
 	return {"cone": cone, "red": is_red, "front": front}
 

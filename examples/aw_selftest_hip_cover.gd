@@ -27,7 +27,8 @@ func _init(host: Node) -> void:
 
 func run() -> void:
 	suite._begin("hip cover")
-	var defs := AwWeaponPack.weapons({}, "", false)
+	# The defs' ids match the art's below (both under the provider's prefix), so each gun's own ADS row applies.
+	var defs := AwWeaponPack.weapons({}, AwSpawnProvider.id_prefix, false)
 	_cover("pack defaults", band()._rules(defs, false), 1.0)
 	_cover("game tier shift", band()._rules(defs, true), 0.0)
 	suite._end()
@@ -43,11 +44,15 @@ func _cover(label: String, rules: AwAdsRules, depth_comp: float) -> void:
 	var steep: Array[String] = []
 	var wide: Array[String] = []
 	var measured := 0
+	# The art a game draws (each gun's own base pose and hold), not AwWeaponVisual.make's class defaults: those gave every
+	# gun the rifle pose.
+	var arts := {}
+	for made: AwWeaponVisual in AwPackSource.stand_in_art(AwSpawnProvider.weapon_defs(), AwSpawnProvider):
+		arts[StringName(String(made.id).trim_prefix(AwSpawnProvider.id_prefix))] = made
 	for role: StringName in AwWeaponArt.WEAPONS:
-		if str(AwWeaponArt.row_of(role).get("motion", "")) != "gun":
+		if str(AwWeaponArt.row_of(role).get("motion", "")) != "gun" or not arts.has(role):
 			continue
-		var art := AwWeaponVisual.make(role)
-		AwArtDress.apply(art, AwWeaponArt.row_of(role))
+		var art: AwWeaponVisual = arts[role]
 		if art == null or art.model_path == "" or not art.model_forward.is_equal_approx(Vector3.FORWARD):
 			continue
 		var box := AwModelCache.bounds(art.model_path)

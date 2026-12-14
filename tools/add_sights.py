@@ -58,6 +58,11 @@ SPECS = {
         ('rear_ring', ring(0.1000, -0.030, 0.0060, 0.0026, 0.005)),
         ('front_tower', taper((-0.0035, 0.0035, -0.400, -0.384, 0.0560), (-0.0030, 0.0030, -0.398, -0.386, 0.0900))),
         ('front_post', taper((-0.0012, 0.0012, -0.394, -0.388, 0.0890), (-0.0008, 0.0008, -0.393, -0.388, 0.1000)))]),
+    # Own tangent rear leaf (notch floor 0.0744 at z -0.225, walls 0.076) and own hooded front post (tip 0.0721 at z -0.550,
+    # ears 0.0688): a cap seated down in the post lifts its tip to the notch floor. Unmarked, the eye sat on the leaf's top and
+    # the receiver cover behind the post crossed the screen's centre when aimed.
+    'rifle': (0.0744, -0.225, -0.550, [
+        ('front_post', taper((-0.0010, 0.0010, -0.5515, -0.5485, 0.0660), (-0.0008, 0.0008, -0.5510, -0.5485, 0.0744)))]),
     # Own rear leaf (peep 0.160-0.176, centre 0.168 at z -0.151) and own front post (tip 0.162 at z -0.682, between ears at
     # 0.156): a cap seated down in the post lifts its tip to the peep centre.
     'lmg': (0.1680, -0.151, -0.682, [
