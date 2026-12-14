@@ -26,6 +26,9 @@ var _fired_ago := 99.0
 var _ball: MeshInstance3D = null
 var _halo: MeshInstance3D = null
 var _light: OmniLight3D = null
+## True while the light must stay off: a held gun's view model hands it `is_scoped`. Through a scope its blue light
+## washed the matte housing round the lens a bright steel-blue, a second ring round the lens (owner footage 2026-12-14).
+var dark_when := Callable()
 var _motes: Array[MeshInstance3D] = []
 var _was_ready := false
 
@@ -33,8 +36,9 @@ signal became_ready
 signal fizzled
 
 
-func _init(layer := 0) -> void:
+func _init(layer := 0, dark: Callable = Callable()) -> void:
 	view_layer = layer
+	dark_when = dark
 	top_level = true
 	visible = false
 	# After the view model has posed the barrel this frame, so the orb is never a frame behind the muzzle.
@@ -160,7 +164,7 @@ func advance(delta: float) -> void:
 	halo.albedo_color = Color(0.25, 0.65, 1.0, 0.15 + 0.4 * level)
 
 	if _light != null:
-		_light.visible = with_light
+		_light.visible = with_light and not (dark_when.is_valid() and bool(dark_when.call()))  # perf-lint: allow dynamic_call Callable.call, not a call by name
 		_light.light_energy = (0.2 + 3.5 * level) * punch * pulse
 		_light.omni_range = 0.8 + 2.4 * level
 
@@ -199,6 +203,11 @@ func _build() -> void:
 	_light.shadow_enabled = false
 	_light.visible = with_light
 	add_child(_light)
+
+
+## Whether its light is drawn this frame.
+func lit() -> bool:
+	return _light != null and _light.visible
 
 
 func _glow_mesh(mesh: Mesh, colour: Color, soft: bool) -> MeshInstance3D:

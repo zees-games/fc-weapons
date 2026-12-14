@@ -341,10 +341,11 @@ func offset(kicked: bool = true) -> Transform3D:
 	var gun_aim := lerpf(1.0, clampf(aim_sway_scale, 0.0, 1.0), _aim)
 	var trail_kept := lerpf(1.0, clampf(rules.ads_strafe, 0.0, 1.0), _aim) * gun_aim
 	var bob_kept := lerpf(1.0, clampf(rules.ads_bob, 0.0, 1.0), _aim) * gun_aim
+	# The charge draw pulls the gun back at the hip only: aimed, it slid a scope's housing into the eye until its tube filled the screen.
 	var position := Vector3(
 		_sway.x * rules.sway * steady_x + trail * trail_kept,
 		_sway.y * rules.sway * steady - _landing * rules.landing,
-		(_kick + _extra_back) * maxf(0.0, rules.kick) * float(kicked) + _charge * tunables.charge_pull
+		(_kick + _extra_back) * maxf(0.0, rules.kick) * float(kicked) + _charge * tunables.charge_pull * (1.0 - _aim)
 	)
 
 	var bob := _bob_offset() * rules.bob

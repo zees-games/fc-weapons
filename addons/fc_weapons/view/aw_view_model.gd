@@ -291,7 +291,7 @@ func on_charge(fraction: float) -> void:
 		return
 	_pose.set_charge(fraction)
 	if fraction > 0.0 and _charge_fx == null and _built:
-		_charge_fx = ChargeFx.new(view_layer)  # on the view layer: the lens camera must not draw it
+		_charge_fx = ChargeFx.new(view_layer, is_scoped)  # view layer: not in the lens; dark through a scope
 		_charge_fx.name = "ChargeFx"
 		_charge_fx.follow = muzzle_transform
 		add_child(_charge_fx)
@@ -641,7 +641,7 @@ func _equip_stage(art: AwWeaponVisual, stage: int) -> void:
 			var housing := _add_built(ScopeHousing.build(art.scope_style), Transform3D(Basis.IDENTITY, ScopeHousing.origin(art.scope_style)))
 			if housing != null:
 				_attachments.append(housing)
-				ScopeHousing.hide_baked_body(_holder)
+				ScopeHousing.hide_baked_body(_holder, art.scope_style)
 			# Real glass in the lens, live while the scope is raised; the model's baked placeholders show the rest of the time.
 			var glass := ScopeGlass.build(art.scope_style, view_layer) if art.aim_scoped else null
 			if glass != null:

@@ -24,14 +24,44 @@ const LIP_COLOR := Color(0.32, 0.33, 0.35)
 ## The matte third-person body (`housing_matte`): a dark grey a shade lighter than [constant BODY_COLOR], so it still reads at range.
 const MATTE_COLOR := Color(0.085, 0.085, 0.08)
 
+## The baked glass materials a housing hides when the style names none (`baked_glass`).
+const BAKED_GLASS: Array[String] = ["Glass"]
+
 static var _materials: Dictionary = {}
 
 
 ## The housing is the scope tube: the model's own scope body would poke out beside it as a second scope, so it is hidden.
-static func hide_baked_body(holder: Node) -> void:
+## A model whose scope is part of one mesh names its glass's materials in the style's `baked_glass` (default [constant BAKED_GLASS]);
+## those surfaces are drawn with a clear material: the housing's open eye end looked down the Rail Rifle's translucent glass,
+## a light-blue ring round the overlay's lens.
+static func hide_baked_body(holder: Node, style: Dictionary = {}) -> void:  # perf-lint: allow untyped_array the scope style row is a mixed art dictionary
 	var body := holder.find_child("scope", true, false) as Node3D
 	if body != null:
 		body.visible = false
+	var names := PackedStringArray(style.get("baked_glass", BAKED_GLASS))  # perf-lint: allow dynamic_call Dictionary.get (the scope style row)
+	if names.is_empty():
+		return
+	for node: Node in holder.find_children("*", "MeshInstance3D", true, false):  # perf-lint: allow node_lookup once per equip, never per frame
+		var mi := node as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var own := mi.mesh.surface_get_material(i)
+			if own != null and names.has(own.resource_name):
+				mi.set_surface_override_material(i, _clear())
+
+
+## Draws nothing: a fully transparent, unshaded surface that writes no depth.
+static func _clear() -> StandardMaterial3D:
+	var mat := _materials.get(&"clear") as StandardMaterial3D
+	if mat == null:
+		mat = StandardMaterial3D.new()
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = Color(0, 0, 0, 0)
+		mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		_materials[&"clear"] = mat
+	return mat
 
 
 ## The housing for [param style] (a weapon's scope style), placed in the model's space; null without `housing` and `ocular`.
