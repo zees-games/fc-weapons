@@ -12,6 +12,9 @@ const FIZZLE := 0.12
 var follow: Callable = Callable()
 ## False for a watcher's copy, which gets no light of its own.
 var with_light := true
+## The render layer (1-20) its meshes go on; 0 keeps the world layer. A held gun's ball goes on the view model's layer,
+## or a scope's lens camera (which sees the world layers only) draws it blown up as a pale dome in the lens.
+var view_layer := 0
 
 var _charge := 0.0
 var _shown := 0.0
@@ -30,7 +33,8 @@ signal became_ready
 signal fizzled
 
 
-func _init() -> void:
+func _init(layer := 0) -> void:
+	view_layer = layer
 	top_level = true
 	visible = false
 	# After the view model has posed the barrel this frame, so the orb is never a frame behind the muzzle.
@@ -208,5 +212,7 @@ func _glow_mesh(mesh: Mesh, colour: Color, soft: bool) -> MeshInstance3D:
 		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	node.material_override = m
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if view_layer > 0:
+		node.layers = 1 << (view_layer - 1)
 	add_child(node)
 	return node

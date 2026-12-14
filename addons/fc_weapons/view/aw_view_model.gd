@@ -291,7 +291,7 @@ func on_charge(fraction: float) -> void:
 		return
 	_pose.set_charge(fraction)
 	if fraction > 0.0 and _charge_fx == null and _built:
-		_charge_fx = ChargeFx.new()
+		_charge_fx = ChargeFx.new(view_layer)  # on the view layer: the lens camera must not draw it
 		_charge_fx.name = "ChargeFx"
 		_charge_fx.follow = muzzle_transform
 		add_child(_charge_fx)

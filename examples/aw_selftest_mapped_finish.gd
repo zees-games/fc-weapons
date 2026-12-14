@@ -247,6 +247,14 @@ func _world_view_same_housing() -> void:
 		if world.get("housing_matte", false) and view.has("housing") and not view.get("housing_matte", false):
 			missing += " %s" % id
 	suite._check("every matte world scope housing has a matte view housing (missing:%s)" % missing, missing == "")
+	# Every first-person housing is matte, world scope or not: the Rail Rifle's glossy one mirrored the sky as a fat blue
+	# ring round its lens (owner footage 2026-12-14, "the modern looking sniper").
+	var glossy := ""
+	for id: StringName in AwWeaponArt.WEAPONS:
+		var view := (AwWeaponArt.row_of(id).get("view", {}) as Dictionary).get("scope", {}) as Dictionary
+		if view.get("housing", false) is Array and not view.get("housing_matte", false):
+			glossy += " %s" % id
+	suite._check("every first-person scope housing is matte (glossy:%s)" % glossy, glossy == "")
 
 
 ## A row's `view_tints` never darken a textured first-person material below [constant VIEW_TONE_MIN] (its texture times

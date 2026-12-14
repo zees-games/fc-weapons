@@ -572,6 +572,7 @@ func _charge_fizzle() -> void:
 		fx.advance(1.0 / 60.0)
 	_check("the fizzle is gone after 8 frames", not fx.visible and fx.shown() == 0.0)
 	fx.free()
+	preload("aw_selftest_charge_layer.gd").new(self).run()
 	_end()
 
 
