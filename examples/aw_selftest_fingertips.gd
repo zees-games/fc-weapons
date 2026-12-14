@@ -17,12 +17,9 @@ const TOUCH := 0.02
 const TIPS: Array[String] = ["f_index_3", "f_middle_3", "f_ring_3", "f_pinky_3", "thumb_3"]
 ## A cupping finger's joint off the firing hand's bone line: two fingers' thickness (each 0.011).
 const CUP_GAP := 0.022
-## Hands still off, on the board (Nightly weapon-polish-loop-1), not passed: the minigun's grip and fore points hold air
-## beside its ammo box, the launcher's grip point is inside its tube, the grenades' hand is sized past the ball, and the
-## rifle's support hand wraps the grip's radius round a wider handguard. Take a name out when its hand is fixed.
-const PENDING: Array[String] = [
-	"rifle left", "minigun right", "minigun left", "launcher right", "frag right", "sticky right", "incendiary right"
-]
+## Hands still off, on the board (Nightly weapon-polish-loop-1), not passed ("weapon side", e.g. "rifle left"). Keep it
+## empty: a name here is a known failure, never a pass.
+const PENDING: Array[String] = []
 ## Frames to let the draw settle before measuring.
 const SETTLE := 60
 

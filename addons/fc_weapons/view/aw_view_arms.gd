@@ -107,6 +107,7 @@ var _reach_muzzle := Vector3.ZERO
 var _reach_grip_axis := Vector3.UP
 var _reach_fore_axis := Vector3.FORWARD
 var _reach_radius := 0.0
+var _reach_fore_radius := 0.0
 var _reaching := false
 
 
@@ -235,7 +236,7 @@ func nearest_hand_depth(eye: Transform3D) -> float:
 func reach(
 	grip: Vector3, fore: Vector3, pose: StringName,
 	grip_axis: Vector3 = Vector3.UP, fore_axis: Vector3 = Vector3.FORWARD,
-	grip_radius: float = 0.0
+	grip_radius: float = 0.0, fore_radius: float = 0.0
 ) -> void:
 	_pose = pose
 	_reach_grip = grip
@@ -243,6 +244,7 @@ func reach(
 	_reach_grip_axis = grip_axis
 	_reach_fore_axis = fore_axis
 	_reach_radius = grip_radius
+	_reach_fore_radius = fore_radius
 	_reaching = true
 
 	if not _built:
@@ -264,7 +266,7 @@ func reach(
 
 	if _style_built == &"rigged":
 		_right.visible = true
-		_reach_rigged(hands, pose, grip_axis, fore_axis, grip_radius)
+		_reach_rigged(hands, pose, grip_axis, fore_axis, grip_radius, fore_radius)
 		return
 
 	if _style_built == &"gloves":
@@ -387,7 +389,7 @@ func set_pose(pose: StringName) -> void:
 
 	# A weapon the view model told us where to hold wins over the pose's fixed numbers.
 	if _reaching:
-		reach(_reach_grip, _reach_muzzle, pose, _reach_grip_axis, _reach_fore_axis, _reach_radius)
+		reach(_reach_grip, _reach_muzzle, pose, _reach_grip_axis, _reach_fore_axis, _reach_radius, _reach_fore_radius)
 		return
 
 	if _style_built == &"rigged":
@@ -454,7 +456,8 @@ func _build_rigged() -> bool:
 ## Poses both rigged arms for a weapon: the same frame the gloves use (Y along what is held, Z
 ## the way the forearm leaves), the left hand its mirror, the fingers wrapped to the grip radius ([code]aw_rigged_hold.gd[/code]).
 func _reach_rigged(
-	hands: Dictionary, pose: StringName, grip_axis: Vector3, fore_axis: Vector3, grip_radius: float
+	hands: Dictionary, pose: StringName, grip_axis: Vector3, fore_axis: Vector3, grip_radius: float,
+	fore_radius: float = 0.0
 ) -> void:
 	var size := RiggedHold.hand_size(grip_radius)
 	var square := pose in [&"thrown", &"fists"]
@@ -476,7 +479,9 @@ func _reach_rigged(
 		RiggedHold.pose(_left, hands["left_shoulder"], hands["left"], Vector3.UP, true, size, true, fist, 0.0, arm_offset)
 	else:
 		# A pistol's support hand closes over the trigger hand's fingers, a finger's thickness further out than the grip.
-		var left_radius := radius + AwRiggedArm.FINGER_THICKNESS if pose == &"pistol" else radius
+		# Elsewhere it wraps the fore-end's own width: wrapped to the grip's radius, the palm sank into a wider handguard and the
+		# fingers curled inside it (the rifle's left hand, 0.021 m off its surface).
+		var left_radius := radius + AwRiggedArm.FINGER_THICKNESS if pose == &"pistol" else (fore_radius if fore_radius > 0.0 else radius)
 		RiggedHold.pose(
 			_left, hands["left_shoulder"], hands["left"], left_axis, true, size, square, left_radius, open, arm_offset
 		)

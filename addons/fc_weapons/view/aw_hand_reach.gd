@@ -10,13 +10,19 @@ const REACH := 0.06
 const AIM_RAISE := 0.25
 
 # The two ray-cast spans cost a triangle walk of the whole mesh each; a weapon's art does not change, so a re-equip reuses them.
-static var _span_cache: Dictionary = {}
+static var _span_cache: Dictionary[String, Array] = {}
 # The grip's width across, by art, fit and grip point ([method grip_across]).
-static var _width_cache: Dictionary = {}
+static var _width_cache: Dictionary[String, Vector2] = {}
 ## How far from the hand the grip's slice counts, in the model's metres: a hand's width, so the receiver beside it is not the grip.
 const GRIP_SLICE_REACH := 0.04
 ## The thinnest grip the fingers wrap (metres): a thinner slice is a seam, not a handle.
 const MIN_GRIP_RADIUS := 0.008
+## How far from the support hand the fore-end's slice counts (model metres): the whole handguard round the bore. At the grip's
+## reach a socket under the handguard cut only its bottom rail, and the hand closed on 9 mm (the rifle's fingers 0.024 m off).
+const FORE_SLICE_REACH := 0.08
+## A thrown weapon's wrap radius, as a fraction of its smaller width across. At 0.4 the fingers curled round a ball larger than
+## the grenade and stood 0.021-0.028 m off it (frag, sticky, incendiary); the palm and fingers already add their thickness.
+const THROWN_WRAP := 0.25
 
 
 ## Grip, fore-end, their axes and the grip radius for [param art] on [param weapon], in [param holder]'s space (grip and fore before the holder's transform).
@@ -53,7 +59,7 @@ static func measure(art: AwWeaponVisual, weapon: Node3D, holder: Node3D) -> Dict
 				&"thrown":
 					grip = centre
 					grip_axis = forward
-					radius = minf(box.size.x, box.size.z) * 0.4
+					radius = minf(box.size.x, box.size.z) * THROWN_WRAP
 				_:
 					# Under the body: the grip and fore-end are below the bore, so the hands
 					# sit a third and a half of the way up from the bottom of the model.
@@ -85,27 +91,40 @@ static func measure(art: AwWeaponVisual, weapon: Node3D, holder: Node3D) -> Dict
 					grip_axis = (up + forward * 0.3).normalized()
 					radius = box.size.x * 0.3
 
-	# A profile's sockets, in the model's own space, replace what the mesh bounds gave.
+	return _settle(art, weapon, holder, {"grip": grip, "fore": fore, "fore_aimed": fore_aimed, "grip_axis": grip_axis,
+		"fore_axis": fore_axis, "radius": radius, "half_width": half_width, "fore_radius": 0.0})
+
+
+## [method measure]'s points [param m] with the profile's sockets applied and the hands' wrap radii measured off the mesh.
+static func _settle(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, m: Dictionary) -> Dictionary:  # perf-lint: allow untyped_array measure's mixed record (points, axes, radii)
 	if weapon != null:
+		# A profile's sockets, in the model's own space, replace what the mesh bounds gave.
 		if art.grip_socket.is_finite():
-			grip = weapon.transform * art.grip_socket
+			m.grip = weapon.transform * art.grip_socket
 		if art.support_grip.is_finite():
-			fore = weapon.transform * art.support_grip
-			fore_aimed = fore
-
-	# A gun's grip is far thinner than the gun: the bounds' width wrapped the fingers round air (the quad launcher's claw,
-	# the pistol's mitt), so the radius is the mesh's own width across, sliced square to the grip at the hand. A socket off
-	# the grip's middle (the revolver's and pistol's sat on its left face) wrapped half the fingers in the air, so the hand
-	# closes on the section's middle.
-	if weapon != null and art.pose not in [&"melee", &"thrown"] and radius > 0.0:
-		var at_grip := grip_across(art, weapon, holder, grip, grip_axis)
-		if at_grip.is_finite():
-			radius = clampf((at_grip.y - at_grip.x) * 0.5, MIN_GRIP_RADIUS, radius)
-			grip.x = (at_grip.x + at_grip.y) * 0.5
-
-	if not fore_aimed.is_finite():
-		fore_aimed = fore
-	return {"grip": grip, "fore": fore, "fore_aimed": fore_aimed, "grip_axis": grip_axis, "fore_axis": fore_axis, "radius": radius, "half_width": half_width}
+			m.fore = weapon.transform * art.support_grip
+			m.fore_aimed = m.fore
+		var gun := art.pose not in [&"melee", &"thrown"] and float(m.radius) > 0.0
+		# A gun's grip is far thinner than the gun: the bounds' width wrapped the fingers round air (the quad launcher's claw,
+		# the pistol's mitt), so the radius is the mesh's own width across, sliced square to the grip at the hand. A socket off
+		# the grip's middle (the revolver's and pistol's sat on its left face) wrapped half the fingers in the air, so the hand
+		# closes on the section's middle.
+		if gun:
+			var at_grip := grip_across(art, weapon, holder, m.grip, m.grip_axis, GRIP_SLICE_REACH)
+			if at_grip.is_finite():
+				m.radius = clampf((at_grip.y - at_grip.x) * 0.5, MIN_GRIP_RADIUS, float(m.radius))
+				var centred: Vector3 = m.grip
+				centred.x = (at_grip.x + at_grip.y) * 0.5
+				m.grip = centred
+		# The support hand wraps the fore-end, not the grip: its own width across, sliced square to the barrel at the hand.
+		# Its middle stays where the row or bounds put it (the flank hold moves it at the hip).
+		if gun and art.pose != &"pistol":
+			var at_fore := grip_across(art, weapon, holder, m.fore, m.fore_axis, FORE_SLICE_REACH)
+			if at_fore.is_finite():
+				m.fore_radius = clampf((at_fore.y - at_fore.x) * 0.5, MIN_GRIP_RADIUS, float(m.half_width))
+	if not (m.fore_aimed as Vector3).is_finite():
+		m.fore_aimed = m.fore
+	return m
 
 
 ## The bounds of every mesh under [param node], in [param space]'s own coordinates.
@@ -152,10 +171,12 @@ static func meshes(node: Node) -> Array[MeshInstance3D]:
 
 ## The grip's extent across (the holder's X, as Vector2(least, most)), sliced square to [param grip_axis] near the hand,
 ## cached like the spans; [code]Vector2.INF[/code] when the slice is empty.
-static func grip_across(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, grip: Vector3, grip_axis: Vector3) -> Vector2:
-	var key := "%s|%s|%s" % [_span_key(art, holder, art.model_forward.normalized()), (grip * 1000.0).round(), (grip_axis * 1000.0).round()]
+static func grip_across(
+	art: AwWeaponVisual, weapon: Node3D, holder: Node3D, grip: Vector3, grip_axis: Vector3, reach: float = GRIP_SLICE_REACH
+) -> Vector2:
+	var key := "%s|%s|%s|%s" % [_span_key(art, holder, art.model_forward.normalized()), (grip * 1000.0).round(), (grip_axis * 1000.0).round(), reach]  # perf-lint: allow string_build the cache key, once per equip
 	if not _width_cache.has(key):
-		_width_cache[key] = section_across(IronSight.faces_of(weapon, holder), grip, grip_axis, GRIP_SLICE_REACH)
+		_width_cache[key] = section_across(IronSight.faces_of(weapon, holder), grip, grip_axis, reach)
 	return _width_cache[key]
 
 
@@ -176,12 +197,14 @@ static func section_across(faces: PackedVector3Array, point: Vector3, axis: Vect
 		var dc := (c - point).dot(n)
 		if (da > 0.0 and db > 0.0 and dc > 0.0) or (da < 0.0 and db < 0.0 and dc < 0.0):
 			continue
-		for e: Array in [[a, b, da, db], [b, c, db, dc], [c, a, dc, da]]:
-			var d0: float = e[2]
-			var d1: float = e[3]
+		for k in 3:
+			var p0 := a if k == 0 else (b if k == 1 else c)
+			var p1 := b if k == 0 else (c if k == 1 else a)
+			var d0 := da if k == 0 else (db if k == 1 else dc)
+			var d1 := db if k == 0 else (dc if k == 1 else da)
 			if (d0 > 0.0) == (d1 > 0.0) or d0 == d1:
 				continue
-			var p: Vector3 = (e[0] as Vector3).lerp(e[1] as Vector3, d0 / (d0 - d1))
+			var p := p0.lerp(p1, d0 / (d0 - d1))
 			if p.distance_squared_to(point) > reach2:
 				continue
 			lo = minf(lo, p.x)

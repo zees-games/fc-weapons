@@ -187,7 +187,7 @@ func _place_hands() -> void:
 		_arms.set(&"bolt_grip", _bolt_w if _cycle_t >= 0.0 else 0.0)  # perf-lint: allow dynamic_call same gate as cycle_grip
 	_arms.throw_grip = _pose.windup_fraction()
 	_arms.support_free = in_seq or (_has_well and not _feeds and _reload_fraction > 0.0 and _reload_fraction < 1.0)
-	_arms.reach(grip, fore, pose, grip_axis, fore_axis, _grip_radius)
+	_arms.reach(grip, fore, pose, grip_axis, fore_axis, _grip_radius, _fore_radius)
 
 
 ## How the recoil moved the hands this frame, in world space: a game that draws its own arms (with [member show_arms] off) applies it

@@ -94,6 +94,8 @@ var _fore_aimed_at := Vector3.ZERO
 var _grip_axis := Vector3.UP
 var _fore_axis := Vector3.FORWARD
 var _grip_radius := 0.0
+## The fore-end's own half width where the support hand wraps it (view metres; 0 = wrap the grip's radius).
+var _fore_radius := 0.0
 ## Half the gun's width in the view's metres (the support hand's flank hold at the hip, [method _fore_in_view]).
 var _fore_half_width := 0.0
 
