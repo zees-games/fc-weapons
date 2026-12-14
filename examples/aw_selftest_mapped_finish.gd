@@ -53,6 +53,7 @@ func run() -> void:
 	_revolver_tone()
 	_revolver_grip()
 	_world_view_same_finish()
+	_world_view_same_housing()
 	suite._end()
 
 
@@ -228,3 +229,17 @@ func _world_view_same_finish() -> void:
 			if not (row.get("view_tints", {}) as Dictionary).has(named):
 				missing += " %s/%s" % [id, named]
 	suite._check("every world-tinted material is view-tinted too (missing:%s)" % missing, missing == "")
+
+
+## A gun whose third-person scope housing is matte (`world_scope.housing_matte`) has a matte first-person housing too
+## (`view.scope.housing_matte`): without it aw_scope_housing leaves the tube glossy and it mirrored the sky as saturated
+## blue in the sniper's first-person view (FC judge 2026-12-14).
+func _world_view_same_housing() -> void:
+	var missing := ""
+	for id: StringName in AwWeaponArt.WEAPONS:
+		var row := AwWeaponArt.row_of(id)
+		var world := row.get("world_scope", {}) as Dictionary
+		var view := (row.get("view", {}) as Dictionary).get("scope", {}) as Dictionary
+		if world.get("housing_matte", false) and view.has("housing") and not view.get("housing_matte", false):
+			missing += " %s" % id
+	suite._check("every matte world scope housing has a matte view housing (missing:%s)" % missing, missing == "")
