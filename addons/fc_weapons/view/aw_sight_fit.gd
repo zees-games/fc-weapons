@@ -29,7 +29,8 @@ const HOUSING_BACK := 1.7
 const HOUSING_FRONT := 0.12
 const HOUSING_SIDES := 40
 ## The red dot's lens: a faint tint, and the thin rim round it as a share of the window's radius.
-const LENS_COLOR := Color(0.55, 0.85, 1.0, 0.035)
+# Fully clear: even alpha 0.035 washed the sight picture blue (render_weapons see-through: bullpup lens tinted 3823 of 11828 px). The dot, rim and housing carry the look.
+const LENS_COLOR := Color(0.55, 0.85, 1.0, 0.0)
 const RIM_COLOR := Color(0.06, 0.06, 0.07)
 const RIM_SHARE := 0.07
 
