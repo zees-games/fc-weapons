@@ -15,6 +15,8 @@ const VIEW_TONE_MAX := 0.35
 const MAPPED_ROUGH_MIN := 0.5
 ## The revolver's grip panels are drawn at most this share of its frame's tone (see [method _revolver_grip]).
 const GRIP_TONE_RATIO := 0.6
+## The darkest a textured first-person material may average (texture times colour, sRGB luminance; see [method _view_tone_floor]).
+const VIEW_TONE_MIN := 0.15
 
 var suite: Node
 
@@ -54,6 +56,7 @@ func run() -> void:
 	_revolver_grip()
 	_world_view_same_finish()
 	_world_view_same_housing()
+	_view_tone_floor()
 	suite._end()
 
 
@@ -243,3 +246,45 @@ func _world_view_same_housing() -> void:
 		if world.get("housing_matte", false) and view.has("housing") and not view.get("housing_matte", false):
 			missing += " %s" % id
 	suite._check("every matte world scope housing has a matte view housing (missing:%s)" % missing, missing == "")
+
+
+## A row's `view_tints` never darken a textured first-person material below [constant VIEW_TONE_MIN] (its texture times
+## the tinted colour, sRGB luminance). The sniper's dark-wood tint (0.5, 0.4, 0.34) over its camo texture drew the stock and
+## receiver at 0.11 with the mapped finish's metallic 0.4: in the sun the near-black base lost to the blue sky's reflection
+## and the blue-grey ambient, and the gun read as dark navy (FC judge 2026-12-14). An untinted material is drawn as authored.
+func _view_tone_floor() -> void:
+	var dark := ""
+	var counted := 0
+	var seen := {}
+	for id: StringName in AwWeaponArt.WEAPONS:
+		var row := AwWeaponArt.row_of(id)
+		var scene := load(str(row.get("model", ""))) as PackedScene if ResourceLoader.exists(str(row.get("model", ""))) else null
+		if scene == null:
+			continue
+		var tints := row.get("view_tints", {}) as Dictionary
+		var root := scene.instantiate()
+		for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+			if mesh.mesh == null:
+				continue
+			for i in mesh.mesh.get_surface_count():
+				var source := mesh.mesh.surface_get_material(i) as BaseMaterial3D
+				if source == null or source.albedo_texture == null or not tints.has(String(source.resource_name)):
+					continue
+				var key := "%s/%s" % [id, source.resource_name]
+				if seen.has(key):
+					continue
+				seen[key] = true
+				var drawn := source.duplicate() as BaseMaterial3D
+				AwWeaponFinish.apply(drawn, METAL, 0.38, 0.6, 0.85, 1.4)
+				AwWeaponFinish.tint(drawn, tints.get(String(source.resource_name), Color(0, 0, 0, 0)))
+				var texture := mean_luminance(drawn.albedo_texture)
+				if texture < 0.0:
+					continue
+				counted += 1
+				var c := drawn.albedo_color
+				var tone := texture * (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b)
+				if tone < VIEW_TONE_MIN:
+					dark += " %s %.3f m%.2f" % [key, tone, drawn.metallic]
+		root.free()
+	suite._check("no view tint darkens a textured first-person material below %.2f (%d measured; dark:%s)" % [VIEW_TONE_MIN, counted, dark],
+			counted >= 2 and dark == "")
