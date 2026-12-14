@@ -10,6 +10,12 @@ var _rect: TextureRect
 var _viewport: SubViewport
 var _camera: Camera3D
 var _layer_mask: int = 0
+var _idle_since_ms: int = -1
+
+## Seconds the pass stays off before its port gives its render target back (1x1). A full-size port holds a colour and a depth buffer
+## (plus the 3D render buffers once drawn) on the GPU; a client has one per kill-view spare, and a native 2714x1192 window
+## measured about 10 of them idle. 0 keeps the port at full size.
+static var release_idle_sec: float = 4.0
 
 ## False on the web. There (Godot 4.7, WebGL2) the SubViewport pass draws the view layer with no directional light and
 ## no linear-to-sRGB step, so arms come out flat white and the gun black. It would also run nearly all the time: a narrow
@@ -28,6 +34,8 @@ func setup(host: Node, layer: int) -> void:
 	_viewport = SubViewport.new()
 	_viewport.transparent_bg = true
 	_viewport.disable_3d = false
+	# Born small: [method update] sizes it to the screen the first frame it is live, so a parked spare never holds a full-size target.
+	_viewport.size = Vector2i(1, 1)
 	# Off until [method update] turns the pass on. A hidden canvas would already stop a WHEN_VISIBLE port (its texture is not drawn),
 	# but parked rigs (the kill views' spare hands) then still show as live ports in a render census; DISABLED says what they cost.
 	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -56,7 +64,9 @@ func update(active: bool, source: Camera3D) -> void:
 	if not active or source == null or not source.is_inside_tree() or not source.current:
 		_canvas.visible = false
 		_set_mode(SubViewport.UPDATE_DISABLED)
+		_release_when_idle()
 		return
+	_idle_since_ms = -1
 	var vp := source.get_viewport()
 	var size := Vector2i(vp.get_visible_rect().size)
 	if size.x > 0 and size.y > 0 and _viewport.size != size:
@@ -82,3 +92,15 @@ func update(active: bool, source: Camera3D) -> void:
 func _set_mode(mode: SubViewport.UpdateMode) -> void:
 	if _viewport.render_target_update_mode != mode:
 		_viewport.render_target_update_mode = mode
+
+## Shrinks an idle full-size port to 1x1 once it has been off for [member release_idle_sec]; [method update] sizes it again on the
+## next frame it is live. Time-gated so a gun that touches a wall now and then does not reallocate its target each time.
+func _release_when_idle() -> void:
+	if release_idle_sec <= 0.0 or _viewport.size.x <= 1:
+		return
+	var now := Time.get_ticks_msec()
+	if _idle_since_ms < 0:
+		_idle_since_ms = now
+	elif now - _idle_since_ms >= int(release_idle_sec * 1000.0):
+		_viewport.size = Vector2i(1, 1)
+		_idle_since_ms = -1
