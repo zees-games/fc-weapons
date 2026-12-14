@@ -52,6 +52,7 @@ func run() -> void:
 	_mapped_roughness()
 	_revolver_tone()
 	_revolver_grip()
+	_world_view_same_finish()
 	suite._end()
 
 
@@ -215,3 +216,15 @@ static func mean_luminance(texture: Texture2D) -> float:
 			var c := image.get_pixel(x, y)
 			sum += 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
 	return sum / 1024.0
+
+
+## A gun whose third-person copy is tinted (`world_tints`) is tinted the same in first person (`view_tints`, same material
+## names): the sniper's first-person model was orange tan camo while the carried one was dark wood (FC judge 2026-12-14).
+func _world_view_same_finish() -> void:
+	var missing := ""
+	for id: StringName in AwWeaponArt.WEAPONS:
+		var row := AwWeaponArt.row_of(id)
+		for named: Variant in (row.get("world_tints", {}) as Dictionary):
+			if not (row.get("view_tints", {}) as Dictionary).has(named):
+				missing += " %s/%s" % [id, named]
+	suite._check("every world-tinted material is view-tinted too (missing:%s)" % missing, missing == "")
