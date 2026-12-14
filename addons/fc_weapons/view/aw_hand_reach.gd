@@ -11,6 +11,12 @@ const AIM_RAISE := 0.25
 
 # The two ray-cast spans cost a triangle walk of the whole mesh each; a weapon's art does not change, so a re-equip reuses them.
 static var _span_cache: Dictionary = {}
+# The grip's width across, by art, fit and grip point ([method grip_across]).
+static var _width_cache: Dictionary = {}
+## How far from the hand the grip's slice counts, in the model's metres: a hand's width, so the receiver beside it is not the grip.
+const GRIP_SLICE_REACH := 0.04
+## The thinnest grip the fingers wrap (metres): a thinner slice is a seam, not a handle.
+const MIN_GRIP_RADIUS := 0.008
 
 
 ## Grip, fore-end, their axes and the grip radius for [param art] on [param weapon], in [param holder]'s space (grip and fore before the holder's transform).
@@ -87,6 +93,16 @@ static func measure(art: AwWeaponVisual, weapon: Node3D, holder: Node3D) -> Dict
 			fore = weapon.transform * art.support_grip
 			fore_aimed = fore
 
+	# A gun's grip is far thinner than the gun: the bounds' width wrapped the fingers round air (the quad launcher's claw,
+	# the pistol's mitt), so the radius is the mesh's own width across, sliced square to the grip at the hand. A socket off
+	# the grip's middle (the revolver's and pistol's sat on its left face) wrapped half the fingers in the air, so the hand
+	# closes on the section's middle.
+	if weapon != null and art.pose not in [&"melee", &"thrown"] and radius > 0.0:
+		var at_grip := grip_across(art, weapon, holder, grip, grip_axis)
+		if at_grip.is_finite():
+			radius = clampf((at_grip.y - at_grip.x) * 0.5, MIN_GRIP_RADIUS, radius)
+			grip.x = (at_grip.x + at_grip.y) * 0.5
+
 	if not fore_aimed.is_finite():
 		fore_aimed = fore
 	return {"grip": grip, "fore": fore, "fore_aimed": fore_aimed, "grip_axis": grip_axis, "fore_axis": fore_axis, "radius": radius, "half_width": half_width}
@@ -132,6 +148,45 @@ static func meshes(node: Node) -> Array[MeshInstance3D]:
 		out.append_array(meshes(child))
 
 	return out
+
+
+## The grip's extent across (the holder's X, as Vector2(least, most)), sliced square to [param grip_axis] near the hand,
+## cached like the spans; [code]Vector2.INF[/code] when the slice is empty.
+static func grip_across(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, grip: Vector3, grip_axis: Vector3) -> Vector2:
+	var key := "%s|%s|%s" % [_span_key(art, holder, art.model_forward.normalized()), (grip * 1000.0).round(), (grip_axis * 1000.0).round()]
+	if not _width_cache.has(key):
+		_width_cache[key] = section_across(IronSight.faces_of(weapon, holder), grip, grip_axis, GRIP_SLICE_REACH)
+	return _width_cache[key]
+
+
+## The extent across X (Vector2(least, most)) of the section of [param faces] by the plane through [param point] square
+## to [param axis], counting only the section within [param reach] of the point; [code]Vector2.INF[/code] when nothing is
+## cut there.
+static func section_across(faces: PackedVector3Array, point: Vector3, axis: Vector3, reach: float) -> Vector2:
+	var n := axis.normalized()
+	var lo := INF
+	var hi := -INF
+	var reach2 := reach * reach
+	for i in range(0, faces.size() - 2, 3):
+		var a := faces[i]
+		var b := faces[i + 1]
+		var c := faces[i + 2]
+		var da := (a - point).dot(n)
+		var db := (b - point).dot(n)
+		var dc := (c - point).dot(n)
+		if (da > 0.0 and db > 0.0 and dc > 0.0) or (da < 0.0 and db < 0.0 and dc < 0.0):
+			continue
+		for e: Array in [[a, b, da, db], [b, c, db, dc], [c, a, dc, da]]:
+			var d0: float = e[2]
+			var d1: float = e[3]
+			if (d0 > 0.0) == (d1 > 0.0) or d0 == d1:
+				continue
+			var p: Vector3 = (e[0] as Vector3).lerp(e[1] as Vector3, d0 / (d0 - d1))
+			if p.distance_squared_to(point) > reach2:
+				continue
+			lo = minf(lo, p.x)
+			hi = maxf(hi, p.x)
+	return Vector2(lo, hi) if hi > lo else Vector2.INF
 
 
 static func spans_for(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, forward: Vector3) -> Array:
