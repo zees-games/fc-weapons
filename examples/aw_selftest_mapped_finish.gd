@@ -251,7 +251,8 @@ func _world_view_same_housing() -> void:
 ## A row's `view_tints` never darken a textured first-person material below [constant VIEW_TONE_MIN] (its texture times
 ## the tinted colour, sRGB luminance). The sniper's dark-wood tint (0.5, 0.4, 0.34) over its camo texture drew the stock and
 ## receiver at 0.11 with the mapped finish's metallic 0.4: in the sun the near-black base lost to the blue sky's reflection
-## and the blue-grey ambient, and the gun read as dark navy (FC judge 2026-12-14). An untinted material is drawn as authored.
+## and the blue-grey ambient, and the gun read as dark navy (FC judge 2026-12-14). Untinted textured materials count too: the
+## smg, drum shotgun, grenade launcher and bullpup drew parts at 0.06 to 0.13 with no tint at all (judge 2026-12-14).
 func _view_tone_floor() -> void:
 	var dark := ""
 	var counted := 0
@@ -268,7 +269,7 @@ func _view_tone_floor() -> void:
 				continue
 			for i in mesh.mesh.get_surface_count():
 				var source := mesh.mesh.surface_get_material(i) as BaseMaterial3D
-				if source == null or source.albedo_texture == null or not tints.has(String(source.resource_name)):
+				if source == null or source.albedo_texture == null:
 					continue
 				var key := "%s/%s" % [id, source.resource_name]
 				if seen.has(key):

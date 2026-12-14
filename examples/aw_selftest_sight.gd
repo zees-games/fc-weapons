@@ -196,6 +196,11 @@ func _red_dot_parts() -> void:
 	sight.free()
 
 
+## The guns whose own pose the floor and wall checks also run (the rifle always does): a short sidearm, a heavy gun, the longest
+## scoped rifle and a launcher reach the floor and a wall at other places than the rifle.
+const POSE_ROLES: Array[StringName] = [&"pistol", &"lmg", &"sniper", &"launcher"]
+
+
 func _own_sights() -> void:
 	_begin("aimed down each model's own sight")
 	var view := AwViewModel.new()
@@ -289,6 +294,35 @@ func _floor_clip() -> void:
 	view.equip(art)
 	for _i in 3:
 		await get_tree().physics_frame
+	await _floor_pitches(view, camera, "rifle", eye_height)
+	# Each other gun in its own pose: a short pistol and a long sniper or launcher reach the floor at different pitches.
+	for role: StringName in POSE_ROLES:
+		var other := AwViewModel.new()
+		other.show_arms = false
+		other.hands_fov = 55.0
+		camera.add_child(other)
+		var made := AwWeaponVisual.make(role)
+		AwArtDress.apply(made, AwWeaponArt.row_of(role))
+		other.equip(made)
+		for _i in 3:
+			await get_tree().physics_frame
+		await _floor_pitches(other, camera, String(role), eye_height)
+		other.queue_free()
+		camera.rotation_degrees = Vector3.ZERO
+	var space := view.get_world_3d().direct_space_state
+	view.world_pull_release = 1.5
+	_check("the sphere before the drawn-gun rays misses a floor out of reach", not view._world_near(space, camera.global_position, eye_height * 0.5))
+	_check("and finds it within reach", view._world_near(space, camera.global_position, eye_height + 0.1))
+	await _overlay_follows_view(view, camera)
+	view.queue_free()
+	await _floor_clip_web(camera)
+	camera.queue_free()
+	floor_body.queue_free()
+	_end()
+
+
+## The floor-pull checks at four pitches for [param view]'s gun, its own pose; [param label] names the gun.
+func _floor_pitches(view: AwViewModel, camera: Camera3D, label: String, eye_height: float) -> void:
 	var floor_y := -eye_height
 	for pitch: float in [0.0, -45.0, -70.0, -89.0]:
 		camera.rotation_degrees = Vector3(pitch, 0.0, 0.0)
@@ -304,27 +338,17 @@ func _floor_clip() -> void:
 		var lowest: float = seen[true][0]
 		var covered: bool = seen[true][1]
 		if pitch < -40.0:
-			_check("pitch %d, no pull: the gun's lowest vertex is %.2f m from the floor plane, or the wall-free pass draws it (pass %s)" % [pitch, seen[false][0] - floor_y, seen[false][1]], seen[false][0] >= floor_y or seen[false][1])
-			_check("pitch %d: pulled to %.2f of its distance, the gun's lowest vertex is %.2f m above the floor plane" % [pitch, seen[true][3], lowest - floor_y], lowest >= floor_y)
+			_check("%s pitch %d, no pull: the gun's lowest vertex is %.2f m from the floor plane, or the wall-free pass draws it (pass %s)" % [label, pitch, seen[false][0] - floor_y, seen[false][1]], seen[false][0] >= floor_y or seen[false][1])
+			_check("%s pitch %d: pulled to %.2f of its distance, the gun's lowest vertex is %.2f m above the floor plane" % [label, pitch, seen[true][3], lowest - floor_y], lowest >= floor_y)
 			# The pass draws the gun without a depth test and over the hands (inside out, the hands gone): it must not be on for a gun the pull got out.
-			_check("pitch %d: pulled out of the floor, the wall-free pass is off (%s)" % [pitch, covered], not covered)
+			_check("%s pitch %d: pulled out of the floor, the wall-free pass is off (%s)" % [label, pitch, covered], not covered)
 			var moved: float = (seen[true][2] as Vector2).distance_to(seen[false][2])
-			_check("pitch %d: the pulled muzzle is on the same pixel (%.2f px off)" % [pitch, moved], moved < 1.0)
+			_check("%s pitch %d: the pulled muzzle is on the same pixel (%.2f px off)" % [label, pitch, moved], moved < 1.0)
 		else:
-			_check("pitch %d: looking level the gun is not pulled back or tipped (wall %.3f, pull %.2f)" % [pitch, view.wall_amount(), seen[true][3]], view.wall_amount() < 0.05 and is_equal_approx(seen[true][3], 1.0))
+			_check("%s pitch %d: looking level the gun is not pulled back or tipped (wall %.3f, pull %.2f)" % [label, pitch, view.wall_amount(), seen[true][3]], view.wall_amount() < 0.05 and is_equal_approx(seen[true][3], 1.0))
 			# Standing in the open the drawn gun is clear of the floor, so the extra pass must stay off: it costs a frame's view layer.
-			_check("pitch %d: standing in the open the wall-free pass stays off (lowest vertex %.2f m above the floor)" % [pitch, lowest - floor_y],
+			_check("%s pitch %d: standing in the open the wall-free pass stays off (lowest vertex %.2f m above the floor)" % [label, pitch, lowest - floor_y],
 				view._overlay != null and not covered and not view._drawn_gun_touches_world() and lowest >= floor_y)
-	var space := view.get_world_3d().direct_space_state
-	view.world_pull_release = 1.5
-	_check("the sphere before the drawn-gun rays misses a floor out of reach", not view._world_near(space, camera.global_position, eye_height * 0.5))
-	_check("and finds it within reach", view._world_near(space, camera.global_position, eye_height + 0.1))
-	await _overlay_follows_view(view, camera)
-	view.queue_free()
-	await _floor_clip_web(camera)
-	camera.queue_free()
-	floor_body.queue_free()
-	_end()
 
 
 ## The lowest point, in world height, of any drawn mesh under [param view]'s weapon.
@@ -433,7 +457,13 @@ func _overlay_follows_view(view: AwViewModel, camera: Camera3D) -> void:
 ## (that slices it open into flat faces), at the narrow and the wide field of view alike, and the clamp must not push the gun past its free pose.
 func _near_plane_clip() -> void:
 	_begin("the gun at the near plane against a wall")
+	var cases: Array = []
 	for fov: float in [75.0, 120.0]:
+		for role: StringName in [&"rifle"] + POSE_ROLES:
+			cases.append([fov, role])
+	for combo: Array in cases:
+		var fov: float = combo[0]
+		var role: StringName = combo[1]
 		var camera := Camera3D.new()
 		camera.fov = fov
 		add_child(camera)
@@ -441,8 +471,8 @@ func _near_plane_clip() -> void:
 		view.show_arms = false
 		view.hands_fov = 55.0
 		camera.add_child(view)
-		var art := AwWeaponVisual.make(&"rifle")
-		AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[&"rifle"])
+		var art := AwWeaponVisual.make(role)
+		AwArtDress.apply(art, AwWeaponArt.row_of(role))
 		view.equip(art)
 		var wall := StaticBody3D.new()
 		var shape := CollisionShape3D.new()
@@ -459,12 +489,12 @@ func _near_plane_clip() -> void:
 				await get_tree().physics_frame
 				view.advance(0.02)
 			worst = maxf(worst, view.weapon_cut_depth(camera, clear))
-		_check("fov %d: the near plane cuts no part of the gun inside the view (worst %.3f m)" % [fov, worst], worst < 0.001)
+		_check("%s fov %d: the near plane cuts no part of the gun inside the view (worst %.3f m)" % [role, fov, worst], worst < 0.001)
 		wall.position = Vector3(0.0, 0.0, -50.0)
 		for _i in 80:
 			await get_tree().physics_frame
 			view.advance(0.02)
-		_check("fov %d: free of the wall the gun is not pulled back (wall %.3f)" % [fov, view.wall_amount()], view.wall_amount() < 0.05)
+		_check("%s fov %d: free of the wall the gun is not pulled back (wall %.3f)" % [role, fov, view.wall_amount()], view.wall_amount() < 0.05)
 		wall.queue_free()
 		view.queue_free()
 		camera.queue_free()

@@ -350,17 +350,38 @@ def add_parts(j, bin_, parts, T, name):
         j['scenes'][0]['nodes'].append(len(j['nodes']) - 1)
 
 
+## Spacing of the sight-line clearance samples, metres.
+STEP = 0.0005
+## Near a station the sight's own post, hood or leaf is not body: within ZONE metres of it, up to OWN_RISE above the line.
+ZONE = 0.025
+OWN_RISE = 0.015
+## Where the line runs through the model's solid on purpose, by name: the z range (rear to front) the view's sight cut
+## (aw_sight_cut.gd) hollows out when aimed, held by aw_selftest_centre. The LMG's top cover has a 20 mm lip across the
+## line (z -0.265 to -0.276); the 19-station sampling never saw it.
+CUT_THROUGH = {'lmg': (-0.2765, -0.2645)}
+
+
 def run(path, name):
     line, rz, fz, parts = SPECS[name]
     j, bin_ = load(path)
     bin_ = strip(j, bin_)
     T = world_tris(j, bin_)
-    # The sight line must clear the model between the stations, or the gun's own body sits in the picture.
-    for i in range(1, 20):
-        z = rz + (fz - rz) * i / 20.0
-        top = top_at(T, 0.0, z)
-        if top is not None and top > line + 0.0005 and not line_clear(T, z, line):
-            sys.exit('%s: model top %.4f at z %.3f is above the sight line %.4f' % (name, top, z, line))
+    # The sight line must clear the model between the stations, or the gun's own body sits in the picture. Sampled every
+    # STEP metres along the whole line (19 stations missed the LMG's lip), over the triangles that cross the centre plane.
+    # Within ZONE of a station the sight's own post, hood or leaf may rise OWN_RISE above the line.
+    plane = [t for t in T if min(v[0] for v in t) <= 1e-9 and max(v[0] for v in t) >= -1e-9]
+    n = max(2, int(abs(fz - rz) / STEP))
+    through = CUT_THROUGH.get(name)
+    for i in range(1, n):
+        z = rz + (fz - rz) * i / n
+        top = top_at(plane, 0.0, z)
+        if top is None or top <= line + 0.0005 or line_clear(plane, z, line):
+            continue
+        if min(abs(z - rz), abs(z - fz)) < ZONE and top <= line + OWN_RISE:
+            continue
+        if through is not None and through[0] <= z <= through[1]:
+            continue
+        sys.exit('%s: model top %.4f at z %.4f is above the sight line %.4f' % (name, top, z, line))
     if parts:
         add_parts(j, bin_, parts, T, name)
     for mark, z in (('sight_rear', rz), ('sight_front', fz)):
