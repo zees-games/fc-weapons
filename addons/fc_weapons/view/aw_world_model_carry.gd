@@ -160,7 +160,10 @@ func _follow_person(batching: bool = false) -> void:
 		_two_art = _art != null and _support_local.is_finite() \
 			and (_art.hands == 2 or (_art.hands == 0 and AwWeaponArtTable.pose_two_handed(_art.pose)))
 	var two := _two_art and _weapon != null and visible and _weapon.visible
-	if two and batching:
+	if two and _arm_reach(person) > 0.0:
+		person.call(&"set_support_grip", _reachable(_support_world(), person))
+		_support_sent = true
+	elif two and batching:
 		# The ticker's step computes _support_world natively and calls set_support_grip.
 		_row_flags |= ROW_SUPPORT
 		_support_sent = true
@@ -169,6 +172,61 @@ func _follow_person(batching: bool = false) -> void:
 		_support_sent = true
 	else:
 		_send_support(false)
+
+
+## The longest the person's support arm can stretch from its shoulder, in metres; 0 for a person with no skeleton to ask (a stub, a 2D game).
+## The figure lengthens the forearm by at most [constant REACH_STRETCH] (gs-player-char's own constant, mirrored here), so a foregrip further off
+## than that leaves the hand floating in the air in front of the fore-end. Cached per skeleton.
+const REACH_STRETCH := 1.25
+const SHOULDER_BONE := &"UpperArm.L"
+const WRIST_BONE := &"Middle1.L"
+const REACH_MARGIN := 0.93
+var _arm_skeleton: Skeleton3D = null
+var _arm_bones := PackedInt32Array()
+var _arm_rest := 0.0
+
+
+func _arm_reach(person: Object) -> float:
+	if not person.has_method(&"skeleton"):
+		return 0.0
+	var sk := person.call(&"skeleton") as Skeleton3D  # perf-lint: allow dynamic_call cached per skeleton below
+	if sk == null:
+		return 0.0
+	if sk != _arm_skeleton:
+		_arm_skeleton = sk
+		_arm_bones = PackedInt32Array([sk.find_bone(SHOULDER_BONE), sk.find_bone(WRIST_BONE)])
+		_arm_rest = 0.0
+		if _arm_bones[0] >= 0 and _arm_bones[1] >= 0:
+			var at := _arm_bones[1]
+			while at >= 0 and at != _arm_bones[0]:
+				_arm_rest += sk.get_bone_rest(at).origin.length()
+				at = sk.get_bone_parent(at)
+	return _arm_rest * REACH_STRETCH * REACH_MARGIN * sk.global_transform.basis.get_scale().x
+
+
+## [param point] pulled back along the gun toward the hand holding it until the support arm reaches it: a hand on the fore-end
+## when it can be, on the receiver or handguard when the fore-end is out of reach, never in the air past the gun.
+func _reachable(point: Vector3, person: Object) -> Vector3:
+	var reach := _arm_reach(person)
+	if reach <= 0.0 or not point.is_finite():
+		return point
+	var shoulder := _arm_skeleton.global_transform * _arm_skeleton.get_bone_global_pose(_arm_bones[0]).origin
+	var over := point.distance_to(shoulder) - reach
+	if over <= 0.0:
+		return point
+	var hand := _holder.global_position
+	if hand.distance_to(shoulder) > reach:
+		# Even the gripping hand is out of reach (a heavy gun held far out): the nearest the arm gets, toward it.
+		return shoulder + (hand - shoulder).normalized() * reach
+	var low := 0.0
+	var high := 1.0
+	for _step in 8:
+		var mid := (low + high) * 0.5
+		if point.lerp(hand, mid).distance_to(shoulder) > reach:
+			low = mid
+		else:
+			high = mid
+	return point.lerp(hand, high)
 
 
 ## Folds the bipod while the carrier sprints: a weapon glb with a separable mesh node `bipod` (marksman) has its legs swung back along

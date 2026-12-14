@@ -1,0 +1,72 @@
+extends Node3D
+
+## Headless suite for the third-person support hand: a real humanoid figure holds each weapon, and its left fingertip
+## (the left hand's end bone) ends within REACH of the gun's support grip point, the point the figure was told to reach.
+## Run: godot --headless --path . res://examples/aw_selftest_tp_support.tscn
+
+const STEP := 1.0 / 60.0
+const REACH := 0.06
+const CHOKE := 0.25
+const FRAMES := 60
+
+var _checks := 0
+var _failures := 0
+
+
+func _ready() -> void:
+	print("fc-weapons third-person support-hand self-test")
+	AwWeaponPose.breathing = false
+	var ids: Array = AwWeaponArt.WEAPONS.keys()
+	ids.sort()
+	var seen := 0
+	for id: StringName in ids:
+		var got := _measure(id)
+		if got.x < 0.0:
+			continue
+		seen += 1
+		_check("%s: left fingertip within %.0f cm of the grip point it was sent (%.1f cm)" % [id, REACH * 100.0, got.x * 100.0], got.x <= REACH)
+		if got.y > CHOKE:
+			print("  note %s: hand held %.0f cm back from the written fore-end (the carry holds the gun too far out for the arm)" % [id, got.y * 100.0])
+	_check("some weapons were measured (%d)" % seen, seen > 10)
+	print("")
+	print("%d checks, %d failed" % [_checks, _failures])
+	print("RESULT: %s" % ("PASS" if _failures == 0 else "FAIL"))
+	get_tree().quit(0 if _failures == 0 else 1)
+
+
+func _check(label: String, ok: bool) -> void:
+	_checks += 1
+	if not ok:
+		_failures += 1
+	print("  %s %s" % ["ok  " if ok else "FAIL", label])
+
+
+## Distance from the figure's left fingertip to the support grip point after holding [param id] for a second; -1 for a weapon with
+## no support hand (one-handed) or no model: x is the fingertip's miss of the point the figure was sent, y how far that point was pulled off the written one.
+func _measure(id: StringName) -> Vector2:
+	var row := AwWeaponArt.row_of(id)
+	var art := AwWeaponArtTable.rifle()
+	art.id = id
+	AwArtDress.apply(art, row)
+	var fig := GSHumanoidFigure.new()
+	add_child(fig)
+	fig.build(GSHumanoidLook.stock(1), 1.8)
+	fig.set_hold(GSHumanoidFigure.Hold.GUN)
+	var held := AwWorldModel.new()
+	held._own_tick = true
+	held.attach_to(fig)
+	held.equip(art)
+	held.set_ticking(false)
+	held.set_process(false)
+	var result := Vector2(-1.0, 0.0)
+	for _i in FRAMES:
+		held.advance(STEP)
+		fig.animate(0.0, STEP)
+	if held._two_art:
+		var sk := fig.skeleton()
+		var tip := sk.find_bone("Middle1.L")
+		if tip >= 0:
+			var at := sk.global_transform * sk.get_bone_global_pose(tip).origin
+			result = Vector2(at.distance_to(fig.support_point), fig.support_point.distance_to(held._support_world()))
+	fig.free()
+	return result
