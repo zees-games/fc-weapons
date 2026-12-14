@@ -1,0 +1,83 @@
+extends RefCounted
+
+## Every gun's hip picture against a screen budget, the reference being a classic military shooter's hip view: the gun comes
+## in from the lower-right corner pointing into the screen, its grip-to-muzzle line shallow (no steeper than [constant SLOPE_MAX]
+## degrees from level, or the judge reads a side-on gun canted 45 degrees: the sniper drew 47, FC judge 2026-12-14 D3), and it
+## covers at most [constant WIDTH_MAX] of the frame's width and [constant HEIGHT_MAX] of its height (the quad launcher drew 0.45
+## of the width over the HUD column). Measured through the hands' own lens (`hands_fov`, apart from the world's) with
+## [code]aw_selftest_hip_band.gd[/code]'s projection, under the pack's defaults and under a game tier's shift.
+
+const Band := preload("aw_selftest_hip_band.gd")
+const HipHold := preload("res://addons/fc_weapons/view/aw_hip_hold.gd")
+
+const SLOPE_MAX := 36.0
+const WIDTH_MAX := 0.42
+const HEIGHT_MAX := 0.5
+## Fatal Contact's right HUD column at 1280x720 (the weapon slots x 1120..1255, y 455..605; the ammunition block to y 685),
+## 0..1, y down. Printed, not held: the reference hip view draws its gun under the ammunition corner too (the HUD is drawn
+## over it), so every long gun covers it; what the HUD needs is the gun's size, held above.
+const HUD_BLOCK := Rect2(0.875, 0.63, 0.125, 0.32)
+
+var suite: Node
+
+
+func _init(host: Node) -> void:
+	suite = host
+
+
+func run() -> void:
+	suite._begin("hip cover")
+	var defs := AwWeaponPack.weapons({}, "", false)
+	_cover("pack defaults", band()._rules(defs, false), 1.0)
+	_cover("game tier shift", band()._rules(defs, true), 0.0)
+	suite._end()
+
+
+func band() -> RefCounted:
+	return Band.new(suite)
+
+
+func _cover(label: String, rules: AwAdsRules, depth_comp: float) -> void:
+	var fov := rules.hands_fov()
+	var depth := -maxf((tan(deg_to_rad(90.0) * 0.5) / tan(deg_to_rad(fov) * 0.5) - 1.0) * 0.55 * depth_comp, -0.1)
+	var steep: Array[String] = []
+	var wide: Array[String] = []
+	var measured := 0
+	for role: StringName in AwWeaponArt.WEAPONS:
+		if str(AwWeaponArt.row_of(role).get("motion", "")) != "gun":
+			continue
+		var art := AwWeaponVisual.make(role)
+		AwArtDress.apply(art, AwWeaponArt.row_of(role))
+		if art == null or art.model_path == "" or not art.model_forward.is_equal_approx(Vector3.FORWARD):
+			continue
+		var box := AwModelCache.bounds(art.model_path)
+		if box.size.length() <= 0.0:
+			continue
+		var sized := HipHold.sized(art, rules, depth, fov)
+		var rect := Band.screen_box(sized, box, fov, depth)
+		var muzzle := Band.project(sized.hip_muzzle(), fov, depth)
+		var grip := Band.project(sized.view_offset, fov, depth)
+		var slope := bore_slope(sized, fov, depth)
+		var over := rect.intersection(HUD_BLOCK).get_area() / HUD_BLOCK.get_area() if rect.intersects(HUD_BLOCK) else 0.0
+		measured += 1
+		print("hip cover %s %s: slope %.1f w %.2f h %.2f hud %.2f grip (%.2f, %.2f) muzzle (%.2f, %.2f)" % [label, role, slope, rect.size.x, rect.size.y, over, grip.x, grip.y, muzzle.x, muzzle.y])
+		if slope > SLOPE_MAX:
+			steep.append("%s %.1f" % [role, slope])
+		if rect.size.x > WIDTH_MAX or rect.size.y > HEIGHT_MAX:
+			wide.append("%s %.2fx%.2f" % [role, rect.size.x, rect.size.y])
+	suite._check("%s: every gun's hip bore line is at most %.0f degrees from level, or it reads as canted (%d measured; off: %s)" % [label, SLOPE_MAX, measured, ", ".join(steep)], measured > 0 and steep.is_empty())
+	suite._check("%s: every gun covers at most %.2f of the frame's width and %.2f of its height at the hip (off: %s)" % [label, WIDTH_MAX, HEIGHT_MAX, ", ".join(wide)], measured > 0 and wide.is_empty())
+
+
+## The bore as drawn, degrees from level: the muzzle and a point 60% of the way back along the barrel, both on the screen.
+## (A pistol's grip is under its bore, so grip-to-muzzle reads steeper than the barrel the eye sees.)
+static func bore_slope(art: AwWeaponVisual, fov: float, depth: float) -> float:
+	var reach := art.muzzle_distance
+	if reach <= 0.0:
+		reach = AwModelCache.muzzle_distance(art.model_path, art.model_forward)
+	var fwd := art.model_forward.normalized()
+	var tip := fwd * reach + art.muzzle_offset
+	var xf := art.view_transform()
+	var a := Band.project(xf * tip, fov, depth)
+	var b := Band.project(xf * (tip - fwd * reach * 0.6), fov, depth)
+	return rad_to_deg(atan2(-(a.y - b.y), -(a.x - b.x) * Band.ASPECT))

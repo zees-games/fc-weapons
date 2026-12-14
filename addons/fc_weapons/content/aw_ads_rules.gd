@@ -57,14 +57,25 @@ const SPECS := {
 	# offset. (0.77, 0.83) to 0.62 held every gun at 0.57 of its length from the eye, whatever its scale or the lens, and a
 	# revolver's steep near perspective read as rolled and pointing up-left; (0.75, 0.88) to 0.66 holds it at 0.73 (the pistol's
 	# muzzle, above its grip, keeps the line from starting further right: from 0.77 it left the band at x 0.69).
+	# A parallel bore draws toward the crosshair, so its slope on screen is set by where its muzzle is drawn, not its grip:
+	# from a grip at x 0.75 a rifle's muzzle fell at x 0.62 and its bore at 36.8 degrees from level (the burst rifle 38.4, read
+	# by the judge as canted 45 degrees, 2026-12-14), a pistol's at 0.67 and 27.5. `hip_fit_muzzle_x` (0 = off) slides the
+	# grip across until the muzzle is drawn there, so every gun's bore lies near the same slope (`aw_selftest_hip_cover.gd`
+	# holds it to 36); a row that writes its own `hip_fit_grip_x` keeps that grip.
 	# Off, the written hold and view_shift place the gun as before.
 	"hip_fit": {"default": true},
 	"hip_fit_grip_x": {"default": 0.75, "min": 0.0, "max": 1.0},
 	"hip_fit_grip_y": {"default": 0.88, "min": 0.0, "max": 1.2},
 	"hip_fit_muzzle_y": {"default": 0.66, "min": 0.3, "max": 1.0},
+	"hip_fit_muzzle_x": {"default": 0.655, "min": 0.0, "max": 1.0},
 	# How far in front of the eye every corner of the fitted model's box stays (metres); a shoulder-carried tube sets it below 0,
 	# its rear beside the head.
 	"hip_fit_clear": {"default": 0.05, "min": -1.0, "max": 0.5},
+	# The most of the frame's width and height a fitted gun's box covers at the hip, through the hands' lens; a bigger one is
+	# sunk (the bottom edge clips its stock) and drawn smaller about its muzzle (`AwHipHold.covered`). 0 = no limit. The minigun drew 0.65 of the width, the quad launcher
+	# 0.59 of the height, over the HUD's column.
+	"hip_cover_w": {"default": 0.42, "min": 0.0, "max": 1.0},
+	"hip_cover_h": {"default": 0.5, "min": 0.0, "max": 1.0},
 	# The hands' lens (vertical degrees) the menu's authored `viewmodel_fov` draws at, and the lens the hip place is fitted
 	# under: the reference hip view, 65 degrees across a 4:3 frame (51 vertical). Under the 90-degree lens the poses were first
 	# written at, a short gun drawn long enough had to sit a quarter metre from the eye, and the steep perspective there drew
@@ -353,6 +364,19 @@ func hip_fit_for(id: StringName) -> bool:
 ## [param id]'s hip place as (grip x, grip y, muzzle y) on a 0..1 screen, y down (see `hip_fit_*` in [constant SPECS]).
 func hip_fit_place_for(id: StringName) -> Vector3:
 	return Vector3(float(value_for(id, "hip_fit_grip_x")), float(value_for(id, "hip_fit_grip_y")), float(value_for(id, "hip_fit_muzzle_y")))
+
+
+## Where across the screen [param id]'s hip muzzle is drawn (the grip slides to put it there); 0 when off or when the row
+## writes its own `hip_fit_grip_x` (see `hip_fit_muzzle_x` in [constant SPECS]).
+func hip_fit_muzzle_x_for(id: StringName) -> float:
+	if weapons.get(String(id), _NO_ROW).has("hip_fit_grip_x"):
+		return 0.0
+	return float(value_for(id, "hip_fit_muzzle_x"))
+
+
+## The most of the frame (width, height) [param id]'s fitted gun covers at the hip; 0 = no limit (see `hip_cover_*` in [constant SPECS]).
+func hip_cover_for(id: StringName) -> Vector2:
+	return Vector2(float(value_for(id, "hip_cover_w")), float(value_for(id, "hip_cover_h")))
 
 
 ## How far in front of the eye [param id]'s fitted box stays (see `hip_fit_clear` in [constant SPECS]).

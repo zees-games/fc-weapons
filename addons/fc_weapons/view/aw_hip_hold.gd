@@ -32,7 +32,11 @@ static func sized(art: AwWeaponVisual, rules: AwAdsRules, depth: float, fov: flo
 	if fits and art.model_path != "":
 		var want := rules.hip_fit_place_for(art.id) if rules != null else AwAdsRules.default_hip_fit_place()
 		var clear: float = rules.hip_fit_clear_for(art.id) if rules != null else float(AwAdsRules.SPECS["hip_fit_clear"]["default"])
-		fit(out, AwModelCache.bounds(art.model_path), Vector2(want.x, want.y), want.z, clear, roll, zero, lean, depth, fov)
+		var box := AwModelCache.bounds(art.model_path)
+		var across: float = rules.hip_fit_muzzle_x_for(art.id) if rules != null else float(AwAdsRules.SPECS["hip_fit_muzzle_x"]["default"])
+		fit(out, box, Vector2(want.x, want.y), want.z, clear, roll, zero, lean, depth, fov, across)
+		var cover := rules.hip_cover_for(art.id) if rules != null else Vector2(float(AwAdsRules.SPECS["hip_cover_w"]["default"]), float(AwAdsRules.SPECS["hip_cover_h"]["default"]))
+		covered(out, box, cover, depth, fov, across)
 	return out
 
 
@@ -91,7 +95,8 @@ const GRIP_FAR := 0.95
 ## turn toward the crosshair, [param muzzle_y] down the screen. So the gun runs from the lower right up toward the centre
 ## and its side shows, the same size on screen whatever the model's metres. A model whose [param box] reaches back past
 ## the eye from there is held further out, [param clear] in front of it (so no part is drawn through the head), and drawn shorter.
-static func fit(out: AwWeaponVisual, box: AABB, grip: Vector2, muzzle_y: float, clear: float, roll: float, zero: float, lean: float, depth: float, fov: float = FIT_FOV) -> void:
+## With [param muzzle_x] above 0 the grip slides right (from its written place to the edge) until the muzzle is drawn that far across too.
+static func fit(out: AwWeaponVisual, box: AABB, grip: Vector2, muzzle_y: float, clear: float, roll: float, zero: float, lean: float, depth: float, fov: float = FIT_FOV, muzzle_x: float = 0.0) -> void:
 	var want := grip.y - muzzle_y
 	if want <= 0.0:
 		return
@@ -101,13 +106,18 @@ static func fit(out: AwWeaponVisual, box: AABB, grip: Vector2, muzzle_y: float, 
 	var ahead := clampf(-out.view_offset.z - depth, FIT_NEAR, far)
 	# A corner near the eye is drawn as far off the axis as under the authored lens only as many times further out as the
 	# lens is narrower; behind the eye (a shoulder tube's rear) it is not drawn at all, and the rule stands as written.
+	var start_x := grip.x
 	var room := clear * tan(deg_to_rad(FIT_FOV) * 0.5) / t if clear > 0.0 else clear
 	for i in 33:
 		out.view_offset = Vector3((grip.x - 0.5) * 2.0 * t * FIT_ASPECT * ahead, -(grip.y - 0.5) * 2.0 * t * ahead, -ahead - depth)
 		out.view_rotation = turned(out, roll, zero, lean, depth)
 		if i == 32:
 			break
-		var have := grip.y - screen_point(out.hip_muzzle(), fov, depth).y
+		var drawn := screen_point(out.hip_muzzle(), fov, depth)
+		var have := grip.y - drawn.y
+		if muzzle_x > 0.0:
+			# Only ever further right: a muzzle already right of the mark is shallow enough, and steering it left shortens it.
+			grip.x = clampf(grip.x + (muzzle_x - drawn.x), start_x, 1.0)
 		# Nearer draws the grip-to-muzzle line longer; a muzzle at or below the grip means far too far.
 		var step := 0.8 if have <= 0.001 else clampf(have / want, 0.8, 1.25)
 		var xf := out.view_transform()
@@ -118,6 +128,63 @@ static func fit(out: AwWeaponVisual, box: AABB, grip: Vector2, muzzle_y: float, 
 		# (Stepping first and pushing by the old gap let the last step pull a long stock to 3 cm from the eye.)
 		ahead = clampf(maxf(ahead * step, ahead + room - nearest), FIT_NEAR, far)
 	nearer(out, GRIP_FAR, depth)
+
+
+## Draws [param out] smaller about its hip muzzle (which stays put) until its [param box] covers at most
+## [param most] (width, height; 0 = no limit) of a 0..1 screen through the hands' lens. A gun whose rear housing reaches
+## back toward the eye fills the corner whatever its fitted depth (the minigun 0.65 of the width).
+static func covered(out: AwWeaponVisual, box: AABB, most: Vector2, depth: float, fov: float = FIT_FOV, muzzle_x: float = 0.0) -> void:
+	if box.size.length() <= 0.0 or (most.x <= 0.0 and most.y <= 0.0):
+		return
+	# Too tall, the gun first sinks (the screen's bottom edge clips its stock and grip, the reference look) as far as the
+	# muzzle may: shrinking alone took a tall launcher shorter than the hip band's shortest gun.
+	var size := screen_size(out, box, depth, fov)
+	if most.y > 0.0 and size.y > most.y:
+		var drawn := screen_point(out.hip_muzzle(), fov, depth)
+		shifted(out, Vector2(0.0, clampf(size.y - most.y, 0.0, maxf(SINK_MOST - drawn.y, 0.0))), fov, depth)
+	for i in 8:
+		size = screen_size(out, box, depth, fov)
+		var k := 1.0
+		if most.x > 0.0 and size.x > most.x:
+			k = minf(k, most.x / size.x)
+		if most.y > 0.0 and size.y > most.y:
+			k = minf(k, most.y / size.y)
+		if k >= 0.999:
+			return
+		# Clipped at the screen's edge the box shrinks slower than the gun: step a little past the ratio. The muzzle stays
+		# put (the grip slides toward it along the bore): shrunk about the grip, a long gun's muzzle fell out of its band.
+		var muzzle := out.hip_muzzle()
+		out.view_scale *= k * 0.98
+		out.view_offset += muzzle - out.hip_muzzle()
+		# The bore's slope is the muzzle's place across: a shrunk gun's muzzle is kept at least [param muzzle_x] across.
+		if muzzle_x > 0.0:
+			var at := screen_point(out.hip_muzzle(), fov, depth)
+			shifted(out, Vector2(maxf(muzzle_x - at.x, 0.0), 0.0), fov, depth)
+
+
+## The lowest a gun sunk to fit its height budget may draw its muzzle (0..1 down the screen).
+const SINK_MOST := 0.69
+
+
+## Moves [param out] by [param by] of a 0..1 screen as drawn at its muzzle's depth.
+static func shifted(out: AwWeaponVisual, by: Vector2, fov: float, depth: float) -> void:
+	if by.is_zero_approx():
+		return
+	var t := tan(deg_to_rad(fov) * 0.5)
+	var ahead := maxf(-out.hip_muzzle().z - depth, 0.02)
+	out.view_offset += Vector3(by.x * 2.0 * t * FIT_ASPECT * ahead, -by.y * 2.0 * t * ahead, 0.0)
+
+
+## The screen size of [param out]'s [param box] as drawn, clipped to a 0..1 screen.
+static func screen_size(out: AwWeaponVisual, box: AABB, depth: float, fov: float = FIT_FOV) -> Vector2:
+	var xf := out.view_transform()
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for c in 8:
+		var s := screen_point(xf * box.get_endpoint(c), fov, depth)
+		lo = lo.min(s)
+		hi = hi.max(s)
+	return hi.clamp(Vector2.ZERO, Vector2.ONE) - lo.clamp(Vector2.ZERO, Vector2.ONE)
 
 
 ## Draws [param out] no further than [param most] metres in front of the eye (at Z -[param depth] in the hands' space) without
