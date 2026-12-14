@@ -20,13 +20,12 @@ func _ready() -> void:
 	ids.sort()
 	var seen := 0
 	for id: StringName in ids:
-		var got := _measure(id)
+		var got: Vector2 = await _measure(id)
 		if got.x < 0.0:
 			continue
 		seen += 1
 		_check("%s: left fingertip within %.0f cm of the grip point it was sent (%.1f cm)" % [id, REACH * 100.0, got.x * 100.0], got.x <= REACH)
-		if got.y > CHOKE:
-			print("  note %s: hand held %.0f cm back from the written fore-end (the carry holds the gun too far out for the arm)" % [id, got.y * 100.0])
+		_check("%s: the hand is within %.0f cm of the written fore-end (%.0f cm back)" % [id, CHOKE * 100.0, got.y * 100.0], got.y <= CHOKE)
 	_check("some weapons were measured (%d)" % seen, seen > 10)
 	print("")
 	print("%d checks, %d failed" % [_checks, _failures])
@@ -41,7 +40,7 @@ func _check(label: String, ok: bool) -> void:
 	print("  %s %s" % ["ok  " if ok else "FAIL", label])
 
 
-## Distance from the figure's left fingertip to the support grip point after holding [param id] for a second; -1 for a weapon with
+## Distance from the figure's left fingertip to the support grip point after holding [param id] for a second (a process frame between steps, so the hand mount follows the posed skeleton: without it the mount lags at the hip and every distance is fiction); -1 for a weapon with
 ## no support hand (one-handed) or no model: x is the fingertip's miss of the point the figure was sent, y how far that point was pulled off the written one.
 func _measure(id: StringName) -> Vector2:
 	var row := AwWeaponArt.row_of(id)
@@ -62,6 +61,7 @@ func _measure(id: StringName) -> Vector2:
 	for _i in FRAMES:
 		held.advance(STEP)
 		fig.animate(0.0, STEP)
+		await get_tree().process_frame
 	if held._two_art:
 		var sk := fig.skeleton()
 		var tip := sk.find_bone("Middle1.L")
