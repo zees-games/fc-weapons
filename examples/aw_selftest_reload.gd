@@ -84,6 +84,7 @@ func cues() -> void:
 	suite._check("ticking a reload fires each cue once, at most one tick late (%s)" % str(late.slice(0, 5)), late.is_empty())
 	_sniper_rounds(rows)
 	_rocket_muzzle(rows)
+	_rear_tube(rows)
 	_grenade_launcher_swing(rows)
 	_turn_rate(rows)
 	var have := 0
@@ -126,6 +127,37 @@ func _rocket_muzzle(rows: Dictionary) -> void:
 				shown_at_end = k > 380
 	suite._check("the RPG reloads from the muzzle, level, round carried from the pouch to the muzzle (style %s, pitch %.1f, muzzle reach %.3f, pouch reach %.3f, cues %s, round shown %s, gone at end %s)" % [seq.style, pitch, nearest, pouch, str(names), seen_round, not shown_at_end],
 		seq.style == &"rocket_muzzle" and pitch <= 8.0 and nearest <= 0.06 and pouch <= 0.03 and names.find(&"pouch") >= 0 and names.find(&"pouch") < names.find(&"shell_load") and seen_round and not shown_at_end)
+
+
+## The quad launcher loads at the back of its tubes: its own style, the bores kept level, the support hand fetching from the pouch then
+## reaching the tubes' rear, the round in sight from the fetch to the end of the seat, never the shared break-open.
+func _rear_tube(rows: Dictionary) -> void:
+	var art := AwWeaponVisual.make(&"quad_launcher")
+	AwArtDress.apply(art, rows[&"quad_launcher"])
+	var seq := ReloadSequence.new()
+	var anchors := ReloadSequence.anchors_for(Vector3.ZERO, Vector3(0, 0, -0.3), Vector3(0, 0, -0.9), null, art.reload.get("anchors", {}), Transform3D.IDENTITY)
+	seq.compose(art, anchors, 1, 0, 0.0)
+	var pitch := 0.0
+	for k: Array in seq.gun_keys:
+		pitch = maxf(pitch, absf((k[2] as Vector3).x))
+	var rear: Vector3 = anchors[&"rear"] if anchors.has(&"rear") else Vector3(INF, INF, INF)
+	var nearest := INF
+	var pouch := INF
+	for k in range(0, 401):
+		var at := seq.left_hand(float(k) / 400.0)
+		nearest = minf(nearest, Vector2(at.x - rear.x, at.y - rear.y).length() + absf(at.z - (rear.z + 0.10)))
+		pouch = minf(pouch, at.distance_to(anchors[&"pouch"]))
+	var plan := ReloadCues.plan(seq)
+	var names: Array = plan.map(func(c: Dictionary) -> StringName: return c.cue)
+	var seen_round := false
+	var shown_at_end := false
+	for k in range(0, 401):
+		for e: Dictionary in seq.props_at(float(k) / 400.0):
+			if e.part == &"rocket" and e.shown:
+				seen_round = true
+				shown_at_end = k > 380
+	suite._check("the quad launcher reloads at the rear, bores level, round carried from the pouch to the tubes' back (style %s, pitch %.1f, rear reach %.3f, pouch reach %.3f, cues %s, round shown %s, gone at end %s)" % [seq.style, pitch, nearest, pouch, str(names), seen_round, not shown_at_end],
+		seq.style == &"rear_tube" and pitch <= 8.0 and nearest <= 0.06 and pouch <= 0.03 and names.find(&"pouch") >= 0 and names.find(&"pouch") < names.find(&"shell_load") and seen_round and not shown_at_end)
 
 
 func _sniper_rounds(rows: Dictionary) -> void:
