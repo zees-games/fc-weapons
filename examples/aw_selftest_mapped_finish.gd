@@ -57,6 +57,7 @@ func run() -> void:
 	_world_view_same_finish()
 	_world_view_same_housing()
 	_view_tone_floor()
+	_quad_world_matte()
 	suite._end()
 
 
@@ -289,3 +290,10 @@ func _view_tone_floor() -> void:
 		root.free()
 	suite._check("no view tint darkens a textured first-person material below %.2f (%d measured; dark:%s)" % [VIEW_TONE_MIN, counted, dark],
 			counted >= 2 and dark == "")
+## The quad launcher's carried copy is matte (`world_matte` at most [constant METAL]): its olive tubes kept the model's full metal
+## and mirrored the sky as a long dark-blue box, unlike the olive cage of the first-person view (FC judge 2026-12-14).
+func _quad_world_matte() -> void:
+	var art := AwWeaponVisual.make(&"quad_launcher")
+	AwArtDress.apply(art, AwWeaponArt.row_of(&"quad_launcher"))
+	suite._check("the quad launcher's third-person copy is matte (world_matte %.2f, at most %.2f)" % [art.world_matte, METAL],
+			art.world_matte >= 0.0 and art.world_matte <= METAL)
