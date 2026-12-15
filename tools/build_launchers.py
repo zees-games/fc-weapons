@@ -17,7 +17,8 @@ quad_rocket_launcher: four tubes in a 2x2 cluster, bore line 0.175 above the gri
   controls     trigger housing, raked pistol grip, guard, trigger, arming lever, folding foregrip, shoulder rest, firing module with a
                selector dial and an indicator lamp on the right
 Colours are picked for the bake's classes (tex_gen.py classify reads the sRGB albedo): steel grey reads as metal, near-black as
-polymer, olive as coat. Output: <out>/<name>.glb. Textures: addons/gs_weapon/tools/texbake/tex_pipeline.sh.
+polymer, olive as coat. Output: <out>/<name>.glb. Textures: addons/gs_weapon/tools/texbake/tex_pipeline.sh, grenade_launcher with AW_MODE=smart AW_PACK_MARGIN=0.0007 AW_BAKE_MARGIN=6 at 2048
+(hundreds of small parts: the default island gap left 11% of the atlas covered, a blotch grid; now 44%).
 rocket_launcher: one tube on the replaced model's bore line (y -0.0154), muzzle at z -0.756, rear at +0.427, sight line y 0.110:
   tube         olive shell with a steel muzzle collar over a dark liner 0.42 m deep (no loaded warhead in sight, so a shot leaves
                none behind), seam ring, flared venturi with breech ring, motor face and nozzle, three clamp bands with screws
