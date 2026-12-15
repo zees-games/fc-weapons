@@ -83,6 +83,17 @@ func _hands_apart(view: Node) -> void:
 	var r: Dictionary = preload("res://addons/fc_weapons/view/aw_hand_reach.gd").measure(art, view.get("_weapon"), view.get("_holder"))
 	var along: float = ((r.fore as Vector3) - (r.grip as Vector3)).dot(art.model_forward.normalized())
 	suite._check("the Rail Rifle's support hand is on the fore-end, a forearm ahead of the grip (%.3f m)" % along, along >= 0.18)
+	# Taken at the middle of the 11 cm-tall fore-end, the fingers arched over its top as thin ribbons and nothing held it
+	# from below (judge round 2, 2026-12-14): the hand cups the underside, in the lower quarter of the body there.
+	var under: Dictionary = preload("res://addons/fc_weapons/view/aw_hand_reach.gd").spans_for(art, view.get("_weapon"), view.get("_holder"), art.model_forward.normalized())[0]
+	var tall := maxf(float(under.high) - float(under.low), 0.001)
+	var up := ((r.fore as Vector3).y - float(under.low)) / tall
+	var up_aimed := ((r.fore_aimed as Vector3).y - float(under.low)) / tall
+	suite._check("the Rail Rifle's support hand cups the fore-end's underside (%.2f, aimed %.2f of its height)" % [up, up_aimed],
+		up >= 0.0 and up <= 0.25 and up_aimed >= 0.0 and up_aimed <= 0.25)
+	# Rolled 18 degrees the rifle lay canted up-left in the bottom-right corner (judge round 2); long guns roll a few degrees.
+	var roll: float = absf((AwWeaponArt.weapon_rows("").get(art.id, {}).get("view", {}).get("rot", Vector3.ZERO) as Vector3).z)
+	suite._check("the Rail Rifle's view is not canted (roll %.0f degrees)" % roll, roll <= 8.0)
 
 
 ## A release at the hip dropped the 6 cm draw in one frame: the gun lunged forward as it fired and swallowed the recoil,
