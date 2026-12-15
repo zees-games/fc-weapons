@@ -124,6 +124,8 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 	# Twice the first seven was a pale square over the gun; seven, and later twelve, were
 	# still "almost no muzzle flash" in play tests and renders.
 	var across := 0.15 * size * randf_range(0.85, 1.15)
+	if not first_person:
+		across = minf(across, 0.13)
 	# Aimed down sights the muzzle is half a metre from the eye and the flash ignores depth: past ~10 cm it
 	# was an opaque orange sheet over the whole sight picture (video 2026-11).
 	if first_person:
@@ -141,6 +143,8 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 		var length := 0.16 * size * float(profile["length"]) * randf_range(0.85, 1.2)
 		if first_person:
 			length = minf(length, 0.45 if weapon_class == AwWeaponSound.SNIPER else 0.2)
+		if not first_person:
+			length = minf(length, 0.22 if weapon_class == AwWeaponSound.SNIPER else 0.14)
 		var width := 0.05 * size
 		# The length cap alone left a launcher's four petals 14 cm wide half a metre from the eye: together a disc a quarter of
 		# the screen across over its sight (judge 2026-12-11). A shotgun's 8 cm is the widest that still reads as streaks.
@@ -315,6 +319,9 @@ const PACK_GROW := {
 	AwWeaponSound.LAUNCHER: 0.45, &"grenade": 0.55,
 }
 
+## Scale of a pack flash seen from outside: gs-fx's art is sized for a view model, and at 1 it ran as long as a carrier's torso (judge 2026-12-15).
+const THIRD_PERSON_PACK_SCALE := 0.45
+
 ## The Binbun flash materials a first-person flash was given, by the shared original: see [method _unfade].
 var _unfaded: Dictionary = {}
 
@@ -364,6 +371,7 @@ func _pack_flash(muzzle: Transform3D, size: float, weapon_class: StringName, id:
 		# Not this node's child, so this node's being hidden has to be asked.
 		if is_visible_in_tree():
 			shared.global_transform = muzzle
+			shared.scale = Vector3.ONE * THIRD_PERSON_PACK_SCALE
 			_pack_node = shared
 			GSWeaponMuzzle.fire(shared)
 			_pack_flash_light(muzzle, size, weapon_class, shared)
@@ -383,7 +391,7 @@ func _pack_flash(muzzle: Transform3D, size: float, weapon_class: StringName, id:
 	flash.global_transform = muzzle
 	_pack_node = flash
 	var grow: float = float(PACK_GROW.get(weapon_class, 1.0)) if first_person else 1.0
-	flash.scale = Vector3.ONE * (first_person_flash_scale * grow if first_person else 1.0)
+	flash.scale = Vector3.ONE * (first_person_flash_scale * grow if first_person else THIRD_PERSON_PACK_SCALE)
 	GSWeaponMuzzle.fire(flash)
 	if first_person:
 		# After fire: a flash built without a spare makes its pool of parts inside its first fire.
