@@ -394,9 +394,7 @@ func advance(delta: float) -> void:
 	if _stow_w > 0.0:
 		var below := _aim_node.transform * _holder.transform * (_weapon.transform if _weapon != null else Transform3D.IDENTITY)
 		_animated.transform = Stow.animated(_animated.transform, below, _stow_w)
-	_advance_wall(delta)
-	# The drawn gun is pulled out of the world first; the wall-free pass is on only while it is still in it.
-	var in_world := _drawn_gun_in_world(delta)
+	var in_world := _wall_and_pull(delta)
 	if _overlay != null:
 		_overlay.update(in_world, get_parent() as Camera3D)
 	elif _reveal:

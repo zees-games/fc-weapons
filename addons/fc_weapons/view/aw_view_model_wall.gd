@@ -45,6 +45,25 @@ func _drawn_live() -> bool:
 ## Whether the gun as it is drawn is still in the world after [method _pull_out_of_world], held for [constant CLIP_HOLD] after the last contact.
 ## The lens draws the gun larger and farther from the eye than its real size, and [method _advance_wall] probes the real size, so looking steeply down puts the drawn barrel through a floor the probe never reaches (and a wall or crate likewise).
 ## The wall-free pass hides what the pull cannot, so it must run whenever the drawn gun is in the world, and only then: it draws the gun over the hands.
+## The wall push, then the drawn gun pulled out of the world (the wall-free pass is on only while it is still in it). During a reload the net
+## slide along the line of sight changes by at most [constant RELOAD_SLIDE_RATE]: the near-plane clears step by the depth of a mesh's bounds the
+## moment a prop comes into view (0.044 m on the launcher), and a reload's props come and go all through it.
+func _wall_and_pull(delta: float) -> bool:
+	var rest := _animated.global_position
+	_advance_wall(delta)
+	var in_world := _drawn_gun_in_world(delta)
+	var camera := get_parent() as Camera3D
+	if camera != null:
+		var along := camera.global_basis.z
+		var slid := (_animated.global_position - rest).dot(along)
+		if _seq != null and _reload_fraction > 0.0 and _reload_fraction < 1.0:
+			_reload_slide = move_toward(_reload_slide, slid, RELOAD_SLIDE_RATE * delta)
+			_animated.global_position += along * (_reload_slide - slid)
+		else:
+			_reload_slide = slid
+	return in_world
+
+
 func _drawn_gun_in_world(delta: float) -> bool:
 	if _pull_out_of_world(delta):
 		_clip_left = CLIP_HOLD
@@ -77,6 +96,11 @@ const PULL_MARGIN := 0.92
 ## How far the pull goes (1 - pull) before the pulled gun is cleared of the near plane by the whole of its cut, not only the
 ## pull's own share: the clear fades in over it instead of shoving the gun the frame the pull starts.
 const PULL_CLEAR_RAMP := 0.2
+## The most the gun's net slide along the line of sight may change in a reload, metres per second.
+const RELOAD_SLIDE_RATE := 0.4
+
+## The net slide along the line of sight as drawn (see [method _wall_and_pull]).
+var _reload_slide: float = 0.0
 
 ## The drawn gun's distance from the eye now, as a share of where the pose puts it (1 = not pulled).
 var _pull: float = 1.0
