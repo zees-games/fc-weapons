@@ -34,6 +34,7 @@ func run() -> void:
 	_baked_glass(view)
 	_dark_scoped(view)
 	_compact(view)
+	_hands_apart(view)
 	view.free()
 	_pull_unaimed()
 	_release_kicks()
@@ -72,6 +73,16 @@ func _compact(view: Node) -> void:
 	suite._check("a full charge's glow is a knot at the muzzle (core %.3f m, halo %.3f m, light %.2f m)" % [core, halo, reach],
 		core <= 0.04 and halo <= 0.07 and reach <= 0.9)
 	view.on_charge(0.0)
+
+
+## The Rail Rifle's support hand sat 13 cm ahead of the grip, under the scope (fore_along 0.45): in first person the two hands
+## bunched at the receiver and read as one glove, with no hand on the fore-end (judge round 1 blocker, 2026-12-14). The hand
+## goes on the body under the barrel, ahead of the scope: a forearm's span from the grip.
+func _hands_apart(view: Node) -> void:
+	var art: AwWeaponVisual = view.get("_art")
+	var r: Dictionary = preload("res://addons/fc_weapons/view/aw_hand_reach.gd").measure(art, view.get("_weapon"), view.get("_holder"))
+	var along: float = ((r.fore as Vector3) - (r.grip as Vector3)).dot(art.model_forward.normalized())
+	suite._check("the Rail Rifle's support hand is on the fore-end, a forearm ahead of the grip (%.3f m)" % along, along >= 0.18)
 
 
 ## A release at the hip dropped the 6 cm draw in one frame: the gun lunged forward as it fired and swallowed the recoil,
