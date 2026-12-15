@@ -1,7 +1,7 @@
 extends RefCounted
 
 ## A reload as phases from an art's `reload` row and the rounds left: hand targets, gun turn and what is in sight, 0 to 1.
-## Row keys: `style`, `eject`, `part`, `round`, `case`, `clip`, `loader`, `weights`, `hands`, `anchors`, `prop_scale`, `gun_scale`.
+## Row keys: `style`, `eject`, `part`, `round`, `case`, `clip`, `loader`, `weights`, `hands`, `anchors`, `prop_scale`, `prop_real`, `gun_scale`.
 ## Preloaded by path (no class_name), like aw_reload_parts.gd. Positions are in Aim space.
 
 const STYLES: Array[StringName] = [&"magazine", &"pistol", &"revolver", &"tube", &"bolt", &"belt", &"launcher", &"rocket_muzzle", &"rear_tube", &"cylinder", &"cell", &"generic"]
@@ -149,7 +149,12 @@ func compose(art: AwWeaponVisual, anchors: Dictionary, magazine: int, left: int,
 	var missing := maxi(magazine - left, 1)
 	var spent := magazine - left
 	var length: float = anchors.get(&"length", 0.5)
-	prop_scale = clampf(length / float(REAL_LENGTH.get(style, 0.8)), 0.3, 3.0) * float(_spec.get("prop_scale", 1.0))
+	# A row whose parts are built in metres like its gun (`prop_real`, the launchers' rounds) draws them at the gun
+	# model's own scale, so the round fits the bore it was built for; the others guess from the hands' span.
+	if _spec.get("prop_real", false) and anchors.has(&"model_scale"):
+		prop_scale = float(anchors[&"model_scale"]) * float(_spec.get("prop_scale", 1.0))
+	else:
+		prop_scale = clampf(length / float(REAL_LENGTH.get(style, 0.8)), 0.3, 3.0) * float(_spec.get("prop_scale", 1.0))
 	var part: StringName = PART.get(style, &"box_magazine")
 	if art != null and art.magazine_part != &"":
 		part = art.magazine_part

@@ -353,6 +353,7 @@ func _carve_magazine(art: AwWeaponVisual, box_only := false) -> AABB:
 		else:
 			var well: Variant = _well if _has_well and art.reload.is_empty() else null
 			var anchors := ReloadSequence.anchors_for(_grip_at, _fore_at, to_aim * (_weapon.transform * _muzzle), well, art.reload.get("anchors", {}), to_aim)
+			anchors[&"model_scale"] = (to_aim * _weapon.transform).basis.get_scale().x
 			var seq := ReloadSequence.new()
 			seq.compose(art, anchors, 30, 15)
 			var ps: float = seq.prop_scale

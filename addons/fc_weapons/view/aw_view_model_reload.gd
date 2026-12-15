@@ -100,6 +100,7 @@ func on_reload_begin(left: int, magazine: int, start_share: float = 0.0, seconds
 	if own != null and not (_art.reload.get("anchors", {}) as Dictionary).has("well"):
 		well = to_aim * _in_holder(own) * HandReach.bounds_in(own, own).get_center()
 	var anchors := ReloadSequence.anchors_for(_grip_at, _fore_at, to_aim * (_weapon.transform * _muzzle), well, _art.reload.get("anchors", {}), to_aim)
+	anchors[&"model_scale"] = (to_aim * _weapon.transform).basis.get_scale().x
 	var seq := ReloadSequence.new()
 	seq.drop_always = feel_rules.reload_drop >= 0.5
 	seq.charge_always = feel_rules.reload_charge >= 0.5
