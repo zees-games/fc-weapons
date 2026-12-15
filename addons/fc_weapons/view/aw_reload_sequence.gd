@@ -17,8 +17,10 @@ const GUN := {
 	&"roll": [Vector3(-0.08, 0.07, 0.015), Vector3(14.0, 15.0, -62.0)],
 	&"port": [Vector3(-0.10, 0.095, 0.05), Vector3(10.0, 21.0, -6.0)],
 	&"heavy": [Vector3(-0.10, 0.09, 0.03), Vector3(11.0, 16.0, -32.0)],
-	## Level, pulled back toward the shoulder so the muzzle is in reach: a rocket is pushed in at the muzzle, never with the tube aimed at the sky.
-	&"level": [Vector3(-0.03, 0.02, 0.14), Vector3(0.0, 12.0, -14.0)],
+	## Level, raised and swung across toward the middle of the view so the muzzle is in reach: a rocket is pushed in at the muzzle,
+	## never with the tube aimed at the sky. Pulled back toward the shoulder instead (z 0.14, no lift), the support hand worked
+	## below the frame for the whole reload and popped back at its end (headless_viewarms, weapon-polish judge D1).
+	&"level": [Vector3(-0.05, 0.10, 0.0), Vector3(6.0, 18.0, -8.0)],
 	## A drum launcher held level while its cylinder is swung out sideways: never nose-up (a break-open pitches the muzzle down, a magazine gun up).
 	## A multi-tube launcher turned about its grip so its rear faces the support hand (the muzzles swing away, the bores stay level) while a rocket is pushed in at the back.
 	&"rear": [Vector3(-0.05, 0.03, 0.10), Vector3(0.0, -34.0, -12.0)],
