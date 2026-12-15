@@ -15,7 +15,7 @@ import json, math, os, struct, sys
 
 STRIP = ('rear_', 'front_', 'sight_', 'muzzle_bore', 'feed_cover', 'bipod_')
 # A model whose far end is not its bore gets a `muzzle_bore` empty here: AwModelCache.muzzle_bore reads it. The quad's tube cluster centre is its bore.
-BORE = {'quad_rocket_launcher': (0.0, 0.04, -0.448)}
+BORE = {'quad_rocket_launcher': (0.0, 0.115, -0.448)}
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -68,7 +68,7 @@ SPECS = {
     'lmg': (0.1680, -0.151, -0.682, [
         ('front_post', taper((-0.0010, 0.0010, -0.6835, -0.6805, 0.1550), (-0.0008, 0.0008, -0.6830, -0.6810, 0.1680)))]),
     # Own hooded rear aperture (centre 0.185 at z 0.364) and own front post between guard ears (tip 0.185 at z -0.400): marks only.
-    'quad_rocket_launcher': (0.1850, 0.364, -0.400, []),
+    'quad_rocket_launcher': (0.2600, 0.364, -0.400, []),
     # RPG-7 (paolinorenzo): own left-side leaf (top 0.176 at z 0.02) and front post (tip 0.174 at z -0.36): marks only.
     'rocket_launcher': (0.1750, 0.020, -0.360, []),
     # AA-12 (Naudaff3D): own front post (tip 0.138 at z -0.44) and rear block (top 0.129 at z 0.06): marks only.

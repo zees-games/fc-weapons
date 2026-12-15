@@ -9,10 +9,10 @@ it replaces (so the view hold, the muzzle and the reload anchors keep their numb
   controls     pistol grip with finger grooves and a backstrap, trigger in a guard, safety lever, cylinder release, sling loops
   stock        a telescoping tube stock with a cheek riser and a rubber butt pad
   sights       flip-up irons at both rail ends; the red dot is the view runtime's (aw_sight_fit.gd), seated on the top rail by the aim
-quad_rocket_launcher: four tubes in a 2x2 cluster on the replaced model's bore line (y 0.04), muzzles at z -0.448, rear at +0.422:
+quad_rocket_launcher: four tubes in a 2x2 cluster, bore line 0.115 above the grip origin, muzzles at z -0.448, rear at +0.422:
   tubes        olive shells with steel muzzle lips, a loaded rocket nose and fuse a few cm into each, flared rear venturis with the motor
                nozzle and firing contact (the rear faces the shooter)
-  frame        three clamp bands, top and side spines, a hooded rear aperture and a front post on the sight line (y 0.185), tube
+  frame        three clamp bands, top and side spines, a hooded rear aperture and a front post on the sight line (y 0.26), tube
                latches on the rear band, sling loops
   controls     trigger housing, raked pistol grip, guard, trigger, arming lever, folding foregrip, shoulder rest, firing module with a
                selector dial and an indicator lamp on the right
@@ -203,12 +203,14 @@ def grenade_launcher():
         [('grip', m) for m in grip_and_trigger()] + [('stock', m) for m in stock()]
 
 
-# quad_rocket_launcher: four tubes in a 2x2 cluster around the replaced model's bore line (y 0.04), muzzles at z -0.448, rear at +0.422
-Q_Y, Q_P, Q_R = 0.040, 0.050, 0.044     # cluster centre height, tube offset from it, tube radius
+# quad_rocket_launcher: four tubes in a 2x2 cluster, muzzles at z -0.448, rear at +0.422. The origin is the grip's socket (the
+# pack's rule): the cluster sat 0.15 m above the hand once, and the hip fit, which places the origin, drew the hand off screen.
+# The shipped GLB was moved to this with tools/move_parts.py (grip +0.015 up and forward, then the whole gun +0.075 up).
+Q_Y, Q_P, Q_R = 0.115, 0.050, 0.044     # cluster centre height, tube offset from it, tube radius
 Q_FRONT, Q_REAR = -0.448, 0.422
 Q_TUBES = [(sx * Q_P, Q_Y + sy * Q_P) for sy in (1, -1) for sx in (-1, 1)]
 Q_HALF = Q_P + Q_R                       # cluster half extent: the bands wrap it
-Q_SIGHT_Y = 0.185                        # sight line: the rear aperture's centre and the front post's tip
+Q_SIGHT_Y = 0.260                        # sight line: the rear aperture's centre and the front post's tip
 
 
 def quad_tube(at):
@@ -285,7 +287,7 @@ def quad_controls():
             (0.021, -0.096), (0.023, -0.112), (0.020, -0.120), (0, -0.122)]
     g = lathe(prof, 'grip', 24, axis='y', teeth=16, depth=0.03)
     g.v = [(x * 0.82, y, z * 1.25 if z > 0 else z) for x, y, z in g.v]
-    ms.append(g.xf([('x', -15)], (0, yb - 0.024, 0.026)))
+    ms.append(g.xf([('x', -15)], (0, yb - 0.009, 0.011)))
     ms.append(bx((-0.006, yb - 0.078, 0.020), (0.006, yb - 0.072, -0.068), 'park', 0.0015))
     ms.append(bx((-0.006, yb - 0.078, -0.068), (0.006, yb - 0.028, -0.062), 'park', 0.0015))
     tr = lathe([(0, 0.0), (0.004, 0.0), (0.004, -0.030), (0, -0.032)], 'steel', 8, axis='y')
