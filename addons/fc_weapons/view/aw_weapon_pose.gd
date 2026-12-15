@@ -49,6 +49,7 @@ func advance(
 		_action = minf(1.0, _action + step / maxf(0.05, _action_seconds))
 	_advance_inspect(step)
 	_advance_windup(step)
+	_charge = lerpf(_charge, _charge_target, _smoothing(step, tunables.charge_release)) if _charge > _charge_target else _charge_target
 	_ready_w += (_deploy - _ready_w) * _smoothing(step, AwReadyHold.EASE_RATE)
 
 
@@ -283,9 +284,10 @@ func set_reload(fraction: float) -> void:
 	_reload = clampf(fraction, 0.0, 1.0) if is_finite(fraction) else _reload
 
 
-## A charged weapon's draw, 0 to 1.
+## A charged weapon's draw, 0 to 1. A draw shows at once; a release eases out in [method advance].
 func set_charge(fraction: float) -> void:
-	_charge = clampf(fraction, 0.0, 1.0) if is_finite(fraction) else _charge
+	_charge_target = clampf(fraction, 0.0, 1.0) if is_finite(fraction) else _charge_target
+	_charge = maxf(_charge, _charge_target)
 
 
 ## Drops every spring to rest. For a respawn, a teleport and a correction.
@@ -308,6 +310,8 @@ func reset() -> void:
 	_extra_back = 0.0
 	_extra_back_velocity = 0.0
 	_landing = 0.0
+	_charge = 0.0
+	_charge_target = 0.0
 	_aim = 0.0
 	_action = 1.0
 	_inspect = 1.0

@@ -180,6 +180,9 @@ var sprint_pump := Vector3.ZERO
 
 ## Metres it is pulled back at full charge.
 var charge_pull: float = 0.06
+## How fast the draw eases out after a release, per second: dropped in one frame, the gun lunged forward as it fired
+## and swallowed the shot's kick.
+var charge_release: float = 4.0
 
 ## Metres of dip on a landing, at the controller's own reference speed.
 var landing_dip: float = 0.07

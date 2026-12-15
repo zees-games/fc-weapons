@@ -102,8 +102,10 @@ var _inspect_weight: float = 0.0
 ## How far through a reload, 0 to 1. 0 and 1 are both at rest.
 var _reload: float = 0.0
 
-## 0 to 1, a charged weapon's draw.
+## 0 to 1, a charged weapon's draw as drawn: it follows a draw at once and eases out of a release.
 var _charge: float = 0.0
+## 0 to 1, the draw the weapon reported last.
+var _charge_target: float = 0.0
 
 ## Metres of landing dip left to recover.
 var _landing: float = 0.0

@@ -33,8 +33,10 @@ func run() -> void:
 		ball != null and meshes > 0 and wrong == 0)
 	_baked_glass(view)
 	_dark_scoped(view)
+	_compact(view)
 	view.free()
 	_pull_unaimed()
+	_release_kicks()
 
 
 ## Charging through the scope, the ball's blue light lit the matte housing round the lens a bright steel-blue ring
@@ -53,6 +55,45 @@ func _dark_scoped(view: Node) -> void:
 	view.on_charge(0.0)
 
 
+## At full charge the halo was a 24 cm camera-facing disc beside the muzzle and the light reached 3.2 m, washing the
+## floor pale blue (and failing the real match's arms gate: hiding the gun changed the lit floor). Judge round 1,
+## 2026-12-14: the glow stays a small knot at the muzzle and the light reaches the gun and hands only.
+func _compact(view: Node) -> void:
+	var ball: Node = view.charge_fx()
+	view.on_charge(1.0)
+	var halo := 0.0
+	var core := 0.0
+	var reach := 0.0
+	for i in 20:
+		ball.advance(0.016)
+		halo = maxf(halo, (ball.get("_halo") as Node3D).scale.x)
+		core = maxf(core, (ball.get("_ball") as Node3D).scale.x)
+		reach = maxf(reach, (ball.get("_light") as OmniLight3D).omni_range)
+	suite._check("a full charge's glow is a knot at the muzzle (core %.3f m, halo %.3f m, light %.2f m)" % [core, halo, reach],
+		core <= 0.04 and halo <= 0.07 and reach <= 0.9)
+	view.on_charge(0.0)
+
+
+## A release at the hip dropped the 6 cm draw in one frame: the gun lunged forward as it fired and swallowed the recoil,
+## so the shot showed no kick (judge round 1, 2026-12-14). The draw eases out, and the kick pushes the gun back first.
+func _release_kicks() -> void:
+	var pose := AwWeaponPose.make()
+	pose.set_charge(1.0)
+	pose.advance(1.0 / 60.0, Vector2.ZERO, 0.0, true)
+	var drawn := pose.offset().origin.z
+	pose.set_charge(0.0)
+	pose.punch(Vector2(2.6, 0.2))
+	var lunge := 0.0
+	for i in 6:
+		pose.advance(1.0 / 60.0, Vector2.ZERO, 0.0, true)
+		lunge = maxf(lunge, drawn - pose.offset().origin.z)
+	for i in 120:
+		pose.advance(1.0 / 60.0, Vector2.ZERO, 0.0, true)
+	var settled := absf(pose.offset(false).origin.z)
+	suite._check("a charged shot at the hip kicks back, never lunges forward, then settles (lunge %.4f m, settled %.4f m)" % [lunge, settled],
+		lunge < 0.01 and settled < 0.002)
+
+
 ## The charge draw pulled the gun 6 cm toward the eye even fully aimed, so a scope's tube grew to fill the screen:
 ## aimed, a full charge leaves the gun where it was; at the hip it still draws back.
 func _pull_unaimed() -> void:
@@ -61,10 +102,10 @@ func _pull_unaimed() -> void:
 	var rest := pose.offset(false).origin
 	pose.set_charge(1.0)
 	var aimed := pose.offset(false).origin.distance_to(rest)
-	pose.set_aim(0.0)
-	var hip_rest := pose.offset(false).origin
-	pose.set_charge(0.0)
-	var hip := pose.offset(false).origin.distance_to(hip_rest)
+	var hip_pose := AwWeaponPose.make()
+	var hip_rest := hip_pose.offset(false).origin
+	hip_pose.set_charge(1.0)
+	var hip := hip_pose.offset(false).origin.distance_to(hip_rest)
 	suite._check("a full charge moves an aimed gun nowhere and draws a hip gun back (aimed %.4f m, hip %.4f m)" % [aimed, hip],
 		aimed < 0.0005 and hip > 0.01)
 
