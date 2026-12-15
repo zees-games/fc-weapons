@@ -367,9 +367,14 @@ func hip_fit_place_for(id: StringName) -> Vector3:
 
 
 ## Where across the screen [param id]'s hip muzzle is drawn (the grip slides to put it there); 0 when off or when the row
-## writes its own `hip_fit_grip_x` (see `hip_fit_muzzle_x` in [constant SPECS]).
+## writes its own `hip_fit_grip_x`, in the config's rows or the weapon def's own `ads` row (see `hip_fit_muzzle_x` in
+## [constant SPECS]); a config row's written `hip_fit_muzzle_x` still wins over the def row's grip.
 func hip_fit_muzzle_x_for(id: StringName) -> float:
-	if weapons.get(String(id), _NO_ROW).has("hip_fit_grip_x"):
+	var name := String(id)
+	var row: Dictionary = weapons.get(name, _NO_ROW)  # perf-lint: allow untyped_array a row holds any spec's value
+	if row.has("hip_fit_grip_x"):
+		return 0.0
+	if not row.has("hip_fit_muzzle_x") and def_rows.get(name, _NO_ROW).has("hip_fit_grip_x"):
 		return 0.0
 	return float(value_for(id, "hip_fit_muzzle_x"))
 

@@ -31,6 +31,12 @@ func run() -> void:
 	var defs := AwWeaponPack.weapons({}, AwSpawnProvider.id_prefix, false)
 	_cover("pack defaults", band()._rules(defs, false), 1.0)
 	_cover("game tier shift", band()._rules(defs, true), 0.0)
+	# A gun whose own def row writes its grip keeps it: the steer read only the config's rows, so the revolver's grip x 0.74
+	# was slid right to put its muzzle at 0.655, and its firing hand drew at x 0.95 over the HUD column (FC viewarms, 2026-12-14).
+	var own := AwAdsRules.new()
+	own.set_def_row(&"own_grip", {"hip_fit_grip_x": 0.7})
+	suite._check("a weapon's own ADS row that writes hip_fit_grip_x turns the muzzle steer off (got %.3f)" % own.hip_fit_muzzle_x_for(&"own_grip"),
+		own.hip_fit_muzzle_x_for(&"own_grip") == 0.0 and own.hip_fit_muzzle_x_for(&"no_row") > 0.0)
 	suite._end()
 
 
