@@ -34,11 +34,13 @@ func run() -> void:
 	_baked_glass(view)
 	_dark_scoped(view)
 	_compact(view)
+	_light_on_gun(view)
 	_hands_apart(view)
 	view.free()
 	_pull_unaimed()
 	_release_kicks()
 	_part_charge_beam()
+	_game_rail_class()
 
 
 ## Charging through the scope, the ball's blue light lit the matte housing round the lens a bright steel-blue ring
@@ -169,3 +171,34 @@ func _part_charge_beam() -> void:
 			beams += 1 if entry.get("kind") == &"beam" else 0
 		suite._check("a Rail Rifle shot at %.0f%% charge draws the rail beam (%d beam parts)" % [charge * 100.0, beams], beams >= 2)
 		fx.free()
+
+
+## The ball's light had no cull mask: on the view model it lit the floor and walls under the barrel, a pale blue ellipse
+## that moved with the gun (judge round 3, 2026-12-14). A held gun's charge light lights the view layer (gun, hands) only.
+func _light_on_gun(view: Node) -> void:
+	var ball: Node = view.charge_fx()
+	var light := ball.get("_light") as OmniLight3D
+	var want := 1 << (int(view.get("view_layer")) - 1)
+	suite._check("a held gun's charge light lights the view layer only (mask %d, want %d)" % [light.light_cull_mask if light != null else -1, want],
+		light != null and light.light_cull_mask == want)
+
+
+## The game sets charge_rifle's sound class to &"rail" (AwWeaponPack.SOUND_CLASSES), not &"charge": the shot code tested for
+## &"charge" only, so in a real match every release drew a rifle's yellow tracer and no beam, and the flash table had no row
+## for the class the selftest saw (judge round 3, 2026-12-14). Both names draw the beam and the rail flash.
+func _game_rail_class() -> void:
+	var before := AwWeaponSound.class_for(&"charge_rifle", AwWeaponNet.kind_name(AwWeaponNet.KIND_SHOT))
+	AwWeaponSound.set_class(&"charge_rifle", &"rail")
+	var fx := AwShotFx.new()
+	suite.add_child(fx)
+	fx.play_remote(AwWeaponNet.KIND_SHOT, Transform3D(Basis.IDENTITY, Vector3(0.0, 1.5, 0.0)), Vector3.FORWARD, &"charge_rifle", 1.0)
+	var beams := 0
+	for entry: Dictionary in fx.get("_live"):
+		beams += 1 if entry.get("kind") == &"beam" else 0
+	fx.free()
+	AwWeaponSound.set_class(&"charge_rifle", &"")
+	var flash: Dictionary = preload("res://addons/fc_weapons/view/aw_shot_fx_flash.gd").FLASH
+	suite._check("with the game's &\"rail\" class a Rail Rifle shot draws the rail beam (%d beam parts, class was %s)" % [beams, before],
+		beams >= 2)
+	suite._check("the flash table has a row for both Rail Rifle classes (charge %s, rail %s)" % [flash.has(AwWeaponSound.CHARGE), flash.has(&"rail")],
+		flash.has(AwWeaponSound.CHARGE) and flash.has(&"rail"))

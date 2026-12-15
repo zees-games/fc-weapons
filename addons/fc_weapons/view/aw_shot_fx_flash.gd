@@ -30,6 +30,8 @@ const FLASH := {
 	&"autoshot": {"size": 1.5, "light": 1.4, "petals": 4, "length": 0.9, "case": 0.055, "hull": true},
 	&"grenade": {"size": 1.6, "light": 1.5, "petals": 4, "length": 1.0},
 	&"rail": {"size": 1.1, "light": 1.2, "petals": 2, "length": 1.6},
+	# The Rail Rifle's own class (AwWeaponSound.WEAPONS) and the game's &"rail" (AwWeaponPack.SOUND_CLASSES) are one flash.
+	AwWeaponSound.CHARGE: {"size": 1.1, "light": 1.2, "petals": 2, "length": 1.6},
 }
 
 @export_group("Muzzle flash")

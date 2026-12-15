@@ -205,6 +205,9 @@ func _build() -> void:
 	_light.light_color = Color(0.45, 0.8, 1.0)
 	_light.shadow_enabled = false
 	_light.visible = with_light
+	# On the view model it lights the gun and hands only: with no mask it lit the floor under the barrel (judge round 3).
+	if view_layer > 0:
+		_light.light_cull_mask = 1 << (view_layer - 1)
 	add_child(_light)
 
 

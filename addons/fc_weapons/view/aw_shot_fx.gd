@@ -56,6 +56,8 @@ var _last_impact_msec: int = -100000
 
 ## The charged weapon's draw when the shot left, for the beam. The rig sets it before play_use.
 const CHARGE_READY := 0.98
+## The game's sound class for the Rail Rifle (AwWeaponPack.SOUND_CLASSES); a shot of it draws the beam like [constant AwWeaponSound.CHARGE].
+const RAIL := &"rail"
 var rail_charge := 0.0
 var _rail_draw := 1.0
 
@@ -233,7 +235,7 @@ func play_use(outcome: GSWeaponOutcome, muzzle: Transform3D, id: StringName, fol
 		_flash(muzzle, 1.0, AwWeaponSound.class_for(id, kind), id, true, follow)
 
 	var weapon_class := AwWeaponSound.class_for(id, kind)
-	var rail := weapon_class == AwWeaponSound.CHARGE
+	var rail := weapon_class == AwWeaponSound.CHARGE or weapon_class == RAIL
 	_rail_draw = rail_charge
 	var drawn := 0
 	for shot: GSShot in outcome.shots:
@@ -273,7 +275,7 @@ func play_remote(
 		_flash(muzzle, 1.0, AwWeaponSound.class_for(id, AwWeaponNet.kind_name(kind)), id, false)
 
 	var weapon_class := AwWeaponSound.class_for(id, AwWeaponNet.kind_name(kind))
-	var rail := weapon_class == AwWeaponSound.CHARGE
+	var rail := weapon_class == AwWeaponSound.CHARGE or weapon_class == RAIL
 	_rail_draw = charge
 	_trace(muzzle.origin, muzzle.origin, direction, miss_distance, beam, rail, weapon_class)
 
