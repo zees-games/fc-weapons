@@ -128,6 +128,10 @@ func _rocket_muzzle(rows: Dictionary) -> void:
 	suite._check("the RPG reloads from the muzzle, level, round carried from the pouch to the muzzle (style %s, pitch %.1f, muzzle reach %.3f, pouch reach %.3f, cues %s, round shown %s, gone at end %s)" % [seq.style, pitch, nearest, pouch, str(names), seen_round, not shown_at_end],
 		seq.style == &"rocket_muzzle" and pitch <= 8.0 and nearest <= 0.06 and pouch <= 0.03 and names.find(&"pouch") >= 0 and names.find(&"pouch") < names.find(&"shell_load") and seen_round and not shown_at_end)
 
+	var edges := [AwViewModel.seq_edge_weight(0.0), AwViewModel.seq_edge_weight(0.5), AwViewModel.seq_edge_weight(1.0)]
+	suite._check("the support hand carries the idle in-view shift at both ends of a reload and none in its middle, so it does not jump when the reload starts or ends (%s)" % str(edges),
+		edges[0] == 1.0 and edges[1] == 0.0 and edges[2] == 1.0)
+
 
 ## The quad launcher loads at the back of its tubes: its own style, the bores kept level, the support hand fetching from the pouch then
 ## reaching the tubes' rear, the round in sight from the fetch to the end of the seat, never the shared break-open.

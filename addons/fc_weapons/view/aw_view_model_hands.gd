@@ -127,9 +127,12 @@ func _place_hands() -> void:
 	var pose := _art.pose if _art.has_model() else &"fists"
 	var fore := aim * _support_hand()
 	var in_seq := _seq != null and _reload_fraction > 0.0 and _reload_fraction < 1.0
-	if not in_seq and _cycle_t < 0.0:
+	if _cycle_t < 0.0 and (not in_seq or seq_edge_weight(_reload_fraction) > 0.0):
 		var gun := aim.basis * _holder.transform.basis
-		fore = _fore_in_view(fore, (gun * Vector3.UP).normalized(), (gun * Vector3.RIGHT).normalized())
+		var kept := _fore_in_view(fore, (gun * Vector3.UP).normalized(), (gun * Vector3.RIGHT).normalized())
+		# Inside a reload the shift fades out over its first and last stretch: idle hands carry it, the reload path does not,
+		# so dropping it at the edge jumped the support hand (0.04 m on the launcher's wide body).
+		fore = kept if not in_seq else fore.lerp(kept, seq_edge_weight(_reload_fraction))
 	var on_bolt := _cycle_t >= 0.0 and not in_seq and _grip_works_bolt()
 	var grip := aim * (_bolt_hand() if on_bolt else _grip_at + (_seq.right_offset(_reload_fraction) if in_seq else Vector3.ZERO))
 	_turn_bolt_hand(on_bolt)
@@ -189,6 +192,12 @@ func _place_hands() -> void:
 	_arms.support_free = in_seq or (_has_well and not _feeds and _reload_fraction > 0.0 and _reload_fraction < 1.0)
 	_arms.reach(grip, fore, pose, grip_axis, fore_axis, _grip_radius, _fore_radius)
 
+
+## How much of the idle in-view shift of the support hand a reload still carries: all of it at either end, none in the middle.
+static func seq_edge_weight(f: float) -> float:
+	return maxf(1.0 - smoothstep(0.0, SEQ_EDGE, f), smoothstep(1.0 - SEQ_EDGE, 1.0, f))
+
+const SEQ_EDGE := 0.1
 
 ## How the recoil moved the hands this frame, in world space: a game that draws its own arms (with [member show_arms] off) applies it
 ## on top of their shoulders ([code]arms.global_transform = hands_kick() * arms.global_transform[/code]), so the arm rides the kick
