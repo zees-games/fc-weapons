@@ -17,8 +17,10 @@ const MUZZLE_BAND := Rect2(0.5, 0.52, 0.18, 0.18)
 const ASPECT := 16.0 / 9.0
 ## The farthest a hip grip is drawn in front of the eye, metres (measured here, not read from the hold code).
 const GRIP_FAR := 0.95
-## The steepest the revolver's grip-to-muzzle line is drawn, degrees from level.
+## The steepest a sidearm's grip-to-muzzle line is drawn, degrees from level.
 const REVOLVER_SLOPE_MAX := 33.0
+## The sidearms held to it: the pistol at 40 degrees read as a muzzle-up cant at rest too (FC judge 2026-12-15).
+const LEVEL_SIDEARMS: Array[StringName] = [&"revolver", &"pistol"]
 
 var suite: Node
 
@@ -91,11 +93,12 @@ func _band(label: String, rules: AwAdsRules, depth_comp: float) -> void:
 	suite._check("%s: every gun's hip grip is at most %.2f m out, a long gun drawn smaller and nearer instead (off: %s)" % [label, GRIP_FAR, ", ".join(off_far)], measured > 0 and off_far.is_empty())
 	# A short gun's grip-to-muzzle line drawn steeper than the rifle's reads as a cant, its muzzle up toward the sky (the
 	# revolver at the default place drew 49 degrees from level against the rifle's 44).
-	var rev: float = slope.get(&"revolver", 90.0)
 	var rifle: float = slope.get(&"rifle", 0.0)
 	# No steeper than the rifle was not enough: at 42 degrees (rifle 44) the judge still read the revolver as canted 35-45
 	# degrees up-left from the corner, its grip out of frame (FC judge 2026-12-12, D6).
-	suite._check("%s: the revolver's hip line is drawn no steeper than the rifle's and at most %.0f degrees from level, or it reads as canted (revolver %.1f, rifle %.1f degrees from level)" % [label, REVOLVER_SLOPE_MAX, rev, rifle], rev <= rifle and rev <= REVOLVER_SLOPE_MAX)
+	for side: StringName in LEVEL_SIDEARMS:
+		var rev: float = slope.get(side, 90.0)
+		suite._check("%s: the %s's hip line is drawn no steeper than the rifle's and at most %.0f degrees from level, or it reads as canted (%s %.1f, rifle %.1f degrees from level)" % [label, side, REVOLVER_SLOPE_MAX, side, rev, rifle], rev <= rifle and rev <= REVOLVER_SLOPE_MAX)
 
 
 ## [param p] (the hands' space, metres) on a 0..1 screen, y down, through a [param fov]-degree hands lens with the view model

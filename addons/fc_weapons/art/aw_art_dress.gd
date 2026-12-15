@@ -40,6 +40,8 @@ static func apply(art: AwWeaponVisual, row: Dictionary) -> void:
 	# A melee model stands along +Y and a thrown one has no front: the stand-in's carry stays.
 	art.world_scale = float(row.get("world_scale", art.world_scale if motion != "gun" else 1.0))
 	art.hands_life = float(row.get("hands_life", 0.0))
+	# How many hands hold it in third person (0 = the pose's): a sidearm row says 2 for a two-handed grip (FC pistol judge).
+	art.hands = int(row.get("hands", art.hands))
 	art.hand_axis = row.get("hand_axis", Vector3.ZERO)
 	if motion != "gun":
 		art.model_forward = Vector3.UP if motion == "melee" else art.model_forward

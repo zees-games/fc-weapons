@@ -8,6 +8,8 @@ const STEP := 1.0 / 60.0
 const REACH := 0.06
 const CHOKE := 0.25
 const FRAMES := 60
+## Sidearms held two-handed in third person: the pistol one-handed read as a stray hand off the gun (FC judge 2026-12-15).
+const TWO_HANDED := [&"pistol"]
 
 var _checks := 0
 var _failures := 0
@@ -21,6 +23,12 @@ func _ready() -> void:
 	var seen := 0
 	for id: StringName in ids:
 		var got: Vector2 = await _measure(id)
+		if TWO_HANDED.has(id):
+			# Dressed as the game dresses a sidearm (AwPackSource: the pistol base, then the row), not the rifle base _measure uses.
+			var real := AwWeaponArtTable.pistol()
+			AwArtDress.apply(real, AwWeaponArt.row_of(id))
+			var two := real.hands == 2 or (real.hands == 0 and AwWeaponArtTable.pose_two_handed(real.pose))
+			_check("%s: held two-handed in third person (hands %d, pose %s)" % [id, real.hands, real.pose], two)
 		if got.x < 0.0:
 			continue
 		seen += 1

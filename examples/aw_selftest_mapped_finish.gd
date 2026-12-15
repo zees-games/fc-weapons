@@ -52,7 +52,8 @@ func run() -> void:
 	suite._check("each of the three models has a mapped material, and none is drawn above bare metal's %.2f (%d mapped, worst %.2f %s)"
 			% [METAL, mapped, worst, worst_at], mapped >= 3 and worst <= METAL + 0.001)
 	_mapped_roughness()
-	_revolver_tone()
+	_view_tone(&"revolver", "revolver")
+	_view_tone(&"pistol", "pistol_ph")
 	_revolver_grip()
 	_world_view_same_finish()
 	_world_view_same_housing()
@@ -61,14 +62,15 @@ func run() -> void:
 	suite._end()
 
 
-## The revolver's painted nickel as drawn in first person (the row's `view_tints` times its texture) averages no brighter
-## than [constant VIEW_TONE_MAX] (sRGB luminance), and its third-person copy is matte and tinted: untinted, the first-person
-## gun clipped to chalk white and outshone a dark room, and the carried one mirrored the sky as pale cyan (FC judge 2026-12-12).
-func _revolver_tone() -> void:
-	var row := AwWeaponArt.row_of(&"revolver")
-	var art := AwWeaponVisual.make(&"revolver")
+## A sidearm's metal as drawn in first person (the row's `view_tints` times its texture) averages no brighter than
+## [constant VIEW_TONE_MAX] (sRGB luminance), and its third-person copy is matte and tinted: untinted, the revolver's
+## first-person gun clipped to chalk white and outshone a dark room, and the carried one mirrored the sky as pale cyan
+## (FC judge 2026-12-12); the service pistol's bare steel read as near-white blown-out metal the same way (2026-12-15).
+func _view_tone(role: StringName, model: String) -> void:
+	var row := AwWeaponArt.row_of(role)
+	var art := AwWeaponVisual.make(role)
 	AwArtDress.apply(art, row)
-	var scene := load("res://addons/fc_weapons/assets/models/revolver.glb") as PackedScene
+	var scene := load("res://addons/fc_weapons/assets/models/%s.glb" % model) as PackedScene
 	var tone := -1.0
 	var named := ""
 	if scene != null:
@@ -89,10 +91,10 @@ func _revolver_tone() -> void:
 					tone = lum
 					named = source.resource_name
 		root.free()
-	suite._check("the revolver's first-person base colour averages at most %.2f (drawn %.3f, %s)" % [VIEW_TONE_MAX, tone, named],
+	suite._check("the %s's first-person base colour averages at most %.2f (drawn %.3f, %s)" % [role, VIEW_TONE_MAX, tone, named],
 			tone >= 0.0 and tone <= VIEW_TONE_MAX)
 	var tinted := art.world_tints.has(named)
-	suite._check("the revolver's third-person copy is matte (world_matte %.2f, at most %.2f) and tinted by name (%s)" % [art.world_matte, METAL, tinted],
+	suite._check("the %s's third-person copy is matte (world_matte %.2f, at most %.2f) and tinted by name (%s)" % [role, art.world_matte, METAL, tinted],
 			art.world_matte >= 0.0 and art.world_matte <= METAL and tinted)
 
 

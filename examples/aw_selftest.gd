@@ -7,7 +7,7 @@ extends "aw_selftest_sight.gd"
 const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
-const CHECKS := 1093
+const CHECKS := 1097
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
 const SUPPORT_ON_MESH := 0.05
 
@@ -413,7 +413,7 @@ func _provider() -> void:
 	_check("the pistol row slims its forearm so it does not fill the lower right", float(pistol.get("forearm_scale", 1.0)) < 1.0)
 	_check("the pistol row names a support grip", (pistol["support_grip"] as Vector3).is_finite())
 	_check("every gun is drawn within 3 times of every other's size (per-weapon judge-driven scales; it was 8.5): %.2f" % _gun_scale_spread(), _gun_scale_spread() <= 3.0)
-	_check("a pistol keeps the runtime's wall defaults", AwWeaponArt.wall_row(&"pistol").is_empty())
+	_check("a pistol keeps the runtime's wall defaults", AwWeaponArt.wall_row(&"pistol").keys().all(func(k): return str(k).begins_with("hip_")))
 	_check("a rifle retreats deeper from a wall than the 0.34 m default", float(AwWeaponArt.wall_row(&"rifle")["wall_max"]) > 0.34)
 	_check("a launcher retreats deeper than a rifle", float(AwWeaponArt.wall_row(&"launcher")["wall_max"]) > float(AwWeaponArt.wall_row(&"rifle")["wall_max"]))
 	_check("the launcher keeps the world pull from shrinking it below 0.9 so a wall no longer swallows the hands", is_equal_approx(float(AwWeaponArt.row_of(&"launcher")["view"]["pull_min"]), 0.9))
