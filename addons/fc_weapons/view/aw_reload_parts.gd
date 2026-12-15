@@ -63,6 +63,8 @@ static func build(part: StringName) -> Node3D:
 			node = _grenade(true)
 		&"grenade_case":
 			node = _grenade(false)
+		&"grenade_shot":
+			node = _grenade_shot()
 		&"rocket":
 			node = _rocket()
 		&"speedloader":
@@ -134,6 +136,32 @@ static func _grenade(live: bool) -> Node3D:
 		node.position = Vector3(0.0, 0.086, 0.0)
 		root.add_child(node)
 	return root
+
+
+## The 40 mm grenade as it flies, along its own +Y: only the projectile leaves the case, and it reads round from any
+## side. The live round's flat-ended case and body drew as a small cube in flight (weapon-polish judge, 2026-12-14).
+## An olive ball body (6 cm, a little longer than wide) with the yellow band and a darker nose cap.
+static func _grenade_shot() -> Node3D:
+	var root := Node3D.new()
+	root.name = "GrenadeShot"
+	var olive := _material(Color(0.36, 0.40, 0.24), 0.1, 0.6)
+	_sphere(root, 0.03, 0.068, Vector3(0.0, 0.034, 0.0), olive)
+	_cylinder(root, 0.0302, 0.008, Vector3(0.0, 0.030, 0.0), _material(Color(0.95, 0.80, 0.15), 0.0, 0.5))
+	_sphere(root, 0.016, 0.02, Vector3(0.0, 0.064, 0.0), _material(Color(0.22, 0.24, 0.16), 0.2, 0.5))
+	return root
+
+
+static func _sphere(root: Node3D, radius: float, height: float, at: Vector3, material: Material) -> void:
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = height
+	mesh.radial_segments = 16
+	mesh.rings = 8
+	mesh.material = material
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.position = at
+	root.add_child(node)
 
 
 ## The launcher's round, 43 cm along its own +Y with the nozzle at the origin: the pack's baked, textured model

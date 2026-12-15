@@ -348,6 +348,13 @@ func _rockets() -> void:
 		round_model.free()
 	var gren := AwMissileArt.build(&"grenade_launcher")
 	_check("the quad's is smaller, the grenade launcher flies its round, a rifle has none", small != null and gren != null and AwMissileArt.build(&"rifle") == null)
+	var gren_box: AABB = AwMissileArt._bounds(gren, Transform3D.IDENTITY) if gren != null else AABB()
+	_check("the grenade launcher's shot reads round in flight: no side over 1.3x another (%s)" % gren_box.size, gren_box.size.x > 0.04 and maxf(gren_box.size.x, maxf(gren_box.size.y, gren_box.size.z)) <= 1.3 * minf(gren_box.size.x, minf(gren_box.size.y, gren_box.size.z)))
+	var gren_class := AwWeaponSound.class_for(&"grenade_launcher", GSWeaponOutcome.KIND_SPAWN)
+	_check("a launcher's first-person pack flash is drawn under a rifle's, the grenade launcher's procedural one under a rocket's",
+		float(AwShotFx.PACK_GROW.get(AwWeaponSound.LAUNCHER, 1.0)) < 1.0 and float(AwShotFx.PACK_GROW.get(&"grenade", 1.0)) < 1.0
+		and float(AwShotFx.FLASH[&"grenade"]["size"]) < float(AwShotFx.FLASH[AwWeaponSound.LAUNCHER]["size"]) * 1.4
+		and gren_class in [AwWeaponSound.LAUNCHER, &"grenade"])
 	for n: Node in [missile, small, gren]:
 		if n != null:
 			n.free()

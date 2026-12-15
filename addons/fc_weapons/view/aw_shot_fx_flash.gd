@@ -28,7 +28,7 @@ const FLASH := {
 	&"marksman": {"size": 1.2, "light": 1.3, "petals": 2, "length": 1.2, "case": 0.051},
 	&"lmg": {"size": 1.2, "light": 0.6, "light_reach": 1.1, "petals": 3, "length": 1.1, "case": 0.045},
 	&"autoshot": {"size": 1.5, "light": 1.4, "petals": 4, "length": 0.9, "case": 0.055, "hull": true},
-	&"grenade": {"size": 1.6, "light": 1.5, "petals": 4, "length": 1.0},
+	&"grenade": {"size": 1.1, "light": 1.0, "petals": 3, "length": 0.8},
 	&"rail": {"size": 1.1, "light": 1.2, "petals": 2, "length": 1.6},
 	# The Rail Rifle's own class (AwWeaponSound.WEAPONS) and the game's &"rail" (AwWeaponPack.SOUND_CLASSES) are one flash.
 	AwWeaponSound.CHARGE: {"size": 1.1, "light": 1.2, "petals": 2, "length": 1.6},
@@ -301,15 +301,18 @@ const CLASS_CATEGORY := {
 	AwWeaponSound.RIFLE: "rifle", AwWeaponSound.HEAVY: "dmr", AwWeaponSound.SNIPER: "sniper",
 	AwWeaponSound.SHOTGUN: "shotgun", AwWeaponSound.MINIGUN: "lmg", AwWeaponSound.LAUNCHER: "rifle",
 	AwWeaponSound.CHARGE: "rifle", &"mpistol": "smg", &"derringer": "revolver", &"carbine": "carbine",
-	&"battle": "dmr", &"marksman": "dmr", &"lmg": "lmg", &"autoshot": "shotgun", &"grenade": "shotgun", &"rail": "rifle",
+	&"battle": "dmr", &"marksman": "dmr", &"lmg": "lmg", &"autoshot": "shotgun", &"grenade": "carbine", &"rail": "rifle",
 }
 
 ## First-person pack flash size on top of the gs-fx category's, for the classes whose category size undersells them
 ## (a revolver's "magnum" and the heavy guns' "lmg"/"dmr" are all MEDIUM, a rifle's): a free scale, no other art.
-## A launcher is not grown: its grown flash covered the sight (judge 2026-12-11), and a low-pressure shot flashes less than a rifle.
+## A launcher is shrunk instead: its grown flash covered the sight (judge 2026-12-11), and at a rifle's size its muzzle, a hand's width
+## from the eye at the hip, drew a white disc 600 px across over the viewmodel (judge 2026-12-14). A rocket leaves with little fire at the
+## muzzle and a grenade's low-pressure shot flashes less than a rifle.
 const PACK_GROW := {
 	AwWeaponSound.MAGNUM: 1.35, AwWeaponSound.HEAVY: 1.35, AwWeaponSound.MINIGUN: 1.4,
 	AwWeaponSound.SNIPER: 2.2, &"battle": 1.25, &"marksman": 1.3, &"lmg": 1.3, &"derringer": 1.2,
+	AwWeaponSound.LAUNCHER: 0.45, &"grenade": 0.55,
 }
 
 ## The Binbun flash materials a first-person flash was given, by the shared original: see [method _unfade].

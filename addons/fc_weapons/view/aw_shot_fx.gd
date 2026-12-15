@@ -220,7 +220,9 @@ func play_use(outcome: GSWeaponOutcome, muzzle: Transform3D, id: StringName, fol
 		GSWeaponOutcome.KIND_SWING, GSWeaponOutcome.KIND_THROW:
 			return
 		GSWeaponOutcome.KIND_SPAWN:
-			_flash(muzzle, 1.4, AwWeaponSound.LAUNCHER, id, true, follow)
+			# By the launcher's own class: a grenade launcher's low-pressure thump drew a rocket's 1.4x launcher flash, 600 px across (judge 2026-12-14).
+			var spawn_class := AwWeaponSound.class_for(id, kind)
+			_flash(muzzle, 1.4 if spawn_class == AwWeaponSound.LAUNCHER else 1.0, spawn_class, id, true, follow)
 			return
 
 	var beam := kind == GSWeaponOutcome.KIND_BEAM
@@ -260,7 +262,8 @@ func play_remote(
 		AwWeaponNet.KIND_SWING, AwWeaponNet.KIND_THROW, AwWeaponNet.KIND_NONE:
 			return
 		AwWeaponNet.KIND_SPAWN:
-			_flash(muzzle, 1.4, AwWeaponSound.LAUNCHER, id, false)
+			var spawn_class := AwWeaponSound.class_for(id, GSWeaponOutcome.KIND_SPAWN)
+			_flash(muzzle, 1.4 if spawn_class == AwWeaponSound.LAUNCHER else 1.0, spawn_class, id, false)
 			return
 
 	var beam := kind == AwWeaponNet.KIND_BEAM

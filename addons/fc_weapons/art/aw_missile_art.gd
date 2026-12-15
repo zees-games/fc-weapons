@@ -3,7 +3,7 @@ extends RefCounted
 
 ## What a launcher's shot looks like in flight: the launcher's own round, not a generic ball.
 ## A launcher fires the round its reload loads (an [AwReloadParts] part): the rocket for the tube launchers, the 40 mm
-## grenade for the revolver. The models keep no loaded round in sight, so nothing is left in the tube after the shot.
+## grenade's projectile (no case: a cased round drew as a cube in flight) for the revolver. The models keep no loaded round in sight, so nothing is left in the tube after the shot.
 ## Every round is centred on its middle with its nose toward -Z, so a host points it along the velocity.
 
 const ReloadParts := preload("../view/aw_reload_parts.gd")
@@ -12,7 +12,7 @@ const ReloadParts := preload("../view/aw_reload_parts.gd")
 const ROUNDS := {
 	&"launcher": [&"rocket", 1.0],
 	&"quad_launcher": [&"rocket", 0.7],
-	&"grenade_launcher": [&"grenade", 1.0],
+	&"grenade_launcher": [&"grenade_shot", 1.0],
 }
 
 
