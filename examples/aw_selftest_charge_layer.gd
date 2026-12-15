@@ -41,6 +41,7 @@ func run() -> void:
 	_release_kicks()
 	_part_charge_beam()
 	_game_rail_class()
+	preload("aw_selftest_rail_tether.gd").new(suite).run()
 
 
 ## Charging through the scope, the ball's blue light lit the matte housing round the lens a bright steel-blue ring

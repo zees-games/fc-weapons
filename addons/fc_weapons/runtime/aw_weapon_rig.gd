@@ -697,7 +697,9 @@ func _record_use(outcome: GSWeaponOutcome) -> void:
 				through.origin = eye.origin - eye.basis.z.normalized() * 0.6 - eye.basis.y.normalized() * 0.02
 				_fx.play_use(outcome, through, weapon_id)
 			else:
-				_fx.play_use(outcome, _view.muzzle_transform(), weapon_id, _view.muzzle_transform)
+				# Followed through the rig, not the view: once the view is hidden (a third-person camera) a beam still on screen
+				# re-seats on the world model's muzzle, where that camera sees the gun (judge round 6, 2026-12-15).
+				_fx.play_use(outcome, _view.muzzle_transform(), weapon_id, muzzle_transform)
 			if outcome.kind == GSWeaponOutcome.KIND_SHOT and _view.has_method(&"ejects") and _view.ejects():
 				_fx.play_eject(_view.eject_transform(), weapon_id, _view.eject_speed() if _view.has_method(&"eject_speed") else 1.0,
 						_view.eject_scale() if _view.has_method(&"eject_scale") else 1.0)

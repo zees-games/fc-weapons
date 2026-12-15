@@ -524,6 +524,7 @@ func _animate(fx: Dictionary, node: Node3D, through: float) -> void:
 			_place_along(node, mid, to - from, span, _screen_width(mid, float(fx["width"])))
 		&"beam", &"petal":
 			_follow(fx, node)
+			_retether(fx, node)
 			# A beam may hold full strength for the first part of its life ("hold"), so a
 			# slug's line is still on screen a few frames after the shot, then fades.
 			var hold := float(fx.get("hold", 0.0))
@@ -627,7 +628,7 @@ func _trace(
 		shape = int(found.get("shape", -1))
 
 	if rail:
-		_rail_beam(muzzle, end)
+		_rail_beam(muzzle, end, follow)
 	elif beam:
 		_beam(muzzle, end)
 	else:

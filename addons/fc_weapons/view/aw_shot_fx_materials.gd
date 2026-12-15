@@ -134,7 +134,7 @@ static func _beam_mat() -> StandardMaterial3D:
 
 
 ## The Rail Rifle's beam: a ribbon turned to face the camera in the vertex stage, a few pixels wide (its node's x scale is the width in metres,
-## held between 2.5 and 12 px at 1080 lines), a white core in a cyan glow that falls to nothing at its edges, with a ripple running down it.
+## held between 4 and 12 px at 1080 lines, never under 4 px), a white core in a cyan glow that falls to nothing at its edges, with a ripple running down it.
 ## The box it replaced was a 16 cm slab with hard edges, a sixth of the screen wide from the eye (judge round 4, 2026-12-14).
 ## Its node's transparency still fades it: ALPHA starts at 1 - transparency and is only multiplied here.
 const RAIL_SHADER := """
@@ -143,7 +143,7 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabl
 
 uniform vec4 glow_colour : source_color = vec4(0.30, 0.72, 1.0, 1.0);
 uniform vec4 core_colour : source_color = vec4(0.88, 0.97, 1.0, 1.0);
-uniform float min_px = 2.5;
+uniform float min_px = 4.0;
 uniform float max_px = 12.0;
 varying float span;
 
@@ -165,7 +165,8 @@ void vertex() {
 	vec2 side = length(dir) > 1e-3 ? normalize(vec2(-dir.y, dir.x)) : vec2(1.0, 0.0);
 	float lines = VIEWPORT_SIZE.y / 1080.0;
 	float px = width * PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y * 0.5 / max(-own.z, 0.01);
-	px = clamp(px, min_px * lines, max_px * lines);
+	// Never under min_px on a small screen: at 720 lines the scaled floor was 1.7 px and the 24% core under a pixel, a dotted line.
+	px = clamp(px, max(min_px * lines, min_px), max(max_px * lines, min_px));
 	own_clip.xy += side * px * VERTEX.x * 2.0 / VIEWPORT_SIZE * own_clip.w;
 	POSITION = own_clip;
 }

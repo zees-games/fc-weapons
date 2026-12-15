@@ -32,10 +32,28 @@ func _beam(from: Vector3, to: Vector3) -> void:
 ## Every Rail Rifle release (a part charge drew a rifle's yellow tracer, judge 2026-12-14): one camera-facing ribbon, a white core in a cyan glow, fading over
 ## a third of a second, thinner below a full draw. The muzzle flash is the CHARGE row's; the 0.9 m orange ring that was drawn here as well was the
 ## "orange pool ahead of the gun" and drew through walls for a watcher (judge round 4).
-func _rail_beam(from: Vector3, to: Vector3) -> void:
+## [param tether] (the shooter's own shot) returns the muzzle's current transform: the beam's muzzle end stays on the gun the camera sees.
+## Left where the shot left, the first-person muzzle by the eye, a third-person camera saw the beam start in the air by the head
+## and run down a wall or along the floor, never from the gun (judge round 6, 2026-12-15).
+func _rail_beam(from: Vector3, to: Vector3, tether: Callable = Callable()) -> void:
 	if from.distance_to(to) < 0.05:
 		return
 	var full := 1.0 if _rail_draw >= CHARGE_READY else lerpf(0.45, 0.85, clampf(_rail_draw, 0.0, 1.0))
 	var node := _mesh(_quad_mesh(), _rail_mat())
 	_place_ribbon(node, from, to, RAIL_WIDTH * full)
-	_add(node, {"kind": &"beam", "life": RAIL_LIFE * lerpf(0.65, 1.0, full), "hold": RAIL_HOLD})
+	var fx := {"kind": &"beam", "life": RAIL_LIFE * lerpf(0.65, 1.0, full), "hold": RAIL_HOLD}
+	if tether.is_valid():
+		fx["tether"] = tether
+		fx["to"] = to
+		fx["width"] = RAIL_WIDTH * full
+	_add(node, fx)
+
+
+## Re-lays a tethered rail beam from the muzzle's current place to where it landed.
+func _retether(fx: Dictionary, node: Node3D) -> void:
+	var tether: Variant = fx.get("tether")
+	if not (tether is Callable and (tether as Callable).is_valid()):
+		return
+	var now: Variant = (tether as Callable).call()  # perf-lint: allow dynamic_call Callable.call, not a call by name
+	if now is Transform3D and (now as Transform3D).origin.is_finite():
+		_place_ribbon(node, (now as Transform3D).origin, fx["to"] as Vector3, float(fx["width"]))
