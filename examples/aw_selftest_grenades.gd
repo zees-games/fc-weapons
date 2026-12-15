@@ -206,7 +206,16 @@ func _utility() -> void:
 	_check("a blind event carries strength, and a flash at the edge or side is weaker",
 		blinds.any(func(i: Dictionary) -> bool: return int(i["victim"]) == 2 and float(i["strength"]) > 0.0 and float(i["strength"]) <= 1.0))
 	_utility_fx()
+	_fire_type()
 	_end()
+
+
+## The pack's damage table names the type the fire zone pulses, so fire is not dealt as a bullet.
+func _fire_type() -> void:
+	var table := AwWeaponDamage.table()
+	_check("the pack's damage table has the type the fire pulses name, so fire is not dealt as a bullet", table.has(GSUtilityZones.FIRE_TYPE) and AwWeaponIds.DAMAGE_FIRE == GSUtilityZones.FIRE_TYPE)
+	_check("and every type in the table is in all()", AwWeaponDamage.all().size() == table.size() and AwWeaponDamage.all().all(func(t: GSDamageType) -> bool: return table.has(t.id)))
+	_check("fire has no hit groups, so a flame never lands a headshot", not table[GSUtilityZones.FIRE_TYPE].uses_hit_groups)
 
 
 func _utility_fx() -> void:

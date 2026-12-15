@@ -1,7 +1,7 @@
 class_name AwWeaponDamage
 extends RefCounted
 
-## The four damage types this pack's weapons produce, built in code.
+## The five damage types this pack's weapons produce, built in code.
 ##
 ## [b]Built once and shared, not built per weapon.[/b] A [GSDamageType] is a document
 ## describing a rule — how armour behaves, whether hit groups apply, what falloff looks
@@ -79,6 +79,20 @@ static func energy() -> GSDamageType:
 	return type
 
 
+## Fire: the incendiary's burning zone, a pulse every half second.
+##
+## [b]Armour helps a little, nothing falls off with distance and no hit group applies[/b]: the flames stand where
+## they are and burn whoever is in them, so a headshot or a range would be a rule nobody can see. Half to the thrower,
+## as with a blast, so standing in your own fire costs something.
+static func fire() -> GSDamageType:
+	var type := GSDamageType.make(AwWeaponIds.DAMAGE_FIRE, "Fire")
+	type.armour_share = 0.25
+	type.armour_wear = 0.5
+	type.uses_hit_groups = false
+	type.self_scale = 0.5
+	return type
+
+
 ## Every type, keyed by id, built once.
 ##
 ## What [method AwWeaponCatalogue.catalogue] takes, and what a game overrides an entry of.
@@ -88,12 +102,13 @@ static func table() -> Dictionary:
 		AwWeaponIds.DAMAGE_BLAST: blast(),
 		AwWeaponIds.DAMAGE_STRIKE: strike(),
 		AwWeaponIds.DAMAGE_ENERGY: energy(),
+		AwWeaponIds.DAMAGE_FIRE: fire(),
 	}
 
 
 ## Every type as a list, for gs-combat's manager, which registers them that way.
 static func all() -> Array[GSDamageType]:
-	return [dart(), blast(), strike(), energy()]
+	return [dart(), blast(), strike(), energy(), fire()]
 
 
 ## One type out of a table, falling back to the pack's own when a game's table omits it.

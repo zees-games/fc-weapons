@@ -33,6 +33,10 @@ const DAMAGE_STRIKE := &"strike"
 ## making it immune to bullets.
 const DAMAGE_ENERGY := &"energy"
 
+## Burning: what an incendiary's fire zone pulses (gs-weapon's `GSUtilityZones.FIRE_TYPE`, the same string).
+## Without its own type a host's combat manager falls back to its default and fire is dealt as bullets.
+const DAMAGE_FIRE := &"fire"
+
 # --- Ammunition pools -------------------------------------------------------
 #
 # Seven pools rather than twenty-seven, deliberately. A pool per weapon means every pickup
