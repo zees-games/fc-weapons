@@ -50,6 +50,8 @@ const WALL_PROBE_EVERY := 0.05
 
 var _wall_amount: float = 0.0
 var _wall_target: float = 0.0
+## The pull handed to the person's carry ([code]carry.wall_pull[/code]) while it poses the gun, eased like [member _wall_amount].
+var _carry_wall: float = 0.0
 var _wall_clock: float = 0.0
 var _wall_was: bool = false
 var _attachments: Array[Node3D] = []

@@ -21,15 +21,33 @@ func _advance_wall(delta: float) -> void:
 	elif not wall_response or _weapon == null:
 		_wall_target = 0.0
 	# The person's carry poses the arms and the gun with them: a pull here, pitched about the grip in the hand's frame,
-	# tipped the barrel to the floor out of the hand (the third-person "rod" against a wall). The reload dip skips it too.
+	# tipped the barrel to the floor out of the hand (the third-person "rod" against a wall). The carry draws the arm back
+	# instead (gs-player-char API 95, carry.wall_pull); the probe measures from where the hand was before it drew back.
 	if _carry != null:
-		_wall_target = 0.0
+		_advance_carry_wall(delta)
+		_wall_amount = 0.0
+		return
 	# Settled away from any wall (nearly every gun nearly every frame): nothing to ease, so no exp.
 	if _wall_target == 0.0 and _wall_amount == 0.0:
 		return
 	_wall_amount = lerpf(_wall_amount, _wall_target, 1.0 - exp(-wall_rate * clampf(delta, 0.0, 0.25)))
 	if _wall_target == 0.0 and _wall_amount < 0.002:
 		_wall_amount = 0.0
+
+## The carry's own draw-back before it raises the muzzle instead (gs-player-char's WALL_DRAW, mirrored here).
+const CARRY_WALL_DRAW := 0.15
+
+
+## Eases the person carry's wall pull toward the probe's answer and hands it over when it changes; zero once the carry lets go.
+func _advance_carry_wall(delta: float) -> void:
+	var target := _wall_target
+	if target == 0.0 and _carry_wall == 0.0:
+		return
+	_carry_wall = lerpf(_carry_wall, target, 1.0 - exp(-wall_rate * clampf(delta, 0.0, 0.25)))
+	if target == 0.0 and _carry_wall < 0.002:
+		_carry_wall = 0.0
+	_carry.set(&"wall_pull", _carry_wall)
+
 
 ## Seconds a hand that has not moved since the last probe keeps that answer, so a door closing in front of a still
 ## player still shows within this long.
@@ -60,14 +78,15 @@ func _probe_wall() -> float:
 	if forward.length_squared() < 0.0001:
 		return 0.0
 	forward = forward.normalized()
-	var hand := _holder.global_position
+	# Where the hand stands before the carry drew it back, so the answer does not shrink as the arm folds away from the wall.
+	var hand := _holder.global_position + forward * minf(_carry_wall, CARRY_WALL_DRAW)
 	var from := hand - forward * WALL_ARM
 	if from == _wall_from and forward == _wall_forward and _wall_still < WALL_STILL_SECONDS:
 		return _wall_last
 	_wall_from = from
 	_wall_forward = forward
 	_wall_still = 0.0
-	_wall_last = _cast_wall(world.direct_space_state, from, forward, hand.distance_to(muzzle_transform().origin))
+	_wall_last = _cast_wall(world.direct_space_state, from, forward, _holder.global_position.distance_to(muzzle_transform().origin))
 	return _wall_last
 
 
@@ -310,9 +329,11 @@ func _tell_carry(person: Object = null) -> void:
 			_carry_for = &"off"
 		carry = null
 	if carry == null:
+		_drop_carry_wall()
 		_carry = null
 		return
 	if carry != _carry or _carry_for != _id:
+		_drop_carry_wall()
 		_carry = carry
 		_carry_for = _id
 		_told_reloading = -1
@@ -327,6 +348,13 @@ func _tell_carry(person: Object = null) -> void:
 	if switching != _told_switching or not person_cache:
 		_told_switching = switching
 		carry.set(&"switching", _switching)
+
+
+## Lets the carry's wall pull go when the carry or the gun changes, so a figure never keeps a stale draw-back.
+func _drop_carry_wall() -> void:
+	if _carry_wall > 0.0 and _carry != null:
+		_carry.set(&"wall_pull", 0.0)
+	_carry_wall = 0.0
 
 
 ## The carry class (gs-player-char's `GSHumanoidCarry.CLASSES`) [param art] is held as; see [code]aw_carry_class.gd[/code].

@@ -24,6 +24,7 @@ class Carry extends RefCounted:
 	var reloading := false
 	var switching := false
 	var klass: Variant = null
+	var wall_pull := 0.0
 
 	func fired(_kick: Variant = null) -> void:
 		pass
@@ -100,6 +101,9 @@ func _pass(mode: int, carry: bool) -> Array[PackedByteArray]:
 			held.on_inspect(float(frame - 45) / 30.0)
 		if frame >= 30 and frame < 50:
 			held._wall_amount = 0.02 + 0.001 * frame
+			# With the person's carry the pull goes to the carry and the gun's own stays zero.
+			if carry:
+				held._carry_wall = held._wall_amount
 		if frame == 62:
 			held._art.world_offset += Vector3(0.0, 0.01, -0.02)
 			held._art.emit_changed()
@@ -119,7 +123,7 @@ func _pass(mode: int, carry: bool) -> Array[PackedByteArray]:
 			_seen["reload"] = true
 		if held._sprint > 0.0:
 			_seen["sprint"] = true
-		if held._wall_amount > 0.0:
+		if held._wall_amount > 0.0 or person.carry.wall_pull > 0.0:
 			_seen["wall"] = true
 		out.append(_frame_bytes(held, person))
 	person.queue_free()

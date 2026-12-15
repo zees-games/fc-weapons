@@ -2,7 +2,7 @@ extends RefCounted
 
 ## The suite's third-person section. A carried gun pressed against a wall stays in the person's hand, level: the person's
 ## carry poses the arms, so the wall pull (back along the barrel, pitched down about the grip) would tip the barrel
-## to the floor out of the hand. With the view model hidden (a third-person camera) the rig draws no shot, and the
+## to the floor out of the hand: the pull goes to the carry instead ([code]carry.wall_pull[/code]), which folds the arm back. With the view model hidden (a third-person camera) the rig draws no shot, and the
 ## carrier's world model (the gun that camera sees) draws it from its own muzzle. Reports through the suite's `_begin`,
 ## `_check` and `_end`.
 
@@ -22,8 +22,9 @@ func run() -> void:
 	carrier_cache()
 
 
-## The barrel's downward share and the pull after [param frames] frames held against a wall, carry [param carry].
-func _against_wall(carry: bool, frames: int) -> Vector2:
+## The barrel's downward share, the gun's own pull and the pull handed to the person's carry after [param frames] frames
+## held against a wall, carry [param carry].
+func _against_wall(carry: bool, frames: int) -> Vector3:
 	var was := AwWorldModel.person_carry
 	AwWorldModel.person_carry = carry
 	var person := Hold.Person.new()
@@ -40,14 +41,18 @@ func _against_wall(carry: bool, frames: int) -> Vector2:
 	await suite.get_tree().physics_frame
 	await suite.get_tree().physics_frame
 	var most := 0.0
+	var handed := 0.0
 	for _frame in range(frames):
+		# The person's carry draws the hand back by up to its WALL_DRAW; this stub person moves the gun the same way.
+		held.position = Vector3.BACK * minf(person.carry.wall_pull, AwWorldModel.CARRY_WALL_DRAW)
 		held.advance(STEP)
 		most = maxf(most, held.wall_amount())
+		handed = maxf(handed, person.carry.wall_pull)
 	var down := -held.muzzle_direction().y
 	wall.free()
 	person.free()
 	AwWorldModel.person_carry = was
-	return Vector2(down, most)
+	return Vector3(down, most, handed)
 
 
 func _carried_wall() -> void:
@@ -57,6 +62,11 @@ func _carried_wall() -> void:
 	var carried := await _against_wall(true, 40)
 	suite._check("with the person's carry the wall leaves the gun in the hand (pull %.3f) and level (barrel down %.2f)"
 		% [carried.y, carried.x], carried.y == 0.0 and carried.x < 0.25)
+	# The carry folds the arm back instead: before, the pull was dropped and the barrel went into the wall (Rail Rifle judge).
+	# The bare gun's muzzle comes back with its pull, so its probe settles short; the carry's arm keeps the gun whole, so
+	# its pull is at least the bare one and never past the cap.
+	suite._check("with the person's carry the wall pull goes to the carry (%.3f, at least the bare gun's %.3f, at most 0.3)"
+		% [carried.z, bare.y], carried.z > 0.05 and carried.z >= bare.y - 0.01 and carried.z <= 0.3 + 0.001)
 	suite._end()
 
 
