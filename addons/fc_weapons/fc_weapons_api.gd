@@ -156,7 +156,9 @@ extends RefCounted
 #     is drawn as grained wood (FC judge rm14, "flat-shaded prototype slabs"). Additive.
 # 73: AwViewModel.support_holds_magazine() says the support hand has a magazine closed in it this frame (a sequenced or generic
 #     magazine reload), for a game's hand pose (GSViewHandPoses.MAGAZINE). Additive.
-const LEVEL := 73
+# 74: AwWeaponRig.lane_for(command, tick, sprinting, blocks_fire, cool_ok): would_idle and would_cool in one ask, answered
+#     from gs-weapon 79's packed lane row (natively when gs-sim has weapon_lanes), else by the two asks. Additive.
+const LEVEL := 74
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,

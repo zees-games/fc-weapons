@@ -1,6 +1,6 @@
 @tool
 class_name AwWeaponRig
-extends "aw_weapon_rig_aim.gd"
+extends "aw_weapon_rig_lanes.gd"
 
 ## One player's weapons: the arsenal, the bash, the view model and the world model, driven from one command a tick.
 ## The one node a game adds. The same code runs in all three roles; [member role] only changes what is drawn.
@@ -154,12 +154,6 @@ func simulate_tick(
 	return outcome
 
 
-## Whether [method simulate_tick] with this command and no context takes the idle path: nothing pressed,
-## nothing under way. A host asks it to skip building a context it would only throw away.
-func would_idle(command: GSWeaponCommand) -> bool:
-	return _ready_for_use and arsenal != null and arsenal.is_idle_for(command, _previous_command)
-
-
 ## Cvar [code]fc_weapon_empty_hands[/code]: 1 lets [method simulate_empty] take a carrier with nothing in hand; 0 makes
 ## it answer null, so the host builds the context and calls [method simulate_tick] as before.
 static var empty_hands := true
@@ -299,16 +293,6 @@ func idle_batch_declined() -> void:
 
 ## Whether the entry this rig last joined to a batch was a cooling one ([method cooling_batch]), for [method idle_batch_declined].
 var _batch_cooling := false
-
-
-## Whether [method simulate_tick] on a server would only cool this tick (fc-weapons 48, gs-weapon API 59): the trigger held
-## inside the weapon's cadence, nothing else pressed (the aim button neither), no switch, charge or burst, a behaviour
-## whose held tick its posture row carries. [param sprinting] and [param blocks_fire] are the carrier's this tick, as the
-## context would say. Then [method simulate_cooling_row] (or [method cooling_batch]) does the same as the full tick with no
-## context built.
-func would_cool(command: GSWeaponCommand, tick: int, sprinting: bool, blocks_fire: bool) -> bool:
-	return _ready_for_use and role == Role.SERVER and arsenal != null and (command.buttons & ads_button) == 0 \
-		and arsenal.cooling_row_for(command, _previous_command, tick, sprinting, blocks_fire)
 
 
 ## [method simulate_tick] for a command [method would_cool] just answered true for, with the arsenal's

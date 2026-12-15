@@ -192,6 +192,11 @@ func _cool_parity_run(cat: GSWeaponCatalogue, batched: bool) -> void:
 			var a := rigs[0].simulate_tick(cmd, tick, _cool_posture(tick))
 			var post := _cool_posture(tick)
 			var b: GSWeaponOutcome = null
+			var asked := 1 if rigs[1].would_idle(cmd) else (2 if rigs[1].would_cool(cmd, tick, post.sprinting, post.sprint_blocks_fire) else 0)
+			var lane := rigs[1].lane_for(cmd, tick, post.sprinting, post.sprint_blocks_fire, true)
+			if lane != asked and same:
+				detail = "lane_for %d, two asks %d, slot %d tick %d" % [lane, asked, slot, tick]
+			same = same and lane == asked
 			if rigs[1].would_cool(cmd, tick, post.sprinting, post.sprint_blocks_fire):
 				cooled += 1
 				var row := PackedFloat64Array([post.speed, 1.0 if post.airborne else 0.0, 1.0 if post.crouched else 0.0, 0.0, 0.0, 0.0, 0.0, tick, post.hurt_tick])
