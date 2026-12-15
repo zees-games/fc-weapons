@@ -5,6 +5,7 @@ extends Node3D
 ## Materials shared by every carrier's effects, built once.
 static var _tracer_material: StandardMaterial3D = null
 static var _beam_material: StandardMaterial3D = null
+static var _rail_material: ShaderMaterial = null
 static var _flash_material: StandardMaterial3D = null
 static var _spark_material: StandardMaterial3D = null
 static var _puff_material: StandardMaterial3D = null
@@ -132,6 +133,78 @@ static func _beam_mat() -> StandardMaterial3D:
 	return _beam_material
 
 
+## The Rail Rifle's beam: a ribbon turned to face the camera in the vertex stage, a few pixels wide (its node's x scale is the width in metres,
+## held between 2.5 and 12 px at 1080 lines), a white core in a cyan glow that falls to nothing at its edges, with a ripple running down it.
+## The box it replaced was a 16 cm slab with hard edges, a sixth of the screen wide from the eye (judge round 4, 2026-12-14).
+## Its node's transparency still fades it: ALPHA starts at 1 - transparency and is only multiplied here.
+const RAIL_SHADER := """
+shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+
+uniform vec4 glow_colour : source_color = vec4(0.30, 0.72, 1.0, 1.0);
+uniform vec4 core_colour : source_color = vec4(0.88, 0.97, 1.0, 1.0);
+uniform float min_px = 2.5;
+uniform float max_px = 12.0;
+varying float span;
+
+void vertex() {
+	vec3 axis = (MODELVIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+	float width = length((MODELVIEW_MATRIX * vec4(1.0, 0.0, 0.0, 0.0)).xyz);
+	span = length(axis);
+	vec3 own = (MODELVIEW_MATRIX * vec4(0.0, VERTEX.y, 0.0, 1.0)).xyz;
+	vec3 other = (MODELVIEW_MATRIX * vec4(0.0, -VERTEX.y, 0.0, 1.0)).xyz;
+	float near_z = -0.05;
+	if (other.z > near_z && own.z < near_z) {
+		other = mix(own, other, (own.z - near_z) / (own.z - other.z));
+	}
+	vec4 own_clip = PROJECTION_MATRIX * vec4(own, 1.0);
+	vec4 other_clip = PROJECTION_MATRIX * vec4(other, 1.0);
+	vec2 own_px = own_clip.xy / max(abs(own_clip.w), 1e-4) * VIEWPORT_SIZE;
+	vec2 other_px = other_clip.xy / max(abs(other_clip.w), 1e-4) * VIEWPORT_SIZE;
+	vec2 dir = (other_px - own_px) * -sign(VERTEX.y);
+	vec2 side = length(dir) > 1e-3 ? normalize(vec2(-dir.y, dir.x)) : vec2(1.0, 0.0);
+	float lines = VIEWPORT_SIZE.y / 1080.0;
+	float px = width * PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y * 0.5 / max(-own.z, 0.01);
+	px = clamp(px, min_px * lines, max_px * lines);
+	own_clip.xy += side * px * VERTEX.x * 2.0 / VIEWPORT_SIZE * own_clip.w;
+	POSITION = own_clip;
+}
+
+void fragment() {
+	float d = abs(UV.x - 0.5) * 2.0;
+	float glow = exp(-d * d * 4.0) * (1.0 - d);
+	float core = 1.0 - smoothstep(0.0, 0.24, d);
+	float from_muzzle = UV.y * span;
+	float ripple = 0.78 + 0.22 * sin(from_muzzle * 9.0 - TIME * 60.0);
+	ALBEDO = glow_colour.rgb * glow * ripple + core_colour.rgb * core * 1.3;
+	ALPHA *= clamp(max(glow, core), 0.0, 1.0) * smoothstep(0.0, 0.05, from_muzzle);
+}
+"""
+
+
+static func _rail_mat() -> ShaderMaterial:
+	if _rail_material == null:
+		var shader := Shader.new()
+		shader.code = RAIL_SHADER
+		_rail_material = ShaderMaterial.new()
+		_rail_material.shader = shader
+	return _rail_material
+
+
+## Lays the unit quad from [param from] to [param to] for [constant RAIL_SHADER]: local +y points at [param from] (y +0.5, UV.y 0, the
+## muzzle) and [param to] is y -0.5 (UV.y 1); x carries [param width] in metres, which the shader turns into pixels and keeps facing the camera.
+static func _place_ribbon(node: Node3D, from: Vector3, to: Vector3, width: float) -> void:
+	var along := from - to
+	var span := along.length()
+	if span < 0.001 or not along.is_finite():
+		return
+	var y := along / span
+	var up := Vector3.UP if absf(y.dot(Vector3.UP)) < 0.98 else Vector3.RIGHT
+	var x := up.cross(y).normalized()
+	var z := x.cross(y).normalized()
+	node.global_transform = Transform3D(Basis(x * width, y * span, z * width), (from + to) * 0.5)
+
+
 ## [param through] (first person) draws over the gun; false (another player's gun) is depth-tested, so a wall hides it.
 static func _flash_mat(through: bool = true) -> StandardMaterial3D:
 	if not through:
@@ -249,7 +322,7 @@ static func _place_along(
 static func warm() -> Array:
 	return [
 		_streak_mesh(), _quad_mesh(), _shell_mesh_unit(), _soft_disc(),
-		_tracer_mat(), _beam_mat(), _flash_mat(), _spark_mat(), _puff_mat(), _petal_mat(),
+		_tracer_mat(), _beam_mat(), _rail_mat(), _flash_mat(), _spark_mat(), _puff_mat(), _petal_mat(),
 		_hit_mat(), _mist_mat(), _smoke_mat(), _mark_mat(), _brass_mat(), _hull_mat(),
 	] + _over_warm()
 

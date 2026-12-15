@@ -58,6 +58,8 @@ var _last_impact_msec: int = -100000
 const CHARGE_READY := 0.98
 ## The game's sound class for the Rail Rifle (AwWeaponPack.SOUND_CLASSES); a shot of it draws the beam like [constant AwWeaponSound.CHARGE].
 const RAIL := &"rail"
+## The rail beam's width in metres before the shader holds it to a few pixels: 3 cm reads as 12 px (the cap) at the muzzle and thins with distance.
+const RAIL_WIDTH := 0.03
 var rail_charge := 0.0
 var _rail_draw := 1.0
 
@@ -686,20 +688,16 @@ func _beam(from: Vector3, to: Vector3) -> void:
 	_add(node, {"kind": &"beam", "life": 0.07})
 
 
-## Every Rail Rifle release (a part charge drew a rifle's yellow tracer, judge 2026-12-14): a blue glow round a white core fading over a third of a second, thinner below a full draw.
+## Every Rail Rifle release (a part charge drew a rifle's yellow tracer, judge 2026-12-14): one camera-facing ribbon, a white core in a cyan glow, fading over
+## a third of a second, thinner below a full draw. The muzzle flash is the CHARGE row's; the 0.9 m orange ring that was drawn here as well was the
+## "orange pool ahead of the gun" and drew through walls for a watcher (judge round 4).
 func _rail_beam(from: Vector3, to: Vector3) -> void:
-	var total := from.distance_to(to)
-	if total < 0.05:
+	if from.distance_to(to) < 0.05:
 		return
 	var full := 1.0 if _rail_draw >= CHARGE_READY else lerpf(0.45, 0.85, clampf(_rail_draw, 0.0, 1.0))
-	for pass_i in 2:
-		var node := _mesh(_streak_mesh(), _beam_mat() if pass_i == 0 else _tracer_mat())
-		_place_along(node, (from + to) * 0.5, to - from, total, (0.16 if pass_i == 0 else 0.04) * full)
-		_add(node, {"kind": &"beam", "life": (0.4 if pass_i == 0 else 0.26) * lerpf(0.6, 1.0, full)})
-	var ring := _mesh(_quad_mesh(), _flash_mat())
-	ring.global_position = from
-	ring.scale = Vector3.ONE * 0.9 * full
-	_add(ring, {"kind": &"flash", "life": 0.18, "size": 0.9 * full})
+	var node := _mesh(_quad_mesh(), _rail_mat())
+	_place_ribbon(node, from, to, RAIL_WIDTH * full)
+	_add(node, {"kind": &"beam", "life": 0.4 * lerpf(0.6, 1.0, full)})
 
 
 func _impact(
