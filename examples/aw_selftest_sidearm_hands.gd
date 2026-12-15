@@ -40,7 +40,27 @@ func run() -> void:
 	_sidearm_view_scale()
 	_rigged_support_cup()
 	_no_glowing_metal()
+	_pistol_slide_size()
 	suite._end()
+
+
+## The pistol's slide, drawn at its view scale, is long and tall enough against the hand holding it. The pistol is drawn at 0.75
+## while its hands stay at the family's size (HAND_SIZE_FLOOR), and its slide was 0.17 of the hand scale long, so the glove read
+## twice the slide (FC judge); tools/enlarge_pistol_slide.py scales the upper half against the unchanged handle.
+const SLIDE_LONG_MIN := 0.22
+const SLIDE_TALL_MIN := 0.05
+
+
+func _pistol_slide_size() -> void:
+	var row: Dictionary = AwWeaponArt.row_of(&"pistol")
+	var root := (load(str(row["model"])) as PackedScene).instantiate() as Node3D
+	var slide := root.find_child("slide", true, false) as MeshInstance3D
+	var box := slide.mesh.get_aabb() if slide != null else AABB()
+	root.free()
+	var per_hand := float((row["view"] as Dictionary).get("scale", 1.0)) / float(row.get("hand_scale", AwWeaponArt.HAND_SCALE))
+	var long := box.size.z * per_hand
+	var tall := box.size.y * per_hand
+	suite._check("pistol slide drawn %.3f long and %.3f tall per hand scale (min %.2f, %.2f)" % [long, tall, SLIDE_LONG_MIN, SLIDE_TALL_MIN], long >= SLIDE_LONG_MIN and tall >= SLIDE_TALL_MIN)
 
 
 ## Every sidearm's firing hand closes on its handle: the grip point sits within the handle's z span (HANDLE_Z) and not above the
