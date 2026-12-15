@@ -76,6 +76,21 @@ func attach_to(character: Object) -> bool:
 ## Draws [param art]'s weapon at the hand, replacing whatever was there.
 func equip(art: AwWeaponVisual) -> GSResult:
 	_build()
+	# The same weapon again (the late group's real model replacing its stand-in, on every body in one frame) with the
+	# frame's budget spent keeps the shown gun until the deferred build replaces it: clearing first left every body
+	# empty-handed for as many frames as the builds took.
+	if art != null and art.id == _id and _weapon != null and art.has_model() \
+			and not AwModelSpares.has(art.model_path) and not _budget_left():
+		if _art != null and _art.changed.is_connected(_on_art_changed):
+			_art.changed.disconnect(_on_art_changed)
+		_art = art
+		art.changed.connect(_on_art_changed)
+		_late_wait = AwModelCache.late_pending()
+		_late_failed = false
+		_deferred = true
+		_replace_kept = true
+		return GSResult.success(null)
+	_replace_kept = false
 	_clear_models()
 	_deferred = false
 	_late_wait = false
@@ -169,6 +184,15 @@ func _build_deferred() -> void:
 	if _art == null or not _built:
 		return
 	var fitting := _fitting
+	if _replace_kept:
+		# The gun kept from a same-weapon equip goes now, as the new one is built in its place.
+		_replace_kept = false
+		_clear_models()
+		_holder.transform = _rest()
+		_support_local = Vector3.INF
+		_eject_local = Vector3.INF
+		_wall_from = Vector3.INF
+		_two_known = false
 	var _res := _build_model(_art)
 	if fitting != null:
 		set_fitting(fitting)
@@ -178,6 +202,7 @@ func clear() -> void:
 	_send_support(false)
 	_clear_models()
 	_deferred = false
+	_replace_kept = false
 	if _art != null and _art.changed.is_connected(_on_art_changed):
 		_art.changed.disconnect(_on_art_changed)
 	_art = null
@@ -322,6 +347,8 @@ func _cycle_seconds() -> float:
 ## The model was missing at equip while a late addon group was on its way: built again once the group is mounted.
 var _late_wait := false
 var _late_failed := false
+## A deferred build replaces the gun still shown from before a same-weapon [method equip].
+var _replace_kept := false
 
 
 ## One frame of the gun however it is ticked.

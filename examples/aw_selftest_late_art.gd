@@ -93,9 +93,23 @@ func _run_models() -> void:
 	ProjectSettings.set_setting(AwModelCache.LATE_PENDING, false)
 	suite._check("upgraded() offers the real row once mounted", AwWeaponArtTable.upgraded(stand_art) == real_art)
 	view._process(0.0)
+	# Every body re-equips in the frame the group mounts; with the frame's budget already spent the world model must keep
+	# its stand-in gun showing (not go empty-handed) until a later frame builds the real one.
+	var shown_before := world._weapon
+	var budget := AwWorldModel.equip_budget_usec
+	AwWorldModel.equip_budget_usec = 1
+	AwWorldModel._budget_frame = Engine.get_process_frames()
+	AwWorldModel._budget_spent = 10
 	world._tick(0.0)
+	var kept := world._weapon != null and world._weapon == shown_before and world._deferred
+	AwWorldModel._budget_frame = -1
+	AwWorldModel._budget_spent = 0
+	world._tick(0.0)
+	AwWorldModel.equip_budget_usec = budget
+	var rebuilt := world._weapon != null and world._weapon != shown_before and not world._deferred
 	suite._check("mounted, the view model uses the real model", view._art.model_path == real)
-	suite._check("mounted, the world model uses the real model", world._art.model_path == real)
+	suite._check("mounted, the world model uses the real model, keeping the stand-in shown while the frame's budget is spent (kept %s, rebuilt %s)" % [kept, rebuilt],
+		world._art.model_path == real and kept and rebuilt)
 	view.queue_free()
 	world.queue_free()
 	AwWeaponArtTable.remove_source(&"aw_selftest_late_gun")
