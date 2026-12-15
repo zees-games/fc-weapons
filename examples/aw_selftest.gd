@@ -7,7 +7,7 @@ extends "aw_selftest_sight.gd"
 const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
-const CHECKS := 1057
+const CHECKS := 1058
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
 const SUPPORT_ON_MESH := 0.05
 
@@ -47,6 +47,7 @@ func _ready() -> void:
 	preload("aw_selftest_ads_axis.gd").new(self).run()
 	_scope_glass()
 	preload("aw_selftest_reload.gd").new(self).cues()
+	preload("aw_selftest_reload.gd").new(self).case_sizes()
 	preload("aw_selftest_reload.gd").new(self).drop_charge()
 	await _floor_clip()
 	await _near_plane_clip()

@@ -411,3 +411,37 @@ func _shot_bolt(rows: Dictionary) -> void:
 	var reach := AwViewModel.cycle_reach(0.5, 0.3)
 	suite._check("the shotgun's pump cycles after a shot and the hand is on it mid-stroke, off it at both ends (%s %.2f s, reach %.2f, before %.2f, after %.2f)" % [shotgun.cycle_style, shotgun.cycle_time, reach, AwViewModel.cycle_reach(-0.3, 0.3), AwViewModel.cycle_reach(1.0, 0.3)],
 		shotgun.cycle_style == &"pump" and shotgun.cycle_time > 0.0 and shotgun.bolt_node != &"" and shotgun.bolt_travel > 0.0 and reach > 0.99 and AwViewModel.cycle_reach(-0.3, 0.3) == 0.0 and AwViewModel.cycle_reach(1.0, 0.3) == 0.0)
+
+
+## The spent cases a reload throws are brass-sized, not dinner plates: each row's loose case, at the row's own prop scale
+## (the length-derived scale times its `prop_scale`), stays under a real case's length. Video 2026-12-14: oversized casings.
+func case_sizes() -> void:
+	suite._begin("reload cases stay case-sized")
+	var native := {&"casing": 0.026, &"shell": 0.07, &"grenade_case": 0.045}
+	var limit := {&"casing": 0.05, &"shell": 0.09, &"grenade_case": 0.07}
+	var rows := AwWeaponArt.weapon_rows("")
+	var big: Array[String] = []
+	var checked := 0
+	for role: StringName in rows:
+		var row: Dictionary = rows[role]
+		if row["motion"] != "gun":
+			continue
+		var art := AwWeaponVisual.make(role)
+		AwArtDress.apply(art, row)
+		var style := ReloadSequence.style_of(art)
+		if style == &"generic" or str(art.reload.get("eject", "spent")) == "none":
+			continue
+		var kind := StringName(str(art.reload.get("case", "")))
+		if kind == &"" and ReloadSequence.PART.get(style) == &"shell":
+			kind = &"shell"
+		if not native.has(kind):
+			continue
+		var seq := ReloadSequence.new()
+		seq.compose(art, ReloadSequence.anchors_for(Vector3.ZERO, Vector3(0, 0, -0.3), Vector3(0, 0, -0.6), null, art.reload.get("anchors", {}), Transform3D.IDENTITY), 6, 0, 0.0)
+		checked += 1
+		var size: float = float(native[kind]) * seq.prop_scale
+		if size > float(limit[kind]):
+			big.append("%s %s %.3f m (scale %.2f)" % [role, kind, size, seq.prop_scale])
+	suite._check("a reload's loose case is at most a real case long (%d checked, too big: %s)" % [checked, ", ".join(big)], checked >= 2 and big.is_empty())
+
+	suite._end()
