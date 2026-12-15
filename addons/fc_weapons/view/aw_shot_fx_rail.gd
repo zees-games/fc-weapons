@@ -9,6 +9,10 @@ const CHARGE_READY := 0.98
 const RAIL := &"rail"
 ## The rail beam's width in metres before the shader holds it to a few pixels: 3 cm reads as 12 px (the cap) at the muzzle and thins with distance.
 const RAIL_WIDTH := 0.03
+## A full-charge slug's line stays 0.9 s, solid for its first 40%: at 0.4 s it fell between
+## the frames a player (or a 4 fps capture) sees.
+const RAIL_LIFE := 0.9
+const RAIL_HOLD := 0.4
 var rail_charge := 0.0
 var _rail_draw := 1.0
 
@@ -34,4 +38,4 @@ func _rail_beam(from: Vector3, to: Vector3) -> void:
 	var full := 1.0 if _rail_draw >= CHARGE_READY else lerpf(0.45, 0.85, clampf(_rail_draw, 0.0, 1.0))
 	var node := _mesh(_quad_mesh(), _rail_mat())
 	_place_ribbon(node, from, to, RAIL_WIDTH * full)
-	_add(node, {"kind": &"beam", "life": 0.4 * lerpf(0.6, 1.0, full)})
+	_add(node, {"kind": &"beam", "life": RAIL_LIFE * lerpf(0.65, 1.0, full), "hold": RAIL_HOLD})

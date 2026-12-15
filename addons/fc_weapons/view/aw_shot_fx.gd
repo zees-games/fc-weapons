@@ -524,7 +524,10 @@ func _animate(fx: Dictionary, node: Node3D, through: float) -> void:
 			_place_along(node, mid, to - from, span, _screen_width(mid, float(fx["width"])))
 		&"beam", &"petal":
 			_follow(fx, node)
-			node.transparency = through
+			# A beam may hold full strength for the first part of its life ("hold"), so a
+			# slug's line is still on screen a few frames after the shot, then fades.
+			var hold := float(fx.get("hold", 0.0))
+			node.transparency = clampf((through - hold) / maxf(0.001, 1.0 - hold), 0.0, 1.0)
 		&"flashlight":
 			(node as OmniLight3D).light_energy = float(fx["energy"]) * (1.0 - through)
 		&"flash":

@@ -181,6 +181,18 @@ func _part_charge_beam() -> void:
 				start.distance_to(Vector3(0.0, 1.5, 0.0))],
 			ribbon != null and ribbon.material_override is ShaderMaterial and width > 0.0 and width <= 0.0301
 				and start.distance_to(Vector3(0.0, 1.5, 0.0)) < 0.01)
+		# Judge round 4: the beam lived 0.24-0.4 s, fading from the first frame, and fell between the frames a player sees.
+		# It now holds solid for 40% of its life: at 0.3 s it is still solid and at 0.5 s still drawn (charge 50% and 100%).
+		var solid := -1.0
+		var drawn := -1.0
+		if ribbon != null:
+			for i in 50:
+				fx.advance(0.01)
+				if i == 29:
+					solid = ribbon.transparency if is_instance_valid(ribbon) else 1.0
+			drawn = ribbon.transparency if is_instance_valid(ribbon) else 1.0
+		suite._check("the %.0f%% rail beam stays on screen (transparency %.2f at 0.3 s, %.2f at 0.5 s)" % [charge * 100.0, solid, drawn],
+			solid >= 0.0 and solid <= 0.05 and drawn >= 0.0 and drawn <= 0.9)
 		fx.free()
 
 
