@@ -30,6 +30,7 @@ func _ready() -> void:
 	_kick()
 	_scope()
 	_cost()
+	_red_dot_hip()
 	print("")
 	print("%d checks, %d failed" % [_checks, _failures])
 	print("RESULT: %s" % ("PASS" if _failures == 0 else "FAIL"))
@@ -181,3 +182,11 @@ func _cost() -> void:
 		var _s := pose.scope_offset()
 	var each := float(Time.get_ticks_usec() - started) / float(frames)
 	_check("a pose frame with the scope offset costs under 0.3 ms", each < 300.0, "%.1f us" % each)
+
+
+## A red dot whose housing would float ahead of the gun at the hip (the SMG, bullpup and grenade launcher, seen in the owner's footage) waits for the aim.
+func _red_dot_hip() -> void:
+	var rules := AwAdsRules.new()
+	for id: StringName in [&"smg", &"bullpup", &"grenade_launcher", &"beamer"]:
+		rules.set_def_row(id, (AwWeaponArt.WEAPONS[id] as Dictionary).get("ads"))
+		_check("%s's red dot housing waits for the aim" % id, not bool(rules.red_dot_for(id).hip))
