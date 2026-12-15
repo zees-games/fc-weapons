@@ -57,6 +57,7 @@ var _last_impact_msec: int = -100000
 ## The charged weapon's draw when the shot left, for the beam. The rig sets it before play_use.
 const CHARGE_READY := 0.98
 var rail_charge := 0.0
+var _rail_draw := 1.0
 
 @export_group("Shell ejection")
 
@@ -232,7 +233,8 @@ func play_use(outcome: GSWeaponOutcome, muzzle: Transform3D, id: StringName, fol
 		_flash(muzzle, 1.0, AwWeaponSound.class_for(id, kind), id, true, follow)
 
 	var weapon_class := AwWeaponSound.class_for(id, kind)
-	var rail := rail_charge >= CHARGE_READY and weapon_class == AwWeaponSound.CHARGE
+	var rail := weapon_class == AwWeaponSound.CHARGE
+	_rail_draw = rail_charge
 	var drawn := 0
 	for shot: GSShot in outcome.shots:
 		var directions: Array[Vector3] = shot.pellets
@@ -271,7 +273,8 @@ func play_remote(
 		_flash(muzzle, 1.0, AwWeaponSound.class_for(id, AwWeaponNet.kind_name(kind)), id, false)
 
 	var weapon_class := AwWeaponSound.class_for(id, AwWeaponNet.kind_name(kind))
-	var rail := charge >= CHARGE_READY and weapon_class == AwWeaponSound.CHARGE
+	var rail := weapon_class == AwWeaponSound.CHARGE
+	_rail_draw = charge
 	_trace(muzzle.origin, muzzle.origin, direction, miss_distance, beam, rail, weapon_class)
 
 
@@ -681,20 +684,20 @@ func _beam(from: Vector3, to: Vector3) -> void:
 	_add(node, {"kind": &"beam", "life": 0.07})
 
 
-## A fully charged shot: a wide blue glow round a white core, both fading over a third of a
-## second, so the line stays on screen long enough to read as a beam and not a tracer.
+## Every Rail Rifle release (a part charge drew a rifle's yellow tracer, judge 2026-12-14): a blue glow round a white core fading over a third of a second, thinner below a full draw.
 func _rail_beam(from: Vector3, to: Vector3) -> void:
 	var total := from.distance_to(to)
 	if total < 0.05:
 		return
+	var full := 1.0 if _rail_draw >= CHARGE_READY else lerpf(0.45, 0.85, clampf(_rail_draw, 0.0, 1.0))
 	for pass_i in 2:
 		var node := _mesh(_streak_mesh(), _beam_mat() if pass_i == 0 else _tracer_mat())
-		_place_along(node, (from + to) * 0.5, to - from, total, 0.16 if pass_i == 0 else 0.04)
-		_add(node, {"kind": &"beam", "life": 0.4 if pass_i == 0 else 0.26})
+		_place_along(node, (from + to) * 0.5, to - from, total, (0.16 if pass_i == 0 else 0.04) * full)
+		_add(node, {"kind": &"beam", "life": (0.4 if pass_i == 0 else 0.26) * lerpf(0.6, 1.0, full)})
 	var ring := _mesh(_quad_mesh(), _flash_mat())
 	ring.global_position = from
-	ring.scale = Vector3.ONE * 0.9
-	_add(ring, {"kind": &"flash", "life": 0.18, "size": 0.9})
+	ring.scale = Vector3.ONE * 0.9 * full
+	_add(ring, {"kind": &"flash", "life": 0.18, "size": 0.9 * full})
 
 
 func _impact(

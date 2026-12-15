@@ -38,6 +38,7 @@ func run() -> void:
 	view.free()
 	_pull_unaimed()
 	_release_kicks()
+	_part_charge_beam()
 
 
 ## Charging through the scope, the ball's blue light lit the matte housing round the lens a bright steel-blue ring
@@ -154,3 +155,17 @@ func _baked_glass(view: Node) -> void:
 				shown += 1
 	suite._check("the Rail Rifle's baked scope glass is not drawn under its housing (%d surfaces, %d shown)" % [found, shown],
 		found > 0 and shown == 0)
+
+
+## Released short of a full draw the Rail Rifle drew a rifle's yellow tracer, from the knees in third person, and in first person
+## nothing read as its shot (judge round 2, 2026-12-14): every release draws the blue rail beam, thinner the less it was charged.
+func _part_charge_beam() -> void:
+	for charge: float in [0.5, 1.0]:
+		var fx := AwShotFx.new()
+		suite.add_child(fx)
+		fx.play_remote(AwWeaponNet.KIND_SHOT, Transform3D(Basis.IDENTITY, Vector3(0.0, 1.5, 0.0)), Vector3.FORWARD, &"charge_rifle", charge)
+		var beams := 0
+		for entry: Dictionary in fx.get("_live"):
+			beams += 1 if entry.get("kind") == &"beam" else 0
+		suite._check("a Rail Rifle shot at %.0f%% charge draws the rail beam (%d beam parts)" % [charge * 100.0, beams], beams >= 2)
+		fx.free()
