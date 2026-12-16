@@ -59,10 +59,9 @@ var _last_impact_msec: int = -100000
 ## Eject spent cases from the gun's port. Presentation only: no physics body; the landing is a stock sound.
 @export var eject_shells: bool = true
 
-## Multiplier on a case's size, on top of the gun's drawn scale ([method AwViewModel.eject_scale]). Below 1: a first-person
-## case already grows with the gun drawn twice life size and flies at the eye, and at 1.5 it read as a brass slab the
-## size of the magazine.
-@export_range(0.2, 4.0, 0.05) var shell_scale: float = 0.7
+## Multiplier on a case's size, on top of the gun's drawn scale ([method AwViewModel.eject_scale]). 1 is the cartridge's
+## true size (the profile's `case` and `dia`); at 1.5 it read as a brass slab the size of the magazine.
+@export_range(0.2, 4.0, 0.05) var shell_scale: float = 1.0
 
 ## Most cases in the air at once, per carrier; the pool is this big and no bigger, and the
 ## oldest is reused. Each is one draw call.
@@ -337,7 +336,7 @@ func play_eject(port: Transform3D, id: StringName, speed_scale: float = 1.0, siz
 	var hull: bool = profile.get("hull", false)
 	var drawn := clampf(size_scale, 0.25, 2.0)  # 4 drew flat dinner-plate casings (video 2026-11)
 	var length: float = float(profile["case"]) * shell_scale * drawn
-	var width: float = length * (0.42 if hull else 0.3)
+	var width: float = float(profile["dia"]) * shell_scale * drawn if profile.has("dia") else length * (0.42 if hull else 0.3)
 
 	var node: MeshInstance3D = null
 	if not _shell_pool.is_empty():
@@ -705,7 +704,9 @@ func _impact(
 
 	var spark := _mesh(_quad_mesh(), _spark_mat())
 	spark.global_position = lifted
-	var spark_size := randf_range(0.24, 0.32) * hit_scale
+	# A strike's flash is a hand across, not a plate: at 0.24-0.32 m a wall two metres off showed a 170 px soft yellow
+	# disc round the crosshair on every hit (judge 2026-12-16). Far hits still grow with _distance_scale.
+	var spark_size := randf_range(0.11, 0.15) * hit_scale
 	spark.scale = Vector3.ONE * spark_size
 	_add(spark, {"kind": &"spark", "life": 0.09, "size": spark_size})
 

@@ -7,27 +7,27 @@ extends "aw_shot_fx_audio.gd"
 const MAX_LIVE := 48
 
 ## Each weapon class's flash and case, by [AwWeaponSound] class: `size` scales the flash (1 is a rifle's, 12 cm across), `light` its light, `petals` the crossed
-## streaks (a shotgun's fat four, a sniper's long two), `length` stretches them, `case` is the spent case's length in metres, `hull` true for a shotgun's fat red one,
+## streaks (a shotgun's fat four, a sniper's long two), `length` stretches them, `case` is the spent case's length and `dia` its diameter in metres, true to the cartridge (9x19, 7.62x39, 5.56x45, 7.62x51, 12 gauge), `hull` true for a shotgun's fat red one,
 ## `delay` seconds before it leaves: the cycle's rearmost point (AwViewModelState.CYCLE_WAIT + cycle_time * CYCLE_SPLIT[0], or for a lifted bolt CYCLE_WAIT + cycle_time * (_BOLT_ON + (_BOLT_DOWN_BY - _BOLT_ON) * (LIFT_SPLIT[0] + CYCLE_SPLIT[0] * (LIFT_SPLIT[1] - LIFT_SPLIT[0])))). A class not here is a rifle's; no `case` ejects nothing (a revolver, a launcher).
 const FLASH := {
-	AwWeaponSound.LIGHT: {"size": 0.7, "light": 0.7, "petals": 2, "length": 0.9, "case": 0.024},
-	AwWeaponSound.SUPPRESSED: {"size": 0.3, "light": 0.15, "petals": 1, "length": 0.6, "case": 0.024},
-	AwWeaponSound.SMG: {"size": 0.75, "light": 0.75, "petals": 2, "length": 0.9, "case": 0.026},
+	AwWeaponSound.LIGHT: {"size": 0.7, "light": 0.7, "petals": 2, "length": 0.9, "case": 0.019, "dia": 0.0099},
+	AwWeaponSound.SUPPRESSED: {"size": 0.3, "light": 0.15, "petals": 1, "length": 0.6, "case": 0.019, "dia": 0.0099},
+	AwWeaponSound.SMG: {"size": 0.75, "light": 0.75, "petals": 2, "length": 0.9, "case": 0.019, "dia": 0.0099},
 	AwWeaponSound.MAGNUM: {"size": 1.15, "light": 1.1, "petals": 3, "length": 1.0},
-	AwWeaponSound.RIFLE: {"size": 1.0, "light": 1.0, "petals": 2, "length": 1.0, "case": 0.038},
-	AwWeaponSound.HEAVY: {"size": 1.25, "light": 1.25, "petals": 3, "length": 1.1, "case": 0.05},
-	AwWeaponSound.SNIPER: {"size": 1.25, "light": 1.4, "petals": 2, "length": 1.3, "case": 0.04, "delay": 0.49},
-	AwWeaponSound.SHOTGUN: {"size": 1.6, "light": 1.5, "petals": 4, "length": 0.9, "case": 0.055, "hull": true, "delay": 0.30},
-	AwWeaponSound.MINIGUN: {"size": 1.1, "light": 0.9, "petals": 3, "length": 1.2, "case": 0.038},
+	AwWeaponSound.RIFLE: {"size": 1.0, "light": 1.0, "petals": 2, "length": 1.0, "case": 0.039, "dia": 0.0113},
+	AwWeaponSound.HEAVY: {"size": 1.25, "light": 1.25, "petals": 3, "length": 1.1, "case": 0.051, "dia": 0.0119},
+	AwWeaponSound.SNIPER: {"size": 1.25, "light": 1.4, "petals": 2, "length": 1.3, "case": 0.051, "dia": 0.0119, "delay": 0.49},
+	AwWeaponSound.SHOTGUN: {"size": 1.6, "light": 1.5, "petals": 4, "length": 0.9, "case": 0.070, "dia": 0.0205, "hull": true, "delay": 0.30},
+	AwWeaponSound.MINIGUN: {"size": 1.1, "light": 0.9, "petals": 3, "length": 1.2, "case": 0.051, "dia": 0.0119},
 	AwWeaponSound.LAUNCHER: {"size": 2.0, "light": 1.8, "petals": 4, "length": 1.4},
 	# The pack's finer sound classes (AwWeaponPack.SOUND_CLASSES): without a row they drew a rifle's flash and threw no case.
-	&"mpistol": {"size": 0.7, "light": 0.7, "petals": 2, "length": 0.8, "case": 0.024},
+	&"mpistol": {"size": 0.7, "light": 0.7, "petals": 2, "length": 0.8, "case": 0.019, "dia": 0.0099},
 	&"derringer": {"size": 0.9, "light": 0.9, "petals": 3, "length": 0.7},
-	&"carbine": {"size": 0.9, "light": 0.9, "petals": 2, "length": 0.9, "case": 0.039},
-	&"battle": {"size": 1.2, "light": 1.2, "petals": 3, "length": 1.1, "case": 0.051},
-	&"marksman": {"size": 1.2, "light": 1.3, "petals": 2, "length": 1.2, "case": 0.051},
-	&"lmg": {"size": 1.2, "light": 0.6, "light_reach": 1.1, "petals": 3, "length": 1.1, "case": 0.045},
-	&"autoshot": {"size": 1.5, "light": 1.4, "petals": 4, "length": 0.9, "case": 0.055, "hull": true},
+	&"carbine": {"size": 0.9, "light": 0.9, "petals": 2, "length": 0.9, "case": 0.045, "dia": 0.0096},
+	&"battle": {"size": 1.2, "light": 1.2, "petals": 3, "length": 1.1, "case": 0.051, "dia": 0.0119},
+	&"marksman": {"size": 1.2, "light": 1.3, "petals": 2, "length": 1.2, "case": 0.051, "dia": 0.0119},
+	&"lmg": {"size": 1.2, "light": 0.6, "light_reach": 1.1, "petals": 3, "length": 1.1, "case": 0.051, "dia": 0.0119},
+	&"autoshot": {"size": 1.5, "light": 1.4, "petals": 4, "length": 0.9, "case": 0.070, "dia": 0.0205, "hull": true},
 	&"grenade": {"size": 1.1, "light": 1.0, "petals": 3, "length": 0.8},
 	&"rail": {"size": 1.1, "light": 1.2, "petals": 2, "length": 1.6},
 	# The Rail Rifle's own class (AwWeaponSound.WEAPONS) and the game's &"rail" (AwWeaponPack.SOUND_CLASSES) are one flash.
@@ -73,6 +73,10 @@ const FIRST_PERSON_LIGHT_MAX := 3.3
 const FIRST_PERSON_LIGHT_AHEAD := 0.15
 ## Metres a first-person flash light reaches when it cannot be limited to the view layer.
 const FIRST_PERSON_LIGHT_REACH := 1.0
+## Metres a rifle-sized flash light reaches (times the flash's size), and its energy per size. At 4.5 m and 2.2 a rifle's
+## flash washed the whole underside of an overhang orange on every shot (judge 2026-12-16); a real flash lights a metre or two round the gun.
+const FLASH_LIGHT_REACH := 1.8
+const FLASH_LIGHT_ENERGY := 1.4
 ## Metres behind another shooter's muzzle its flash light is checked from for a wall the gun pokes through.
 const LIGHT_GUN_LENGTH := 1.0
 const _NO_HIT: Dictionary = {}
@@ -233,15 +237,15 @@ func _flash_light(muzzle: Transform3D, size: float, profile: Dictionary, _parent
 	if _lights == null or flash_light_scale <= 0.0 or _lights_live() >= cap \
 			or _too_far(muzzle.origin, rules.light_distance):
 		return null
-	var energy := 2.2 * size * float(profile["light"]) / maxf(0.01, float(profile["size"])) * flash_light_scale
+	var energy := FLASH_LIGHT_ENERGY * size * float(profile["light"]) / maxf(0.01, float(profile["size"])) * flash_light_scale
 	# In first person the light sits a hand's width from the receiver: a launcher's 5.5 blew the whole gun out to cream (judge 2026-12-11).
 	if first_person:
 		energy = minf(energy, FIRST_PERSON_LIGHT_MAX * flash_light_scale)
 	var forward := -muzzle.basis.z.normalized()
 	var at := muzzle.origin + forward * (FIRST_PERSON_LIGHT_AHEAD if first_person else -0.05)
 	# First person without a view layer lights the world too: at 4.5 m it threw a big orange blob on the floor and walls
-	# away from the gun, read as a second flash. The gun and hands are inside a metre.
-	var reach := 4.5 * size
+	# away from the gun, read as a second flash. The gun and hands are inside a metre. See FLASH_LIGHT_REACH.
+	var reach := FLASH_LIGHT_REACH * size
 	# A long gun's own stock sits 0.8 m behind the muzzle: a profile "light_reach" keeps the orange off it (the LMG's stock went gold on every shot).
 	if profile.has("light_reach"):
 		reach = minf(reach, float(profile["light_reach"]))
