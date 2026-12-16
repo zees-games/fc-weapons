@@ -43,6 +43,17 @@ func _initialize() -> void:
 					zmax = maxf(zmax, p.z)
 					cnt += 1
 			print("  y[%.3f..%.3f] z[%.3f..%.3f] n=%d" % [y0, y1, zmin, zmax, cnt])
+		# And along Z: where the underside is at each station, to put a support hand on a fore-end.
+		for k in 16:
+			var z0 := all.position.z + all.size.z * k / 16.0
+			var z1 := z0 + all.size.z / 16.0
+			var ymin := INF
+			var ymax := -INF
+			for p in verts:
+				if p.z >= z0 and p.z < z1 + (0.0001 if k == 15 else 0.0):
+					ymin = minf(ymin, p.y)
+					ymax = maxf(ymax, p.y)
+			print("  z[%.3f..%.3f] y[%.3f..%.3f]" % [z0, z1, ymin, ymax])
 		scene.queue_free()
 	quit()
 

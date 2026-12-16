@@ -532,9 +532,11 @@ func _animate(fx: Dictionary, node: Node3D, through: float) -> void:
 			(node as OmniLight3D).light_energy = float(fx["energy"]) * (1.0 - through)
 		&"flash":
 			_follow(fx, node)
-			var grow := 1.0 + through * 0.6
+			# The core shrinks as it fades, with the petals: grown 1.6x and faded on a square it outlived them as a soft round
+			# orange ball three barrels wide, the late frames of every burst (FC judge, LMG and SMG "blob" flash, #22229).
+			var grow := 1.0 - through * 0.45
 			node.scale = Vector3.ONE * float(fx["size"]) * grow
-			node.transparency = through * through
+			node.transparency = through
 			var light: Variant = fx.get("light")
 			if light is OmniLight3D and is_instance_valid(light):
 				if fx.has("light_rel") and (fx["follow"] as Callable).is_valid():

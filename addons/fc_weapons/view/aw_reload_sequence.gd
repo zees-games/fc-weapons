@@ -575,6 +575,12 @@ func _t1(name: StringName) -> float:
 	return _t0(name) + float(_phase(name).get("w", 0.0))
 
 
+## Where in the reload the gun holds its new round, for a gun that shows it loaded (`rocket_muzzle`): the end of `seat`,
+## else the end of the reload.
+func loaded_from() -> float:
+	return _t1(&"seat") if not _phase(&"seat").is_empty() else 1.0
+
+
 func _mid(name: StringName) -> float:
 	return (_t0(name) + _t1(name)) * 0.5
 

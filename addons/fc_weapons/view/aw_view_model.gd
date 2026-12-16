@@ -215,6 +215,9 @@ func on_used(outcome: GSWeaponOutcome) -> void:
 	_pose.punch(outcome.recoil, outcome.recoil_signed)
 	if _belt != null and outcome.kind == GSWeaponOutcome.KIND_SHOT:
 		_belt.step()
+	if outcome.kind == GSWeaponOutcome.KIND_SHOT and loaded_round() != null:
+		# The round left: hidden at once, before the rig's next count says so.
+		set_rounds_in(0)
 	if outcome.kind == GSWeaponOutcome.KIND_SHOT:
 		_start_cycle(fire_interval)
 	match outcome.kind:
@@ -621,6 +624,7 @@ func _equip_stage(art: AwWeaponVisual, stage: int) -> void:
 			_muzzle = _measure_muzzle(art)
 		1:
 			_build_belt(art)
+			_build_loaded_round(art)
 		2:
 			_fit_sight_line(art)
 		3:

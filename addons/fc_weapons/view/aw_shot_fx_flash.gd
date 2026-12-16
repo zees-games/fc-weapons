@@ -172,7 +172,8 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 		_on_view_layer(node)
 		for petal in petals:
 			_on_view_layer(petal)
-	var fx := {"kind": &"flash", "life": 0.09 if first_person else 0.06, "size": across}
+	# As long as a petal at most in first person: a core left alone after the petals read as a light blob.
+	var fx := {"kind": &"flash", "life": 0.06 if first_person else 0.05, "size": across}
 	var light: OmniLight3D = null if _pack_drew else _flash_light(muzzle, size, profile, node)
 	if light != null:
 		fx["light"] = light

@@ -47,8 +47,66 @@ static func sub_tick(base: float, per_tick: float) -> float:
 	return maxf(next, minf(base, 0.0001))
 
 
+## The round loaded in a muzzle-loaded launcher (style `rocket_muzzle`), its booster in the tube and its warhead out of
+## the muzzle, the way the real one is carried loaded; null for any other gun. Without it the launcher looked the same
+## loaded or empty, and a reload showed nothing for its work.
+var _loaded_round: Node3D = null
+## Rounds in the gun as the rig last said ([method set_rounds_in]); -1 until it says, drawn loaded.
+var _rounds_in := -1
+
+
+## The rig's rounds-in-the-gun count, every tick: the loaded round shows only while there is one.
+func set_rounds_in(rounds: int) -> void:
+	_rounds_in = rounds
+	_show_loaded_round()
+
+
+## The loaded round on the gun in hand, or null. Looked up again after a switch: a gun kept from an earlier equip comes
+## back whole with its round, its stages (and so [method _build_loaded_round]) not run again.
+func loaded_round() -> Node3D:
+	if _loaded_round == null or not is_instance_valid(_loaded_round) or _loaded_round.get_parent() != _weapon:
+		_loaded_round = _weapon.get_node_or_null(^"LoadedRound") as Node3D if _weapon != null else null
+	return _loaded_round
+
+
+func _build_loaded_round(art: AwWeaponVisual) -> void:
+	_loaded_round = null
+	if art == null or _weapon == null or ReloadSequence.style_of(art) != &"rocket_muzzle":
+		return
+	var rocket := preload("aw_reload_parts.gd").build(StringName(str(art.reload.get("round", "rocket"))))
+	if rocket == null:
+		return
+	rocket.name = "LoadedRound"
+	# Built along its own +Y with the nozzle at the origin: turned to point out of the muzzle (-Z), and set back so the
+	# booster (its first 19 cm) is in the tube and only the warhead stands out. The gun is modelled in metres (`prop_real`).
+	rocket.transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), _muzzle + Vector3(0.0, 0.0, LOADED_ROUND_INSET))
+	_weapon.add_child(rocket)
+	# Built after the gun was dressed onto the view layer, as the belt is: left on layer 1, other cameras saw it.
+	if view_layer > 0:
+		for node in rocket.find_children("*", "VisualInstance3D", true, false):
+			(node as VisualInstance3D).layers = 1 << (view_layer - 1)
+	_loaded_round = rocket
+	_show_loaded_round()
+
+
+## How far behind the muzzle the loaded round's nozzle sits: the booster's length, so the warhead starts at the muzzle.
+const LOADED_ROUND_INSET := 0.19
+
+
+## Drawn while the gun holds a round and no reload is carrying one: in a reload, from the moment the hand has seated it.
+func _show_loaded_round() -> void:
+	var drawn := loaded_round()
+	if drawn == null:
+		return
+	var shown := _rounds_in != 0
+	if _seq != null and _reload_fraction > 0.0 and _reload_fraction < 1.0:
+		shown = _reload_fraction >= _seq.loaded_from()
+	drawn.visible = shown
+
+
 func _apply_reload(f: float) -> void:
 	_reload_fraction = f
+	_show_loaded_round()
 	if _seq != null:
 		if _reload_fraction > 0.0:
 			_seq_ran = true

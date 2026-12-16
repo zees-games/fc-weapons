@@ -7,6 +7,8 @@ const MIN_GROW := 0.001
 const COUNT := 6
 ## Rounds per second the belt can be pulled at: a gun firing faster than this shows a belt at its limit, not a blur.
 const MAX_RATE := 14.0
+## How far each round's tip turns in toward the feed tray, about the gun's up axis.
+const BELT_CANT_DEGREES := -14.0
 ## Sides of every lathed part: round enough that a close-up shows no flats, cheap enough for six instances.
 const SIDES := 16
 
@@ -25,8 +27,9 @@ func build(from: Vector3, to: Vector3) -> void:
 	for i in COUNT:
 		var node := MeshInstance3D.new()
 		node.mesh = mesh
-		# A belt's rounds lie side by side, parallel to the bore, tips forward (-Z); turned across the run they fan out sideways.
-		node.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+		# A belt's rounds lie side by side, tips forward (-Z); turned across the run they fan out sideways. Canted toward the
+		# tray so the eye sees their sides: square to the bore, only the bases showed, a column of brass discs (FC judge, #22229).
+		node.rotation_degrees = Vector3(-90.0, BELT_CANT_DEGREES, 0.0)
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node)
 		_rounds.append(node)
@@ -68,7 +71,7 @@ func _place() -> void:
 
 
 ## One cartridge on its link, along +Y with the base at the origin side: a brass case (rim, body, shoulder, neck), a
-## copper-jacketed ogive bullet and a steel link band. An ArrayMesh with three surfaces: the sight cut walks every mesh
+## copper-jacketed ogive bullet and a steel link band. An ArrayMesh with four surfaces (a primer too): the sight cut walks every mesh
 ## under the gun and cannot read a primitive one.
 static func _round_mesh() -> ArrayMesh:
 	var mesh := ArrayMesh.new()
@@ -88,9 +91,14 @@ static func _round_mesh() -> ArrayMesh:
 	bullet_profile.append(Vector2(0.0400, 0.0))
 	var link_profile: Array[Vector2] = [
 		Vector2(-0.0140, 0.0061), Vector2(-0.0140, 0.0073), Vector2(-0.0040, 0.0073), Vector2(-0.0040, 0.0061)]
-	_lathe(mesh, case_profile, Color(0.86, 0.62, 0.2), 0.9, 0.28)
-	_lathe(mesh, bullet_profile, Color(0.62, 0.34, 0.2), 0.85, 0.32)
-	_lathe(mesh, link_profile, Color(0.42, 0.44, 0.47), 0.95, 0.45)
+	# The primer: a darker disc proud of the case head, so a base seen end-on reads as a cartridge, not a coin.
+	var primer_profile: Array[Vector2] = [Vector2(-0.0312, 0.0), Vector2(-0.0312, 0.0024)]
+	# Half metallic: with no reflection probe in the view a fully metallic brass draws as one flat colour; a diffuse
+	# share keeps the lathe's shading (FC judge: "flat, unshaded bright yellow ovals", #22229).
+	_lathe(mesh, case_profile, Color(0.80, 0.58, 0.22), 0.45, 0.34)
+	_lathe(mesh, primer_profile, Color(0.55, 0.50, 0.42), 0.4, 0.4)
+	_lathe(mesh, bullet_profile, Color(0.62, 0.34, 0.2), 0.45, 0.36)
+	_lathe(mesh, link_profile, Color(0.30, 0.31, 0.33), 0.5, 0.5)
 	return mesh
 
 

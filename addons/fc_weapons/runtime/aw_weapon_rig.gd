@@ -465,6 +465,9 @@ func _update_presentation(tick: int) -> void:
 	if _view != null:
 		_view.on_deploy(_deploy_fraction(tick), _deploy_per_tick())
 		_view.on_reload(_reload_fraction(tick), 1.0 / float(maxi(_reload_ticks, 1)))
+		var held := arsenal.current()
+		if held != null and _view.has_method(&"set_rounds_in"):
+			_view.set_rounds_in(held.magazine)
 		charge_shown = _charge_fraction(tick, def)
 		_view.on_charge(charge_shown)
 

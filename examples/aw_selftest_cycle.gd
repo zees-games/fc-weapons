@@ -90,6 +90,7 @@ func run() -> void:
 	suite._check("the sniper's handle turns up before the bolt slides, stays up through the stroke and turns down after it closes, square at rest and down before the hand lets go (turn before slide %.1f deg, turn at rearmost %.1f deg, slide while turning %.3f m, rest %s, turn once the hand lets go %.1f deg)" % [lift.early, lift.mid, lift.slide_early, lift.square, lift.turned_at_release],
 		lift.early > 50.0 and lift.mid > 55.0 and lift.slide_early < 0.005 and lift.square and lift.turned_at_release < 0.5)
 	_check_shown_after_shot()
+	_check_loaded_round()
 	var belt: Node3D = load("res://addons/fc_weapons/view/aw_belt_feed.gd").new()
 	suite.add_child(belt)
 	belt.build(Vector3.ZERO, Vector3(0.0, 0.0, -0.3))
@@ -284,6 +285,38 @@ func _shown_after_shot() -> Dictionary:
 	out.home = bolt.transform.is_equal_approx(rest) and view._aim_node.transform.origin.is_equal_approx(gun_rest)
 	view.queue_free()
 	return out
+
+
+## The launcher shows its loaded rocket's warhead out of the muzzle, the real tube's tell: gone with the shot, back once a
+## reload has seated the next. The judge saw it the same loaded or empty (launcher D4).
+func _check_loaded_round() -> void:
+	var view := AwViewModel.new()
+	view.show_arms = false
+	suite.add_child(view)
+	var art := AwWeaponVisual.make(&"launcher")
+	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[&"launcher"])
+	view.equip(art)
+	var rocket: Node3D = view.loaded_round()
+	var out := rocket != null and rocket.visible
+	var nose := rocket.transform * Vector3(0.0, 0.43, 0.0) if rocket != null else Vector3.ZERO
+	var tail := rocket.transform.origin if rocket != null else Vector3.ZERO
+	var muzzle_z: float = view._muzzle.z
+	var shot := GSWeaponOutcome.of(GSWeaponOutcome.KIND_SHOT)
+	shot.used = true
+	view.on_used(shot)
+	var gone := rocket != null and not rocket.visible
+	view.on_reload_begin(0, 1)
+	var seated: float = view._seq.loaded_from() if view._seq != null else -1.0
+	view.on_reload(seated * 0.5)
+	var mid_hidden := rocket != null and not rocket.visible
+	view.on_reload(minf(seated + 0.02, 0.99))
+	var back := rocket != null and rocket.visible
+	view.on_reload(1.0)
+	view.set_rounds_in(1)
+	var after := rocket != null and rocket.visible
+	suite._check("the launcher draws its loaded rocket with the warhead out of the muzzle and the booster in the tube (nose z %.3f, tail z %.3f, muzzle z %.3f), hides it on the shot (%s) and through the reload until the round is seated at %.2f (%s), then shows it (%s, after %s)" % [nose.z, tail.z, muzzle_z, gone, seated, mid_hidden, back, after],
+		out and nose.z < muzzle_z - 0.15 and tail.z > muzzle_z + 0.1 and gone and seated > 0.3 and seated < 1.0 and mid_hidden and back and after)
+	view.queue_free()
 
 
 func _check_knobs(bolts: Array) -> void:
