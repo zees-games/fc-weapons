@@ -253,6 +253,9 @@ func _shot_fx_drawn_case(holder: Node3D) -> void:
 		landed = (fx._shells[1]["node"] as Node3D).scale.y / (fx._shells[0]["node"] as Node3D).scale.y
 		ok = is_equal_approx(landed, 1.0)
 	_check("a case from a gun drawn twice life size is drawn and thrown at twice the scale, and lands life size (%.2f)" % landed, ok)
+	# Shaded brass, never a glowing bar (judge 2026-12-16, lmg D3: "flat glowing yellow bars").
+	var brass := (fx._shells[0]["node"] as MeshInstance3D).material_override as StandardMaterial3D if fx.shell_count() > 0 else null
+	_check("a case is shaded metal brass, not emissive", brass != null and not brass.emission_enabled and brass.metallic >= 0.5)
 	fx.free()
 
 

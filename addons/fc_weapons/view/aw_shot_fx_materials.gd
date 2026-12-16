@@ -98,21 +98,23 @@ static func _shell_mesh_unit() -> CylinderMesh:
 		_shell_mesh.top_radius = 0.5
 		_shell_mesh.bottom_radius = 0.5
 		_shell_mesh.height = 1.0
-		_shell_mesh.radial_segments = 6
+		_shell_mesh.radial_segments = 10
 		_shell_mesh.rings = 0
 	return _shell_mesh
 
 
-## Brass: lit, a little metallic, and a touch emissive so it still reads in shade.
+## Brass: lit and metallic, shaded along the tube.
 static func _brass_mat() -> StandardMaterial3D:
 	if _brass_material == null:
 		_brass_material = StandardMaterial3D.new()
-		_brass_material.albedo_color = Color(0.85, 0.62, 0.22)
-		_brass_material.metallic = 0.6
-		_brass_material.roughness = 0.35
-		_brass_material.emission_enabled = true
-		_brass_material.emission = Color(0.5, 0.33, 0.1)
-		_brass_material.emission_energy_multiplier = 0.25
+		# No emission: a glowing case read as a flat yellow bar, not brass (FC judge 2026-12-16, lmg D3). Rim light
+		# gives the tube its shaded edge in shade instead.
+		_brass_material.albedo_color = Color(0.72, 0.52, 0.2)
+		_brass_material.metallic = 0.75
+		_brass_material.roughness = 0.32
+		_brass_material.rim_enabled = true
+		_brass_material.rim = 0.35
+		_brass_material.rim_tint = 0.8
 	return _brass_material
 
 
