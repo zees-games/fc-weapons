@@ -492,6 +492,7 @@ func _finish() -> void:
 		left_keys.append([1.0, fore, Vector3.ZERO])
 		right_keys.append([1.0, Vector3.ZERO, Vector3.ZERO])
 		gun_keys.append([1.0, Vector3.ZERO, Vector3.ZERO])
+	_drop_held_keys()
 	_bound_turns()
 	for prop: Dictionary in props:
 		for s: Array in prop.segments:
@@ -499,6 +500,18 @@ func _finish() -> void:
 			s[1] = clampf(float(s[1]) / total, 0.0, 1.0)
 	if own_out.size() == 2:
 		own_out = [float(own_out[0]) / total, float(own_out[1]) / total]
+
+
+## A run of phases that hold one gun pose writes one key per phase, and the curve through those equal keys slows to nothing at each
+## (the smg's gun eased up, dipped and sped again around 0.3 s). Only the first and last key of a run are kept: the gun arrives, stays,
+## and leaves, and the phases' own times (rounds, props, hands) are untouched, being in their own key lists.
+func _drop_held_keys() -> void:
+	for i in range(gun_keys.size() - 2, 0, -1):
+		var k: Array = gun_keys[i]
+		var before: Array = gun_keys[i - 1]
+		var after: Array = gun_keys[i + 1]
+		if k[1] == before[1] and k[2] == before[2] and k[1] == after[1] and k[2] == after[2]:
+			gun_keys.remove_at(i)
 
 
 ## With the reload's length known, a key the gun cannot reach at [constant TURN_RATE] is drawn back toward the key

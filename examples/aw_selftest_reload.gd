@@ -87,6 +87,7 @@ func cues() -> void:
 	_rear_tube(rows)
 	_grenade_launcher_swing(rows)
 	_turn_rate(rows)
+	_smooth_turn(rows[&"smg"])
 	var have := 0
 	for cue in ReloadCues.all_cues():
 		if GSWeaponSound.count(StringName("cue_%s" % cue)) > 0:
@@ -195,6 +196,36 @@ func _grenade_launcher_swing(rows: Dictionary) -> void:
 ## The shotgun's single-shell top-up runs 0.3 s and rolled the gun 66 degrees in three frames (20 a frame at 60 fps):
 ## with the reload's length handed in, every gun's motion, a tube's top-up, three shells and a full load, turns at most
 ## 12 degrees a 60 fps frame. Without a length the keys are the written ones.
+## The gun's arrival at the magazine pose does not stutter: after its turn speed peaks, the speed falls without rising again for the first
+## second of the smg's reload (the old keys eased up, dipped and sped again about 0.3 s in, a kink a player saw as a hitch).
+const TURN_RISE_MAX := 0.05
+
+
+func _smooth_turn(row: Dictionary) -> void:
+	var Keys := preload("../addons/fc_weapons/view/aw_weapon_pose_keys.gd")
+	var art := AwWeaponVisual.make(&"smg")
+	AwArtDress.apply(art, row)
+	var anchors := ReloadSequence.anchors_for(Vector3.ZERO, Vector3(0, 0, -0.3), Vector3(0, 0, -0.6), null, art.reload.get("anchors", {}), Transform3D.IDENTITY)
+	var seq := ReloadSequence.new()
+	seq.compose(art, anchors, 8, 0, 0.0, 2.5)
+	var steps: Array[float] = []
+	var prev := Quaternion.IDENTITY
+	for f in 61:
+		var q := Basis.from_euler(Keys.sample_field(seq.gun_keys, float(f) / 150.0, 2) * (PI / 180.0)).get_rotation_quaternion()
+		if f > 0:
+			steps.append(rad_to_deg(prev.angle_to(q)))
+		prev = q
+	var peak := steps.find(steps.max())
+	var rise := 0.0
+	var at := 0.0
+	for f in range(peak + 1, steps.size()):
+		if steps[f] - steps[f - 1] > rise:
+			rise = steps[f] - steps[f - 1]
+			at = float(f + 1) / 60.0
+	suite._check("the smg's reload settles the gun into its pose without a kink: after the turn speed peaks it never rises again in the first 1.0 s by more than %.2f degrees a frame (worst %.3f at %.2f s)" % [TURN_RISE_MAX, rise, at],
+		rise <= TURN_RISE_MAX)
+
+
 func _turn_rate(rows: Dictionary) -> void:
 	var Keys := preload("../addons/fc_weapons/view/aw_weapon_pose_keys.gd")
 	var fast: Array[String] = []
