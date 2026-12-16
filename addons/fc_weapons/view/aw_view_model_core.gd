@@ -69,7 +69,7 @@ var _belt: Node3D = null
 
 ## The energy of the view model's own key light, which turns with the camera and lights only the view model. 0 builds none.
 ## The world's sun is fixed, so turning round leaves the gun lit by ambient alone; a key light keeps its side lit the same way.
-@export_range(0.0, 4.0, 0.05) var view_light_energy: float = 0.3
+@export_range(0.0, 4.0, 0.05) var view_light_energy: float = 0.9
 
 ## Where that light comes from, as Euler degrees of the light's own rotation in the camera's
 ## space: above, behind and to the left, so it rakes across the right side the hold shows.
