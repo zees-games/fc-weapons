@@ -246,7 +246,13 @@ func _shot_fx_drawn_case(holder: Node3D) -> void:
 		var drawn: Dictionary = fx._shells[1]
 		var ratio: float = (drawn["node"] as Node3D).scale.y / (life["node"] as Node3D).scale.y
 		ok = is_equal_approx(ratio, 2.0) and is_equal_approx(float(drawn["gravity"]), 2.0 * float(life["gravity"]))
-	_check("a case from a gun drawn twice life size is drawn and thrown at twice the scale", ok)
+	# Landed, it is life size: kept at 2x on the floor it read 3-4x a belt round from outside (judge 2026-12-16).
+	var landed := 0.0
+	if ok:
+		fx._advance_shells(AwShotFx.SHELL_SHRINK_TO + 0.05)
+		landed = (fx._shells[1]["node"] as Node3D).scale.y / (fx._shells[0]["node"] as Node3D).scale.y
+		ok = is_equal_approx(landed, 1.0)
+	_check("a case from a gun drawn twice life size is drawn and thrown at twice the scale, and lands life size (%.2f)" % landed, ok)
 	fx.free()
 
 

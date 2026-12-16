@@ -68,12 +68,17 @@ const SOUND_CLASSES := {
 ## but give the camera a smaller share, because the camera already follows the bullets' own climb.
 ## The most a sidearm's drawn gun climbs per shot, degrees (see the revolver row).
 const SIDEARM_KICK_MAX := 3.5
+## The magnum's own cap: one heavy shot, seen, not a rake.
+const REVOLVER_KICK_MAX := 4.0
 const VIEW_FEEL_AUTO := {&"view_kick_pitch": 10.0, &"view_kick_min": 2.5, &"view_camera_share": 0.12}
 const VIEW_FEEL := {
 	## A sidearm is held out ahead of the eye with its bore running into the screen, so a pitch about the grip reads three times
 	## as steep: a 9 degree climb raked the revolver's barrel 25-45 degrees on screen in the real match (judge 2026-12-16).
 	## The drawn climb is capped at [constant SIDEARM_KICK_MAX] and the camera carries the weight of a heavy shot instead.
-	&"revolver": {&"view_kick_pitch": 7.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.012, &"view_kick_back_max": 0.07, &"view_kick_response": 10.0, &"view_kick_min": SIDEARM_KICK_MAX, &"view_kick_min_back": 0.016, &"view_kick_max": SIDEARM_KICK_MAX, &"view_camera_share": 1.3},
+	## At the 3.5 degree cap with a 0.016 m shove and a fast settle the magnum's shot read as no recoil at all (judge, rm5 2026-12-16):
+	## it climbs to [constant REVOLVER_KICK_MAX] (the suite's 4 degree cap, about 12 on screen), shoves back twice as
+	## far, settles slower so it is seen over several 60 fps frames, and the camera takes a bigger share.
+	&"revolver": {&"view_kick_pitch": 7.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.026, &"view_kick_back_max": 0.09, &"view_kick_response": 7.0, &"view_kick_min": REVOLVER_KICK_MAX, &"view_kick_min_back": 0.032, &"view_kick_max": REVOLVER_KICK_MAX, &"view_camera_share": 2.2},
 	&"derringer": {&"view_kick_pitch": 6.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.008, &"view_kick_back_max": 0.06, &"view_kick_response": 16.0, &"view_kick_max": SIDEARM_KICK_MAX, &"view_camera_share": 1.0},
 	&"pistol": {&"view_kick_max": SIDEARM_KICK_MAX},
 	&"machine_pistol": {&"view_kick_pitch": 10.0, &"view_kick_min": 2.5, &"view_kick_max": SIDEARM_KICK_MAX, &"view_camera_share": 0.12},

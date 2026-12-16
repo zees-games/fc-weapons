@@ -121,6 +121,7 @@ func _support_in_view() -> void:
 	suite._check("the hip support hand is drawn in view, on a wide gun's camera-facing flank (%s: want y <= 0.821, the grenade launcher's 0.02 nearer the centre than its old hold, the rifle's unchanged)" % [at],
 		gl_new.y <= 0.821 and gl_new.x <= gl_old.x - 0.02 and gl_old.y > 0.821 and rifle_new.y <= 0.821 and rifle_new.distance_to(rifle_old) < 0.002)
 	_support_in_game_lens()
+	_support_long_guns()
 	_launcher_fill()
 	_launcher_tone()
 	_launcher_support()
@@ -135,6 +136,18 @@ func _support_in_game_lens() -> void:
 	var grip := _last_grip
 	suite._check("grenade launcher at the hip under the game's %.1f-degree camera: support target %s unlifted (want y <= 0.8), grip hand %s (want y <= 0.95: the palm in frame)" % [GAME_FOV, fore, grip],
 		fore.y <= 0.8 and grip.y <= 0.95 and fore.x < 1.0 and grip.x < 1.0)
+
+
+## Under the game's camera the rifle, LMG and SMG support hands land on screen with room for the hand round them (FC judge
+## refill B: "no support hand" on all three). The hand's occlusion behind the handguard is people_selftest's check.
+func _support_long_guns() -> void:
+	var at := {}
+	var ok := true
+	for id: StringName in [&"rifle", &"lmg", &"smg"]:
+		var p := _support_on_screen(id, 0.18, GAME_FOV)
+		at[id] = p
+		ok = ok and p.x > 0.05 and p.x < 0.95 and p.y > 0.05 and p.y < 0.9
+	suite._check("rifle, LMG and SMG support hands are drawn on screen at the hip under the game's camera (%s: want 0.05 to 0.95 across, 0.05 to 0.9 down)" % [at], ok)
 
 
 ## The game's camera: 100 degrees across at 4:3.
