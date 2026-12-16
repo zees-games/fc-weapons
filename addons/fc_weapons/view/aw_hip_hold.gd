@@ -37,7 +37,63 @@ static func sized(art: AwWeaponVisual, rules: AwAdsRules, depth: float, fov: flo
 		fit(out, box, Vector2(want.x, want.y), want.z, clear, roll, zero, lean, depth, fov, across)
 		var cover := rules.hip_cover_for(art.id) if rules != null else Vector2(float(AwAdsRules.SPECS["hip_cover_w"]["default"]), float(AwAdsRules.SPECS["hip_cover_h"]["default"]))
 		covered(out, box, cover, depth, fov, across)
+		var keep := rules.hip_grip_most_for(art.id) if rules != null else Vector2(float(AwAdsRules.SPECS["hip_grip_most_x"]["default"]), float(AwAdsRules.SPECS["hip_grip_most_y"]["default"]))
+		var hands: Array[Vector3] = [hand_point(art, box)]
+		if art.support_grip.is_finite():
+			hands.append(art.support_grip)
+		grip_kept(out, hands, keep, depth, fov)
 	return out
+
+
+## Where [param art]'s firing hand closes, in the model's own space: its grip socket, else the point
+## `AwHandReach.measure` takes from the model's [param box] (a share along and up the bounds).
+static func hand_point(art: AwWeaponVisual, box: AABB) -> Vector3:
+	if art.grip_socket.is_finite():
+		return art.grip_socket
+	if box.size.length() <= 0.0:
+		return Vector3.ZERO
+	# The model's -Z is forward: along runs from its rear (largest Z) to its front.
+	var rear := box.position.z + box.size.z
+	return Vector3(0.0, box.position.y + box.size.y * art.grip_up, lerpf(rear, box.position.z, art.grip_along))
+
+
+## Draws [param out] smaller about its hip muzzle (which stays put) until every one of [param hands] (model space: the firing
+## hand's grip, the support hand's) is drawn no further right or down than [param most] (0..1 screen, y down; 0 = no
+## limit) through the hands' lens. The fit places the model's origin; a grip below and behind it was drawn under the bottom edge and the support hand alone read as the grip hand.
+static func grip_kept(out: AwWeaponVisual, hands: Array[Vector3], most: Vector2, depth: float, fov: float = FIT_FOV) -> void:
+	if (most.x <= 0.0 and most.y <= 0.0) or kept_hand(out, hands, most, depth, fov):
+		return
+	var scale := out.view_scale
+	var offset := out.view_offset
+	var muzzle := out.hip_muzzle()
+	# Shrunk about the muzzle the hand also goes deeper, so it moves further on screen than its share: the largest size that
+	# keeps it in, found by halving (a ratio step overshot the rifle from y 0.97 to 0.82).
+	var lo := 0.2
+	var hi := 1.0
+	for i in 14:
+		var k := (lo + hi) * 0.5
+		out.view_scale = scale * k
+		out.view_offset = offset
+		out.view_offset += muzzle - out.hip_muzzle()
+		if kept_hand(out, hands, most, depth, fov):
+			lo = k
+		else:
+			hi = k
+	out.view_scale = scale * lo
+	out.view_offset = offset
+	out.view_offset += muzzle - out.hip_muzzle()
+	# Shrunk about a far muzzle the grip went further out: the same picture, nearer.
+	nearer(out, GRIP_FAR, depth)
+
+
+## Whether every one of [param hands] on [param out] is drawn within [param most] (0 = no limit on that axis).
+static func kept_hand(out: AwWeaponVisual, hands: Array[Vector3], most: Vector2, depth: float, fov: float) -> bool:
+	var xf := out.view_transform()
+	for p in hands:
+		var at := screen_point(xf * p, fov, depth)
+		if (most.x > 0.0 and at.x > most.x) or (most.y > 0.0 and at.y > most.y):
+			return false
+	return true
 
 
 ## A grenade drawn so its longest side is the rules' `thrown_span`, whatever model the table or a pack gives it.

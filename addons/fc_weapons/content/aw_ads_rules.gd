@@ -79,6 +79,13 @@ const SPECS := {
 	# 0.59 of the height, over the HUD's column.
 	"hip_cover_w": {"default": 0.42, "min": 0.0, "max": 1.0},
 	"hip_cover_h": {"default": 0.5, "min": 0.0, "max": 1.0},
+	# The furthest right and down (0..1 screen, y down) the firing hand's grip point (the row's grip socket, else its measured
+	# grip) is drawn at the hip; past it the gun is drawn smaller about its muzzle (`AwHipHold.grip_kept`). 0 = no limit.
+	# The fit places the model's origin, not the hand: a rifle's grip socket sits below and behind it, and at 1.7x life size the
+	# rifle, SMG and shotgun drew their firing hand at y 1.06-1.15, under the bottom edge, so the one glove in view was the
+	# support hand and the judge read it as the grip hand ("no support hand", 2026-12-16).
+	"hip_grip_most_x": {"default": 0.92, "min": 0.0, "max": 1.2},
+	"hip_grip_most_y": {"default": 0.97, "min": 0.0, "max": 1.2},
 	# The hands' lens (vertical degrees) the menu's authored `viewmodel_fov` draws at, and the lens the hip place is fitted
 	# under: the reference hip view, 65 degrees across a 4:3 frame (51 vertical). Under the 90-degree lens the poses were first
 	# written at, a short gun drawn long enough had to sit a quarter metre from the eye, and the steep perspective there drew
@@ -385,6 +392,11 @@ func hip_fit_muzzle_x_for(id: StringName) -> float:
 ## The most of the frame (width, height) [param id]'s fitted gun covers at the hip; 0 = no limit (see `hip_cover_*` in [constant SPECS]).
 func hip_cover_for(id: StringName) -> Vector2:
 	return Vector2(float(value_for(id, "hip_cover_w")), float(value_for(id, "hip_cover_h")))
+
+
+## The furthest right and down [param id]'s firing hand is drawn at the hip; 0 = no limit (see `hip_grip_most_*` in [constant SPECS]).
+func hip_grip_most_for(id: StringName) -> Vector2:
+	return Vector2(float(value_for(id, "hip_grip_most_x")), float(value_for(id, "hip_grip_most_y")))
 
 
 ## How far in front of the eye [param id]'s fitted box stays (see `hip_fit_clear` in [constant SPECS]).

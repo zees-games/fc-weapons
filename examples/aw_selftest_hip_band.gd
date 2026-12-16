@@ -77,10 +77,12 @@ func _band(label: String, rules: AwAdsRules, depth_comp: float) -> void:
 		var rect := screen_box(sized, box, fov, depth)
 		var centre := rect.get_center()
 		var muzzle := project(sized.hip_muzzle(), fov, depth)
-		var grip := project(sized.view_offset, fov, depth)
+		# The firing hand's grip as drawn (the fit places the model's origin; a rifle's grip socket is below and behind it).
+		var grip := project(sized.view_transform() * HipHold.hand_point(art, box), fov, depth)
 		var length := Vector2((muzzle.x - grip.x) * ASPECT, muzzle.y - grip.y).length()
 		measured += 1
-		slope[role] = rad_to_deg(atan2(-(muzzle.y - grip.y), -(muzzle.x - grip.x) * ASPECT))
+		var origin := project(sized.view_offset, fov, depth)
+		slope[role] = rad_to_deg(atan2(-(muzzle.y - origin.y), -(muzzle.x - origin.x) * ASPECT))
 		if not (centre.x > 0.5 and centre.y > 0.5):
 			off_quadrant.append("%s (%.2f, %.2f; grip %.2f m ahead, nearest corner %.2f, top %.2f)" % [role, centre.x, centre.y, -sized.view_offset.z, nearest(sized, box) - depth, rect.position.y])
 		if length < LENGTH_MIN or length > LENGTH_MAX:
