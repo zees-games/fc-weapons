@@ -264,6 +264,21 @@ func _turn_rate(rows: Dictionary) -> void:
 		runs > 0 and fast.is_empty() and unbounded > 12.0)
 
 
+## The first-person-hand check of a `show_turn` row: "" when the new magazine is held turned and unwound before the well, else what it measured.
+func _show_turn_miss(seq: ReloadSequence, art: AwWeaponVisual) -> String:
+	# A thin magazine is held turned while the hand brings it up, and turned back before it meets the well.
+	var st: Array = art.reload.show_turn
+	# The new magazine's first segment is the hand bringing it up: sample early in it and at its end.
+	var own_props: Array = seq.props.filter(func(p: Dictionary) -> bool: return p.get("own", false))
+	var lift: Array = own_props[1].segments[0]
+	var t_rise := [lerpf(float(lift[0]), float(lift[1]), 0.1), float(lift[1]) - 0.0005]
+	var held: Vector3 = seq.props_at(t_rise[0]).filter(func(e: Dictionary) -> bool: return e.own)[1].turn
+	var met: Vector3 = seq.props_at(t_rise[1]).filter(func(e: Dictionary) -> bool: return e.own)[1].turn
+	if absf(held.y) < 0.5 * absf(float(st[1])) or absf(met.y) > 1.0:
+		return "held %.1f met %.1f" % [held.y, met.y]
+	return ""
+
+
 ## A magazine reload drops the old magazine on every reload by default (`cl_vm_reload_drop` 1) and works the action
 ## only when empty (`cl_vm_reload_charge` 0); both on, every reload does both; the new magazine ends in its well, unturned,
 ## and the old and the new are never in sight together.
@@ -317,16 +332,9 @@ func drop_charge() -> void:
 						both.append("%s/%d at %.3f" % [role, left, float(k) / 400.0])
 						break
 				if art.reload.has("show_turn"):
-					# A thin magazine is held turned while the hand brings it up, and turned back before it meets the well.
-					var st: Array = art.reload.show_turn
-					# The new magazine's first segment is the hand bringing it up: sample early in it and at its end.
-					var own_props: Array = seq.props.filter(func(p: Dictionary) -> bool: return p.get("own", false))
-					var lift: Array = own_props[1].segments[0]
-					var t_rise := [lerpf(float(lift[0]), float(lift[1]), 0.1), float(lift[1]) - 0.0005]
-					var held: Vector3 = seq.props_at(t_rise[0]).filter(func(e: Dictionary) -> bool: return e.own)[1].turn
-					var met: Vector3 = seq.props_at(t_rise[1]).filter(func(e: Dictionary) -> bool: return e.own)[1].turn
-					if absf(held.y) < 0.5 * absf(float(st[1])) or absf(met.y) > 1.0:
-						shown_turn.append("%s/%d held %.1f met %.1f" % [role, left, held.y, met.y])
+					var miss := _show_turn_miss(seq, art)
+					if miss != "":
+						shown_turn.append("%s/%d %s" % [role, left, miss])
 				if always and left == 30 and float(art.reload.get("rock", 0.0)) > 0.0:
 					var out_end := 0.0
 					for p: Dictionary in seq.phases:

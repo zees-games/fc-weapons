@@ -188,9 +188,14 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 		if light != null:
 			fx["light_rel"] = muzzle.affine_inverse() * light.global_transform
 	_add(node, fx)
+	_add_petals(petals, muzzle, profile, follow if first_person else Callable())
+
+
+## Registers each of [param petals] as a short-lived effect; with a valid [param follow] it rides the muzzle like the flash.
+func _add_petals(petals: Array[MeshInstance3D], muzzle: Transform3D, profile: Dictionary, follow: Callable) -> void:  # perf-lint: allow untyped_array the petals fill the caller typed list
 	for petal in petals:
-		var pfx := {"kind": &"petal", "life": float(profile.get("petal_life", 0.05)), "hold": float(profile.get("petal_hold", 0.0))}
-		if first_person and follow.is_valid():
+		var pfx := {"kind": &"petal", "life": float(profile.get("petal_life", 0.05)), "hold": float(profile.get("petal_hold", 0.0))}  # perf-lint: allow alloc one effect row per petal, as before
+		if follow.is_valid():
 			pfx["follow"] = follow
 			pfx["rel"] = muzzle.affine_inverse() * petal.global_transform
 		_add(petal, pfx)
@@ -198,7 +203,7 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 
 ## A shotgun's star ([constant FLASH] `fan`): petals splayed off the bore all round the muzzle, each facing back along it so the shooter sees
 ## them whole, appended to [param petals].
-func _fan_petals(petals: Array[MeshInstance3D], muzzle: Transform3D, forward: Vector3, size: float, profile: Dictionary) -> void:
+func _fan_petals(petals: Array[MeshInstance3D], muzzle: Transform3D, forward: Vector3, size: float, profile: Dictionary) -> void:  # perf-lint: allow untyped_array the petals fill the caller typed list
 	var count := int(profile.get("fan", 0))
 	if count <= 0:
 		return

@@ -235,7 +235,7 @@ func _magazine(part: StringName, pistol: bool) -> void:
 	var well: Vector3 = _anchors[&"well"]
 	own_out = [_t0(&"mag_out"), _t1(&"seat")]
 	# Out: rocked about its lug while the hand draws it down, then dropped from the hand or carried to the pouch.
-	var old_track: Array = [[_t0(&"mag_out"), _t1(&"mag_out"), "from", well, 0, Vector3.ZERO, rock]]
+	var old_track: Array = [[_t0(&"mag_out"), _t1(&"mag_out"), "from", well, 0, Vector3.ZERO, rock]]  # perf-lint: allow untyped_array key rows mix time, position and rotation
 	if dropped:
 		old_track.append([_t0(&"drop"), minf(_t0(&"drop") + 0.12, _mid(&"pouch")), "drop", Vector3.ZERO, 0, rock, rock])
 	else:
@@ -244,7 +244,7 @@ func _magazine(part: StringName, pistol: bool) -> void:
 	# In: fetched, raised nose first, hooked into the well and rocked home so it ends exactly where it sits. A thin magazine
 	# seen from behind is only its back edge (the SMG's 5 cm read as a sliver in the hand, FC judge 2026-12-16): the row's
 	# `show_turn` holds it turned in the hand and unwinds it by the time it meets the well.
-	var st: Array = _spec.get("show_turn", [0.0, 0.0, 0.0])
+	var st: Array = _spec.get("show_turn", [0.0, 0.0, 0.0])  # perf-lint: allow untyped_array key rows mix time, position and rotation
 	var show := rock + Vector3(float(st[0]), float(st[1]), float(st[2]))
 	props.append({"part": part, "own": true, "segments": [
 		[_mid(&"pouch") + 0.02, _t1(&"rise"), "hand", Vector3.ZERO, 0, show, rock],
@@ -516,9 +516,9 @@ func _finish() -> void:
 ## and leaves, and the phases' own times (rounds, props, hands) are untouched, being in their own key lists.
 func _drop_held_keys() -> void:
 	for i in range(gun_keys.size() - 2, 0, -1):
-		var k: Array = gun_keys[i]
-		var before: Array = gun_keys[i - 1]
-		var after: Array = gun_keys[i + 1]
+		var k: Array = gun_keys[i]  # perf-lint: allow untyped_array key rows mix time, position and rotation
+		var before: Array = gun_keys[i - 1]  # perf-lint: allow untyped_array key rows mix time, position and rotation
+		var after: Array = gun_keys[i + 1]  # perf-lint: allow untyped_array key rows mix time, position and rotation
 		if k[1] == before[1] and k[2] == before[2] and k[1] == after[1] and k[2] == after[2]:
 			gun_keys.remove_at(i)
 

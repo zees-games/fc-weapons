@@ -50,7 +50,6 @@ addons/fc_weapons/view/aw_fx_pool.gd::shared_pools::untyped_array	1
 addons/fc_weapons/view/aw_grenade_sound.gd::<members>::untyped_array	1
 addons/fc_weapons/view/aw_grenade_sound.gd::count::string_build	1
 addons/fc_weapons/view/aw_gun_cues.gd::<members>::untyped_array	1
-addons/fc_weapons/view/aw_hand_reach.gd::<members>::untyped_array	1
 addons/fc_weapons/view/aw_hand_reach.gd::measure::untyped_array	3
 addons/fc_weapons/view/aw_hand_reach.gd::spans_for::untyped_array	1
 addons/fc_weapons/view/aw_own_sight.gd::<members>::untyped_array	1
@@ -66,7 +65,6 @@ addons/fc_weapons/view/aw_reload_props.gd::show_at::dynamic_call	2
 addons/fc_weapons/view/aw_reload_sequence.gd::<members>::untyped_array	8
 addons/fc_weapons/view/aw_reload_sequence.gd::_add::untyped_array	1
 addons/fc_weapons/view/aw_reload_sequence.gd::_finish::untyped_array	1
-addons/fc_weapons/view/aw_reload_sequence.gd::_magazine::untyped_array	1
 addons/fc_weapons/view/aw_reload_sequence.gd::_phase::alloc	1
 addons/fc_weapons/view/aw_reload_sequence.gd::_phase::untyped_array	1
 addons/fc_weapons/view/aw_reload_sequence.gd::_point::alloc	1

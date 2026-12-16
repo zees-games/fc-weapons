@@ -208,7 +208,7 @@ func _keep_world_lights_off_view() -> void:
 	if not is_inside_tree():
 		return
 	var bit := 1 << (view_layer - 1)
-	var stack: Array[Node] = [get_tree().root]
+	var stack: Array[Node] = [get_tree().root]  # perf-lint: allow all a once-per-viewmodel walk of the tree
 	while not stack.is_empty():
 		var n: Node = stack.pop_back()
 		if n is DirectionalLight3D and n != _light and (n.light_cull_mask & bit) != 0:
