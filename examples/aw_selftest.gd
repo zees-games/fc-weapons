@@ -727,6 +727,10 @@ func _free_credit(c: Dictionary) -> bool:
 
 ## The heavy guns' support hand sits on a fore-end: finite, ahead of the grip, within a forearm of the barrel's axis, and
 ## no gun's world model is shifted far from the hand (the quad launcher floated above the shoulder, off both hands).
+## Most view metres between a shoulder-fired heavy gun's grip and its support point that the support arm still reaches.
+const HEAVY_SUPPORT_SPAN := 0.15
+
+
 func _heavy_support() -> void:
 	var bad: Array = []
 	for id: StringName in [&"launcher", &"quad_launcher", &"grenade_launcher", &"minigun"]:
@@ -739,9 +743,16 @@ func _heavy_support() -> void:
 				bad.append("%s: no support point" % id)
 		elif not fore.is_finite() or fore.z >= grip.z or absf(fore.x) > 0.25:
 			bad.append("%s: support %s vs grip %s" % [id, fore, grip])
+		else:
+			# Ahead of the grip but within the support arm's reach of it: the launcher's tube-front point, 26 cm on at full
+			# size, left the glove short of the tube in every hip frame (FC judge 2026-12-16, launcher D1).
+			var view: Dictionary = row.get("view", {})
+			var span := (fore - grip).length() * float(view.get("scale", 1.0))
+			if span > HEAVY_SUPPORT_SPAN:
+				bad.append("%s: support %.2f m from the grip in view, past %.2f" % [id, span, HEAVY_SUPPORT_SPAN])
 		if off.length() > 0.3:
 			bad.append("%s: world_offset %s floats the model" % [id, off])
-	_check("heavy guns put the support hand on the fore-end, the model near the hand (%s)" % [bad], bad.is_empty())
+	_check("heavy guns put the support hand ahead of the grip within reach, the model near the hand (%s)" % [bad], bad.is_empty())
 	_support_on_mesh()
 
 
