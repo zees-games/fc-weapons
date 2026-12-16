@@ -76,7 +76,7 @@ const VIEW_FEEL := {
 	&"sniper": {&"view_kick_pitch": 6.2, &"view_kick_knee": 0.25, &"view_kick_back": 0.012, &"view_kick_back_max": 0.09, &"view_kick_response": 13.0, &"view_kick_min": 4.0, &"view_kick_min_back": 0.02, &"view_camera_share": 0.35},
 	&"charge_rifle": {&"view_kick_pitch": 6.5, &"view_kick_knee": 0.25, &"view_kick_back": 0.012, &"view_kick_back_max": 0.09, &"view_kick_response": 9.0, &"view_kick_min": 5.0, &"view_kick_min_back": 0.02, &"view_camera_share": 0.35},
 	## The belt gun fires for seconds: the automatics' kick with a small yaw and roll, so the bore stays near its rest cant (32 deg) while firing.
-	&"lmg": {&"view_kick_pitch": 3.0, &"view_kick_min": 0.8, &"view_camera_share": 0.12, &"view_kick_yaw": 1.0, &"view_kick_roll": 0.3},
+	&"lmg": {&"view_kick_pitch": 3.0, &"view_kick_min": 0.8, &"view_kick_max": 3.0, &"view_camera_share": 0.12, &"view_kick_yaw": 1.0, &"view_kick_roll": 0.3},
 	&"launcher": {&"view_kick_pitch": 5.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.01, &"view_kick_back_max": 0.08, &"view_kick_response": 12.0},
 	&"quad_launcher": {&"view_kick_pitch": 5.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.01, &"view_kick_back_max": 0.08, &"view_kick_response": 12.0},
 	&"grenade_launcher": {&"view_kick_pitch": 5.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.01, &"view_kick_back_max": 0.07, &"view_kick_response": 14.0},

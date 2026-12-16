@@ -306,6 +306,11 @@ func _build_belt(art: AwWeaponVisual) -> void:
 	_belt.name = "BeltFeed"
 	_weapon.add_child(_belt)
 	_belt.build(from, tray)
+	# Built after the gun was dressed onto the view layer: left on layer 1, the other cameras saw a belt hanging in the air.
+	if view_layer > 0:
+		for node in _belt.get_children():
+			if node is VisualInstance3D:
+				(node as VisualInstance3D).layers = 1 << (view_layer - 1)
 
 
 ## True when the weapon in hand throws a spent case ([member AwWeaponVisual.ejects]).

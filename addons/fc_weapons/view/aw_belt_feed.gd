@@ -25,7 +25,8 @@ func build(from: Vector3, to: Vector3) -> void:
 	for i in COUNT:
 		var node := MeshInstance3D.new()
 		node.mesh = mesh
-		node.rotation_degrees = Vector3(0.0, 0.0, 90.0)
+		# A belt's rounds lie side by side, parallel to the bore, tips forward (-Z); turned across the run they fan out sideways.
+		node.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node)
 		_rounds.append(node)

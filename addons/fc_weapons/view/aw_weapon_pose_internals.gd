@@ -136,6 +136,22 @@ func _advance_kick(step: float) -> void:
 	_kick_rotation.x = clampf(_kick_rotation.x, -45.0, 45.0)
 	_kick_rotation.y = clampf(_kick_rotation.y, -45.0, 45.0)
 	_kick_rotation.z = clampf(_kick_rotation.z, -45.0, 45.0)
+	_cap_pitch()
+
+
+## Holds the drawn climb (kick plus minimum lift) under [member Tunables.kick_max]; a spring
+## still pushing past it is stopped there, so the weapon settles from the cap, not beyond it.
+func _cap_pitch() -> void:
+	var most := tunables.kick_max
+	if most <= 0.0:
+		return
+	if _kick_rotation.x > most:
+		_kick_rotation.x = most
+		_kick_rotation_velocity.x = minf(_kick_rotation_velocity.x, 0.0)
+	var room := maxf(0.0, most - maxf(0.0, _kick_rotation.x))
+	if _extra_pitch > room:
+		_extra_pitch = room
+		_extra_pitch_velocity = minf(_extra_pitch_velocity, 0.0)
 
 
 ## One critically damped spring at rest at zero, advanced [param t] seconds from position
