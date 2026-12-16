@@ -275,6 +275,7 @@ func drop_charge() -> void:
 	var off_well: Array[String] = []
 	var both: Array[String] = []
 	var rocked: Array[String] = []
+	var shown_turn: Array[String] = []
 	var mags := 0
 	for role: StringName in rows:
 		if rows[role]["motion"] != "gun":
@@ -315,6 +316,17 @@ func drop_charge() -> void:
 					if shown > 1:
 						both.append("%s/%d at %.3f" % [role, left, float(k) / 400.0])
 						break
+				if art.reload.has("show_turn"):
+					# A thin magazine is held turned while the hand brings it up, and turned back before it meets the well.
+					var st: Array = art.reload.show_turn
+					# The new magazine's first segment is the hand bringing it up: sample early in it and at its end.
+					var own_props: Array = seq.props.filter(func(p: Dictionary) -> bool: return p.get("own", false))
+					var lift: Array = own_props[1].segments[0]
+					var t_rise := [lerpf(float(lift[0]), float(lift[1]), 0.1), float(lift[1]) - 0.0005]
+					var held: Vector3 = seq.props_at(t_rise[0]).filter(func(e: Dictionary) -> bool: return e.own)[1].turn
+					var met: Vector3 = seq.props_at(t_rise[1]).filter(func(e: Dictionary) -> bool: return e.own)[1].turn
+					if absf(held.y) < 0.5 * absf(float(st[1])) or absf(met.y) > 1.0:
+						shown_turn.append("%s/%d held %.1f met %.1f" % [role, left, held.y, met.y])
 				if always and left == 30 and float(art.reload.get("rock", 0.0)) > 0.0:
 					var out_end := 0.0
 					for p: Dictionary in seq.phases:
@@ -327,6 +339,7 @@ func drop_charge() -> void:
 	suite._check("with both off (the charge default) only an empty reload drops and works the action (%s)" % str(wrong_off.slice(0, 4)), wrong_off.is_empty())
 	suite._check("the new magazine ends seated in its well, unturned (%s)" % str(off_well.slice(0, 3)), off_well.is_empty())
 	suite._check("the old and the new magazine are never in sight together, and a rocking magazine leaves the well rocked (%s %s)" % [str(both.slice(0, 3)), str(rocked)], both.is_empty() and rocked.is_empty())
+	suite._check("a row's show_turn holds the new magazine turned in the hand and unwinds it before the well (%s)" % str(shown_turn.slice(0, 3)), shown_turn.is_empty())
 	var feel := AwViewFeel.new()
 	var defaults := feel.reload_drop == 1.0 and feel.reload_charge == 0.0
 	var set_ok := feel.set_cvar(AwViewFeel.CVAR_RELOAD_DROP, "0") and feel.set_cvar(AwViewFeel.CVAR_RELOAD_CHARGE, "1")

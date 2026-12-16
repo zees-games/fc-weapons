@@ -1,7 +1,8 @@
 extends RefCounted
 
 ## A reload as phases from an art's `reload` row and the rounds left: hand targets, gun turn and what is in sight, 0 to 1.
-## Row keys: `style`, `eject`, `part`, `round`, `case`, `clip`, `loader`, `weights`, `hands`, `anchors`, `prop_scale`, `prop_real`, `gun_scale`.
+## Row keys: `style`, `eject`, `part`, `round`, `case`, `clip`, `loader`, `weights`, `hands`, `anchors`, `prop_scale`, `prop_real`, `gun_scale`,
+## `show_turn` (degrees, [x, y, z]: the fresh magazine's turn while the hand brings it up, so a thin one is seen broadside).
 ## Preloaded by path (no class_name), like aw_reload_parts.gd. Positions are in Aim space.
 
 const STYLES: Array[StringName] = [&"magazine", &"pistol", &"revolver", &"tube", &"bolt", &"belt", &"launcher", &"rocket_muzzle", &"rear_tube", &"cylinder", &"cell", &"generic"]
@@ -240,9 +241,13 @@ func _magazine(part: StringName, pistol: bool) -> void:
 	else:
 		old_track.append([_t1(&"mag_out"), _mid(&"pouch"), "hand", Vector3.ZERO, 0, rock, rock])
 	props.append({"part": part, "own": true, "segments": old_track})
-	# In: fetched, raised nose first, hooked into the well and rocked home so it ends exactly where it sits.
+	# In: fetched, raised nose first, hooked into the well and rocked home so it ends exactly where it sits. A thin magazine
+	# seen from behind is only its back edge (the SMG's 5 cm read as a sliver in the hand, FC judge 2026-12-16): the row's
+	# `show_turn` holds it turned in the hand and unwinds it by the time it meets the well.
+	var st: Array = _spec.get("show_turn", [0.0, 0.0, 0.0])
+	var show := rock + Vector3(float(st[0]), float(st[1]), float(st[2]))
 	props.append({"part": part, "own": true, "segments": [
-		[_mid(&"pouch") + 0.02, _t1(&"rise"), "hand", Vector3.ZERO, 0, Vector3.ZERO, rock],
+		[_mid(&"pouch") + 0.02, _t1(&"rise"), "hand", Vector3.ZERO, 0, show, rock],
 		[_t0(&"mag_in"), _t1(&"mag_in"), "into", well + Vector3(0.0, -0.012, 0.0), 0, rock, rock * 0.5],
 		[_t0(&"seat"), _t1(&"seat"), "at", well, 0, rock * 0.5, Vector3.ZERO]]})
 
