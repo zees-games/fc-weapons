@@ -80,6 +80,8 @@ const SHELL_SHRINK_TO := 0.4
 
 ## How far a tracer is drawn when nothing is hit, in metres.
 @export_range(5.0, 1000.0, 1.0) var miss_distance: float = 120.0
+## Metres a watcher's shot may pass the drawing camera and still draw its streak; nearer it comes at the eye and no streak is drawn ([method AwShotTrace.toward_viewer]). 0 draws every one.
+@export_range(0.0, 5.0, 0.05) var incoming_clear: float = 1.5
 
 ## Bodies the presentation ray must not stop on: the carrier's own. Filled by whoever
 ## owns this, see [method exclude_carrier].
@@ -275,7 +277,9 @@ func play_remote(
 	var weapon_class := AwWeaponSound.class_for(id, AwWeaponNet.kind_name(kind))
 	var rail := weapon_class == AwWeaponSound.CHARGE or weapon_class == RAIL
 	_rail_draw = charge
-	_trace(muzzle.origin, muzzle.origin, direction, miss_distance, beam, rail, weapon_class)
+	var camera := get_viewport().get_camera_3d()
+	var incoming := camera != null and AwShotTrace.toward_viewer(muzzle.origin, direction, camera.global_position, incoming_clear)
+	_trace(muzzle.origin, muzzle.origin, direction, miss_distance, beam, rail, weapon_class, Callable(), not incoming)
 
 
 ## How many effects are alive. For a suite, and for [method describe].
@@ -617,7 +621,7 @@ func _advance_marks(delta: float) -> void:
 
 func _trace(
 	muzzle: Vector3, eye: Vector3, direction: Vector3, reach: float, beam: bool,
-	rail: bool = false, weapon_class: StringName = &"", follow: Callable = Callable()
+	rail: bool = false, weapon_class: StringName = &"", follow: Callable = Callable(), streak: bool = true
 ) -> void:
 	var dir := direction.normalized()
 	if not dir.is_finite() or dir.is_zero_approx():
@@ -643,7 +647,7 @@ func _trace(
 		_rail_beam(muzzle, end, follow)
 	elif beam:
 		_beam(muzzle, end)
-	else:
+	elif streak:
 		_tracer(muzzle, end, weapon_class, follow)
 
 	if hit:

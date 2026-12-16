@@ -329,7 +329,8 @@ func _shot_fx_rounds(holder: Node3D) -> void:
 	var fx := AwShotFx.new()
 	fx.first_person = true
 	holder.add_child(fx)
-	fx.play_remote(AwWeaponNet.KIND_SHOT, Transform3D(Basis(), Vector3(0.0, 0.0, 40.0)), Vector3.FORWARD, &"sniper")
+	# Flown across the suite's camera, not at it: a shot at the viewer draws no streak (aw_selftest_shot_aim).
+	fx.play_remote(AwWeaponNet.KIND_SHOT, Transform3D(Basis(), Vector3(6.0, 0.0, 40.0)), Vector3.FORWARD, &"sniper")
 	var widths: Array[float] = []
 	for live: Dictionary in fx._live:
 		if live.get("kind", &"") == &"tracer":

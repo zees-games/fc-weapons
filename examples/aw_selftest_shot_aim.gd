@@ -4,7 +4,7 @@ extends RefCounted
 ## ([method AwWorldModel.on_fired_at]), not along a barrel carried low. A remote SMG carried at the thigh pointed its barrel
 ## at the floor and drew every tracer and its flash glow there (FC judge, SMG floor glow). Reports through `_check`.
 
-const CHECKS := 5
+const CHECKS := 7
 
 var suite: Node
 
@@ -46,5 +46,21 @@ func run() -> void:
 	held.on_fired_at(Vector2(0.5, 0.1), AwWeaponNet.KIND_SHOT, eye, aim)
 	suite._check("on_fired_at draws one tracer and clears the aim after (tracers %d)" % held._shot_fx().tracer_count(),
 		held._shot_fx().tracer_count() == 1 and held._shot_aim.is_zero_approx())
+	var at := Vector3(0.0, 1.5, -20.0)
+	suite._check("a shot passing 0.3 m under the camera comes at the viewer, one 3 m to the side does not",
+		AwShotTrace.toward_viewer(at, Vector3(0.0, -0.3, 20.0) / 20.0, Vector3(0.0, 1.6, 0.0), 1.5)
+		and not AwShotTrace.toward_viewer(at, Vector3(3.0, 0.0, 20.0).normalized(), Vector3(0.0, 1.6, 0.0), 1.5))
+	var camera := Camera3D.new()
+	suite.add_child(camera)
+	camera.current = true
+	camera.global_position = Vector3(0.0, 1.6, 0.0)
+	var fx := held._shot_fx()
+	var before := fx.tracer_count()
+	fx.play_remote(AwWeaponNet.KIND_SHOT, Transform3D(Basis.looking_at(Vector3(0.0, 0.0, 1.0)), at), Vector3(0.0, 0.0, 1.0), &"rifle")
+	var after_in := fx.tracer_count()
+	fx.play_remote(AwWeaponNet.KIND_SHOT, Transform3D(Basis.looking_at(Vector3.RIGHT), at), Vector3.RIGHT, &"rifle")
+	suite._check("a watcher's shot aimed at the camera draws no end-on streak, one across the view does (tracers %d -> %d -> %d)"
+		% [before, after_in, fx.tracer_count()], after_in == before and fx.tracer_count() == before + 1)
+	camera.free()
 	held.free()
 	suite._end()
