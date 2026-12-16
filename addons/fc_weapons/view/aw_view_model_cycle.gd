@@ -10,8 +10,9 @@ const CYCLE_CANT_DEGREES := 20.0
 const CYCLE_PRESENT := Vector3(-0.14, 0.07, 0.34)
 ## A pump's rack, the same way but less: the fore-end slides along the line of sight, so a gun held still showed no stroke at all
 ## in a real match (FC judge, shotgun D5, #22229); rolled toward the eye and brought a little nearer, the slide reads across the frame.
-const PUMP_CANT_DEGREES := 14.0
-const PUMP_PRESENT := Vector3(-0.05, 0.03, 0.10)
+## At 14 degrees and 0.10 m a real match's quarter-second frames still showed the fore-end frozen (FC judge D4, lane B 2026-12-16).
+const PUMP_CANT_DEGREES := 22.0
+const PUMP_PRESENT := Vector3(-0.07, 0.05, 0.15)
 
 
 

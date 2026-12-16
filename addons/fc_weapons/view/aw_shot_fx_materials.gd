@@ -23,6 +23,7 @@ static var _shell_mesh: CylinderMesh = null
 static var _streak: BoxMesh = null
 static var _quad: QuadMesh = null
 static var _soft: GradientTexture2D = null
+static var _spark_soft: GradientTexture2D = null
 ## The pool's script (aw_fx_pool.gd), loaded at first use instead of named: the pool makes these
 ## effects, so naming it here closed a parser reference cycle Godot 4.7 never frees.
 static var _pool_script: Script = null
@@ -227,7 +228,28 @@ static func _flash_mat(through: bool = true) -> StandardMaterial3D:
 static func _spark_mat() -> StandardMaterial3D:
 	if _spark_material == null:
 		_spark_material = _glow(Color(1.0, 0.9, 0.6, 1.0), true, true)
+		# A point of light with a falling halo, not the flash's flat-cored disc: with that disc a
+		# rifle's strike read as a lit ball on the wall (FC judge, rifle D2, 2026-12-16).
+		_spark_material.albedo_texture = _spark_disc()
 	return _spark_material
+
+
+## A radial falloff with a small hot core: bright only at the centre, the edge never seen.
+static func _spark_disc() -> GradientTexture2D:
+	if _spark_soft == null:
+		var gradient := Gradient.new()
+		gradient.set_color(0, Color(1.0, 1.0, 1.0, 1.0))
+		gradient.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
+		gradient.add_point(0.1, Color(1.0, 1.0, 1.0, 0.7))
+		gradient.add_point(0.35, Color(1.0, 1.0, 1.0, 0.18))
+		_spark_soft = GradientTexture2D.new()
+		_spark_soft.gradient = gradient
+		_spark_soft.fill = GradientTexture2D.FILL_RADIAL
+		_spark_soft.fill_from = Vector2(0.5, 0.5)
+		_spark_soft.fill_to = Vector2(1.0, 0.5)
+		_spark_soft.width = 64
+		_spark_soft.height = 64
+	return _spark_soft
 
 
 static func _puff_mat() -> StandardMaterial3D:
@@ -268,7 +290,10 @@ static func _mist_mat() -> StandardMaterial3D:
 ## A heavy gun's muzzle smoke: a pale grey, mixed (smoke hides what is behind it, it does not glow).
 static func _smoke_mat() -> StandardMaterial3D:
 	if _smoke_material == null:
-		_smoke_material = _glow(Color(0.62, 0.6, 0.56, 0.55), true, false)
+		_smoke_material = _glow(Color(0.62, 0.6, 0.56, 0.4), true, false)
+		# No flat core: with the flash's disc a launcher's smoke read as hard white balls (FC judge, launcher D5,
+		# 2026-12-16). The spark's halo thins from the centre out, which is how smoke looks.
+		_smoke_material.albedo_texture = _spark_disc()
 	return _smoke_material
 
 

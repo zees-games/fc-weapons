@@ -727,13 +727,14 @@ func _impact(
 	spark.global_position = lifted
 	# A strike's flash is a hand across, not a plate: at 0.24-0.32 m a wall two metres off showed a 170 px soft yellow
 	# disc round the crosshair on every hit (judge 2026-12-16). Far hits still grow with _distance_scale.
-	var spark_size := randf_range(0.11, 0.15) * hit_scale
+	# 0.08-0.11 with a falling halo (rifle D2, 2026-12-16): the strike is a point, not a ball.
+	var spark_size := randf_range(0.08, 0.11) * hit_scale
 	spark.scale = Vector3.ONE * spark_size
 	_add(spark, {"kind": &"spark", "life": 0.09, "size": spark_size})
 
 	var puff := _mesh(_quad_mesh(), _puff_mat())
 	puff.global_position = lifted + facing * 0.05
-	var puff_size := randf_range(0.3, 0.4) * hit_scale
+	var puff_size := randf_range(0.22, 0.3) * hit_scale
 	puff.scale = Vector3.ONE * puff_size
 	_add(puff, {"kind": &"puff", "life": 0.45, "size": puff_size})
 
