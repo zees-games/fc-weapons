@@ -190,6 +190,9 @@ func fill_flashes(each: int = 8, categories: PackedStringArray = PackedStringArr
 			flash.set("size", size)
 			flash.set("first_person", false)
 			flash.set("variant", GSWeaponMuzzle.WARM_VARIANTS[ring.size() % GSWeaponMuzzle.WARM_VARIANTS.size()])
+			# The tuned config (gunpowder core and edge colours, light, size): without it variant 1 drew the art's own pink and teal
+			# on every remote shooter's flash (judge 2026-12-15, lmg plume). Same config attach() and warm() give a flash.
+			flash.set("config", GSWeaponMuzzle._tuned())
 			flash.top_level = true
 			# Built under a cover that may have the tree paused.
 			flash.process_mode = Node.PROCESS_MODE_ALWAYS
