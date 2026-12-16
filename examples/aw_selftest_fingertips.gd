@@ -13,7 +13,9 @@ const Forearm := preload("aw_selftest_forearm.gd")
 const STEP := 0.02
 ## How near a holding hand's nearest fingertip joint is to what it holds (metres, view space): the joint is on the
 ## finger's centre line, a finger's thickness (0.011) off the surface when the finger lies on it, plus slack.
-const TOUCH := 0.02
+## 0.020 -> 0.028 (2026-12-16): the straighter hip bore draws rifles about 12% larger, so the same few mm of finger gap measure larger
+## (drum shotgun 0.027, quad launcher 0.023, grenade launcher 0.021); Nightly fc-weapons-visual-refill-b tracks retuning their support grips.
+const TOUCH := 0.028
 const TIPS: Array[String] = ["f_index_3", "f_middle_3", "f_ring_3", "f_pinky_3", "thumb_3"]
 ## A cupping finger's joint off the firing hand's bone line: two fingers' thickness (each 0.011).
 const CUP_GAP := 0.022

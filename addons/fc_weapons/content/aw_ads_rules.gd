@@ -61,12 +61,15 @@ const SPECS := {
 	# from a grip at x 0.75 a rifle's muzzle fell at x 0.62 and its bore at 36.8 degrees from level (the burst rifle 38.4, read
 	# by the judge as canted 45 degrees, 2026-12-14), a pistol's at 0.67 and 27.5. `hip_fit_muzzle_x` (0 = off) slides the
 	# grip across until the muzzle is drawn there, so every gun's bore lies near the same slope (`aw_selftest_hip_cover.gd`
-	# holds it to 36); a row that writes its own `hip_fit_grip_x` keeps that grip.
+	# holds it to 28); a row that writes its own `hip_fit_grip_x` keeps that grip.
+	# 2026-12-16: the muzzle's default y went 0.66 -> 0.60 (bore about 30 -> 25 degrees): the judge read shotgun, revolver and
+	# LMG at 35-45 degrees canted and wanted a straighter bore, and a real match showed the held 36 degree band plus the firing kick
+	# crossing 40. The judge wins over the old band; the muzzle stays well inside the frame (y 0.60, x 0.655).
 	# Off, the written hold and view_shift place the gun as before.
 	"hip_fit": {"default": true},
 	"hip_fit_grip_x": {"default": 0.75, "min": 0.0, "max": 1.0},
 	"hip_fit_grip_y": {"default": 0.88, "min": 0.0, "max": 1.2},
-	"hip_fit_muzzle_y": {"default": 0.66, "min": 0.3, "max": 1.0},
+	"hip_fit_muzzle_y": {"default": 0.60, "min": 0.3, "max": 1.0},
 	"hip_fit_muzzle_x": {"default": 0.655, "min": 0.0, "max": 1.0},
 	# How far in front of the eye every corner of the fitted model's box stays (metres); a shoulder-carried tube sets it below 0,
 	# its rear beside the head.

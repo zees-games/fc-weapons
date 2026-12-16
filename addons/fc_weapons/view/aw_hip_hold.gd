@@ -163,7 +163,8 @@ static func covered(out: AwWeaponVisual, box: AABB, most: Vector2, depth: float,
 
 
 ## The lowest a gun sunk to fit its height budget may draw its muzzle (0..1 down the screen).
-const SINK_MOST := 0.69
+## (0.69 drew the tall guns' bore at 34-36 degrees; the judge wanted it straighter, 2026-12-16.)
+const SINK_MOST := 0.63
 
 
 ## Moves [param out] by [param by] of a 0..1 screen as drawn at its muzzle's depth.

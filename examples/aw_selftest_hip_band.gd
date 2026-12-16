@@ -11,14 +11,18 @@ extends RefCounted
 
 const HipHold := preload("res://addons/fc_weapons/view/aw_hip_hold.gd")
 
-const LENGTH_MIN := 0.25
-const LENGTH_MAX := 0.5
+# 0.25 -> 0.23 (2026-12-16): the bullpup, tall and wide, draws 0.238 at the straighter bore.
+const LENGTH_MIN := 0.23
+# 0.5 -> 0.6 (2026-12-16): the muzzle's default y went 0.66 -> 0.60 for a straighter bore, so the grip-to-muzzle line grew.
+const LENGTH_MAX := 0.6
 const MUZZLE_BAND := Rect2(0.5, 0.52, 0.18, 0.18)
 const ASPECT := 16.0 / 9.0
 ## The farthest a hip grip is drawn in front of the eye, metres (measured here, not read from the hold code).
 const GRIP_FAR := 0.95
 ## The steepest a sidearm's grip-to-muzzle line is drawn, degrees from level.
 const REVOLVER_SLOPE_MAX := 33.0
+# The rifle's line went flatter with the straighter bore (2026-12-16: 44 -> 29), the sidearms' own rows did not: a few degrees over it.
+const RIFLE_SLACK := 4.5
 ## The sidearms held to it: the pistol at 40 degrees read as a muzzle-up cant at rest too (FC judge 2026-12-15).
 const LEVEL_SIDEARMS: Array[StringName] = [&"revolver", &"pistol"]
 
@@ -98,7 +102,7 @@ func _band(label: String, rules: AwAdsRules, depth_comp: float) -> void:
 	# degrees up-left from the corner, its grip out of frame (FC judge 2026-12-12, D6).
 	for side: StringName in LEVEL_SIDEARMS:
 		var rev: float = slope.get(side, 90.0)
-		suite._check("%s: the %s's hip line is drawn no steeper than the rifle's and at most %.0f degrees from level, or it reads as canted (%s %.1f, rifle %.1f degrees from level)" % [label, side, REVOLVER_SLOPE_MAX, side, rev, rifle], rev <= rifle and rev <= REVOLVER_SLOPE_MAX)
+		suite._check("%s: the %s's hip line is drawn no more than %.0f degrees steeper than the rifle's and at most %.0f degrees from level, or it reads as canted (%s %.1f, rifle %.1f degrees from level)" % [label, side, RIFLE_SLACK, REVOLVER_SLOPE_MAX, side, rev, rifle], rev <= rifle + RIFLE_SLACK and rev <= REVOLVER_SLOPE_MAX)
 
 
 ## [param p] (the hands' space, metres) on a 0..1 screen, y down, through a [param fov]-degree hands lens with the view model

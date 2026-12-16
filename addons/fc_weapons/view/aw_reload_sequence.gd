@@ -31,6 +31,9 @@ const GUN := {
 
 ## A prop's height above the hand that carries it, so it reads as held between the fingers.
 const CARRY := Vector3(0.0, 0.035, 0.0)
+## Where a muzzle-loaded rocket sits in the support hand: above the palm and ahead of it (warhead toward the tube), so the fingers
+## close on its rear third instead of the glove sitting inside the body.
+const ROCKET_CARRY := Vector3(0.0, 0.05, -0.14)
 ## The fastest the gun may turn between two keys, in degrees a second on average: the keys are joined by a
 ## Catmull-Rom curve, whose peak runs about half again over the average, so this keeps a 60 fps frame near 10 degrees.
 const TURN_RATE := 400.0
@@ -297,7 +300,7 @@ func _rocket_muzzle(count: int) -> void:
 	_add(&"return", 0.10, &"settle", &"fore")
 	_add(&"rest", 0.04, &"rest", &"fore")
 	for i in count:
-		props.append({"part": StringName(str(_spec.get("round", "rocket"))), "segments": [[_mid(StringName("fetch_%d" % i)), _t1(StringName("seat")) if i == count - 1 else _t1(StringName("load_%d" % i)), "hand", Vector3.ZERO, 0, Vector3(90.0, 0.0, 0.0), Vector3(90.0, 0.0, 0.0)]]})  # perf-lint: allow all once per reload compose
+		props.append({"part": StringName(str(_spec.get("round", "rocket"))), "segments": [[_mid(StringName("fetch_%d" % i)), _t1(StringName("seat")) if i == count - 1 else _t1(StringName("load_%d" % i)), "hand", ROCKET_CARRY, 0, Vector3(90.0, 0.0, 0.0), Vector3(90.0, 0.0, 0.0)]]})  # perf-lint: allow all once per reload compose
 
 
 ## A cluster of tubes loaded at the back: the gun turns about the grip so its rear faces the support hand, the hand takes a round from
@@ -606,7 +609,8 @@ func props_at(f: float) -> Array:
 			var eased := u * u * (3.0 - 2.0 * u)
 			match str(s[2]):
 				"hand":
-					entry.at = left_hand(f) + CARRY
+					# `a` is where the part sits in the palm (zero = on the hand's origin): a long round is carried by its tail.
+					entry.at = left_hand(f) + CARRY + a
 				"rhand":
 					entry.at = _grip + right_offset(f) + CARRY
 				"at":

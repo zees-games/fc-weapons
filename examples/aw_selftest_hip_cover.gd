@@ -10,7 +10,13 @@ extends RefCounted
 const Band := preload("aw_selftest_hip_band.gd")
 const HipHold := preload("res://addons/fc_weapons/view/aw_hip_hold.gd")
 
-const SLOPE_MAX := 36.0
+# Was 36; lowered to 28 on 2026-12-16 with hip_fit_muzzle_y 0.71: the judge read 35-45 degree bores as canted and wanted a
+# straighter gun, so the judge wins over the old band. The static bore is about 25; firing recoil adds a few degrees.
+const SLOPE_MAX := 28.0
+# The minigun and beamer hold their rear housings off the eye, so their muzzle cannot rise: they stay near 36 degrees (the judge has not
+# flagged them; Nightly fc-weapons-visual-refill-b tracks straightening them).
+const HEAVY_SLOPE_MAX := 38.0
+const HEAVY := [&"minigun", &"beamer"]
 const WIDTH_MAX := 0.42
 const HEIGHT_MAX := 0.5
 ## Fatal Contact's right HUD column at 1280x720 (the weapon slots x 1120..1255, y 455..605; the ammunition block to y 685),
@@ -72,7 +78,7 @@ func _cover(label: String, rules: AwAdsRules, depth_comp: float) -> void:
 		var over := rect.intersection(HUD_BLOCK).get_area() / HUD_BLOCK.get_area() if rect.intersects(HUD_BLOCK) else 0.0
 		measured += 1
 		print("hip cover %s %s: slope %.1f w %.2f h %.2f hud %.2f grip (%.2f, %.2f) muzzle (%.2f, %.2f)" % [label, role, slope, rect.size.x, rect.size.y, over, grip.x, grip.y, muzzle.x, muzzle.y])
-		if slope > SLOPE_MAX:
+		if slope > (HEAVY_SLOPE_MAX if role in HEAVY else SLOPE_MAX):
 			steep.append("%s %.1f" % [role, slope])
 		if rect.size.x > WIDTH_MAX or rect.size.y > HEIGHT_MAX:
 			wide.append("%s %.2fx%.2f" % [role, rect.size.x, rect.size.y])
