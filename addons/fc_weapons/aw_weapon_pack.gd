@@ -66,10 +66,17 @@ const SOUND_CLASSES := {
 ## Drawn kick per gun, over the pose's defaults (`view_*` keys of [constant AwWeaponPose.Tunables.KICK_PARAMS]); presentation only, the bullet's climb
 ## is the ballistics' `recoil_*`. Heavy single shots climb high, shove back and turn the camera with a slower settle; automatics climb more on the gun
 ## but give the camera a smaller share, because the camera already follows the bullets' own climb.
+## The most a sidearm's drawn gun climbs per shot, degrees (see the revolver row).
+const SIDEARM_KICK_MAX := 3.5
 const VIEW_FEEL_AUTO := {&"view_kick_pitch": 10.0, &"view_kick_min": 2.5, &"view_camera_share": 0.12}
 const VIEW_FEEL := {
-	&"revolver": {&"view_kick_pitch": 7.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.012, &"view_kick_back_max": 0.07, &"view_kick_response": 10.0, &"view_kick_min": 5.0, &"view_kick_min_back": 0.016, &"view_camera_share": 0.5},
-	&"derringer": {&"view_kick_pitch": 6.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.008, &"view_kick_back_max": 0.06, &"view_kick_response": 16.0},
+	## A sidearm is held out ahead of the eye with its bore running into the screen, so a pitch about the grip reads three times
+	## as steep: a 9 degree climb raked the revolver's barrel 25-45 degrees on screen in the real match (judge 2026-12-16).
+	## The drawn climb is capped at [constant SIDEARM_KICK_MAX] and the camera carries the weight of a heavy shot instead.
+	&"revolver": {&"view_kick_pitch": 7.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.012, &"view_kick_back_max": 0.07, &"view_kick_response": 10.0, &"view_kick_min": SIDEARM_KICK_MAX, &"view_kick_min_back": 0.016, &"view_kick_max": SIDEARM_KICK_MAX, &"view_camera_share": 1.3},
+	&"derringer": {&"view_kick_pitch": 6.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.008, &"view_kick_back_max": 0.06, &"view_kick_response": 16.0, &"view_kick_max": SIDEARM_KICK_MAX, &"view_camera_share": 1.0},
+	&"pistol": {&"view_kick_max": SIDEARM_KICK_MAX},
+	&"machine_pistol": {&"view_kick_pitch": 10.0, &"view_kick_min": 2.5, &"view_kick_max": SIDEARM_KICK_MAX, &"view_camera_share": 0.12},
 	&"battle_rifle": {&"view_kick_pitch": 5.5, &"view_kick_back_max": 0.055},
 	&"shotgun": {&"view_kick_pitch": 6.0, &"view_kick_knee": 0.3, &"view_kick_back": 0.009, &"view_kick_back_max": 0.08, &"view_kick_response": 15.0, &"view_camera_share": 0.35},
 	&"marksman": {&"view_kick_pitch": 6.5, &"view_kick_knee": 0.3, &"view_kick_back": 0.008, &"view_kick_back_max": 0.08, &"view_kick_response": 14.0, &"view_kick_min": 5.0, &"view_kick_min_back": 0.016, &"view_camera_share": 0.35},
