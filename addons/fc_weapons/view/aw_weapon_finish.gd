@@ -23,6 +23,9 @@ const MAPPED := &"mapped"
 ## map, so no factor can lift a map's glossy texels: the revolver's dips to 0.09 across the cylinder and drew it as mirror
 ## chrome under the view light (FC judge r7a). The metal map still tells steel from the grip.
 const MAPPED_ROUGH := 0.55
+## Scales the metal cap of a mapped material: a dark metal texel at the full cap mirrored the world sky, so the pump shotgun's
+## steel went from silver to navy as the view pitched (FC judge, shotgun D4). Less metal reads from the key light instead.
+const MAPPED_METAL_SCALE := 0.25
 
 
 ## Which kind a material name is, or an empty name when it is not one of these.
@@ -80,8 +83,8 @@ static func apply(
 			material.roughness = 0.08
 		MAPPED:
 			# Only capped: the map keeps telling bare steel from the grip, and the painted albedo is not lifted.
-			material.metallic = minf(material.metallic, clampf(metal_amount, 0.0, 1.0))
-			material.metallic_specular = minf(material.metallic_specular, 0.5)
+			material.metallic = minf(material.metallic, clampf(metal_amount, 0.0, 1.0) * MAPPED_METAL_SCALE)
+			material.metallic_specular = minf(material.metallic_specular, 0.25)
 			material.roughness_texture = null
 			material.roughness = MAPPED_ROUGH
 			return true

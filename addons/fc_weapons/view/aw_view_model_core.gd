@@ -69,7 +69,7 @@ var _belt: Node3D = null
 
 ## The energy of the view model's own key light, which turns with the camera and lights only the view model. 0 builds none.
 ## The world's sun is fixed, so turning round leaves the gun lit by ambient alone; a key light keeps its side lit the same way.
-@export_range(0.0, 4.0, 0.05) var view_light_energy: float = 0.9
+@export_range(0.0, 4.0, 0.05) var view_light_energy: float = 1.8
 
 ## Where that light comes from, as Euler degrees of the light's own rotation in the camera's
 ## space: above, behind and to the left, so it rakes across the right side the hold shows.
@@ -199,6 +199,21 @@ func _build_light() -> void:
 	_light.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	_light.rotation_degrees = view_light_rotation
 	add_child(_light)
+	_keep_world_lights_off_view.call_deferred()
+
+
+## The world's suns light every layer by default, so the gun went silver or near-black as the camera turned.
+## Takes the view layer out of their cull masks so the view light alone lights the view model.
+func _keep_world_lights_off_view() -> void:
+	if not is_inside_tree():
+		return
+	var bit := 1 << (view_layer - 1)
+	var stack: Array[Node] = [get_tree().root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is DirectionalLight3D and n != _light and (n.light_cull_mask & bit) != 0:
+			n.light_cull_mask &= ~bit
+		stack.append_array(n.get_children())
 
 
 # Weapons:
