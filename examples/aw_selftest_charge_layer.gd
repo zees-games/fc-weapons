@@ -205,6 +205,14 @@ func _light_on_gun(view: Node) -> void:
 	var want := 1 << (int(view.get("view_layer")) - 1)
 	suite._check("a held gun's charge light lights the view layer only (mask %d, want %d)" % [light.light_cull_mask if light != null else -1, want],
 		light != null and light.light_cull_mask == want)
+	# A reload tipped the rifle's lit side away from the key light and it went near-black for those frames (FC judge
+	# 2026-12-16): a weaker fill along the view lights whatever side faces the eye, on the view layer only.
+	var fill := view.get_node_or_null("ViewFill") as DirectionalLight3D
+	var key := view.get_node_or_null("ViewLight") as DirectionalLight3D
+	var along := fill.transform.basis.z.dot(Vector3.BACK) if fill != null else 0.0
+	suite._check("the view model's fill light faces the eye, lights the view layer only and stays under the key (along %.2f)" % along,
+		fill != null and key != null and fill.light_cull_mask == want and along > 0.9
+		and fill.light_energy > 0.0 and fill.light_energy < key.light_energy)
 
 
 ## The game sets charge_rifle's sound class to &"rail" (AwWeaponPack.SOUND_CLASSES), not &"charge": the shot code tested for

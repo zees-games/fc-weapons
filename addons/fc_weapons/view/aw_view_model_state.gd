@@ -8,6 +8,8 @@ var _source_art: AwWeaponVisual = null
 var _aim_button_was: bool = false
 var _arms: AwViewArms = null
 var _light: DirectionalLight3D = null
+## The fill light that faces the eye (see [member view_fill_energy]).
+var _fill: DirectionalLight3D = null
 var _animated: Node3D = null
 var _aim_node: Node3D = null
 var _holder: Node3D = null

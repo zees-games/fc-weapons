@@ -75,6 +75,13 @@ var _belt: Node3D = null
 ## space: above, behind and to the left, so it rakes across the right side the hold shows.
 @export var view_light_rotation: Vector3 = Vector3(-38.0, -32.0, 0.0)
 
+## A weak fill from just above the eye: a reload tips the gun's lit side away from the key light, and with the world's
+## suns kept off the view layer the gun went near-black for those frames (FC judge 2026-12-16). 0 builds none.
+@export_range(0.0, 2.0, 0.05) var view_fill_energy: float = 0.55
+
+## The fill's rotation in the camera's space, as [member view_light_rotation]: nearly along the view, slightly from the right.
+@export var view_fill_rotation: Vector3 = Vector3(-12.0, 14.0, 0.0)
+
 ## Sets [member hands_fov] from a horizontal field of view measured on a 4:3 frame, the
 ## convention a game's `field_of_view` setting already uses, so the two are comparable.
 ## [constant SETTING_AUTHORED] (the menu's default) gives the rules' `hands_fov` ([AwAdsRules]; the reference hip lens, 51 degrees
@@ -199,6 +206,13 @@ func _build_light() -> void:
 	_light.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	_light.rotation_degrees = view_light_rotation
 	add_child(_light)
+	if view_fill_energy > 0.0:
+		_fill = _light.duplicate() as DirectionalLight3D
+		_fill.name = "ViewFill"
+		_fill.light_energy = view_fill_energy
+		_fill.light_specular = 0.2
+		_fill.rotation_degrees = view_fill_rotation
+		add_child(_fill)
 	_keep_world_lights_off_view.call_deferred()
 
 
@@ -211,7 +225,7 @@ func _keep_world_lights_off_view() -> void:
 	var stack: Array[Node] = [get_tree().root]  # perf-lint: allow all a once-per-viewmodel walk of the tree
 	while not stack.is_empty():
 		var n: Node = stack.pop_back()
-		if n is DirectionalLight3D and n != _light and (n.light_cull_mask & bit) != 0:
+		if n is DirectionalLight3D and n != _light and n != _fill and (n.light_cull_mask & bit) != 0:
 			n.light_cull_mask &= ~bit
 		stack.append_array(n.get_children())
 
