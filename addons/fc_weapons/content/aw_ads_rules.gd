@@ -84,7 +84,9 @@ const SPECS := {
 	# The fit places the model's origin, not the hand: a rifle's grip socket sits below and behind it, and at 1.7x life size the
 	# rifle, SMG and shotgun drew their firing hand at y 1.06-1.15, under the bottom edge, so the one glove in view was the
 	# support hand and the judge read it as the grip hand ("no support hand", 2026-12-16).
-	"hip_grip_most_x": {"default": 0.92, "min": 0.0, "max": 1.2},
+	# x 0.86 keeps the grip point left of a right-side HUD (weapon-slot rack from x 0.875, ammo box from x 0.82 at the bottom):
+	# at 0.92 the rifle's firing hand sat under the slot rack ("never sees a hand on the grip", judge 2026-12-16).
+	"hip_grip_most_x": {"default": 0.86, "min": 0.0, "max": 1.2},
 	"hip_grip_most_y": {"default": 0.97, "min": 0.0, "max": 1.2},
 	# The hands' lens (vertical degrees) the menu's authored `viewmodel_fov` draws at, and the lens the hip place is fitted
 	# under: the reference hip view, 65 degrees across a 4:3 frame (51 vertical). Under the 90-degree lens the poses were first

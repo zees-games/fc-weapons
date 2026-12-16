@@ -22,7 +22,7 @@ const HEIGHT_MAX := 0.5
 ## Both hands are drawn inside the frame (0..1, y down): the firing hand's grip point and, for a gun with a support grip, the
 ## fore-end's. The rifle, SMG and shotgun drew their firing hand at y 1.06-1.15, under the bottom edge, so the one glove in view
 ## read as the grip hand and the judge saw "no support hand" (2026-12-16). A little room past the rule's 0.92 / 0.97.
-const HAND_MOST := Vector2(0.95, 1.0)
+const HAND_MOST := Vector2(0.88, 1.0)
 ## Fatal Contact's right HUD column at 1280x720 (the weapon slots x 1120..1255, y 455..605; the ammunition block to y 685),
 ## 0..1, y down. Printed, not held: the reference hip view draws its gun under the ammunition corner too (the HUD is drawn
 ## over it), so every long gun covers it; what the HUD needs is the gun's size, held above.
