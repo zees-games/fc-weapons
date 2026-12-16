@@ -136,7 +136,9 @@ extends RefCounted
 #     AwWorldModel.aim_converge (25 m) out along the aim; a Marker3D `fore_end` on every
 #     third-person model (a GLB's own `fore_end` node wins over the row's support point) and AwWorldModel.fore_end_transform(),
 #     the support hand's hold on the handguard for a game's third-person arms. Additive.
-const LEVEL := 66
+# 67: AwViewModel.finish_grain / finish_grain_scale and AwWeaponFinish.grain(): flat-coloured bare metal and wood carry a fine
+#     run-time noise in roughness and normal (0 = flat, as before). Additive.
+const LEVEL := 67
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,

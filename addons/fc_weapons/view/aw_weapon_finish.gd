@@ -8,7 +8,8 @@ extends RefCounted
 ## name ("Metal", "DarkMetal", "Black", "Wood", "Glass", "Green"...), and leaves a material it
 ## does not recognise (a Kenney colormap, a launcher's texture) exactly as imported.
 ##
-## [b]No texture is added.[/b] Factors only, so nothing here needs to survive pack delivery.
+## [b]No texture file is added.[/b] Factors, plus [method grain]'s noise generated at run time, so nothing here needs to
+## survive pack delivery.
 ## Every amount is an exported field on [AwViewModel] (`finish_*`), handed in as arguments.
 
 const METAL := &"metal"
@@ -94,6 +95,76 @@ static func apply(
 		material.albedo_color = Color(
 			minf(1.0, c.r * lift), minf(1.0, c.g * lift), minf(1.0, c.b * lift), c.a)
 	return true
+
+
+## The shared grain maps [method grain] lays on bare metal and wood: a roughness map whose texels stay in
+## `[1 - amount, 1]` (the engine multiplies it into the roughness factor) and a normal map of the same noise. Generated
+## once at run time from a [FastNoiseLite], so there is still no file to deliver with a pack.
+static var _grain_rough: Dictionary[String, NoiseTexture2D] = {}
+static var _grain_normal: NoiseTexture2D = null
+## The noise's side in texels, and its feature size (frequency per texel).
+const GRAIN_SIZE := 128
+const GRAIN_FREQUENCY := 0.06
+
+
+## Breaks up a flat-coloured metal or wood surface: the finish only set factors, so a receiver read as one even grey
+## plate with a single highlight (FC judge, item 4 "weapon material flat"). [param amount] (0 = none) is how far the
+## roughness dips below the factor and the normal map's strength; [param scale] is how many times the grain repeats per
+## model unit. Laid on in the model's own space (triplanar), as these imported surfaces carry no usable UVs, and only on
+## a material with no base texture of its own, because triplanar mapping moves every UV1 texture. True when it changed it.
+static func grain(material: BaseMaterial3D, amount: float, scale: float) -> bool:
+	if amount <= 0.0 or material.albedo_texture != null or material.roughness_texture != null or material.normal_enabled:
+		return false
+	var kind := kind_of(material.resource_name)
+	if kind != METAL and kind != WOOD:
+		return false
+	material.roughness_texture = _grain_roughness(amount)
+	material.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+	material.normal_enabled = true
+	material.normal_texture = _grain_normal_map()
+	material.normal_scale = clampf(amount, 0.0, 1.0)
+	material.uv1_triplanar = true
+	material.uv1_world_triplanar = false
+	material.uv1_scale = Vector3.ONE * maxf(scale, 0.01)
+	material.uv1_triplanar_sharpness = 4.0
+	return true
+
+
+static func _grain_noise() -> FastNoiseLite:
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = GRAIN_FREQUENCY
+	noise.fractal_octaves = 3
+	noise.seed = 2213
+	return noise
+
+
+static func _grain_roughness(amount: float) -> NoiseTexture2D:
+	var key := "%.3f" % clampf(amount, 0.0, 1.0)
+	if not _grain_rough.has(key):
+		var ramp := Gradient.new()
+		ramp.set_color(0, Color.WHITE * (1.0 - clampf(amount, 0.0, 1.0)))
+		ramp.set_color(1, Color.WHITE)
+		var texture := NoiseTexture2D.new()
+		texture.width = GRAIN_SIZE
+		texture.height = GRAIN_SIZE
+		texture.seamless = true
+		texture.noise = _grain_noise()
+		texture.color_ramp = ramp
+		_grain_rough[key] = texture
+	return _grain_rough[key]
+
+
+static func _grain_normal_map() -> NoiseTexture2D:
+	if _grain_normal == null:
+		_grain_normal = NoiseTexture2D.new()
+		_grain_normal.width = GRAIN_SIZE
+		_grain_normal.height = GRAIN_SIZE
+		_grain_normal.seamless = true
+		_grain_normal.as_normal_map = true
+		_grain_normal.bump_strength = 4.0
+		_grain_normal.noise = _grain_noise()
+	return _grain_normal
 
 
 ## Multiplies [param by] (alpha 0 = none) into [param material]'s base colour, its texture kept: the view model's per-row

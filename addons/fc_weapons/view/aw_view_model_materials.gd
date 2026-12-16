@@ -25,6 +25,13 @@ extends "aw_view_model_wall.gd"
 ## Multiplier on the albedo of finished surfaces (1 as authored).
 @export_range(0.5, 4.0, 0.05) var finish_lift: float = 1.4
 
+## How much grain bare metal and wood carry (see [method AwWeaponFinish.grain]): the roughness dips this far below its
+## factor in a fine noise, with a normal map of the same strength. 0 draws them flat, as before.
+@export_range(0.0, 1.0, 0.05) var finish_grain: float = 0.35
+
+## How many times that grain repeats per model unit.
+@export_range(0.5, 64.0, 0.5) var finish_grain_scale: float = 6.0
+
 static var _view_materials: Dictionary = {}
 
 ## The held art's `view_tints` (imported material name -> Color multiplied into its base colour); set on equip, before the model's
@@ -82,8 +89,9 @@ func _view_material(source: Material) -> Material:
 	var source_name := String(source.resource_name) if source != null else ""
 	var tint: Color = _view_tints.get(source_name, Color(0, 0, 0, 0))
 	var regions: Array = _view_regions.get(source_name, [])  # perf-lint: allow untyped_array the row's plain data
-	var key := "%d|%s|%s|%s|%s|%s|%s|%s|%s|%s" % [source.get_instance_id() if source != null else 0, finish_materials,  # perf-lint: allow string_build once per surface, on equip
-		finish_metal, finish_metal_roughness, finish_polymer_roughness, finish_wood_roughness, finish_lift, _reveal, tint.to_html(), regions]
+	var key := "%d|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s" % [source.get_instance_id() if source != null else 0, finish_materials,  # perf-lint: allow string_build once per surface, on equip
+		finish_metal, finish_metal_roughness, finish_polymer_roughness, finish_wood_roughness, finish_lift, _reveal, tint.to_html(), regions,
+		finish_grain, finish_grain_scale]
 	if _view_materials.has(key):
 		return _view_materials[key]
 	var material: Material = (source as StandardMaterial3D).duplicate() \
@@ -95,6 +103,7 @@ func _view_material(source: Material) -> Material:
 		if finish_materials:
 			AwWeaponFinish.apply(base, finish_metal, finish_metal_roughness,
 				finish_polymer_roughness, finish_wood_roughness, finish_lift)
+			AwWeaponFinish.grain(base, finish_grain, finish_grain_scale)
 		AwWeaponFinish.tint(base, tint)
 		AwWeaponFinish.paint_regions(base, regions)
 		if _reveal and base.next_pass == null:

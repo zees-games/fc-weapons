@@ -58,6 +58,7 @@ func run() -> void:
 	_world_view_same_finish()
 	_world_view_same_housing()
 	_view_tone_floor()
+	_grain()
 	_quad_world_matte()
 	suite._end()
 
@@ -307,3 +308,29 @@ func _quad_world_matte() -> void:
 	AwArtDress.apply(art, AwWeaponArt.row_of(&"quad_launcher"))
 	suite._check("the quad launcher's third-person copy is matte (world_matte %.2f, at most %.2f)" % [art.world_matte, METAL],
 			art.world_matte >= 0.0 and art.world_matte <= METAL)
+
+
+## Bare metal and wood carry a fine grain (roughness and normal noise, item 4 "weapon material flat"): a flat-coloured
+## "Metal" or "Wood" gets it in the model's own space and its roughness never dips below the factor's
+## `1 - amount`; polymer and a textured surface are left alone, as triplanar mapping would move their base texture.
+func _grain() -> void:
+	var amount := 0.35
+	var metal := StandardMaterial3D.new()
+	metal.resource_name = "DarkMetal"
+	AwWeaponFinish.apply(metal, METAL, 0.38, 0.6, 0.85, 1.4)
+	var laid := AwWeaponFinish.grain(metal, amount, 6.0)
+	var ramp := (metal.roughness_texture as NoiseTexture2D).color_ramp if metal.roughness_texture is NoiseTexture2D else null
+	var low := ramp.get_color(0).r if ramp != null else -1.0
+	suite._check("flat metal gets a triplanar grain whose roughness stays within [%.2f, 1] of its factor (low %.2f, normal %s)"
+			% [1.0 - amount, low, metal.normal_enabled],
+			laid and metal.uv1_triplanar and metal.normal_enabled and metal.normal_texture != null and absf(low - (1.0 - amount)) < 0.01)
+	var polymer := StandardMaterial3D.new()
+	polymer.resource_name = "Black"
+	var textured := StandardMaterial3D.new()
+	textured.resource_name = "Metal"
+	textured.albedo_texture = PlaceholderTexture2D.new()
+	var none := StandardMaterial3D.new()
+	none.resource_name = "Wood"
+	suite._check("polymer, a textured surface and a zero amount get no grain",
+			not AwWeaponFinish.grain(polymer, amount, 6.0) and not AwWeaponFinish.grain(textured, amount, 6.0)
+			and not AwWeaponFinish.grain(none, 0.0, 6.0) and not textured.uv1_triplanar)
