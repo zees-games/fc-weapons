@@ -102,9 +102,13 @@ func _band(label: String, rules: AwAdsRules, depth_comp: float) -> void:
 	var rifle: float = slope.get(&"rifle", 0.0)
 	# No steeper than the rifle was not enough: at 42 degrees (rifle 44) the judge still read the revolver as canted 35-45
 	# degrees up-left from the corner, its grip out of frame (FC judge 2026-12-12, D6).
+	# At 32.7 (rifle 28.8), its grip pulled in to 0.74 and the whole 10 degree roll kept, the judge still read a 35 degree
+	# tilt with the firing glove stretched to the corner as a brown slab (FC judge 2026-12-16): the revolver is held no
+	# steeper than the rifle, the pistol keeps the slack.
 	for side: StringName in LEVEL_SIDEARMS:
 		var rev: float = slope.get(side, 90.0)
-		suite._check("%s: the %s's hip line is drawn no more than %.0f degrees steeper than the rifle's and at most %.0f degrees from level, or it reads as canted (%s %.1f, rifle %.1f degrees from level)" % [label, side, RIFLE_SLACK, REVOLVER_SLOPE_MAX, side, rev, rifle], rev <= rifle + RIFLE_SLACK and rev <= REVOLVER_SLOPE_MAX)
+		var slack: float = 0.0 if side == &"revolver" else RIFLE_SLACK
+		suite._check("%s: the %s's hip line is drawn no more than %.1f degrees steeper than the rifle's and at most %.0f degrees from level, or it reads as canted (%s %.1f, rifle %.1f degrees from level)" % [label, side, slack, REVOLVER_SLOPE_MAX, side, rev, rifle], rev <= rifle + slack and rev <= REVOLVER_SLOPE_MAX)
 
 
 ## [param p] (the hands' space, metres) on a 0..1 screen, y down, through a [param fov]-degree hands lens with the view model
