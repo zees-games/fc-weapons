@@ -8,6 +8,10 @@ const CYCLE_CANT_DEGREES := 20.0
 ## Where the gun is brought, in the view's space, at the middle of a lifted bolt's stroke: nearer the eye and a little in, so the
 ## receiver and the handle fill enough of the frame to read lifting, drawing back, pushing home and turning down (FC judge D4).
 const CYCLE_PRESENT := Vector3(-0.14, 0.07, 0.34)
+## A pump's rack, the same way but less: the fore-end slides along the line of sight, so a gun held still showed no stroke at all
+## in a real match (FC judge, shotgun D5, #22229); rolled toward the eye and brought a little nearer, the slide reads across the frame.
+const PUMP_CANT_DEGREES := 14.0
+const PUMP_PRESENT := Vector3(-0.05, 0.03, 0.10)
 
 
 
@@ -45,6 +49,8 @@ func _advance_cycle(delta: float) -> void:
 		_cycle_cant = sin(PI * clampf(f, 0.0, 1.0))
 	else:
 		_set_bolt(cycle_back(f))
+		if _art.cycle_style == &"pump":
+			_cycle_cant = sin(PI * clampf(f, 0.0, 1.0))
 	if CYCLE_CUES.has(_art.cycle_style):
 		if _cycle_heard == 0 and f >= 0.0:
 			_cycle_heard = 1
@@ -101,8 +107,12 @@ func _shift_of(bolt: Node3D, moved: Vector3) -> Vector3:
 ## While a lifted bolt is worked the gun is rolled toward the eye about its grip (CYCLE_CANT_DEGREES at the stroke's middle), so the
 ## handle, the port and the case read in the frame instead of a gun that only shakes.
 func _apply_cycle_cant() -> void:
-	if _aim_node == null or _cycle_cant <= 0.001 or _art == null or _art.bolt_lift == 0.0 or _aim_fraction > 0.0:
+	if _aim_node == null or _cycle_cant <= 0.001 or _art == null or _aim_fraction > 0.0:
 		return
-	var turn := Basis(Vector3.BACK, deg_to_rad(CYCLE_CANT_DEGREES * _cycle_cant))
+	var pump := _art.cycle_style == &"pump"
+	if _art.bolt_lift == 0.0 and not pump:
+		return
+	var turn := Basis(Vector3.BACK, deg_to_rad((PUMP_CANT_DEGREES if pump else CYCLE_CANT_DEGREES) * _cycle_cant))
 	var about := _art.view_transform().origin
-	_aim_node.transform = Transform3D(turn, about - turn * about + CYCLE_PRESENT * _cycle_cant) * _aim_node.transform
+	var present := PUMP_PRESENT if pump else CYCLE_PRESENT
+	_aim_node.transform = Transform3D(turn, about - turn * about + present * _cycle_cant) * _aim_node.transform

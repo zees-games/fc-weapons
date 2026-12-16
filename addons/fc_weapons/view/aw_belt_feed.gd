@@ -73,18 +73,21 @@ func _place() -> void:
 static func _round_mesh() -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	# (height, radius) profiles, base to tip; each is a lathe turned SIDES times, flat-shaded along the profile only.
+	# 7.62x51 mm NATO, the M60's round: a 51 mm case (rim and body about 12 mm across, shoulder 40 mm up) and a bullet
+	# standing 20 mm out of its neck, 71 mm overall. The 37.5 mm case before read as an intermediate round in a rifle-calibre
+	# belt (FC judge, LMG round, #22229).
 	var case_profile: Array[Vector2] = [
-		Vector2(-0.025, 0.0), Vector2(-0.025, 0.0070), Vector2(-0.0225, 0.0070), Vector2(-0.0225, 0.0058),
-		Vector2(-0.0205, 0.0058), Vector2(-0.0205, 0.0064), Vector2(0.004, 0.0060), Vector2(0.0085, 0.0040),
-		Vector2(0.0125, 0.0037), Vector2(0.0125, 0.0)]
-	var bullet_profile: Array[Vector2] = [Vector2(0.0125, 0.0)]
+		Vector2(-0.031, 0.0), Vector2(-0.031, 0.0060), Vector2(-0.0293, 0.0060), Vector2(-0.0293, 0.0051),
+		Vector2(-0.0275, 0.0051), Vector2(-0.0275, 0.0059), Vector2(0.0086, 0.0054), Vector2(0.0120, 0.0044),
+		Vector2(0.0202, 0.0043), Vector2(0.0202, 0.0)]
+	var bullet_profile: Array[Vector2] = [Vector2(0.0202, 0.0)]
 	# An ogive: radius falls off as a circular arc to a rounded point.
 	for k in 7:
 		var u := float(k) / 6.0
-		bullet_profile.append(Vector2(0.0125 + 0.016 * u, 0.0037 * sqrt(maxf(1.0 - u * u * 0.94, 0.0))))
-	bullet_profile.append(Vector2(0.0285, 0.0))
+		bullet_profile.append(Vector2(0.0202 + 0.0198 * u, 0.0039 * sqrt(maxf(1.0 - u * u * 0.94, 0.0))))
+	bullet_profile.append(Vector2(0.0400, 0.0))
 	var link_profile: Array[Vector2] = [
-		Vector2(-0.0085, 0.0064), Vector2(-0.0085, 0.0077), Vector2(-0.0020, 0.0077), Vector2(-0.0020, 0.0064)]
+		Vector2(-0.0140, 0.0061), Vector2(-0.0140, 0.0073), Vector2(-0.0040, 0.0073), Vector2(-0.0040, 0.0061)]
 	_lathe(mesh, case_profile, Color(0.86, 0.62, 0.2), 0.9, 0.28)
 	_lathe(mesh, bullet_profile, Color(0.62, 0.34, 0.2), 0.85, 0.32)
 	_lathe(mesh, link_profile, Color(0.42, 0.44, 0.47), 0.95, 0.45)
