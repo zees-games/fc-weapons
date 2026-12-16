@@ -288,7 +288,8 @@ func _launcher(eject: int, count: int) -> void:
 
 
 ## A rocket launcher loaded from the muzzle: the gun comes level and back to the shoulder, the support hand takes a round from the
-## pouch, carries it tail first to the muzzle (its warhead toward the tube) and pushes it in; the tube stays level throughout.
+## pouch, carries it tail first to the muzzle (its warhead toward the tube) and pushes it in; the tube stays level throughout. The round
+## shows only once the hand is at the pouch (low, off screen): shown from mid-fetch it popped in full size beside the grip.
 func _rocket_muzzle(count: int) -> void:
 	var span := 0.45 * prop_scale
 	_add(&"level", 0.10, &"level", &"fore")
@@ -300,7 +301,7 @@ func _rocket_muzzle(count: int) -> void:
 	_add(&"return", 0.10, &"settle", &"fore")
 	_add(&"rest", 0.04, &"rest", &"fore")
 	for i in count:
-		props.append({"part": StringName(str(_spec.get("round", "rocket"))), "segments": [[_mid(StringName("fetch_%d" % i)), _t1(StringName("seat")) if i == count - 1 else _t1(StringName("load_%d" % i)), "hand", ROCKET_CARRY, 0, Vector3(90.0, 0.0, 0.0), Vector3(90.0, 0.0, 0.0)]]})  # perf-lint: allow all once per reload compose
+		props.append({"part": StringName(str(_spec.get("round", "rocket"))), "segments": [[_t1(StringName("fetch_%d" % i)), _t1(StringName("seat")) if i == count - 1 else _t1(StringName("load_%d" % i)), "hand", ROCKET_CARRY, 0, Vector3(90.0, 0.0, 0.0), Vector3(90.0, 0.0, 0.0)]]})  # perf-lint: allow all once per reload compose
 
 
 ## A cluster of tubes loaded at the back: the gun turns about the grip so its rear faces the support hand, the hand takes a round from
