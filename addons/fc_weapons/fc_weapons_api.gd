@@ -132,7 +132,11 @@ extends RefCounted
 #     whose arms keep each wrist that deep. Additive.
 # 65: AwWorldModel.on_fired_at(recoil, kind, eye, aim) and shot_transform(): a watcher's flash and tracer fly along the carrier's
 #     aim, from the drawn muzzle when it is within aim_muzzle_reach of the aim line, else aim_muzzle_ahead out from the eye. Additive.
-const LEVEL := 65
+# 66: shot_transform() starts at the drawn muzzle whenever it is within aim_muzzle_reach (now 1.6 m) of the eye, flying to
+#     AwWorldModel.aim_converge (25 m) out along the aim; a Marker3D `fore_end` on every
+#     third-person model (a GLB's own `fore_end` node wins over the row's support point) and AwWorldModel.fore_end_transform(),
+#     the support hand's hold on the handguard for a game's third-person arms. Additive.
+const LEVEL := 66
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,

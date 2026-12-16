@@ -170,6 +170,7 @@ func _build_model(art: AwWeaponVisual) -> GSResult:
 	_apply_shadows()
 	_apply_matte(art)
 	_support_local = _support_point_for(art)
+	_place_fore_end()
 	_two_known = false
 	if not spared:
 		_budget_spent += Time.get_ticks_usec() - started
@@ -269,9 +270,9 @@ func on_fired(
 					(absf(drawn.x) + absf(drawn.y) + absf(drawn.z)) / 3.0)
 
 
-## [method on_fired] with the carrier's [param eye] and [param aim] (world, unit): the flash and tracer fly along the aim,
-## from the drawn muzzle when it is near the aim line, else from ahead of the eye ([method shot_transform]). For a game that
-## knows where somebody else looks: their gun carried low no longer shoots its tracer into the floor.
+## [method on_fired] with the carrier's [param eye] and [param aim] (world, unit): the flash and tracer start at the drawn
+## muzzle and fly to the point the carrier aims at ([method shot_transform]). For a game that knows where somebody else
+## looks: their gun carried low no longer shoots its tracer into the floor.
 func on_fired_at(recoil: Vector2, kind: int, eye: Vector3, aim: Vector3) -> void:
 	if eye.is_finite() and aim.is_finite():
 		_shot_eye = eye
@@ -283,15 +284,22 @@ func on_fired_at(recoil: Vector2, kind: int, eye: Vector3, aim: Vector3) -> void
 ## The carrier's eye and aim for the next shot's effects ([method AwWorldModel.on_fired_at]); a zero aim draws along the barrel.
 var _shot_eye := Vector3.ZERO
 var _shot_aim := Vector3.ZERO
-## Metres the drawn muzzle may sit off the carrier's aim line and still start the tracer: a gun held up to the eye. Further off
-## (carried at the thigh, mid swap) the tracer starts [member aim_muzzle_ahead] out along the aim from the eye instead.
-@export_range(0.0, 2.0, 0.01) var aim_muzzle_reach: float = 0.45
-## Metres ahead of the eye a shot drawn from the aim starts when the drawn muzzle is off the aim line.
+## Metres the drawn muzzle may sit from the carrier's eye and still start the shot: anywhere a carried gun is, from the
+## shoulder to the thigh. Further (a model not yet placed, a hand mid swap at the origin) the shot starts
+## [member aim_muzzle_ahead] out along the aim from the eye instead. At 0.45 m off the aim line, a gun carried low or a
+## pump shotgun's kicked muzzle started its tracer from ahead of the eye, and outside views saw it come out of the air
+## above the gun and climb (FC judge, SMG and shotgun outside views, #22266).
+@export_range(0.0, 5.0, 0.01) var aim_muzzle_reach: float = 1.6
+## Metres ahead of the eye a shot drawn from the aim starts when the drawn muzzle is too far from the eye.
 @export_range(0.0, 2.0, 0.01) var aim_muzzle_ahead: float = 0.55
+## Metres along the carrier's aim the shot from the muzzle heads for: the muzzle sits below and beside the aim line, so
+## a tracer from it parallel to the aim would pass under the crosshair; it converges on the aim line this far out.
+@export_range(1.0, 200.0, 0.5) var aim_converge: float = 25.0
 
 
 ## Where a shot's flash and tracer start and which way they fly (-Z): the barrel's muzzle and direction, or with an aim set
-## ([method AwWorldModel.on_fired_at]) along that aim from the muzzle when it is near the aim line, else from ahead of the eye.
+## ([method AwWorldModel.on_fired_at]) from the drawn muzzle toward [member aim_converge] out along that aim (from ahead of
+## the eye when the muzzle is further than [member aim_muzzle_reach] from it).
 ## A remote gun carried low pointed its barrel at the floor and drew every tracer and flash glow there (FC judge, SMG floor glow).
 func shot_transform() -> Transform3D:
 	var muzzle := muzzle_transform()
@@ -299,12 +307,15 @@ func shot_transform() -> Transform3D:
 		return muzzle
 	var aim := _shot_aim.normalized()
 	var from := muzzle.origin
-	var along := (from - _shot_eye).dot(aim)
-	var off := (from - _shot_eye - aim * along).length()
-	if not from.is_finite() or along < 0.0 or off > aim_muzzle_reach:
+	var dir := aim
+	if not from.is_finite() or from.distance_to(_shot_eye) > aim_muzzle_reach:
 		from = _shot_eye + aim * aim_muzzle_ahead
-	var up := Vector3.UP if absf(aim.dot(Vector3.UP)) < 0.98 else Vector3.RIGHT
-	return Transform3D(Basis.looking_at(aim, up), from)
+	else:
+		var to := _shot_eye + aim * aim_converge - from
+		if to.dot(aim) > 0.0:
+			dir = to.normalized()
+	var up := Vector3.UP if absf(dir.dot(Vector3.UP)) < 0.98 else Vector3.RIGHT
+	return Transform3D(Basis.looking_at(dir, up), from)
 
 
 

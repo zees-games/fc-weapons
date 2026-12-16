@@ -7,6 +7,9 @@ extends "aw_world_model_inspect.gd"
 const Dress := preload("aw_attachment_dress.gd")
 const MagCarve := preload("aw_mag_carve.gd")
 const HandReach := preload("aw_hand_reach.gd")
+## The support hand's handguard node on a third-person model (API 66), and the meta marking the one the fit placed.
+const FORE_END := "fore_end"
+const FORE_END_META := &"aw_fore_end"
 var _art: AwWeaponVisual = null
 var _dressed: Dictionary = {}
 var _fit_code: int = -1
@@ -91,7 +94,18 @@ func _detach_magazine() -> void:
 
 ## Where the support hand holds [param art]'s model, in the holder's space: its own `support_grip`, else
 ## the fractions [member AwWeaponVisual.fore_along] and [member AwWeaponVisual.fore_up] over the mesh's bounds.
+## A `fore_end` node the model's own GLB carries wins over both.
 func _support_point_for(art: AwWeaponVisual) -> Vector3:
+	if _weapon != null:
+		var own := _weapon.find_child(FORE_END, true, false) as Node3D
+		if own != null and not own.has_meta(FORE_END_META):
+			var at := own.position
+			var walk := own.get_parent()
+			while walk != null and walk != _weapon:
+				if walk is Node3D:
+					at = (walk as Node3D).transform * at
+				walk = walk.get_parent()
+			return _weapon.transform * at
 	if art.world_support_grip.is_finite():
 		return art.world_support_grip
 	if art.support_grip.is_finite():
@@ -125,6 +139,30 @@ func _support_point_for(art: AwWeaponVisual) -> Vector3:
 	var point := centre - forward * centre.dot(forward) + forward * lerpf(t_min, t_max, art.fore_along)
 	point.y = box.position.y + box.size.y * art.fore_up
 	return point
+
+
+## Where the support hand holds the handguard in the world: the model's `fore_end` node, at [member _support_local] out of the
+## holder, turned with the gun. The point a game's third-person arms reach for with the support hand (API 66); the
+## holder's own transform with no gun in hand.
+func fore_end_transform() -> Transform3D:
+	if _weapon == null or not _support_local.is_finite():
+		return global_transform
+	return Transform3D(_weapon.global_basis.orthonormalized(), _holder.global_transform * _support_local)
+
+
+## Puts a Marker3D named `fore_end` on the model at [member _support_local], so the hold on the handguard can be found by
+## name like the muzzle; a model whose GLB carries its own `fore_end` keeps it. A spared model's marker is moved.
+func _place_fore_end() -> void:
+	if _weapon == null or not _support_local.is_finite():
+		return
+	var mark := _weapon.find_child(FORE_END, true, false) as Node3D
+	if mark == null:
+		mark = Marker3D.new()
+		mark.name = FORE_END
+		mark.set_meta(FORE_END_META, true)
+		_weapon.add_child(mark)
+	if mark.has_meta(FORE_END_META):
+		mark.transform = Transform3D(Basis.IDENTITY, _weapon.transform.affine_inverse() * _support_local)
 
 
 func _apply_shadows() -> void:

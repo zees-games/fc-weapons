@@ -4,7 +4,7 @@ extends RefCounted
 ## ([method AwWorldModel.on_fired_at]), not along a barrel carried low. A remote SMG carried at the thigh pointed its barrel
 ## at the floor and drew every tracer and its flash glow there (FC judge, SMG floor glow). Reports through `_check`.
 
-const CHECKS := 7
+const CHECKS := 9
 
 var suite: Node
 
@@ -23,8 +23,13 @@ func run() -> void:
 	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[&"rifle"])
 	held.equip(art)
 	await suite.get_tree().process_frame
-	# Carried at the thigh, barrel to the floor: 1.0 m under a 1.6 m eye.
-	held.global_transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0.0, 0.6, 0.0))
+	# API 66: the support hand's hold on the handguard, a `fore_end` marker on the model a game's third-person arms reach for.
+	var mark := held._weapon.find_child("fore_end", true, false) as Marker3D if held._weapon != null else null
+	var fore := held.fore_end_transform()
+	suite._check("the third-person rifle carries a fore_end marker at the support hand's hold (%s, hold %s)" % [fore.origin, held._holder.global_transform * held._support_local],
+		mark != null and mark.global_position.is_equal_approx(fore.origin) and fore.origin.is_equal_approx(held._holder.global_transform * held._support_local))
+	# Carried at the thigh, barrel to the floor: 0.6 m under a 1.6 m eye.
+	held.global_transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0.0, 1.0, 0.0))
 	var eye := Vector3(0.0, 1.6, 0.0)
 	var aim := Vector3(0.0, 0.0, -1.0)
 	var barrel := held.muzzle_transform()
@@ -33,10 +38,16 @@ func run() -> void:
 	held._shot_eye = eye
 	held._shot_aim = aim
 	var low := held.shot_transform()
-	suite._check("a gun carried at the thigh: the shot starts ahead of the eye (%s), not at the floor-pointing muzzle" % [low.origin],
-		low.origin.distance_to(eye + aim * held.aim_muzzle_ahead) < 0.001)
-	suite._check("and flies along the aim, not the barrel (%s)" % [-low.basis.z],
-		(-low.basis.z).dot(aim) > 0.999)
+	var meet := eye + aim * held.aim_converge
+	suite._check("a gun carried at the thigh: the shot starts at its own muzzle (%s, muzzle %s), so other players see it leave the gun" % [low.origin, barrel.origin],
+		low.origin.is_equal_approx(barrel.origin))
+	suite._check("and flies to the aim point %.0f m out, not along the floor-pointing barrel (%s)" % [held.aim_converge, -low.basis.z],
+		(-low.basis.z).dot((meet - low.origin).normalized()) > 0.999 and (-low.basis.z).dot(aim) > 0.9)
+	# A muzzle farther than aim_muzzle_reach from the eye (a figure posed apart from its eye): the shot starts ahead of the eye.
+	held.global_transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0.0, -2.0, 0.0))
+	var far := held.shot_transform()
+	suite._check("a muzzle %.1f m from the eye starts the shot ahead of the eye (%s), along the aim" % [held.muzzle_transform().origin.distance_to(eye), far.origin],
+		far.origin.distance_to(eye + aim * held.aim_muzzle_ahead) < 0.001 and (-far.basis.z).dot(aim) > 0.999)
 	# Up at the shoulder: the muzzle 0.15 m under the aim line, 0.6 m out.
 	held.global_transform = Transform3D(Basis.IDENTITY, Vector3(0.05, 1.45, -0.1))
 	var up_muzzle := held.muzzle_transform().origin
