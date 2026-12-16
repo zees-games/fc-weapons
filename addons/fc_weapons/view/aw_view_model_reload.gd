@@ -11,8 +11,11 @@ signal reload_cue(cue: StringName, db: float)
 
 ## How far through a reload, 0 to 1; the magazine is animated from the same number. [param per_tick] is how far one simulation
 ## tick moves it: the frames in between then play the part of a tick that has passed (see [method smooth_reload]), so a 66 Hz
-## simulation drawn at 60 fps does not step the hands twice as far on every tenth frame.
-func on_reload(fraction: float, per_tick: float = 0.0) -> void:
+## simulation drawn at 60 fps does not step the hands twice as far on every tenth frame. [param rounds] is the rig's
+## rounds-in-the-gun count (see [method set_rounds_in]); -1 leaves it as it was.
+func on_reload(fraction: float, per_tick: float = 0.0, rounds: int = -1) -> void:
+	if rounds >= 0:
+		set_rounds_in(rounds)
 	_reload_base = clampf(fraction, 0.0, 1.0) if is_finite(fraction) else 0.0
 	_reload_per_tick = maxf(per_tick, 0.0) if is_finite(per_tick) else 0.0
 	_apply_reload(_reload_base)

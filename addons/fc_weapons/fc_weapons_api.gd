@@ -130,7 +130,9 @@ extends RefCounted
 #     (0 outside a cycle), for a game's own arms. Additive.
 # 64: AwViewModel.hands_min_depth, the shallowest the hands frame brings either hand along the view (0 = off), for a game
 #     whose arms keep each wrist that deep. Additive.
-const LEVEL := 64
+# 65: AwWorldModel.on_fired_at(recoil, kind, eye, aim) and shot_transform(): a watcher's flash and tracer fly along the carrier's
+#     aim, from the drawn muzzle when it is within aim_muzzle_reach of the aim line, else aim_muzzle_ahead out from the eye. Additive.
+const LEVEL := 65
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,

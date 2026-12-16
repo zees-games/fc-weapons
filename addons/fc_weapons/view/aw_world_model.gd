@@ -261,11 +261,51 @@ func on_fired(
 	if with_effects and effects and is_inside_tree() and not _carrier_draws_its_own():
 		if _charge_fx != null:
 			_charge_fx.note_fired()
-		_shot_fx().play_remote(kind, muzzle_transform(), muzzle_direction(), _id, _last_charge)
+		var shot := shot_transform()
+		_shot_fx().play_remote(kind, shot, -shot.basis.z, _id, _last_charge)
 		if kind == AwWeaponNet.KIND_SHOT and _art != null and _art.ejects and _weapon != null:
 			var drawn := _weapon.global_transform.basis.get_scale()
 			_shot_fx().play_eject(eject_transform(), _id, _art.eject_speed,
 					(absf(drawn.x) + absf(drawn.y) + absf(drawn.z)) / 3.0)
+
+
+## [method on_fired] with the carrier's [param eye] and [param aim] (world, unit): the flash and tracer fly along the aim,
+## from the drawn muzzle when it is near the aim line, else from ahead of the eye ([method shot_transform]). For a game that
+## knows where somebody else looks: their gun carried low no longer shoots its tracer into the floor.
+func on_fired_at(recoil: Vector2, kind: int, eye: Vector3, aim: Vector3) -> void:
+	if eye.is_finite() and aim.is_finite():
+		_shot_eye = eye
+		_shot_aim = aim
+	on_fired(recoil, kind, true)
+	_shot_aim = Vector3.ZERO
+
+
+## The carrier's eye and aim for the next shot's effects ([method AwWorldModel.on_fired_at]); a zero aim draws along the barrel.
+var _shot_eye := Vector3.ZERO
+var _shot_aim := Vector3.ZERO
+## Metres the drawn muzzle may sit off the carrier's aim line and still start the tracer: a gun held up to the eye. Further off
+## (carried at the thigh, mid swap) the tracer starts [member aim_muzzle_ahead] out along the aim from the eye instead.
+@export_range(0.0, 2.0, 0.01) var aim_muzzle_reach: float = 0.45
+## Metres ahead of the eye a shot drawn from the aim starts when the drawn muzzle is off the aim line.
+@export_range(0.0, 2.0, 0.01) var aim_muzzle_ahead: float = 0.55
+
+
+## Where a shot's flash and tracer start and which way they fly (-Z): the barrel's muzzle and direction, or with an aim set
+## ([method AwWorldModel.on_fired_at]) along that aim from the muzzle when it is near the aim line, else from ahead of the eye.
+## A remote gun carried low pointed its barrel at the floor and drew every tracer and flash glow there (FC judge, SMG floor glow).
+func shot_transform() -> Transform3D:
+	var muzzle := muzzle_transform()
+	if _shot_aim.is_zero_approx():
+		return muzzle
+	var aim := _shot_aim.normalized()
+	var from := muzzle.origin
+	var along := (from - _shot_eye).dot(aim)
+	var off := (from - _shot_eye - aim * along).length()
+	if not from.is_finite() or along < 0.0 or off > aim_muzzle_reach:
+		from = _shot_eye + aim * aim_muzzle_ahead
+	var up := Vector3.UP if absf(aim.dot(Vector3.UP)) < 0.98 else Vector3.RIGHT
+	return Transform3D(Basis.looking_at(aim, up), from)
+
 
 
 ## Plays [constant SWING_KEYS] from the top: what [method on_fired] does with a swing. A swing
