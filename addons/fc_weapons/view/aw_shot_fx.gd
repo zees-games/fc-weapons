@@ -358,6 +358,10 @@ func play_eject(port: Transform3D, id: StringName, speed_scale: float = 1.0, siz
 		return
 
 	node.material_override = _hull_mat() if hull else _brass_mat()
+	# A first-person case leaves the view model's port, so it is drawn with the view model: on the world layer the
+	# world camera's wider lens put it a hand's width right of the muzzle, a dark piece floating there (LMG judge 2026-12-16).
+	if first_person:
+		_on_view_layer(node)
 	node.visible = false
 	node.scale = Vector3(width, length, width)
 	var out := port.basis.x.normalized()
