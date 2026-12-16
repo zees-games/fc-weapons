@@ -91,18 +91,7 @@ func run() -> void:
 		lift.early > 50.0 and lift.mid > 55.0 and lift.slide_early < 0.005 and lift.square and lift.turned_at_release < 0.5)
 	_check_shown_after_shot()
 	_check_loaded_round()
-	var belt: Node3D = load("res://addons/fc_weapons/view/aw_belt_feed.gd").new()
-	suite.add_child(belt)
-	belt.build(Vector3.ZERO, Vector3(0.0, 0.0, -0.3))
-	var flattest := INF
-	for i in 120:
-		belt.step()
-		belt.advance(1.0 / 60.0)
-		for r in belt.get_children():
-			flattest = minf(flattest, absf((r as Node3D).transform.basis.determinant()))
-	belt.queue_free()
-	suite._check("a belt round shrinks out of sight without ever getting a flat transform (smallest determinant %s)" % flattest,
-		flattest > 1e-12)
+	_check_belt_round_shrink()
 	# Which guns are bolt-action is the art table's call (cycle_style "bolt") and the pack's (params bolt_action): the two must
 	# agree, and each bolt gun's fire interval (the one gate the server, the client and bots all wait out) holds its whole cycle.
 	var bolts: Array = []
@@ -285,6 +274,21 @@ func _shown_after_shot() -> Dictionary:
 	out.home = bolt.transform.is_equal_approx(rest) and view._aim_node.transform.origin.is_equal_approx(gun_rest)
 	view.queue_free()
 	return out
+
+
+func _check_belt_round_shrink() -> void:
+	var belt: Node3D = load("res://addons/fc_weapons/view/aw_belt_feed.gd").new()
+	suite.add_child(belt)
+	belt.build(Vector3.ZERO, Vector3(0.0, 0.0, -0.3))
+	var flattest := INF
+	for i in 120:
+		belt.step()
+		belt.advance(1.0 / 60.0)
+		for r in belt.get_children():
+			flattest = minf(flattest, absf((r as Node3D).transform.basis.determinant()))
+	belt.queue_free()
+	suite._check("a belt round shrinks out of sight without ever getting a flat transform (smallest determinant %s)" % flattest,
+		flattest > 1e-12)
 
 
 ## The launcher shows its loaded rocket's warhead out of the muzzle, the real tube's tell: gone with the shot, back once a

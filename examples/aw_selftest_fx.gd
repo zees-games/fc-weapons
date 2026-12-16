@@ -242,18 +242,14 @@ func _shot_fx_drawn_case(holder: Node3D) -> void:
 	fx.play_eject(Transform3D.IDENTITY, &"rifle", 1.0, 2.0)
 	var ok := fx.shell_count() == 2
 	if ok:
-		var life: Dictionary = fx._shells[0]
-		var drawn: Dictionary = fx._shells[1]
-		var ratio: float = (drawn["node"] as Node3D).scale.y / (life["node"] as Node3D).scale.y
-		ok = is_equal_approx(ratio, 2.0) and is_equal_approx(float(drawn["gravity"]), 2.0 * float(life["gravity"]))
-	# Landed, it is life size: kept at 2x on the floor it read 3-4x a belt round from outside (judge 2026-12-16).
+		var ratio: float = (fx._shells[1]["node"] as Node3D).scale.y / (fx._shells[0]["node"] as Node3D).scale.y
+		ok = is_equal_approx(ratio, 2.0) and is_equal_approx(float(fx._shells[1]["gravity"]), 2.0 * float(fx._shells[0]["gravity"]))
 	var landed := 0.0
 	if ok:
 		fx._advance_shells(AwShotFx.SHELL_SHRINK_TO + 0.05)
 		landed = (fx._shells[1]["node"] as Node3D).scale.y / (fx._shells[0]["node"] as Node3D).scale.y
 		ok = is_equal_approx(landed, 1.0)
 	_check("a case from a gun drawn twice life size is drawn and thrown at twice the scale, and lands life size (%.2f)" % landed, ok)
-	# Shaded brass, never a glowing bar (judge 2026-12-16, lmg D3: "flat glowing yellow bars").
 	var brass := (fx._shells[0]["node"] as MeshInstance3D).material_override as StandardMaterial3D if fx.shell_count() > 0 else null
 	_check("a case is shaded metal brass, not emissive", brass != null and not brass.emission_enabled and brass.metallic >= 0.5)
 	fx.free()
@@ -332,7 +328,6 @@ func _shot_fx_rounds(holder: Node3D) -> void:
 	var fx := AwShotFx.new()
 	fx.first_person = true
 	holder.add_child(fx)
-	# Flown across the suite's camera, not at it: a shot at the viewer draws no streak (aw_selftest_shot_aim).
 	fx.play_remote(AwWeaponNet.KIND_SHOT, Transform3D(Basis(), Vector3(6.0, 0.0, 40.0)), Vector3.FORWARD, &"sniper")
 	var widths: Array[float] = []
 	for live: Dictionary in fx._live:

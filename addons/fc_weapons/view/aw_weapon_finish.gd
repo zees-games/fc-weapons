@@ -100,7 +100,7 @@ static func apply(
 ## The shared grain maps [method grain] lays on bare metal and wood: a roughness map whose texels stay in
 ## `[1 - amount, 1]` (the engine multiplies it into the roughness factor) and a normal map of the same noise. Generated
 ## once at run time from a [FastNoiseLite], so there is still no file to deliver with a pack.
-static var _grain_rough: Dictionary[String, NoiseTexture2D] = {}
+static var _grain_rough: Dictionary[int, NoiseTexture2D] = {}
 static var _grain_normal: NoiseTexture2D = null
 ## The noise's side in texels, and its feature size (frequency per texel).
 const GRAIN_SIZE := 128
@@ -140,7 +140,7 @@ static func _grain_noise() -> FastNoiseLite:
 
 
 static func _grain_roughness(amount: float) -> NoiseTexture2D:
-	var key := "%.3f" % clampf(amount, 0.0, 1.0)
+	var key := roundi(clampf(amount, 0.0, 1.0) * 1000.0)
 	if not _grain_rough.has(key):
 		var ramp := Gradient.new()
 		ramp.set_color(0, Color.WHITE * (1.0 - clampf(amount, 0.0, 1.0)))
