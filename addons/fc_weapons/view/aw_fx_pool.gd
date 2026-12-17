@@ -19,6 +19,11 @@ const ChargeFx := preload("aw_charge_fx.gd")
 ## compiles and allocates nothing. The pool grows past it by demand; 0 builds none ahead and the first shots build them.
 @export_range(0, 4096) var shared_meshes: int = 24
 
+## Spent-case meshes built ahead in the shared pool (brass, plus one of the shotgun hull's material), so a crowd's first
+## shots build no case and compile no brass shader. Cases are borrowed from the shared pool while they fly and given back, so
+## the crowd needs only as many as are in the air at once; it grows past this by demand, and 0 builds none ahead.
+@export_range(0, 1024) var shared_shells: int = 16
+
 ## Flash lights built ahead for the shared pool; it grows past it by demand.
 @export_range(0, 256) var shared_lights: int = 4
 
@@ -118,6 +123,9 @@ func _shared_fx_pools(fx: AwShotFx) -> Array:
 		add_child(_shared_light_pool)
 		_shared_light_pool.prewarm(shared_lights)
 		_shared_mesh_pool.prewarm(fx._quad_mesh(), fx._flash_mat(false), shared_meshes)
+		if shared_shells > 0:
+			_shared_mesh_pool.prewarm(fx._shell_mesh_unit(), fx._brass_mat(), shared_shells)
+			_shared_mesh_pool.prewarm(fx._shell_mesh_unit(), fx._hull_mat(), 1)
 	return [_shared_light_pool, _shared_mesh_pool]
 
 

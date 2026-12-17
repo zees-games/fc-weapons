@@ -88,7 +88,8 @@ const SHELL_SHRINK_TO := 0.4
 var exclude: Array[RID] = []
 
 ## Spent cases in the air: {node, pos, vel, spin, basis, age, delay}. Finished nodes wait,
-## hidden, in [member _shell_pool] and are never freed until the carrier is.
+## hidden, in [member _shell_pool] and are never freed until the carrier is (a remote shooter on the [AwFxPool]'s shared
+## quads gives them back to it instead).
 var _shells: Array[Dictionary] = []
 var _shell_pool: Array[MeshInstance3D] = []
 
@@ -170,14 +171,11 @@ func prewarm_parked(meshes: int) -> void:
 func _notification(what: int) -> void:
 	# Quads on loan from a shared pool go back when their shooter is freed; they would stay on screen for ever.
 	if what == NOTIFICATION_PREDELETE and _pools_shared:
-		for fx in _live:
-			if is_instance_valid(fx["node"]):
-				_dispose(fx["node"])
-		for mark in _marks:
-			if is_instance_valid(mark["node"]):
-				_dispose(mark["node"])
-		_live.clear()
-		_marks.clear()
+		for list: Array in [_live, _marks, _shells]:
+			for entry: Dictionary in list:
+				if is_instance_valid(entry["node"]):
+					_dispose(entry["node"])
+			list.clear()
 
 
 func _exit_tree() -> void:
@@ -400,7 +398,11 @@ func _advance_shells(delta: float) -> void:
 		shell["age"] = float(shell["age"]) + delta
 		if float(shell["age"]) >= shell_life:
 			node.visible = false
-			_shell_pool.append(node)
+			# A remote shooter's case goes back to the crowd's shared quads: kept here, 63 shooters held ten each.
+			if _pools_shared:
+				_dispose(node)
+			else:
+				_shell_pool.append(node)
 			continue
 		var vel: Vector3 = shell["vel"]
 		vel.y -= float(shell.get("gravity", 9.8)) * delta
