@@ -23,6 +23,7 @@ static var _shell_mesh: CylinderMesh = null
 static var _streak: BoxMesh = null
 static var _quad: QuadMesh = null
 static var _soft: GradientTexture2D = null
+static var _dust_soft: GradientTexture2D = null
 static var _spark_soft: GradientTexture2D = null
 ## The pool's script (aw_fx_pool.gd), loaded at first use instead of named: the pool makes these
 ## effects, so naming it here closed a parser reference cycle Godot 4.7 never frees.
@@ -256,8 +257,29 @@ static func _puff_mat() -> StandardMaterial3D:
 	if _puff_material == null:
 		# Darker and warmer than the pale grey it was: grey dust on a grey wall was invisible on
 		# every frame of the contact sheet after the spark had gone.
-		_puff_material = _glow(Color(0.36, 0.32, 0.27, 0.8), true, false)
+		# Half as opaque, on a falloff with no flat core: at 0.8 on the flash's disc a strike behind a player
+		# read as a dark brown plate floating mid-air (FC judge 2026-12-17, dm_box_ffa_low still_01).
+		_puff_material = _glow(Color(0.42, 0.38, 0.33, 0.45), true, false)
+		_puff_material.albedo_texture = _dust_disc()
 	return _puff_material
+
+
+## A dust cloud's falloff: thickest at the centre and thinning all the way out, so it has no edge to read as a disc.
+static func _dust_disc() -> GradientTexture2D:
+	if _dust_soft == null:
+		var gradient := Gradient.new()
+		gradient.set_color(0, Color(1.0, 1.0, 1.0, 0.85))
+		gradient.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
+		gradient.add_point(0.4, Color(1.0, 1.0, 1.0, 0.4))
+		gradient.add_point(0.75, Color(1.0, 1.0, 1.0, 0.08))
+		_dust_soft = GradientTexture2D.new()
+		_dust_soft.gradient = gradient
+		_dust_soft.fill = GradientTexture2D.FILL_RADIAL
+		_dust_soft.fill_from = Vector2(0.5, 0.5)
+		_dust_soft.fill_to = Vector2(1.0, 0.5)
+		_dust_soft.width = 64
+		_dust_soft.height = 64
+	return _dust_soft
 
 
 ## The flash's petals: additive like the flash and, like it, drawn over the barrel that made it.
