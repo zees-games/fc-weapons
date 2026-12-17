@@ -138,7 +138,10 @@ extends RefCounted
 #     the support hand's hold on the handguard for a game's third-person arms. Additive.
 # 67: AwViewModel.finish_grain / finish_grain_scale and AwWeaponFinish.grain(): flat-coloured bare metal and wood carry a fine
 #     run-time noise in roughness and normal (0 = flat, as before). Additive.
-const LEVEL := 67
+# 68: AwFxPool.shared_shells (default 16, 0 = none prewarmed): the pool's shared quads are prewarmed with that many ejected cases, and a
+#     remote shooter's case goes back to them when it lands instead of being kept in a per-shooter pool of ten (63 shooters built
+#     about 630 nodes inside the first seconds' hitches). Additive.
+const LEVEL := 68
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,
