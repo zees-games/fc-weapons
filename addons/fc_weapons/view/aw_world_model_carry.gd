@@ -79,7 +79,10 @@ func _probe_wall() -> float:
 		return 0.0
 	forward = forward.normalized()
 	# Where the hand stands before the carry drew it back, so the answer does not shrink as the arm folds away from the wall.
-	var hand := _holder.global_position + forward * minf(_carry_wall, CARRY_WALL_DRAW)
+	# Without a carry the model's own pull moves the grip back by the whole of it, and the probe measured from there: the answer
+	# fell by what had been pulled until the pull settled at half of what the wall asked for, and a rifle's muzzle stayed in the
+	# pillar (FC judge rm14, rifle D5).
+	var hand := _holder.global_position + forward * (minf(_carry_wall, CARRY_WALL_DRAW) if _carry != null else _wall_amount)
 	var from := hand - forward * WALL_ARM
 	if from == _wall_from and forward == _wall_forward and _wall_still < WALL_STILL_SECONDS:
 		return _wall_last

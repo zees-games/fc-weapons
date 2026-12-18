@@ -1,0 +1,110 @@
+extends RefCounted
+
+## The suite's watcher-gun section (FC judge rm14): the flash and the tracer of somebody else's shot start at the drawn muzzle
+## (an LMG at the hip, 1.9 m from a far eye, had them sent ahead of the head), a launcher reloaded in a watcher's view shows its
+## rocket at the support hand, and a rifle pressed to a wall is pulled back off it.
+
+const CHECKS := 8
+const NEAR := 0.03
+
+class Person extends Node3D:
+	var sprint_blend := 0.0
+
+	func swing(_which: StringName) -> void:
+		pass
+
+	func set_hold(_kind: int) -> void:
+		pass
+
+	func set_support_grip(_at: Vector3) -> void:
+		pass
+
+var suite: Node
+
+
+func _init(host: Node) -> void:
+	suite = host
+
+
+func _model(id: StringName) -> Array:
+	var person := Person.new()
+	suite.add_child(person)
+	var held := AwWorldModel.new()
+	held._own_tick = true
+	held.sounds = false
+	person.add_child(held)
+	held.equip(suite._dressed(id))
+	held.set_ticking(false)
+	held.set_process(false)
+	held.advance(1.0 / 60.0)
+	return [person, held]
+
+
+func run() -> void:
+	suite._begin("a watcher's flash starts at the drawn muzzle, a launcher reload shows its rocket, a rifle backs off a wall")
+	for id in [&"lmg", &"launcher"]:
+		var made := _model(id)
+		var person: Node3D = made[0]
+		var held: AwWorldModel = made[1]
+		# Carried at the hip, 0.6 m under and 1.1 m behind the eye: the muzzle is far from the eye, the grip is not.
+		person.global_position = Vector3(0.2, 1.0, 0.0)
+		held.advance(1.0 / 60.0)
+		var eye := Vector3(0.0, 1.6, 1.1)
+		held._shot_eye = eye
+		held._shot_aim = Vector3(0.0, 0.0, -1.0)
+		var muzzle := held.muzzle_transform().origin
+		var shot := held.shot_transform().origin
+		suite._check("%s: the shot (flash, tracer) starts at the drawn muzzle though it is %.1f m from the eye (off %.3f m)" % [id, muzzle.distance_to(eye), shot.distance_to(muzzle)],
+			shot.distance_to(muzzle) < NEAR and muzzle.distance_to(eye) > held.aim_muzzle_reach)
+		person.free()
+	var made := _model(&"launcher")
+	var person: Node3D = made[0]
+	var held: AwWorldModel = made[1]
+	held.on_reloading(true)
+	var period := held._cycle_seconds()
+	var early := false
+	var shown := false
+	var late := false
+	var worst := 0.0
+	var steps := int(period * 60.0)
+	for i in steps:
+		held.advance(1.0 / 60.0)
+		var f := held.reload_fraction()
+		var vis: bool = held._round != null and held._round.visible
+		if f >= 0.0 and f < 0.22 and vis:
+			early = true
+		if f >= 0.72 and vis:
+			late = true
+		if f >= 0.3 and f < 0.65:
+			shown = shown or vis
+			if vis:
+				worst = maxf(worst, (held._round.global_position - held._support_world()).length())
+	suite._check("the launcher's rocket is in the support hand mid-reload (within %.2f m of it) and a part of the cycle shows it" % worst, shown and worst < 0.35)
+	suite._check("and it is not there before a quarter or after 0.7 of the reload", not early and not late)
+	held.on_reloading(false)
+	for i in 30:
+		held.advance(1.0 / 60.0)
+	suite._check("and it is gone once the reload ends", held._round == null or not held._round.visible)
+	person.free()
+	# A rifle with a wall 0.35 m in front of the grip.
+	made = _model(&"rifle")
+	person = made[0]
+	held = made[1]
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(4.0, 4.0, 0.1)
+	shape.shape = box
+	wall.add_child(shape)
+	wall.position = Vector3(0.0, 0.0, -0.35)
+	person.add_child(wall)
+	var before := held.muzzle_transform().origin.z
+	for i in 40:
+		await suite.get_tree().physics_frame
+		held.advance(1.0 / 30.0)
+	var face := wall.global_position.z + 0.05
+	var muzzle_z := held.muzzle_transform().origin.z
+	suite._check("a rifle with a wall 0.3 m ahead is pulled back (pull %.2f m, muzzle z %.2f -> %.2f)" % [held.wall_amount(), before, muzzle_z], held.wall_amount() > 0.05)
+	suite._check("and its muzzle stays out of the wall (muzzle z %.3f, wall face z %.3f)" % [muzzle_z, face], muzzle_z >= face - 0.02)
+	person.free()
+	suite._end()

@@ -7,7 +7,7 @@ extends "aw_selftest_sight.gd"
 const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
-const CHECKS := 1154
+const CHECKS := 1164
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
 const SUPPORT_ON_MESH := 0.05
 
@@ -40,6 +40,7 @@ func _ready() -> void:
 	_dress()
 	await _fire_fx()
 	await preload("aw_selftest_shot_aim.gd").new(self).run()
+	await preload("aw_selftest_world_flash.gd").new(self).run()
 	_own_sights()
 	_scope_hides_gun()
 	_scope_modes()
@@ -632,8 +633,9 @@ func _person_carry() -> void:
 	_check("a shot is the carry's, with no kick of the model's own (%.3f)" % held._kick, carry.fires == 1 and held._kick == 0.0)
 	held.on_reloading(true)
 	held.advance(0.4)
-	_check("a reload is the carry's, with no dip of the model's own", carry.reloading
-		and held._holder.position.is_equal_approx(held._rest().origin))
+	var dipped := held._holder.position.distance_to(held._rest().origin)
+	_check("a reload is the carry's, with only a modest dip of the model's own (%.3f m, under the hand's own %.3f; rm14 launcher D1)" % [dipped, AwWorldModel.RELOAD_DIP.length()], carry.reloading
+		and dipped > 0.002 and dipped < AwWorldModel.RELOAD_DIP.length())
 	held.on_reloading(false)
 	held.on_switching(true)
 	held.on_aiming(true)
