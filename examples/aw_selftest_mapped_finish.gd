@@ -307,13 +307,15 @@ func _view_tone_floor() -> void:
 		root.free()
 	suite._check("no view tint darkens a textured first-person material below %.2f (%.2f for the judged guns; %d measured; dark:%s)" % [VIEW_TONE_MIN, VIEW_TONE_MIN_JUDGED, counted, dark],
 			counted >= 2 and dark == "")
-## The quad launcher's carried copy is matte (`world_matte` at most [constant METAL]): its olive tubes kept the model's full metal
-## and mirrored the sky as a long dark-blue box, unlike the olive cage of the first-person view (FC judge 2026-12-14).
+## A carried copy is matte (`world_matte` at most [constant METAL]): the quad launcher's olive tubes kept the model's full metal
+## and mirrored the sky as a long dark-blue box (FC judge 2026-12-14); the knife's blade read as saturated blue in third
+## person (FC knife judge 2026-12-18), a melee row's matte being dropped before it was read.
 func _quad_world_matte() -> void:
-	var art := AwWeaponVisual.make(&"quad_launcher")
-	AwArtDress.apply(art, AwWeaponArt.row_of(&"quad_launcher"))
-	suite._check("the quad launcher's third-person copy is matte (world_matte %.2f, at most %.2f)" % [art.world_matte, METAL],
-			art.world_matte >= 0.0 and art.world_matte <= METAL)
+	for role: StringName in [&"quad_launcher", &"knife"]:
+		var art := AwWeaponVisual.make(role)
+		AwArtDress.apply(art, AwWeaponArt.row_of(role))
+		suite._check("the %s's third-person copy is matte (world_matte %.2f, at most %.2f)" % [role, art.world_matte, METAL],
+				art.world_matte >= 0.0 and art.world_matte <= METAL)
 
 
 ## Bare metal, wood and polymer carry a fine grain (roughness and normal noise, item 4 "weapon material flat"): a flat-coloured
