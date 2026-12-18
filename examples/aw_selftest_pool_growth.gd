@@ -52,7 +52,7 @@ func run(pool: AwFxPool, hand: Node3D) -> void:
 	var all_marks := rules.remote_marks
 	rules.remote_marks = 0
 	theirs._mark(Vector3(99, 1, 0), Vector3.UP)
-	suite._check("cl_shotfx_remote_marks 0 lifts the limit to MAX_MARKS", theirs._mark_cap() == AwShotFx.MAX_MARKS)
+	suite._check("cl_shotfx_remote_marks 0 lifts the limit to MAX_MARKS", theirs.rules.mark_cap(theirs.first_person, AwShotFx.MAX_MARKS) == AwShotFx.MAX_MARKS)
 	rules.remote_marks = all_marks
 
 	# Waves of shooters marking walls and leaving: the shared pool stays at one wave's size.

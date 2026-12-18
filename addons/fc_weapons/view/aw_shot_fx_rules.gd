@@ -24,6 +24,11 @@ var voice_distance: float = 200.0
 var crowd_frame: int = 0
 
 
+## Marks one shooter keeps: [param cap] for the local gun, [member remote_marks] (when set) for another's.
+func mark_cap(local: bool, cap: int) -> int:
+	return cap if local or remote_marks <= 0 else mini(remote_marks, cap)
+
+
 func fields() -> Dictionary:
 	return {
 		&"remote_live": [16, 2, 48, "Most effects one other shooter keeps alive at once"],
