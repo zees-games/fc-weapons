@@ -49,6 +49,28 @@ func _set_view_tints(art: AwWeaponVisual) -> void:
 	_view_regions.clear()
 	for region_name: Variant in art.view_regions:
 		_view_regions[String(region_name)] = art.view_regions[region_name]
+	_view_parts.clear()
+	for part_name: Variant in art.view_parts:
+		_view_parts[String(part_name)] = art.view_parts[part_name]
+
+## The held art's `view_parts` (mesh node name -> Color drawn in place of its texture); set with the tints.
+var _view_parts: Dictionary[String, Color] = {}
+
+## Parts made for [member _view_parts], by view material and colour; kept for good, as the view materials are.
+static var _part_materials: Dictionary = {}
+
+## [param view] (a view material) recoloured flat to [param colour], its normal and roughness kept: a moving part that
+## must read apart from the gun it slides on.
+static func _part_material(view: Material, colour: Color) -> Material:
+	var key := "%d|%s" % [view.get_instance_id(), colour.to_html()]  # perf-lint: allow string_build once per surface, on equip
+	if not _part_materials.has(key):
+		var part := view.duplicate() as BaseMaterial3D
+		if part == null:
+			return view
+		part.albedo_texture = null
+		part.albedo_color = colour
+		_part_materials[key] = part
+	return _part_materials[key]
 
 static var _view_sources: Array = []
 
@@ -75,8 +97,10 @@ func _set_on_top(root: Node) -> void:
 		# because a fresh StandardMaterial3D turns flat white and the import is shared with the third-person copy.
 		# It receives no shadow (the world's shadow map darkened it whenever the head was in shade); sun, ambient and key light still shade it.
 		if mesh.mesh != null and mesh.material_override == null:
+			var part: Color = _view_parts.get(String(mesh.name), Color(0, 0, 0, 0))
 			for surface in mesh.mesh.get_surface_count():
-				mesh.set_surface_override_material(surface, _view_material(mesh.get_active_material(surface)))
+				var view := _view_material(mesh.get_active_material(surface))
+				mesh.set_surface_override_material(surface, _part_material(view, part) if part.a > 0.0 else view)
 		elif mesh.material_override is BaseMaterial3D:
 			(mesh.material_override as BaseMaterial3D).disable_receive_shadows = true
 
@@ -116,7 +140,7 @@ func _view_material(source: Material) -> Material:
 ## Every view material made so far, for a loading cover to draw once so their shaders compile
 ## under it.
 static func prepared_materials() -> Array:
-	return _view_materials.values() + _reveal_passes.values()
+	return _view_materials.values() + _reveal_passes.values() + _part_materials.values()
 
 ## Marks the stencil wherever [param base] is seen, after the world, and builds a copy that draws the gun where it is not.
 ## Marking the hidden part instead also marks the gun's own back faces. A depth reset cannot work on WebGL2.

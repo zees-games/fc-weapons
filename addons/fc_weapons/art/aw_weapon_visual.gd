@@ -214,6 +214,10 @@ static var _dress_script: Script = null
 ## pearl grip panels, drawn under the view light, read as a pale untextured plank wider than the hand (FC judge 2026-12-12,
 ## D2/D3); they are painted dark wood here, the grain kept under the paint. Empty paints none.
 @export var view_regions: Dictionary = {}
+## The first-person copy's base colour by mesh node name, replacing that part's texture (its normal map kept): a part that
+## moves in the cycle shares the gun's one dark material, so the shotgun's pump stroke never read in a real match (FC judge
+## rm11, shotgun D2/D4). Empty colours none.
+@export var view_parts: Dictionary = {}
 
 ## Where the firing hand's palm goes and where the bore ends, in the weapon model's own space; [constant Vector3.INF] measures them.
 @export var grip_socket: Vector3 = Vector3.INF

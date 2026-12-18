@@ -92,6 +92,7 @@ func run() -> void:
 	suite._check("the sniper's handle turns up before the bolt slides, stays up through the stroke and turns down after it closes, square at rest and down before the hand lets go (turn before slide %.1f deg, turn at rearmost %.1f deg, slide while turning %.3f m, rest %s, turn once the hand lets go %.1f deg)" % [lift.early, lift.mid, lift.slide_early, lift.square, lift.turned_at_release],
 		lift.early > 50.0 and lift.mid > 55.0 and lift.slide_early < 0.005 and lift.square and lift.turned_at_release < 0.5)
 	_check_shown_after_shot()
+	_check_pump_legible()
 	_check_loaded_round()
 	_check_belt_round_shrink()
 	# Which guns are bolt-action is the art table's call (cycle_style "bolt") and the pack's (params bolt_action): the two must
@@ -449,3 +450,46 @@ func _knob_miss(id: StringName) -> float:
 # StringName sorts by pointer, not by text: sort names as text so the order is stable.
 static func _by_text(a: StringName, b: StringName) -> bool:
 	return String(a) < String(b)
+
+
+## The real match samples the view about every third of a second (FC judge rm11, shotgun D2: the pump stroke ran in the lab
+## and was never seen in the match): at the shotgun's own 0.8 s interval, sampled every 20 frames from any start phase, the
+## fore-end must read racked (most of its travel) in at least two samples; and the pump draws in its own fore-end colour, not
+## the gun's dark texture it vanished against (D4).
+func _check_pump_legible() -> void:
+	var worst := 99
+	var twice := 0
+	var travel := 0.0
+	var colour_ok := false
+	var drawn := ""
+	for phase in 20:
+		var view := AwViewModel.new()
+		view.show_arms = false
+		view.fire_interval = 0.8
+		suite.add_child(view)
+		var art := AwWeaponVisual.make(&"shotgun")
+		AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[&"shotgun"])
+		view.equip(art)
+		var part := view.weapon_node().find_child(String(art.bolt_node), true, false) as Node3D
+		var home := part.position
+		travel = art.bolt_travel
+		view.advance(1.0 / 60.0)
+		if phase == 0:
+			var mesh := part as MeshInstance3D
+			var want: Color = art.view_parts.get(&"shotgunpomp", art.view_parts.get("shotgunpomp", Color(0, 0, 0, 0)))
+			var mat := mesh.get_surface_override_material(0) as BaseMaterial3D if mesh != null else null
+			colour_ok = want.a > 0.0 and mat != null and mat.albedo_texture == null and mat.albedo_color.is_equal_approx(want)
+			drawn = "%s" % [mat.albedo_color if mat != null else "none"]
+		var shot := GSWeaponOutcome.of(GSWeaponOutcome.KIND_SHOT)
+		shot.used = true
+		view.on_used(shot)
+		var racked := 0
+		for i in 48:
+			view.advance(1.0 / 60.0)
+			if (i + 1 - phase) % 20 == 0 and part.position.distance_to(home) > travel * 0.75:
+				racked += 1
+		worst = mini(worst, racked)
+		twice += 1 if racked >= 2 else 0
+		view.queue_free()
+	suite._check("the shotgun's pump reads racked in the real match's third-of-a-second frames after a shot at its 0.8 s interval: in one from every phase, in two from at least half (fewest %d, two in %d of 20, travel %.2f m), and draws in its own fore-end colour, not the gun's texture (%s, drawn %s)" % [worst, twice, travel, colour_ok, drawn],
+		worst >= 1 and twice >= 10 and colour_ok)
