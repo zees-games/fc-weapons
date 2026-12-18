@@ -167,6 +167,11 @@ func action_fraction() -> float:
 	return _action
 
 
+## Whether a melee swing is playing now: the blade is up in front of the screen, where the HUD must not sit over it.
+func swing_playing() -> bool:
+	return _action < 1.0 and is_same(_action_keys, tunables.swing_keys)
+
+
 ## Whether a throw playing has the thrown weapon out of the hand: released and not yet the next one up.
 func thrown_out() -> bool:
 	return _action < 1.0 and _action >= _throw_out.x and _action < _throw_out.y
