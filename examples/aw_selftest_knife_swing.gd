@@ -114,6 +114,13 @@ func _on_screen() -> void:
 	view.hands_reached.connect(func(_a: Node3D, g: Vector3, _f: Vector3, _p: StringName) -> void: seen[0] = g)
 	for _i in 40:
 		view.advance(STEP)
+	# The hold, before the swing: a knife stood upright beside the crosshair, tip above the aim and a fifth of the
+	# screen tall, read as a torch (FC knife burst judge 2026-12-18 run 8; it measured 0.50 and 0.22 here).
+	var held := _shot(cam, view, seen[0])
+	suite._check("the knife's tip rests below the aim, at least 0.52 of the screen down from the top (%.3f)" % (held[3] as Vector2).y,
+		(held[3] as Vector2).y >= 0.52)
+	suite._check("the knife in its hold is at most 0.19 of the screen tall (%.3f)" % (held[1] as Rect2).size.y,
+		(held[1] as Rect2).size.y <= 0.19)
 	view.on_swing()
 	var off := -1
 	var off_at := ""
@@ -172,7 +179,8 @@ func _on_screen() -> void:
 		a_hi - a_lo >= 70.0 and a_hi > 0.0 and a_lo < -60.0)
 
 
-## [grip on screen, the knife's box on screen, the blade's angle on screen (0 up, positive leaning right)] at 16:9.
+## [grip on screen, the knife's box on screen, the blade's angle on screen (0 up, positive leaning right), its tip on
+## screen] at 16:9.
 func _shot(cam: Camera3D, view: AwViewModel, grip_local: Vector3) -> Array:
 	var g: Vector3 = (view._animated as Node3D).global_transform * grip_local
 	var lo := Vector2(9, 9)
@@ -192,7 +200,7 @@ func _shot(cam: Camera3D, view: AwViewModel, grip_local: Vector3) -> Array:
 				tip = w
 	var gs := _scr(cam, g)
 	var d := _scr(cam, tip) - gs
-	return [gs, Rect2(lo, hi - lo), rad_to_deg(atan2(d.x * 16.0 / 9.0, -d.y))]
+	return [gs, Rect2(lo, hi - lo), rad_to_deg(atan2(d.x * 16.0 / 9.0, -d.y)), _scr(cam, tip)]
 
 
 func _scr(cam: Camera3D, p: Vector3) -> Vector2:
