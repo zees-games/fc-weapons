@@ -78,7 +78,7 @@ const DEPTH_KEEP_FLOOR := 0.7
 ## the frame, and only the grip hand showed (FC judge, grenade launcher).
 @export var support_screen_margin: float = 0.18
 ## The most the hip support hand is lifted along the gun's up to come into view, metres in the model's space; never past the
-## fore-end section's upper quarter ([member _fore_lift]), so it holds the flank and not the air over it.
+## fore-end section's middle ([member _fore_lift]), so it holds the flank and not the air over it.
 const SUPPORT_LIFT_MAX := 0.12
 ## Half the width a support hand wraps from underneath with its fingers showing over the side; a wider fore-end hides the
 ## cupped hand, so it holds the flank instead, by the room past this in the fore-end's own section ([member _fore_flank]),
@@ -87,7 +87,7 @@ const SUPPORT_WRAP := 0.025
 
 
 ## [param fore] (the animated node's space) moved onto the camera-facing flank of a wide fore-end along [param right], then lifted
-## along [param up] (at most to the fore-end's upper quarter) until it is drawn [member support_screen_margin] above the
+## along [param up] (at most to the fore-end's middle) until it is drawn [member support_screen_margin] above the
 ## screen's bottom, both eased out down the sights
 ## (the aimed hold keeps the hand low on purpose); unchanged with no camera parent, or on a sidearm (its support hand wraps the grip).
 func _fore_in_view(fore: Vector3, up: Vector3, right: Vector3) -> Vector3:
