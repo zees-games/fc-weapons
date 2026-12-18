@@ -270,8 +270,14 @@ func _show_turn_miss(seq: ReloadSequence, art: AwWeaponVisual) -> String:
 	var st: Array = art.reload.show_turn
 	# The new magazine's first segment is the hand bringing it up: sample early in it and at its end.
 	var own_props: Array = seq.props.filter(func(p: Dictionary) -> bool: return p.get("own", false))
-	var lift: Array = own_props[1].segments[0]
-	var t_rise := [lerpf(float(lift[0]), float(lift[1]), 0.1), float(lift[1]) - 0.0005]
+	# Held turned through the rise and the show (the hand segments), unwound by the end of the last one, before the well.
+	var segs: Array = own_props[1].segments
+	var lift: Array = segs[0]
+	var last: Array = lift
+	for s: Array in segs:
+		if str(s[2]) == "hand":
+			last = s
+	var t_rise := [lerpf(float(lift[0]), float(lift[1]), 0.1), float(last[1]) - 0.0005]
 	var held: Vector3 = seq.props_at(t_rise[0]).filter(func(e: Dictionary) -> bool: return e.own)[1].turn
 	var met: Vector3 = seq.props_at(t_rise[1]).filter(func(e: Dictionary) -> bool: return e.own)[1].turn
 	if absf(held.y) < 0.5 * absf(float(st[1])) or absf(met.y) > 1.0:

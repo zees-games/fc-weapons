@@ -130,6 +130,9 @@ static func anchors_for(grip: Vector3, fore: Vector3, muzzle: Vector3, well: Var
 	out[&"rear"] = grip + dir * -0.05 * length + up * rise * 0.6
 	out[&"pouch"] = fore + Vector3(-0.12, -0.34, 0.14)
 	out[&"near"] = (out[&"well"] as Vector3) + Vector3(-0.07, -0.13, 0.07)
+	# Where a fresh magazine is held up for a beat before it goes in: on the support side of the well, a little low and forward,
+	# so it is drawn beside the receiver instead of behind the gun or inside the glove under it.
+	out[&"show"] = (out[&"well"] as Vector3) + Vector3(-0.085, -0.06, -0.04)
 	# Where a bolt gun's stripper clip stands while it is pressed in (its bottom round): over the port unless the row moves it
 	# clear of a scope.
 	out[&"clip"] = (out[&"port"] as Vector3) + Vector3(-0.01, 0.025, 0.0)
@@ -216,8 +219,11 @@ func _magazine(part: StringName, pistol: bool) -> void:
 	if dropped:
 		# The hand lets go and flicks clear: the magazine falls from where the hand was.
 		_add(&"drop", 0.06, gun, &"below", Vector3(0.0, -0.05, 0.06))
-	_add(&"pouch", 0.15, gun, &"pouch")
-	_add(&"rise", 0.12, gun, &"below", Vector3(0.0, 0.08, -0.04))
+	_add(&"pouch", 0.12, gun, &"pouch")
+	# The fresh one comes up beside the receiver and is held there a beat, broadside, before it is hooked in: raised straight under
+	# the gun it was hidden by the receiver and the glove, and no first-person frame showed a magazine (rm14 smg D2, rifle D2).
+	_add(&"rise", 0.10, gun, &"show", Vector3(0.0, -0.04, 0.02))
+	_add(&"show", 0.08, gun, &"show")
 	_add(&"mag_in", 0.09, gun, &"well", Vector3(0.0, -0.035, 0.0))
 	_add(&"seat", 0.05, gun, &"well", Vector3(0.0, -0.025, 0.0))
 	charged = style != &"cell" and (empty or charge_always)
@@ -249,7 +255,8 @@ func _magazine(part: StringName, pistol: bool) -> void:
 	var st: Array = _spec.get("show_turn", [0.0, 0.0, 0.0])  # perf-lint: allow untyped_array key rows mix time, position and rotation
 	var show := rock + Vector3(float(st[0]), float(st[1]), float(st[2]))
 	props.append({"part": part, "own": true, "segments": [
-		[_mid(&"pouch") + 0.02, _t1(&"rise"), "hand", Vector3.ZERO, 0, show, rock],
+		[_mid(&"pouch") + 0.02, _t1(&"rise"), "hand", Vector3.ZERO, 0, show, show],
+		[_t0(&"show"), _t1(&"show"), "hand", Vector3.ZERO, 0, show, rock],
 		[_t0(&"mag_in"), _t1(&"mag_in"), "into", well + Vector3(0.0, -0.012, 0.0), 0, rock, rock * 0.5],
 		[_t0(&"seat"), _t1(&"seat"), "at", well, 0, rock * 0.5, Vector3.ZERO]]})
 
