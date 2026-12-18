@@ -8,6 +8,9 @@ const _Keys := preload("res://addons/fc_weapons/view/aw_weapon_pose_keys.gd")
 const STEP := 1.0 / 60.0
 ## Fatal Contact's game camera: 100 degrees across a 4:3 screen, 83.6 tall (aw_selftest_lens.gd).
 const GAME_FOV := 83.6
+## Fatal Contact's shipped hands depth (cl_fp_hold_depth 0, FcViewArms.hold_depth_comp): the gun drawn near at its
+## viewmodel_fov size. The swing's motion is judged at it as well as at the authored depth (1), because the real match draws it.
+const FC_HOLD_DEPTH := 0.0
 
 var suite: Node
 
@@ -19,7 +22,8 @@ func _init(host: Node) -> void:
 func run() -> void:
 	_frames()
 	_keys()
-	_on_screen()
+	for comp: float in [1.0, FC_HOLD_DEPTH]:
+		_on_screen(comp)
 
 
 ## Played at 60 frames a second: the per-frame turn, its snap against the recovery, no pop.
@@ -97,7 +101,8 @@ func _keys() -> void:
 
 ## The knife as drawn under the game's camera at 16:9: every frame of the swing keeps the fist and the blade on the screen,
 ## the blade sweeps across it and the grip crosses it.
-func _on_screen() -> void:
+func _on_screen(depth_comp: float) -> void:
+	var lens := "at hands depth %.0f: " % depth_comp
 	var was := AwWeaponPose.breathing
 	AwWeaponPose.breathing = false
 	var cam := Camera3D.new()
@@ -105,6 +110,7 @@ func _on_screen() -> void:
 	suite.add_child(cam)
 	var view := AwViewModel.new()
 	view.show_arms = false
+	view.hands_depth_comp = depth_comp
 	cam.add_child(view)
 	view.set_hands_fov_at_4_3(AwViewModel.SETTING_AUTHORED)
 	var art := AwWeaponVisual.make(&"knife")
@@ -117,10 +123,15 @@ func _on_screen() -> void:
 	# The hold, before the swing: a knife stood upright beside the crosshair, tip above the aim and a fifth of the
 	# screen tall, read as a torch (FC knife burst judge 2026-12-18 run 8; it measured 0.50 and 0.22 here).
 	var held := _shot(cam, view, seen[0])
-	suite._check("the knife's tip rests below the aim, at least 0.52 of the screen down from the top (%.3f)" % (held[3] as Vector2).y,
-		(held[3] as Vector2).y >= 0.52)
-	suite._check("the knife in its hold is at most 0.19 of the screen tall (%.3f)" % (held[1] as Rect2).size.y,
-		(held[1] as Rect2).size.y <= 0.19)
+	# The hold's place and size are written at the authored depth; Fatal Contact's depth 0 draws every gun about twice as
+	# large (the knife 0.45 of the screen tall, its grip at 0.90 down), a placement of the game's, so only the motion is
+	# judged there.
+	var placed := depth_comp == 1.0
+	if placed:
+		suite._check(lens + "the knife's tip rests below the aim, at least 0.52 of the screen down from the top (%.3f)" % (held[3] as Vector2).y,
+			(held[3] as Vector2).y >= 0.52)
+		suite._check(lens + "the knife in its hold is at most 0.19 of the screen tall (%.3f)" % (held[1] as Rect2).size.y,
+			(held[1] as Rect2).size.y <= 0.19)
 	view.on_swing()
 	var off := -1
 	var off_at := ""
@@ -168,14 +179,27 @@ func _on_screen() -> void:
 		var moved := absf(angs[i] - angs[i - 1]) < 2.0 and grips[i].distance_to(grips[i - 1]) < 0.006
 		still = still + 1 if moved else 0
 		longest = maxi(longest, still)
-	suite._check("the knife's blade never turns more than 20 degrees on the screen in one 60 fps frame (%.1f at frame %d)" % [snap, snap_at],
+	suite._check(lens + "the knife's blade never turns more than 20 degrees on the screen in one 60 fps frame (%.1f at frame %d)" % [snap, snap_at],
 		snap <= 20.0)
-	suite._check("the knife never freezes in the cut's end pose: at most 2 still frames in a row after the strike (%d)" % longest,
+	suite._check(lens + "the knife never freezes in the cut's end pose: at most 2 still frames in a row after the strike (%d)" % longest,
 		longest <= 2)
-	suite._check("the knife's fist and blade stay on a 16:9 screen in every frame of the swing (first off: %d %s)" % [off, off_at], off < 0)
-	suite._check("the knife's grip crosses at least 0.15 of the screen's width in the swing (%.3f)" % (x_hi - x_lo), x_hi - x_lo >= 0.15)
-	suite._check("the knife's grip reaches the screen's middle in the cut, left of 0.45 (%.3f)" % x_lo, x_lo <= 0.45)
-	suite._check("the knife's blade sweeps at least 70 degrees on the screen, cocked right then over to the left (%.0f to %.0f)" % [a_lo, a_hi],
+	if placed:
+		suite._check(lens + "the knife's fist and blade stay on a 16:9 screen in every frame of the swing (first off: %d %s)" % [off, off_at], off < 0)
+	# Follow-through: the grip's leftmost frame and the blade's furthest-left turn at least 3 frames apart, so one of them is
+	# still carrying through while the other turns back. Both turned on the same frame (14) and the 60 fps judge read the
+	# cut's end as a 216-300 ms hold, then a snap at 316 ms, in all 8 real-match configs (2026-12-18).
+	var x_at := 0
+	var a_at := 0
+	for i in angs.size():
+		if grips[i].x < grips[x_at].x:
+			x_at = i
+		if angs[i] < angs[a_at]:
+			a_at = i
+	suite._check(lens + "the knife's grip and blade turn back from the cut at least 3 frames apart (grip at %d, blade at %d)" % [x_at, a_at],
+		absi(x_at - a_at) >= 3)
+	suite._check(lens + "the knife's grip crosses at least 0.15 of the screen's width in the swing (%.3f)" % (x_hi - x_lo), x_hi - x_lo >= 0.15)
+	suite._check(lens + "the knife's grip reaches the screen's middle in the cut, left of 0.45 (%.3f)" % x_lo, x_lo <= 0.45)
+	suite._check(lens + "the knife's blade sweeps at least 70 degrees on the screen, cocked right then over to the left (%.0f to %.0f)" % [a_lo, a_hi],
 		a_hi - a_lo >= 70.0 and a_hi > 0.0 and a_lo < -60.0)
 
 
