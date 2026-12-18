@@ -86,6 +86,8 @@ const INSPECT_KEYS := [
 ## short follow-through past the contact and a slower, eased recovery back to the hold. The contact roll stays under
 ## about 50 degrees, so the blade ends on a diagonal on the screen: rolled further, its screen angle flattens out near
 ## horizontal and the strike reads as a one-frame snap to flat followed by a flat hold (judge 2026-12-18 run 4).
+## The cut carries the grip past the screen's middle (0.6 m across, at the hold's height): at 0.4 m it stayed in the
+## lower right in the real match and never crossed the crosshair (judge 2026-12-18 run 5).
 ## The strike is carried by the roll (the blade is upright, so a yaw turns it about its own length and barely shows)
 ## and by the travel forward and across: at a 40 degree tilt about the grip with no reach the slash read as a wrist
 ## tilt as slow as its recovery (FC knife burst judge 2026-12-18 D1-D3). Keys, because a melee weapon has no recoil
@@ -93,11 +95,11 @@ const INSPECT_KEYS := [
 ## speed, reach, and the hand on the screen in every frame.
 const SWING_KEYS := [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
-	[0.18, Vector3(0.07, 0.06, 0.07), Vector3(18.0, -10.0, -32.0)],
-	[0.24, Vector3(0.075, 0.065, 0.075), Vector3(19.0, -11.0, -34.0)],
-	[0.5, Vector3(-0.38, -0.02, -0.22), Vector3(-14.0, 12.0, 42.0)],
-	[0.56, Vector3(-0.4, -0.04, -0.2), Vector3(-16.0, 13.0, 46.0)],
-	[0.76, Vector3(-0.18, -0.03, -0.08), Vector3(-7.0, 6.0, 20.0)],
+	[0.18, Vector3(0.09, 0.085, 0.08), Vector3(20.0, -12.0, -36.0)],
+	[0.25, Vector3(0.095, 0.09, 0.085), Vector3(21.0, -13.0, -38.0)],
+	[0.5, Vector3(-0.58, 0.01, -0.26), Vector3(-14.0, 12.0, 42.0)],
+	[0.56, Vector3(-0.61, -0.01, -0.24), Vector3(-16.0, 13.0, 46.0)],
+	[0.76, Vector3(-0.27, -0.01, -0.1), Vector3(-7.0, 6.0, 20.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 
