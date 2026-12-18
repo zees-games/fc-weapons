@@ -87,7 +87,10 @@ const INSPECT_KEYS := [
 ## about 50 degrees, so the blade ends on a diagonal on the screen: rolled further, its screen angle flattens out near
 ## horizontal and the strike reads as a one-frame snap to flat followed by a flat hold (judge 2026-12-18 run 4).
 ## The cut carries the grip past the screen's middle (0.6 m across, at the hold's height): at 0.4 m it stayed in the
-## lower right in the real match and never crossed the crosshair (judge 2026-12-18 run 5).
+## lower right in the real match and never crossed the crosshair (judge 2026-12-18 run 5). Measured in that match the
+## grip stayed in the bottom fifth of a 720 px screen the whole swing and the wind-up lifted it only 60 px (judge run 6:
+## weak wind-up, arc in the lower third): the wind-up now draws the hand 0.16 m up and the strike passes high through
+## the middle of the screen before it drops to the cut's end, a diagonal arc from upper right to lower left.
 ## The strike is carried by the roll (the blade is upright, so a yaw turns it about its own length and barely shows)
 ## and by the travel forward and across: at a 40 degree tilt about the grip with no reach the slash read as a wrist
 ## tilt as slow as its recovery (FC knife burst judge 2026-12-18 D1-D3). Keys, because a melee weapon has no recoil
@@ -95,9 +98,10 @@ const INSPECT_KEYS := [
 ## speed, reach, and the hand on the screen in every frame.
 const SWING_KEYS := [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
-	[0.18, Vector3(0.09, 0.085, 0.08), Vector3(20.0, -12.0, -36.0)],
-	[0.25, Vector3(0.095, 0.09, 0.085), Vector3(21.0, -13.0, -38.0)],
-	[0.5, Vector3(-0.58, 0.01, -0.26), Vector3(-14.0, 12.0, 42.0)],
+	[0.18, Vector3(0.11, 0.15, 0.08), Vector3(24.0, -14.0, -40.0)],
+	[0.25, Vector3(0.115, 0.16, 0.085), Vector3(25.0, -15.0, -42.0)],
+	[0.375, Vector3(-0.22, 0.17, -0.15), Vector3(6.0, -1.0, 0.0)],
+	[0.5, Vector3(-0.58, 0.02, -0.26), Vector3(-14.0, 12.0, 42.0)],
 	[0.56, Vector3(-0.61, -0.01, -0.24), Vector3(-16.0, 13.0, 46.0)],
 	[0.76, Vector3(-0.27, -0.01, -0.1), Vector3(-7.0, 6.0, 20.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
