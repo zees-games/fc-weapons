@@ -22,6 +22,10 @@ var voice_distance: float = 200.0
 ## Most other shooters' shots drawn (flash, tracer, impacts) in one frame across every shooter; a shot past it this frame
 ## only sounds. 0 never limits.
 var crowd_frame: int = 0
+## Most pooled flash kinds (weapon flash art by view) one shooter keeps built; a new kind past it frees the least recently
+## fired one. Each is three particle systems and about 1 MB of buffer, and a killcam's one shooter meets every weapon in a
+## match, so unbounded it grew by a flash per new gun. 0 keeps every kind.
+var flash_keep: int = 6
 
 
 ## Marks one shooter keeps: [param cap] for the local gun, [member remote_marks] (when set) for another's.
@@ -38,6 +42,7 @@ func fields() -> Dictionary:
 		&"fx_distance": [120.0, 0.0, 1000.0, "Another shooter's flash, tracer and impacts are not drawn beyond this many metres; 0 never"],
 		&"remote_voices": [2, 1, 6, "Most report voices one other shooter holds at once"],
 		&"voice_distance": [200.0, 0.0, 1000.0, "Another shooter's sounds are not played beyond this many metres; 0 never"],
+		&"flash_keep": [6, 0, 64, "Most pooled flash kinds one shooter keeps built; the least recently fired is freed past it; 0 keeps every kind"],
 		&"crowd_frame": [0, 0, 1000000, "Most other shooters' shots drawn in one frame across the crowd (the rest only sound); 0 never"],
 	}
 

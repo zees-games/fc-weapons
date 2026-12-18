@@ -400,6 +400,22 @@ static func is_unfaded(flash: Node) -> bool:
 			return false
 	return true
 
+## Frees the least recently fired pooled flashes until one more fits under [member AwShotFxRules.flash_keep] (0 keeps all).
+func _trim_pack_flashes() -> void:
+	var keep: int = rules.flash_keep
+	if keep <= 0:
+		return
+	for key: Variant in _pack_flashes.keys():
+		if _pack_flashes.size() < keep:
+			break
+		var old: Variant = _pack_flashes[key]
+		if old != null and is_instance_valid(old):
+			if old == _pack_node:
+				continue
+			(old as Node).queue_free()
+		_pack_flashes.erase(key)
+
+
 ## One pooled flash per size and view, moved to the muzzle for each shot. False only when gs-fx is not linked; size none, quality off and a headless server draw nothing and count as handled.
 func _pack_flash(muzzle: Transform3D, size: float, weapon_class: StringName, id: StringName, first_person: bool) -> bool:
 	if not ResourceLoader.exists(GSWeaponMuzzle.SCRIPT_PATH):
@@ -420,6 +436,7 @@ func _pack_flash(muzzle: Transform3D, size: float, weapon_class: StringName, id:
 	var key := "%s/%s/%s" % [category, GSWeaponMuzzle.flash_name(def), first_person]
 	var fresh := false
 	if not _pack_flashes.has(key) or (_pack_flashes[key] != null and not is_instance_valid(_pack_flashes[key])):
+		_trim_pack_flashes()
 		var made := GSWeaponMuzzle.attach(self, category, def, first_person, weapon_class == AwWeaponSound.SUPPRESSED)
 		if made != null:
 			made.top_level = true
@@ -428,6 +445,9 @@ func _pack_flash(muzzle: Transform3D, size: float, weapon_class: StringName, id:
 	var flash: Node3D = _pack_flashes[key]
 	if flash == null:
 		return true
+	# Most recently fired last, so the trim frees the longest unused.
+	_pack_flashes.erase(key)
+	_pack_flashes[key] = flash
 	flash.global_transform = muzzle
 	_pack_node = flash
 	var grow: float = float(PACK_GROW.get(weapon_class, 1.0)) if first_person else 1.0

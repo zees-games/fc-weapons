@@ -185,6 +185,7 @@ func _shot_fx_limits(holder: Node3D) -> void:
 	_shot_fx_sky(holder)
 	_shot_fx_rounds(holder)
 	_shot_fx_unfade(holder)
+	_shot_fx_flash_keep(holder)
 	_shot_fx_drawn_case(holder)
 
 
@@ -252,6 +253,40 @@ func _shot_fx_drawn_case(holder: Node3D) -> void:
 	_check("a case from a gun drawn twice life size is drawn and thrown at twice the scale, and lands life size (%.2f)" % landed, ok)
 	var brass := (fx._shells[0]["node"] as MeshInstance3D).material_override as StandardMaterial3D if fx.shell_count() > 0 else null
 	_check("a case is shaded metal brass, not emissive", brass != null and not brass.emission_enabled and brass.metallic >= 0.5)
+	fx.free()
+
+
+## One shooter meeting many weapons keeps at most cl_shotfx_flash_keep built flash kinds (the least recently fired go), and 0 keeps all.
+func _shot_fx_flash_keep(holder: Node3D) -> void:
+	var rules := AwShotFx.rules
+	var was := rules.flash_keep
+	var fx := AwShotFx.new()
+	fx.sounds = false
+	holder.add_child(fx)
+	rules.flash_keep = 3
+	var made: Array[Node3D] = []
+	for i in 10:
+		fx._trim_pack_flashes()
+		var one := Node3D.new()
+		fx.add_child(one)
+		made.append(one)
+		fx._pack_flashes["rifle/k%d/true" % i] = one
+		if i == 2:
+			# Fired again: this kind is now the newest, so it outlives k3.
+			fx._pack_flashes.erase("rifle/k0/true")
+			fx._pack_flashes["rifle/k0/true"] = made[0]
+	_check("a shooter meeting ten weapons keeps at most cl_shotfx_flash_keep flash kinds (%d)" % fx._pack_flashes.size(),
+		fx._pack_flashes.size() <= 3)
+	_check("the newest kind is kept", fx._pack_flashes.has("rifle/k9/true"))
+	rules.flash_keep = 0
+	for i in 10:
+		fx._trim_pack_flashes()
+		fx._pack_flashes["rifle/z%d/true" % i] = Node3D.new()
+	_check("flash_keep 0 keeps every kind (%d)" % fx._pack_flashes.size(), fx._pack_flashes.size() >= 10)
+	for one: Variant in fx._pack_flashes.values():
+		if one is Node and not (one as Node).is_inside_tree():
+			(one as Node).free()
+	rules.flash_keep = was
 	fx.free()
 
 
