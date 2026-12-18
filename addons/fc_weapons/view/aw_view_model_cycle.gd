@@ -13,7 +13,9 @@ const CYCLE_PRESENT := Vector3(-0.14, 0.07, 0.34)
 ## or, summed with the shot's kick, read in the real match as the gun flung about 40 degrees up for two frames (rm14 shotgun D1).
 ## Brought nearer and down, the fore-end and the glove on it slide down and out across the frame; game examples/viewarms_pump.gd
 ## measures that travel and bounds the barrel's turn. rm15 shotgun D4 (no stroke seen at 4 fps): moved more across and down the screen, less along the eye.
-const PUMP_PRESENT := Vector3(-0.14, -0.17, 0.02)
+## rm16 shotgun D1/D2: at (-0.14, -0.17, 0.02), held for the whole cycle, the gun read as a second, toy-sized pose pitched up at the
+## bottom centre and the stroke itself still went unseen (D9). Now a smaller dip, down and out the way the fore-end slides (not across it), only while the fore-end is back.
+const PUMP_PRESENT := Vector3(0.03, -0.09, 0.03)
 
 
 
@@ -50,10 +52,10 @@ func _advance_cycle(delta: float) -> void:
 		_set_bolt(stroke.y, stroke.x)
 		_cycle_cant = sin(PI * clampf(f, 0.0, 1.0))
 	elif _art.cycle_style == &"pump":
-		# The gun stays brought nearer for as long as the fore-end is back, not only at the stroke's middle.
+		# The gun dips only while the fore-end is back (rm16 shotgun D1: held over the whole cycle it read as a second pose).
 		var back := pump_back(f)
 		_set_bolt(back)
-		_cycle_cant = maxf(back, sin(PI * clampf(f, 0.0, 1.0)))
+		_cycle_cant = back
 	else:
 		_set_bolt(cycle_back(f))
 	if CYCLE_CUES.has(_art.cycle_style):
