@@ -1,7 +1,7 @@
 extends Node3D
 
-## Headless suite for the third-person support hand: a real humanoid figure holds each weapon, and its left fingertip
-## (the left hand's end bone) ends within REACH of the gun's support grip point, the point the figure was told to reach.
+## Headless suite for the third-person support hand: a real humanoid figure holds each weapon, and its left palm
+## (PALM_SEAT of the way from the wrist to the middle knuckle) ends within REACH of the gun's support grip point, the point the figure was told to reach.
 ## Run: godot --headless --path . res://examples/aw_selftest_tp_support.tscn
 
 const STEP := 1.0 / 60.0
@@ -32,7 +32,7 @@ func _ready() -> void:
 		if got.x < 0.0:
 			continue
 		seen += 1
-		_check("%s: left fingertip within %.0f cm of the grip point it was sent (%.1f cm)" % [id, REACH * 100.0, got.x * 100.0], got.x <= REACH)
+		_check("%s: left palm within %.0f cm of the grip point it was sent (%.1f cm)" % [id, REACH * 100.0, got.x * 100.0], got.x <= REACH)
 		_check("%s: the hand is within %.0f cm of the written fore-end (%.0f cm back)" % [id, CHOKE * 100.0, got.y * 100.0], got.y <= CHOKE)
 	_check("some weapons were measured (%d)" % seen, seen > 10)
 	print("")
@@ -72,9 +72,12 @@ func _measure(id: StringName) -> Vector2:
 		await get_tree().process_frame
 	if held._two_art:
 		var sk := fig.skeleton()
-		var tip := sk.find_bone("Middle1.L")
-		if tip >= 0:
-			var at := sk.global_transform * sk.get_bone_global_pose(tip).origin
+		var wrist := sk.find_bone("Middle1.L")
+		if wrist >= 0:
+			# The figure seats the palm, not the wrist, on the grip point (gs-player-char API 108: PALM_SEAT of the way from the wrist to the middle knuckle).
+			var knuckle := sk.get_bone_children(wrist)[0]
+			var at := (sk.global_transform * sk.get_bone_global_pose(wrist).origin).lerp(
+				sk.global_transform * sk.get_bone_global_pose(knuckle).origin, GSHumanoidFigure.PALM_SEAT)
 			result = Vector2(at.distance_to(fig.support_point), fig.support_point.distance_to(held._support_world()))
 	fig.free()
 	return result
