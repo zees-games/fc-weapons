@@ -88,8 +88,9 @@ func _keys() -> void:
 		cocked_p.x > 0.02 and cocked_p.y > 0.02 and cocked_p.z > 0.02 and cocked_r.z < -10.0 and cocked_r.x > 8.0)
 	var cut_p: Vector3 = _Keys.sample_field(_Keys.SWING_KEYS, 0.5, 1)
 	var cut_r: Vector3 = _Keys.sample_field(_Keys.SWING_KEYS, 0.5, 2)
-	suite._check("the knife cuts forward, left across and down, the blade rolled over (%s %s)" % [cut_p, cut_r],
-		cut_p.x < -0.2 and cut_p.y < -0.05 and cut_p.z < -0.1 and cut_r.z > 40.0 and cut_r.x < -10.0)
+	# Across at the hold's height, not down: cut low, the 2026-12-18 burst judge saw the arc stay in the bottom right.
+	suite._check("the knife cuts forward and left across at the hold's height, the blade rolled over (%s %s)" % [cut_p, cut_r],
+		cut_p.x < -0.25 and absf(cut_p.y) < 0.06 and cut_p.z < -0.15 and cut_r.z > 40.0 and cut_r.x < -10.0)
 	var end: Vector3 = _Keys.sample_field(_Keys.SWING_KEYS, 1.0, 2)
 	suite._check("the knife swing ends back in its hold", end.length() < 0.01)
 
@@ -166,6 +167,7 @@ func _on_screen() -> void:
 		longest <= 2)
 	suite._check("the knife's fist and blade stay on a 16:9 screen in every frame of the swing (first off: %d %s)" % [off, off_at], off < 0)
 	suite._check("the knife's grip crosses at least 0.15 of the screen's width in the swing (%.3f)" % (x_hi - x_lo), x_hi - x_lo >= 0.15)
+	suite._check("the knife's grip reaches the screen's middle in the cut, left of 0.45 (%.3f)" % x_lo, x_lo <= 0.45)
 	suite._check("the knife's blade sweeps at least 70 degrees on the screen, cocked right then over to the left (%.0f to %.0f)" % [a_lo, a_hi],
 		a_hi - a_lo >= 70.0 and a_hi > 0.0 and a_lo < -60.0)
 
