@@ -117,6 +117,10 @@ static func sprint_pump(pose: StringName) -> Vector3:
 			return Vector3.ZERO
 
 
+const SPRINT_WORLD_LONG_PITCH := 12.0
+const SPRINT_WORLD_LONG_YAW := 20.0
+
+
 ## The sprint carry in a person's hand (third person), same units, in the hand's frame (-Z the way the person faces).
 static func sprint_world(pose: StringName) -> Array:
 	match pose:
@@ -125,7 +129,8 @@ static func sprint_world(pose: StringName) -> Array:
 		POSE_MELEE, POSE_THROWN:
 			return [Vector3.ZERO, Vector3(-15.0, 0.0, 0.0)]
 		_:
-			return [Vector3.ZERO, Vector3(0.0, 50.0, 0.0)]
+			# A long gun is carried across the body, muzzle a little up and never at the floor or across the chest.
+			return [Vector3.ZERO, Vector3(SPRINT_WORLD_LONG_PITCH, SPRINT_WORLD_LONG_YAW, 0.0)]
 
 
 ## How much a weapon of each pose is shrunk to stand in for a narrower field of view.

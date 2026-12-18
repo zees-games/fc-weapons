@@ -364,6 +364,10 @@ func _rockets() -> void:
 				seen = "%s%s/%s/%.2f/%.2f " % [seen, m, m.transparency if m != null else -1, m.metallic if m != null else -1.0, m.roughness if m != null else -1.0]
 				matte = matte and m != null and m.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and m.albedo_color.a >= 1.0 \
 					and m.metallic <= AwMissileArt.ReloadParts.MATTE_METAL_MAX + 0.001 and m.roughness >= AwMissileArt.ReloadParts.MATTE_ROUGHNESS_MIN
+		var carry: Array = AwWeaponArtTable.sprint_world(AwWeaponArtTable.POSE_HEAVY)
+		var carry_turn: Vector3 = carry[1]
+		_check("a long gun's third-person sprint carry keeps the muzzle up and is never turned across the body (%s)" % carry_turn,
+			carry_turn.x >= 0.0 and absf(carry_turn.y) <= 25.0)
 		_check("the carried third-person rocket is opaque and matte, never glass-like metal (%s)" % seen, matte)
 		round_model.free()
 	var gren := AwMissileArt.build(&"grenade_launcher")
