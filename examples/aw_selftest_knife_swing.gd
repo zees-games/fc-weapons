@@ -43,12 +43,12 @@ func run() -> void:
 	suite._check("the knife swing never jumps more than 16 degrees in one frame at 60 fps (%.1f)" % worst_step, worst_step < 16.0)
 	suite._check("the knife swing turns the blade at most 60 degrees off its hold, no flip (%.1f)" % peak_turn, peak_turn < 60.0)
 	suite._check("the knife swing reaches furthest past mid-swing, not at the button (frame %d of %d, %.3f m)" % [far_frame, frames - 6, far],
-		far_frame >= (frames - 6) / 2 and far > 0.1)
+		far_frame >= (frames - 6) / 2 and far > 0.2)
 	# The blade travels across the hold: cocked up and right of it, cut through to down and left of it.
 	var cocked: Vector3 = _Keys.sample_field(_Keys.SWING_KEYS, 0.14, 1)
 	var struck: Vector3 = _Keys.sample_field(_Keys.SWING_KEYS, 0.58, 1)
 	suite._check("the knife cuts across its hold, from up-right to down-left (%s to %s)" % [cocked, struck],
-		cocked.x > 0.01 and cocked.y > 0.01 and struck.x < -0.08 and struck.y < -0.05)
+		cocked.x > 0.01 and cocked.y > 0.01 and struck.x < -0.2 and struck.y < -0.1)
 
 	# The first motion is the cock, up and away from the cut: pitch up, muzzle right, before the cut down and left.
 	var early: Vector3 = _Keys.sample_field(_Keys.SWING_KEYS, 0.1, 2)
