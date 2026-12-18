@@ -7,7 +7,7 @@ extends "aw_selftest_sight.gd"
 const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
-const CHECKS := 1123
+const CHECKS := 1135
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
 const SUPPORT_ON_MESH := 0.05
 
@@ -87,6 +87,7 @@ func _ready() -> void:
 	_person_carry()
 	preload("aw_selftest_world_inspect.gd").new(self).run()
 	await preload("aw_selftest_wall_bound.gd").new(self).run()
+	await preload("aw_selftest_hidden_overlay.gd").new(self).run()
 	await preload("aw_selftest_central_tick.gd").new(self).run()
 	await preload("aw_selftest_frame_cache.gd").new(self).run()
 	await preload("aw_selftest_world_hold.gd").new(self).run()

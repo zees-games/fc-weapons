@@ -397,7 +397,9 @@ func advance(delta: float) -> void:
 		_animated.transform = Stow.animated(_animated.transform, below, _stow_w)
 	var in_world := _wall_and_pull(delta)
 	if _overlay != null:
-		_overlay.update(in_world, get_parent() as Camera3D)
+		# Hidden, never: the pass is a CanvasLayer, which no Node3D's visibility reaches, so a dead player's hidden gun went on
+		# drawing over the kill view and the free camera from where it last stood (footage-1217 seg2 #12, seg3 #20).
+		_overlay.update(in_world and is_visible_in_tree(), get_parent() as Camera3D)
 	elif _reveal:
 		_set_reveal(in_world)
 	_place_hands()

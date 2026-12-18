@@ -109,6 +109,8 @@ func _stop_dead() -> void:
 ## hand wraps it sits on the flank facing the camera: the grenade launcher's fore-end hold under its drum was hidden and cut by
 ## the frame, and only the grip hand showed (FC judge). Margin 0 is the old placement; a narrow rifle keeps its hold. The launcher is
 ## measured at that old hold under its drum ([constant UNDER_DRUM]): its row now holds the foregrip, in view without the margin.
+## The flank shift stays inside the fore-end's own section (AwHandReach fore_flank): toward the centre, but not the old 0.02, which
+## was the whole gun's half width and floated the hand beside the Quad launcher's and drum shotgun's fore-ends (footage-1217).
 func _support_in_view() -> void:
 	var at := {}
 	for id: StringName in [&"grenade_launcher", &"rifle"]:
@@ -118,8 +120,8 @@ func _support_in_view() -> void:
 	var gl_new: Vector2 = at["grenade_launcher@0.18"]
 	var rifle_old: Vector2 = at["rifle@0.00"]
 	var rifle_new: Vector2 = at["rifle@0.18"]
-	suite._check("the hip support hand is drawn in view, on a wide gun's camera-facing flank (%s: want y <= 0.821, the grenade launcher's 0.02 nearer the centre than its old hold, the rifle's unchanged)" % [at],
-		gl_new.y <= 0.821 and gl_new.x <= gl_old.x - 0.02 and gl_old.y > 0.821 and rifle_new.y <= 0.821 and rifle_new.distance_to(rifle_old) < 0.002)
+	suite._check("the hip support hand is drawn in view, on a wide gun's camera-facing flank (%s: want y <= 0.821, the grenade launcher's nearer the centre than its old hold, the rifle's unchanged)" % [at],
+		gl_new.y <= 0.821 and gl_new.x <= gl_old.x - 0.005 and gl_old.y > 0.821 and rifle_new.y <= 0.821 and rifle_new.distance_to(rifle_old) < 0.002)
 	_support_in_game_lens()
 	_support_long_guns()
 	_launcher_fill()
