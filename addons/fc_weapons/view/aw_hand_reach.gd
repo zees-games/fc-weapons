@@ -21,7 +21,9 @@ const MIN_GRIP_RADIUS := 0.008
 ## reach a socket under the handguard cut only its bottom rail, and the hand closed on 9 mm (the rifle's fingers 0.024 m off).
 const FORE_SLICE_REACH := 0.08
 ## How high up the fore-end's section the hip support hand may be lifted into view, as a share of its height from the bottom.
-const FORE_LIFT_SHARE := 0.75
+## At 0.75 the palm rode up to the receiver's top and the hand read as resting on the gun, not holding it (FC judge, B5a
+## round 1: smg and lmg "support rests on top of the receiver"); at half height it holds the flank.
+const FORE_LIFT_SHARE := 0.5
 ## A thrown weapon's wrap radius, as a fraction of its smaller width across. At 0.4 the fingers curled round a ball larger than
 ## the grenade and stood 0.021-0.028 m off it (frag, sticky, incendiary); the palm and fingers already add their thickness.
 const THROWN_WRAP := 0.25
