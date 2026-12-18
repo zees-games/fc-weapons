@@ -80,30 +80,28 @@ const INSPECT_KEYS := [
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 
-## A melee swing, in four beats: a wind-up (the hand drawn up, right and back, the blade cocked over to the right), a
-## fast strike (forward, left across the middle of the screen and down, the blade rolling over to the left: about 95 ms
-## of the swing, six 60 fps frames at most about 15 degrees a frame on the screen; four frames at 22 read as a snap), a
-## short follow-through past the contact and a slower, eased recovery back to the hold. The contact roll stays under
-## about 50 degrees, so the blade ends on a diagonal on the screen: rolled further, its screen angle flattens out near
-## horizontal and the strike reads as a one-frame snap to flat followed by a flat hold (judge 2026-12-18 run 4).
-## The cut carries the grip past the screen's middle (0.6 m across, at the hold's height): at 0.4 m it stayed in the
-## lower right in the real match and never crossed the crosshair (judge 2026-12-18 run 5). Measured in that match the
-## grip stayed in the bottom fifth of a 720 px screen the whole swing and the wind-up lifted it only 60 px (judge run 6:
-## weak wind-up, arc in the lower third): the wind-up now draws the hand 0.16 m up and the strike passes high through
-## the middle of the screen before it drops to the cut's end, a diagonal arc from upper right to lower left.
-## The strike is carried by the roll (the blade is upright, so a yaw turns it about its own length and barely shows)
-## and by the travel forward and across: at a 40 degree tilt about the grip with no reach the slash read as a wrist
-## tilt as slow as its recovery (FC knife burst judge 2026-12-18 D1-D3). Keys, because a melee weapon has no recoil
-## spring to show a strike. aw_selftest_knife_swing.gd pins its shape: per-frame steps, strike against recovery
-## speed, reach, and the hand on the screen in every frame.
+## A melee swing, in four beats: a wind-up (the hand drawn high, barely right and back, the blade cocked over to the
+## right), a fast strike (forward, left and down on one diagonal from the upper right through the crosshair to the lower
+## left, the blade rolling over to the left), a short follow-through past the contact and a slower, eased recovery
+## back to the hold. Measured in the real FC client (60 fps, its lens share):
+## - The wind-up runs 0.13 s and eases in and out: at most about 0.1 of the screen a frame. A fast wind-up that stops
+##   and starts again before the strike read as a 45-60 degree snap at +150 ms (judge 2026-12-18 run 8).
+## - The strike's on-screen grip speed is about 1.3 times the wind-up's peak and the blade turns at most about 18
+##   degrees a frame. Its roll spans 76 degrees, not 88: the hand travel carries the strike, so it never reads as a
+##   wrist pivot (judge run 8: "wrist pivot").
+## - The wind-up lifts the grip to about a third of the screen's height and the strike passes within about 0.1 of the
+##   crosshair. With a 0.16 m lift the lens share kept the whole arc in the lower third (judge run 6) and barely
+##   crossing the crosshair (run 8).
+## - No key holds at the cut's end: two keys there (0.5 and 0.56) left the knife nearly still for 100 ms (judge run 8).
+## - The wind-up stays within 0.05 m of the hold across, or the forearm runs into the HUD column on the right.
+## Keys, because a melee weapon has no recoil spring to show a strike. aw_selftest_knife_swing.gd pins its shape:
+## per-frame steps, strike against recovery speed, reach, and the hand on the screen in every frame.
 const SWING_KEYS := [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
-	[0.18, Vector3(0.11, 0.15, 0.08), Vector3(24.0, -14.0, -40.0)],
-	[0.25, Vector3(0.115, 0.16, 0.085), Vector3(25.0, -15.0, -42.0)],
-	[0.375, Vector3(-0.22, 0.17, -0.15), Vector3(6.0, -1.0, 0.0)],
-	[0.5, Vector3(-0.58, 0.02, -0.26), Vector3(-14.0, 12.0, 42.0)],
-	[0.56, Vector3(-0.61, -0.01, -0.24), Vector3(-16.0, 13.0, 46.0)],
-	[0.76, Vector3(-0.27, -0.01, -0.1), Vector3(-7.0, 6.0, 20.0)],
+	[0.29, Vector3(0.05, 0.44, 0.08), Vector3(25.0, -15.0, -30.0)],
+	[0.395, Vector3(-0.23, 0.265, -0.14), Vector3(6.0, -1.0, 6.0)],
+	[0.5, Vector3(-0.58, 0.03, -0.26), Vector3(-14.0, 12.0, 46.0)],
+	[0.72, Vector3(-0.3, -0.04, -0.1), Vector3(-8.0, 6.0, 22.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 
