@@ -231,11 +231,12 @@ func _wall_at(holder: Node3D, z: float) -> StaticBody3D:
 	return wall
 
 
-## A case thrown from a gun drawn twice life size (first person) is twice as long and thrown twice as fast, under twice
-## the gravity, so it keeps its size beside the gun and the same arc.
+## A case thrown from a gun drawn twice life size is twice as long and thrown twice as fast, under twice the gravity, so it keeps
+## its size beside the gun and the same arc; in first person it is drawn at most AwShotFx.FP_CASE_SCALE_MAX of life size: at twice
+## the real match read the lmg's case as a dark gun-sized piece beside the muzzle (rm13 lmg D2, game examples/viewarms_case.gd).
 func _shot_fx_drawn_case(holder: Node3D) -> void:
 	var fx := AwShotFx.new()
-	fx.first_person = true
+	fx.first_person = false
 	fx.sounds = false
 	holder.add_child(fx)
 	fx.play_eject(Transform3D.IDENTITY, &"rifle", 1.0, 1.0)
@@ -249,9 +250,34 @@ func _shot_fx_drawn_case(holder: Node3D) -> void:
 		fx._advance_shells(AwShotFx.SHELL_SHRINK_TO + 0.05)
 		landed = (fx._shells[1]["node"] as Node3D).scale.y / (fx._shells[0]["node"] as Node3D).scale.y
 		ok = is_equal_approx(landed, 1.0)
-	_check("a case from a gun drawn twice life size is drawn and thrown at twice the scale, and lands life size (%.2f)" % landed, ok)
-	var brass := (fx._shells[0]["node"] as MeshInstance3D).material_override as StandardMaterial3D if fx.shell_count() > 0 else null
-	_check("a case is shaded metal brass, not emissive", brass != null and not brass.emission_enabled and brass.metallic >= 0.5)
+	var world_brass := (fx._shells[0]["node"] as MeshInstance3D).material_override as StandardMaterial3D if fx.shell_count() > 0 else null
+	fx.free()
+	# First person: capped, and a gun drawn at half life size (the lmg) keeps its case at half: it never grows past the belt's rounds.
+	fx = AwShotFx.new()
+	fx.first_person = true
+	fx.sounds = false
+	holder.add_child(fx)
+	fx.play_eject(Transform3D.IDENTITY, &"rifle", 1.0, 1.0)
+	fx.play_eject(Transform3D.IDENTITY, &"rifle", 1.0, 2.0)
+	fx.play_eject(Transform3D.IDENTITY, &"rifle", 1.0, 0.5)
+	var capped := 0.0
+	var small := 0.0
+	if ok and fx.shell_count() == 3:
+		var life: float = (fx._shells[0]["node"] as Node3D).scale.y / AwShotFx.FP_CASE_SCALE_MAX
+		capped = (fx._shells[1]["node"] as Node3D).scale.y / life
+		var half := fx._shells[2]["node"] as Node3D
+		var thrown: float = half.scale.y
+		fx._advance_shells(AwShotFx.SHELL_SHRINK_TO + 0.05)
+		small = half.scale.y / thrown
+		ok = is_equal_approx(capped, AwShotFx.FP_CASE_SCALE_MAX) and is_equal_approx(small, 1.0)
+	else:
+		ok = false
+	_check("a case from a gun drawn twice life size is drawn and thrown at twice the scale and lands life size (%.2f); in first person at most %.1f of life size (%.2f); one from a gun drawn at half never grows (%.2f)" % [landed, AwShotFx.FP_CASE_SCALE_MAX, capped, small], ok)
+	var fp_brass := (fx._shells[0]["node"] as MeshInstance3D).material_override as StandardMaterial3D if fx.shell_count() > 0 else null
+	_check("a world case is shaded metal brass, not emissive; a first-person one the same metal with a low glow (a third of its colour at most)",
+		world_brass != null and not world_brass.emission_enabled and world_brass.metallic >= 0.5 and fp_brass != null
+		and fp_brass.metallic >= 0.5 and fp_brass.emission_enabled and fp_brass.emission_energy_multiplier <= 1.0
+		and fp_brass.emission.get_luminance() <= fp_brass.albedo_color.get_luminance() * 0.35)
 	fx.free()
 
 
