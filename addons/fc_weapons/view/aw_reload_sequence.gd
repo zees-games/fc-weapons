@@ -238,8 +238,9 @@ func _magazine(part: StringName, pistol: bool) -> void:
 			# Working the action over a chambered round throws that round out of the port.
 			_eject_cases(&"round", 1, &"slide_back" if pistol else &"charge_back", &"port")
 			ejected = 1
-	_add(&"return", 0.10, &"settle", &"fore")
-	_add(&"rest", 0.06, &"rest", &"fore")
+	# Short: the rounds count up when the reload ends, so a long return read as hands at idle beside an empty count (rm15 smg D1).
+	_add(&"return", 0.06, &"settle", &"fore")
+	_add(&"rest", 0.03, &"rest", &"fore")
 	var well: Vector3 = _anchors[&"well"]
 	own_out = [_t0(&"mag_out"), _t1(&"seat")]
 	# Out: rocked about its lug while the hand draws it down, then dropped from the hand or carried to the pouch.

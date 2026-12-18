@@ -341,7 +341,7 @@ func play_eject(port: Transform3D, id: StringName, speed_scale: float = 1.0, siz
 	_schedule_casing(port.origin, float(profile.get("delay", 0.0)))
 
 	var hull: bool = profile.get("hull", false)
-	var drawn := minf(clampf(size_scale, 0.25, 2.0), FP_CASE_SCALE_MAX if first_person else 2.0)  # 4 drew dinner-plate casings
+	var drawn := minf(clampf(size_scale, 0.25, 2.0), (FP_CASE_SCALE_MAX * (0.75 if hull else 1.0)) if first_person else 2.0)  # 4 drew dinner plates; a hull at full cap filled 9% of the screen
 	var length: float = float(profile["case"]) * shell_scale * drawn
 	var width: float = float(profile["dia"]) * shell_scale * drawn if profile.has("dia") else length * (0.42 if hull else 0.3)
 

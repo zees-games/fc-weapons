@@ -12,8 +12,8 @@ const CYCLE_PRESENT := Vector3(-0.14, 0.07, 0.34)
 ## Every roll or tilt tried (14, 22, 30 degrees of roll, 12-30 of tilt; FC judge rm11-rm14 shotgun D1/D4/D5) either hid the stroke
 ## or, summed with the shot's kick, read in the real match as the gun flung about 40 degrees up for two frames (rm14 shotgun D1).
 ## Brought nearer and down, the fore-end and the glove on it slide down and out across the frame; game examples/viewarms_pump.gd
-## measures that travel and bounds the barrel's turn.
-const PUMP_PRESENT := Vector3(-0.05, -0.06, 0.16)
+## measures that travel and bounds the barrel's turn. rm15 shotgun D4 (no stroke seen at 4 fps): moved more across and down the screen, less along the eye.
+const PUMP_PRESENT := Vector3(-0.14, -0.17, 0.02)
 
 
 
