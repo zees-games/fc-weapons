@@ -730,6 +730,7 @@ func _move_round() -> void:
 		_round = RoundParts.build(_round_part)
 		if _round == null:
 			return
+		RoundParts.make_matte(_round)
 		add_child(_round)
 	var drawn := _weapon.global_basis.get_scale()
 	var size := clampf((absf(drawn.x) + absf(drawn.y) + absf(drawn.z)) / 3.0, 0.7, 1.6)
