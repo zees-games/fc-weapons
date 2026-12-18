@@ -70,7 +70,11 @@ const SOUND_CLASSES := {
 const SIDEARM_KICK_MAX := 3.5
 ## The magnum's own cap: one heavy shot, seen, not a rake.
 const REVOLVER_KICK_MAX := 4.0
-const VIEW_FEEL_AUTO := {&"view_kick_pitch": 10.0, &"view_kick_min": 2.5, &"view_camera_share": 0.12}
+## The most an automatic's drawn gun climbs, degrees. A held trigger stacks kicks and the hip bore runs into the screen: the rifle's
+## uncapped stack (12 on the pose, 6 on the barrel over 16 shots) raked its line 15 degrees up on screen, read by the judge as
+## canted about 40 degrees while firing (rm14, rm18 rifle D1). Capped like the belt gun, with its small yaw and roll.
+const AUTO_KICK_MAX := 3.0
+const VIEW_FEEL_AUTO := {&"view_kick_pitch": 10.0, &"view_kick_min": 2.5, &"view_kick_max": AUTO_KICK_MAX, &"view_camera_share": 0.12, &"view_kick_yaw": 1.0, &"view_kick_roll": 0.3}
 const VIEW_FEEL := {
 	## A sidearm is held out ahead of the eye with its bore running into the screen, so a pitch about the grip reads three times
 	## as steep: a 9 degree climb raked the revolver's barrel 25-45 degrees on screen in the real match (judge 2026-12-16).
@@ -88,7 +92,7 @@ const VIEW_FEEL := {
 	&"sniper": {&"view_kick_pitch": 6.2, &"view_kick_knee": 0.25, &"view_kick_back": 0.012, &"view_kick_back_max": 0.09, &"view_kick_response": 13.0, &"view_kick_min": 4.0, &"view_kick_min_back": 0.02, &"view_camera_share": 0.35},
 	&"charge_rifle": {&"view_kick_pitch": 6.5, &"view_kick_knee": 0.25, &"view_kick_back": 0.012, &"view_kick_back_max": 0.09, &"view_kick_response": 9.0, &"view_kick_min": 5.0, &"view_kick_min_back": 0.02, &"view_camera_share": 0.35},
 	## The belt gun fires for seconds: the automatics' kick with a small yaw and roll, so the bore stays near its rest cant (32 deg) while firing.
-	&"lmg": {&"view_kick_pitch": 3.0, &"view_kick_min": 0.8, &"view_kick_max": 3.0, &"view_camera_share": 0.12, &"view_kick_yaw": 1.0, &"view_kick_roll": 0.3},
+	&"lmg": {&"view_kick_pitch": 3.0, &"view_kick_min": 0.8, &"view_kick_max": AUTO_KICK_MAX, &"view_camera_share": 0.12, &"view_kick_yaw": 1.0, &"view_kick_roll": 0.3},
 	&"launcher": {&"view_kick_pitch": 5.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.01, &"view_kick_back_max": 0.08, &"view_kick_response": 12.0},
 	&"quad_launcher": {&"view_kick_pitch": 5.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.01, &"view_kick_back_max": 0.08, &"view_kick_response": 12.0},
 	&"grenade_launcher": {&"view_kick_pitch": 5.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.01, &"view_kick_back_max": 0.07, &"view_kick_response": 14.0},

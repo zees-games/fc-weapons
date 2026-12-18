@@ -11,6 +11,9 @@ const PEAK_MIN := 2.5
 const PEAK_MAX := 4.0
 ## The camera's turn for one shot, degrees: the visible half of the kick.
 const CAMERA_MIN := 4.0
+## An automatic's drawn climb, degrees: a held trigger stacks kicks, and from the hip a stacked 6 degree climb raked the rifle's
+## line 15 degrees up on screen, read as canted about 40 degrees (rm14, rm18 rifle D1). Capped like the belt gun's.
+const AUTO_PEAK_MAX := 3.0
 
 
 func _init(host: Node) -> void:
@@ -35,3 +38,10 @@ func run() -> void:
 			if cap <= 0.0 or cap > PEAK_MAX:
 				loose.append(str(d.id))
 	suite._check("every sidearm's drawn climb is capped at %.0f degrees or less: %s" % [PEAK_MAX, ", ".join(loose)], loose.is_empty())
+	var stacked: Array[String] = []
+	for d: GSWeaponDef in AwWeaponPack.weapons({}, "", false):
+		if d.fire_mode == GSWeaponDef.Fire.AUTO and not &"sidearm" in d.tags:
+			var cap := float(d.params.get(&"view_kick_max", 0.0))
+			if cap <= 0.0 or cap > AUTO_PEAK_MAX:
+				stacked.append(str(d.id))
+	suite._check("every automatic's drawn climb is capped at %.0f degrees or less, so a held burst stays on its hip line: %s" % [AUTO_PEAK_MAX, ", ".join(stacked)], stacked.is_empty())
