@@ -81,8 +81,9 @@ const INSPECT_KEYS := [
 ]
 
 ## A melee swing, in four beats: a wind-up (the hand drawn up, right and back, the blade cocked over to the right), a
-## fast strike (forward, left across the middle of the screen and down, the blade rolling over to the left: about 90 ms
-## of the swing), a short follow-through past the contact and a slower, eased recovery back to the hold.
+## fast strike (forward, left across the middle of the screen and down, the blade rolling over to the left: about 95 ms
+## of the swing, six 60 fps frames at most about 16 degrees a frame on the screen; four frames at 22 read as a snap), a
+## short follow-through past the contact and a slower, eased recovery back to the hold.
 ## The strike is carried by the roll (the blade is upright, so a yaw turns it about its own length and barely shows)
 ## and by the travel forward and across: at a 40 degree tilt about the grip with no reach the slash read as a wrist
 ## tilt as slow as its recovery (FC knife burst judge 2026-12-18 D1-D3). Keys, because a melee weapon has no recoil
@@ -90,11 +91,11 @@ const INSPECT_KEYS := [
 ## speed, reach, and the hand on the screen in every frame.
 const SWING_KEYS := [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
-	[0.2, Vector3(0.05, 0.05, 0.05), Vector3(16.0, -8.0, -20.0)],
-	[0.26, Vector3(0.055, 0.055, 0.055), Vector3(17.0, -9.0, -22.0)],
-	[0.44, Vector3(-0.24, -0.08, -0.16), Vector3(-18.0, 14.0, 56.0)],
-	[0.56, Vector3(-0.28, -0.11, -0.14), Vector3(-22.0, 16.0, 62.0)],
-	[0.8, Vector3(-0.1, -0.04, -0.05), Vector3(-10.0, 6.0, 22.0)],
+	[0.18, Vector3(0.05, 0.05, 0.05), Vector3(16.0, -8.0, -20.0)],
+	[0.22, Vector3(0.055, 0.055, 0.055), Vector3(17.0, -9.0, -22.0)],
+	[0.46, Vector3(-0.24, -0.08, -0.16), Vector3(-18.0, 14.0, 56.0)],
+	[0.58, Vector3(-0.28, -0.11, -0.14), Vector3(-22.0, 16.0, 62.0)],
+	[0.82, Vector3(-0.1, -0.04, -0.05), Vector3(-10.0, 6.0, 22.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 

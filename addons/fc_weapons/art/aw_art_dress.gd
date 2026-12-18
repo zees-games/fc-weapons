@@ -50,6 +50,8 @@ static func apply(art: AwWeaponVisual, row: Dictionary) -> void:
 		var socket: Variant = row.get("grip_socket")
 		if socket is Vector3:
 			art.grip_socket = socket
+		# A blade's steel mirrors the sky as saturated blue in third person too: the row's matte reaches it (FC knife judge).
+		_matte(art, row)
 		_loose_hold(art, view)
 		return
 
@@ -112,10 +114,7 @@ static func _world(art: AwWeaponVisual, row: Dictionary) -> void:
 	art.world_offset = _vec(row.get("world_offset"), Vector3.ZERO)
 	art.world_rotation = _vec(row.get("world_rotation"), Vector3.ZERO)
 	art.world_scope = (row.get("world_scope", {}) as Dictionary).duplicate(true)
-	art.world_matte = float(row.get("world_matte", -1.0))
-	art.world_matte_rough = float(row.get("world_matte_rough", 0.75))
-	art.world_matte_specular = float(row.get("world_matte_specular", 0.3))
-	art.world_tints = (row.get("world_tints", {}) as Dictionary).duplicate()
+	_matte(art, row)
 	# The first-person copy's tints ride along here: one row, both models' colour read together.
 	art.view_tints = (row.get("view_tints", {}) as Dictionary).duplicate()
 	art.view_regions = (row.get("view_regions", {}) as Dictionary).duplicate(true)
@@ -156,6 +155,15 @@ static func _loose_hold(art: AwWeaponVisual, view: Dictionary) -> void:
 		art.view_scale = float(view["scale"])
 	if view.has("hold"):
 		art.view_offset = view["hold"]
+
+
+## The row's third-person finish: `world_matte` (the metallic cap, -1 = the model's own), its roughness floor, specular cap
+## and per-material tints.
+static func _matte(art: AwWeaponVisual, row: Dictionary) -> void:
+	art.world_matte = float(row.get("world_matte", -1.0))
+	art.world_matte_rough = float(row.get("world_matte_rough", 0.75))
+	art.world_matte_specular = float(row.get("world_matte_specular", 0.3))
+	art.world_tints = (row.get("world_tints", {}) as Dictionary).duplicate()
 
 
 ## A row's declared sockets (model space, 3-number arrays or vectors) and hand fractions, where the mesh bounds would be measured.

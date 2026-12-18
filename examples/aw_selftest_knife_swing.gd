@@ -72,9 +72,11 @@ func _frames() -> void:
 	suite._check("the knife swing never turns more than 25 degrees in one 60 fps frame (%.1f at frame %d)" % [worst, worst_frame], worst < 25.0)
 	suite._check("the knife swing has no one-frame pop: no 10+ degree frame between two under a third of it (frame %d)" % pop, pop < 0)
 	suite._check("the knife swing turns the blade at most 100 degrees off its hold, no flip (%.1f)" % peak_turn, peak_turn < 100.0)
-	suite._check("the knife strike snaps: its fastest frame at least 2.2x the recovery's (%.1f vs %.1f deg/frame)" % [worst, recovery],
-		worst >= 2.2 * recovery and worst > 12.0)
-	suite._check("the knife strike lasts 3 to 7 frames at 60 fps, not the whole swing (%d)" % strike, strike >= 3 and strike <= 7)
+	# Fast against the recovery, but spread: the 2026-12-18 burst judge read a four-frame strike at 22 degrees a frame as a one-frame
+	# snap with no in-between, so the strike is held to about 16 a frame on the screen (below) and spread over up to nine frames.
+	suite._check("the knife strike is faster than its recovery: its fastest frame at least 1.7x the recovery's (%.1f vs %.1f deg/frame)" % [worst, recovery],
+		worst >= 1.7 * recovery and worst > 12.0)
+	suite._check("the knife strike lasts 3 to 9 frames at 60 fps, not the whole swing (%d)" % strike, strike >= 3 and strike <= 9)
 	suite._check("the knife swing moves the hand at least 0.25 m (%.3f)" % far, far > 0.25)
 
 
@@ -119,11 +121,15 @@ func _on_screen() -> void:
 	var a_lo := 999.0
 	var a_hi := -999.0
 	var frames := int(ceilf(view._pose.tunables.swing_seconds / STEP)) + 2
+	var angs: Array[float] = []
+	var grips: Array[Vector2] = []
 	for i in frames + 1:
 		var shot := _shot(cam, view, seen[0])
 		var grip: Vector2 = shot[0]
 		var box: Rect2 = shot[1]
 		var ang: float = shot[2]
+		angs.append(ang)
+		grips.append(grip)
 		x_lo = minf(x_lo, grip.x)
 		x_hi = maxf(x_hi, grip.x)
 		a_lo = minf(a_lo, ang)
@@ -136,6 +142,28 @@ func _on_screen() -> void:
 		view.advance(STEP)
 	cam.queue_free()
 	AwWeaponPose.breathing = was
+	# As the judge sees it: the blade's angle on the screen per 60 fps frame (a 3D turn near the view axis can still snap
+	# 50 degrees on the screen), and no frozen hold of the cut's end pose before the recovery.
+	var trace := PackedStringArray()
+	var snap := 0.0
+	var snap_at := 0
+	for i in range(1, angs.size()):
+		var d := absf(angs[i] - angs[i - 1])
+		trace.append("%d:%.0f/%.2f,%.2f" % [i, angs[i], grips[i].x, grips[i].y])
+		if d > snap:
+			snap = d
+			snap_at = i
+	print("knife swing on screen (frame:angle/grip): ", " ".join(trace))
+	var still := 0
+	var longest := 0
+	for i in range(snap_at + 1, angs.size() - 2):
+		var moved := absf(angs[i] - angs[i - 1]) < 2.0 and grips[i].distance_to(grips[i - 1]) < 0.006
+		still = still + 1 if moved else 0
+		longest = maxi(longest, still)
+	suite._check("the knife's blade never turns more than 20 degrees on the screen in one 60 fps frame (%.1f at frame %d)" % [snap, snap_at],
+		snap <= 20.0)
+	suite._check("the knife never freezes in the cut's end pose: at most 2 still frames in a row after the strike (%d)" % longest,
+		longest <= 2)
 	suite._check("the knife's fist and blade stay on a 16:9 screen in every frame of the swing (first off: %d %s)" % [off, off_at], off < 0)
 	suite._check("the knife's grip crosses at least 0.15 of the screen's width in the swing (%.3f)" % (x_hi - x_lo), x_hi - x_lo >= 0.15)
 	suite._check("the knife's blade sweeps at least 70 degrees on the screen, cocked right then over to the left (%.0f to %.0f)" % [a_lo, a_hi],
