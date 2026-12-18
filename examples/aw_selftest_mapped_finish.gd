@@ -10,7 +10,7 @@ const MODELS := ["revolver", "pistol_ph", "grenade_launcher"]
 ## The view model's default bare-metal factor (aw_view_model_materials.gd, finish_metal).
 const METAL := 0.4
 ## The brightest the revolver's first-person base colour averages (texture times colour, sRGB luminance).
-const VIEW_TONE_MAX := 0.35
+const VIEW_TONE_MAX := 0.42
 ## The glossiest a mapped material may be drawn (roughness, see [method _mapped_roughness]); AwWeaponFinish.MAPPED_ROUGH.
 const MAPPED_ROUGH_MIN := 0.5
 ## The revolver's grip panels are drawn at most this share of its frame's tone (see [method _revolver_grip]).
@@ -64,6 +64,7 @@ func run() -> void:
 	_view_tone_floor()
 	_grain()
 	_judged_detail()
+	_judged_base_value()
 	_quad_world_matte()
 	suite._end()
 
@@ -393,6 +394,71 @@ func _judged_detail() -> void:
 	suite._check("every surface of the %d judged guns carries a normal or detail normal and a roughness spread of at least %.2f (%d surfaces; flat:%s)"
 			% [JUDGED.size(), ROUGH_SPREAD_MIN, surfaces, flat], guns == JUDGED.size() and surfaces >= JUDGED.size() and flat == "")
 	suite._check("the shotgun's wood-brown pump is drawn as grained wood with no metal (%s)" % wood, wood)
+
+
+## Each judged gun's brightest textured first-person surface (texture times finish times `view_tints`, both in linear
+## light) averages at least [constant BASE_VALUE_MIN]. The sRGB tone floor passed while the guns drew at 0.05 linear,
+## which the real-match judge read as near-black: receiver and barrel one dark mass with no metal (shotgun, smg, launcher,
+## revolver; FC judge vb5b 2026-12-18).
+func _judged_base_value() -> void:
+	var low := ""
+	var values := ""
+	var guns := 0
+	for id: StringName in JUDGED:
+		var row := AwWeaponArt.row_of(id)
+		var path := str(row.get("model", ""))
+		if not ResourceLoader.exists(path):
+			continue
+		var scene := load(path) as PackedScene
+		if scene == null:
+			continue
+		var art := AwWeaponVisual.make(id)
+		AwArtDress.apply(art, row)
+		var parts := row.get("view_parts", {}) as Dictionary
+		var best := 0.0
+		var root := scene.instantiate()
+		for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+			if mesh.mesh == null or parts.has(String(mesh.name)):
+				continue
+			for i in mesh.mesh.get_surface_count():
+				var source := mesh.mesh.surface_get_material(i) as BaseMaterial3D
+				if source == null or source.albedo_texture == null or AwWeaponFinish.kind_of(source.resource_name) == AwWeaponFinish.GLASS:
+					continue
+				var drawn := source.duplicate() as BaseMaterial3D
+				AwWeaponFinish.apply(drawn, METAL, 0.38, 0.6, 0.85, 1.4)
+				AwWeaponFinish.tint(drawn, art.view_tints.get(String(source.resource_name), Color(0, 0, 0, 0)))
+				var colour := drawn.albedo_color.srgb_to_linear()
+				var value := mean_linear_luminance(source.albedo_texture) * (0.2126 * colour.r + 0.7152 * colour.g + 0.0722 * colour.b)
+				best = maxf(best, value)
+		root.free()
+		guns += 1
+		values += " %s %.3f" % [id, best]
+		if best < BASE_VALUE_MIN:
+			low += " " + String(id)
+	suite._check("each judged gun's brightest first-person surface draws at least %.2f linear (%s; low:%s)" % [BASE_VALUE_MIN, values, low],
+			guns == JUDGED.size() and low == "")
+
+
+## The least linear mean a judged gun's brightest first-person surface may draw at (see [method _judged_base_value]).
+const BASE_VALUE_MIN := 0.13
+
+
+## The average linear luminance of [param texture] (its sRGB texels decoded), read off a 32x32 copy.
+static func mean_linear_luminance(texture: Texture2D) -> float:
+	var image := texture.get_image()
+	if image == null:
+		return -1.0
+	image = image.duplicate() as Image
+	if image.is_compressed():
+		var _err := image.decompress()
+	image.convert(Image.FORMAT_RGBA8)
+	image.resize(32, 32, Image.INTERPOLATE_BILINEAR)
+	var sum := 0.0
+	for y in 32:
+		for x in 32:
+			var c := image.get_pixel(x, y).srgb_to_linear()
+			sum += 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
+	return sum / 1024.0
 
 
 ## The least spread a judged surface's roughness may have (90th minus 10th percentile, see [method roughness_spread]).
