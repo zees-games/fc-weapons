@@ -274,7 +274,8 @@ func _reach_for(art: AwWeaponVisual) -> void:
 	# In the view's metres: the holder's scale is the art's view_scale.
 	_grip_radius = radius * art.view_scale
 	_fore_radius = float(r.get("fore_radius", 0.0)) * art.view_scale  # perf-lint: allow dynamic_call Dictionary.get (the reach row)
-	_fore_half_width = float(r.get("half_width", 0.0)) * art.view_scale  # perf-lint: allow dynamic_call Dictionary.get (the reach row)
+	_fore_flank = (r.get("fore_flank", Vector2.ZERO) as Vector2) * art.view_scale  # perf-lint: allow dynamic_call Dictionary.get (the reach row)
+	_fore_lift = float(r.get("fore_lift", INF)) * art.view_scale  # perf-lint: allow dynamic_call Dictionary.get (the reach row)
 	_place_hands()
 
 
@@ -748,7 +749,7 @@ func _unstow(key: String) -> bool:
 ## What [method _reach_for] works out from the model (kept, so a reuse does not measure it again).
 func _reach_state() -> Array:
 	return [_has_well, _well, _feeds, _entry, _bolted, _bolt, _bolt_back, _grip_at, _fore_at, _fore_aimed_at,
-		_feed_keys, _grip_axis, _fore_axis, _grip_radius, _fore_half_width, _fore_radius]
+		_feed_keys, _grip_axis, _fore_axis, _grip_radius, _fore_flank, _fore_radius, _fore_lift]
 
 
 ## The half of [method _reach_for] that touches the arms, with the measurements it would have made given back.
@@ -767,8 +768,9 @@ func _set_reach_state(r: Array) -> void:
 	_grip_axis = r[11]
 	_fore_axis = r[12]
 	_grip_radius = r[13]
-	_fore_half_width = r[14] if r.size() > 14 else 0.0
+	_fore_flank = r[14] if r.size() > 14 and r[14] is Vector2 else Vector2.ZERO
 	_fore_radius = r[15] if r.size() > 15 else 0.0
+	_fore_lift = r[16] if r.size() > 16 else INF
 	if _arms != null:
 		_arms.fit_glove_to(_weapon)
 	_place_hands()
