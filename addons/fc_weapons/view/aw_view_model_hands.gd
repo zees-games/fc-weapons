@@ -77,15 +77,18 @@ const DEPTH_KEEP_FLOOR := 0.7
 ## flank that faces the camera. 0 turns both off. A big gun's fore-end hold sat under its drum: the hand was hidden and cut by
 ## the frame, and only the grip hand showed (FC judge, grenade launcher).
 @export var support_screen_margin: float = 0.18
-## The most the hip support hand is lifted along the gun's up to come into view, metres in the model's space.
+## The most the hip support hand is lifted along the gun's up to come into view, metres in the model's space; never past the
+## fore-end section's upper quarter ([member _fore_lift]), so it holds the flank and not the air over it.
 const SUPPORT_LIFT_MAX := 0.12
-## Half the width a support hand wraps from underneath with its fingers showing over the side; a wider body hides the cupped
-## hand, so it holds the flank instead, by the width past this, in the view's metres.
+## Half the width a support hand wraps from underneath with its fingers showing over the side; a wider fore-end hides the
+## cupped hand, so it holds the flank instead, by the room past this in the fore-end's own section ([member _fore_flank]),
+## in the view's metres.
 const SUPPORT_WRAP := 0.025
 
 
-## [param fore] (the animated node's space) moved onto the camera-facing flank of a wide gun along [param right], then lifted
-## along [param up] until it is drawn [member support_screen_margin] above the screen's bottom, both eased out down the sights
+## [param fore] (the animated node's space) moved onto the camera-facing flank of a wide fore-end along [param right], then lifted
+## along [param up] (at most to the fore-end's upper quarter) until it is drawn [member support_screen_margin] above the
+## screen's bottom, both eased out down the sights
 ## (the aimed hold keeps the hand low on purpose); unchanged with no camera parent, or on a sidearm (its support hand wraps the grip).
 func _fore_in_view(fore: Vector3, up: Vector3, right: Vector3) -> Vector3:
 	var camera := get_parent() as Camera3D
@@ -97,9 +100,11 @@ func _fore_in_view(fore: Vector3, up: Vector3, right: Vector3) -> Vector3:
 		return fore
 	var to_cam := transform * _animated.transform
 	var eye := to_cam.affine_inverse().origin
-	var side := (_fore_half_width - SUPPORT_WRAP) * hip
+	var to_right := (eye - fore).dot(right) >= 0.0
+	var side := ((_fore_flank.x if to_right else _fore_flank.y) - SUPPORT_WRAP) * hip
 	if side > 0.0:
-		fore += right * (side if (eye - fore).dot(right) >= 0.0 else -side)
+		fore += right * (side if to_right else -side)
+	var lift_max := minf(SUPPORT_LIFT_MAX, _fore_lift)
 	var t := tan(deg_to_rad(camera.fov) * 0.5)
 	var floor_y := -(1.0 - 2.0 * support_screen_margin) * t  # the lowest y/depth that is still in the margin
 	var lift := 0.0
@@ -114,7 +119,7 @@ func _fore_in_view(fore: Vector3, up: Vector3, right: Vector3) -> Vector3:
 		var rate := (to_cam.basis * up).y / depth
 		if rate <= 0.0001:
 			break
-		lift = minf(lift + over / rate, SUPPORT_LIFT_MAX)
+		lift = minf(lift + over / rate, lift_max)
 	return fore + up * (lift * hip)
 
 

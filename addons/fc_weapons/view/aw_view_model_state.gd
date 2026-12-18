@@ -98,8 +98,11 @@ var _fore_axis := Vector3.FORWARD
 var _grip_radius := 0.0
 ## The fore-end's own half width where the support hand wraps it (view metres; 0 = wrap the grip's radius).
 var _fore_radius := 0.0
-## Half the gun's width in the view's metres (the support hand's flank hold at the hip, [method _fore_in_view]).
-var _fore_half_width := 0.0
+## The room from the support hand's point to the fore-end's right (x) and left (y) flank, in the view's metres, within its own
+## section (the hip flank hold, [method _fore_in_view]).
+var _fore_flank := Vector2.ZERO
+## The most the hip support hand may rise along the gun's up and still hold the fore-end's flank (view metres; INF = no limit).
+var _fore_lift := INF
 
 ## Where the magazine sits at rest, in the Aim node's space (the well), or NAN-free zero
 ## with [member _has_well] false when the weapon has none.

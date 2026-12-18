@@ -11,8 +11,8 @@ const AIM_RAISE := 0.25
 
 # The two ray-cast spans cost a triangle walk of the whole mesh each; a weapon's art does not change, so a re-equip reuses them.
 static var _span_cache: Dictionary[String, Array] = {}
-# The grip's width across, by art, fit and grip point ([method grip_across]).
-static var _width_cache: Dictionary[String, Vector2] = {}
+# A section's extent across and up, by art, fit, point, axis and reach ([method section_box]).
+static var _width_cache: Dictionary[String, Rect2] = {}
 ## How far from the hand the grip's slice counts, in the model's metres: a hand's width, so the receiver beside it is not the grip.
 const GRIP_SLICE_REACH := 0.04
 ## The thinnest grip the fingers wrap (metres): a thinner slice is a seam, not a handle.
@@ -20,6 +20,8 @@ const MIN_GRIP_RADIUS := 0.008
 ## How far from the support hand the fore-end's slice counts (model metres): the whole handguard round the bore. At the grip's
 ## reach a socket under the handguard cut only its bottom rail, and the hand closed on 9 mm (the rifle's fingers 0.024 m off).
 const FORE_SLICE_REACH := 0.08
+## How high up the fore-end's section the hip support hand may be lifted into view, as a share of its height from the bottom.
+const FORE_LIFT_SHARE := 0.75
 ## A thrown weapon's wrap radius, as a fraction of its smaller width across. At 0.4 the fingers curled round a ball larger than
 ## the grenade and stood 0.021-0.028 m off it (frag, sticky, incendiary); the palm and fingers already add their thickness.
 const THROWN_WRAP := 0.25
@@ -36,7 +38,7 @@ static func measure(art: AwWeaponVisual, weapon: Node3D, holder: Node3D) -> Dict
 	var grip_axis := up
 	var fore_axis := forward
 	var radius := 0.0
-	# Half the gun's width across its side, for the support hand's flank hold at the hip.
+	# Half the gun's width across its side: the most the fore-end's own section may count as.
 	var half_width := 0.0
 	if weapon != null:
 		var box := bounds_in(holder, weapon)
@@ -92,7 +94,8 @@ static func measure(art: AwWeaponVisual, weapon: Node3D, holder: Node3D) -> Dict
 					radius = box.size.x * 0.3
 
 	return _settle(art, weapon, holder, {"grip": grip, "fore": fore, "fore_aimed": fore_aimed, "grip_axis": grip_axis,
-		"fore_axis": fore_axis, "radius": radius, "half_width": half_width, "fore_radius": 0.0})
+		"fore_axis": fore_axis, "radius": radius, "half_width": half_width, "fore_radius": 0.0,
+		"fore_flank": Vector2(half_width, half_width), "fore_lift": INF})
 
 
 ## [method measure]'s points [param m] with the profile's sockets applied and the hands' wrap radii measured off the mesh.
@@ -117,11 +120,18 @@ static func _settle(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, m: Dict
 				centred.x = (at_grip.x + at_grip.y) * 0.5
 				m.grip = centred
 		# The support hand wraps the fore-end, not the grip: its own width across, sliced square to the barrel at the hand.
-		# Its middle stays where the row or bounds put it (the flank hold moves it at the hip).
+		# Its middle stays where the row or bounds put it; the flank hold moves it at the hip, but only within this same section:
+		# measured off the whole gun's bounds, the quad launcher's tubes and the drum shotgun's drum put the hip hand 0.03-0.06 m
+		# out in the air beside a narrow fore-end, and the lift raised the launcher's 0.03 m over its top (FC footage 2026-12-17).
 		if gun and art.pose != &"pistol":
-			var at_fore := grip_across(art, weapon, holder, m.fore, m.fore_axis, FORE_SLICE_REACH)
-			if at_fore.is_finite():
-				m.fore_radius = clampf((at_fore.y - at_fore.x) * 0.5, MIN_GRIP_RADIUS, float(m.half_width))
+			var fore: Vector3 = m.fore
+			var at_fore := section_box(art, weapon, holder, fore, m.fore_axis, FORE_SLICE_REACH)
+			if at_fore.position.is_finite():
+				m.fore_radius = clampf(at_fore.size.x * 0.5, MIN_GRIP_RADIUS, float(m.half_width))
+				# Room from the point to each flank (+x, -x), and up to the section's upper quarter: the palm on the flank, the
+				# fingers over the top. Capped at the middle, the drum shotgun's thin tube left only its thumb near the gun.
+				m.fore_flank = Vector2(maxf(at_fore.end.x - fore.x, 0.0), maxf(fore.x - at_fore.position.x, 0.0))
+				m.fore_lift = maxf(at_fore.position.y + at_fore.size.y * FORE_LIFT_SHARE - fore.y, 0.0)
 	if not (m.fore_aimed as Vector3).is_finite():
 		m.fore_aimed = m.fore
 	return m
@@ -174,9 +184,19 @@ static func meshes(node: Node) -> Array[MeshInstance3D]:
 static func grip_across(
 	art: AwWeaponVisual, weapon: Node3D, holder: Node3D, grip: Vector3, grip_axis: Vector3, reach: float = GRIP_SLICE_REACH
 ) -> Vector2:
-	var key := "%s|%s|%s|%s" % [_span_key(art, holder, art.model_forward.normalized()), (grip * 1000.0).round(), (grip_axis * 1000.0).round(), reach]  # perf-lint: allow string_build the cache key, once per equip
+	var box := section_box(art, weapon, holder, grip, grip_axis, reach)
+	return Vector2(box.position.x, box.end.x) if box.position.is_finite() else Vector2.INF
+
+
+## The section of [param weapon]'s mesh by the plane through [param point] square to [param axis], within [param reach] of the
+## point, as its extent across (x) and up (y) in [param holder]'s space; cached by art and fit. Its position is
+## [code]Vector2.INF[/code] when nothing is cut there.
+static func section_box(
+	art: AwWeaponVisual, weapon: Node3D, holder: Node3D, point: Vector3, axis: Vector3, reach: float
+) -> Rect2:
+	var key := "%s|%s|%s|%s" % [_span_key(art, holder, art.model_forward.normalized()), (point * 1000.0).round(), (axis * 1000.0).round(), reach]  # perf-lint: allow string_build the cache key, once per equip
 	if not _width_cache.has(key):
-		_width_cache[key] = section_across(IronSight.faces_of(weapon, holder), grip, grip_axis, reach)
+		_width_cache[key] = section_rect(IronSight.faces_of(weapon, holder), point, axis, reach)
 	return _width_cache[key]
 
 
@@ -184,9 +204,18 @@ static func grip_across(
 ## to [param axis], counting only the section within [param reach] of the point; [code]Vector2.INF[/code] when nothing is
 ## cut there.
 static func section_across(faces: PackedVector3Array, point: Vector3, axis: Vector3, reach: float) -> Vector2:
+	var box := section_rect(faces, point, axis, reach)
+	return Vector2(box.position.x, box.end.x) if box.position.is_finite() else Vector2.INF
+
+
+## [method section_across]'s section as its extent across (x) and up (y); its position is [code]Vector2.INF[/code] when
+## nothing is cut there.
+static func section_rect(faces: PackedVector3Array, point: Vector3, axis: Vector3, reach: float) -> Rect2:
 	var n := axis.normalized()
 	var lo := INF
 	var hi := -INF
+	var low := INF
+	var high := -INF
 	var reach2 := reach * reach
 	for i in range(0, faces.size() - 2, 3):
 		var a := faces[i]
@@ -209,7 +238,9 @@ static func section_across(faces: PackedVector3Array, point: Vector3, axis: Vect
 				continue
 			lo = minf(lo, p.x)
 			hi = maxf(hi, p.x)
-	return Vector2(lo, hi) if hi > lo else Vector2.INF
+			low = minf(low, p.y)
+			high = maxf(high, p.y)
+	return Rect2(lo, low, hi - lo, high - low) if hi > lo else Rect2(Vector2.INF, Vector2.ZERO)
 
 
 static func spans_for(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, forward: Vector3) -> Array:
