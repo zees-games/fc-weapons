@@ -23,8 +23,10 @@ const GUN := {
 	## below the frame for the whole reload and popped back at its end (headless_viewarms, weapon-polish judge D1).
 	&"level": [Vector3(-0.05, 0.10, 0.0), Vector3(6.0, 18.0, -8.0)],
 	## A drum launcher held level while its cylinder is swung out sideways: never nose-up (a break-open pitches the muzzle down, a magazine gun up).
-	## A multi-tube launcher turned about its grip so its rear faces the support hand (the muzzles swing away, the bores stay level) while a rocket is pushed in at the back.
-	&"rear": [Vector3(-0.05, 0.03, 0.10), Vector3(0.0, -34.0, -12.0)],
+	## A multi-tube launcher eased a little about its grip so its rear comes toward the support hand (the bores stay level) while a rocket
+	## is pushed in at the back. Swung 34 degrees (with the hip yaw) it showed the back faces of all four tubes, a gun turned sideways
+	## (footage-1217 seg1 #11, seg2 #17); headless_viewarms holds the sideways swing to 30 degrees.
+	&"rear": [Vector3(-0.06, 0.05, 0.06), Vector3(0.0, -16.0, -8.0)],
 	&"swing": [Vector3(-0.06, 0.05, 0.02), Vector3(-6.0, 14.0, -34.0)],
 	&"break": [Vector3(-0.09, 0.09, 0.02), Vector3(-26.0, 28.0, -18.0)],
 	&"settle": [Vector3(0.0, -0.004, 0.02), Vector3(-2.0, 2.0, 0.0)],
@@ -57,7 +59,7 @@ var left_keys: Array = []
 var right_keys: Array = []
 var gun_keys: Array = []
 ## [{part, segments: [[t0, t1, mode, a: Vector3, i, turn0, turn1]]}]; mode "hand" (follows the left hand), "rhand", "at" (fixed),
-## "from" (eases from a to the hand), "into" (eases from the hand to a), "fall" (from a), "drop" (falls from where the hand was
+## "from" (starts at a, rides in the hand), "into" (eases from the hand to a), "fall" (from a), "drop" (falls from where the hand was
 ## at t0), "eject". The optional turn0/turn1 (degrees) ramp the prop's turn over the segment.
 var props: Array = []
 ## While the gun's own magazine is out of it: [t0, t1], or empty.
@@ -628,7 +630,10 @@ func props_at(f: float) -> Array:
 				"at":
 					entry.at = a
 				"from":
-					entry.at = a.lerp(left_hand(f) + CARRY, eased * eased)
+					# Rides in the hand from the first frame: the gap between `a` and the hand at t0 closes as the hand draws it out.
+					# A lerp from `a` toward the moving hand left the magazine hanging 0.1 m below the glove mid-draw (footage-1217
+					# floating magazines; headless_viewarms marksman, 0.096 m at worst).
+					entry.at = left_hand(f) + CARRY + (a - left_hand(t0) - CARRY) * (1.0 - eased)
 				"into":
 					entry.at = (left_hand(f) + CARRY).lerp(a, eased)
 				"fall":

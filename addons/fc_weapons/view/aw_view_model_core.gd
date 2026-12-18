@@ -96,16 +96,15 @@ func set_hands_fov_at_4_3(horizontal: float) -> void:
 
 
 ## The lens the hip place is fitted under: (vertical degrees, the view model's Z) as [method _apply_hands_lens] will draw it.
-## Hung under no camera there is no lens, and the reference one is assumed.
+## With its own [member hands_fov] the lens is the same under any camera, so a rig equipped while parked under no camera
+## (the kill view's spares) fits as it will draw once mounted; the reference lens fitted those 90 degrees wide and the
+## replay drew the long guns' hands off the frame's bottom right. Only a camera-lens rig (0) needs its camera.
 func fit_lens() -> Vector2:
+	if hands_fov > 1.0 and hands_fov < 179.0:
+		var size := GSViewLens.lens_scale(GSViewLens.REFERENCE_FOV, hands_fov)
+		return Vector2(hands_fov, -maxf((size - 1.0) * GSViewLens.REFERENCE_DEPTH * hands_depth_comp, -GSViewLens.MAX_PULL_IN))
 	var camera := get_parent() as Camera3D
-	if camera == null:
-		return Vector2(REFERENCE_FOV, 0.0)
-	var probe := Node3D.new()
-	GSViewLens.apply(probe, camera, hands_fov, hands_depth_comp)
-	var z := probe.position.z
-	probe.free()
-	return Vector2(hands_fov if hands_fov > 1.0 and hands_fov < 179.0 else camera.fov, z)
+	return Vector2(camera.fov if camera != null else REFERENCE_FOV, 0.0)
 
 
 ## The `viewmodel_fov` setting (horizontal at 4:3) that draws the holds as tuned: gs-menu's default.

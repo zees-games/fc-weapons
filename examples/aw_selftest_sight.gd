@@ -181,7 +181,7 @@ func _red_dot_parts() -> void:
 	# A red dot's housing fills the hole its window cuts in the gun at every aim; its reticle and lens come with the aim.
 	var sight := Node3D.new()
 	var red: Node3D = AwViewModel.SightFit._red_dot({"axis": Vector3.FORWARD, "eye": Vector3.ZERO, "tan": tan(deg_to_rad(4.0))},
-		0.2, AwAdsRules.new().red_dot_for(&"bullpup"))
+		0.2, AwAdsRules.new().red_dot_for(&"bullpup").merged({"hip": true}, true))
 	sight.add_child(red)
 	var reticle := red.get_node(AwViewModel.SightFit.RETICLE_NAME) as Node3D
 	var housing := red.get_node_or_null(AwViewModel.SightFit.HOUSING_NAME) as Node3D

@@ -234,6 +234,8 @@ const _NO_ROW: Dictionary = {}  # perf-lint: allow untyped_array a row holds any
 
 func _value_now(id: StringName, key: String) -> Variant:
 	var name := String(id)
+	if not _def_row_from.has(name):
+		_seed_def_row(id)
 	var row: Dictionary = weapons.get(name, _NO_ROW)  # perf-lint: allow untyped_array a row holds any spec's value
 	if row.has(key):
 		return row[key]
@@ -243,6 +245,14 @@ func _value_now(id: StringName, key: String) -> Variant:
 
 ## Weapon id (String) -> the row [method set_def_row] last cleaned for it, as given.
 var _def_row_from: Dictionary = {}
+
+
+## A weapon no rig has handed its def row yet reads this pack's own row (the `ads` its def is built with,
+## [method AwWeaponArt.wall_row]); a rig's [method set_def_row] replaces it. Without it a gun only drawn, never held, took
+## the SPECS hip place: a kill replay drew the Machine Pistol's and Battle Rifle's firing hand off the frame (footage-1217).
+func _seed_def_row(id: StringName) -> void:
+	var plain := String(id).trim_prefix(AwWeaponArt.ID_PREFIX) if not AwWeaponArt.WEAPONS.has(id) else String(id)
+	set_def_row(id, AwWeaponArt.wall_row(StringName(plain)))
 
 
 ## Takes a weapon def's `params["ads"]` as that weapon's profile-owned values; keys out of range or unknown are dropped.
@@ -386,6 +396,8 @@ func hip_fit_muzzle_x_for(id: StringName) -> float:
 	var row: Dictionary = weapons.get(name, _NO_ROW)  # perf-lint: allow untyped_array a row holds any spec's value
 	if row.has("hip_fit_grip_x"):
 		return 0.0
+	if not _def_row_from.has(name):
+		_seed_def_row(id)
 	if not row.has("hip_fit_muzzle_x") and def_rows.get(name, _NO_ROW).has("hip_fit_grip_x"):
 		return 0.0
 	return float(value_for(id, "hip_fit_muzzle_x"))
