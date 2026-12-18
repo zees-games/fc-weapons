@@ -12,6 +12,11 @@ const GUN := {
 	&"rest": [Vector3.ZERO, Vector3.ZERO],
 	&"tilt": [Vector3(-0.07, 0.055, 0.015), Vector3(12.0, 14.0, -42.0)],
 	&"lift": [Vector3(-0.065, 0.08, 0.0), Vector3(32.0, 18.0, -22.0)],
+	## A magazine gun brought back toward upright while the fresh magazine is shown and hooked in: held at the tilt's 42 degrees
+	## through the show beat the gun read as rolled 40 degrees for half the reload (rm17 smg D2). Same place as the tilt, so the glove
+	## still reaches the magazine (at 20 degrees and nearer it held the drum shotgun's magazine 35% of the show, under 60%). Rolled back
+	## 16 degrees (to 26) the eased turn kinked 0.056 degrees a frame after its peak (smg selftest, at most 0.05).
+	&"present": [Vector3(-0.07, 0.055, 0.015), Vector3(12.0, 14.0, -30.0)],
 	&"cant": [Vector3(-0.03, 0.025, 0.0), Vector3(4.0, 10.0, -16.0)],
 	&"open": [Vector3(-0.075, 0.085, 0.0), Vector3(30.0, 20.0, -48.0)],
 	&"dump": [Vector3(-0.05, 0.10, 0.02), Vector3(62.0, 12.0, -26.0)],
@@ -222,10 +227,12 @@ func _magazine(part: StringName, pistol: bool) -> void:
 	_add(&"pouch", 0.12, gun, &"pouch")
 	# The fresh one comes up beside the receiver and is held there a beat, broadside, before it is hooked in: raised straight under
 	# the gun it was hidden by the receiver and the glove, and no first-person frame showed a magazine (rm14 smg D2, rifle D2).
+	# Upright again from the show on, not from the rise: rolled back while still rising, the eased turn kinked (smg selftest 0.069).
+	var back := &"lift" if pistol else &"present"
 	_add(&"rise", 0.10, gun, &"show", Vector3(0.0, -0.04, 0.02))
-	_add(&"show", 0.08, gun, &"show")
-	_add(&"mag_in", 0.09, gun, &"well", Vector3(0.0, -0.035, 0.0))
-	_add(&"seat", 0.05, gun, &"well", Vector3(0.0, -0.025, 0.0))
+	_add(&"show", 0.08, back, &"show")
+	_add(&"mag_in", 0.09, back, &"well", Vector3(0.0, -0.035, 0.0))
+	_add(&"seat", 0.05, back, &"well", Vector3(0.0, -0.025, 0.0))
 	charged = style != &"cell" and (empty or charge_always)
 	if charged:
 		if pistol:
@@ -304,14 +311,16 @@ func _launcher(eject: int, count: int) -> void:
 
 ## A rocket launcher loaded from the muzzle: the gun comes level and back to the shoulder, the support hand takes a round from the
 ## pouch, carries it tail first to the muzzle (its warhead toward the tube) and pushes it in; the tube stays level throughout. The round
-## shows only once the hand is at the pouch (low, off screen): shown from mid-fetch it popped in full size beside the grip.
+## shows only once the hand is at the pouch (low, off screen): shown from mid-fetch it popped in full size beside the grip. From the pouch
+## it is lifted into view below the tube before it goes to the muzzle: carried straight from the pouch it appeared at the muzzle (rm17 D4).
 ## The seat ends at 0.92 of the reload, next to the moment the arsenal counts the round in: ended at 0.84 the round was home a
 ## second before the HUD's count moved (real-match judge rm13, launcher D1).
 func _rocket_muzzle(count: int) -> void:
 	var span := 0.45 * prop_scale
 	_add(&"level", 0.08, &"level", &"fore")
 	for i in count:
-		_add(StringName("fetch_%d" % i), 0.26 / count, &"level", &"pouch" if i == 0 else &"near")  # perf-lint: allow all once per reload compose
+		_add(StringName("fetch_%d" % i), 0.18 / count, &"level", &"pouch" if i == 0 else &"near")  # perf-lint: allow all once per reload compose
+		_add(StringName("lift_%d" % i), 0.08 / count, &"level", &"near", Vector3(0.0, 0.04, -0.10))  # perf-lint: allow all once per reload compose
 		_add(StringName("present_%d" % i), 0.18 / count, &"level", &"muzzle", Vector3(0.0, -0.03, -span - 0.06))  # perf-lint: allow all once per reload compose
 		_add(StringName("load_%d" % i), 0.22 / count, &"level", &"muzzle", Vector3(0.0, -0.03, -0.10))  # perf-lint: allow all once per reload compose
 	_add(&"seat", 0.18, &"level", &"muzzle", Vector3(0.0, -0.03, -0.08))  # perf-lint: allow all once per reload compose

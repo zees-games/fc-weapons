@@ -83,7 +83,7 @@ const FIRST_PERSON_LIGHT_REACH := 1.0
 ## flash washed the whole underside of an overhang orange on every shot (judge 2026-12-16); a real flash lights a metre or two round the gun.
 ## The largest a first-person ejected case is drawn, of its world size: the view model is drawn larger than the world and a hand's
 ## width from the eye, so its case at the view model's 1.74 filled an eighth of the screen (real-match judge rm13, lmg D2).
-const FP_CASE_SCALE_MAX := 0.8
+const FP_CASE_SCALE_MAX := 0.6  # rm17 rifle D4: at 0.8 a rifle case read a finger wide at the bottom edge
 const FLASH_LIGHT_REACH := 1.8
 const FLASH_LIGHT_ENERGY := 1.4
 ## Metres behind another shooter's muzzle its flash light is checked from for a wall the gun pokes through.
