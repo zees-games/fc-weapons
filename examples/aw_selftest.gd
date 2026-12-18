@@ -76,7 +76,7 @@ func _ready() -> void:
 	_glove_cache()
 	_shared_catalogue()
 	_mag_carve()
-	_assets_pack()
+	preload("aw_selftest_assets_pack.gd").new(self).run()
 	_headless_textures()
 	_charge_fizzle()
 	await _one_arm_set()
