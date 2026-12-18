@@ -252,6 +252,20 @@ static func cycle_back(f: float) -> float:
 	return 1.0 - smoothstep(CYCLE_SPLIT[1], CYCLE_SPLIT[2], f)
 
 
+## A pump's stroke: snapped back by 25%, held back to 70%, run home by the end. With the bolt's split (back by 40%, held to 50%)
+## a real match's quarter-second frames caught the fore-end back in at most one frame after a shot and read as no pump at all
+## (FC judge, shotgun D1, lane B3 2026-12-18); held over the middle of the stroke, two frames in a row show it racked.
+const PUMP_SPLIT: Array[float] = [0.25, 0.7, 1.0]
+static func pump_back(f: float) -> float:
+	if f <= 0.0 or f >= 1.0:
+		return 0.0
+	if f < PUMP_SPLIT[0]:
+		return smoothstep(0.0, PUMP_SPLIT[0], f)
+	if f < PUMP_SPLIT[1]:
+		return 1.0
+	return 1.0 - smoothstep(PUMP_SPLIT[1], PUMP_SPLIT[2], f)
+
+
 ## A self-loader's slide ([member AwWeaponVisual.cycle_style] `&"slide"`): the recoil throws it back at once (fully back by
 ## [constant SLIDE_SPLIT]) and the spring returns it over the rest. No wait, no hand on it.
 const SLIDE_SPLIT := 0.25
