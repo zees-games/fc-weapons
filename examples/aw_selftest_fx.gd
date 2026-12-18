@@ -285,6 +285,9 @@ func _shot_fx_unfade(holder: Node3D) -> void:
 		shaders >= 4 and AwShotFx._over_shaders.size() == shaders)
 	_check("a revolver's first-person pack flash is drawn larger than its category's (%.2f)" % (flash.scale.x if flash != null else 0.0),
 		flash != null and flash.scale.x > 1.2)
+	var puffs := fx._live.filter(func(one: Dictionary) -> bool: return bool(one.get("smoke", false))).size()
+	_check("a revolver's first-person shot leaves muzzle smoke, capped (%d puffs after 5 shots)" % puffs,
+		puffs > 0 and puffs <= AwShotFx.MAX_MUZZLE_SMOKE)
 	fx.queue_free()
 	GSMuzzleFlash.force_available = was
 

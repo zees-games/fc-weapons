@@ -229,7 +229,9 @@ const MAX_MUZZLE_SMOKE := 4
 
 ## The slow heavy guns whose first-person shot leaves smoke at the muzzle: their flash is one frame in a
 ## second or more between shots, and a still or a 4 fps capture showed no shot at all (judge 2026-12-07).
-const SMOKE_CLASSES := [AwWeaponSound.SNIPER, AwWeaponSound.HEAVY, &"marksman", &"battle", AwWeaponSound.SHOTGUN]
+## The revolver (magnum) is one of them: its double-action pull left no flash or smoke in a capture (judge 2026-12-17).
+const SMOKE_CLASSES := [AwWeaponSound.SNIPER, AwWeaponSound.HEAVY, &"marksman", &"battle", AwWeaponSound.SHOTGUN,
+	AwWeaponSound.MAGNUM]
 
 
 ## A grey puff left at the muzzle that drifts up and thins out over [code]0.8 s[/code]; world-placed, so it stays behind
