@@ -10,6 +10,8 @@ extends "aw_world_model_carry.gd"
 # AwModelCache and handed back as a GSResult; "nowhere to attach" is headless, not wrong.
 
 const _WorldScope := preload("aw_scope_housing.gd")
+const RoundParts := preload("aw_reload_parts.gd")
+const RoundStyle := preload("aw_reload_sequence.gd")
 
 
 func _notification(what: int) -> void:
@@ -308,7 +310,12 @@ func shot_transform() -> Transform3D:
 	var aim := _shot_aim.normalized()
 	var from := muzzle.origin
 	var dir := aim
-	if not from.is_finite() or from.distance_to(_shot_eye) > aim_muzzle_reach:
+	# Placed or not is the grip's question, not the muzzle's: a long gun carried at the hip has its muzzle a metre and more from the
+	# eye while it is drawn exactly there, and the test on the muzzle sent that flash and tracer to a point ahead of the head (FC judge
+	# rm14, LMG D3: "flash at head height left of the helmet while the gun is held at the hip"). A hand mid swap at the origin is
+	# far from the eye at the grip as well.
+	var grip := _holder.global_position if _holder != null and _holder.is_inside_tree() else from
+	if not from.is_finite() or not grip.is_finite() or grip.distance_to(_shot_eye) > aim_muzzle_reach:
 		from = _shot_eye + aim * aim_muzzle_ahead
 	else:
 		var to := _shot_eye + aim * aim_converge - from
@@ -505,8 +512,8 @@ func advance(delta: float) -> void:
 	var grown := _regrown(_action_hides, _action)
 	if grown < 1.0:
 		turn = turn.scaled(Vector3.ONE * grown)
-	if _reload_blend > 0.0 and _carry == null:
-		var share := smoothstep(0.0, 1.0, _reload_blend)
+	if _reload_blend > 0.0:
+		var share := smoothstep(0.0, 1.0, _reload_blend * _reload_pose_share())
 		moved += RELOAD_DIP * share
 		turn = turn * Basis.from_euler(RELOAD_TURN * share * (PI / 180.0))
 
@@ -542,7 +549,7 @@ func _hold_natively(acting: bool, looking: bool, looked: Array[Vector3]) -> Tran
 		sprint_offset = carry[0]
 		sprint_degrees = carry[1]
 	return _hold_native.call(&"hold", acting, _action, looking, looked[0], looked[1],  # perf-lint: allow dynamic_call GSSimWorldHold is made through ClassDB (optional library)
-		_reload_blend if _carry == null else 0.0, _rest(), sprint, sprint_offset, sprint_degrees,
+		_reload_blend * _reload_pose_share(), _rest(), sprint, sprint_offset, sprint_degrees,
 		_wall_amount * wall_tilt_per_m, _kick + _wall_amount)
 
 
@@ -607,7 +614,7 @@ func _post_row(via: Variant, looked: Array[Vector3], posed: bool) -> void:
 		_hold_row[6] = degrees.x
 		_hold_row[7] = degrees.y
 		_hold_row[8] = degrees.z
-		_hold_row[9] = _reload_blend if _carry == null else 0.0
+		_hold_row[9] = _reload_blend * _reload_pose_share()
 		_hold_row[10] = _sprint if _art != null else 0.0
 		_hold_row[11] = _wall_amount * wall_tilt_per_m
 		_hold_row[12] = _kick + _wall_amount
@@ -639,6 +646,7 @@ static func _key_rows(keys: Array) -> PackedFloat64Array:  # perf-lint: allow un
 ## The frame's end on either path: the magazine follows the hand, and goes back into the gun once the reload is over.
 func _finish_frame() -> void:
 	_move_magazine()
+	_move_round()
 	if _mag != null and _reload_blend <= 0.0 and not _reloading:
 		# Seated again and the reload over: the gun is one mesh once more (its own node put back on its seat).
 		if _mag_own and is_instance_valid(_mag):
@@ -662,10 +670,87 @@ func _move_magazine() -> void:
 	var at: Vector3 = AwWeaponPose.sample_keys(RELOAD_SUPPORT_KEYS, f)[0]
 	var mesh := _mag as MeshInstance3D
 	var middle := _mag.global_transform * (mesh.mesh.get_aabb().get_center() if mesh != null and mesh.mesh != null else Vector3.ZERO)
-	_mag.global_position += (_support_world() - middle) * smoothstep(0.0, 0.3, clampf(at.y, 0.0, 1.0))
+	var w := smoothstep(0.0, 0.3, clampf(at.y, 0.0, 1.0))
+	_mag.global_position += (_support_world() - middle) * w
+	# Out of the well it hangs long side down in the hand: kept at its seated turn, a gun tipped for the reload held the SMG's
+	# magazine level beside the barrel, and the gun read as double-barrelled (FC judge rm14 smg D3).
+	if mesh == null or mesh.mesh == null or w <= 0.0:
+		return
+	var box := mesh.mesh.get_aabb()
+	var axis := Vector3.UP if box.size.y >= maxf(box.size.x, box.size.z) else (Vector3.RIGHT if box.size.x >= box.size.z else Vector3.BACK)
+	var long := (_mag.global_basis * axis).normalized()
+	var down := Vector3.DOWN if long.dot(Vector3.DOWN) >= 0.0 else Vector3.UP
+	if long.dot(down) > 0.9999:
+		return
+	var turn := Basis(Quaternion.IDENTITY.slerp(Quaternion(long, down), w))
+	var centre := _mag.global_transform * box.get_center()
+	var g := _mag.global_transform
+	_mag.global_transform = Transform3D(turn * g.basis, centre + turn * (g.origin - centre))
+
+
+## How much of the reload dip and turn a gun gets: all of it in the hand's own hold, a modest share when the person's carry holds it (a shouldered
+## launcher stayed up on the shoulder through its whole reload, FC judge rm14 launcher D1).
+const CARRY_RELOAD_SHARE := 0.6
+
+
+func _reload_pose_share() -> float:
+	return 1.0 if _carry == null else CARRY_RELOAD_SHARE
+
+
+## Reload styles whose round is carried to the gun in the support hand and shown to a watcher.
+const ROUND_STYLES: Array[StringName] = [&"rocket_muzzle", &"rear_tube"]
+const ROUND_FROM := 0.25
+const ROUND_TO := 0.7
+var _round: Node3D = null
+var _round_part := &""
+
+
+## The round a muzzle-loaded launcher is reloaded with, held at the support hand's point from a quarter to 0.7 of the cycle and gone once loaded.
+## The watcher saw the launcher stay shouldered with empty hands (FC judge rm14 launcher D2).
+func _move_round() -> void:
+	var f := reload_fraction()
+	var want := _reloading and _art != null and _weapon != null and _support_local.is_finite() and f >= ROUND_FROM and f < ROUND_TO \
+		and RoundStyle.style_of(_art) in ROUND_STYLES
+	if not want:
+		if _round != null and _round.visible:
+			_round.visible = false
+		return
+	if _round == null or not is_instance_valid(_round) or _round_part != StringName(str(_art.reload.get("round", "rocket"))):
+		if _round != null and is_instance_valid(_round):
+			_round.queue_free()
+		_round_part = StringName(str(_art.reload.get("round", "rocket")))
+		_round = RoundParts.build(_round_part)
+		if _round == null:
+			return
+		add_child(_round)
+	var drawn := _weapon.global_basis.get_scale()
+	var size := clampf((absf(drawn.x) + absf(drawn.y) + absf(drawn.z)) / 3.0, 0.7, 1.6)
+	# Warhead toward the muzzle, in the hand's middle (the part stands along +Y with its nozzle at the origin, 43 cm long).
+	var along := muzzle_direction()
+	var turn := Basis(Quaternion(Vector3.UP, along)).scaled(Vector3.ONE * size)
+	_round.global_transform = Transform3D(turn, _support_world() - turn * Vector3(0.0, 0.2, 0.0))
+	_round.visible = true
+
+
+## The magazine's long side's turn from the world's vertical, degrees, while it is in the support hand; -1 when none is.
+func magazine_tilt() -> float:
+	if _mag == null or not is_instance_valid(_mag) or not _reloading:
+		return -1.0
+	var f := reload_fraction()
+	if f < 0.35 or f >= 0.65:
+		return -1.0
+	var mesh := _mag as MeshInstance3D
+	if mesh == null or mesh.mesh == null:
+		return -1.0
+	var box := mesh.mesh.get_aabb()
+	var axis := Vector3.UP if box.size.y >= maxf(box.size.x, box.size.z) else (Vector3.RIGHT if box.size.x >= box.size.z else Vector3.BACK)
+	return rad_to_deg(acos(absf((_mag.global_basis * axis).normalized().dot(Vector3.UP))))
 
 
 func _clear_models() -> void:
+	if _round != null and is_instance_valid(_round):
+		_round.queue_free()
+	_round = null
 	_mag = null
 	_mag_own = false
 	if _weapon != null:

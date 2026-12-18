@@ -20,6 +20,8 @@ class Person extends Node3D:
 
 ## How far the magazine must be from its seat in the middle of the reload (metres): out of the well and down.
 const MIN_OUT := 0.06
+## Mid-reload the magazine hangs from the support hand long axis down, not level beside the barrel (rm14 smg D3).
+const MAX_TILT_DEG := 25.0
 
 var suite: Node
 
@@ -49,12 +51,16 @@ func run() -> void:
 	held.on_reloading(true)
 	var period := held._cycle_seconds()
 	var out := 0.0
+	var tilt := -1.0
 	var steps := int(period * 60.0)
 	for i in steps:
 		held.advance(1.0 / 60.0)
 		var at := held._holder.global_transform.affine_inverse() * mag.global_position
 		out = maxf(out, at.distance_to(seat))
+		tilt = maxf(tilt, held.magazine_tilt())
 	suite._check("mid-reload it leaves the well (%.3f m out, over %.2f)" % [out, MIN_OUT], out > MIN_OUT)
+	suite._check("mid-reload it hangs upright in the hand (%.1f deg off vertical, max %.0f)" % [tilt, MAX_TILT_DEG],
+			tilt >= 0.0 and tilt <= MAX_TILT_DEG)
 	held.on_reloading(false)
 	for i in 30:
 		held.advance(1.0 / 60.0)
