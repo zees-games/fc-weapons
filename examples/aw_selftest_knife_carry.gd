@@ -22,4 +22,9 @@ func run() -> void:
 	var drawn := size.y * art.world_scale
 	suite._check("the carried knife draws combat-knife long, not a machete past the knee (%.3f m at scale %.2f)" % [drawn, art.world_scale],
 		drawn > 0.24 and drawn < 0.33)
-	suite._check("the first-person hands frame keeps its own life size, so the carry size does not move the view hands", is_equal_approx(art.hands_life, 1.0))
+	# The view hands draw at view scale / hands_life, never world_scale: 0.8 is their tuned size (1217 lowered both the
+	# view scale and hands_life so the knife shrinks inside a fist of the same size).
+	var view_scale := float((row.get("view", {}) as Dictionary).get("scale", 1.0))
+	var hands_drawn := view_scale / maxf(art.hands_life, 0.001)
+	suite._check("the first-person hands keep their size, so the carry size does not move the view hands (view %.2f / life %.2f = %.2f, want 0.80)" % [view_scale, art.hands_life, hands_drawn],
+		absf(hands_drawn - 0.8) < 0.005)
