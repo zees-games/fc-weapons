@@ -144,7 +144,9 @@ extends RefCounted
 # 69: AwFxPool.shared_trim_secs (default 30, 0 = never) frees the shared quads a quiet window left idle down to the prewarmed
 #     floor, and cl_shotfx_remote_marks (default 8, 0 = the old 32) caps the wall marks another shooter keeps: 63 shooters held
 #     about 2000 quads that never went back (client memory +11 MB/min in a long match). Additive.
-const LEVEL := 69
+# 70: AwWorldModel.carry_class() names a rocket launcher (sound class "launcher") &"launcher", gs-player-char 112's own class,
+#     so a game can shoulder it apart from the minigun's hip carry (an older gs-player-char reads it as &"heavy"). Additive.
+const LEVEL := 70
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,
