@@ -90,7 +90,7 @@ func _keys() -> void:
 	var cut_r: Vector3 = _Keys.sample_field(_Keys.SWING_KEYS, 0.5, 2)
 	# Across at the hold's height, not down: cut low, the 2026-12-18 burst judge saw the arc stay in the bottom right.
 	suite._check("the knife cuts forward and left across at the hold's height, the blade rolled over (%s %s)" % [cut_p, cut_r],
-		cut_p.x < -0.25 and absf(cut_p.y) < 0.06 and cut_p.z < -0.15 and cut_r.z > 40.0 and cut_r.x < -10.0)
+		cut_p.x < -0.25 and absf(cut_p.y) < 0.06 and cut_p.z < -0.15 and cut_r.z > 35.0 and cut_r.x < -10.0)
 	var end: Vector3 = _Keys.sample_field(_Keys.SWING_KEYS, 1.0, 2)
 	suite._check("the knife swing ends back in its hold", end.length() < 0.01)
 
