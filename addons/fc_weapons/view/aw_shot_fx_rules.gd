@@ -6,6 +6,9 @@ extends GSWeaponCvarRules
 
 ## Most effects one other shooter keeps alive at once (the local gun keeps [constant AwShotFx.MAX_LIVE]).
 var remote_live: int = 16
+## Most scorch marks one other shooter keeps on the walls at once (the local gun keeps [constant AwShotFx.MAX_MARKS]); 0 = no limit
+## below that. Sixty-three shooters at 32 each held two thousand quads.
+var remote_marks: int = 8
 ## Most flash lights one other shooter holds at once.
 var remote_lights: int = 1
 ## Another shooter's flash carries no light when the camera is farther than this many metres; 0 never drops it.
@@ -24,6 +27,7 @@ var crowd_frame: int = 0
 func fields() -> Dictionary:
 	return {
 		&"remote_live": [16, 2, 48, "Most effects one other shooter keeps alive at once"],
+		&"remote_marks": [8, 0, 32, "Most wall marks one other shooter keeps at once; 0 keeps the most there is"],
 		&"remote_lights": [1, 0, 4, "Most flash lights one other shooter holds at once"],
 		&"light_distance": [30.0, 0.0, 500.0, "Another shooter's flash has no light beyond this many metres from the camera; 0 never"],
 		&"fx_distance": [120.0, 0.0, 1000.0, "Another shooter's flash, tracer and impacts are not drawn beyond this many metres; 0 never"],

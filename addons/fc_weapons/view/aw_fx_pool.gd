@@ -31,6 +31,10 @@ const ChargeFx := preload("aw_charge_fx.gd")
 ## (the pool is only as big as the most effects that were ever in the air at once, across all shooters).
 @export_range(0, 65536) var shared_idle: int = 0
 
+## Seconds between trims of the shared pool: it then frees the idle quads past the most that were in use at once since the last
+## trim, so one wild burst does not hold its quads for the whole match. 0 never trims (the pool keeps its high-water mark).
+@export_range(0.0, 3600.0) var shared_trim_secs: float = 30.0
+
 ## The pool in the tree. Typed loosely: a static of a script's own type can outlive the script.
 static var _current: Node = null
 
@@ -117,6 +121,8 @@ func _shared_fx_pools(fx: AwShotFx) -> Array:
 		_shared_mesh_pool = AwSharedMeshPool.new()
 		_shared_mesh_pool.name = "SharedMeshes"
 		_shared_mesh_pool.idle_limit = shared_idle
+		_shared_mesh_pool.trim_secs = shared_trim_secs
+		_shared_mesh_pool.floor_count = shared_meshes + (shared_shells + 1 if shared_shells > 0 else 0)
 		add_child(_shared_mesh_pool)
 		_shared_light_pool = GSFxLightPool.new()
 		_shared_light_pool.name = "SharedLights"

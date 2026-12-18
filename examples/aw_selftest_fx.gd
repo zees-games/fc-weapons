@@ -641,6 +641,7 @@ func _fx_pool() -> void:
 	_check("a remote shooter takes the layered shot the pool built instead of its own",
 		not AwShotLayers.available() or (_a.prewarm_layers() and _a.get("_layers") == AwFxPool.shared_layers(self, pool.layers_bus)))
 	preload("aw_selftest_shared_cases.gd").new(self).run(pool, hand)
+	preload("aw_selftest_pool_growth.gd").new(self).run(pool, hand)
 	pool.free()
 	_check("with no pool in the tree there is nothing to take",
 		AwFxPool.current() == null and AwFxPool.take_shot_fx() == null and AwFxPool.take_charge_fx() == null)

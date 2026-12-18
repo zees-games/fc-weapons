@@ -744,12 +744,19 @@ func _impact(
 		_mark(at, facing, hit_scale)
 
 
+## Marks this shooter keeps: [constant MAX_MARKS] for the local gun, [member AwShotFxRules.remote_marks] for another's.
+func _mark_cap() -> int:
+	if first_person or rules.remote_marks <= 0:
+		return MAX_MARKS
+	return mini(rules.remote_marks, MAX_MARKS)
+
+
 ## A dark scorch on the wall where a shot landed, flat on the surface, held for
 ## [constant MARK_LIFE]. [b]The one effect that says where the shots went after they went[/b]:
 ## a spark and a puff are gone in a third of a second, and a player correcting their aim reads
 ## the group on the wall.
 func _mark(at: Vector3, facing: Vector3, hit_scale: float = 1.0) -> void:
-	if _marks.size() >= MAX_MARKS:
+	while _marks.size() >= _mark_cap():
 		var oldest: Dictionary = _marks.pop_front()
 		var old := _node_of(oldest)
 		if is_instance_valid(old):

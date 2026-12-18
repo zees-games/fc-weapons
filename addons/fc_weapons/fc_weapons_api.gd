@@ -141,7 +141,10 @@ extends RefCounted
 # 68: AwFxPool.shared_shells (default 16, 0 = none prewarmed): the pool's shared quads are prewarmed with that many ejected cases, and a
 #     remote shooter's case goes back to them when it lands instead of being kept in a per-shooter pool of ten (63 shooters built
 #     about 630 nodes inside the first seconds' hitches). Additive.
-const LEVEL := 68
+# 69: AwFxPool.shared_trim_secs (default 30, 0 = never) frees the shared quads a quiet window left idle down to the prewarmed
+#     floor, and cl_shotfx_remote_marks (default 8, 0 = the old 32) caps the wall marks another shooter keeps: 63 shooters held
+#     about 2000 quads that never went back (client memory +11 MB/min in a long match). Additive.
+const LEVEL := 69
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,
