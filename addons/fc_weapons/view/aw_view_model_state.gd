@@ -252,10 +252,11 @@ static func cycle_back(f: float) -> float:
 	return 1.0 - smoothstep(CYCLE_SPLIT[1], CYCLE_SPLIT[2], f)
 
 
-## A pump's stroke: snapped back by 25%, held back to 70%, run home by the end. With the bolt's split (back by 40%, held to 50%)
+## A pump's stroke: snapped back by 15%, held back to 90%, run home by the end. With the bolt's split (back by 40%, held to 50%)
 ## a real match's quarter-second frames caught the fore-end back in at most one frame after a shot and read as no pump at all
-## (FC judge, shotgun D1, lane B3 2026-12-18); held over the middle of the stroke, two frames in a row show it racked.
-const PUMP_SPLIT: Array[float] = [0.25, 0.7, 1.0]
+## (FC judge, shotgun D1, lane B3 2026-12-18); held over the middle of the stroke, two frames in a row show it racked. Still
+## one frame at 0.25/0.7 with a 0.62 s stroke (rm11, shotgun D2), so it is held to 90% of a 0.68 s stroke: about half a second back.
+const PUMP_SPLIT: Array[float] = [0.15, 0.9, 1.0]
 static func pump_back(f: float) -> float:
 	if f <= 0.0 or f >= 1.0:
 		return 0.0
