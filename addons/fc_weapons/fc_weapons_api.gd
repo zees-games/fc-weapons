@@ -144,7 +144,11 @@ extends RefCounted
 # 69: AwFxPool.shared_trim_secs (default 30, 0 = never) frees the shared quads a quiet window left idle down to the prewarmed
 #     floor, and cl_shotfx_remote_marks (default 8, 0 = the old 32) caps the wall marks another shooter keeps: 63 shooters held
 #     about 2000 quads that never went back (client memory +11 MB/min in a long match). Additive.
-const LEVEL := 69
+# 70: AwViewOverlay.strip_post_fx (default true) draws the gun pass with a glow-, SSAO- and SSR-free copy of the camera's environment,
+#     max_full_ports (default 0 = no cap) limits the ports holding a full-size target (an idle one gives its target up first),
+#     size_to_picture (default true) sizes a port to the viewport's 3D picture, size_scale shrinks one further, and full_port_count()
+#     reports the ports now full-size (a 1080p port cost 42 MB plain, 161 MB with MSAA 4x, 244 MB with those effects). Additive.
+const LEVEL := 70
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,

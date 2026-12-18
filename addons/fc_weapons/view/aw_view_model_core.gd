@@ -129,6 +129,7 @@ func _ready() -> void:
 		_overlay = AwViewOverlay.new()
 		add_child(_overlay)
 		_overlay.setup(self, view_layer)
+		_overlay.size_scale = overlay_scale
 	_reveal = wall_overlay and view_layer > 0 and _overlay == null
 
 

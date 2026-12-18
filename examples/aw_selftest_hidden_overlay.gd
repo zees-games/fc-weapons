@@ -53,6 +53,7 @@ func run() -> void:
 	wall.queue_free()
 	suite._end()
 	await _parked_fit()
+	await _ports()
 
 
 ## A rig equipped under no camera (the kill view's parked spares) holds its gun where a camera's rig does: the parked one
@@ -101,4 +102,66 @@ func _unheld_rows() -> void:
 	suite._check("pistol: a row writing its grip still turns the muzzle slide off, unfed", AwAdsRules.new().hip_fit_muzzle_x_for(&"pistol") == 0.0)
 	rules.set_def_row(&"battle_rifle", {"hip_fit_grip_y": 0.5})
 	suite._check("a rig's def row replaces the pack's row", is_equal_approx(float(rules.value_for(&"battle_rifle", "hip_fit_grip_y")), 0.5))
+	suite._end()
+
+
+## The port's three memory levers: the stripped environment copy, the cap on full-size ports, and the picture-sized target.
+func _ports() -> void:
+	suite._begin("overlay ports: post effects stripped, count capped, sized to the picture")
+	# A viewport of known size: the headless window's own can be 0 or 1 px.
+	var host := SubViewport.new()
+	host.size = Vector2i(320, 200)
+	suite.add_child(host)
+	var camera := Camera3D.new()
+	var env := Environment.new()
+	env.glow_enabled = true
+	env.ssao_enabled = true
+	env.ssr_enabled = true
+	camera.environment = env
+	host.add_child(camera)
+	camera.current = true
+	var a := AwViewOverlay.new()
+	var b := AwViewOverlay.new()
+	suite.add_child(a)
+	suite.add_child(b)
+	a.setup(suite, 2)
+	b.setup(suite, 2)
+	var saved_cap := AwViewOverlay.max_full_ports
+	var saved_idle := AwViewOverlay.release_idle_sec
+	AwViewOverlay.release_idle_sec = 0.0
+	# Other rigs of the suite may still hold full-size ports: count against them.
+	var base := AwViewOverlay.full_port_count()
+	a.update(true, camera)
+	var seen: Environment = a._camera.environment
+	suite._check("the gun pass draws with a copy that has no glow, SSAO or SSR",
+		seen != env and not seen.glow_enabled and not seen.ssao_enabled and not seen.ssr_enabled)
+	suite._check("the camera's own environment keeps them", env.glow_enabled and env.ssao_enabled and env.ssr_enabled)
+	AwViewOverlay.strip_post_fx = false
+	a.update(false, null)
+	a.update(true, camera)
+	suite._check("strip off: the pass draws with the camera's own environment", a._camera.environment == env)
+	AwViewOverlay.strip_post_fx = true
+	var window := camera.get_viewport()
+	var full := Vector2i(window.get_visible_rect().size)
+	suite._check("a live port is the size of the window's picture (%s vs %s, %d full)" % [a._viewport.size, full, AwViewOverlay.full_port_count()], a._viewport.size == full and AwViewOverlay.full_port_count() == base + 1)
+	a.update(false, null)
+	AwViewOverlay.max_full_ports = base + 1
+	b.update(true, camera)
+	suite._check("at the cap, a new port takes the idle one's target (%d full)" % AwViewOverlay.full_port_count(),
+		b._viewport.size == full and a._viewport.size.x <= 2 and AwViewOverlay.full_port_count() == base + 1)
+	a.update(true, camera)
+	suite._check("with the other port live, the new one stays off", not a.is_active() and a._viewport.size.x <= 2)
+	AwViewOverlay.max_full_ports = 0
+	a.update(true, camera)
+	suite._check("cap 0 is no cap: both ports are full-size", a.is_active() and b._viewport.size == full and a._viewport.size == full)
+	a.size_scale = 0.5
+	a._shrink()
+	a.update(true, camera)
+	suite._check("a scaled port is smaller (%s of %s)" % [a._viewport.size, full], a._viewport.size == Vector2i(160, 100))
+	AwViewOverlay.max_full_ports = saved_cap
+	AwViewOverlay.release_idle_sec = saved_idle
+	a.queue_free()
+	b.queue_free()
+	camera.queue_free()
+	host.queue_free()
 	suite._end()

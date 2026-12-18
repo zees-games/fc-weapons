@@ -12,6 +12,17 @@ extends "aw_view_model_hands.gd"
 var _strafe_now: float = 0.0
 
 var _overlay: AwViewOverlay = null
+## The wall-free pass's target as a fraction (0.25 to 1) of the window's 3D picture; see [method set_overlay_scale].
+var overlay_scale: float = 1.0
+
+
+## Sizes the wall-free pass's render target to this fraction (0.25 to 1) of the window's 3D picture. A host drawing the rig into a
+## smaller area (the kill views) sets it; 1 is the full picture.
+func set_overlay_scale(scale: float) -> void:
+	overlay_scale = scale
+	if _overlay != null:
+		_overlay.size_scale = scale
+
 
 ## A grenade's pin ([code]aw_grenade_pin.gd[/code]), pulled on the cook; the body keep skips it.
 const GrenadePin := preload("aw_grenade_pin.gd")
