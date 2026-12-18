@@ -250,6 +250,20 @@ func _support_hand() -> Vector3:
 	return _generic_reload.hand
 
 
+## Whether the support hand has a magazine closed in it this frame, for a game's hand pose ([constant GSViewHandPoses.MAGAZINE]):
+## through a sequenced reload ([method AwReloadSequence.holds_magazine]) or the generic magazine change ([member GSViewReload.holding]).
+func support_holds_magazine() -> bool:
+	var f := _reload_fraction
+	if not (f > 0.0 and f < 1.0):
+		return false
+	if _seq != null:
+		return _seq.holds_magazine(f)
+	if _has_well and not _feeds:
+		_generic_reload.sample(f, _fore_at)
+		return _generic_reload.holding
+	return false
+
+
 ## The generic reload's support hand ([GSViewReload]): its grab below the well, and marks on this pack's magazine
 ## timings (on the magazine at 0.16, fetched by 0.36, seated at 0.58, home by 0.78).
 const GENERIC_GRAB := 0.035
