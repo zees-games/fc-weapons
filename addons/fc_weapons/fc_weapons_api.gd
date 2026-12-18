@@ -150,7 +150,9 @@ extends RefCounted
 #     every finished view surface carries a model-space detail normal and grime (its own texture kept), a mapped material keeps
 #     its own roughness map stretched into [0.5, 0.92] instead of one constant, polymer takes grain, and a wood-brown moving part
 #     is drawn as grained wood (FC judge rm14, "flat-shaded prototype slabs"). Additive.
-const LEVEL := 71
+# 72: AwViewModel.support_holds_magazine() says the support hand has a magazine closed in it this frame (a sequenced or generic
+#     magazine reload), for a game's hand pose (GSViewHandPoses.MAGAZINE). Additive.
+const LEVEL := 72
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,

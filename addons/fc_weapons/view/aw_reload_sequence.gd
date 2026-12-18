@@ -609,6 +609,17 @@ func left_hand(f: float) -> Vector3:
 	return AwWeaponPose.sample_field(left_keys, f, 1)
 
 
+## Whether the support hand has a magazine closed in it at [param f]: a magazine-fed reload ([code]magazine[/code], [code]pistol[/code],
+## [code]cell[/code]) from the pull to the seat, old one out to the pouch and fresh one up and in. Fingers set on the fore-end's
+## pose while it reached for the well showed a fist closed on air (FC judge B9, smg and rifle FP reload).
+const MAGAZINE_HOLDS: Array[StringName] = [&"mag_out", &"pouch", &"rise", &"show", &"mag_in", &"seat"]
+
+func holds_magazine(f: float) -> bool:
+	if style != &"magazine" and style != &"pistol" and style != &"cell":
+		return false
+	return phase_at(f) in MAGAZINE_HOLDS
+
+
 ## The firing hand's offset from its grip at [param f].
 func right_offset(f: float) -> Vector3:
 	return AwWeaponPose.sample_field(right_keys, f, 1)

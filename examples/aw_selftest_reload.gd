@@ -392,7 +392,31 @@ func _generic_hand() -> void:
 	suite._check("the generic reload's hand fetches below the well, seats under it and returns (%s, %s)" % [away - well, seat - well],
 		view._has_well and away.y < well.y - 0.15 and seat.distance_to(well + Vector3.DOWN * view.GENERIC_GRAB) < 0.01
 		and home.distance_to(rest) < 0.0001)
+	var holds := func(f: float) -> bool:
+		view._reload_fraction = f
+		return view.support_holds_magazine()
+	suite._check("the generic reload's hand closes on the magazine while it carries it and not on the way there or back (%s %s %s %s)" % [holds.call(0.05), holds.call(0.4), holds.call(0.58), holds.call(0.95)],
+		not holds.call(0.05) and holds.call(0.4) and holds.call(0.58) and not holds.call(0.95) and not holds.call(0.0))
 	view.queue_free()
+	var rows := AwWeaponArt.weapon_rows("")
+	for id: StringName in [&"rifle", &"smg", &"pistol"]:
+		var gun := AwWeaponVisual.make(id)
+		AwArtDress.apply(gun, rows[id])
+		var seq := ReloadSequence.new()
+		seq.compose(gun, ReloadSequence.anchors_for(Vector3.ZERO, Vector3(0, 0, -0.3), Vector3(0, 0, -0.6), null, gun.reload.get("anchors", {}), Transform3D.IDENTITY), 30, 0, 0.0)
+		var held := 0
+		var before_grab := false
+		var after_seat := false
+		for k in range(1, 400):
+			var f := float(k) / 400.0
+			if seq.holds_magazine(f):
+				held += 1
+			elif seq.phase_at(f) in [&"tilt"]:
+				before_grab = before_grab or seq.holds_magazine(f)
+			elif seq.phase_at(f) in [&"return", &"rest"]:
+				after_seat = after_seat or seq.holds_magazine(f)
+		suite._check("the %s's sequenced reload has the hand closed on the magazine for a good part of it, open before the grab and after the seat (%d of 399 samples)" % [id, held],
+			held >= 80 and not before_grab and not after_seat)
 
 
 ## The rifle's own bolt node rides back with the charging hand and is home again before the reload ends.
