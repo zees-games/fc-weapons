@@ -451,6 +451,14 @@ func _shot_bolt(rows: Dictionary) -> void:
 	var ends := AwViewModel.cycle_back(0.0) == 0.0 and AwViewModel.cycle_back(1.0) == 0.0
 	suite._check("the sniper's bolt cycles with a handle to reach and the rifle's does not (%s %.2f s, peak %.2f, ends home %s, handle %s, rifle %s)" % [sniper.cycle_style, sniper.cycle_time, peak, ends, sniper.cycle_at, rifle.cycle_style],
 		sniper.cycle_style == &"bolt" and sniper.cycle_time > 0.0 and sniper.bolt_node != &"" and sniper.bolt_travel > 0.0 and sniper.cycle_at != Vector3.ZERO and peak > 0.99 and ends and rifle.cycle_style == &"")
+	# A pump is held back over the middle of its stroke, long enough that two quarter-second frames in a row see it racked.
+	var held := 0
+	for k in 201:
+		held += 1 if AwViewModel.pump_back(float(k) / 200.0) > 0.95 else 0
+	var held_s := float(held) / 200.0 * shotgun.cycle_time
+	var pump_ends := AwViewModel.pump_back(0.0) == 0.0 and AwViewModel.pump_back(1.0) == 0.0
+	suite._check("the shotgun's pump stays racked back for over a quarter second of its stroke and ends home (%.2f s back of %.2f s, ends home %s)" % [held_s, shotgun.cycle_time, pump_ends],
+		shotgun.cycle_style == &"pump" and held_s > 0.25 and pump_ends)
 	var pistol := AwWeaponVisual.make(&"pistol")
 	AwArtDress.apply(pistol, rows[&"pistol"])
 	var slide_peak := 0.0

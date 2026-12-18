@@ -48,15 +48,18 @@ func _advance_cycle(delta: float) -> void:
 		var stroke := lifted_stroke(_stroke_f(f))
 		_set_bolt(stroke.y, stroke.x)
 		_cycle_cant = sin(PI * clampf(f, 0.0, 1.0))
+	elif _art.cycle_style == &"pump":
+		# The gun stays rolled toward the eye for as long as the fore-end is back, not only at the stroke's middle.
+		var back := pump_back(f)
+		_set_bolt(back)
+		_cycle_cant = maxf(back, sin(PI * clampf(f, 0.0, 1.0)))
 	else:
 		_set_bolt(cycle_back(f))
-		if _art.cycle_style == &"pump":
-			_cycle_cant = sin(PI * clampf(f, 0.0, 1.0))
 	if CYCLE_CUES.has(_art.cycle_style):
 		if _cycle_heard == 0 and f >= 0.0:
 			_cycle_heard = 1
 			cycle_cue.emit(CYCLE_CUES[_art.cycle_style][0], -3.0)
-		elif _cycle_heard == 1 and _stroke_f(f) >= CYCLE_SPLIT[1]:
+		elif _cycle_heard == 1 and _stroke_f(f) >= (PUMP_SPLIT[1] if _art.cycle_style == &"pump" else CYCLE_SPLIT[1]):
 			_cycle_heard = 2
 			cycle_cue.emit(CYCLE_CUES[_art.cycle_style][1], -3.0)
 	if f >= 1.0:
