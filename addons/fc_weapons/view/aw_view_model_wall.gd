@@ -56,9 +56,12 @@ func _wall_and_pull(delta: float) -> bool:
 	if camera != null:
 		var along := camera.global_basis.z
 		var slid := (_animated.global_position - rest).dot(along)
-		if _seq != null and _reload_fraction > 0.0 and _reload_fraction < 1.0:
+		# Eased on after the reload too, until it has caught up: released at once, the launcher's held-back slide put the gun 0.073 m
+		# away from the eye in the frame the reload ended (lab reload_empty #45, rm15 launcher D3).
+		if (_seq != null and _reload_fraction > 0.0 and _reload_fraction < 1.0) or _slide_settling:
 			_reload_slide = move_toward(_reload_slide, slid, RELOAD_SLIDE_RATE * delta)
 			_animated.global_position += along * (_reload_slide - slid)
+			_slide_settling = absf(_reload_slide - slid) > 0.0005
 		else:
 			_reload_slide = slid
 	return in_world
@@ -101,6 +104,8 @@ const RELOAD_SLIDE_RATE := 0.4
 
 ## The net slide along the line of sight as drawn (see [method _wall_and_pull]).
 var _reload_slide: float = 0.0
+## True while [member _reload_slide] is still easing toward the drawn slide after a reload ended.
+var _slide_settling := false
 
 ## The drawn gun's distance from the eye now, as a share of where the pose puts it (1 = not pulled).
 var _pull: float = 1.0
