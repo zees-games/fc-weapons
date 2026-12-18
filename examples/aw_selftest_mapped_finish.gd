@@ -17,6 +17,10 @@ const MAPPED_ROUGH_MIN := 0.5
 const GRIP_TONE_RATIO := 0.6
 ## The darkest a textured first-person material may average (texture times colour, sRGB luminance; see [method _view_tone_floor]).
 const VIEW_TONE_MIN := 0.15
+## The floor for the guns the real-match judge reads (lane B): the lmg's receiver at a 0.6 tint passed 0.15 and still read near
+## black in a real match (rm12 D6). The other guns stay on [constant VIEW_TONE_MIN] until they are judged.
+const VIEW_TONE_MIN_JUDGED := 0.2
+const JUDGED: Array[StringName] = [&"rifle", &"smg", &"lmg", &"shotgun", &"launcher", &"revolver"]
 
 var suite: Node
 
@@ -296,10 +300,10 @@ func _view_tone_floor() -> void:
 				counted += 1
 				var c := drawn.albedo_color
 				var tone := texture * (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b)
-				if tone < VIEW_TONE_MIN:
+				if tone < (VIEW_TONE_MIN_JUDGED if id in JUDGED else VIEW_TONE_MIN):
 					dark += " %s %.3f m%.2f" % [key, tone, drawn.metallic]
 		root.free()
-	suite._check("no view tint darkens a textured first-person material below %.2f (%d measured; dark:%s)" % [VIEW_TONE_MIN, counted, dark],
+	suite._check("no view tint darkens a textured first-person material below %.2f (%.2f for the judged guns; %d measured; dark:%s)" % [VIEW_TONE_MIN, VIEW_TONE_MIN_JUDGED, counted, dark],
 			counted >= 2 and dark == "")
 ## The quad launcher's carried copy is matte (`world_matte` at most [constant METAL]): its olive tubes kept the model's full metal
 ## and mirrored the sky as a long dark-blue box, unlike the olive cage of the first-person view (FC judge 2026-12-14).

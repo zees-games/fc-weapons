@@ -12,7 +12,13 @@ const CYCLE_PRESENT := Vector3(-0.14, 0.07, 0.34)
 ## in a real match (FC judge, shotgun D5, #22229); rolled toward the eye and brought a little nearer, the slide reads across the frame.
 ## At 14 degrees and 0.10 m a real match's quarter-second frames still showed the fore-end frozen (FC judge D4, lane B 2026-12-16).
 const PUMP_CANT_DEGREES := 22.0
-const PUMP_PRESENT := Vector3(-0.07, 0.05, 0.15)
+const PUMP_PRESENT := Vector3(-0.09, 0.15, 0.22)
+## At 22 degrees of roll and 0.15 m nearer the real match still measured the fore-end 3% and the glove 9% of the screen's height
+## (lane B 2026-12-18, game examples/viewarms_pump.gd): the muzzle is also tipped up about the grip while the pump is back, so the
+## fore-end rises and its slide runs down the frame instead of into it. At 30 degrees the next real match read every shot as the gun
+## flung 40 degrees up, the muzzle at the top of the screen (rm13 shotgun D1): game examples/viewarms_pump.gd bounds the muzzle's lift.
+## At 12 degrees the stroke fell to 8% (fore-end) and 10% (glove): the gun is brought nearer and higher instead of turned.
+const PUMP_TILT_DEGREES := 12.0
 
 
 
@@ -117,6 +123,8 @@ func _apply_cycle_cant() -> void:
 	if _art.bolt_lift == 0.0 and not pump:
 		return
 	var turn := Basis(Vector3.BACK, deg_to_rad((PUMP_CANT_DEGREES if pump else CYCLE_CANT_DEGREES) * _cycle_cant))
+	if pump:
+		turn = turn * Basis(Vector3.RIGHT, deg_to_rad(PUMP_TILT_DEGREES * _cycle_cant))
 	var about := _art.view_transform().origin
 	var present := PUMP_PRESENT if pump else CYCLE_PRESENT
 	_aim_node.transform = Transform3D(turn, about - turn * about + present * _cycle_cant) * _aim_node.transform

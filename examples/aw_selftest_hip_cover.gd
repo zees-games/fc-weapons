@@ -23,6 +23,12 @@ const HEIGHT_MAX := 0.5
 ## fore-end's. The rifle, SMG and shotgun drew their firing hand at y 1.06-1.15, under the bottom edge, so the one glove in view
 ## read as the grip hand and the judge saw "no support hand" (2026-12-16). A little room past the rule's 0.92 / 0.97.
 const HAND_MOST := Vector2(0.88, 1.0)
+## Fatal Contact's ammunition box (x 0.82+, y 0.86+): the rifle's firing hand drew at (0.82, 0.90) under it and the real match
+## judge saw "only the fingertips of the firing hand" (lane B 2026-12-18); the rifle's row holds hip_grip_most at 0.78 / 0.9 since.
+const AMMO_BOX := Rect2(0.82, 0.86, 0.18, 0.14)
+## The guns the real-match judge reads (lane B) keep their firing hand clear of [constant AMMO_BOX]. The pack's default
+## hip_grip_most (0.86 / 0.97) still puts the carbine, burst rifle, drum shotgun and charge rifle's hand at that corner: open.
+const AMMO_CLEAR: Array[StringName] = [&"rifle", &"smg", &"lmg", &"shotgun", &"launcher", &"revolver"]
 ## Fatal Contact's right HUD column at 1280x720 (the weapon slots x 1120..1255, y 455..605; the ammunition block to y 685),
 ## 0..1, y down. Printed, not held: the reference hip view draws its gun under the ammunition corner too (the HUD is drawn
 ## over it), so every long gun covers it; what the HUD needs is the gun's size, held above.
@@ -85,7 +91,7 @@ func _cover(label: String, rules: AwAdsRules, depth_comp: float) -> void:
 		var over := rect.intersection(HUD_BLOCK).get_area() / HUD_BLOCK.get_area() if rect.intersects(HUD_BLOCK) else 0.0
 		measured += 1
 		print("hip cover %s %s: slope %.1f w %.2f h %.2f hud %.2f grip (%.2f, %.2f) hand (%.2f, %.2f) fore (%.2f, %.2f) muzzle (%.2f, %.2f) scale %.2f" % [label, role, slope, rect.size.x, rect.size.y, over, grip.x, grip.y, hand.x, hand.y, fore.x, fore.y, muzzle.x, muzzle.y, sized.view_scale])
-		if not (_inside(hand) and _inside(fore)):
+		if not (_inside(hand) and _inside(fore)) or (role in AMMO_CLEAR and AMMO_BOX.has_point(hand)):
 			handless.append("%s hand (%.2f, %.2f) fore (%.2f, %.2f)" % [role, hand.x, hand.y, fore.x, fore.y])
 		if slope > (HEAVY_SLOPE_MAX if role in HEAVY else SLOPE_MAX):
 			steep.append("%s %.1f" % [role, slope])
@@ -93,7 +99,7 @@ func _cover(label: String, rules: AwAdsRules, depth_comp: float) -> void:
 			wide.append("%s %.2fx%.2f" % [role, rect.size.x, rect.size.y])
 	suite._check("%s: every gun's hip bore line is at most %.0f degrees from level, or it reads as canted (%d measured; off: %s)" % [label, SLOPE_MAX, measured, ", ".join(steep)], measured > 0 and steep.is_empty())
 	suite._check("%s: every gun covers at most %.2f of the frame's width and %.2f of its height at the hip (off: %s)" % [label, WIDTH_MAX, HEIGHT_MAX, ", ".join(wide)], measured > 0 and wide.is_empty())
-	suite._check("%s: every gun draws its firing hand and its support grip inside the frame at the hip (off: %s)" % [label, ", ".join(handless)], measured > 0 and handless.is_empty())
+	suite._check("%s: every gun draws its firing hand and its support grip inside the frame, the judged guns' hand clear of the ammunition box, at the hip (off: %s)" % [label, ", ".join(handless)], measured > 0 and handless.is_empty())
 
 
 static func _inside(p: Vector2) -> bool:

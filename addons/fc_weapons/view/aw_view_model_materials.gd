@@ -69,6 +69,13 @@ static func _part_material(view: Material, colour: Color) -> Material:
 			return view
 		part.albedo_texture = null
 		part.albedo_color = colour
+		# Its own wall-free pass on the web, in its colour, toggled with the rest (the copied next_pass was the gun's).
+		if _reveal_passes.has(view):
+			var hidden := (_reveal_passes[view] as BaseMaterial3D).duplicate() as BaseMaterial3D
+			hidden.albedo_texture = null
+			hidden.albedo_color = colour
+			_reveal_passes[part] = hidden
+			part.next_pass = hidden if _reveal_on else null
 		_part_materials[key] = part
 	return _part_materials[key]
 

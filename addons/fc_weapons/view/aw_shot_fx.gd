@@ -341,7 +341,7 @@ func play_eject(port: Transform3D, id: StringName, speed_scale: float = 1.0, siz
 	_schedule_casing(port.origin, float(profile.get("delay", 0.0)))
 
 	var hull: bool = profile.get("hull", false)
-	var drawn := clampf(size_scale, 0.25, 2.0)  # 4 drew flat dinner-plate casings (video 2026-11)
+	var drawn := minf(clampf(size_scale, 0.25, 2.0), FP_CASE_SCALE_MAX if first_person else 2.0)  # 4 drew dinner-plate casings
 	var length: float = float(profile["case"]) * shell_scale * drawn
 	var width: float = float(profile["dia"]) * shell_scale * drawn if profile.has("dia") else length * (0.42 if hull else 0.3)
 
@@ -357,9 +357,8 @@ func play_eject(port: Transform3D, id: StringName, speed_scale: float = 1.0, siz
 	if node == null or not is_instance_valid(node):
 		return
 
-	node.material_override = _hull_mat() if hull else _brass_mat()
-	# A first-person case leaves the view model's port, so it is drawn with the view model: on the world layer the
-	# world camera's wider lens put it a hand's width right of the muzzle, a dark piece floating there (LMG judge 2026-12-16).
+	node.material_override = _hull_mat() if hull else (_brass_view_mat() if first_person else _brass_mat())
+	# A first-person case is drawn with the view model: the world camera's wider lens put it beside the muzzle (LMG judge 2026-12-16).
 	if first_person:
 		_on_view_layer(node)
 	node.visible = false
@@ -373,7 +372,7 @@ func play_eject(port: Transform3D, id: StringName, speed_scale: float = 1.0, siz
 		"node": node,
 		"pos": port.origin,
 		"gravity": 9.8 * drawn,
-		"vel": (out * 1.0 + up * randf_range(0.5, 0.9) + back * randf_range(0.0, 0.35)) * speed,
+		"vel": _case_throw(profile, out, up, back) * speed,
 		"spin": Vector3(randf_range(-18.0, 18.0), randf_range(-18.0, 18.0), randf_range(-18.0, 18.0)),
 		"age": 0.0,
 		"delay": float(profile.get("delay", 0.0)),
@@ -416,7 +415,8 @@ func _advance_shells(delta: float) -> void:
 		# that size on the floor read 3-4x a belt round to every other camera (judge 2026-12-16, lmg and rifle).
 		var length_scale := node.scale
 		if shell.has("life_size"):
-			var shrink := lerpf(float(shell["drawn"]), 1.0, smoothstep(SHELL_SHRINK_FROM, SHELL_SHRINK_TO, float(shell["age"])))
+			# Only ever shrinks: the lmg drawn at 0.5 grew its case to twice its belt's rounds in the air (rm12 lmg D2).
+			var shrink := lerpf(float(shell["drawn"]), minf(float(shell["drawn"]), 1.0), smoothstep(SHELL_SHRINK_FROM, SHELL_SHRINK_TO, float(shell["age"])))
 			length_scale = (shell["life_size"] as Vector3) * shrink
 			node.scale = length_scale
 		node.global_transform = Transform3D((shell["basis"] as Basis).scaled_local(length_scale), shell["pos"])

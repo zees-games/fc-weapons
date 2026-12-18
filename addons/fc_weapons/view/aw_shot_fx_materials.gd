@@ -19,6 +19,7 @@ static var _smoke_material: StandardMaterial3D = null
 static var _backblast_material: StandardMaterial3D = null
 static var _mark_material: StandardMaterial3D = null
 static var _brass_material: StandardMaterial3D = null
+static var _brass_view_material: StandardMaterial3D = null
 static var _hull_material: StandardMaterial3D = null
 static var _shell_mesh: CylinderMesh = null
 static var _streak: BoxMesh = null
@@ -118,6 +119,18 @@ static func _brass_mat() -> StandardMaterial3D:
 		_brass_material.rim = 0.35
 		_brass_material.rim_tint = 0.8
 	return _brass_material
+
+
+## First-person brass: the same, with a low glow. Thrown out of the port into the shade of a gun drawn twice life size,
+## shaded brass read as a dark gun-shaped piece beside the muzzle (FC real-match judge rm11-rm13, lmg D2); a third of
+## the albedo stays brass, not the flat yellow bar full emission drew (lmg D3, 2026-12-16).
+static func _brass_view_mat() -> StandardMaterial3D:
+	if _brass_view_material == null:
+		_brass_view_material = _brass_mat().duplicate() as StandardMaterial3D
+		_brass_view_material.emission_enabled = true
+		_brass_view_material.emission = _brass_view_material.albedo_color * 0.3
+		_brass_view_material.emission_energy_multiplier = 1.0
+	return _brass_view_material
 
 
 static func _hull_mat() -> StandardMaterial3D:
