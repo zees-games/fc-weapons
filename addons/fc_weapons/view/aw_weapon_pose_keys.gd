@@ -96,16 +96,14 @@ const INSPECT_KEYS := [
 ## tilt as slow as its recovery (FC knife burst judge 2026-12-18 D1-D3). Keys, because a melee weapon has no recoil
 ## spring to show a strike. aw_selftest_knife_swing.gd pins its shape: per-frame steps, strike against recovery
 ## speed, reach, and the hand on the screen in every frame.
-## Judge run 7: the wind-up tip went off the right edge under the HUD prompts (grip now 0.05 m right, not 0.11), and the
-## knife sat still six cells past the cut (the recovery key is earlier, 0.72 not 0.76, so it leaves the cut sooner).
 const SWING_KEYS := [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
-	[0.18, Vector3(0.045, 0.125, 0.09), Vector3(24.0, -14.0, -40.0)],
-	[0.25, Vector3(0.05, 0.13, 0.095), Vector3(25.0, -15.0, -42.0)],
+	[0.18, Vector3(0.11, 0.15, 0.08), Vector3(24.0, -14.0, -40.0)],
+	[0.25, Vector3(0.115, 0.16, 0.085), Vector3(25.0, -15.0, -42.0)],
 	[0.375, Vector3(-0.22, 0.17, -0.15), Vector3(6.0, -1.0, 0.0)],
 	[0.5, Vector3(-0.58, 0.02, -0.26), Vector3(-14.0, 12.0, 42.0)],
 	[0.56, Vector3(-0.61, -0.01, -0.24), Vector3(-16.0, 13.0, 46.0)],
-	[0.72, Vector3(-0.3, 0.0, -0.11), Vector3(-8.0, 7.0, 22.0)],
+	[0.76, Vector3(-0.27, -0.01, -0.1), Vector3(-7.0, 6.0, 20.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 
