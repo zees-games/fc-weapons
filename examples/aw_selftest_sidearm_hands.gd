@@ -101,8 +101,9 @@ func _grip_height() -> void:
 	suite._check("each written sidearm grip socket sits %.1f..%.1f up its handle (off: %s)" % [GRIP_HEIGHT.x, GRIP_HEIGHT.y, off], off.is_empty())
 
 
-## The revolver is drawn like the pistol: the same view scale and a written hold. 0.62 with no hold was left from an older,
-## taller revolver model (c8178b4); the current one is 0.12 m tall, well under REVOLVER_TALL_MAX at the pistol's scale.
+## The revolver is drawn at least at the pistol's view scale, with a written hold. 0.62 with no hold was left from an older,
+## taller revolver model (c8178b4); at the pistol's 0.75 the real match judge read it as a toy beside the hands (lane B
+## 2026-12-18), so it is drawn at 0.9; REVOLVER_TALL_MAX still bounds its height.
 func _sidearm_view_scale() -> void:
 	var rows := AwWeaponArt.weapon_rows("")
 	var pview: Dictionary = rows[&"pistol"]["view"]
@@ -111,7 +112,7 @@ func _sidearm_view_scale() -> void:
 	var rs := float(rview.get("scale", 1.0))
 	# weapon_rows fills a default hold; the written row is the table's own.
 	var held := ((AwWeaponArt.WEAPONS[&"revolver"] as Dictionary)["view"] as Dictionary).has("hold")
-	suite._check("revolver view scale %.2f matches the pistol's %.2f and its row writes a hold (%s)" % [rs, ps, held], is_equal_approx(rs, ps) and held)
+	suite._check("revolver view scale %.2f is at least the pistol's %.2f and its row writes a hold (%s)" % [rs, ps, held], rs >= ps - 0.001 and held)
 
 
 ## A rigged pistol support hand closes over the trigger hand on the grip axis: its palm already stands its wrap radius plus

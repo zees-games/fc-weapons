@@ -297,16 +297,18 @@ func _launcher(eject: int, count: int) -> void:
 ## A rocket launcher loaded from the muzzle: the gun comes level and back to the shoulder, the support hand takes a round from the
 ## pouch, carries it tail first to the muzzle (its warhead toward the tube) and pushes it in; the tube stays level throughout. The round
 ## shows only once the hand is at the pouch (low, off screen): shown from mid-fetch it popped in full size beside the grip.
+## The seat ends at 0.92 of the reload, next to the moment the arsenal counts the round in: ended at 0.84 the round was home a
+## second before the HUD's count moved (real-match judge rm13, launcher D1).
 func _rocket_muzzle(count: int) -> void:
 	var span := 0.45 * prop_scale
-	_add(&"level", 0.10, &"level", &"fore")
+	_add(&"level", 0.08, &"level", &"fore")
 	for i in count:
 		_add(StringName("fetch_%d" % i), 0.26 / count, &"level", &"pouch" if i == 0 else &"near")  # perf-lint: allow all once per reload compose
 		_add(StringName("present_%d" % i), 0.18 / count, &"level", &"muzzle", Vector3(0.0, -0.03, -span - 0.06))  # perf-lint: allow all once per reload compose
 		_add(StringName("load_%d" % i), 0.22 / count, &"level", &"muzzle", Vector3(0.0, -0.03, -0.10))  # perf-lint: allow all once per reload compose
-	_add(&"seat", 0.08, &"level", &"muzzle", Vector3(0.0, -0.03, -0.08))  # perf-lint: allow all once per reload compose
-	_add(&"return", 0.10, &"settle", &"fore")
-	_add(&"rest", 0.04, &"rest", &"fore")
+	_add(&"seat", 0.18, &"level", &"muzzle", Vector3(0.0, -0.03, -0.08))  # perf-lint: allow all once per reload compose
+	_add(&"return", 0.06, &"settle", &"fore")
+	_add(&"rest", 0.02, &"rest", &"fore")
 	for i in count:
 		props.append({"part": StringName(str(_spec.get("round", "rocket"))), "segments": [[_t1(StringName("fetch_%d" % i)), _t1(StringName("seat")) if i == count - 1 else _t1(StringName("load_%d" % i)), "hand", ROCKET_CARRY, 0, Vector3(90.0, 0.0, 0.0), Vector3(90.0, 0.0, 0.0)]]})  # perf-lint: allow all once per reload compose
 
