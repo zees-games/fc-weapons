@@ -6,6 +6,9 @@ extends RefCounted
 const STEP := 1.0 / 60.0
 ## The most a wall response may move the gun in one 60 fps frame when the body is stopped dead: the pop it replaced was 0.08 m.
 const MAX_STEP_M := 0.02
+## How much nearer the centre the margin draws the launcher's hand: the hand seats on the fore-end's own section now, which
+## leaves the margin 0.009 m of lateral room where the whole-gun half width left 0.02 (vm-hands, FC footage 2026-12-17).
+const GL_MARGIN_SHIFT := 0.008
 
 var suite: Node
 
@@ -118,8 +121,8 @@ func _support_in_view() -> void:
 	var gl_new: Vector2 = at["grenade_launcher@0.18"]
 	var rifle_old: Vector2 = at["rifle@0.00"]
 	var rifle_new: Vector2 = at["rifle@0.18"]
-	suite._check("the hip support hand is drawn in view, on a wide gun's camera-facing flank (%s: want y <= 0.821, the grenade launcher's 0.02 nearer the centre than its old hold, the rifle's unchanged)" % [at],
-		gl_new.y <= 0.821 and gl_new.x <= gl_old.x - 0.02 and gl_old.y > 0.821 and rifle_new.y <= 0.821 and rifle_new.distance_to(rifle_old) < 0.002)
+	suite._check("the hip support hand is drawn in view, on a wide gun's camera-facing flank (%s: want y <= 0.821, the grenade launcher's %.3f nearer the centre than its old hold, the rifle's unchanged)" % [at, GL_MARGIN_SHIFT],
+		gl_new.y <= 0.821 and gl_new.x <= gl_old.x - GL_MARGIN_SHIFT and gl_old.y > 0.821 and rifle_new.y <= 0.821 and rifle_new.distance_to(rifle_old) < 0.002)
 	_support_in_game_lens()
 	_support_long_guns()
 	_launcher_fill()
