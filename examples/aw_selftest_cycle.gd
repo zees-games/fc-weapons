@@ -4,6 +4,8 @@ extends RefCounted
 ## interval, the support hand rides it, the sound cues fire once each, and a gun with no cycle does none of it. Split out of
 ## aw_selftest.gd for file size. Reports through the suite's `_begin`, `_check` and `_end`.
 
+const Seat := preload("res://examples/aw_selftest_attach_seat.gd")
+
 var suite: Node
 var _cues: Array[StringName] = []
 
@@ -117,6 +119,14 @@ func run() -> void:
 	suite._check("every bolt-action row cycles its bolt and closes it after a shot, the pack flags the same guns bolt-action, and each one's fire interval holds its cycle (bolt guns %s, flagged %s, not cycling %s, interval short %s)" % [bolts, flagged, broken, short],
 		bolts == [&"marksman", &"sniper"] and flagged == bolts and broken.is_empty() and short.is_empty())
 	_check_knobs(bolts)
+	var adrift: Array = []
+	for id: StringName in AwWeaponArt.weapon_rows(""):
+		if str(AwWeaponArt.row_of(id).get("bolt_node", "")) != "":
+			var off := _part_adrift(id)
+			if off != "":
+				adrift.append("%s %s" % [id, off])
+	suite._check("every gun's bolt, pump or slide stays on its gun through a whole cycle, never adrift beside it (adrift: %s)" % [adrift],
+		adrift.is_empty())
 	var marksman_scope := _aim_through_cycle(&"marksman")
 	suite._check("the marksman leaves its scope while it works the bolt and looks through it again after (aim %.2f in, %.2f cycling, %.2f after)" % marksman_scope,
 		marksman_scope[0] > 0.99 and marksman_scope[1] < 0.5 and marksman_scope[2] > 0.99)
@@ -197,6 +207,72 @@ func _string_of_shots(id: StringName, defs: Array) -> Dictionary:
 		idle.append(view._cycle_t < 0.0 and part.position.distance_to(home) < 0.000001)
 	view.queue_free()
 	return {"interval": interval, "travel": travel, "idle": idle}
+
+
+## How much further across the bore than at rest any loose bit of [param id]'s cycling part (its pieces joined within SEAT_GAP)
+## gets from the gun's fixed parts over one shot's cycle (20 Hz). The owner's 2026-12-17 footage: the marksman's trigger, cut
+## into its bolt node, swung off the rifle with the handle.
+func _part_adrift(id: StringName) -> String:
+	var view := AwViewModel.new()
+	view.show_arms = false
+	view.fire_interval = 1.4
+	suite.add_child(view)
+	var art := AwWeaponVisual.make(id)
+	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[id])
+	view.equip(art)
+	var gun := view.weapon_node()
+	var part := gun.find_child(String(art.bolt_node), true, false) as Node3D
+	if part == null:
+		view.queue_free()
+		return "has no %s node" % art.bolt_node
+	var loose := {}
+	var meshes: Array = part.find_children("*", "MeshInstance3D", true, false)
+	if part is MeshInstance3D:
+		meshes.append(part)
+	var bits: Array = []
+	for mesh: MeshInstance3D in meshes:
+		if mesh.mesh != null:
+			loose[mesh] = Seat.pieces(mesh)
+			for tris: Dictionary in loose[mesh]:
+				bits.append([mesh, tris, Seat.piece_box(mesh, tris, gun)])
+	var group := Seat.joined(bits, gun)
+	view.advance(1.0 / 60.0)
+	var rest := _group_gaps(_piece_gaps(gun, part, loose), group)
+	var shot := GSWeaponOutcome.of(GSWeaponOutcome.KIND_SHOT)
+	shot.used = true
+	view.on_used(shot)
+	var far := 0.0
+	var worst := ""
+	for i in 90:
+		view.advance(1.0 / 60.0)
+		if i % 3 != 0:
+			continue
+		var now := _group_gaps(_piece_gaps(gun, part, loose), group)
+		for g: int in now:
+			if now[g] - rest[g] > far:
+				far = now[g] - rest[g]
+				var box: AABB = bits[g][2]
+				worst = "%.3f m (the %s bit at %s..%s)" % [far, part.name, box.position, box.end]
+	view.queue_free()
+	return worst if far > Seat.SEAT_GAP else ""
+
+
+## The smallest of [param gaps] in each joined bit, keyed by the bit's first piece ([param group] from Seat.joined).
+func _group_gaps(gaps: PackedFloat64Array, group: PackedInt32Array) -> Dictionary:
+	var out := {}
+	for k in gaps.size():
+		out[group[k]] = minf(out.get(group[k], INF), gaps[k])
+	return out
+
+
+## Each loose piece's gap across the bore to [param gun]'s fixed parts, in [param loose]'s order.
+func _piece_gaps(gun: Node3D, part: Node3D, loose: Dictionary) -> PackedFloat64Array:
+	var out := PackedFloat64Array()
+	for mesh: MeshInstance3D in loose:
+		for tris: Dictionary in loose[mesh]:
+			var gap := Seat.gap_to(gun, Seat.piece_box(mesh, tris, gun), part)
+			out.append(Vector2(gap.x, gap.y).length())
+	return out
 
 
 ## The sniper's bolt through one cycle: the turn it has when its handle is up but it has not slid yet, the turn at the rearmost
