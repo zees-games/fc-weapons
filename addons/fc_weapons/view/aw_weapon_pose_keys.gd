@@ -80,19 +80,21 @@ const INSPECT_KEYS := [
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 
-## A melee swing: a short cock up and right (the anticipation, already 5 cm and 19 degrees off the hold by the third frame, so a
-## capture a frame after the button still catches motion), the cut down and left through the hold, a follow-through past the
-## strike, brought back. The cut travels about 0.27 m across the hold: at 0.15 m the slash read as the same pose in 30
-## real-match frames (FC knife judge 2026-12-18 D1), so the sweep is carried by the travel, not by more turn.
-## The blade turns at most about 50 degrees off its hold: at 75 (the old peak, the edge rolled flat to the left) a judge sheet read the strike as a 90 degree flip between upright and flat with no in-between (FC knife judge,
-## 2026-12-05). Keys, because a melee weapon has no recoil spring to show a strike.
+## A melee swing, in four beats: a wind-up (the hand drawn up, right and back, the blade cocked over to the right), a
+## fast strike (forward, left across the middle of the screen and down, the blade rolling over to the left: about 90 ms
+## of the swing), a short follow-through past the contact and a slower, eased recovery back to the hold.
+## The strike is carried by the roll (the blade is upright, so a yaw turns it about its own length and barely shows)
+## and by the travel forward and across: at a 40 degree tilt about the grip with no reach the slash read as a wrist
+## tilt as slow as its recovery (FC knife burst judge 2026-12-18 D1-D3). Keys, because a melee weapon has no recoil
+## spring to show a strike. aw_selftest_knife_swing.gd pins its shape: per-frame steps, strike against recovery
+## speed, reach, and the hand on the screen in every frame.
 const SWING_KEYS := [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
-	[0.14, Vector3(0.03, 0.035, 0.02), Vector3(14.0, -12.0, -6.0)],
-	[0.30, Vector3(-0.05, -0.015, -0.07), Vector3(-12.0, 14.0, 8.0)],
-	[0.44, Vector3(-0.17, -0.08, -0.10), Vector3(-30.0, 28.0, 18.0)],
-	[0.58, Vector3(-0.24, -0.13, -0.08), Vector3(-36.0, 32.0, 21.0)],
-	[0.80, Vector3(-0.09, -0.05, -0.03), Vector3(-12.0, 10.0, 7.0)],
+	[0.2, Vector3(0.05, 0.05, 0.05), Vector3(16.0, -8.0, -20.0)],
+	[0.26, Vector3(0.055, 0.055, 0.055), Vector3(17.0, -9.0, -22.0)],
+	[0.44, Vector3(-0.24, -0.08, -0.16), Vector3(-18.0, 14.0, 56.0)],
+	[0.56, Vector3(-0.28, -0.11, -0.14), Vector3(-22.0, 16.0, 62.0)],
+	[0.8, Vector3(-0.1, -0.04, -0.05), Vector3(-10.0, 6.0, 22.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 

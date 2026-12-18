@@ -157,7 +157,7 @@ var swing_keys: Array = _Keys.SWING_KEYS
 ## How long a swing's keys take, in seconds. Presentation time, not the weapon's cooldown:
 ## a swing that lasted the whole cooldown of a slow hammer would still be crossing the
 ## screen when the next one was pressed.
-var swing_seconds: float = 0.36
+var swing_seconds: float = 0.39
 
 ## A throw, as keys over [member throw_seconds].
 var throw_keys: Array = _Keys.THROW_KEYS

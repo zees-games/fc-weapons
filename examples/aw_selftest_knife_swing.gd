@@ -1,10 +1,13 @@
 extends RefCounted
 
-## The knife swing's shape (FC knife judge D5, "hold flip"); split out of aw_selftest.gd for file size.
-## Reports through the suite's `_check`, inside the section that calls it.
+## The knife swing's shape (FC knife judges D5 "hold flip", 2026-12-05, and the 60 fps burst judge, 2026-12-18:
+## a 40 degree wrist tilt as slow as its recovery, a one-frame pop, the hand under the bottom edge); split out of
+## aw_selftest.gd for file size. Reports through the suite's `_check`, inside the section that calls it.
 
 const _Keys := preload("res://addons/fc_weapons/view/aw_weapon_pose_keys.gd")
 const STEP := 1.0 / 60.0
+## Fatal Contact's game camera: 100 degrees across a 4:3 screen, 83.6 tall (aw_selftest_lens.gd).
+const GAME_FOV := 83.6
 
 var suite: Node
 
@@ -14,6 +17,13 @@ func _init(host: Node) -> void:
 
 
 func run() -> void:
+	_frames()
+	_keys()
+	_on_screen()
+
+
+## Played at 60 frames a second: the per-frame turn, its snap against the recovery, no pop.
+func _frames() -> void:
 	var pose := AwWeaponPose.make()
 	for _i in 30:
 		pose.advance(STEP, Vector2.ZERO, 0.0, true)
@@ -21,39 +31,142 @@ func run() -> void:
 	var rest_q := rest.basis.get_rotation_quaternion()
 	pose.swing()
 
-	# Played at 60 frames a second for the swing's own length and a little after.
 	var frames := int(ceilf(pose.tunables.swing_seconds / STEP)) + 6
-	var worst_step := 0.0
+	var steps: Array[float] = []
 	var peak_turn := 0.0
+	var peak_frame := 0
 	var far := 0.0
-	var far_frame := 0
 	var last_q := rest_q
 	for i in frames:
 		pose.advance(STEP, Vector2.ZERO, 0.0, true)
 		var now := pose.offset()
 		var q := now.basis.get_rotation_quaternion()
-		worst_step = maxf(worst_step, rad_to_deg(last_q.angle_to(q)))
-		peak_turn = maxf(peak_turn, rad_to_deg(rest_q.angle_to(q)))
-		var d := now.origin.distance_to(rest.origin)
-		if d > far:
-			far = d
-			far_frame = i
+		steps.append(rad_to_deg(last_q.angle_to(q)))
+		var turn := rad_to_deg(rest_q.angle_to(q))
+		if turn > peak_turn:
+			peak_turn = turn
+			peak_frame = i
+		far = maxf(far, now.origin.distance_to(rest.origin))
 		last_q = q
 
-	suite._check("the knife swing never jumps more than 16 degrees in one frame at 60 fps (%.1f)" % worst_step, worst_step < 16.0)
-	suite._check("the knife swing turns the blade at most 60 degrees off its hold, no flip (%.1f)" % peak_turn, peak_turn < 60.0)
-	suite._check("the knife swing reaches furthest past mid-swing, not at the button (frame %d of %d, %.3f m)" % [far_frame, frames - 6, far],
-		far_frame >= (frames - 6) / 2 and far > 0.2)
-	# The blade travels across the hold: cocked up and right of it, cut through to down and left of it.
-	var cocked: Vector3 = _Keys.sample_field(_Keys.SWING_KEYS, 0.14, 1)
-	var struck: Vector3 = _Keys.sample_field(_Keys.SWING_KEYS, 0.58, 1)
-	suite._check("the knife cuts across its hold, from up-right to down-left (%s to %s)" % [cocked, struck],
-		cocked.x > 0.01 and cocked.y > 0.01 and struck.x < -0.2 and struck.y < -0.1)
+	var worst := 0.0
+	var worst_frame := 0
+	var pop := -1
+	for i in steps.size():
+		if steps[i] > worst:
+			worst = steps[i]
+			worst_frame = i
+		var before := steps[i - 1] if i > 0 else 0.0
+		var after := steps[i + 1] if i + 1 < steps.size() else 0.0
+		if steps[i] >= 10.0 and before < steps[i] / 3.0 and after < steps[i] / 3.0:
+			pop = i
+	# The strike is the run of frames turning at least half the fastest; the recovery is everything from two frames after the contact.
+	var strike := 0
+	for s in steps:
+		if s >= worst * 0.5:
+			strike += 1
+	var recovery := 0.0
+	for i in range(peak_frame + 2, steps.size()):
+		recovery = maxf(recovery, steps[i])
 
-	# The first motion is the cock, up and away from the cut: pitch up, muzzle right, before the cut down and left.
-	var early: Vector3 = _Keys.sample_field(_Keys.SWING_KEYS, 0.1, 2)
-	var cut: Vector3 = _Keys.sample_field(_Keys.SWING_KEYS, 0.5, 2)
-	suite._check("the knife swing winds up against the cut first (early %s, cut %s)" % [early, cut],
-		early.x > 4.0 and early.y < -4.0 and cut.x < -20.0 and cut.y > 20.0)
+	suite._check("the knife swing never turns more than 25 degrees in one 60 fps frame (%.1f at frame %d)" % [worst, worst_frame], worst < 25.0)
+	suite._check("the knife swing has no one-frame pop: no 10+ degree frame between two under a third of it (frame %d)" % pop, pop < 0)
+	suite._check("the knife swing turns the blade at most 100 degrees off its hold, no flip (%.1f)" % peak_turn, peak_turn < 100.0)
+	suite._check("the knife strike snaps: its fastest frame at least 2.2x the recovery's (%.1f vs %.1f deg/frame)" % [worst, recovery],
+		worst >= 2.2 * recovery and worst > 12.0)
+	suite._check("the knife strike lasts 3 to 7 frames at 60 fps, not the whole swing (%d)" % strike, strike >= 3 and strike <= 7)
+	suite._check("the knife swing moves the hand at least 0.25 m (%.3f)" % far, far > 0.25)
+
+
+## The keys' beats: wind-up against the cut, a cut forward, left and down with the blade rolled over, back in the hold.
+func _keys() -> void:
+	var cocked_p: Vector3 = _Keys.sample_field(_Keys.SWING_KEYS, 0.22, 1)
+	var cocked_r: Vector3 = _Keys.sample_field(_Keys.SWING_KEYS, 0.22, 2)
+	suite._check("the knife swing winds up first: up, right and back, the blade cocked clockwise (%s %s)" % [cocked_p, cocked_r],
+		cocked_p.x > 0.02 and cocked_p.y > 0.02 and cocked_p.z > 0.02 and cocked_r.z < -10.0 and cocked_r.x > 8.0)
+	var cut_p: Vector3 = _Keys.sample_field(_Keys.SWING_KEYS, 0.5, 1)
+	var cut_r: Vector3 = _Keys.sample_field(_Keys.SWING_KEYS, 0.5, 2)
+	suite._check("the knife cuts forward, left across and down, the blade rolled over (%s %s)" % [cut_p, cut_r],
+		cut_p.x < -0.2 and cut_p.y < -0.05 and cut_p.z < -0.1 and cut_r.z > 40.0 and cut_r.x < -10.0)
 	var end: Vector3 = _Keys.sample_field(_Keys.SWING_KEYS, 1.0, 2)
 	suite._check("the knife swing ends back in its hold", end.length() < 0.01)
+
+
+## The knife as drawn under the game's camera at 16:9: every frame of the swing keeps the fist and the blade on the screen,
+## the blade sweeps across it and the grip crosses it.
+func _on_screen() -> void:
+	var was := AwWeaponPose.breathing
+	AwWeaponPose.breathing = false
+	var cam := Camera3D.new()
+	cam.fov = GAME_FOV
+	suite.add_child(cam)
+	var view := AwViewModel.new()
+	view.show_arms = false
+	cam.add_child(view)
+	view.set_hands_fov_at_4_3(AwViewModel.SETTING_AUTHORED)
+	var art := AwWeaponVisual.make(&"knife")
+	AwArtDress.apply(art, AwWeaponArt.row_of(&"knife"))
+	view.equip(art)
+	var seen := [Vector3.INF]
+	view.hands_reached.connect(func(_a: Node3D, g: Vector3, _f: Vector3, _p: StringName) -> void: seen[0] = g)
+	for _i in 40:
+		view.advance(STEP)
+	view.on_swing()
+	var off := -1
+	var off_at := ""
+	var x_lo := 9.0
+	var x_hi := -9.0
+	var a_lo := 999.0
+	var a_hi := -999.0
+	var frames := int(ceilf(view._pose.tunables.swing_seconds / STEP)) + 2
+	for i in frames + 1:
+		var shot := _shot(cam, view, seen[0])
+		var grip: Vector2 = shot[0]
+		var box: Rect2 = shot[1]
+		var ang: float = shot[2]
+		x_lo = minf(x_lo, grip.x)
+		x_hi = maxf(x_hi, grip.x)
+		a_lo = minf(a_lo, ang)
+		a_hi = maxf(a_hi, ang)
+		var inside := grip.x > 0.05 and grip.x < 0.95 and grip.y > 0.05 and grip.y < 0.85 \
+			and box.position.x > 0.0 and box.position.y > 0.0 and box.end.x < 1.0 and box.end.y < 1.0
+		if not inside and off < 0:
+			off = i
+			off_at = "grip %s blade %s" % [grip, box]
+		view.advance(STEP)
+	cam.queue_free()
+	AwWeaponPose.breathing = was
+	suite._check("the knife's fist and blade stay on a 16:9 screen in every frame of the swing (first off: %d %s)" % [off, off_at], off < 0)
+	suite._check("the knife's grip crosses at least 0.15 of the screen's width in the swing (%.3f)" % (x_hi - x_lo), x_hi - x_lo >= 0.15)
+	suite._check("the knife's blade sweeps at least 70 degrees on the screen, cocked right then over to the left (%.0f to %.0f)" % [a_lo, a_hi],
+		a_hi - a_lo >= 70.0 and a_hi > 0.0 and a_lo < -60.0)
+
+
+## [grip on screen, the knife's box on screen, the blade's angle on screen (0 up, positive leaning right)] at 16:9.
+func _shot(cam: Camera3D, view: AwViewModel, grip_local: Vector3) -> Array:
+	var g: Vector3 = (view._animated as Node3D).global_transform * grip_local
+	var lo := Vector2(9, 9)
+	var hi := Vector2(-9, -9)
+	var tip := g
+	for m in view.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		if not mi.is_visible_in_tree() or mi.mesh == null:
+			continue
+		var bb := mi.mesh.get_aabb()
+		for k in 8:
+			var w := mi.global_transform * bb.get_endpoint(k)
+			var s := _scr(cam, w)
+			lo = lo.min(s)
+			hi = hi.max(s)
+			if w.distance_to(g) > tip.distance_to(g):
+				tip = w
+	var gs := _scr(cam, g)
+	var d := _scr(cam, tip) - gs
+	return [gs, Rect2(lo, hi - lo), rad_to_deg(atan2(d.x * 16.0 / 9.0, -d.y))]
+
+
+func _scr(cam: Camera3D, p: Vector3) -> Vector2:
+	var l := cam.global_transform.affine_inverse() * p
+	var t := tan(deg_to_rad(cam.fov) * 0.5)
+	var depth := maxf(-l.z, 0.001)
+	return Vector2(0.5 + 0.5 * l.x / depth / (t * 16.0 / 9.0), 0.5 - 0.5 * l.y / depth / t)
