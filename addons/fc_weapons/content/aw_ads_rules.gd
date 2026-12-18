@@ -86,6 +86,9 @@ const SPECS := {
 	# support hand and the judge read it as the grip hand ("no support hand", 2026-12-16).
 	# x 0.86 keeps the grip point left of a right-side HUD (weapon-slot rack from x 0.875, ammo box from x 0.82 at the bottom):
 	# at 0.92 the rifle's firing hand sat under the slot rack ("never sees a hand on the grip", judge 2026-12-16).
+	# 2026-12-18 (lane B real match): at (0.86, 0.97) the rifle's grip point was drawn at (0.82, 0.90) and the glove round it,
+	# which reaches past the point, sat under the ammo box (x 0.82+, y 0.86+): "only the fingertips of the firing hand show". The rifle's
+	# row holds it at (0.78, 0.9); as the default that shrank every gun about its muzzle and drew the derringer under 0.23 heights.
 	"hip_grip_most_x": {"default": 0.86, "min": 0.0, "max": 1.2},
 	"hip_grip_most_y": {"default": 0.97, "min": 0.0, "max": 1.2},
 	# The hands' lens (vertical degrees) the menu's authored `viewmodel_fov` draws at, and the lens the hip place is fitted

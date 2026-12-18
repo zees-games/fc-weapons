@@ -5,6 +5,9 @@ extends RefCounted
 ## aw_selftest.gd for file size. Reports through the suite's `_begin`, `_check` and `_end`.
 
 const Seat := preload("res://examples/aw_selftest_attach_seat.gd")
+## A muzzle-loaded launcher seats its round at the latest this far into the reload: seated at 0.84 the round was home a second
+## before the HUD counted it (real-match judge rm13, launcher D1).
+const SEAT_LATE_MIN := 0.9
 
 var suite: Node
 var _cues: Array[StringName] = []
@@ -395,8 +398,8 @@ func _check_loaded_round() -> void:
 	view.on_reload(1.0)
 	view.set_rounds_in(1)
 	var after := rocket != null and rocket.visible
-	suite._check("the launcher draws its loaded rocket with the warhead out of the muzzle and the booster in the tube (nose z %.3f, tail z %.3f, muzzle z %.3f), hides it on the shot (%s) and through the reload until the round is seated at %.2f (%s), then shows it (%s, after %s)" % [nose.z, tail.z, muzzle_z, gone, seated, mid_hidden, back, after],
-		out and nose.z < muzzle_z - 0.15 and tail.z > muzzle_z + 0.1 and gone and seated > 0.3 and seated < 1.0 and mid_hidden and back and after)
+	suite._check("the launcher draws its loaded rocket with the warhead out of the muzzle and the booster in the tube (nose z %.3f, tail z %.3f, muzzle z %.3f), hides it on the shot (%s) and through the reload until the round is seated at %.2f, next to the arsenal counting it in (%s), then shows it (%s, after %s)" % [nose.z, tail.z, muzzle_z, gone, seated, mid_hidden, back, after],
+		out and nose.z < muzzle_z - 0.15 and tail.z > muzzle_z + 0.1 and gone and seated >= SEAT_LATE_MIN and seated < 1.0 and mid_hidden and back and after)
 	view.queue_free()
 
 

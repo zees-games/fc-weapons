@@ -11,6 +11,7 @@ const MAX_LIVE := 48
 ## A shotgun's first-person flash adds `fan` petals splayed `fan_out` degrees off the bore all round the muzzle: the crossed petals lie along the
 ## barrel, which a hip view sees end-on, so alone they foreshortened to the core's orange dot (judge 2026-12-16, "a single small disc"). `fp_across`
 ## and `fp_length` lift that view's core and petal caps, `petal_life` and `petal_hold` keep the star whole for a frame or two at 60 fps.
+## `fp_up` is the first-person case's upward share of its throw (default 0.5 to 0.9; a belt-fed gun's go down).
 ## `delay` seconds before it leaves: the cycle's rearmost point (AwViewModelState.CYCLE_WAIT + cycle_time * CYCLE_SPLIT[0], or for a lifted bolt CYCLE_WAIT + cycle_time * (_BOLT_ON + (_BOLT_DOWN_BY - _BOLT_ON) * (LIFT_SPLIT[0] + CYCLE_SPLIT[0] * (LIFT_SPLIT[1] - LIFT_SPLIT[0])))). A class not here is a rifle's; no `case` ejects nothing (a revolver, a launcher).
 const FLASH := {
 	AwWeaponSound.LIGHT: {"size": 0.7, "light": 0.7, "petals": 2, "length": 0.9, "case": 0.019, "dia": 0.0099},
@@ -30,7 +31,7 @@ const FLASH := {
 	&"carbine": {"size": 0.9, "light": 0.9, "petals": 2, "length": 0.9, "case": 0.045, "dia": 0.0096},
 	&"battle": {"size": 1.2, "light": 1.2, "petals": 3, "length": 1.1, "case": 0.051, "dia": 0.0119},
 	&"marksman": {"size": 1.2, "light": 1.3, "petals": 2, "length": 1.2, "case": 0.051, "dia": 0.0119},
-	&"lmg": {"size": 1.2, "light": 0.6, "light_reach": 1.1, "petals": 3, "length": 1.1, "case": 0.051, "dia": 0.0119},
+	&"lmg": {"size": 1.2, "light": 0.6, "light_reach": 1.1, "petals": 3, "length": 1.1, "case": 0.051, "dia": 0.0119, "fp_up": Vector2(-0.9, -0.5)},
 	&"autoshot": {"size": 1.5, "light": 1.4, "petals": 4, "length": 0.9, "case": 0.070, "dia": 0.0205, "hull": true,
 		"fan": 6, "fan_out": 62.0, "fp_across": 0.14, "fp_length": 0.15, "petal_life": 0.08, "petal_hold": 0.4},
 	&"grenade": {"size": 1.1, "light": 1.0, "petals": 3, "length": 0.8},
@@ -80,6 +81,9 @@ const FIRST_PERSON_LIGHT_AHEAD := 0.15
 const FIRST_PERSON_LIGHT_REACH := 1.0
 ## Metres a rifle-sized flash light reaches (times the flash's size), and its energy per size. At 4.5 m and 2.2 a rifle's
 ## flash washed the whole underside of an overhang orange on every shot (judge 2026-12-16); a real flash lights a metre or two round the gun.
+## The largest a first-person ejected case is drawn, of its world size: the view model is drawn larger than the world and a hand's
+## width from the eye, so its case at the view model's 1.74 filled an eighth of the screen (real-match judge rm13, lmg D2).
+const FP_CASE_SCALE_MAX := 0.8
 const FLASH_LIGHT_REACH := 1.8
 const FLASH_LIGHT_ENERGY := 1.4
 ## Metres behind another shooter's muzzle its flash light is checked from for a wall the gun pokes through.
@@ -538,3 +542,11 @@ func _dispose(node: Node) -> void:
 		return  # the light pool's own timer takes it back
 	else:
 		node.queue_free()
+
+
+## A case's throw (before its speed): out of the port, up by the profile's lift and a little back. A first-person case barely comes
+## back toward the eye, and `fp_up` (a profile's) throws it out and down: a belt-fed gun's cases fall from under the receiver;
+## thrown up they hung beside the muzzle in every frame of a long burst (real-match judge rm11-rm13, lmg D2).
+func _case_throw(profile: Dictionary, out: Vector3, up: Vector3, back: Vector3) -> Vector3:
+	var lift: Vector2 = profile.get("fp_up", Vector2(0.5, 0.9)) if first_person else Vector2(0.5, 0.9)
+	return out + up * randf_range(lift.x, lift.y) + back * randf_range(0.0, 0.08 if first_person else 0.35)
