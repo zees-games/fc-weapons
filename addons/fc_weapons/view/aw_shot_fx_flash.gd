@@ -261,7 +261,7 @@ func _muzzle_smoke(muzzle: Transform3D, weapon_class: StringName) -> void:
 const BACKBLAST_BACK := 1.0
 
 ## Puffs in one backblast, strung back from the tube's rear.
-const BACKBLAST_PUFFS := 4
+const BACKBLAST_PUFFS := 6
 
 
 ## A rocket launcher's backblast: grey puffs blown out of the open rear of the tube, opposite the shot, swelling and thinning
@@ -271,12 +271,12 @@ func _backblast(muzzle: Transform3D) -> void:
 	var forward := -muzzle.basis.z.normalized()
 	var rear := muzzle.origin - forward * BACKBLAST_BACK
 	for i in BACKBLAST_PUFFS:
-		var smoke := _mesh(_quad_mesh(), _smoke_mat())
+		var smoke := _mesh(_quad_mesh(), _backblast_mat())
 		var along := float(i) / float(BACKBLAST_PUFFS - 1)
-		smoke.global_position = rear - forward * (0.15 + along * 0.7) + Vector3.UP * randf_range(-0.03, 0.05)
-		var size := (0.22 + along * 0.18) * randf_range(0.9, 1.1)
+		smoke.global_position = rear - forward * (0.15 + along * 1.0) + Vector3.UP * randf_range(-0.03, 0.05)
+		var size := (0.4 + along * 0.5) * randf_range(0.9, 1.1)
 		smoke.scale = Vector3.ONE * size
-		_add(smoke, {"kind": &"mist", "backblast": true, "life": 1.1, "size": size,  # perf-lint: allow alloc four per rocket, as every effect here
+		_add(smoke, {"kind": &"mist", "backblast": true, "life": 1.1, "size": size,  # perf-lint: allow alloc six per rocket, as every effect here
 			"origin": smoke.global_position, "drift": -forward * (0.6 + along * 0.6) + Vector3.UP * 0.15})
 
 
