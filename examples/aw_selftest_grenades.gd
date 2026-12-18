@@ -354,6 +354,17 @@ func _rockets() -> void:
 			textured = textured and mat != null and mat.albedo_texture != null
 	_check("the reload rocket is the baked, textured model, not primitives", textured)
 	if round_model != null:
+		AwMissileArt.ReloadParts.make_matte(round_model)
+		var matte := true
+		var seen := ""
+		for mi: Node in round_model.find_children("*", "MeshInstance3D", true, false):
+			var mesh2 := (mi as MeshInstance3D).mesh
+			for surf in mesh2.get_surface_count():
+				var m := (mi as MeshInstance3D).get_active_material(surf) as BaseMaterial3D
+				seen = "%s%s/%s/%.2f/%.2f " % [seen, m, m.transparency if m != null else -1, m.metallic if m != null else -1.0, m.roughness if m != null else -1.0]
+				matte = matte and m != null and m.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and m.albedo_color.a >= 1.0 \
+					and m.metallic <= AwMissileArt.ReloadParts.MATTE_METAL_MAX + 0.001 and m.roughness >= AwMissileArt.ReloadParts.MATTE_ROUGHNESS_MIN
+		_check("the carried third-person rocket is opaque and matte, never glass-like metal (%s)" % seen, matte)
 		round_model.free()
 	var gren := AwMissileArt.build(&"grenade_launcher")
 	_check("the quad's is smaller, the grenade launcher flies its round, a rifle has none", small != null and gren != null and AwMissileArt.build(&"rifle") == null)

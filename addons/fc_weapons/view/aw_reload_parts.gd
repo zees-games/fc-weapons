@@ -177,6 +177,30 @@ static func _rocket() -> Node3D:
 	return _rocket_primitives()
 
 
+## Third-person copy of a carried round: every surface made opaque and matte. The baked steel is fully metallic, and a
+## metal sphere of sky outdoors reads as pale grey-blue glass at a watcher's distance (FC judge, launcher D2).
+const MATTE_METAL_MAX := 0.3
+const MATTE_ROUGHNESS_MIN := 0.6
+
+
+static func make_matte(root: Node) -> void:
+	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for surface in mi.mesh.get_surface_count():
+			var source := mi.get_active_material(surface) as BaseMaterial3D
+			if source == null:
+				continue
+			var copy := source.duplicate() as BaseMaterial3D
+			copy.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+			copy.albedo_color.a = 1.0
+			copy.metallic = minf(copy.metallic, MATTE_METAL_MAX)
+			copy.roughness = maxf(copy.roughness, MATTE_ROUGHNESS_MIN)
+			copy.metallic_specular = minf(copy.metallic_specular, 0.4)
+			mi.set_surface_override_material(surface, copy)
+
+
 ## The same rocket from primitives: a dark booster tube with a ring of four swept fins at its foot, a banded olive
 ## warhead that bulges out of it and tapers to a fuse probe. Fourteen primitives sharing three materials.
 static func _rocket_primitives() -> Node3D:
