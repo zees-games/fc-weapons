@@ -257,6 +257,29 @@ func _muzzle_smoke(muzzle: Transform3D, weapon_class: StringName) -> void:
 		"drift": Vector3.UP * 0.1 + forward * 0.06})
 
 
+## How far behind the muzzle a rocket launcher's backblast leaves: the tube's open rear, a metre back along the bore.
+const BACKBLAST_BACK := 1.0
+
+## Puffs in one backblast, strung back from the tube's rear.
+const BACKBLAST_PUFFS := 4
+
+
+## A rocket launcher's backblast: grey puffs blown out of the open rear of the tube, opposite the shot, swelling and thinning
+## over [code]1.1 s[/code]. A launch with only the front flash read as a shotgun's (FC judge, launcher: no backblast). World-placed,
+## on the world's layer, for every shooter: in first person it is behind the eye, so only the other views see it.
+func _backblast(muzzle: Transform3D) -> void:
+	var forward := -muzzle.basis.z.normalized()
+	var rear := muzzle.origin - forward * BACKBLAST_BACK
+	for i in BACKBLAST_PUFFS:
+		var smoke := _mesh(_quad_mesh(), _smoke_mat())
+		var along := float(i) / float(BACKBLAST_PUFFS - 1)
+		smoke.global_position = rear - forward * (0.15 + along * 0.7) + Vector3.UP * randf_range(-0.03, 0.05)
+		var size := (0.22 + along * 0.18) * randf_range(0.9, 1.1)
+		smoke.scale = Vector3.ONE * size
+		_add(smoke, {"kind": &"mist", "backblast": true, "life": 1.1, "size": size,  # perf-lint: allow alloc four per rocket, as every effect here
+			"origin": smoke.global_position, "drift": -forward * (0.6 + along * 0.6) + Vector3.UP * 0.15})
+
+
 ## Puts [param node] and everything under it that draws on [member first_person_layer] (nothing when it is 0).
 func _on_view_layer(node: Node) -> void:
 	if first_person_layer <= 0 or node == null or not is_instance_valid(node):

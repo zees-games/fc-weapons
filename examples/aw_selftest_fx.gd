@@ -288,6 +288,12 @@ func _shot_fx_unfade(holder: Node3D) -> void:
 	var puffs := fx._live.filter(func(one: Dictionary) -> bool: return bool(one.get("smoke", false))).size()
 	_check("a revolver's first-person shot leaves muzzle smoke, capped (%d puffs after 5 shots)" % puffs,
 		puffs > 0 and puffs <= AwShotFx.MAX_MUZZLE_SMOKE)
+	fx._backblast(muzzle)
+	var blast := fx._live.filter(func(one: Dictionary) -> bool: return bool(one.get("backblast", false)))
+	var behind := blast.all(func(one: Dictionary) -> bool: return (one["origin"] as Vector3).z > muzzle.origin.z + AwShotFx.BACKBLAST_BACK * 0.9 \
+			and (one["drift"] as Vector3).z > 0.0)
+	_check("a rocket launch blows a backblast out of the tube's rear, drifting back from the shot (%d puffs)" % blast.size(),
+		blast.size() == AwShotFx.BACKBLAST_PUFFS and behind)
 	fx.queue_free()
 	GSMuzzleFlash.force_available = was
 
