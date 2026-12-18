@@ -8,6 +8,10 @@ const Seat := preload("res://examples/aw_selftest_attach_seat.gd")
 ## A muzzle-loaded launcher seats its round at the latest this far into the reload: seated at 0.84 the round was home a second
 ## before the HUD counted it (real-match judge rm13, launcher D1).
 const SEAT_LATE_MIN := 0.9
+## A magazine gun's last work (the seat, or the charging handle home on an empty reload) ends at least this far in: the
+## rounds count up at the end, and a 16% return left the hands at idle next to an empty count (real-match judge rm15, smg D1).
+const MAG_WORK_LATE_MIN := 0.9
+const MAG_WORK_LATE_TACTICAL := 0.85
 
 var suite: Node
 var _cues: Array[StringName] = []
@@ -97,6 +101,7 @@ func run() -> void:
 	_check_shown_after_shot()
 	_check_pump_legible()
 	_check_loaded_round()
+	_check_magazine_lands()
 	_check_belt_round_shrink()
 	# Which guns are bolt-action is the art table's call (cycle_style "bolt") and the pack's (params bolt_action): the two must
 	# agree, and each bolt gun's fire interval (the one gate the server, the client and bots all wait out) holds its whole cycle.
@@ -401,6 +406,27 @@ func _check_loaded_round() -> void:
 	suite._check("the launcher draws its loaded rocket with the warhead out of the muzzle and the booster in the tube (nose z %.3f, tail z %.3f, muzzle z %.3f), hides it on the shot (%s) and through the reload until the round is seated at %.2f, next to the arsenal counting it in (%s), then shows it (%s, after %s)" % [nose.z, tail.z, muzzle_z, gone, seated, mid_hidden, back, after],
 		out and nose.z < muzzle_z - 0.15 and tail.z > muzzle_z + 0.1 and gone and seated >= SEAT_LATE_MIN and seated < 1.0 and mid_hidden and back and after)
 	view.queue_free()
+
+
+func _check_magazine_lands() -> void:
+	var late := {}
+	var ok := true
+	for id: StringName in [&"rifle", &"smg"]:
+		for empty: bool in [true, false]:
+			var view := AwViewModel.new()
+			view.show_arms = false
+			suite.add_child(view)
+			var art := AwWeaponVisual.make(id)
+			AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[id])
+			view.equip(art)
+			view.on_reload_begin(0 if empty else 10, 30)
+			var end := -1.0
+			if view._seq != null:
+				end = maxf(view._seq._span(&"seat").y, view._seq._span(&"charge_back").y)
+			late["%s %s" % [id, "empty" if empty else "tactical"]] = snappedf(end, 0.001)
+			ok = ok and end >= (MAG_WORK_LATE_MIN if empty else MAG_WORK_LATE_TACTICAL) and end < 1.0
+			view.queue_free()
+	suite._check("a magazine gun's reload ends its work late, the magazine seated (and on an empty reload the handle home) at %.2f or later (%.2f tactical) as the rounds count up, not hands at idle beside an empty count (%s)" % [MAG_WORK_LATE_MIN, MAG_WORK_LATE_TACTICAL, late], ok)
 
 
 func _check_knobs(bolts: Array) -> void:
