@@ -148,7 +148,9 @@ extends RefCounted
 #     max_full_ports (default 0 = no cap) limits the ports holding a full-size target (an idle one gives its target up first),
 #     size_to_picture (default true) sizes a port to the viewport's 3D picture, size_scale shrinks one further, and full_port_count()
 #     reports the ports now full-size (a 1080p port cost 42 MB plain, 161 MB with MSAA 4x, 244 MB with those effects). Additive.
-const LEVEL := 70
+# 71: AwWorldModel.carry_class() names a rocket launcher (sound class "launcher") &"launcher", gs-player-char 112's own class,
+#     so a game can shoulder it apart from the minigun's hip carry (an older gs-player-char reads it as &"heavy"). Additive.
+const LEVEL := 71
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,

@@ -17,14 +17,16 @@ const SECTION_TIMEOUT_SEC := 120
 
 
 
-## A row's third-person hold off the grip: a launcher forward and nose up, a gun without one on the bare grip.
+## A row's third-person hold off the grip: a launcher forward and level, a gun without one on the bare grip. The tube's lift
+## is the game's shoulder carry's (its style turns), not the row's: a row tipped 20 degrees up stood the quad launcher, whose
+## row has none, 20 degrees nose down in the same carry (FC judge, launcher, 2026-12-17).
 func _world_holds() -> void:
 	var tube := AwWeaponVisual.new()
 	AwArtDress.apply(tube, AwWeaponArt.row_of(&"launcher"))
 	var held := tube.world_transform()
 	var nose := -held.basis.z.normalized()
-	_check("a launcher's row holds it forward of the grip and nose up, clear of the pack (%s, nose %s)" % [held.origin, nose],
-		held.origin.z < -0.05 and nose.y > 0.1 and is_equal_approx(tube.world_scale, float(AwWeaponArt.row_of(&"launcher").get("world_scale", 1.0))) and tube.world_scale > 1.0)
+	_check("a launcher's row holds it forward of the grip, level and never nose down (%s, nose %s)" % [held.origin, nose],
+		held.origin.z < -0.05 and absf(nose.y) < 0.05 and is_equal_approx(tube.world_scale, float(AwWeaponArt.row_of(&"launcher").get("world_scale", 1.0))) and tube.world_scale > 1.0)
 	var rifle := AwWeaponVisual.new()
 	AwArtDress.apply(rifle, AwWeaponArt.row_of(&"rifle"))
 	_check("a gun row without a world hold keeps the bare grip", rifle.world_offset == Vector3.ZERO and rifle.world_rotation == Vector3.ZERO)

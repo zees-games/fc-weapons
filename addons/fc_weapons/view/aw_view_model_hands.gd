@@ -132,7 +132,10 @@ func _place_hands() -> void:
 	var pose := _art.pose if _art.has_model() else &"fists"
 	var fore := aim * _support_hand()
 	var in_seq := _seq != null and _reload_fraction > 0.0 and _reload_fraction < 1.0
-	if _cycle_t < 0.0 and (not in_seq or seq_edge_weight(_reload_fraction) > 0.0):
+	# A pump's handle is the fore-end (no cycle_at): the hand stays on it through the stroke, so it keeps the in-view shift too.
+	# Dropped over the cycle, the support hand jumped off the fore-end toward the muzzle on every shot (FC judge, shotgun).
+	var rides_fore := _cycle_t >= 0.0 and _art.cycle_at.length_squared() <= 0.000001 and not _grip_works_bolt()
+	if (_cycle_t < 0.0 or rides_fore) and (not in_seq or seq_edge_weight(_reload_fraction) > 0.0):
 		var gun := aim.basis * _holder.transform.basis
 		var kept := _fore_in_view(fore, (gun * Vector3.UP).normalized(), (gun * Vector3.RIGHT).normalized())
 		# Inside a reload the shift fades out over its first and last stretch: idle hands carry it, the reload path does not,

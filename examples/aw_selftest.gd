@@ -7,7 +7,7 @@ extends "aw_selftest_sight.gd"
 const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
-const CHECKS := 1159
+const CHECKS := 1160
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
 const SUPPORT_ON_MESH := 0.05
 
@@ -649,7 +649,7 @@ func _person_carry() -> void:
 	AwWeaponSound.set_class(&"aw_drum_shotgun", &"")
 	_check("guns read as the carry's classes, a prefixed id by its host's sound class (%s)" % [classes], classes == {
 		&"pistol": &"pistol", &"sniper": &"sniper", &"marksman": &"sniper", &"smg": &"smg", &"lmg": &"rifle",
-		&"minigun": &"heavy", &"launcher": &"heavy", &"quad_launcher": &"heavy", &"grenade_launcher": &"shotgun", &"rifle": &"rifle", &"aw_drum_shotgun": &"shotgun"})
+		&"minigun": &"heavy", &"launcher": &"launcher", &"quad_launcher": &"heavy", &"grenade_launcher": &"shotgun", &"rifle": &"rifle", &"aw_drum_shotgun": &"shotgun"})
 	_heavy_support()
 	preload("aw_selftest_knife_fist.gd").new(self).run()
 	preload("aw_selftest_knife_swing.gd").new(self).run()
