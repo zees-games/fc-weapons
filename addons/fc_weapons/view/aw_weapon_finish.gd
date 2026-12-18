@@ -27,6 +27,12 @@ const MAPPED_ROUGH := 0.55
 ## Scales the metal cap of a mapped material: a dark metal texel at the full cap mirrored the world sky, so the pump shotgun's
 ## steel went from silver to navy as the view pitched (FC judge, shotgun D4). Less metal reads from the key light instead.
 const MAPPED_METAL_SCALE := 0.25
+## The range a mapped material's own roughness map is stretched into (its 10th to 90th percentile): never under
+## [constant MAPPED_ROUGH]'s floor of glossiness, so no texel draws chrome, yet worn steel still reads from a matte grip.
+const MAPPED_ROUGH_LOW := 0.5
+const MAPPED_ROUGH_HIGH := 0.92
+## The side the stretched roughness copy is made at: roughness is low frequency, and the copy is a per-byte loop once per texture.
+const MAPPED_ROUGH_SIZE := 256
 
 
 ## Which kind a material name is, or an empty name when it is not one of these.
@@ -86,8 +92,13 @@ static func apply(
 			# Only capped: the map keeps telling bare steel from the grip, and the painted albedo is not lifted.
 			material.metallic = minf(material.metallic, clampf(metal_amount, 0.0, 1.0) * MAPPED_METAL_SCALE)
 			material.metallic_specular = minf(material.metallic_specular, 0.25)
-			material.roughness_texture = null
-			material.roughness = MAPPED_ROUGH
+			# Its own roughness map, stretched into [MAPPED_ROUGH_LOW, MAPPED_ROUGH_HIGH]: dropped for one constant, every
+			# judged gun drew as one even matte slab (FC judge rm14, "flat-shaded prototype"); kept raw it drew mirror chrome.
+			var remapped := _remapped_roughness(material.roughness_texture, material.roughness_texture_channel)
+			material.roughness_texture = remapped
+			material.roughness = 1.0 if remapped != null else MAPPED_ROUGH
+			if remapped != null:
+				material.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 			return true
 
 	if kind != GLASS and lift != 1.0:
@@ -105,6 +116,8 @@ static var _grain_normal: NoiseTexture2D = null
 ## The noise's side in texels, and its feature size (frequency per texel).
 const GRAIN_SIZE := 128
 const GRAIN_FREQUENCY := 0.06
+## The share of the grain moulded polymer carries.
+const POLYMER_GRAIN := 0.6
 
 
 ## Breaks up a flat-coloured metal or wood surface: the finish only set factors, so a receiver read as one even grey
@@ -116,13 +129,15 @@ static func grain(material: BaseMaterial3D, amount: float, scale: float) -> bool
 	if amount <= 0.0 or material.albedo_texture != null or material.roughness_texture != null or material.normal_enabled:
 		return false
 	var kind := kind_of(material.resource_name)
-	if kind != METAL and kind != WOOD:
+	if kind != METAL and kind != WOOD and kind != POLYMER:
 		return false
-	material.roughness_texture = _grain_roughness(amount)
+	# Moulded polymer is finer and duller than steel, but not one constant: a flat-black revolver grip read as a cut-out (FC judge rm14).
+	var drawn := amount * (POLYMER_GRAIN if kind == POLYMER else 1.0)
+	material.roughness_texture = _grain_roughness(drawn)
 	material.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 	material.normal_enabled = true
 	material.normal_texture = _grain_normal_map()
-	material.normal_scale = clampf(amount, 0.0, 1.0)
+	material.normal_scale = clampf(drawn, 0.0, 1.0)
 	material.uv1_triplanar = true
 	material.uv1_world_triplanar = false
 	material.uv1_scale = Vector3.ONE * maxf(scale, 0.01)
@@ -165,6 +180,194 @@ static func _grain_normal_map() -> NoiseTexture2D:
 		_grain_normal.bump_strength = 4.0
 		_grain_normal.noise = _grain_noise()
 	return _grain_normal
+
+
+## The detail layer's maps [method detail] lays on, by amount; and [method wood]'s grain.
+static var _detail_albedo: Dictionary[int, NoiseTexture2D] = {}
+static var _detail_normal: NoiseTexture2D = null
+static var _wood_albedo: NoiseTexture2D = null
+static var _wood_normal: NoiseTexture2D = null
+## The detail maps' side in texels and feature size (frequency per texel): finer than [constant GRAIN_FREQUENCY].
+const DETAIL_SIZE := 256
+const DETAIL_FREQUENCY := 0.035
+## [method detail]'s grime at its darkest (a colour laid over the surface by the layer's weight).
+const DETAIL_GRIME := 0.03
+## [method detail]'s worn steel: the colour its scratches show through any finish, even a near-black one, where a darkening
+## layer drew nothing at all on the shotgun's black receiver (FC anim_review after rm14).
+const DETAIL_WEAR := Color(0.36, 0.35, 0.33)
+## How much longer [method wood]'s grain runs along the barrel (-Z) than across it.
+const WOOD_STRETCH := 12.0
+
+
+## Lays a fine detail layer on a finished surface in the model's own space: pitting and scratches as a detail normal map,
+## and grime and worn-steel scratches mixed into the base colour, through the second UV set (triplanar), so a part's own texture, UVs and normal map
+## are kept. The judged guns drew as flat-shaded slabs with every surface one even sheen (FC judge rm14). [param amount]
+## (0 = none) is the layer's weight (the engine blends the detail normal over the baked one by it); [param scale] is how
+## many times it repeats per model unit. Glass and an unknown material (a Kenney colormap) are left. True when laid.
+static func detail(material: BaseMaterial3D, amount: float, scale: float) -> bool:
+	if amount <= 0.0:
+		return false
+	var kind := kind_of(material.resource_name)
+	if kind == &"" and material.metallic_texture != null:
+		kind = MAPPED
+	if kind == &"" or kind == GLASS:
+		return false
+	_lay_detail(material, _detail_albedo_map(amount), _detail_normal_map(), Vector3.ONE * maxf(scale, 0.01),
+		BaseMaterial3D.BLEND_MODE_MIX)
+	return true
+
+
+## Draws [param material] (a view part recoloured flat, `view_parts`) as oiled wood: dark and light grain running along the
+## barrel in its detail layer, and no metal. The shotgun's pump drew as one flat orange-brown block (FC judge rm14).
+## [param scale] is how many grain lines a model unit holds across the grain.
+static func wood(material: BaseMaterial3D, scale: float) -> void:
+	material.metallic = 0.0
+	material.metallic_texture = null
+	material.metallic_specular = 0.35
+	var s := maxf(scale, 0.01)
+	_lay_detail(material, _wood_albedo_map(), _wood_normal_map(), Vector3(s, s, s / WOOD_STRETCH), BaseMaterial3D.BLEND_MODE_MUL)
+
+
+## True when [param colour] reads as wood (a warm, saturated mid brown): which flat `view_parts` colour [method wood] draws.
+static func is_wood_colour(colour: Color) -> bool:
+	return colour.a > 0.0 and colour.h >= 0.02 and colour.h <= 0.13 and colour.s >= 0.35 and colour.v >= 0.15 and colour.v <= 0.8
+
+
+static func _lay_detail(material: BaseMaterial3D, albedo: Texture2D, normal: Texture2D, scale: Vector3,
+		blend: BaseMaterial3D.BlendMode) -> void:
+	material.detail_enabled = true
+	material.detail_blend_mode = blend
+	material.detail_albedo = albedo
+	material.detail_normal = normal
+	material.detail_uv_layer = BaseMaterial3D.DETAIL_UV_2
+	material.uv2_triplanar = true
+	material.uv2_world_triplanar = false
+	material.uv2_scale = scale
+	material.uv2_triplanar_sharpness = 4.0
+	# The engine draws a detail normal only with normal mapping on; with no map of its own the base normal is flat.
+	material.normal_enabled = true
+
+
+static func _detail_noise(seed_value: int, frequency: float, ridged: bool) -> FastNoiseLite:
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = frequency
+	noise.fractal_octaves = 4
+	noise.fractal_type = FastNoiseLite.FRACTAL_RIDGED if ridged else FastNoiseLite.FRACTAL_FBM
+	noise.seed = seed_value
+	return noise
+
+
+static func _noise_map(noise: FastNoiseLite, ramp: Gradient, normal_strength: float) -> NoiseTexture2D:
+	var texture := NoiseTexture2D.new()
+	texture.width = DETAIL_SIZE
+	texture.height = DETAIL_SIZE
+	texture.seamless = true
+	texture.noise = noise
+	if ramp != null:
+		texture.color_ramp = ramp
+	if normal_strength > 0.0:
+		texture.as_normal_map = true
+		texture.bump_strength = normal_strength
+	return texture
+
+
+static func _detail_albedo_map(amount: float) -> NoiseTexture2D:
+	var key := roundi(clampf(amount, 0.0, 1.0) * 1000.0)
+	if not _detail_albedo.has(key):
+		# Laid by mix: the noise's lows are grime, its ridged highs thin scratches of worn steel, the middle leaves the
+		# surface as it is (a multiplied layer could only darken, and a near-black gun showed none of it).
+		var a := clampf(amount, 0.0, 1.0)
+		var ramp := Gradient.new()
+		ramp.set_color(0, Color(DETAIL_GRIME, DETAIL_GRIME, DETAIL_GRIME * 0.9, a * 0.6))
+		ramp.set_color(1, Color(DETAIL_WEAR, minf(1.0, a * 1.6)))
+		ramp.add_point(0.4, Color(DETAIL_GRIME, DETAIL_GRIME, DETAIL_GRIME, 0.0))
+		ramp.add_point(0.8, Color(DETAIL_WEAR, 0.0))
+		_detail_albedo[key] = _noise_map(_detail_noise(4127, DETAIL_FREQUENCY * 0.7, true), ramp, 0.0)
+	return _detail_albedo[key]
+
+
+static func _detail_normal_map() -> NoiseTexture2D:
+	if _detail_normal == null:
+		_detail_normal = _noise_map(_detail_noise(9151, DETAIL_FREQUENCY, true), null, 8.0)
+	return _detail_normal
+
+
+static func _wood_albedo_map() -> NoiseTexture2D:
+	if _wood_albedo == null:
+		var ramp := Gradient.new()
+		ramp.set_color(0, Color(0.52, 0.42, 0.36, 0.9))
+		ramp.set_color(1, Color(1.0, 0.96, 0.9, 0.9))
+		ramp.add_point(0.45, Color(0.8, 0.7, 0.62, 0.9))
+		_wood_albedo = _noise_map(_detail_noise(6173, DETAIL_FREQUENCY * 1.4, true), ramp, 0.0)
+	return _wood_albedo
+
+
+static func _wood_normal_map() -> NoiseTexture2D:
+	if _wood_normal == null:
+		_wood_normal = _noise_map(_detail_noise(6173, DETAIL_FREQUENCY * 1.4, true), null, 3.0)
+	return _wood_normal
+
+
+## The stretched copies [method _remapped_roughness] made, by source texture and channel (null: not readable).
+static var _remapped: Dictionary[String, Texture2D] = {}
+
+
+## [param source]'s [param channel] read back, its 10th to 90th percentile stretched into [constant MAPPED_ROUGH_LOW] to
+## [constant MAPPED_ROUGH_HIGH], as a one-channel texture made once per texture; null without one or when it cannot be read.
+static func _remapped_roughness(source: Texture2D, channel: int) -> Texture2D:
+	if source == null:
+		return null
+	var key := "%d|%d" % [source.get_instance_id(), channel]  # perf-lint: allow string_build once per surface, on equip
+	if not _remapped.has(key):
+		_remapped[key] = _remapped_copy(source, channel)
+	return _remapped[key]
+
+
+static func _remapped_copy(source: Texture2D, channel: int) -> Texture2D:
+	var read := source.get_image()
+	if read == null or read.is_empty():
+		return null
+	var image := read.duplicate() as Image  # perf-lint: allow alloc once per texture, the copy is kept
+	if image.is_compressed() and image.decompress() != OK:
+		return null
+	image.clear_mipmaps()
+	image.convert(Image.FORMAT_RGBA8)
+	var side := maxi(image.get_width(), image.get_height())
+	if side > MAPPED_ROUGH_SIZE:
+		image.resize(maxi(1, image.get_width() * MAPPED_ROUGH_SIZE / side), maxi(1, image.get_height() * MAPPED_ROUGH_SIZE / side),
+			Image.INTERPOLATE_BILINEAR)
+	var offset := channel if channel <= BaseMaterial3D.TEXTURE_CHANNEL_ALPHA else 0
+	var data := image.get_data()
+	var texels := image.get_width() * image.get_height()
+	var counts := PackedInt32Array()
+	counts.resize(256)
+	for at in texels:
+		counts[data[at * 4 + offset]] += 1
+	var low := _percentile(counts, texels / 10)
+	var high := _percentile(counts, texels * 9 / 10)
+	var lut := PackedByteArray()
+	lut.resize(256)
+	for value in 256:
+		var t := clampf(float(value - low) / float(maxi(high - low, 1)), 0.0, 1.0) if high > low else 0.5
+		lut[value] = roundi(lerpf(MAPPED_ROUGH_LOW, MAPPED_ROUGH_HIGH, t) * 255.0)
+	var out := PackedByteArray()
+	out.resize(texels)
+	for at in texels:
+		out[at] = lut[data[at * 4 + offset]]
+	var stretched := Image.create_from_data(image.get_width(), image.get_height(), false, Image.FORMAT_R8, out)
+	stretched.generate_mipmaps()
+	return ImageTexture.create_from_image(stretched)
+
+
+## The byte value below which [param below] of the counted texels lie.
+static func _percentile(counts: PackedInt32Array, below: int) -> int:
+	var seen := 0
+	for value in counts.size():
+		seen += counts[value]
+		if seen > below:
+			return value
+	return counts.size() - 1
 
 
 ## Multiplies [param by] (alpha 0 = none) into [param material]'s base colour, its texture kept: the view model's per-row

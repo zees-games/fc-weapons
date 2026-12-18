@@ -32,6 +32,17 @@ extends "aw_view_model_wall.gd"
 ## How many times that grain repeats per model unit.
 @export_range(0.5, 64.0, 0.5) var finish_grain_scale: float = 6.0
 
+## The weight of the fine detail layer every finished surface carries (see [method AwWeaponFinish.detail]): pitting and
+## scratches in its normal, faint grime in its colour, its own texture kept. 0 draws none, as before.
+@export_range(0.0, 1.0, 0.05) var finish_detail: float = 0.35
+
+## How many times that detail repeats per model unit.
+@export_range(1.0, 128.0, 0.5) var finish_detail_scale: float = 14.0
+
+## How many grain lines a wood-coloured moving part (`view_parts`, see [method AwWeaponFinish.wood]) holds per model unit
+## across its grain. 0 draws it flat, as before.
+@export_range(0.0, 400.0, 1.0) var finish_wood_grain: float = 70.0
+
 static var _view_materials: Dictionary = {}
 
 ## The held art's `view_tints` (imported material name -> Color multiplied into its base colour); set on equip, before the model's
@@ -61,14 +72,17 @@ static var _part_materials: Dictionary = {}
 
 ## [param view] (a view material) recoloured flat to [param colour], its normal and roughness kept: a moving part that
 ## must read apart from the gun it slides on.
-static func _part_material(view: Material, colour: Color) -> Material:
-	var key := "%d|%s" % [view.get_instance_id(), colour.to_html()]  # perf-lint: allow string_build once per surface, on equip
+## A wood-brown colour is drawn as grained wood ([param wood_grain] lines per model unit, 0 = flat).
+static func _part_material(view: Material, colour: Color, wood_grain: float = 0.0) -> Material:
+	var key := "%d|%s|%s" % [view.get_instance_id(), colour.to_html(), wood_grain]  # perf-lint: allow string_build once per surface, on equip
 	if not _part_materials.has(key):
 		var part := view.duplicate() as BaseMaterial3D
 		if part == null:
 			return view
 		part.albedo_texture = null
 		part.albedo_color = colour
+		if wood_grain > 0.0 and AwWeaponFinish.is_wood_colour(colour):
+			AwWeaponFinish.wood(part, wood_grain)
 		# Its own wall-free pass on the web, in its colour, toggled with the rest (the copied next_pass was the gun's).
 		if _reveal_passes.has(view):
 			var hidden := (_reveal_passes[view] as BaseMaterial3D).duplicate() as BaseMaterial3D
@@ -107,7 +121,7 @@ func _set_on_top(root: Node) -> void:
 			var part: Color = _view_parts.get(String(mesh.name), Color(0, 0, 0, 0))
 			for surface in mesh.mesh.get_surface_count():
 				var view := _view_material(mesh.get_active_material(surface))
-				mesh.set_surface_override_material(surface, _part_material(view, part) if part.a > 0.0 else view)
+				mesh.set_surface_override_material(surface, _part_material(view, part, finish_wood_grain if finish_materials else 0.0) if part.a > 0.0 else view)
 		elif mesh.material_override is BaseMaterial3D:
 			(mesh.material_override as BaseMaterial3D).disable_receive_shadows = true
 
@@ -120,9 +134,9 @@ func _view_material(source: Material) -> Material:
 	var source_name := String(source.resource_name) if source != null else ""
 	var tint: Color = _view_tints.get(source_name, Color(0, 0, 0, 0))
 	var regions: Array = _view_regions.get(source_name, [])  # perf-lint: allow untyped_array the row's plain data
-	var key := "%d|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s" % [source.get_instance_id() if source != null else 0, finish_materials,  # perf-lint: allow string_build once per surface, on equip
+	var key := "%d|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s" % [source.get_instance_id() if source != null else 0, finish_materials,  # perf-lint: allow string_build once per surface, on equip
 		finish_metal, finish_metal_roughness, finish_polymer_roughness, finish_wood_roughness, finish_lift, _reveal, tint.to_html(), regions,
-		finish_grain, finish_grain_scale]
+		finish_grain, finish_grain_scale, finish_detail, finish_detail_scale]
 	if _view_materials.has(key):
 		return _view_materials[key]
 	var material: Material = (source as StandardMaterial3D).duplicate() \
@@ -135,6 +149,7 @@ func _view_material(source: Material) -> Material:
 			AwWeaponFinish.apply(base, finish_metal, finish_metal_roughness,
 				finish_polymer_roughness, finish_wood_roughness, finish_lift)
 			AwWeaponFinish.grain(base, finish_grain, finish_grain_scale)
+			AwWeaponFinish.detail(base, finish_detail, finish_detail_scale)
 		AwWeaponFinish.tint(base, tint)
 		AwWeaponFinish.paint_regions(base, regions)
 		if _reveal and base.next_pass == null:

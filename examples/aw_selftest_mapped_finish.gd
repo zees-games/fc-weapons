@@ -63,6 +63,7 @@ func run() -> void:
 	_world_view_same_housing()
 	_view_tone_floor()
 	_grain()
+	_judged_detail()
 	_quad_world_matte()
 	suite._end()
 
@@ -314,9 +315,10 @@ func _quad_world_matte() -> void:
 			art.world_matte >= 0.0 and art.world_matte <= METAL)
 
 
-## Bare metal and wood carry a fine grain (roughness and normal noise, item 4 "weapon material flat"): a flat-coloured
+## Bare metal, wood and polymer carry a fine grain (roughness and normal noise, item 4 "weapon material flat"): a flat-coloured
 ## "Metal" or "Wood" gets it in the model's own space and its roughness never dips below the factor's
-## `1 - amount`; polymer and a textured surface are left alone, as triplanar mapping would move their base texture.
+## `1 - amount`; polymer gets a finer share of it (a flat-black grip read as a cut-out, FC judge rm14); a textured surface is
+## left alone, as triplanar mapping would move its base texture.
 func _grain() -> void:
 	var amount := 0.35
 	var metal := StandardMaterial3D.new()
@@ -335,6 +337,90 @@ func _grain() -> void:
 	textured.albedo_texture = PlaceholderTexture2D.new()
 	var none := StandardMaterial3D.new()
 	none.resource_name = "Wood"
-	suite._check("polymer, a textured surface and a zero amount get no grain",
-			not AwWeaponFinish.grain(polymer, amount, 6.0) and not AwWeaponFinish.grain(textured, amount, 6.0)
-			and not AwWeaponFinish.grain(none, 0.0, 6.0) and not textured.uv1_triplanar)
+	suite._check("polymer gets a finer grain (normal %.2f under metal's %.2f); a textured surface and a zero amount get none"
+			% [polymer.normal_scale if AwWeaponFinish.grain(polymer, amount, 6.0) else -1.0, metal.normal_scale],
+			polymer.roughness_texture != null and polymer.normal_scale > 0.0 and polymer.normal_scale < metal.normal_scale
+			and not AwWeaponFinish.grain(textured, amount, 6.0) and not AwWeaponFinish.grain(none, 0.0, 6.0) and not textured.uv1_triplanar)
+
+
+## Every surface of each judged gun's first-person model, made as [AwViewModel] makes it (finish, grain, detail at the
+## defaults), carries a normal map or a detail normal and a roughness that is not one constant: a generated noise, or a
+## texture whose 10th and 90th percentiles differ. The judged guns read as flat-shaded prototype slabs (smg, lmg, revolver,
+## shotgun, launcher, rifle; FC judge rm14), their own roughness maps dropped for 0.55 and no detail on any surface. Glass and
+## a material the finish does not know (a colour atlas) are counted apart. The shotgun's wood-brown pump (`view_parts`) is
+## drawn as grained wood (its detail layer the wood map, no metal), not a flat orange-brown block (rm14).
+func _judged_detail() -> void:
+	var flat := ""
+	var surfaces := 0
+	var guns := 0
+	var wood := false
+	var view_model := AwViewModel.new()
+	for id: StringName in AwWeaponArt.WEAPONS:
+		if not id in JUDGED:
+			continue
+		var row := AwWeaponArt.row_of(id)
+		var scene := load(str(row.get("model", ""))) as PackedScene if ResourceLoader.exists(str(row.get("model", ""))) else null
+		if scene == null:
+			continue
+		guns += 1
+		var parts := row.get("view_parts", {}) as Dictionary
+		var root := scene.instantiate()
+		for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+			if mesh.mesh == null:
+				continue
+			for i in mesh.mesh.get_surface_count():
+				var source := mesh.mesh.surface_get_material(i) as BaseMaterial3D
+				if source == null:
+					continue
+				var kind := AwWeaponFinish.kind_of(source.resource_name)
+				if kind == AwWeaponFinish.GLASS or (kind == &"" and source.metallic_texture == null):
+					continue
+				var drawn := source.duplicate() as BaseMaterial3D
+				AwWeaponFinish.apply(drawn, METAL, 0.38, 0.6, 0.85, 1.4)
+				AwWeaponFinish.grain(drawn, view_model.finish_grain, view_model.finish_grain_scale)
+				AwWeaponFinish.detail(drawn, view_model.finish_detail, view_model.finish_detail_scale)
+				var part: Color = parts.get(String(mesh.name), Color(0, 0, 0, 0))
+				if AwWeaponFinish.is_wood_colour(part):
+					AwWeaponFinish.wood(drawn, view_model.finish_wood_grain)
+					wood = wood or (id == &"shotgun" and drawn.metallic == 0.0 and drawn.detail_enabled and drawn.detail_albedo != null)
+				surfaces += 1
+				var normal := drawn.normal_enabled and (drawn.normal_texture != null or (drawn.detail_enabled and drawn.detail_normal != null))
+				var spread := roughness_spread(drawn)
+				if not normal or spread < ROUGH_SPREAD_MIN:
+					flat += " %s/%s(n%s r%.2f)" % [id, source.resource_name, normal, spread]
+		root.free()
+	view_model.free()
+	suite._check("every surface of the %d judged guns carries a normal or detail normal and a roughness spread of at least %.2f (%d surfaces; flat:%s)"
+			% [JUDGED.size(), ROUGH_SPREAD_MIN, surfaces, flat], guns == JUDGED.size() and surfaces >= JUDGED.size() and flat == "")
+	suite._check("the shotgun's wood-brown pump is drawn as grained wood with no metal (%s)" % wood, wood)
+
+
+## The least spread a judged surface's roughness may have (90th minus 10th percentile, see [method roughness_spread]).
+const ROUGH_SPREAD_MIN := 0.04
+
+
+## How far [param material]'s drawn roughness varies: 1.0 for a generated noise (varied by construction; it is made on a
+## thread, so not read back here), else the factor times the 90th minus the 10th percentile of its map; 0 with no map.
+static func roughness_spread(material: BaseMaterial3D) -> float:
+	var texture := material.roughness_texture
+	if texture == null:
+		return 0.0
+	if texture is NoiseTexture2D:
+		return 1.0
+	var image := texture.get_image()
+	if image == null:
+		return 0.0
+	image = image.duplicate() as Image
+	if image.is_compressed():
+		var _err := image.decompress()
+	image.convert(Image.FORMAT_RGBA8)
+	image.resize(32, 32, Image.INTERPOLATE_BILINEAR)
+	var values: Array[float] = []
+	var channel := int(material.roughness_texture_channel)
+	for y in 32:
+		for x in 32:
+			var c := image.get_pixel(x, y)
+			var v: float = [c.r, c.g, c.b, c.a, (c.r + c.g + c.b) / 3.0][channel]
+			values.append(v)
+	values.sort()
+	return material.roughness * (values[values.size() * 9 / 10] - values[values.size() / 10])

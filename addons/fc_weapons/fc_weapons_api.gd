@@ -146,7 +146,11 @@ extends RefCounted
 #     about 2000 quads that never went back (client memory +11 MB/min in a long match). Additive.
 # 70: AwWorldModel.carry_class() names a rocket launcher (sound class "launcher") &"launcher", gs-player-char 112's own class,
 #     so a game can shoulder it apart from the minigun's hip carry (an older gs-player-char reads it as &"heavy"). Additive.
-const LEVEL := 70
+# 71: AwViewModel.finish_detail / finish_detail_scale / finish_wood_grain and AwWeaponFinish.detail() / wood() / is_wood_colour():
+#     every finished view surface carries a model-space detail normal and grime (its own texture kept), a mapped material keeps
+#     its own roughness map stretched into [0.5, 0.92] instead of one constant, polymer takes grain, and a wood-brown moving part
+#     is drawn as grained wood (FC judge rm14, "flat-shaded prototype slabs"). Additive.
+const LEVEL := 71
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,
