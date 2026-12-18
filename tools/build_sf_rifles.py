@@ -5,7 +5,8 @@ Recipes below give the source frame: which axis the muzzle points along, the gri
 length in metres, and which source meshes make each node (unlisted meshes go to `body`, `drop` is left out). A source that
 welds parts into one mesh lists it in `loose`: it is cut into its loose pieces, and a piece wholly inside a `boxes` box (source
 units, min and max corners) goes to that box's node, or is left out when the node is `drop`.
-Nodes, origins all at the model origin: body, magazine (the row's `mag_node`), bolt (the row's `bolt_node`).
+Nodes, origins all at the model origin: body, magazine (the row's `mag_node`), bolt (the row's `bolt_node`), and any other
+box's node (static, like body).
 Frame written: muzzle -Z, up +Y, origin at the top of the pistol grip, the same as every other model in the pack."""
 import bpy, sys, math
 from mathutils import Matrix, Vector
@@ -49,9 +50,11 @@ RECIPES = {
 		'loose': ('Object_4',), 'boxes': {'shotgunpomp': ((-0.3, 1.38, 0.0), (0.3, 3.42, 0.6))}},
 	# FN SPR A3G by 8sianDude (CC-BY-4.0). Source: Z up, muzzle +Y, 9.57 units; 1.14 m real. The scope stays on the body (its own
 	# glass and rings). The spare magazine, the rounds and the display plate are left out; the bolt handle and the bolt body are the
-	# 'bolt' part (the loose island boxes below).
+	# 'bolt' part (the loose island boxes below). The trigger lies inside the bolt box, so its own box comes first: cut into the
+	# bolt it swung out with the lifted handle (owner footage 2026-12-17).
 	'marksman': {'length': 1.14, 'muzzle': '+Y', 'grip': (0.0, -2.3, 0.8), 'drop': ('Object_5',), 'loose': ('Object_6',),
-		'boxes': {'bolt': ((-0.05, -1.7, 0.5), (0.6, -1.3, 1.25)), 'drop': ((-1.0, -10.0, -1.0), (1.0, 10.0, 0.25))}},
+		'boxes': {'trigger': ((-0.09, -1.72, 0.45), (0.09, -1.41, 0.76)), 'bolt': ((-0.05, -1.7, 0.5), (0.6, -1.3, 1.25)),
+			'drop': ((-1.0, -10.0, -1.0), (1.0, 10.0, 0.25))}},
 	# M-134 minigun by Nik Vega (CC-BY-4.0). Source: skinned, Z up, muzzle -Y, 0.94 m. Armature applied; the bone-shape sphere is left out.
 	'minigun': {'length': 0.94, 'muzzle': '-Y', 'grip': (0.0, 0.115, 0.237), 'drop': ('Icosphere',)},
 	# Monster Hunter's .666 revolver by Mateusz Wolinski (CC-BY-4.0). Source: Z up, muzzle -X, 1005 units; 0.32 m real. The rosary
