@@ -512,8 +512,8 @@ func advance(delta: float) -> void:
 	var grown := _regrown(_action_hides, _action)
 	if grown < 1.0:
 		turn = turn.scaled(Vector3.ONE * grown)
-	if _reload_blend > 0.0:
-		var share := smoothstep(0.0, 1.0, _reload_blend * _reload_pose_share())
+	if _reload_blend > 0.0 and _carry == null:
+		var share := smoothstep(0.0, 1.0, _reload_blend)
 		moved += RELOAD_DIP * share
 		turn = turn * Basis.from_euler(RELOAD_TURN * share * (PI / 180.0))
 
@@ -549,7 +549,7 @@ func _hold_natively(acting: bool, looking: bool, looked: Array[Vector3]) -> Tran
 		sprint_offset = carry[0]
 		sprint_degrees = carry[1]
 	return _hold_native.call(&"hold", acting, _action, looking, looked[0], looked[1],  # perf-lint: allow dynamic_call GSSimWorldHold is made through ClassDB (optional library)
-		_reload_blend * _reload_pose_share(), _rest(), sprint, sprint_offset, sprint_degrees,
+		_reload_blend if _carry == null else 0.0, _rest(), sprint, sprint_offset, sprint_degrees,
 		_wall_amount * wall_tilt_per_m, _kick + _wall_amount)
 
 
@@ -614,7 +614,7 @@ func _post_row(via: Variant, looked: Array[Vector3], posed: bool) -> void:
 		_hold_row[6] = degrees.x
 		_hold_row[7] = degrees.y
 		_hold_row[8] = degrees.z
-		_hold_row[9] = _reload_blend * _reload_pose_share()
+		_hold_row[9] = _reload_blend if _carry == null else 0.0
 		_hold_row[10] = _sprint if _art != null else 0.0
 		_hold_row[11] = _wall_amount * wall_tilt_per_m
 		_hold_row[12] = _kick + _wall_amount
@@ -645,6 +645,7 @@ static func _key_rows(keys: Array) -> PackedFloat64Array:  # perf-lint: allow un
 
 ## The frame's end on either path: the magazine follows the hand, and goes back into the gun once the reload is over.
 func _finish_frame() -> void:
+	_carry_reload_pose()
 	_move_magazine()
 	_move_round()
 	if _mag != null and _reload_blend <= 0.0 and not _reloading:
@@ -688,13 +689,20 @@ func _move_magazine() -> void:
 	_mag.global_transform = Transform3D(turn * g.basis, centre + turn * (g.origin - centre))
 
 
-## How much of the reload dip and turn a gun gets: all of it in the hand's own hold, a modest share when the person's carry holds it (a shouldered
-## launcher stayed up on the shoulder through its whole reload, FC judge rm14 launcher D1).
-const CARRY_RELOAD_SHARE := 0.6
+## A carried gun's reload pose (the person's carry holds the gun): lowered off the shoulder and rolled a little about its own barrel, with no
+## pitch. The hand's own reload turn pitches the muzzle down about the grip, which lifts the rear: a launcher's flared bell went up onto
+## the head (FC judge rm14 launcher D3). Added after the hold on either path, so the native and the script hold stay the same.
+const CARRY_RELOAD_DIP := Vector3(0.0, -0.06, 0.02)
+const CARRY_RELOAD_ROLL := 20.0
 
 
-func _reload_pose_share() -> float:
-	return 1.0 if _carry == null else CARRY_RELOAD_SHARE
+func _carry_reload_pose() -> void:
+	if _carry == null or _reload_blend <= 0.0 or _holder == null:
+		return
+	var share := smoothstep(0.0, 1.0, _reload_blend)
+	_holder.transform = Transform3D(
+		_holder.transform.basis * Basis(Vector3(0.0, 0.0, 1.0), deg_to_rad(CARRY_RELOAD_ROLL) * share),
+		_holder.transform.origin + CARRY_RELOAD_DIP * share)
 
 
 ## Reload styles whose round is carried to the gun in the support hand and shown to a watcher.

@@ -4,11 +4,23 @@ extends RefCounted
 ## (an LMG at the hip, 1.9 m from a far eye, had them sent ahead of the head), a launcher reloaded in a watcher's view shows its
 ## rocket at the support hand, and a rifle pressed to a wall is pulled back off it.
 
-const CHECKS := 8
+const CHECKS := 14
 const NEAR := 0.03
+
+class Carry extends RefCounted:
+	var reloading := false
+	var switching := false
+
+	func set_class(_kind: Variant) -> void:
+		pass
+
+	func fired() -> void:
+		pass
+
 
 class Person extends Node3D:
 	var sprint_blend := 0.0
+	var carry: Variant = null
 
 	func swing(_which: StringName) -> void:
 		pass
@@ -86,6 +98,28 @@ func run() -> void:
 		held.advance(1.0 / 60.0)
 	suite._check("and it is gone once the reload ends", held._round == null or not held._round.visible)
 	person.free()
+	# A carried launcher's reload keeps its rear end off the head: it is never higher than at rest, and moves little a frame.
+	made = _model(&"launcher")
+	person = made[0]
+	held = made[1]
+	person.carry = Carry.new()
+	held.advance(1.0 / 60.0)
+	held.advance(1.0 / 60.0)
+	var rear_rest := held._holder.global_transform * Vector3(0.0, 0.0, 0.9)
+	held.on_reloading(true)
+	var rise := -1.0
+	var step := 0.0
+	var last := rear_rest
+	for i in int(held._cycle_seconds() * 60.0):
+		held.advance(1.0 / 60.0)
+		var rear := held._holder.global_transform * Vector3(0.0, 0.0, 0.9)
+		rise = maxf(rise, rear.y - rear_rest.y)
+		step = maxf(step, rear.distance_to(last))
+		last = rear
+	suite._check("the carried launcher is dipped, not just posed (carry %s)" % [held._carry != null], held._carry != null)
+	suite._check("its rear end never rises over its rest height through the reload (max rise %.3f m; rm14 launcher D3, the bell onto the head)" % rise, rise <= 0.005)
+	suite._check("and the pose moves at most 0.02 m a frame (%.4f m)" % step, step <= 0.02)
+	person.free()
 	# A rifle with a wall 0.35 m in front of the grip.
 	made = _model(&"rifle")
 	person = made[0]
@@ -106,5 +140,11 @@ func run() -> void:
 	var muzzle_z := held.muzzle_transform().origin.z
 	suite._check("a rifle with a wall 0.3 m ahead is pulled back (pull %.2f m, muzzle z %.2f -> %.2f)" % [held.wall_amount(), before, muzzle_z], held.wall_amount() > 0.05)
 	suite._check("and its muzzle stays out of the wall (muzzle z %.3f, wall face z %.3f)" % [muzzle_z, face], muzzle_z >= face - 0.02)
+	var rifle_eye := Vector3(0.0, 0.3, 0.3)
+	held._shot_eye = rifle_eye
+	held._shot_aim = Vector3(0.0, 0.0, -1.0)
+	var origin := held.shot_transform().origin
+	suite._check("a wall-pulled rifle's tracer and flash start at its drawn muzzle (off %.3f m)" % origin.distance_to(held.muzzle_transform().origin),
+		origin.distance_to(held.muzzle_transform().origin) < NEAR)
 	person.free()
 	suite._end()
