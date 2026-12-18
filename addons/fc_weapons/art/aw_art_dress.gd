@@ -119,6 +119,7 @@ static func _world(art: AwWeaponVisual, row: Dictionary) -> void:
 	# The first-person copy's tints ride along here: one row, both models' colour read together.
 	art.view_tints = (row.get("view_tints", {}) as Dictionary).duplicate()
 	art.view_regions = (row.get("view_regions", {}) as Dictionary).duplicate(true)
+	art.view_parts = (row.get("view_parts", {}) as Dictionary).duplicate()
 
 
 ## The row's zoom, scope look, arc on the way to the sight and own draw, from its `view`.
