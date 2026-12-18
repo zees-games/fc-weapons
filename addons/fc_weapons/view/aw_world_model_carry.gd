@@ -119,8 +119,13 @@ func _cast_wall(space: PhysicsDirectSpaceState3D, from: Vector3, forward: Vector
 			query.exclude = _wall_exclude
 			_wall_exclude_grown = true
 			continue
-		return wall_pull(from.distance_to(found["position"]), length, WALL_ARM, WALL_MARGIN, wall_max_pull)
+		return wall_pull(from.distance_to(found["position"]), length, WALL_ARM, WALL_MARGIN, wall_cap())
 	return 0.0
+
+
+## The largest pull the probe answers: [member carry_wall_max_pull] while a person's carry poses the gun, else [member wall_max_pull].
+func wall_cap() -> float:
+	return maxf(wall_max_pull, carry_wall_max_pull) if _carry != null else wall_max_pull
 
 
 ## The pull-back now, for a suite and a tool.

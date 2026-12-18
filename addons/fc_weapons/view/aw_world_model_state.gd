@@ -32,6 +32,10 @@ const RECOIL_SHARE := 0.35
 @export_flags_3d_physics var wall_mask: int = 0xFFFFFFFF
 ## Furthest the gun is pulled back, in metres.
 @export_range(0.0, 1.0, 0.01) var wall_max_pull: float = 0.3
+## Furthest pull handed to a person's carry (gs-player-char's carry.wall_pull), in metres: the carry draws the hand back about
+## 0.27 m and raises the muzzle for the rest, so the 0.3 cap of a bare model left a bot pressed to a block 4 degrees of raise and
+## the barrel buried in the block (FC judge 2026-12-17, dm_atrium tdm). Enough here for the high port's full 60 degrees.
+@export_range(0.0, 2.0, 0.01) var carry_wall_max_pull: float = 0.7
 ## Degrees the muzzle drops per metre of pull-back.
 @export_range(0.0, 400.0, 1.0) var wall_tilt_per_m: float = 150.0
 ## Smoothing rate of the response, per second.

@@ -244,7 +244,7 @@ func _wall_exclusions() -> void:
 	held._wall_from = Vector3.INF
 	pull = held._probe_wall()
 	var face := (hand - forward * AwWorldModel.WALL_ARM).distance_to(wall.global_position) - flat.z * 0.5
-	var want := AwWorldModel.wall_pull(face, length, AwWorldModel.WALL_ARM, AwWorldModel.WALL_MARGIN, held.wall_max_pull)
+	var want := AwWorldModel.wall_pull(face, length, AwWorldModel.WALL_ARM, AwWorldModel.WALL_MARGIN, held.wall_cap())
 	suite._check("a character in front of a wall is passed and the wall pulls the gun (pull %.4f, want %.4f)" % [pull, want],
 		want > 0.0 and absf(pull - want) < 0.001)
 	wall.free()

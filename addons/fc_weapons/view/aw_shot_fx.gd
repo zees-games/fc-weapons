@@ -539,9 +539,11 @@ func _animate(fx: Dictionary, node: Node3D, through: float) -> void:
 			var total := from.distance_to(to)
 			var head := minf(total, total * through * 1.15 + length * 0.5)
 			var tail := maxf(0.0, head - length)
-			var mid := from.lerp(to, ((head + tail) * 0.5) / maxf(0.001, total))
-			var span := maxf(0.001, head - tail)
-			_place_along(node, mid, to - from, span, _screen_width(mid, float(fx["width"])))
+			var dir := (to - from) / maxf(0.001, total)
+			var tail_at := from + dir * tail
+			var head_at := from + dir * maxf(head, tail + 0.001)
+			# A camera-facing ribbon from tail to head; the width in metres is the pixel width the shader holds (2 to 4 px).
+			_place_ribbon(node, tail_at, head_at, _screen_width(tail_at.lerp(head_at, 0.5), float(fx["width"])))
 		&"beam", &"petal":
 			_follow(fx, node)
 			_retether(fx, node)
@@ -681,7 +683,7 @@ func _tracer(from: Vector3, to: Vector3, weapon_class: StringName = &"", follow:
 	if total < 0.05:
 		return
 
-	var node := _mesh(_streak_mesh(), _tracer_mat())
+	var node := _mesh(_quad_mesh(), _tracer_mat())
 	# The time it takes to cross is fixed rather than physical: a real round crosses a room
 	# in a few milliseconds, which is no frames at all. A fifteenth of a second is two to
 	# eight frames, which is enough to be seen and short enough to read as fast.
@@ -693,7 +695,7 @@ func _tracer(from: Vector3, to: Vector3, weapon_class: StringName = &"", follow:
 	if follow.is_valid():
 		fx["follow"] = follow
 	_add(node, fx)
-	_place_along(node, from, to - from, 0.001, 0.001)
+	_place_ribbon(node, from, from.lerp(to, 0.002 / total), 0.001)
 
 
 func _impact(

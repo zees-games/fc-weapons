@@ -3,7 +3,7 @@ extends Node3D
 ## Shared meshes and materials of AwShotFx, built once; split out for file size.
 
 ## Materials shared by every carrier's effects, built once.
-static var _tracer_material: StandardMaterial3D = null
+static var _tracer_material: ShaderMaterial = null
 static var _beam_material: StandardMaterial3D = null
 static var _rail_material: ShaderMaterial = null
 static var _flash_material: StandardMaterial3D = null
@@ -88,9 +88,20 @@ static func _glow(colour: Color, billboard: bool, additive: bool) -> StandardMat
 	return m
 
 
-static func _tracer_mat() -> StandardMaterial3D:
+## A round's tracer: the Rail Rifle's camera-facing ribbon ([constant RAIL_SHADER]) in amber, 2 to 4 px wide with no ripple, so it reads as a
+## thin round streak from any side. The lit box it replaced drew a flat slab with hard edges, seen side-on in first person (FC judge
+## 2026-12-17, fc-avatar-footage-parts-1).
+static func _tracer_mat() -> ShaderMaterial:
 	if _tracer_material == null:
-		_tracer_material = _glow(Color(1.0, 0.86, 0.52, 0.95), false, true)
+		var shader := Shader.new()
+		shader.code = RAIL_SHADER
+		_tracer_material = ShaderMaterial.new()
+		_tracer_material.shader = shader
+		_tracer_material.set_shader_parameter(&"glow_colour", Color(1.0, 0.62, 0.22))
+		_tracer_material.set_shader_parameter(&"core_colour", Color(1.0, 0.93, 0.74))
+		_tracer_material.set_shader_parameter(&"min_px", 2.0)
+		_tracer_material.set_shader_parameter(&"max_px", 4.0)
+		_tracer_material.set_shader_parameter(&"ripple", 0.0)
 	return _tracer_material
 
 
@@ -149,6 +160,8 @@ uniform vec4 glow_colour : source_color = vec4(0.30, 0.72, 1.0, 1.0);
 uniform vec4 core_colour : source_color = vec4(0.88, 0.97, 1.0, 1.0);
 uniform float min_px = 4.0;
 uniform float max_px = 12.0;
+// How far the glow pulses down the beam; a tracer sets 0.
+uniform float ripple = 0.22;
 varying float span;
 
 void vertex() {
@@ -180,8 +193,8 @@ void fragment() {
 	float glow = exp(-d * d * 4.0) * (1.0 - d);
 	float core = 1.0 - smoothstep(0.0, 0.24, d);
 	float from_muzzle = UV.y * span;
-	float ripple = 0.78 + 0.22 * sin(from_muzzle * 9.0 - TIME * 60.0);
-	ALBEDO = glow_colour.rgb * glow * ripple + core_colour.rgb * core * 1.3;
+	float pulse = 1.0 - ripple + ripple * sin(from_muzzle * 9.0 - TIME * 60.0);
+	ALBEDO = glow_colour.rgb * glow * pulse + core_colour.rgb * core * 1.3;
 	ALPHA *= clamp(max(glow, core), 0.0, 1.0) * smoothstep(0.0, 0.05, from_muzzle);
 }
 """
