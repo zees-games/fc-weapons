@@ -16,6 +16,7 @@ static var _flash_world_material: StandardMaterial3D = null
 static var _petal_world_material: StandardMaterial3D = null
 static var _mist_material: StandardMaterial3D = null
 static var _smoke_material: StandardMaterial3D = null
+static var _backblast_material: StandardMaterial3D = null
 static var _mark_material: StandardMaterial3D = null
 static var _brass_material: StandardMaterial3D = null
 static var _hull_material: StandardMaterial3D = null
@@ -295,6 +296,15 @@ static func _smoke_mat() -> StandardMaterial3D:
 		# 2026-12-16). The spark's halo thins from the centre out, which is how smoke looks.
 		_smoke_material.albedo_texture = _spark_disc()
 	return _smoke_material
+
+
+## A rocket's backblast: the smoke's soft disc, denser and darker. At the smoke's 0.4 alpha four 0.3 m puffs behind the tube
+## were not seen at all from behind or beside the shooter (FC judge, launcher D8, lane B3 2026-12-18).
+static func _backblast_mat() -> StandardMaterial3D:
+	if _backblast_material == null:
+		_backblast_material = _glow(Color(0.5, 0.48, 0.45, 0.75), true, false)
+		_backblast_material.albedo_texture = _spark_disc()
+	return _backblast_material
 
 
 ## A soft dark disc laid on the surface, not a billboard. Mixed, not added: added black is
