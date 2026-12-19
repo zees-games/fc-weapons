@@ -4,7 +4,6 @@ extends "aw_selftest_sight.gd"
 ## the provider's contract, the pack's own weapon definitions, and a base art dressed by role.
 ## What it cannot see is how they look: tools/screenshot.sh in game-fatal-contact renders the hands.
 
-const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
 const CHECKS := 1217
@@ -23,14 +22,29 @@ func _ready() -> void:
 	print("fc-weapons self-test")
 	# The idle breath moves every pose a little; the motion checks below measure exact positions.
 	AwWeaponPose.breathing = false
+	await _load_checks()
+	await _sound_checks()
+	await _scope_checks()
+	await _clip_checks()
+	await _art_checks()
+	await _gear_checks()
+	await _state_checks()
+
+
+## Models, downloads, imports, spans, the provider and the sound tables.
+func _load_checks() -> void:
 	_models()
 	_download_groups()
 	_no_uid_loads()
 	_import_markers()
-	_spans()
+	preload("aw_selftest_spans.gd").new(self).run()
 	_provider()
 	_sound_classes()
 	_sound_coverage()
+
+
+## What the weapons sound like when fired, handled and played back, then the defs, feel and dress.
+func _sound_checks() -> void:
 	preload("aw_selftest_fire_sounds.gd").new(self).run()
 	preload("aw_selftest_handling_sounds.gd").new(self).run()
 	preload("aw_selftest_playback.gd").new(self).run()
@@ -41,6 +55,10 @@ func _ready() -> void:
 	await _fire_fx()
 	await preload("aw_selftest_shot_aim.gd").new(self).run()
 	await preload("aw_selftest_world_flash.gd").new(self).run()
+
+
+## Own sights, the scope's body, glass and alignment, then the reload cues.
+func _scope_checks() -> void:
 	_own_sights()
 	_scope_hides_gun()
 	_scope_modes()
@@ -52,12 +70,20 @@ func _ready() -> void:
 	preload("aw_selftest_reload.gd").new(self).cues()
 	preload("aw_selftest_reload.gd").new(self).case_sizes()
 	preload("aw_selftest_reload.gd").new(self).drop_charge()
+
+
+## Floor, near-plane, eye and effect-pool clips, then the previews.
+func _clip_checks() -> void:
 	await _floor_clip()
 	await _near_plane_clip()
 	await preload("aw_selftest_body_off_eye.gd").new(self).run()
 	await _shot_fx_pool()
 	await _fx_pool()
 	await _previews()
+
+
+## Late art, arms, hands, forearms and the mapped finish.
+func _art_checks() -> void:
 	preload("aw_selftest_late_art.gd").new(self).run()
 	preload("aw_selftest_arm_slim.gd").new(self).run()
 	preload("aw_selftest_sidearm_hands.gd").new(self).run()
@@ -71,6 +97,10 @@ func _ready() -> void:
 	preload("aw_selftest_hip_cover.gd").new(self).run()
 	preload("aw_selftest_mapped_finish.gd").new(self).run()
 	_arm_look()
+
+
+## Grenades, rockets, attachments, catalogues and the pack's own assets.
+func _gear_checks() -> void:
 	_grenades()
 	_rockets()
 	_attachments()
@@ -87,6 +117,10 @@ func _ready() -> void:
 	_idle_sleep()
 	_mark_fade()
 	_person_carry()
+
+
+## Born-asleep, marks, person carry and the world holds, then equip, idle and the tail.
+func _state_checks() -> void:
 	preload("aw_selftest_world_inspect.gd").new(self).run()
 	await preload("aw_selftest_wall_bound.gd").new(self).run()
 	await preload("aw_selftest_hidden_overlay.gd").new(self).run()
@@ -117,56 +151,6 @@ func _native_spread() -> void:
 	AwWeaponRig.native_spread = was
 	_check("native_spread_active() is the switch and gs-sim's class together",
 		on == ClassDB.class_exists(&"GSSimWeaponSpread") and not off)
-	_end()
-
-
-## The hand spans of every model (IronSight.spans: bare faces and one TriangleMesh) equal the per-triangle
-## ray tests (IronSight.span) they replaced, which cost 60-400 ms a weapon of GDScript at load.
-func _spans() -> void:
-	_begin("hand spans, fast against reference")
-	var holder := Node3D.new()
-	add_child(holder)
-	var worst := 0.0
-	var compared := 0
-	var mismatched := PackedStringArray()
-	var ref_usec := 0
-	var fast_usec := 0
-	var all := AwWeaponArt.weapon_rows("")
-	for role: StringName in all:
-		var scene := load(str((all[role] as Dictionary)["model"])) as PackedScene
-		if scene == null:
-			continue
-		var model := scene.instantiate() as Node3D
-		holder.add_child(model)
-		var forward := Vector3(0, 0, -1)
-		var fractions := [0.62, 0.30]
-		var t0 := Time.get_ticks_usec()
-		var tris := IronSight.triangles_of(model, holder)
-		var want: Array = []
-		for fraction: float in fractions:
-			want.append(IronSight.span(model, holder, forward, fraction, tris))
-		var t1 := Time.get_ticks_usec()
-		var got := IronSight.spans(IronSight.faces_of(model, holder), forward, fractions)
-		var t2 := Time.get_ticks_usec()
-		ref_usec += t1 - t0
-		fast_usec += t2 - t1
-		for k in fractions.size():
-			var a: Dictionary = want[k]
-			var b: Dictionary = got[k]
-			compared += 1
-			if a.is_empty() != b.is_empty():
-				mismatched.append("%s[%d] empty %s vs %s" % [role, k, a.is_empty(), b.is_empty()])
-				continue
-			for key in a:
-				var d := absf(float(a[key]) - float(b[key]))
-				worst = maxf(worst, d)
-				if d > 0.0001:
-					mismatched.append("%s[%d].%s %f vs %f" % [role, k, key, a[key], b[key]])
-		holder.remove_child(model)
-		model.free()
-	holder.queue_free()
-	print("  spans: %d compared, worst difference %.7f m, reference %d ms, fast %d ms" % [compared, worst, ref_usec / 1000, fast_usec / 1000])
-	_check("hand spans: %d compared, none differs (%s)" % [compared, ", ".join(mismatched)], compared > 20 and mismatched.is_empty())
 	_end()
 
 
