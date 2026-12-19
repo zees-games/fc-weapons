@@ -547,6 +547,6 @@ func _dispose(node: Node) -> void:
 ## A case's throw (before its speed): out of the port, up by the profile's lift and a little back. A first-person case barely comes
 ## back toward the eye, and `fp_up` (a profile's) throws it out and down: a belt-fed gun's cases fall from under the receiver;
 ## thrown up they hung beside the muzzle in every frame of a long burst (real-match judge rm11-rm13, lmg D2).
-func _case_throw(profile: Dictionary, out: Vector3, up: Vector3, back: Vector3) -> Vector3:
+func _case_throw(profile: Dictionary, out: Vector3, up: Vector3, back: Vector3) -> Vector3:  # perf-lint: allow untyped_array profile rows are loose data
 	var lift: Vector2 = profile.get("fp_up", Vector2(0.5, 0.9)) if first_person else Vector2(0.5, 0.9)
 	return out + up * randf_range(lift.x, lift.y) + back * randf_range(0.0, 0.08 if first_person else 0.35)

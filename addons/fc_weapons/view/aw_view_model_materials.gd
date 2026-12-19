@@ -93,7 +93,7 @@ static func _part_material(view: Material, colour: Color, wood_grain: float = 0.
 		_part_materials[key] = part
 	return _part_materials[key]
 
-static var _view_sources: Array = []
+static var _view_sources: Array[Material] = []
 
 ## Where the wall-free pass cannot run (the web), the gun is drawn again where the world hid it. Set in _ready.
 var _reveal: bool = false

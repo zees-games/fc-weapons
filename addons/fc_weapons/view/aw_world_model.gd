@@ -710,7 +710,25 @@ const ROUND_STYLES: Array[StringName] = [&"rocket_muzzle", &"rear_tube"]
 const ROUND_FROM := 0.25
 const ROUND_TO := 0.7
 var _round: Node3D = null
+var _round_art: AwWeaponVisual = null
 var _round_part := &""
+
+
+## Builds the reload round when there is none or the art's changed (once per equip, not per frame); false when it has no part.
+func _ensure_round() -> bool:
+	if _round != null and is_instance_valid(_round) and _round_art == _art:
+		return true
+	var part := StringName(str(_art.reload.get("round", "rocket")))
+	if _round != null and is_instance_valid(_round):
+		_round.queue_free()
+	_round_part = part
+	_round_art = _art
+	_round = RoundParts.build(_round_part)
+	if _round == null:
+		return false
+	RoundParts.make_matte(_round)
+	add_child(_round)
+	return true
 
 
 ## The round a muzzle-loaded launcher is reloaded with, held at the support hand's point from a quarter to 0.7 of the cycle and gone once loaded.
@@ -723,15 +741,8 @@ func _move_round() -> void:
 		if _round != null and _round.visible:
 			_round.visible = false
 		return
-	if _round == null or not is_instance_valid(_round) or _round_part != StringName(str(_art.reload.get("round", "rocket"))):
-		if _round != null and is_instance_valid(_round):
-			_round.queue_free()
-		_round_part = StringName(str(_art.reload.get("round", "rocket")))
-		_round = RoundParts.build(_round_part)
-		if _round == null:
-			return
-		RoundParts.make_matte(_round)
-		add_child(_round)
+	if not _ensure_round():
+		return
 	var drawn := _weapon.global_basis.get_scale()
 	var size := clampf((absf(drawn.x) + absf(drawn.y) + absf(drawn.z)) / 3.0, 0.7, 1.6)
 	# Warhead toward the muzzle, in the hand's middle (the part stands along +Y with its nozzle at the origin, 43 cm long).
