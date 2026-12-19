@@ -10,6 +10,9 @@ var _overlay: AwScopeOverlay
 var _cam: Camera3D
 var _frame := 0
 var _dir := ""
+var _failed := 0
+## The least share of the frame outside the lens ring the gun must cover at full aim with the scope body on.
+const GUN_SHARE_MIN := 0.02
 
 
 func _initialize() -> void:
@@ -35,7 +38,7 @@ func _initialize() -> void:
 	var hud := CanvasLayer.new()
 	root.add_child(hud)
 	hud.add_child(_overlay)
-	_overlay.bind_camera(_cam)
+	_overlay.bind_camera(_cam, (1 << (_view.view_layer - 1)) if _view.view_layer > 0 else 0)  # as the game HUD binds it: the lens never sees the hands
 	_overlay.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_overlay.size = Vector2(W, H)
 	for _i in 60:
@@ -45,6 +48,7 @@ func _initialize() -> void:
 		await _clip(out, id, "hip_idle", 90, func(_f: int) -> void: _view.aim(false))
 	if only.is_empty() or only == "aim_in":
 		await _clip(out, id, "aim_in", 75, func(_f: int) -> void: _view.aim(true))
+		await _gun_check(id)
 	if only.is_empty() or only == "zoom_cycle":
 		await _clip(out, id, "zoom_cycle", 150, func(f: int) -> void:
 			_view.aim(true)
@@ -53,7 +57,7 @@ func _initialize() -> void:
 	if only.is_empty() or only == "lower":
 		await _clip(out, id, "lower", 60, func(_f: int) -> void: _view.aim(false))
 	print("RESULT scope clips %s zoom_levels=%s" % [id, str(_view.zoom_scales())])
-	quit()
+	quit(_failed)
 
 
 ## Renders [param frames] frames of one clip, calling [param drive] before each.
@@ -68,6 +72,46 @@ func _clip(out: String, id: StringName, name: String, frames: int, drive: Callab
 		var img := root.get_texture().get_image()
 		img.convert(Image.FORMAT_RGB8)
 		img.save_png("%s/%04d.png" % [_dir, f])
+
+
+## At full aim through the lens with the scope body on, the gun must be drawn round the ring: the same frame with and
+## without the gun differs on at least [constant GUN_SHARE_MIN] of the pixels outside the lens. A lens over a hidden or
+## missing gun (FC's 2026-12-18 regression) fails the run.
+func _gun_check(id: StringName) -> void:
+	if not _view.is_scoped():
+		print("RESULT scope gun %s skipped: not scoped at full aim (no zoom levels)" % id)
+		return
+	var body := _view.scope_body_active()
+	var lens := _overlay._body_lens()
+	var centre: Vector2 = lens.get("centre", Vector2(W, H) * 0.5)
+	var radius := float(lens.get("radius", minf(float(W), float(H)) * float(_view.scope_style().get("lens_circle", 0.46)) * 0.5))
+	await RenderingServer.frame_post_draw
+	var with_gun := root.get_texture().get_image()
+	_view.set_process(false)
+	var was := _view._animated.visible
+	_view._animated.visible = false
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var without := root.get_texture().get_image()
+	_view._animated.visible = was
+	_view.set_process(true)
+	var outside := 0
+	var differ := 0
+	var ring := radius * 1.05
+	for y in range(0, H, 2):
+		for x in range(0, W, 2):
+			if Vector2(x, y).distance_to(centre) <= ring:
+				continue
+			outside += 1
+			var a := with_gun.get_pixel(x, y)
+			var b := without.get_pixel(x, y)
+			if absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b) > 0.06:
+				differ += 1
+	var share := float(differ) / float(maxi(outside, 1))
+	var ok := body and was and share >= GUN_SHARE_MIN
+	print("RESULT scope gun %s %s body=%s drawn=%s gun_share_outside_lens=%.3f (min %.2f)" % [id, "ok" if ok else "FAIL", body, was, share, GUN_SHARE_MIN])
+	if not ok:
+		_failed = 1
 
 
 func _step(_save: bool) -> void:
