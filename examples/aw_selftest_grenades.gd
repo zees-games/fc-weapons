@@ -339,6 +339,12 @@ func _rockets() -> void:
 	var _p := jr.set_cvar("sv_rocket_jump_self_damage_scale", "0.5")
 	_check("sv_rocket_jump_self_damage_scale scales the shooter's own hurt; a plain missile's is whole", is_equal_approx(AwRocketJump.self_damage_scale(rj, jr), 0.5) and AwRocketJump.self_damage_scale(single, jr) == 1.0 and AwRocketRules.new().jump_self_damage_scale == 0.0)
 
+	_rocket_art()
+	_end()
+
+
+## The missiles the launchers fly and the rocket they reload: shape, texture, matte finish and flash scale.
+func _rocket_art() -> void:
 	var missile := AwMissileArt.build(&"launcher")
 	var box: AABB = AwMissileArt._bounds(missile, Transform3D.IDENTITY) if missile != null else AABB()
 	_check("the launcher flies its own rocket, long along -Z and centred (%s)" % box.size, box.size.z > 0.3 and box.size.x < 0.2 and box.get_center().length() < 0.01)
@@ -382,4 +388,3 @@ func _rockets() -> void:
 	for n: Node in [missile, small, gren]:
 		if n != null:
 			n.free()
-	_end()

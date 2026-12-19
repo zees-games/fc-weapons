@@ -302,3 +302,7 @@ func _show_own_scope() -> void:
 	if _scope_glass != null and _own_scope_off:
 		_scope_glass.visible = false
 
+
+## Whether a melee swing is playing: the HUD's tiles over the raised blade step aside for it.
+func swing_playing() -> bool:
+	return _pose.swing_playing()

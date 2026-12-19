@@ -98,28 +98,7 @@ func run() -> void:
 		held.advance(1.0 / 60.0)
 	suite._check("and it is gone once the reload ends", held._round == null or not held._round.visible)
 	person.free()
-	# A carried launcher's reload keeps its rear end off the head: it is never higher than at rest, and moves little a frame.
-	made = _model(&"launcher")
-	person = made[0]
-	held = made[1]
-	person.carry = Carry.new()
-	held.advance(1.0 / 60.0)
-	held.advance(1.0 / 60.0)
-	var rear_rest := held._holder.global_transform * Vector3(0.0, 0.0, 0.9)
-	held.on_reloading(true)
-	var rise := -1.0
-	var step := 0.0
-	var last := rear_rest
-	for i in int(held._cycle_seconds() * 60.0):
-		held.advance(1.0 / 60.0)
-		var rear := held._holder.global_transform * Vector3(0.0, 0.0, 0.9)
-		rise = maxf(rise, rear.y - rear_rest.y)
-		step = maxf(step, rear.distance_to(last))
-		last = rear
-	suite._check("the carried launcher is dipped, not just posed (carry %s)" % [held._carry != null], held._carry != null)
-	suite._check("its rear end never rises over its rest height through the reload (max rise %.3f m; rm14 launcher D3, the bell onto the head)" % rise, rise <= 0.005)
-	suite._check("and the pose moves at most 0.02 m a frame (%.4f m)" % step, step <= 0.02)
-	person.free()
+	_carried_reload()
 	# A rifle with a wall 0.35 m in front of the grip.
 	made = _model(&"rifle")
 	person = made[0]
@@ -148,3 +127,28 @@ func run() -> void:
 		origin.distance_to(held.muzzle_transform().origin) < NEAR)
 	person.free()
 	suite._end()
+
+
+## A carried launcher's reload keeps its rear end off the head: it is never higher than at rest, and moves little a frame.
+func _carried_reload() -> void:
+	var made := _model(&"launcher")
+	var person: Node3D = made[0]
+	var held: AwWorldModel = made[1]
+	person.carry = Carry.new()
+	held.advance(1.0 / 60.0)
+	held.advance(1.0 / 60.0)
+	var rear_rest := held._holder.global_transform * Vector3(0.0, 0.0, 0.9)
+	held.on_reloading(true)
+	var rise := -1.0
+	var step := 0.0
+	var last := rear_rest
+	for i in int(held._cycle_seconds() * 60.0):
+		held.advance(1.0 / 60.0)
+		var rear := held._holder.global_transform * Vector3(0.0, 0.0, 0.9)
+		rise = maxf(rise, rear.y - rear_rest.y)
+		step = maxf(step, rear.distance_to(last))
+		last = rear
+	suite._check("the carried launcher is dipped, not just posed (carry %s)" % [held._carry != null], held._carry != null)
+	suite._check("its rear end never rises over its rest height through the reload (max rise %.3f m; rm14 launcher D3, the bell onto the head)" % rise, rise <= 0.005)
+	suite._check("and the pose moves at most 0.02 m a frame (%.4f m)" % step, step <= 0.02)
+	person.free()

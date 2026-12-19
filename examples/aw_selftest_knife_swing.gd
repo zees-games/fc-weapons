@@ -135,10 +135,6 @@ func _on_screen(depth_comp: float) -> void:
 	view.on_swing()
 	var off := -1
 	var off_at := ""
-	var x_lo := 9.0
-	var x_hi := -9.0
-	var a_lo := 999.0
-	var a_hi := -999.0
 	var frames := int(ceilf(view._pose.tunables.swing_seconds / STEP)) + 2
 	var angs: Array[float] = []
 	var grips: Array[Vector2] = []
@@ -149,10 +145,6 @@ func _on_screen(depth_comp: float) -> void:
 		var ang: float = shot[2]
 		angs.append(ang)
 		grips.append(grip)
-		x_lo = minf(x_lo, grip.x)
-		x_hi = maxf(x_hi, grip.x)
-		a_lo = minf(a_lo, ang)
-		a_hi = maxf(a_hi, ang)
 		var inside := grip.x > 0.05 and grip.x < 0.95 and grip.y > 0.05 and grip.y < 0.85 \
 			and box.position.x > 0.0 and box.position.y > 0.0 and box.end.x < 1.0 and box.end.y < 1.0
 		if not inside and off < 0:
@@ -161,6 +153,20 @@ func _on_screen(depth_comp: float) -> void:
 		view.advance(STEP)
 	cam.queue_free()
 	AwWeaponPose.breathing = was
+	_judge_swing(lens, placed, angs, grips, off, off_at)
+
+
+## The swing's frames judged as the 60 fps judge sees them: the blade's angle and the grip's place on the screen.
+func _judge_swing(lens: String, placed: bool, angs: Array[float], grips: Array[Vector2], off: int, off_at: String) -> void:
+	var x_lo := 9.0
+	var x_hi := -9.0
+	var a_lo := 999.0
+	var a_hi := -999.0
+	for i in angs.size():
+		x_lo = minf(x_lo, grips[i].x)
+		x_hi = maxf(x_hi, grips[i].x)
+		a_lo = minf(a_lo, angs[i])
+		a_hi = maxf(a_hi, angs[i])
 	# As the judge sees it: the blade's angle on the screen per 60 fps frame (a 3D turn near the view axis can still snap
 	# 50 degrees on the screen), and no frozen hold of the cut's end pose before the recovery.
 	var trace := PackedStringArray()

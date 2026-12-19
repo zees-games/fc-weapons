@@ -230,11 +230,6 @@ func on_fired(recoil: Vector2 = Vector2(0.5, 0.1)) -> void:
 	_pose.punch(recoil)
 
 
-## Whether a melee swing is playing: the HUD's tiles over the raised blade step aside for it.
-func swing_playing() -> bool:
-	return _pose.swing_playing()
-
-
 ## A melee swing with no outcome to hand (a bash, or a remote player's swing): the swing's keys.
 func on_swing() -> void:
 	_pose.swing()
