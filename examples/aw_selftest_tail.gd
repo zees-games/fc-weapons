@@ -27,3 +27,6 @@ func run() -> void:
 	preload("aw_selftest_mag_carve.gd").new(suite).run()
 	preload("aw_selftest_cycle.gd").new(suite).run()
 	preload("aw_selftest_bake.gd").new(suite).run()
+	preload("aw_selftest_ads_respawn.gd").new(suite).run()
+	preload("aw_selftest_ads_respawn.gd").new(suite).lens_order()
+	preload("aw_selftest_ads_respawn.gd").new(suite).menu_change()
