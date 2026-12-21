@@ -78,7 +78,7 @@ func _bob_offset() -> Vector3:
 
 	var phase := _bob_distance * tunables.bob_per_metre * TAU
 	var scale := tunables.bob_amount * _bob_amount * maxf(0.1, weight) * maxf(0.0, feel)
-	scale *= lerpf(1.0, tunables.sprint_bob, _sprint)
+	scale *= lerpf(1.0, tunables.sprint_bob, _sprint * (1.0 - _aim))
 
 	# A figure of eight: the lateral term runs at half the vertical's frequency, which
 	# is what a walk cycle does — two footfalls per left-right sway.

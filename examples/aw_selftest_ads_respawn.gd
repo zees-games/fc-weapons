@@ -134,6 +134,44 @@ func rigs() -> void:
 	suite._end()
 
 
+## Sprint may stay held while aiming: the sprint carry turns and lowers a hip gun, and none of it shows at the sight.
+func sprinting() -> void:
+	suite._begin("ADS: aiming while sprinting holds the gun where aiming holds it")
+	var keep: Array = []
+	for id in [&"smg", &"rifle", &"pistol", &"lmg", &"sniper"]:
+		for aimed in [true, false]:
+			var walking := _carried(id, aimed, false, keep)
+			var sprinted := _carried(id, aimed, true, keep)
+			var d := _same(walking, sprinted)
+			print("ads sprint %s aimed %s: %.5f" % [id, aimed, d])
+			if aimed:
+				suite._check("%s: sprinting at the sight moves the gun nowhere (%.5f)" % [id, d], d < 0.001)
+			else:
+				suite._check("%s: sprinting at the hip still carries the gun (%.5f)" % [id, d], d > 0.05)
+	for port: Node in keep:
+		port.queue_free()
+	suite._end()
+
+
+## The gun in the camera's space after standing with the sprint flag as given.
+func _carried(id: StringName, aimed: bool, sprint: bool, keep: Array) -> Transform3D:
+	var port := SubViewport.new()
+	suite.add_child(port)
+	var camera := Camera3D.new()
+	camera.fov = 75.0
+	port.add_child(camera)
+	var view := AwViewModel.new()
+	view.show_arms = false
+	camera.add_child(view)
+	view.equip(_art(id))
+	view.aim(aimed)
+	view.set_sprinting(sprint)
+	for _i in 80:
+		view._process(0.02)
+	keep.append(port)
+	return camera.global_transform.affine_inverse() * view._holder.global_transform
+
+
 func _wide(id: StringName, setting: float, mode: String, keep: Array) -> Transform3D:
 	var port := SubViewport.new()
 	port.size = Vector2i(2560, 1080)
