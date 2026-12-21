@@ -114,3 +114,58 @@ func menu_change() -> void:
 	for port: Node in ports:
 		port.queue_free()
 	suite._end()
+
+
+## A 2.3:1 window, the viewmodel fov raised the way an ultra-wide player sets it, and the game's other rigs alive beside the player's.
+## One rig at a time: a spare that prewarms (built under the default lens, handing its build on), a kill-view rig that drew other
+## guns, the rules replaced for the next map. The gun the player aims next is where a fresh view at that setting aims it.
+func rigs() -> void:
+	suite._begin("ADS: an ultra-wide window with the prewarm spare, a kill rig and new map rules aims as a fresh view")
+	var keep: Array = []
+	for id in [&"smg", &"rifle", &"pistol", &"lmg", &"sniper"]:
+		for setting in [54.0, 90.0, 110.0]:
+			var fresh := _wide(id, setting, "", keep)
+			for mode in ["spare", "kill", "rules"]:
+				var d := _same(fresh, _wide(id, setting, mode, keep))
+				print("ads rigs %s setting %.0f %s: %.5f" % [id, setting, mode, d])
+				suite._check("%s at %.0f, ultra-wide with the %s: as a fresh view (%.5f)" % [id, setting, mode, d], d < 0.001)
+	for port: Node in keep:
+		port.queue_free()
+	suite._end()
+
+
+func _wide(id: StringName, setting: float, mode: String, keep: Array) -> Transform3D:
+	var port := SubViewport.new()
+	port.size = Vector2i(2560, 1080)
+	suite.add_child(port)
+	var camera := Camera3D.new()
+	camera.fov = 75.0
+	port.add_child(camera)
+	var view := AwViewModel.new()
+	view.show_arms = false
+	view.ads_rules = AwAdsRules.new()
+	camera.add_child(view)
+	view.set_hands_fov_at_4_3(setting)
+	var art := _art(id)
+	if mode == "spare":
+		var spare := AwViewModel.new()
+		spare.visible = false
+		camera.add_child(spare)
+		spare.prewarm(art)
+	elif mode == "kill":
+		var kill := AwViewModel.new()
+		kill.show_arms = false
+		camera.add_child(kill)
+		kill.set_hands_fov_at_4_3(setting)
+		kill.equip(_art(&"rifle"))
+		kill.equip(art)
+	elif mode == "rules":
+		view.equip(_art(&"pistol"))
+		view.ads_rules = AwAdsRules.new()
+	view.equip(art)
+	view.aim(true)
+	for _i in 80:
+		view._process(0.02)
+	var seen: Transform3D = camera.global_transform.affine_inverse() * view._holder.global_transform
+	keep.append(port)
+	return seen

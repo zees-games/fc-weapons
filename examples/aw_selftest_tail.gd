@@ -30,3 +30,4 @@ func run() -> void:
 	preload("aw_selftest_ads_respawn.gd").new(suite).run()
 	preload("aw_selftest_ads_respawn.gd").new(suite).lens_order()
 	preload("aw_selftest_ads_respawn.gd").new(suite).menu_change()
+	preload("aw_selftest_ads_respawn.gd").new(suite).rigs()
