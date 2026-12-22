@@ -1,8 +1,8 @@
 """Revolver grip panels: a walnut wood finish in place of the baked saint-on-pink-plastic, in place on revolver.glb.
 The two grip-panel UV islands (body triangles on the grip, facing +-x) are rasterised into a mask; inside it the base colour becomes
 procedural walnut (grain streaks along the grip, darker pores, a faint satin) and the metallic-roughness map becomes non-metal, rough 0.55.
-asset.extras.aw_r21_wood marks it done, so a second run does nothing. The first bake (aw_r15_wood) was so dark that the handle read as
-a black hole between its steel straps in the hand; on such a file only the base colour is painted again.
+That map's red channel is also the model's occlusion, so the panels are written fully open there: at 0 no ambient light reaches the wood
+and it draws black. asset.extras.aw_r22_open marks it done, so a second run does nothing.
 Usage: python3 -I tools/revolver_grip_wood.py   (PIL + numpy)"""
 import io
 import os
@@ -58,7 +58,7 @@ def walnut(rng):
 def main():
     j, b = g.read_glb(PATH)
     ex = j['asset'].setdefault('extras', {})
-    if ex.get('aw_r21_wood'):
+    if ex.get('aw_r22_open'):
         print('already done')
         return
     mat = j['materials'][0]['pbrMetallicRoughness']
@@ -82,15 +82,15 @@ def main():
         j['images'][i]['bufferView'] = len(j['bufferViews']) - 1
 
     m = np.array(mask, np.float32)[..., None] / 255.0
-    base = np.array(load(base_i), np.float32) / 255.0
-    wood = walnut(np.random.default_rng(15))
-    store(base_i, Image.fromarray((np.clip(base * (1 - m) + wood * m, 0, 1) * 255).astype(np.uint8)))
-    if not ex.get('aw_r15_wood'):
-        mr = np.array(load(mr_i), np.float32) / 255.0
-        panel = np.zeros_like(mr)
-        panel[..., 1], panel[..., 2] = 0.55, 0.0      # roughness (G), metal (B)
-        store(mr_i, Image.fromarray((np.clip(mr * (1 - m) + panel * m, 0, 1) * 255).astype(np.uint8)))
-    ex['aw_r15_wood'] = ex['aw_r21_wood'] = True
+    if not ex.get('aw_r21_wood'):
+        base = np.array(load(base_i), np.float32) / 255.0
+        wood = walnut(np.random.default_rng(15))
+        store(base_i, Image.fromarray((np.clip(base * (1 - m) + wood * m, 0, 1) * 255).astype(np.uint8)))
+    mr = np.array(load(mr_i), np.float32) / 255.0
+    panel = np.zeros_like(mr)
+    panel[..., 0], panel[..., 1] = 1.0, 0.55      # occlusion (R) open, roughness (G), no metal (B)
+    store(mr_i, Image.fromarray((np.clip(mr * (1 - m) + panel * m, 0, 1) * 255).astype(np.uint8)))
+    ex['aw_r15_wood'] = ex['aw_r21_wood'] = ex['aw_r22_open'] = True
     g.write_glb(PATH, j, g.compact(j, b))
     print('written', PATH)
 

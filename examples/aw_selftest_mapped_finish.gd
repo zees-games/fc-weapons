@@ -17,6 +17,8 @@ const MAPPED_ROUGH_MIN := 0.5
 const GRIP_TONE_RATIO := 0.6
 ## And at least this share: near-black paint over the walnut read as a hole in the handle, the backstrap a lone wire.
 const GRIP_TONE_FLOOR := 0.25
+## The grip panels' mean occlusion is at least this: at 0 no ambient light reaches them and any wood draws black.
+const GRIP_OPEN_MIN := 0.6
 ## The darkest a textured first-person material may average (texture times colour, sRGB luminance; see [method _view_tone_floor]).
 const VIEW_TONE_MIN := 0.15
 ## The floor for the guns the real-match judge reads (lane B): the lmg's receiver at a 0.6 tint passed 0.15 and still read near
@@ -119,6 +121,7 @@ func _revolver_grip() -> void:
 	var scene := load("res://addons/fc_weapons/assets/models/revolver.glb") as PackedScene
 	var grip := -1.0
 	var frame := -1.0
+	var open := -1.0
 	if scene != null:
 		var root := scene.instantiate()
 		var body := root.find_child("body", true, false) as MeshInstance3D
@@ -131,7 +134,12 @@ func _revolver_grip() -> void:
 			var tones := _part_tones(body.mesh, drawn)
 			grip = tones.x
 			frame = tones.y
+			drawn.albedo_texture = source.ao_texture
+			drawn.albedo_color = Color(1.0 / 0.2126, 0, 0)
+			open = _part_tones(body.mesh, drawn).x
 		root.free()
+	suite._check("ambient light reaches the revolver's grip panels (occlusion %.2f, at least %.2f)" % [open, GRIP_OPEN_MIN],
+			open >= GRIP_OPEN_MIN)
 	suite._check("the revolver's grip panels are drawn at %.2f to %.2f of its frame's tone (grip %.3f, frame %.3f)"
 			% [GRIP_TONE_FLOOR, GRIP_TONE_RATIO, grip, frame],
 			frame > 0.0 and grip >= frame * GRIP_TONE_FLOOR and grip <= frame * GRIP_TONE_RATIO)
