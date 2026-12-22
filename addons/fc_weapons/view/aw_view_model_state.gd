@@ -27,6 +27,8 @@ var _rear_rings: Array[Node3D] = []
 var _ring_fade := -1.0
 ## The stock split off the gun in hand ([AwAdsStock]), faded out by the aim; null for a gun with no cut.
 var _ads_stock: MeshInstance3D = null
+## What the sight hole took out of the gun in hand (aw_sight_cut.gd's plugs), drawn at the hip and faded out by the aim.
+var _sight_plugs: Array[MeshInstance3D] = []
 ## The aim the rings were last faded for, to tell a raise from a lower.
 var _ring_aim_last := 0.0
 

@@ -273,13 +273,17 @@ const ADS_STOCK_FADE_FROM := 0.1
 const ADS_STOCK_GONE_AT := 0.5
 
 
-## Fades the stock split off the gun ([AwAdsStock]) out as the aim comes in, so the butt does not fill the view at the sights.
+## Fades out as the aim comes in what only the hip draws: the stock split off the gun (aw_ads_stock.gd), so the butt does not fill the
+## view at the sights, and what the see-through sight hole took out of it.
 func _fade_ads_stock(f: float) -> void:
-	if _ads_stock == null or not is_instance_valid(_ads_stock):
-		return
 	var clear := smoothstep(ADS_STOCK_FADE_FROM, ADS_STOCK_GONE_AT, f)
-	_ads_stock.visible = clear < 1.0
-	_ads_stock.transparency = clear
+	if is_instance_valid(_ads_stock):
+		_ads_stock.visible = clear < 1.0
+		_ads_stock.transparency = clear
+	for plug in _sight_plugs:
+		if is_instance_valid(plug):
+			plug.visible = clear < 1.0
+			plug.transparency = clear
 
 
 static func _set_clear(node: Node, clear: float) -> void:

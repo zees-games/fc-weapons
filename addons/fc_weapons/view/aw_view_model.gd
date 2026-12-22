@@ -479,7 +479,6 @@ func _advance_aim(delta: float) -> void:
 func _apply_aim(f: float) -> void:
 	if _art == null or _aim_node == null:
 		return
-
 	var hip := _art.view_transform()
 	if _sight != null:
 		SightFit.fade(_sight, f)
@@ -571,6 +570,7 @@ func _cut_roots() -> Array:
 
 
 func _place_sight(red: Node3D) -> void:
+	_sight_plugs = SightFit.Cut.plugs(_cut_roots())
 	if red != null and _sight != null:
 		_sight.add_child(red)
 	elif red != null:

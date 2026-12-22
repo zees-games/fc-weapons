@@ -66,12 +66,13 @@ func _apply() -> void:
 			var n: Node = stack.pop_back()
 			stack.append_array(n.get_children())
 			var mi := n as MeshInstance3D
-			if mi != null and (mi.mesh is ArrayMesh or mi.mesh is PrimitiveMesh):
+			if mi != null and mi.name != Cut.PLUG_NAME and (mi.mesh is ArrayMesh or mi.mesh is PrimitiveMesh):
 				meshes.append(mi)
 	if _cut.is_empty():
 		# No hole for this fitting: a part cut for the last one gets its whole mesh back.
 		for mi in meshes:
 			_wear(mi, Cut.source_of(mi.mesh))
+			Cut.plug(mi, null)
 		_finished = true
 		return
 	var planes := Cut.planes_of(_cut)
@@ -90,6 +91,7 @@ func _apply() -> void:
 				continue
 		Cut.remember(cache_key, done)
 		_wear(mi, done.mesh)
+		Cut.plug(mi, done.plug)
 		if int(done.removed) == 0:
 			continue
 		result.removed += int(done.removed)
@@ -112,7 +114,8 @@ func _wear(mi: MeshInstance3D, mesh: Mesh) -> void:
 		mi.set_surface_override_material(s, overrides[s])
 
 
-## `{mesh, removed, near, far}`: [param mesh] with the region taken out of each triangle surface; the mesh itself when nothing is.
+## `{mesh, plug, removed, near, far}`: [param mesh] with the region taken out of each triangle surface, and `plug` just what was taken
+## out; the mesh itself and a null plug when nothing is.
 func _cut_mesh(mesh: Mesh, to_space: Transform3D, planes: Array) -> Dictionary:
 	var source := mesh
 	if mesh is PrimitiveMesh:
@@ -121,6 +124,7 @@ func _cut_mesh(mesh: Mesh, to_space: Transform3D, planes: Array) -> Dictionary:
 		baked.surface_set_material(0, (mesh as PrimitiveMesh).material)
 		mesh = baked
 	var out := ArrayMesh.new()
+	var plug := ArrayMesh.new()
 	var removed := 0
 	var near := INF
 	var far := 0.0
@@ -135,6 +139,9 @@ func _cut_mesh(mesh: Mesh, to_space: Transform3D, planes: Array) -> Dictionary:
 		var plain: bool = mesh.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES \
 			or arrays[Mesh.ARRAY_BONES] != null or mesh.get_blend_shape_count() > 0
 		var cut_surface: Array = [] if plain else await _cut_surface(arrays, to_space, planes, mesh.get_aabb())
+		var taken: Array = [] if cut_surface.is_empty() else cut_surface[3]
+		plug.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _nothing() if taken.is_empty() else taken)
+		plug.surface_set_material(s, mesh.surface_get_material(s))
 		if cut_surface.is_empty():
 			# The source's own format flags: its custom channels need them to be read back as the byte arrays they are.
 			out.add_surface_from_arrays(mesh.surface_get_primitive_type(s), arrays, [], {}, mesh.surface_get_format(s))
@@ -148,20 +155,26 @@ func _cut_mesh(mesh: Mesh, to_space: Transform3D, planes: Array) -> Dictionary:
 			if (built[Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty():
 				# Wholly inside the region: nothing is left, and the engine refuses an empty surface. A zero-area
 				# triangle keeps the surface count, so material overrides by index stay aligned.
-				built = []
-				built.resize(Mesh.ARRAY_MAX)
-				built[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.ZERO, Vector3.ZERO])
+				built = _nothing()
 				Cut.warn_whole_surface(mesh, s)
 			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, built)
 		if out.get_surface_count() > s:
 			out.surface_set_material(s, mesh.surface_get_material(s))
 	if removed == 0:
-		return {"mesh": source, "removed": 0, "near": 0.0, "far": 0.0}
+		return {"mesh": source, "plug": null, "removed": 0, "near": 0.0, "far": 0.0}
 	out.set_meta(Cut.SOURCE_META, source)
-	return {"mesh": out, "removed": removed, "near": near, "far": far}
+	return {"mesh": out, "plug": plug, "removed": removed, "near": near, "far": far}
 
 
-## `[arrays, removed, points]` for one surface (non-indexed, every attribute interpolated), or `[]` when nothing is inside.
+## One zero-area triangle, for a surface with nothing to draw that must keep its index.
+static func _nothing() -> Array:
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.ZERO, Vector3.ZERO])
+	return arrays
+
+
+## `[arrays, removed, points, taken]` (taken: the arrays of what was cut out) for one surface (non-indexed, every attribute interpolated), or `[]` when nothing is inside.
 func _cut_surface(arrays: Array, to_space: Transform3D, planes: Array, box: AABB = AABB()) -> Array:
 	if (box.has_volume() or box.size != Vector3.ZERO) and Cut.box_beyond(to_space, planes, box):
 		return []
@@ -191,6 +204,8 @@ func _cut_surface(arrays: Array, to_space: Transform3D, planes: Array, box: AABB
 		beyond[i] = bits
 	var corners := PackedInt32Array()
 	var bary: Array[Vector3] = []
+	var plug_corners := PackedInt32Array()
+	var plug_bary: Array[Vector3] = []
 	var removed := 0
 	var points: Array[Vector3] = []
 	var corner := [Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1)]
@@ -227,19 +242,26 @@ func _cut_surface(arrays: Array, to_space: Transform3D, planes: Array, box: AABB
 			if poly.is_empty():
 				break
 		if poly.is_empty():
-			pieces = [[corner[0], corner[1], corner[2]]]
+			var whole: Array[Vector3] = [corner[0], corner[1], corner[2]]
+			pieces = [whole]
 		else:
 			removed += 1
 			for b: Vector3 in poly:
 				points.append(p[0] * b.x + p[1] * b.y + p[2] * b.z)
-		for piece: Array in pieces:
-			for k in range(1, piece.size() - 1):
-				for b: Vector3 in [piece[0], piece[k], piece[k + 1]]:
-					corners.append_array(ids)
-					bary.append(b)
+			_fan(poly, ids, plug_corners, plug_bary)
+		for piece: Array[Vector3] in pieces:
+			_fan(piece, ids, corners, bary)
 	if removed == 0:
 		return []
-	return [await _build(arrays, corners, bary), removed, points]
+	return [await _build(arrays, corners, bary), removed, points, await _build(arrays, plug_corners, plug_bary)]
+
+
+## Adds one convex piece as a fan of triangles: its points (weights inside the source triangle `ids`) go on the end of `corners` and `bary`.
+static func _fan(piece: Array[Vector3], ids: PackedInt32Array, corners: PackedInt32Array, bary: Array[Vector3]) -> void:
+	for k in range(1, piece.size() - 1):
+		for b: Vector3 in [piece[0], piece[k], piece[k + 1]]:
+			corners.append_array(ids)
+			bary.append(b)
 
 
 ## Non-indexed arrays: entry i is corners[3i..3i+2] (the source triangle) weighted by bary[i].
