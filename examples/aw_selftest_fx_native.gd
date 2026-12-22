@@ -31,7 +31,8 @@ func run() -> void:
 		pair.append(shots)
 	AwShotFx.native_effects = was
 	suite._check("the library steps one of them exactly when it is loaded (library %s)" % library,
-		pair[0]._native_fx == null and (pair[1]._native_fx != null) == library)
+		pair[0]._native_fx == null and (pair[1]._native_fx != null) == library
+		and (library or OS.has_environment("CI")))
 	var differ := ""
 	var most := pair[0].live_count()
 	for frame in FRAMES:
