@@ -9,20 +9,17 @@ extends RefCounted
 static func of(art: AwWeaponVisual) -> Variant:
 	if art == null:
 		return null
-	match art.pose:
-		&"pistol":
-			return &"pistol"
-		&"melee", &"thrown":
-			return null
+	if art.pose in [&"melee", &"thrown"]:
+		return null
 	var sound: StringName = AwWeaponPack.SOUND_CLASSES.get(art.id, &"")
 	if sound == &"":
 		sound = AwWeaponSound.class_for(art.id, &"")
-	# A sniper is a heavy-tier gun (it brings the wall tier) but is shouldered, not held at the hip like a launcher; so is a
-	# stocked grenade launcher, shouldered like a shotgun: held as a tube at the shoulder it floated by the head in one hand, the
-	# other at the belt (FC judge, grenade launcher carry).
-	# A rocket launcher is shouldered, a minigun held at the hip: its own class (gs-player-char 112; an older one reads it as
-	# "heavy"), so a game can give it a shoulder stance. As "heavy" it hung one-handed at the thigh, bell to the floor (FC judge, launcher D1).
-	# The quad's four-tube box too: at the hip its tubes ran through the body.
+	# A machine pistol has a front grip: at a sidearm's arm's length the left hand cannot reach it.
+	if art.pose == &"pistol" and sound != &"mpistol":
+		return &"pistol"
+	# Each launcher rides the shoulder: at the hip a rocket launcher hung bell to the floor and the quad's box ran
+	# through the body. A sniper and a stocked grenade launcher are heavy-tier guns that are shouldered like long guns.
+	# A minigun alone is carried at the hip.
 	if sound == &"launcher":
 		return &"launcher"
 	if art.pose == &"heavy" and sound not in [&"sniper", &"marksman", &"rail", &"grenade"]:

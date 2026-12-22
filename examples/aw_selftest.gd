@@ -635,11 +635,11 @@ func _person_carry() -> void:
 	_check("a knife clears the class (%s)" % [carry.kinds], carry.kinds.size() == 2 and carry.kinds[1] == null)
 	var classes := {}
 	AwWeaponSound.set_class(&"aw_drum_shotgun", &"autoshot")
-	for id: StringName in [&"pistol", &"sniper", &"marksman", &"smg", &"lmg", &"minigun", &"launcher", &"quad_launcher", &"grenade_launcher", &"rifle", &"aw_drum_shotgun"]:
+	for id: StringName in [&"pistol", &"sniper", &"marksman", &"smg", &"machine_pistol", &"lmg", &"minigun", &"launcher", &"quad_launcher", &"grenade_launcher", &"rifle", &"aw_drum_shotgun"]:
 		classes[id] = AwWorldModel.carry_class(_dressed(id))
 	AwWeaponSound.set_class(&"aw_drum_shotgun", &"")
 	_check("guns read as the carry's classes, a prefixed id by its host's sound class (%s)" % [classes], classes == {
-		&"pistol": &"pistol", &"sniper": &"sniper", &"marksman": &"sniper", &"smg": &"smg", &"lmg": &"rifle",
+		&"pistol": &"pistol", &"sniper": &"sniper", &"marksman": &"sniper", &"smg": &"smg", &"machine_pistol": &"smg", &"lmg": &"rifle",
 		&"minigun": &"heavy", &"launcher": &"launcher", &"quad_launcher": &"launcher", &"grenade_launcher": &"shotgun", &"rifle": &"rifle", &"aw_drum_shotgun": &"shotgun"})
 	_heavy_support()
 	preload("aw_selftest_knife_fist.gd").new(self).run()
