@@ -550,7 +550,7 @@ func art_hand_grip() -> Dictionary:
 	var out := _art.hand_grip.duplicate()
 	var b := _weapon.global_transform.basis.orthonormalized()
 	out["pose"] = _art.pose
-	out["radius"] = _grip_radius
+	out["radius"] = _grip_radius if _art.pose != &"thrown" else _fore_radius
 	var axis := hand_axis_of(_art)
 	out["forward"] = (b * axis).normalized()
 	if _art.pose != &"melee":

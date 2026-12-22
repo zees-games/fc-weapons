@@ -13,20 +13,51 @@ const RAIL_WIDTH := 0.03
 ## the frames a player (or a 4 fps capture) sees.
 const RAIL_LIFE := 0.9
 const RAIL_HOLD := 0.4
+## The held beam's width in metres, its glow at the emitter and at the hit, and how long one use of it shows.
+const BEAM_WIDTH := 0.05
+const BEAM_EMITTER_GLOW := 0.12
+const BEAM_HIT_GLOW := 0.3
+const BEAM_LIFE := 0.08
+const BEAM_HOLD := 0.6
 var rail_charge := 0.0
 var _rail_draw := 1.0
 
 
-func _beam(from: Vector3, to: Vector3) -> void:
-	var total := from.distance_to(to)
-	if total < 0.05:
+## One use of the held beam: a ribbon from the emitter to [param to], a glow at the emitter and, on a [param hit], a glow where it lands.
+## [param tether] (the shooter's own beam) keeps the muzzle end and its glow on the gun as the view turns.
+func _beam(from: Vector3, to: Vector3, tether: Callable = Callable(), hit: bool = false) -> void:
+	if from.distance_to(to) < 0.05:
 		return
 
-	var node := _mesh(_streak_mesh(), _beam_mat())
-	_place_along(node, (from + to) * 0.5, to - from, total, 0.03)
+	var width := BEAM_WIDTH * randf_range(0.85, 1.15)
+	var node := _mesh(_quad_mesh(), _beam_mat())
+	_place_ribbon(node, from, to, width)
 	# Lives about as long as the gap between two of the beam's uses, so a held beam reads
 	# as continuous without one use's line outliving where it was aimed.
-	_add(node, {"kind": &"beam", "life": 0.07})
+	var fx := {"kind": &"beam", "life": BEAM_LIFE, "hold": BEAM_HOLD}
+	if tether.is_valid():
+		fx["tether"] = tether
+		fx["to"] = to
+		fx["width"] = width
+	_add(node, fx)
+
+	_beam_glow(from, BEAM_EMITTER_GLOW, tether)
+	if hit:
+		# Off the surface it struck, or the wall cuts the disc in half.
+		_beam_glow(to + (from - to).normalized() * 0.04, BEAM_HIT_GLOW, Callable())
+
+
+func _beam_glow(at: Vector3, across: float, tether: Callable) -> void:
+	var node := _mesh(_quad_mesh(), _beam_glow_mat())
+	var placed := Transform3D(Basis.from_scale(Vector3.ONE * across * randf_range(0.85, 1.15)), at)
+	node.global_transform = placed
+	var fx := {"kind": &"beam", "life": BEAM_LIFE, "hold": BEAM_HOLD}
+	if tether.is_valid():
+		var now: Variant = tether.call()  # perf-lint: allow dynamic_call Callable.call, not a call by name
+		if now is Transform3D:
+			fx["follow"] = tether
+			fx["rel"] = (now as Transform3D).affine_inverse() * placed
+	_add(node, fx)
 
 
 ## Every Rail Rifle release (a part charge drew a rifle's yellow tracer, judge 2026-12-14): one camera-facing ribbon, a white core in a cyan glow, fading over

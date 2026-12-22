@@ -135,6 +135,12 @@ static func _settle(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, m: Dict
 				# fingers over the top. Capped at the middle, the drum shotgun's thin tube left only its thumb near the gun.
 				m.fore_flank = Vector2(maxf(at_fore.end.x - fore.x, 0.0), maxf(fore.x - at_fore.position.x, 0.0))
 				m.fore_lift = maxf(at_fore.position.y + at_fore.size.y * FORE_LIFT_SHARE - fore.y, 0.0)
+		# A grenade has no fore-end: its fore radius is its body's true half width at the hand, for arms with real fingers
+		# ([method AwViewModel.art_hand_grip]); its wrap radius keeps [constant THROWN_WRAP]'s share for the mitts.
+		if art.pose == &"thrown":
+			var at_body := grip_across(art, weapon, holder, m.grip, m.grip_axis, FORE_SLICE_REACH)
+			if at_body.is_finite():
+				m.fore_radius = minf((at_body.y - at_body.x) * 0.5, float(m.radius) * 0.5 / THROWN_WRAP)
 	if not (m.fore_aimed as Vector3).is_finite():
 		m.fore_aimed = m.fore
 	return m

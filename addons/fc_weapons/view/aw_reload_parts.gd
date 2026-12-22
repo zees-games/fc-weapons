@@ -372,15 +372,15 @@ static func ammo_box() -> Node3D:
 
 ## A stick magazine for a real-sized pistol, machine pistol or rifle, 14 cm tall: a gunmetal body
 ## in three slightly curved segments (a banana, not a slab), raised ribs down both faces, a
-## lighter floor plate with a lip, feed lips and a brass round showing at the top. The kit those
+## lighter floor plate with a lip, feed lips and a brass round showing at the top. Neutral greys: a hair of blue in them read as a blue plastic box under the sky. The kit those
 ## guns come from has no magazine, only a 6.5 cm cartridge, which inside a grip and a glove was
 ## nothing on screen: a reload where the gun lifted and nothing left it.
 static func box_magazine() -> Node3D:
 	var root := Node3D.new()
 	root.name = "BoxMagazine"
-	var body := _material(Color(0.20, 0.22, 0.27), 0.55, 0.45)
-	var rib := _material(Color(0.33, 0.35, 0.41), 0.6, 0.4)
-	var plate := _material(Color(0.52, 0.54, 0.60), 0.6, 0.35)
+	var body := _material(Color(0.21, 0.215, 0.22), 0.55, 0.45)
+	var rib := _material(Color(0.34, 0.345, 0.35), 0.6, 0.4)
+	var plate := _material(Color(0.45, 0.455, 0.46), 0.6, 0.35)
 	var brass := _material(Color(0.85, 0.62, 0.22), 0.7, 0.3)
 	# Three segments, each leaning a little more toward -Z, so the stick curves like a real one.
 	var y := 0.012
@@ -407,9 +407,9 @@ static func box_magazine() -> Node3D:
 static func drum_magazine() -> Node3D:
 	var root := Node3D.new()
 	root.name = "DrumMagazine"
-	var body := _material(Color(0.22, 0.24, 0.29), 0.55, 0.45)
-	var rim := _material(Color(0.50, 0.52, 0.58), 0.6, 0.35)
-	var rib := _material(Color(0.34, 0.36, 0.42), 0.6, 0.4)
+	var body := _material(Color(0.23, 0.235, 0.24), 0.55, 0.45)
+	var rim := _material(Color(0.45, 0.455, 0.46), 0.6, 0.35)
+	var rib := _material(Color(0.34, 0.345, 0.35), 0.6, 0.4)
 	var brass := _material(Color(0.85, 0.62, 0.22), 0.7, 0.3)
 	var along_x := Basis(Vector3.BACK, PI * 0.5)
 	var centre := Vector3(0.0, 0.085, 0.0)
