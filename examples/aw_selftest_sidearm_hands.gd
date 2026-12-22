@@ -10,7 +10,7 @@ const GRIP_AHEAD_MAX := 0.01
 const HANDLE_Z := {&"pistol": Vector2(-0.031, 0.029), &"revolver": Vector2(0.0, 0.066), &"machine_pistol": Vector2(-0.068, 0.032), &"derringer": Vector2(-0.008, 0.052)}
 ## A written grip socket's handle, measured from its mesh: the y span (model space) from the butt to where the handle meets the
 ## frame (the pistol's beavertail, the revolver's backstrap under the cylinder).
-const HANDLE_Y := {&"pistol": Vector2(-0.041, 0.030), &"revolver": Vector2(-0.057, 0.0)}
+const HANDLE_Y := {&"pistol": Vector2(-0.041, 0.030), &"revolver": Vector2(-0.057, 0.0), &"machine_pistol": Vector2(-0.095, 0.0), &"derringer": Vector2(-0.053, 0.0)}
 ## Where on its handle's height a written grip socket may sit (0 = butt, 1 = frame): the palm's centre, so the hand covers the handle.
 const GRIP_HEIGHT := Vector2(0.4, 0.7)
 

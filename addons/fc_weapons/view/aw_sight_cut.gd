@@ -14,6 +14,9 @@ const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd"
 const CHANNEL := "aw.sightcut"
 ## Meta on a cut copy: the mesh it was cut from, so a refit cuts the whole part again, not the last hole.
 const SOURCE_META := &"aw_cut_source"
+## The node holding what the hole took out of a part, a child of that part: the hip draws it, so the gun is whole there, and the aim
+## fades it out (aw_view_model_scope.gd). Without it the shotgun's muzzle was a ring floating ahead of a barrel with no top.
+const PLUG_NAME := &"sight_plug"
 
 ## Cuts made, by source mesh and cut: `{mesh, removed, near, far}`. Least recently used first; [method cached] and [method remember] keep the order.
 static var cache: Dictionary = {}
@@ -68,6 +71,37 @@ static func source_of(mesh: Mesh) -> Mesh:
 	return source as Mesh if source is Mesh else mesh
 
 
+## Puts [param mesh] (what the hole took out of [param part]) on the part's plug, made when it has none; null takes the plug off.
+static func plug(part: MeshInstance3D, mesh: Mesh) -> void:
+	var node := part.get_node_or_null(NodePath(PLUG_NAME)) as MeshInstance3D
+	if mesh == null:
+		if node != null:
+			part.remove_child(node)
+			node.queue_free()
+		return
+	if node == null:
+		node = MeshInstance3D.new()
+		node.name = PLUG_NAME
+		part.add_child(node)
+	node.mesh = mesh
+	node.layers = part.layers
+	node.cast_shadow = part.cast_shadow
+	node.material_override = part.material_override
+	node.material_overlay = part.material_overlay
+	for s in mini(part.get_surface_override_material_count(), mesh.get_surface_count()):
+		node.set_surface_override_material(s, part.get_surface_override_material(s))
+
+
+## Every plug under [param roots].
+static func plugs(roots: Array) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	for root: Variant in roots:
+		if root is Node:
+			for node: Node in (root as Node).find_children(String(PLUG_NAME), "MeshInstance3D", true, false):
+				out.append(node as MeshInstance3D)
+	return out
+
+
 ## The cut kept under [param key] (moved to most recently used), or `{}`.
 static func cached(key: String) -> Dictionary:
 	if not cache.has(key):
@@ -104,7 +138,14 @@ static func occluders(node: Node, space: Node3D, cut: Dictionary, share: float =
 	var u := axis.cross(Vector3.UP if absf(axis.y) < 0.9 else Vector3.RIGHT).normalized()
 	var v := axis.cross(u)
 	var reach: float = float(cut.stop) if is_finite(float(cut.stop)) else 10.0
+	# What the aim has faded out is not in the way: the plugs that are hidden lend their mesh for the walk.
+	var hidden := plugs([node]).filter(func(p: MeshInstance3D) -> bool: return not p.visible)
+	var lent := hidden.map(func(p: MeshInstance3D) -> Mesh: return p.mesh)
+	for p: MeshInstance3D in hidden:
+		p.mesh = null
 	var triangles := IronSight.triangles_of(node, space)
+	for i in hidden.size():
+		(hidden[i] as MeshInstance3D).mesh = lent[i]
 	var hits := 0
 	for r in rings + 1:
 		var t: float = float(cut.tan) * share * r / rings
