@@ -6,6 +6,9 @@ extends RefCounted
 
 var suite: Node
 
+## The guns drawn above life size in other players' hands on purpose: the shoulder tube and the rotary gun.
+const OVERSIZED: Array[StringName] = [&"launcher", &"minigun"]
+
 
 func _init(host: Node) -> void:
 	suite = host
@@ -28,3 +31,18 @@ func run() -> void:
 	var hands_drawn := view_scale / maxf(art.hands_life, 0.001)
 	suite._check("the first-person hands keep their size, so the carry size does not move the view hands (view %.2f / life %.2f = %.2f, want 0.80)" % [view_scale, art.hands_life, hands_drawn],
 		absf(hands_drawn - 0.8) < 0.005)
+	_guns_life_size()
+
+
+## The machine pistol was carried 0.84 m long, twice its model, because its `world_scale` was
+## tuned for an older, smaller mesh and stayed when the model was rebuilt at life size.
+func _guns_life_size() -> void:
+	var wrong := PackedStringArray()
+	for id: StringName in AwWeaponArt.WEAPONS:
+		var row := AwWeaponArt.row_of(id)
+		if String(row.get("motion", "gun")) != "gun" or id in OVERSIZED:
+			continue
+		var scale := float(row.get("world_scale", 1.0))
+		if scale < 0.75 or scale > 1.15:
+			wrong.append("%s x%.2f" % [id, scale])
+	suite._check("every carried gun is drawn about its model's own size (%s)" % ", ".join(wrong), wrong.is_empty())

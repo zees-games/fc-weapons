@@ -1,7 +1,7 @@
 extends RefCounted
 
 ## The gun is whole at the hip: what the see-through sight hole takes out of a part is drawn there by that part's plug, and is gone
-## at the sights. The hole used to be open at the hip too, and the shotgun's muzzle was a ring floating ahead of a topless barrel.
+## at the sights. With the hole open at the hip too, the shotgun's muzzle was a ring floating ahead of a topless barrel.
 ## Reports through the suite's `_check`.
 
 ## Guns whose hole runs a long way through the body: the pump's barrel, the LMG's cover and carry handle, a rifle, a pistol's slide.

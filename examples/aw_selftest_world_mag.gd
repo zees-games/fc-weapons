@@ -76,7 +76,7 @@ func run() -> void:
 
 
 ## The bullpup's model had its magazine welded in and its box marked "none", so a reload swapped a built, blue box while the
-## gun's own bright magazine stayed on it (FC real match 2026-12-21). Every magazine reload has the model's own to carry.
+## gun's own bright magazine stayed on it. Every magazine reload has the model's own to carry.
 func _own_magazines() -> void:
 	var bare := ""
 	var guns := 0

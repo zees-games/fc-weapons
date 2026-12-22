@@ -137,7 +137,7 @@ func _place_hands() -> void:
 		# Inside a reload the shift fades out over its first and last stretch: idle hands carry it, the reload path does not,
 		# so dropping it at the edge jumped the support hand (0.04 m on the launcher's wide body).
 		fore = kept if not in_seq else fore.lerp(kept, seq_edge_weight(_reload_fraction))
-	var on_bolt := _cycle_t >= 0.0 and not in_seq and _grip_works_bolt()
+	var on_bolt := (in_seq and _seq.style == &"bolt" or _cycle_t >= 0.0 and not in_seq) and _grip_works_bolt()
 	var grip := aim * (_bolt_hand() if on_bolt else _grip_at + (_seq.right_offset(_reload_fraction) if in_seq else Vector3.ZERO))
 	_turn_bolt_hand(on_bolt)
 	var grip_axis := aim.basis * _grip_axis
@@ -191,7 +191,7 @@ func _place_hands() -> void:
 	_arms.run_phase = _pose.run_phase()
 	if _arms_cycle_grip:
 		_arms.set(&"cycle_grip", _cycle_grip if _cycle_t >= 0.0 else 0.0)  # perf-lint: allow dynamic_call a game's arms subclass may add it; looked up once per arms
-		_arms.set(&"bolt_grip", _bolt_w if _cycle_t >= 0.0 else 0.0)  # perf-lint: allow dynamic_call same gate as cycle_grip
+		_arms.set(&"bolt_grip", _bolt_w)  # perf-lint: allow dynamic_call same gate as cycle_grip
 	_arms.throw_grip = _pose.windup_fraction()
 	_arms.support_free = in_seq or (_has_well and not _feeds and _reload_fraction > 0.0 and _reload_fraction < 1.0)
 	_arms.reach(grip, fore, pose, grip_axis, fore_axis, _grip_radius, _fore_radius)
@@ -293,13 +293,16 @@ const _BOLT_ARC := Vector3(0.06, -0.02, 0.0)
 ## else it tips over the eyepiece or lies palm up; near the stock-wrist pose it closes on the knob, palm to the gun.
 const _BOLT_GRASP := Vector3(0.03, -0.03, 0.0)
 
-## The firing hand through a turn-bolt's cycle ([method _grip_works_bolt]): off the grip over the recoil's beat, out round the
+## The firing hand through a turn-bolt's cycle or reload ([method _grip_works_bolt]): off the grip over the recoil's beat, out round the
 ## stock to the handle, lifting it, drawing it back and pushing it home, turning it down, and back onto the grip by the next shot.
 ## It is on the gun the whole way: at the grip, on the handle, or travelling between the two.
 func _bolt_hand() -> Vector3:
 	var handle := _holder.transform * _art.cycle_at + _cycle_shift
-	var f := (_cycle_t - _cycle_wait) / _cycle_len
-	var w := bolt_reach(f, _cycle_wait / _cycle_len)
+	var w := 0.0
+	if _seq != null and _reload_fraction > 0.0 and _reload_fraction < 1.0:
+		w = _seq.handle_reach(_reload_fraction)
+	else:
+		w = bolt_reach((_cycle_t - _cycle_wait) / _cycle_len, _cycle_wait / _cycle_len)
 	_bolt_w = w
 	_cycle_grip = 0.0  # the support hand's pinch; that hand stays on the fore-end here
 	var e := smoothstep(0.0, 1.0, w)  # eased so the hand settles onto the knob instead of sliding on linearly
@@ -335,10 +338,10 @@ func bolt_hand_up() -> Vector3:
 	return _bolt_up
 
 
-## How far the firing hand has closed from its grip to the turn-bolt's hooked knob grip (0 off the bolt cycle), for a game
+## How far the firing hand has closed from its grip to the turn-bolt's hooked knob grip (0 off the bolt's cycle and reload), for a game
 ## drawing its own arms (they have no `bolt_grip` to set here: [member _arms] is the model's own hidden one).
 func bolt_grip_amount() -> float:
-	return _bolt_w if _cycle_t >= 0.0 else 0.0
+	return _bolt_w
 
 
 ## How far the support hand has closed to the bolt handle's pinch (0 off the cycle), with [method bolt_grip_amount].

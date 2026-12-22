@@ -3,7 +3,6 @@ extends RefCounted
 ## Splits a gun's magazine out of a model drawn as one welded mesh, so it is a node a reload can pull out, carry in the support hand and seat again.
 ## The triangles whose middle lies in a box move to a new "Magazine" mesh; the rest stay on the gun. Where the box was read off
 ## the model (AwViewModel's MAG_BOXES) only the parts wholly inside it move, so the gun is never cut.
-## Preloaded by path (no class_name), as its siblings are.
 
 const HandReach := preload("aw_hand_reach.gd")
 const Job := preload("aw_mag_carve_job.gd")
