@@ -231,6 +231,7 @@ func _utility_fx() -> void:
 	_check("showing with no fx host is a no-op", AwGrenadeFx.show(null, null, {"fx": GSUtilityZones.Fx.SMOKE, "seconds": 1.0, "radius": 1.0, "position": Vector3.ZERO, "victim": 0}, 0) == null)
 	_cloud_pool()
 	_clouds_fade_near_the_eye(own_defs)
+	_clouds_have_shape(own_defs)
 
 
 ## `cl_fx_pool`: a cloud goes back to gs-fx's pool when it ends and the next one reuses it; 0 is the old timer path.
@@ -247,6 +248,24 @@ func _clouds_fade_near_the_eye(defs: Array) -> void:
 				bad.append(def.scene_path.get_file())
 		scene.free()
 	_check("both clouds fade out near the camera instead of summing to white (not: %s)" % ", ".join(bad), bad.is_empty() and defs.size() >= 2)
+
+
+## Additive cards over a pale wall, or a plain round gradient, read as one flat blob: big cards blend and carry a painted sheet.
+func _clouds_have_shape(defs: Array) -> void:
+	var bad: Array[String] = []
+	for def: GSFxDef in defs:
+		if def.kind == GSFxDef.Kind.SCREEN:
+			continue
+		var scene := (load(def.scene_path) as PackedScene).instantiate()
+		for p: Node in scene.find_children("*", "CPUParticles3D", true, false):
+			var card := (p as CPUParticles3D).mesh as QuadMesh
+			if card == null or card.size.x < 0.3:
+				continue
+			var mat := card.surface_get_material(0) as BaseMaterial3D
+			if mat.blend_mode == BaseMaterial3D.BLEND_MODE_ADD or mat.albedo_texture == null or mat.albedo_texture is GradientTexture2D or not mat.proximity_fade_enabled:
+				bad.append("%s/%s" % [def.scene_path.get_file(), p.name])
+		scene.free()
+	_check("fire and smoke are drawn with shaped, blended cards that thin out where they meet a wall (not: %s)" % ", ".join(bad), bad.is_empty() and defs.size() >= 2)
 
 
 func _cloud_pool() -> void:
