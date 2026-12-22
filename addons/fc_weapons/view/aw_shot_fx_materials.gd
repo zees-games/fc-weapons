@@ -18,7 +18,8 @@ static var _flash_world_material: StandardMaterial3D = null
 static var _petal_world_material: StandardMaterial3D = null
 static var _mist_material: StandardMaterial3D = null
 static var _smoke_material: StandardMaterial3D = null
-static var _backblast_material: StandardMaterial3D = null
+static var _backblast_materials: Array[StandardMaterial3D] = []
+static var _ragged_textures: Array[ImageTexture] = []
 static var _mark_material: StandardMaterial3D = null
 static var _brass_material: StandardMaterial3D = null
 static var _brass_view_material: StandardMaterial3D = null
@@ -350,18 +351,47 @@ static func _mist_mat() -> StandardMaterial3D:
 static func _smoke_mat() -> StandardMaterial3D:
 	if _smoke_material == null:
 		_smoke_material = _glow(Color(0.62, 0.6, 0.56, 0.4), true, false)
-		# No flat core: the flash's disc makes smoke read as hard white balls; the spark's halo thins out like smoke.
-		_smoke_material.albedo_texture = _spark_disc()
+		# A torn edge: any smooth disc, hard or soft, reads as a white ball beside the gun.
+		_smoke_material.albedo_texture = _ragged_puff(0)
 	return _smoke_material
 
 
-## A rocket's backblast: the smoke's soft disc, denser and darker. At the smoke's 0.4 alpha four 0.3 m puffs behind the
-## tube are not seen from behind or beside the shooter.
-static func _backblast_mat() -> StandardMaterial3D:
-	if _backblast_material == null:
-		_backblast_material = _glow(Color(0.5, 0.48, 0.45, 0.75), true, false)
-		_backblast_material.albedo_texture = _spark_disc()
-	return _backblast_material
+## A rocket's backblast: denser and darker than the muzzle smoke, which at its alpha is not seen from beside the shooter.
+## One of [constant PUFF_SHAPES] by [param index], so a string of puffs is not one shape repeated.
+static func _backblast_mat(index: int = 0) -> StandardMaterial3D:
+	if _backblast_materials.is_empty():
+		for i in PUFF_SHAPES:
+			var made := _glow(Color(0.5, 0.48, 0.45, 0.6), true, false)
+			made.albedo_texture = _ragged_puff(i)
+			_backblast_materials.append(made)
+	return _backblast_materials[index % PUFF_SHAPES]
+
+
+const PUFF_SHAPES := 3
+const PUFF_PIXELS := 64
+
+
+## A cloud: noise eaten into a disc from the rim inward, white with the shape in its alpha. Drawn once, under the load gate.
+static func _ragged_puff(index: int) -> ImageTexture:
+	if _ragged_textures.is_empty():
+		var noise := FastNoiseLite.new()
+		noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		noise.frequency = 0.045
+		noise.fractal_octaves = 4
+		var half := PUFF_PIXELS * 0.5
+		for i in PUFF_SHAPES:
+			noise.seed = 11 + i * 37
+			var image := Image.create_empty(PUFF_PIXELS, PUFF_PIXELS, true, Image.FORMAT_RGBA8)
+			for y in PUFF_PIXELS:
+				for x in PUFF_PIXELS:
+					var rim := Vector2(x + 0.5 - half, y + 0.5 - half).length() / half
+					var n := noise.get_noise_2d(x, y)
+					var solid := smoothstep(0.0, 0.7, 1.0 - rim + n * 0.7) * smoothstep(1.0, 0.8, rim)
+					var shade := clampf(0.86 + n * 0.35, 0.0, 1.0)
+					image.set_pixel(x, y, Color(shade, shade, shade, solid))
+			image.generate_mipmaps()
+			_ragged_textures.append(ImageTexture.create_from_image(image))
+	return _ragged_textures[index % PUFF_SHAPES]
 
 
 ## A soft dark disc laid on the surface, not a billboard. Mixed, not added: added black is
@@ -418,7 +448,7 @@ static func warm() -> Array:
 	return [
 		_streak_mesh(), _quad_mesh(), _shell_mesh_unit(), _soft_disc(),
 		_tracer_mat(), _beam_mat(), _beam_glow_mat(), _beam_hit_mat(), _rail_mat(), _flash_mat(), _spark_mat(), _puff_mat(), _petal_mat(),
-		_hit_mat(), _mist_mat(), _smoke_mat(), _mark_mat(), _brass_mat(), _hull_mat(),
+		_hit_mat(), _mist_mat(), _smoke_mat(), _backblast_mat(), _mark_mat(), _brass_mat(), _hull_mat(),
 	] + _over_warm()
 
 
