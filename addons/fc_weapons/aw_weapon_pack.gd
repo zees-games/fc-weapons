@@ -75,6 +75,8 @@ const REVOLVER_KICK_MAX := 4.0
 const AUTO_KICK_MAX := 3.0
 const VIEW_FEEL_AUTO := {&"view_kick_pitch": 10.0, &"view_kick_min": 2.5, &"view_kick_max": AUTO_KICK_MAX, &"view_camera_share": 0.12, &"view_kick_yaw": 1.0, &"view_kick_roll": 0.3}
 const VIEW_FEEL := {
+	## The beam asks for no recoil: the gun trembles in the hands while it burns, and the camera and the aim stay still.
+	&"beamer": {&"view_stream_kick": 0.35, &"view_stream_back": 0.006},
 	# A sidearm's bore runs into the screen, so pitch about the grip reads about three times as steep: climb is capped at
 	# [constant SIDEARM_KICK_MAX] and the camera carries the weight. The magnum at that cap reads as no recoil, so it climbs to
 	# [constant REVOLVER_KICK_MAX] (the suite's cap), shoves twice as far, settles slower and gives the camera a bigger share.

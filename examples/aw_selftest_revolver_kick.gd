@@ -45,3 +45,23 @@ func run() -> void:
 			if cap <= 0.0 or cap > AUTO_PEAK_MAX:
 				stacked.append(str(d.id))
 	suite._check("every automatic's drawn climb is capped at %.0f degrees or less, so a held burst stays on its hip line: %s" % [AUTO_PEAK_MAX, ", ".join(stacked)], stacked.is_empty())
+	_stream_tremble()
+
+
+## A held stream asks for no recoil: its gun trembles over a second of fire, small, and the camera does not turn at all.
+func _stream_tremble() -> void:
+	var beamer := AwWeaponPack.weapons({}, "", false).filter(func(d: GSWeaponDef) -> bool: return d.id == &"beamer")[0] as GSWeaponDef
+	var b := beamer.tuning as GSWeaponBallistics
+	var pose := AwWeaponPose.make()
+	pose.tunables.apply_kick(beamer.params)
+	var every := maxi(1, roundi(120.0 * float(beamer.use_interval_ticks) / float(AwWeaponPack.TICK_RATE)))
+	var tilt := 0.0
+	var turned := 0.0
+	for i in range(120):
+		if i % every == 0:
+			pose.punch(Vector2(b.recoil_pitch, b.recoil_yaw), true)
+		pose.advance(1.0 / 120.0, Vector2.ZERO, 0.0, true)
+		tilt = maxf(tilt, absf(pose._extra_pitch))
+		turned = maxf(turned, pose.view_punch().length())
+	print("  beamer tremble: gun %.2f deg, camera %.3f deg" % [tilt, turned])
+	suite._check("the beam's gun trembles while it fires and the camera stays still", tilt > 0.1 and tilt < 2.0 and turned < 0.001)

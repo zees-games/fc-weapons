@@ -4,6 +4,7 @@ extends RefCounted
 ## Split out of aw_selftest.gd for file size; reports through the suite's `_begin`, `_check` and `_end`.
 
 const STEP := 1.0 / 60.0
+const FeedCover := preload("../addons/fc_weapons/view/aw_feed_cover.gd")
 const ReloadSequence := preload("../addons/fc_weapons/view/aw_reload_sequence.gd")
 
 var suite: Node
@@ -19,6 +20,7 @@ func run() -> void:
 	_pin_off_body()
 	_aim_eases_in()
 	_belt_left_off_grip()
+	_feed_cover()
 	suite._end()
 
 
@@ -169,6 +171,43 @@ func _belt_left_off_grip() -> void:
 	var nearest := _cover_nearest(art, anchors)
 	suite._check("the lmg's belt reload keeps the left hand on the feed cover 0.11 m off the grip the right hand holds (nearest %.3f m; 0.074 failed the lab)" % nearest,
 		nearest >= 0.11)
+
+
+## The lmg's feed cover lifts with the hand and is shut again when the reload ends or is cut short, on the very meshes it came
+## with, and one hand holds the gun throughout (the row once sent both to the charging handle and the gun hung in the air).
+func _feed_cover() -> void:
+	var view := AwViewModel.new()
+	view.show_arms = false
+	suite.add_child(view)
+	var art := AwWeaponVisual.make(&"lmg")
+	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[&"lmg"])
+	view.equip(art)
+	view.advance(STEP)
+	var body := view._weapon.find_child("body", true, false) as MeshInstance3D
+	var seated := body.mesh
+	view.on_reload_begin(0, 100)
+	var seq: RefCounted = view._seq
+	var open := 0.0
+	var loose := 0.0
+	for i in range(1, 100):
+		var f := float(i) / 100.0
+		view.on_reload(f)
+		open = maxf(open, FeedCover.opened(view._weapon))
+		var left: float = minf(seq.left_hand(f).distance_to(seq._anchors[&"fore"]), seq.left_hand(f).distance_to(seq._anchors[&"grip"]))
+		loose = maxf(loose, minf(left, seq.right_offset(f).length()))
+	view.on_reload(0.0)
+	var ended := FeedCover.opened(view._weapon) == 0.0 and body.mesh == seated
+	view.on_reload_begin(0, 100)
+	view.on_reload(0.4)
+	var lifted := FeedCover.opened(view._weapon) > 40.0 and body.mesh != seated and body.mesh != null \
+		and body.mesh.get_faces().size() > seated.get_faces().size() / 2
+	view._end_sequence()
+	var cut := FeedCover.opened(view._weapon) == 0.0 and body.mesh == seated
+	view.queue_free()
+	suite._check("the lmg's feed cover opens in the reload (%.0f degrees, at least 40)" % open, open >= 40.0)
+	suite._check("the lmg's feed cover is shut on its own meshes after a reload (%s) and one cut short (%s)" % [ended, cut],
+		ended and lifted and cut)
+	suite._check("the lmg is never let go by both hands in a reload (the nearer hand at most %.3f m off its hold, 0.05)" % loose, loose <= 0.05)
 
 
 ## The nearest the left hand's target comes to the grip where it rests on the feed cover, the right hand on the grip.
