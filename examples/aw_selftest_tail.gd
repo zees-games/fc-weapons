@@ -22,6 +22,7 @@ func run() -> void:
 	slices.front()
 	slices.posed()
 	slices.refit()
+	preload("aw_selftest_sight_plug.gd").new(suite).run()
 	preload("aw_selftest_face_extent.gd").new(suite).run()
 	preload("aw_selftest_sight_job.gd").new(suite).run()
 	preload("aw_selftest_mag_carve.gd").new(suite).run()
