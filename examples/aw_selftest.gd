@@ -640,7 +640,7 @@ func _person_carry() -> void:
 	AwWeaponSound.set_class(&"aw_drum_shotgun", &"")
 	_check("guns read as the carry's classes, a prefixed id by its host's sound class (%s)" % [classes], classes == {
 		&"pistol": &"pistol", &"sniper": &"sniper", &"marksman": &"sniper", &"smg": &"smg", &"lmg": &"rifle",
-		&"minigun": &"heavy", &"launcher": &"launcher", &"quad_launcher": &"heavy", &"grenade_launcher": &"shotgun", &"rifle": &"rifle", &"aw_drum_shotgun": &"shotgun"})
+		&"minigun": &"heavy", &"launcher": &"launcher", &"quad_launcher": &"launcher", &"grenade_launcher": &"shotgun", &"rifle": &"rifle", &"aw_drum_shotgun": &"shotgun"})
 	_heavy_support()
 	preload("aw_selftest_knife_fist.gd").new(self).run()
 	preload("aw_selftest_knife_swing.gd").new(self).run()
