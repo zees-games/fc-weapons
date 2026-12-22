@@ -1,8 +1,7 @@
 extends RefCounted
-## Swings a belt gun's feed cover open for its reload: the row's `reload.cover` names the cover's material on the body mesh,
-## its hinge line and how far it opens. The model draws the cover in one piece with the receiver, so the hand lifted and slapped
-## a lid that never moved. While it is off its seat the cover is drawn by a node of its own and the body (and the stock split off
-## it, aw_ads_stock.gd) by copies without it; seated, the gun draws exactly the meshes it came with.
+## Swings a belt gun's feed cover open for its reload; the row's `reload.cover` names its material, hinge line and opening.
+## Off its seat the cover is a node of its own and the body (and the stock split off it, aw_ads_stock.gd) are copies without
+## it; seated, the gun draws exactly the meshes it came with.
 
 const AdsStock := preload("aw_ads_stock.gd")
 const NODE_NAME := "feed_cover"
