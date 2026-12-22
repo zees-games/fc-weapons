@@ -58,10 +58,10 @@ func run() -> void:
 		var made := _model(id)
 		var person: Node3D = made[0]
 		var held: AwWorldModel = made[1]
-		# Carried at the hip, 0.6 m under and 1.1 m behind the eye: the muzzle is far from the eye, the grip is not.
+		# Carried at the hip, 0.6 m under and 1.3 m ahead of the eye: the muzzle is far from the eye, the grip is not.
 		person.global_position = Vector3(0.2, 1.0, 0.0)
 		held.advance(1.0 / 60.0)
-		var eye := Vector3(0.0, 1.6, 1.1)
+		var eye := Vector3(0.0, 1.6, 1.3)
 		held._shot_eye = eye
 		held._shot_aim = Vector3(0.0, 0.0, -1.0)
 		var muzzle := held.muzzle_transform().origin
