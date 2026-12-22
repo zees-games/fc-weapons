@@ -507,6 +507,10 @@ func _near_plane_clip() -> void:
 		outside.append(Vector3(5.5 if i & 4 else 4.5, 0.5 if i & 2 else -0.5, -0.1 if i & 1 else -1.0))
 	_check("a box cutting the near plane inside the view counts", probe._section_meets(inside, 0.5, rect))
 	_check("a box cutting the near plane outside the view does not", not probe._section_meets(outside, 0.5, rect))
+	probe.hands_min_distance = 0.4
+	probe._keep_eased = 1.0
+	var sudden: float = probe._eased_keep(1.0, 0.25, 0.1)
+	_check("a hand moved to the eye in one frame shrinks at once (scale %.2f, over the settled 0.25)" % sudden, sudden < 0.4 and sudden > 0.25)
 	probe.free()
 	_end()
 
