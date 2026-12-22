@@ -15,6 +15,8 @@ const VIEW_TONE_MAX := 0.42
 const MAPPED_ROUGH_MIN := 0.5
 ## The revolver's grip panels are drawn at most this share of its frame's tone (see [method _revolver_grip]).
 const GRIP_TONE_RATIO := 0.6
+## And at least this share: near-black paint over the walnut read as a hole in the handle, the backstrap a lone wire.
+const GRIP_TONE_FLOOR := 0.25
 ## The darkest a textured first-person material may average (texture times colour, sRGB luminance; see [method _view_tone_floor]).
 const VIEW_TONE_MIN := 0.15
 ## The floor for the guns the real-match judge reads (lane B): the lmg's receiver at a 0.6 tint passed 0.15 and still read near
@@ -105,8 +107,8 @@ func _view_tone(role: StringName, model: String) -> void:
 			art.world_matte >= 0.0 and art.world_matte <= METAL and tinted)
 
 
-## The revolver's grip panels as drawn in first person (the row's `view_regions` painted into its texture, times its tint)
-## read darker than its frame: at most [constant GRIP_TONE_RATIO] of the frame's tone. The panels are measured where the
+## The revolver's grip panels as drawn in first person (texture, any `view_regions`, times its tint) read darker
+## than its frame, and not black: [constant GRIP_TONE_FLOOR] to [constant GRIP_TONE_RATIO] of the frame's tone. The panels are measured where the
 ## mesh puts them (the body's triangles below the trigger guard, on its sides), sampled at each triangle's texture
 ## coordinate, so a region painted in the wrong place still fails. The source paints them pearl, which in first person
 ## read as a pale untextured plank wider than the hand (FC judge 2026-12-12, D2/D3).
@@ -130,8 +132,9 @@ func _revolver_grip() -> void:
 			grip = tones.x
 			frame = tones.y
 		root.free()
-	suite._check("the revolver's grip panels are drawn at most %.2f of its frame's tone (grip %.3f, frame %.3f)"
-			% [GRIP_TONE_RATIO, grip, frame], grip >= 0.0 and frame > 0.0 and grip <= frame * GRIP_TONE_RATIO)
+	suite._check("the revolver's grip panels are drawn at %.2f to %.2f of its frame's tone (grip %.3f, frame %.3f)"
+			% [GRIP_TONE_FLOOR, GRIP_TONE_RATIO, grip, frame],
+			frame > 0.0 and grip >= frame * GRIP_TONE_FLOOR and grip <= frame * GRIP_TONE_RATIO)
 
 
 ## The mean drawn tone (sRGB luminance of texture times colour) at the texture coordinates of [param mesh]'s grip-panel
