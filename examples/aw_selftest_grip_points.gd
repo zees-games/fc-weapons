@@ -20,6 +20,10 @@ const BOTH_ON_THE_GRIP: Array[StringName] = [&"pistol", &"revolver", &"derringer
 const UNDER := 0.02
 ## The most a trigger guard's opening may stand above the grip point, metres: any more and the hand hangs under the trigger it should pull.
 const TRIGGER_ABOVE := 0.032
+## How far under or over the gun's own section a carried support point may sit, metres.
+const SECTION_OFF := 0.006
+## The least a face covers on the side view to have an inside, square metres twice over.
+const EDGE_ON := 1e-8
 
 var suite: Node
 
@@ -75,7 +79,33 @@ func run() -> void:
 	suite._check("each support hand is within %.3f m of the gun and %.2f m ahead of the grip (off: %s)" % [SUPPORT_OFF, HANDS_APART, supports], supports.is_empty())
 	suite._check("the %d support hands placed for third person are within %.3f m of the gun, in the model's own space (off: %s)" % [carried_seen, SUPPORT_OFF, carried],
 		carried_seen >= 4 and carried.is_empty())
+	_carried_all()
 	suite._end()
+
+
+## Every two-handed gun as another player carries it: the point its support hand is sent to is on the model at the size it is drawn, whatever the
+## row leaves to the bounds, whose box a hanging magazine pulls down.
+func _carried_all() -> void:
+	var off := {}
+	var seen := 0
+	for role: StringName in AwWeaponArt.weapon_rows(""):
+		var row: Dictionary = AwWeaponArt.weapon_rows("")[role]
+		if str(row.get("motion", "")) != "gun" or role in BOTH_ON_THE_GRIP:
+			continue
+		var art := AwWeaponVisual.make(role)
+		AwArtDress.apply(art, row)
+		var held := AwWorldModel.new()
+		suite.add_child(held)
+		held.equip(art)
+		var at := held._support_local
+		if at.is_finite() and held._weapon != null:
+			seen += 1
+			var gap := run_at(on_end(side_triangles(held._holder, held._weapon)), at.z, at.y).z
+			if gap > SECTION_OFF:
+				off[role] = [at, snappedf(gap, 0.001)]
+		held.free()
+	suite._check("the support hand of all %d long guns carried in third person is within %.3f m of the gun right there, above or below (off: %s)" % [seen, SECTION_OFF, off],
+		seen >= 12 and off.is_empty())
 
 
 ## Every triangle under [param weapon], drawn flat on the gun's side as (z, y) corners.
@@ -93,6 +123,14 @@ static func side_triangles(space: Node3D, weapon: Node3D) -> PackedVector2Array:
 		for p: Vector3 in mi.mesh.get_faces():
 			var q := to_space * p
 			out.append(Vector2(q.z, q.y))
+	return out
+
+
+## The same silhouette stood on its end, so [method run_at] reads the runs up and down at one place along the gun.
+static func on_end(tris: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p in tris:
+		out.append(Vector2(p.y, p.x))
 	return out
 
 
@@ -154,11 +192,13 @@ static func guard_above(tris: PackedVector2Array, grip: Vector3) -> float:
 	return INF
 
 
-## How far [param at] (z, y) is from the silhouette; 0 on it.
+## How far [param at] (z, y) is from the silhouette; 0 on it. A face seen edge-on has no inside, and the engine's test calls every point in its
+## line inside it.
 static func off_side(tris: PackedVector2Array, at: Vector2) -> float:
 	var best := INF
 	for i in range(0, tris.size(), 3):
-		if Geometry2D.point_is_inside_triangle(at, tris[i], tris[i + 1], tris[i + 2]):
+		var area := absf((tris[i + 1] - tris[i]).cross(tris[i + 2] - tris[i]))
+		if area > EDGE_ON and Geometry2D.point_is_inside_triangle(at, tris[i], tris[i + 1], tris[i + 2]):
 			return 0.0
 		for k in 3:
 			best = minf(best, at.distance_to(Geometry2D.get_closest_point_to_segment(at, tris[i + k], tris[i + (k + 1) % 3])))
