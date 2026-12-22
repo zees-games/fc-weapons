@@ -13,6 +13,8 @@ const VIEW_TONE_MAX := 0.42
 const MAPPED_ROUGH_MIN := 0.5
 ## The revolver's grip panels are drawn at most this share of its frame's tone (see [method _revolver_grip]).
 const GRIP_TONE_RATIO := 0.6
+## And at least this share: near-black paint over the walnut read as a hole in the handle, the backstrap a lone wire.
+const GRIP_TONE_FLOOR := 0.25
 ## The darkest a textured first-person material may average (texture times colour, sRGB luminance; see [method _view_tone_floor]).
 const VIEW_TONE_MIN := 0.15
 ## The floor for the guns the real-match judge reads (lane B): the lmg's receiver at a 0.6 tint passed 0.15 and still read near
@@ -125,8 +127,9 @@ func _revolver_grip() -> void:
 			grip = tones.x
 			frame = tones.y
 		root.free()
-	suite._check("the revolver's grip panels are drawn at most %.2f of its frame's tone (grip %.3f, frame %.3f)"
-			% [GRIP_TONE_RATIO, grip, frame], grip >= 0.0 and frame > 0.0 and grip <= frame * GRIP_TONE_RATIO)
+	suite._check("the revolver's grip panels are drawn at %.2f to %.2f of its frame's tone (grip %.3f, frame %.3f)"
+			% [GRIP_TONE_FLOOR, GRIP_TONE_RATIO, grip, frame],
+			frame > 0.0 and grip >= frame * GRIP_TONE_FLOOR and grip <= frame * GRIP_TONE_RATIO)
 
 
 ## The mean drawn tone (sRGB luminance of texture times colour) at the texture coordinates of [param mesh]'s grip-panel
