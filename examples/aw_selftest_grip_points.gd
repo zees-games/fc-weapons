@@ -18,6 +18,8 @@ const STOCK_WRIST: Array[StringName] = [&"sniper", &"marksman"]
 const BOTH_ON_THE_GRIP: Array[StringName] = [&"pistol", &"revolver", &"derringer"]
 ## How far under the grip point the handle is measured again, metres: a guard's bottom bar can meet the handle right at it.
 const UNDER := 0.02
+## The most a trigger guard's opening may stand above the grip point, metres: any more and the hand hangs under the trigger it should pull.
+const TRIGGER_ABOVE := 0.032
 
 var suite: Node
 
@@ -30,6 +32,8 @@ func run() -> void:
 	suite._begin("grip points: each gun's hands are on its handle and its fore-end, read off the model's silhouette")
 	var grips := {}
 	var supports := {}
+	var triggers := {}
+	var guards := 0
 	var measured := 0
 	for role: StringName in AwWeaponArt.weapon_rows(""):
 		var row: Dictionary = AwWeaponArt.weapon_rows("")[role]
@@ -50,11 +54,17 @@ func run() -> void:
 		var deep := minf(run_z.y - run_z.x, under.y - under.x)
 		if run_z.z > GRIP_OFF or (role not in STOCK_WRIST and deep > HANDLE_DEEP):
 			grips[role] = [grip, run_z]
+		var above := guard_above(tris, grip)
+		guards += int(above < INF)
+		if above < INF and above > TRIGGER_ABOVE:
+			triggers[role] = snappedf(above, 0.001)
 		var fore: Vector3 = points["fore"]
 		var off := off_side(tris, Vector2(fore.z, fore.y))
 		if off > SUPPORT_OFF or (role not in BOTH_ON_THE_GRIP and grip.z - fore.z < HANDS_APART):
 			supports[role] = [fore, snappedf(off, 0.001)]
 	suite._check("%d guns' grip points sit on a handle at most %.3f m deep (off: %s)" % [measured, HANDLE_DEEP, grips], measured > 15 and grips.is_empty())
+	suite._check("the trigger is within the firing finger's reach, at most %.3f m above the grip point, on the %d guns whose guard shows (off: %s)" % [TRIGGER_ABOVE, guards, triggers],
+		guards >= 8 and triggers.is_empty())
 	suite._check("each support hand is within %.3f m of the gun and %.2f m ahead of the grip (off: %s)" % [SUPPORT_OFF, HANDS_APART, supports], supports.is_empty())
 	suite._end()
 
@@ -77,8 +87,8 @@ static func side_triangles(space: Node3D, weapon: Node3D) -> PackedVector2Array:
 	return out
 
 
-## The unbroken run of the silhouette at height [param y] nearest [param z]: its two ends, then how far off it [param z] is.
-static func run_at(tris: PackedVector2Array, y: float, z: float) -> Vector3:
+## Every unbroken run of the silhouette at height [param y], front to back: (z start, z end).
+static func runs_at(tris: PackedVector2Array, y: float) -> Array[Vector2]:
 	var spans: Array[Vector2] = []
 	for i in range(0, tris.size(), 3):
 		var lo := INF
@@ -94,18 +104,45 @@ static func run_at(tris: PackedVector2Array, y: float, z: float) -> Vector3:
 		if hi >= lo:
 			spans.append(Vector2(lo, hi))
 	spans.sort()
+	var out: Array[Vector2] = []
+	for span in spans:
+		if out.is_empty() or span.x > out[-1].y + 0.001:
+			out.append(span)
+		else:
+			out[-1].y = maxf(out[-1].y, span.y)
+	return out
+
+
+## The run at height [param y] nearest [param z]: its two ends, then how far off it [param z] is.
+static func run_at(tris: PackedVector2Array, y: float, z: float) -> Vector3:
 	var best := Vector3(0.0, 0.0, INF)
-	var open := Vector2(INF, -INF)
-	for i in spans.size() + 1:
-		if i < spans.size() and (open.x == INF or spans[i].x <= open.y + 0.001):
-			open = Vector2(minf(open.x, spans[i].x), maxf(open.y, spans[i].y))
-			continue
-		var off := maxf(maxf(open.x - z, z - open.y), 0.0)
+	for run in runs_at(tris, y):
+		var off := maxf(maxf(run.x - z, z - run.y), 0.0)
 		if off < best.z:
-			best = Vector3(open.x, open.y, off)
-		if i < spans.size():
-			open = spans[i]
+			best = Vector3(run.x, run.y, off)
 	return best
+
+
+## How far the middle of the trigger guard's opening is above [param grip], metres; INF when no closed opening shows ahead of the handle.
+## Read from the receiver down: the first gap ahead of the handle that ends on a bar is the guard's, a gap still open at the bottom is not.
+static func guard_above(tris: PackedVector2Array, grip: Vector3) -> float:
+	const STEP := 0.003
+	var top := INF
+	for i in 45:
+		var up := 0.09 - i * STEP
+		var runs := runs_at(tris, grip.y + up)
+		var gap := false
+		for k in range(1, runs.size()):
+			var ahead := grip.z - (runs[k - 1].y + runs[k].x) * 0.5
+			gap = gap or (ahead > 0.03 and ahead < 0.12 and runs[k].x - runs[k - 1].y > 0.008)
+		if gap and top == INF:
+			top = up
+		elif not gap and top < INF:
+			var low := up + STEP
+			if top - low >= 0.012:
+				return (top + low) * 0.5
+			top = INF
+	return INF
 
 
 ## How far [param at] (z, y) is from the silhouette; 0 on it.
