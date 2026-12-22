@@ -133,7 +133,7 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 	# Aimed down sights the muzzle is half a metre from the eye and the flash ignores depth: past ~10 cm it
 	# was an opaque orange sheet over the whole sight picture (video 2026-11).
 	if first_person:
-		across = minf(across, 0.2 if weapon_class == AwWeaponSound.SNIPER else float(profile.get("fp_across", 0.1)))
+		across = minf(across, 0.12 if weapon_class == AwWeaponSound.SNIPER else float(profile.get("fp_across", 0.1)))
 	node.scale = Vector3.ONE * across
 
 	# Crossed petals along the barrel's line, so the flash has a direction and a shape and
@@ -372,7 +372,7 @@ const CLASS_CATEGORY := {
 ## the hip; rockets and grenades show little muzzle fire.
 const PACK_GROW := {
 	AwWeaponSound.MAGNUM: 1.35, AwWeaponSound.HEAVY: 1.35, AwWeaponSound.MINIGUN: 1.4,
-	AwWeaponSound.SNIPER: 2.2, &"battle": 1.25, &"marksman": 1.3, &"lmg": 1.3, &"derringer": 1.2,
+	&"battle": 1.25, &"marksman": 1.3, &"lmg": 1.3, &"derringer": 1.2,
 	AwWeaponSound.LAUNCHER: 0.45, &"grenade": 0.55,
 }
 
