@@ -52,6 +52,7 @@ func _guns_life_size() -> void:
 ## A grenade in another player's hand is one a hand closes round, its middle in the palm rather than at the wrist.
 func _grenades_life_size() -> void:
 	var wrong := PackedStringArray()
+	var unturned := PackedStringArray()
 	for id: StringName in AwWeaponArt.WEAPONS:
 		var row := AwWeaponArt.row_of(id)
 		if String(row.get("motion", "gun")) != "throw":
@@ -61,4 +62,7 @@ func _grenades_life_size() -> void:
 		var size := AwModelCache.bounds(art.model_path).size * art.world_scale
 		if size.length() <= 0.0 or maxf(size.x, size.z) > 0.09 or size.y > 0.16 or art.world_offset.length() < 0.05:
 			wrong.append("%s %.3v" % [id, size])
+		if art.world_rotation.is_zero_approx() or not art.world_rotation.is_equal_approx(row["world_rotation"]):
+			unturned.append("%s %.1v" % [id, art.world_rotation])
+	suite._check("every carried grenade is turned across the fist by its row (%s)" % ", ".join(unturned), unturned.is_empty())
 	suite._check("every carried grenade is hand sized and sits in the palm (%s)" % ", ".join(wrong), wrong.is_empty())
