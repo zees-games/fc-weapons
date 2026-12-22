@@ -404,6 +404,11 @@ func _shot_fx_rounds(holder: Node3D) -> void:
 		if live.get("kind", &"") == &"tracer":
 			widths.append(float(live["width"]))
 	_check("a sniper shot's tracer is drawn at the sniper's width (%s)" % [widths], widths.size() == 1 and is_equal_approx(widths[0], sniper))
+	var streak := AwShotFx._streak_mesh().surface_get_arrays(0)
+	var shades: PackedColorArray = streak[Mesh.ARRAY_COLOR]
+	var ends: PackedVector3Array = streak[Mesh.ARRAY_VERTEX]
+	_check("a tracer fades from its bright head to nothing at the tail, one unit long", shades[0].a < 0.01 and shades[shades.size() - 8].a > 0.95
+		and is_equal_approx(ends[0].z, -0.5) and is_equal_approx(ends[ends.size() - 1].z, 0.5) and AwShotFx._tracer_mat().vertex_color_use_as_albedo)
 	var metal := StaticBody3D.new()
 	metal.set_meta(&"surface", "steel")
 	holder.add_child(metal)
