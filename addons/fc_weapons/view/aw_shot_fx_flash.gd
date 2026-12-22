@@ -139,7 +139,7 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 	# Aimed down sights the muzzle is half a metre from the eye and the flash ignores depth: past ~10 cm it
 	# was an opaque orange sheet over the whole sight picture (video 2026-11).
 	if first_person:
-		across = minf(across, 0.2 if weapon_class == AwWeaponSound.SNIPER else float(profile.get("fp_across", 0.1)))
+		across = minf(across, 0.12 if weapon_class == AwWeaponSound.SNIPER else float(profile.get("fp_across", 0.1)))
 	node.scale = Vector3.ONE * across
 
 	# Crossed petals along the barrel's line, so the flash has a direction and a shape and
@@ -379,12 +379,13 @@ const CLASS_CATEGORY := {
 
 ## First-person pack flash size on top of the gs-fx category's, for the classes whose category size undersells them
 ## (a revolver's "magnum" and the heavy guns' "lmg"/"dmr" are all MEDIUM, a rifle's): a free scale, no other art.
+## "sniper" and "shotgun" are BIG already: grown again, the flash is a ball over the muzzle, so they stay out of the table.
 ## A launcher is shrunk instead: its grown flash covered the sight (judge 2026-12-11), and at a rifle's size its muzzle, a hand's width
 ## from the eye at the hip, drew a white disc 600 px across over the viewmodel (judge 2026-12-14). A rocket leaves with little fire at the
 ## muzzle and a grenade's low-pressure shot flashes less than a rifle.
 const PACK_GROW := {
 	AwWeaponSound.MAGNUM: 1.35, AwWeaponSound.HEAVY: 1.35, AwWeaponSound.MINIGUN: 1.4,
-	AwWeaponSound.SNIPER: 2.2, &"battle": 1.25, &"marksman": 1.3, &"lmg": 1.3, &"derringer": 1.2,
+	&"battle": 1.25, &"marksman": 1.3, &"lmg": 1.3, &"derringer": 1.2,
 	AwWeaponSound.LAUNCHER: 0.45, &"grenade": 0.55,
 }
 
