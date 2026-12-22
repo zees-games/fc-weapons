@@ -6,6 +6,7 @@ extends Node3D
 static var _tracer_material: StandardMaterial3D = null
 static var _beam_material: ShaderMaterial = null
 static var _beam_glow_material: StandardMaterial3D = null
+static var _beam_hit_material: StandardMaterial3D = null
 static var _rail_material: ShaderMaterial = null
 static var _flash_material: StandardMaterial3D = null
 static var _spark_material: StandardMaterial3D = null
@@ -161,6 +162,16 @@ static func _beam_glow_mat() -> StandardMaterial3D:
 	if _beam_glow_material == null:
 		_beam_glow_material = _glow(Color(0.42, 0.78, 1.0, 1.0), true, true)
 	return _beam_glow_material
+
+
+## The light where the held beam lands, its depth drawn 8% nearer the eye: a camera-facing disc centred on a floor seen at a
+## slant has its lower half under the floor, and was cut in a straight line there (FC real match 2026-12-21).
+static func _beam_hit_mat() -> StandardMaterial3D:
+	if _beam_hit_material == null:
+		_beam_hit_material = _glow(Color(0.42, 0.78, 1.0, 1.0), true, true)
+		_beam_hit_material.use_z_clip_scale = true
+		_beam_hit_material.z_clip_scale = 0.92
+	return _beam_hit_material
 
 
 ## The Rail Rifle's beam: a ribbon turned to face the camera in the vertex stage, a few pixels wide (its node's x scale is the width in metres,
@@ -386,7 +397,7 @@ static func _place_along(
 static func warm() -> Array:
 	return [
 		_streak_mesh(), _quad_mesh(), _shell_mesh_unit(), _soft_disc(),
-		_tracer_mat(), _beam_mat(), _beam_glow_mat(), _rail_mat(), _flash_mat(), _spark_mat(), _puff_mat(), _petal_mat(),
+		_tracer_mat(), _beam_mat(), _beam_glow_mat(), _beam_hit_mat(), _rail_mat(), _flash_mat(), _spark_mat(), _puff_mat(), _petal_mat(),
 		_hit_mat(), _mist_mat(), _smoke_mat(), _mark_mat(), _brass_mat(), _hull_mat(),
 	] + _over_warm()
 
