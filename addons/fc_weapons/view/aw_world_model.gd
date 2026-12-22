@@ -175,7 +175,7 @@ func _build_model(art: AwWeaponVisual) -> GSResult:
 	_apply_matte(art)
 	_support_local = _support_point_for(art)
 	_place_fore_end()
-	_two_known = false
+	_support_changed()
 	if not spared:
 		_budget_spent += Time.get_ticks_usec() - started
 	return GSResult.success(null)
