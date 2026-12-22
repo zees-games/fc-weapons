@@ -437,6 +437,65 @@ func _check_knobs(bolts: Array) -> void:
 			off_knob[id] = snappedf(miss, 0.001)
 	suite._check("each bolt gun's handle mark (cycle_at) is within 1 cm of its bolt's knob, the outer 30%% of the bolt mesh across the gun, so the hand reaches the handle (off the knob %s)" % [off_knob],
 		bolts.size() == 2 and off_knob.is_empty())
+	_check_bolt_reload(bolts)
+
+
+## Through a bolt gun's reload the firing hand stays closed on the handle's knob from the lift to the turn down and is home after,
+## and the drawn bolt keeps its front in the receiver: a travel longer than the bolt hung it in the air behind the gun.
+func _check_bolt_reload(bolts: Array) -> void:
+	var off := {}
+	var out := {}
+	var worked := 0
+	for id: StringName in bolts:
+		if AwWeaponArt.WEAPONS[id].get("reload", {}).get("style", "") != "bolt":
+			continue  # A magazine gun's reload works its bolt by the magazine sequence's own hand.
+		worked += 1
+		var view := AwViewModel.new()
+		view.show_arms = false
+		suite.add_child(view)
+		var art := AwWeaponVisual.make(id)
+		AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[id])
+		view.equip(art)
+		var length := _bolt_length(view)
+		if art.bolt_travel > length:
+			out[id] = "%.3f of %.3f" % [art.bolt_travel, length]
+		view.on_reload_begin(0, 5)
+		var reached := [Vector3.ZERO, Vector3.ZERO]
+		view.hands_reached.connect(func(_anchor: Node3D, grip: Vector3, _fore: Vector3, _pose: StringName) -> void: reached[0] = grip)
+		var from: float = view._seq._span(&"bolt_up").x
+		var to: float = view._seq._span(&"bolt_down").y
+		var worst := 0.0
+		var loosest := 1.0
+		for i in 21:
+			view.on_reload(lerpf(from + 0.001, to - 0.001, i / 20.0))
+			view.advance(1.0 / 60.0)
+			var knob: Vector3 = view._aim_node.transform * (view._holder.transform * art.cycle_at + view._cycle_shift + view._BOLT_GRASP)
+			worst = maxf(worst, knob.distance_to(reached[0]))
+			loosest = minf(loosest, view.bolt_grip_amount())
+		view.on_reload(0.999)
+		view.advance(1.0 / 60.0)
+		if worst > 0.01 or loosest < 0.9 or view.bolt_grip_amount() > 0.05:
+			off[id] = "%.3f m off, closed %.2f, home %.2f" % [worst, loosest, view.bolt_grip_amount()]
+		view.queue_free()
+	suite._check("through a bolt gun's reload the firing hand holds the handle's knob while the bolt is worked and is back on the grip after (%s)" % [off],
+		worked > 0 and off.is_empty())
+	suite._check("a bolt gun's bolt is drawn back no further than its own length, so its front stays in the receiver (%s)" % [out], out.is_empty())
+
+
+## The bolt mesh's length along the gun, in the model's space.
+func _bolt_length(view: AwViewModel) -> float:
+	var bolt := view.weapon_node().find_child(String(view._art.bolt_node), true, false) as Node3D
+	var into := view._weapon.global_transform.affine_inverse()
+	var meshes: Array = bolt.find_children("*", "MeshInstance3D", true, false)
+	if bolt is MeshInstance3D:
+		meshes.append(bolt)
+	var lo := INF
+	var hi := -INF
+	for m: MeshInstance3D in meshes:
+		var box := into * m.global_transform * m.get_aabb()
+		lo = minf(lo, box.position.z)
+		hi = maxf(hi, box.end.z)
+	return hi - lo
 
 
 ## How far a bolt gun's [code]cycle_at[/code] is from its handle's knob: the middle of the bolt mesh's vertices in the outer 30% of
