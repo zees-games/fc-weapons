@@ -164,7 +164,9 @@ extends RefCounted
 #     needs gs-player-char 119's sprint_shown_changed on the person, else as before). Additive.
 # 77: AwShotFx.native_effects: live effects and wall marks are stepped by gs-sim's GSSimShotEffects when it is installed (on
 #     by default, else as before). Additive.
-const LEVEL := 77
+# 78: AwWorldModel.native_awake: a held gun that animates (a swing, a throw, a reload, an inspect, a sprint, a wall) keeps its
+#     state in gs-sim's GSSimWorldAwake when it is installed and is told of each change (on by default, else as before). Additive.
+const LEVEL := 78
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,

@@ -40,7 +40,9 @@ var _batch_via: Node = null
 ## ticker cannot see.
 func set_ticking(on: bool) -> void:
 	_tick_wanted = on
-	if _settled_by != null:
+	if _awake_by != null:
+		_awake_by.set_awake_on(_awake_slot, on)
+	elif _settled_by != null:
 		_settled_by.set_settled_on(_settle_slot, on)
 	elif not _central:
 		set_process(on)
@@ -97,8 +99,17 @@ func _central_step(frame: int, delta: float, via: Node = null) -> bool:
 	if _settle_want:
 		_settle_want = false
 		var ticks := _world_ticks()
-		return ticks == null or not ticks.settle(self)
+		if ticks != null and ticks.settle(self):
+			return false
+	if native_awake and _can_awake():
+		var ticks := _world_ticks()
+		return ticks == null or not ticks.take_awake(self)
 	return true
+
+
+## Whether the library may run this gun's next frames; [code]aw_world_model_awake.gd[/code] answers it.
+func _can_awake() -> bool:
+	return false
 
 
 ## The tree's ticker, made and parented at the end of the root on first use.

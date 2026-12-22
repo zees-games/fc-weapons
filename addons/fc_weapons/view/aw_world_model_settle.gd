@@ -14,10 +14,19 @@ var _settled_by: Object = null
 var _settle_slot := -1
 ## This frame found the gun at rest: the ticker may take it.
 var _settle_want := false
+## Whether a gun with something to animate gives its frame to GameSpice Sim's `GSSimWorldAwake` (see
+## aw_world_model_awake.gd). Off, or without the library, the script runs it, with the same result.
+static var native_awake := true
+## Whether `GSSimWorldAwake` exists, looked up once.
+static var _awake_known := -1
+## The ticker holding this gun's animation state in the library (null while the script does), and the slot there.
+var _awake_by: Object = null
+var _awake_slot := -1
 
 
 ## Something about the gun changed: its own frame runs again.
 func _wake() -> void:
+	_leave_awake()
 	if _settled_by == null:
 		return
 	var ticks: Variant = _settled_by
@@ -25,3 +34,20 @@ func _wake() -> void:
 	if is_instance_valid(ticks):
 		ticks.unsettle(self, _settle_slot)
 	_settle_slot = -1
+
+
+## Takes the animation state back from the library, for a change it is not told about on its own.
+func _leave_awake() -> void:
+	if _awake_by == null:
+		return
+	var ticks: Variant = _awake_by
+	_awake_by = null
+	if is_instance_valid(ticks):
+		ticks.leave_awake(self, _awake_slot)
+	_awake_slot = -1
+
+
+## Reads the animation state back while the library keeps it, for a reader outside the frame.
+func _pull_awake() -> void:
+	if _awake_by != null:
+		_awake_by.pull_awake(self, _awake_slot)

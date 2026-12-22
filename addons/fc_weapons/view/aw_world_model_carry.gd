@@ -303,7 +303,7 @@ func _support_world() -> Vector3:
 		return fore
 	var well := _holder.global_transform * (_support_local * 0.45)
 	var belt := well + Vector3.DOWN * 0.28
-	var at: Vector3 = AwWeaponPose.sample_field(RELOAD_SUPPORT_KEYS, reload_fraction(), 1)
+	var at: Vector3 = AwWeaponPose.sample_field(RELOAD_SUPPORT_KEYS, _reload_at(), 1)
 	var path := fore.lerp(well, clampf(at.x, 0.0, 1.0)).lerp(belt, clampf(at.y, 0.0, 1.0))
 	return fore.lerp(path, smoothstep(0.0, 1.0, _reload_blend))
 
@@ -331,6 +331,8 @@ func _tell_carry(person: Object = null) -> void:
 			carry.call(&"set_class", null)
 			_carry_for = &"off"
 		carry = null
+	if _awake_by != null and (carry == null or carry != _carry or _carry_for != _id):
+		_wake()
 	if carry == null:
 		_drop_carry_wall()
 		_carry = null
@@ -497,6 +499,12 @@ func _person() -> Object:
 
 ## How far into the watcher's reload, 0 to 1 per cycle; -1 when none is showing.
 func reload_fraction() -> float:
+	_pull_awake()
+	return _reload_at()
+
+
+## [method reload_fraction] from the state at hand, for the frame itself.
+func _reload_at() -> float:
 	return fposmod(_reload_time / _reload_period, 1.0) if _reload_blend > 0.0 else -1.0
 
 
@@ -516,6 +524,7 @@ func magazine_tilt() -> float:
 
 
 func describe() -> Dictionary:
+	_pull_awake()
 	return {
 		"equipped": String(_id),
 		"has_model": _weapon != null,
@@ -531,17 +540,29 @@ func describe() -> Dictionary:
 
 ## The switches a settled gun stands on; the ticker asks one gun a frame, so turning any off hands every gun back.
 func _settle_allowed() -> bool:
-	return native_settle and native_hold and person_carry and person_cache and _wants_central()
+	return native_settle and _hand_over_allowed()
+
+
+## The switches any gun in the library's loops stands on, settled or awake.
+func _hand_over_allowed() -> bool:
+	return native_hold and person_carry and person_cache and _wants_central()
 
 
 ## Whether every later frame of this gun would only send the same support point and probe for a wall:
 ## [method AwWorldModel.advance] asks once nothing is animating.
 func _at_rest() -> bool:
-	if not _central or _carry == null or _deferred or _wall_target != 0.0 or _carry_wall != 0.0 or not _settle_allowed():
+	if _wall_target != 0.0 or _carry_wall != 0.0 or not native_settle:
 		return false
 	if _settle_known < 0:
 		_settle_known = int(ClassDB.class_exists(&"GSSimWorldSettled"))
-	if _settle_known == 0 or not visible or _weapon == null or not _weapon.visible:
+	return _settle_known == 1 and _can_hand_over()
+
+
+## Whether the library can run this gun at all: a carried gun in the hand, on a person who tells of its sprint.
+func _can_hand_over() -> bool:
+	if not _central or _carry == null or _deferred or not _hand_over_allowed():
+		return false
+	if not visible or _weapon == null or not _weapon.visible:
 		return false
 	var person := _person()
 	if not person.has_signal(&"sprint_shown_changed"):
@@ -556,15 +577,22 @@ func _open_settled(native: Object) -> int:
 	var two := _two_art and _person_grips
 	var slot := int(native.call(&"open", self, _holder, _weapon, person if two else null,  # perf-lint: allow dynamic_call GSSimWorldSettled is optional (ClassDB); once as a gun settles
 		_support_local if two else Vector3.ZERO, wall_response, _wall_clock))
-	if two and _arm_reach(person) > 0.0:
-		native.call(&"set_arm", slot, _arm_skeleton, _arm_bones[0], _arm_rest)  # perf-lint: allow dynamic_call GSSimWorldSettled is optional (ClassDB); once as a gun settles
-	if not person.is_connected(&"sprint_shown_changed", _on_person_sprint):
-		person.connect(&"sprint_shown_changed", _on_person_sprint)
+	_open_arm(native, slot, person, two)
 	return slot
 
 
+## The rest of a slot either library loop is given: the support arm, and the person's sprint to listen for.
+func _open_arm(native: Object, slot: int, person: Object, two: bool) -> void:
+	if two and _arm_reach(person) > 0.0:
+		native.call(&"set_arm", slot, _arm_skeleton, _arm_bones[0], _arm_rest)  # perf-lint: allow dynamic_call the library's classes are optional (ClassDB); once as a gun joins one
+	if not person.is_connected(&"sprint_shown_changed", _on_person_sprint):
+		person.connect(&"sprint_shown_changed", _on_person_sprint)
+
+
 func _on_person_sprint(shown: bool) -> void:
-	if shown:
+	if _awake_by != null:
+		_awake_by.awake.call(&"set_sprinting", _awake_slot, shown)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); as a sprint starts or ends
+	elif shown:
 		_wake()
 
 

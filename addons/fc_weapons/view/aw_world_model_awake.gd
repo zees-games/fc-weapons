@@ -1,0 +1,115 @@
+@tool
+extends "aw_world_model_carry.gd"
+
+## AwWorldModel while it animates, split out for file size: a carried gun on the ticker gives its animation state to
+## GameSpice Sim's `GSSimWorldAwake`, which owns it from then on. Whatever changes that state here tells the library as
+## it does; anything else takes the state back ([method _wake]) and the script runs the gun's next frame.
+
+const RoundStyle := preload("aw_reload_sequence.gd")
+
+## Reload styles whose round is carried to the gun in the support hand and shown to a watcher.
+const ROUND_STYLES: Array[StringName] = [&"rocket_muzzle", &"rear_tube"]
+
+## The model was missing at equip while a late addon group was on its way: built again once the group is mounted.
+var _late_wait := false
+## Whether [method _tell_parts] last asked for the frame's end.
+var _parts_told := false
+
+
+## The switches an awake gun stands on; the ticker asks one gun a frame, so turning any off hands every gun back.
+func _awake_allowed() -> bool:
+	return native_awake and _hand_over_allowed()
+
+
+func _can_awake() -> bool:
+	if _awake_known < 0:
+		_awake_known = int(ClassDB.class_exists(&"GSSimWorldAwake"))
+	return _awake_known == 1 and _art != null and not _late_wait and _wall_amount == 0.0 and not _wall_was and _can_hand_over()
+
+
+## Opens this gun's slot in [param native] (a `GSSimWorldAwake`) and hands its state over.
+func _open_awake(native: Object) -> int:
+	var person := _person()
+	var two := _two_art and _person_grips
+	var slot := int(native.call(&"open", self, _holder, _weapon, person, _carry, two,  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); once as a gun starts to animate
+		_support_local if two else Vector3.ZERO, _support_sent))
+	_open_arm(native, slot, person, two)
+	var sprint := _sprint_world()
+	native.call(&"set_art", slot, _rest(), sprint[0], sprint[1])  # perf-lint: allow dynamic_call once as a gun starts to animate
+	var state := PackedFloat64Array([_action, _action_seconds, float(_action_hides), _kick, float(_reloading), _reload_blend,
+		_reload_time, _reload_period, _inspect, _inspect_shown, float(_inspect_told), float(_inspect_was_on), _sprint,
+		float(_sprint_was_on), float(wall_response), wall_rate, _wall_clock, _wall_target, _carry_wall, _action_release,
+		_action_back, _action_back_scale])
+	native.call(&"set_state", slot, state, _key_rows(_action_keys))  # perf-lint: allow dynamic_call once as a gun starts to animate
+	_parts_told = false
+	return slot
+
+
+## The state back from the library, in [method _open_awake]'s order. The keys, the reload flag and the wall's settings
+## are the script's own writes, so they are current here already.
+func _take_state(state: PackedFloat64Array, support_sent: bool) -> void:
+	if state.is_empty():
+		return
+	_action = state[0]
+	_kick = state[3]
+	_reload_blend = state[5]
+	_reload_time = state[6]
+	_inspect = state[8]
+	_inspect_shown = state[9]
+	_inspect_told = state[10] != 0.0
+	_inspect_was_on = state[11] != 0.0
+	_sprint = state[12]
+	_sprint_was_on = state[13] != 0.0
+	_wall_clock = state[16]
+	_wall_target = state[17]
+	_carry_wall = state[18]
+	_support_sent = support_sent
+
+
+## The library's wall probe, [param clock] seconds after the last with the carry pulled in by [param pull] metres.
+func _awake_probe(clock: float, pull: float) -> float:
+	_wall_still += clock
+	_carry_wall = pull
+	_wall_target = _probe_wall()
+	return _wall_target
+
+
+## Tells the library whether this gun has a magazine out or a round to carry, which the script moves after each pose.
+func _tell_parts() -> void:
+	var on := _mag != null or ((_reloading or _reload_blend > 0.0) and RoundStyle.style_of(_art) in ROUND_STYLES)
+	if on != _parts_told:
+		_parts_told = on
+		_awake_by.awake.call(&"set_parts", _awake_slot, on)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); as a reload starts or ends
+
+
+## The art's sprint carry at full blend: its own offset and degrees, or its pose's. Needs [member _art].
+func _sprint_world() -> Array[Vector3]:
+	var own_offset := _art.sprint_world_offset.is_finite()
+	var own_turn := _art.sprint_world_rotation.is_finite()
+	var base: Array = AwWeaponArtTable.sprint_world(_art.pose) if not (own_offset and own_turn) else _NO_SPRINT  # perf-lint: allow untyped_array AwWeaponArtTable.sprint_world's row
+	_sprint_world_out[0] = _art.sprint_world_offset if own_offset else base[0]
+	_sprint_world_out[1] = _art.sprint_world_rotation if own_turn else base[1]
+	return _sprint_world_out
+
+
+## [method _sprint_world]'s answer, refilled each call: [offset, degrees]. Read it before the next call.
+var _sprint_world_out: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+
+
+## Action keys as the kernels take them: seven floats a key (time, position, degrees).
+static func _key_rows(keys: Array) -> PackedFloat64Array:  # perf-lint: allow untyped_array key rows mix a float and Vectors
+	var rows := PackedFloat64Array()
+	rows.resize(keys.size() * 7)
+	var i := 0
+	for key: Array in keys:  # perf-lint: allow untyped_array key rows mix a float and Vectors
+		var pos: Vector3 = key[1]
+		var rot: Vector3 = key[2]
+		rows[i] = float(key[0])
+		rows[i + 1] = pos.x
+		rows[i + 2] = pos.y
+		rows[i + 3] = pos.z
+		rows[i + 4] = rot.x
+		rows[i + 5] = rot.y
+		rows[i + 6] = rot.z
+		i += 7
+	return rows

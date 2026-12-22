@@ -1,6 +1,6 @@
 @tool
 class_name AwWorldModel
-extends "aw_world_model_carry.gd"
+extends "aw_world_model_awake.gd"
 
 ## The weapon everybody [i]else[/i] sees, hanging off a character's hand. Not a second copy of [AwViewModel]: a view model is drawn on top of the world at an exaggerated scale for one viewer,
 ## a world model is depth-tested, casts a shadow, is the right size, and thirty can be on screen. It attaches by duck typing (`attach_to` takes any node answering `attachment(point)`; no character class
@@ -11,7 +11,6 @@ extends "aw_world_model_carry.gd"
 
 const _WorldScope := preload("aw_scope_housing.gd")
 const RoundParts := preload("aw_reload_parts.gd")
-const RoundStyle := preload("aw_reload_sequence.gd")
 
 
 func _notification(what: int) -> void:
@@ -262,6 +261,7 @@ func on_fired(
 			if carry != null:
 				carry.call(&"fired")
 			else:
+				_wake()
 				_kick = minf(_kick + recoil.x * 0.008 * RECOIL_SHARE, 0.08)
 
 	if with_effects and effects and is_inside_tree() and not _carrier_draws_its_own():
@@ -344,6 +344,8 @@ func throw() -> void:
 		_action_release = LOB_RELEASE
 		_action_back = LOB_BACK
 		_action_back_scale = LOB_BACK_SCALE
+		if _awake_by != null:
+			_awake_by.awake.call(&"set_throw", _awake_slot, LOB_RELEASE, LOB_BACK, LOB_BACK_SCALE)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); once per throw
 		_ask_release(person)
 		return
 	_start_action(THROW_KEYS, THROW_SECONDS, true)
@@ -353,11 +355,15 @@ func throw() -> void:
 
 ## How far through the swing or throw playing, 0 to 1; 1 when none is.
 func action_fraction() -> float:
+	_pull_awake()
 	return _action
 
 
 func _start_action(keys: Array, seconds: float, hides: bool) -> void:
-	_wake()
+	if _awake_by != null:
+		_awake_by.awake.call(&"start_action", _awake_slot, _key_rows(keys), seconds, hides)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); once per action
+	else:
+		_wake()
 	_action_keys = keys
 	_hold_keys_dirty = true
 	_batch_keys_dirty = true
@@ -394,8 +400,13 @@ func on_reloading(reloading: bool) -> void:
 		_reload_period = _cycle_seconds()
 		_detach_magazine()
 	if reloading != _reloading:
-		_wake()
+		if _awake_by != null:
+			_awake_by.awake.call(&"set_reloading", _awake_slot, reloading, _reload_period)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); as a reload starts or ends
+		else:
+			_wake()
 	_reloading = reloading
+	if _awake_by != null:
+		_tell_parts()
 	_tell_carry()
 
 
@@ -408,8 +419,6 @@ func _cycle_seconds() -> float:
 	return clampf(float(def.reload_ticks) / rate, 0.4, 6.0)
 
 
-## The model was missing at equip while a late addon group was on its way: built again once the group is mounted.
-var _late_wait := false
 var _late_failed := false
 ## A deferred build replaces the gun still shown from before a same-weapon [method equip].
 var _replace_kept := false
@@ -451,6 +460,13 @@ func _settle_frame() -> bool:
 	if _budget_frame != Engine.get_process_frames() or _budget_spent == 0:
 		var _topped := AwModelSpares.pump()
 	return _settle_allowed()
+
+
+## [method _settle_frame] for the guns the library animates.
+func _awake_frame() -> bool:
+	if _budget_frame != Engine.get_process_frames() or _budget_spent == 0:
+		var _topped := AwModelSpares.pump()
+	return _awake_allowed()
 
 
 ## Seconds banked while hidden; below zero while shown.
@@ -496,12 +512,12 @@ func advance(delta: float) -> void:
 	if acting:
 		_action = minf(1.0, _action + delta / maxf(_action_seconds, 0.01))
 	if via != null:
-		_show_in_hand(not (_action_hides and _action >= THROW_RELEASE and _action < THROW_BACK))
+		_show_in_hand(not (_action_hides and _action >= _action_release and _action < _action_back))
 		_row_flags |= ROW_POSE | (ROW_ACTING if acting else 0) | (ROW_LOOKING if looking else 0)
 		_post_row(via, looked, true)
 		return
 	if native_hold and _hold_kernel() != null:
-		_show_in_hand(not (_action_hides and _action >= THROW_RELEASE and _action < THROW_BACK))
+		_show_in_hand(not (_action_hides and _action >= _action_release and _action < _action_back))
 		_holder.transform = _hold_natively(acting, looking, looked)
 		_finish_frame()
 		return
@@ -574,20 +590,6 @@ func _hold_natively(acting: bool, looking: bool, looked: Array[Vector3]) -> Tran
 		_wall_amount * wall_tilt_per_m, _kick + _wall_amount)
 
 
-## The art's sprint carry at full blend: its own offset and degrees, or its pose's. Needs [member _art].
-func _sprint_world() -> Array[Vector3]:
-	var own_offset := _art.sprint_world_offset.is_finite()
-	var own_turn := _art.sprint_world_rotation.is_finite()
-	var base: Array = AwWeaponArtTable.sprint_world(_art.pose) if not (own_offset and own_turn) else _NO_SPRINT  # perf-lint: allow untyped_array AwWeaponArtTable.sprint_world's row
-	_sprint_world_out[0] = _art.sprint_world_offset if own_offset else base[0]
-	_sprint_world_out[1] = _art.sprint_world_rotation if own_turn else base[1]
-	return _sprint_world_out
-
-
-## [method _sprint_world]'s answer, refilled each call: [offset, degrees]. Read it before the next call.
-var _sprint_world_out: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
-
-
 ## The art said it changed ([signal Resource.changed]; an edit that should show live calls its
 ## [method Resource.emit_changed], since plain property sets do not): the batch slot gets the rest pose and sprint
 ## carry again on the next row. The script and single-kernel holds read the art every frame already.
@@ -646,28 +648,14 @@ func _post_row(via: Variant, looked: Array[Vector3], posed: bool) -> void:
 	via.post(self, _hold_row, posed)
 
 
-## Action keys as the kernels take them: seven floats a key (time, position, degrees).
-static func _key_rows(keys: Array) -> PackedFloat64Array:  # perf-lint: allow untyped_array key rows mix a float and Vectors
-	var rows := PackedFloat64Array()
-	rows.resize(keys.size() * 7)
-	var i := 0
-	for key: Array in keys:  # perf-lint: allow untyped_array key rows mix a float and Vectors
-		var pos: Vector3 = key[1]
-		var rot: Vector3 = key[2]
-		rows[i] = float(key[0])
-		rows[i + 1] = pos.x
-		rows[i + 2] = pos.y
-		rows[i + 3] = pos.z
-		rows[i + 4] = rot.x
-		rows[i + 5] = rot.y
-		rows[i + 6] = rot.z
-		i += 7
-	return rows
-
-
 ## The frame's end on either path: the magazine follows the hand, and goes back into the gun once the reload is over.
 func _finish_frame() -> void:
 	_carry_reload_pose()
+	_finish_parts()
+
+
+## The loose parts' share of a frame's end; all of it for a gun the library posed, which has the reload pose already.
+func _finish_parts() -> void:
 	_move_magazine()
 	_move_round()
 	if _mag != null and _reload_blend <= 0.0 and not _reloading:
@@ -687,7 +675,7 @@ func _move_magazine() -> void:
 	if _mag == null or not is_instance_valid(_mag):
 		return
 	_mag.transform = _mag_local
-	var f := reload_fraction()
+	var f := _reload_at()
 	if f < 0.25 or f >= 0.75 or not _reloading:
 		return
 	var at: Vector3 = AwWeaponPose.sample_keys(RELOAD_SUPPORT_KEYS, f)[0]
@@ -727,8 +715,6 @@ func _carry_reload_pose() -> void:
 		_holder.transform.origin + CARRY_RELOAD_DIP * share)
 
 
-## Reload styles whose round is carried to the gun in the support hand and shown to a watcher.
-const ROUND_STYLES: Array[StringName] = [&"rocket_muzzle", &"rear_tube"]
 const ROUND_FROM := 0.25
 const ROUND_TO := 0.7
 var _round: Node3D = null
@@ -756,7 +742,7 @@ func _ensure_round() -> bool:
 ## The round a muzzle-loaded launcher is reloaded with, held at the support hand's point from a quarter to 0.7 of the cycle and gone once loaded.
 ## The watcher saw the launcher stay shouldered with empty hands (FC judge rm14 launcher D2).
 func _move_round() -> void:
-	var f := reload_fraction()
+	var f := _reload_at()
 	var want := _reloading and _art != null and _weapon != null and _support_local.is_finite() and f >= ROUND_FROM and f < ROUND_TO \
 		and RoundStyle.style_of(_art) in ROUND_STYLES
 	if not want:

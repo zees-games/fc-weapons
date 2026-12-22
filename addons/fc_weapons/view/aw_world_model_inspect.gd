@@ -21,11 +21,15 @@ func on_inspect(fraction: float) -> void:
 		_inspect = f
 		_inspect_shown = 1.0
 		_inspect_told = true
-		_wake()
+		if _awake_by != null:
+			_awake_by.awake.call(&"inspect", _awake_slot, f)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); while the owner looks the gun over
+		else:
+			_wake()
 
 
 ## How far through the watcher's inspect, 0 to 1; 1 when none is showing.
 func inspect_fraction() -> float:
+	_pull_awake()
 	return _inspect if _inspect_shown > 0.0 else 1.0
 
 

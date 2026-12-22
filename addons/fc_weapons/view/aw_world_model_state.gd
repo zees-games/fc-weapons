@@ -38,7 +38,10 @@ const RECOIL_SHARE := 0.35
 ## Degrees the muzzle drops per metre of pull-back.
 @export_range(0.0, 400.0, 1.0) var wall_tilt_per_m: float = 150.0
 ## Smoothing rate of the response, per second.
-@export_range(0.5, 40.0, 0.5) var wall_rate: float = 12.0
+@export_range(0.5, 40.0, 0.5) var wall_rate: float = 12.0:
+	set(v):
+		wall_rate = v
+		_wake()
 
 ## Microseconds one frame may spend building watchers' weapon models; 0 (the default) builds every one at once. A respawn on a map change equips every player in one tick
 ## (about 4 ms each): past the budget [method equip] records the weapon ([method equipped] answers at once) and builds its model on a later frame. The first build of a frame
