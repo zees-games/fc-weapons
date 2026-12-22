@@ -78,10 +78,8 @@ func _probe_wall() -> float:
 	if forward.length_squared() < 0.0001:
 		return 0.0
 	forward = forward.normalized()
-	# Where the hand stands before the carry drew it back, so the answer does not shrink as the arm folds away from the wall.
-	# Without a carry the model's own pull moves the grip back by the whole of it, and the probe measured from there: the answer
-	# fell by what had been pulled until the pull settled at half of what the wall asked for, and a rifle's muzzle stayed in the
-	# pillar (FC judge rm14, rifle D5).
+	# Where the hand stands before the carry drew it back, so the answer does not shrink as the arm folds from the wall:
+	# measured from the pulled grip it settles at half the pull and a rifle's muzzle stays in the pillar.
 	var hand := _holder.global_position + forward * (minf(_carry_wall, CARRY_WALL_DRAW) if _carry != null else _wall_amount)
 	var from := hand - forward * WALL_ARM
 	if from == _wall_from and forward == _wall_forward and _wall_still < WALL_STILL_SECONDS:
@@ -251,10 +249,9 @@ func _reachable(point: Vector3, person: Object) -> Vector3:
 	return point.lerp(hand, high)
 
 
-## Folds the bipod while the carrier sprints: a weapon glb with a separable mesh node `bipod` (marksman) has its legs swung back along
-## the underside of the gun about the top of the mesh (the hinge), over the sprint blend from a quarter to three quarters, and
-## swung out again when the sprint ends. A node that is not a mesh has no hinge to find and is scaled to zero instead. Models without
-## one cost a cached miss.
+## Folds the bipod while sprinting: a separable `bipod` mesh node (marksman) swings its legs back about its top over the
+## middle half of the sprint blend, and out again after. A non-mesh node has no hinge and is scaled to zero; a model
+## without one costs a cached miss.
 func _fold_bipod(person: Object) -> void:
 	if _weapon == null:
 		return
@@ -284,8 +281,8 @@ func _fold_bipod(person: Object) -> void:
 	# About the gun's sideways axis through the hinge: the legs' feet go from below it to behind it (the muzzle is -Z).
 	var swing := Transform3D(Basis(Vector3.RIGHT, FOLD_ANGLE * fold), Vector3.ZERO)
 	_bipod.transform = Transform3D(Basis(), _bipod_hinge) * swing * Transform3D(Basis(), -_bipod_hinge) * _bipod_rest
-	# Folded all the way it is not drawn: the swung legs still stood out of the fore-end as a spike from the front and hung
-	# below it from behind (FC carry judge 2026-12-07), and a folded bipod is not something an opponent reads at range.
+	# Folded all the way it is not drawn: the swung legs stand out of the fore-end as a spike from the front and hang
+	# below it from behind, and a folded bipod is not something an opponent reads at range.
 	_bipod.visible = fold < 0.999
 
 
@@ -384,7 +381,7 @@ func _show_in_hand(shown: bool) -> void:
 			part.visible = shown
 
 
-# --- Internals --------------------------------------------------------------
+# Internals
 
 ## The effects node, taken from [AwFxPool] the first time this hand fires, or built then
 ## when no pool has one parked.
@@ -420,11 +417,9 @@ func _carrier_body() -> Node:
 	return null
 
 
-## Whether a first-person rig with its own effects carries this hand on this machine. Asked of the tree, not configured:
-## a game that forgot to switch the local player's world model off would play every shot twice. Kept until [member rig_epoch]
-## moves or this model does, because the walk visits every sibling of every ancestor and a watcher asks on every shot.
-## The rig is asked each shot ([code]draws_shots[/code], when it has it): with its view model hidden (a third-person camera) it
-## draws nothing, and this hand, the gun that camera sees, draws the shot from its own muzzle.
+## Whether a first-person rig with effects carries this hand here: asked of the tree, not configured (a forgotten world model
+## would play every shot twice), cached until [member rig_epoch] or this model moves. The rig is asked each shot
+## ([code]draws_shots[/code]): with its view model hidden (third person) this hand draws the shot from its own muzzle.
 func _carrier_draws_its_own() -> bool:
 	if _draws_own_epoch != rig_epoch:
 		_draws_own = _walk_for_carrier_fx()
@@ -536,7 +531,7 @@ func describe() -> Dictionary:
 	}
 
 
-# --- At rest (see aw_world_model_settle.gd) ----------------------------------
+# At rest (see aw_world_model_settle.gd)
 
 ## The switches a settled gun stands on; the ticker asks one gun a frame, so turning any off hands every gun back.
 func _settle_allowed() -> bool:

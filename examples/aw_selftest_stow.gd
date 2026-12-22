@@ -1,9 +1,8 @@
 extends RefCounted
 
-## The suite's stow section: at deploy 0 every weapon sits in the one stowed pose (aw_view_stow.gd), so the frame a
-## switch swaps one model for the next shows no jump of the gun or the hands; above the band nothing changes, and the
-## blend itself turns the gun only a little a frame. Pure transform arithmetic. Reports through the suite's `_begin`,
-## `_check` and `_end`.
+## Stow section: at deploy 0 every weapon sits in the one stowed pose (aw_view_stow.gd), so a switch's model swap shows no
+## jump of gun or hands; above the band nothing changes, and the blend turns the gun only a little a frame. Pure transform
+## arithmetic. Reports through the suite's `_begin`, `_check` and `_end`.
 
 const Stow := preload("../addons/fc_weapons/view/aw_view_stow.gd")
 

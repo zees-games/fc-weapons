@@ -1,28 +1,15 @@
 class_name AwWeaponDamage
 extends RefCounted
 
-## The five damage types this pack's weapons produce, built in code.
-##
-## [b]Built once and shared, not built per weapon.[/b] A [GSDamageType] is a document
-## describing a rule — how armour behaves, whether hit groups apply, what falloff looks
-## like — and twenty-seven weapons that each build their own copy of "dart" are
-## twenty-seven places for that rule to drift. [method table] builds them once and every
-## weapon in [AwWeaponCatalogue] takes a reference.
-##
-## [b]A game may replace any of them.[/b] Hand [method AwWeaponCatalogue.catalogue] your own
-## table and the pack's weapons take yours; the ids in [AwWeaponIds] are the whole
-## contract. That is the seam a game uses to make armour worth more, to turn falloff
-## off for an FC mode, or to add a resistance its own characters have.
+## This pack's five damage types, built in code once by [method table] and shared so a rule cannot drift across weapons.
+## A game may hand [method AwWeaponCatalogue.catalogue] its own table (ids in [AwWeaponIds] are the whole contract), e.g.
+## to make armour worth more, drop falloff in an FC mode or add its own resistance.
 
 const CHANNEL := "aw.damage"
 
 
-## Foam darts. What seventeen of the eighteen blasters send down range.
-##
-## [b]Falloff exists and the floor is high.[/b] Starting at 30 m and ending at 70 m
-## punishes cross-map plinking, and a floor of 0.6 means a long shot is worth taking and
-## is not worth spamming. A floor of zero would be the same weapon with a hard range
-## limit nobody can see, which players read as the gun being broken.
+## Foam darts, what most blasters fire. Falloff from 30 m to 70 m discourages cross-map plinking; the 0.6 floor keeps a long
+## shot worth taking (a zero floor is an invisible range limit that reads as a broken gun).
 static func dart() -> GSDamageType:
 	var type := GSDamageType.make(AwWeaponIds.DAMAGE_DART, "Dart")
 	type.armour_share = 0.5
@@ -53,11 +40,7 @@ static func blast() -> GSDamageType:
 	return type
 
 
-## Melee.
-##
-## [b]Armour barely helps and there is no falloff[/b], because a melee weapon already
-## has the shortest range in the game and taking damage off it for distance would be
-## charging it twice for the same weakness.
+## Melee. Armour barely helps and there is no falloff: it already has the shortest range, so distance is not charged twice.
 static func strike() -> GSDamageType:
 	var type := GSDamageType.make(AwWeaponIds.DAMAGE_STRIKE, "Strike")
 	type.armour_share = 0.15
@@ -66,11 +49,8 @@ static func strike() -> GSDamageType:
 	return type
 
 
-## The beam and the charge rifle.
-##
-## Shares the dart's armour behaviour and has no falloff at all: a beam that weakened
-## with distance would be a beam whose damage depends on a number the player cannot see,
-## and the beam's whole cost is already that it has to be held on a target.
+## The beam and the charge rifle: the dart's armour behaviour and no falloff, since the player cannot see a distance number
+## and the beam already pays by having to be held on target.
 static func energy() -> GSDamageType:
 	var type := GSDamageType.make(AwWeaponIds.DAMAGE_ENERGY, "Energy")
 	type.armour_share = 0.5
@@ -79,11 +59,8 @@ static func energy() -> GSDamageType:
 	return type
 
 
-## Fire: the incendiary's burning zone, a pulse every half second.
-##
-## [b]Armour helps a little, nothing falls off with distance and no hit group applies[/b]: the flames stand where
-## they are and burn whoever is in them, so a headshot or a range would be a rule nobody can see. Half to the thrower,
-## as with a blast, so standing in your own fire costs something.
+## Fire: the incendiary's burning zone, a pulse every half second. Armour helps a little; no falloff or hit groups, since the
+## flames burn whoever stands in them. Half to the thrower, as with a blast.
 static func fire() -> GSDamageType:
 	var type := GSDamageType.make(AwWeaponIds.DAMAGE_FIRE, "Fire")
 	type.armour_share = 0.25
@@ -111,11 +88,8 @@ static func all() -> Array[GSDamageType]:
 	return [dart(), blast(), strike(), energy(), fire()]
 
 
-## One type out of a table, falling back to the pack's own when a game's table omits it.
-##
-## [b]A missing type is a warning rather than a failure.[/b] A game that supplies three
-## of the four has made a mistake worth hearing about, and refusing to build the
-## catalogue over it would mean a game cannot adopt the pack one damage type at a time.
+## One type out of a table, falling back to the pack's own when a game's table omits it. A warning, not a failure, so a game
+## can adopt the pack one damage type at a time.
 static func from(table_in: Dictionary, id: StringName) -> GSDamageType:
 	var found: Variant = table_in.get(id, null)
 

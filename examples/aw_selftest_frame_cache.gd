@@ -1,10 +1,8 @@
 extends RefCounted
 
-## The suite's frame cache section: a held gun stepped the same fixed frames with
-## [member AwWorldModel.person_cache] on and off tells its person the same sprint, support grip and
-## carry flags and holds the same transform; [member AwAdsRules.cache_values] on and off resolve the
-## same values, and a changed rule shows through the cache. Reports through the suite's `_begin`,
-## `_check` and `_end`.
+## The suite's frame cache section: a held gun stepped the same fixed frames with [member AwWorldModel.person_cache] on and
+## off tells its person the same sprint, support grip and carry flags and holds the same transform;
+## [member AwAdsRules.cache_values] on and off resolve the same values, and a changed rule shows through the cache.
 
 const FRAMES := 80
 const STEP := 1.0 / 60.0

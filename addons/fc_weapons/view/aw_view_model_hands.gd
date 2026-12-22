@@ -63,19 +63,16 @@ var _cycle_grip: float = 0.0
 ## a weapon drawn close, a pistol, would otherwise put a life-size hand over the whole view.
 @export var hands_min_distance: float = 0.0
 
-## The shallowest the hands frame brings either hand in front of the eye along the view, metres (0 = no limit): a game whose
-## arms keep each wrist at least this deep sets it, so a hip grip far off the view's axis (the revolver, low right) is
-## held out where those arms leave the hand on it. The distance limit alone held the revolver's grip 0.252 m deep under
-## arms that keep 0.28, and the hand slid 4 cm forward under the cylinder (FC judge round 11, D1).
+## The shallowest the hands frame brings a hand in front of the eye, metres (0 = no limit): a game whose arms keep each wrist
+## this deep sets it, so a far off-axis hip grip (revolver) is held out where the hand stays on it, not slid under the cylinder.
 @export var hands_min_depth: float = 0.0
 
 ## Most the depth limit ([member hands_min_depth]) may shrink the frame's scale, as a fraction of the scale before it.
 const DEPTH_KEEP_FLOOR := 0.7
 
-## The hip support hand's place against the view, shared by every gun: how far above the bottom of the screen (a share of its
-## height) its target stays so the palm and fingers show, and on a gun wider than [constant SUPPORT_WRAP] a hand moved onto the
-## flank that faces the camera. 0 turns both off. A big gun's fore-end hold sat under its drum: the hand was hidden and cut by
-## the frame, and only the grip hand showed (FC judge, grenade launcher).
+## The hip support hand's screen placement, shared by every gun: its target's share of screen height above the bottom so palm
+## and fingers show, and on guns wider than [constant SUPPORT_WRAP] a move onto the camera-facing flank (0 turns both off),
+## else a big gun's drum hides the hand and the frame cuts it.
 @export var support_screen_margin: float = 0.18
 ## The most the hip support hand is lifted along the gun's up to come into view, metres in the model's space; never past the
 ## fore-end section's middle ([member _fore_lift]), so it holds the flank and not the air over it.
@@ -86,15 +83,14 @@ const SUPPORT_LIFT_MAX := 0.12
 const SUPPORT_WRAP := 0.025
 
 
-## [param fore] (the animated node's space) moved onto the camera-facing flank of a wide fore-end along [param right], then lifted
-## along [param up] (at most to the fore-end's middle) until it is drawn [member support_screen_margin] above the
-## screen's bottom, both eased out down the sights
-## (the aimed hold keeps the hand low on purpose); unchanged with no camera parent, or on a sidearm (its support hand wraps the grip).
+## [param fore] (animated node space) moved to the camera-facing flank of a wide fore-end along [param right] and lifted along
+## [param up] (to its middle at most) until drawn [member support_screen_margin] above the bottom, both eased out down the
+## sights. Unchanged with no camera parent, or on a sidearm.
 func _fore_in_view(fore: Vector3, up: Vector3, right: Vector3) -> Vector3:
 	var camera := get_parent() as Camera3D
 	var hip := 1.0 - (smoothstep(0.0, 1.0, clampf(_aim_fraction, 0.0, 1.0)) if is_finite(_aim_fraction) else 0.0)
-	# A sidearm's support hand wraps the firing hand: lifted into view it rode up beside the slide, 0.03-0.08 m above the
-	# firing hand, and the back of its fist covered the gun (FC judge, real_match 2026-12-11: "mitten" support hands).
+	# A sidearm's support hand wraps the firing hand: lifted into view it rides up beside the slide and the back of its
+	# fist covers the gun.
 	var wraps := _art != null and _art.pose == AwWeaponArtTable.POSE_PISTOL
 	if camera == null or support_screen_margin <= 0.0 or hip <= 0.0 or wraps or not up.is_finite() or not right.is_finite():
 		return fore
@@ -207,11 +203,9 @@ static func seq_edge_weight(f: float) -> float:
 
 const SEQ_EDGE := 0.1
 
-## How the recoil moved the hands this frame, in world space: a game that draws its own arms (with [member show_arms] off) applies it
-## on top of their shoulders ([code]arms.global_transform = hands_kick() * arms.global_transform[/code]), so the arm rides the kick
-## with the gun and keeps its idle pose on it, instead of the hands moving off still shoulders and the forearm swinging into the gun.
-## Taken in the anchor's place when asked: arms that tick before the view model would otherwise carry last frame's camera,
-## and a shot's view punch turned the shoulders several centimetres off the gun.
+## How recoil moved the hands this frame, world space: a game drawing its own arms (with [member show_arms] off) applies it on
+## their shoulders ([code]arms.global_transform = hands_kick() * arms.global_transform[/code]) so the arm rides the kick.
+## Taken in the anchor's place when asked, else arms ticking first carry last frame's camera and drift off the gun.
 func hands_kick() -> Transform3D:
 	if _hands_anchor == null or not is_instance_valid(_hands_anchor) or _hands_carry.is_equal_approx(Transform3D.IDENTITY):
 		return Transform3D.IDENTITY
@@ -294,12 +288,9 @@ func _cycle_hand() -> Vector3:
 ## up as well, the hand crossed the scope's rear bell, so it bows out and a little down, under the scope's eyepiece.
 const _BOLT_ARC := Vector3(0.06, -0.02, 0.0)
 
-## Where the firing hand's anchor sits from the handle's knob while it works it, in the hands' space: out and below, so the
-## fingers close on the knob from the side. On the knob itself the palm lay flat on top of the scope's rear bell; 3 cm out
-## and 2.5 cm down the knuckles still rose over the scope's tube on a low-mounted scope (FC judge, sniper). The rifles' rows turn the
-## hand back against most of the handle's 60 degree lift (bolt_hand_turn -45): rolled with it the hand tipped over the
-## scope's eyepiece, rolled -130 it lay open palm up beside it (FC stills 2026-12-07); kept near the stock-wrist pose it
-## closes on the knob from the right with the palm toward the gun.
+## Where the firing hand's anchor sits from the handle's knob, hands' space: out and below, so fingers close from the side and
+## the palm does not lie on the scope. Rifle rows turn the hand against most of the 60 degree lift (bolt_hand_turn -45),
+## else it tips over the eyepiece or lies palm up; near the stock-wrist pose it closes on the knob, palm to the gun.
 const _BOLT_GRASP := Vector3(0.03, -0.03, 0.0)
 
 ## The firing hand through a turn-bolt's cycle ([method _grip_works_bolt]): off the grip over the recoil's beat, out round the

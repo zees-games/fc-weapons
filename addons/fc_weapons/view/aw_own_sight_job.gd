@@ -1,9 +1,8 @@
 extends RefCounted
 
-## The sweep behind aw_own_sight.gd as a job: the mesh sliced along its centre line, then swept from the top down, able to stop part way
-## and go on in a later frame. [method step] works for a time budget and returns, [method run] goes through at once; the answer is the
-## same either way, and a stepped prewarm spreads it over frames (one call was 20-125 ms for a rifle).
-## No `class_name`: preloaded by path, as aw_own_sight.gd is.
+## The sweep behind aw_own_sight.gd as a job: the mesh sliced along its centre line, then swept top down. [method step] works
+## for a time budget, [method run] goes through at once, same answer; a stepped prewarm spreads the 20-125 ms call over frames.
+## No `class_name`: preloaded by path.
 
 const Extent := preload("aw_face_extent.gd")
 

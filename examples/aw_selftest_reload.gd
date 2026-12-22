@@ -97,10 +97,9 @@ func cues() -> void:
 	suite._end()
 
 
-## The bolt's clip cues were keyed clip_c while its phases are clip_0 on, so they never played: the sniper's empty
-## reload plays one clip_in and one clip_press per round it loads.
-## The RPG loads its rocket in at the muzzle: its own style, the tube kept level (never aimed at the sky), the support hand
-## fetching from the pouch then reaching the muzzle, the round in sight from the fetch to the end of the seat, cues in that order.
+## Bolt clip cues must be keyed clip_0 on like its phases to play: an empty sniper reload plays one clip_in and one
+## clip_press per round. The RPG loads at the muzzle in its own style: tube level (never skyward), support hand from pouch
+## to muzzle, round in sight from fetch to end of seat, cues in that order.
 func _rocket_muzzle(rows: Dictionary) -> void:
 	var art := AwWeaponVisual.make(&"launcher")
 	AwArtDress.apply(art, rows[&"launcher"])
@@ -193,11 +192,9 @@ func _grenade_launcher_swing(rows: Dictionary) -> void:
 		seq.style == &"cylinder" and worst <= 10.0 and names.has("eject") and names.has("close") and names.has("load_5"))
 
 
-## The shotgun's single-shell top-up runs 0.3 s and rolled the gun 66 degrees in three frames (20 a frame at 60 fps):
-## with the reload's length handed in, every gun's motion, a tube's top-up, three shells and a full load, turns at most
-## 12 degrees a 60 fps frame. Without a length the keys are the written ones.
-## The gun's arrival at the magazine pose does not stutter: after its turn speed peaks, the speed falls without rising again for the first
-## second of the smg's reload (the old keys eased up, dipped and sped again about 0.3 s in, a kink a player saw as a hitch).
+## With the reload's length handed in, every gun (top-up, three shells, full load) turns at most 12 degrees a 60 fps frame;
+## without one the keys are the written ones. The gun's arrival at the magazine pose does not stutter: after peaking, its
+## turn speed falls without rising again for the smg reload's first second (else a visible hitch).
 const TURN_RISE_MAX := 0.05
 
 
@@ -508,7 +505,7 @@ func _shot_bolt(rows: Dictionary) -> void:
 
 
 ## The spent cases a reload throws are brass-sized, not dinner plates: each row's loose case, at the row's own prop scale
-## (the length-derived scale times its `prop_scale`), stays under a real case's length. Video 2026-12-14: oversized casings.
+## (the length-derived scale times its `prop_scale`), stays under a real case's length.
 func case_sizes() -> void:
 	suite._begin("reload cases stay case-sized")
 	var native := {&"casing": 0.026, &"shell": 0.07, &"grenade_case": 0.045}

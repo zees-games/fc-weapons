@@ -1,9 +1,8 @@
 extends RefCounted
 
-## One split of a gun's meshes into the rest and the magazine (aw_mag_carve.gd's carve), able to stop part way and go on
-## in a later frame: [method step] works for a time budget and returns, [method run] goes through at once. Both run the
-## same code, so the halves are the same either way; a stepped prewarm spreads it over frames (it was a 47-103 ms call).
-## No `class_name`: preloaded by path, like aw_mag_carve.gd.
+## One split of a gun's meshes into rest and magazine (aw_mag_carve.gd's carve) that can stop and resume in a later frame:
+## [method step] works for a time budget, [method run] goes through at once, same code and same halves. A stepped prewarm
+## spreads the 47-103 ms call over frames. No `class_name`: preloaded by path.
 
 ## Work between looks at the clock, in loop turns: a turn is about a microsecond, so the budget is overrun little.
 const CHECK_EVERY := 256

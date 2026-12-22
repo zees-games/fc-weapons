@@ -4,8 +4,8 @@ extends RefCounted
 ## Both read from the model's own vertices, so a re-baked glb cannot quietly bring back the long handle or the plain drum.
 ## Reports through the suite's `_check`.
 
-## How far the butt may hang below the model's origin (the grip), metres: the long handle (0.073 m) drew 1.54 knuckle spans of
-## grip on screen against the hand's 1.40 (FC judge, headless_viewarms grip-per-hand, 2026-12-13).
+## How far the butt may hang below the model's origin (the grip), metres: a 0.073 m handle draws 1.54 knuckle spans of grip
+## on screen against the hand's 1.40.
 const GRIP_DROP_MAX := 0.060
 ## Where the flutes are looked for: z along the cylinder's smooth front section (model space, -Z is the muzzle).
 const FLUTE_Z := -0.060

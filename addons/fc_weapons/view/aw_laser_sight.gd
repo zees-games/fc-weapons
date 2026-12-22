@@ -1,20 +1,18 @@
 extends Node3D
 
-## A fitted laser's beam and the dot where it lands: a ray along the emitter's -Z each frame, a thin glowing beam to the hit and a glowing dot on the surface.
-## [AwAttachmentDress] hangs one on a laser part (its art row's `beam` point), so the view model and the world model both draw it: the owner sees
-## a short beam fading out from the gun and the dot on the wall, everyone else the whole beam and the dot (Source-style games draw the dot to all).
-## Both are top-level, placed in world space. The beam is on the layers of the part's own meshes (the view model's layer in first person, the
-## world model's for the others); the dot is on the world's layers in first person and on the world model's otherwise. Preloaded by path (no `class_name`).
+## A fitted laser: a ray along the emitter's -Z each frame, a glowing beam to the hit and a dot there (preloaded by path).
+## [AwAttachmentDress] hangs it on a laser part (row's `beam` point). First person: a short fading beam and the dot; others see
+## the whole beam. Both top-level in world space; layers follow the view or world model.
 
 ## How far the beam reaches when it hits nothing, in metres.
 var reach := 100.0
 ## The physics layers the ray stops on (all by default).
 var mask := 0xFFFFFFFF
-## In first person the beam is drawn only this far from the gun (metres) and fades along it, as a long line from the eye reads as a stick;
-## 0.6 m left a red speck at the muzzle that read as no laser at all (the 2026-12-06 rifle judge), 3 m reaches toward the crosshair.
+## In first person the beam is drawn only this far from the gun (m), fading, as a long line from the eye reads as a stick;
+## 0.6 m leaves a red speck that reads as no laser, 3 m reaches toward the crosshair.
 var first_person_beam := 3.0
-## The beam's half thickness and the dot's size per metre away (with its floor), in metres: about the same few pixels at any range,
-## as a 25 mm floor drew a disc over a red-dot's window up close and 2.5 mm a metre vanished on a far wall (the 2026-12-06 captures).
+## The beam's half thickness and the dot's size per metre away (with a floor), in metres: about the same pixels at any range;
+## a 25 mm floor draws a disc over a red-dot window up close and 2.5 mm a metre vanishes on a far wall.
 var beam_radius := 0.0012
 var dot_per_metre := 0.0055
 var dot_min := 0.004

@@ -244,12 +244,9 @@ func _idle_after(command: GSWeaponCommand, tick: int, prof: bool = false) -> voi
 		_lap(PH_COPY)
 
 
-## [method simulate_idle_row] on a server, its weapon's native idle call joined to a batch (fc-weapons 45, gs-weapon API
-## 57, [method GSWeaponArsenal.idle_batch_add]): appends this rig's entry to [param entries] for gs-sim's
-## [code]GSSimWeaponIdleBatch.run[/code] over the posture rows (row [param k], still flag at its [code][9][/code]) and does
-## the rig's whole idle tick around it. Null (nothing done) when it cannot join: not a server, phase timers on, or a
-## weapon with no twin that provably holds; then call [method simulate_idle_row]. The caller runs the batch
-## before reading the weapon's state, and calls [method idle_batch_declined] for each entry the batch declines.
+## [method simulate_idle_row] on a server with its native idle call batched (gs-weapon API 57): appends to [param entries] for
+## [code]GSSimWeaponIdleBatch.run[/code] (row [param k], still flag [code][9][/code]) and does the rest of the idle tick. Null
+## if it cannot join (then call simulate_idle_row). Run the batch before reading state; declined: [method idle_batch_declined].
 func idle_batch(command: GSWeaponCommand, tick: int, entries: Array, k: int) -> GSWeaponOutcome:
 	if role != Role.SERVER or phase_timers:
 		return null
@@ -541,10 +538,9 @@ func world_model() -> Node3D:
 	return _world
 
 
-## Whether this rig draws its own shots (flash, tracer, brass, report) from the view model: it has effects and the view
-## model is on screen, or the scope is up. With the view hidden (a third-person camera) the gun the camera sees is the
-## carrier's world model, which then draws the shot from its own muzzle; drawn from the hidden view's muzzle the flash
-## hung beside the head at first-person size.
+## Whether this rig draws its own shots (flash, tracer, brass, report) from the view model: effects exist and the view model is
+## on screen, or the scope is up. With the view hidden (third person) the carrier's world model draws the shot, else the flash
+## hangs beside the head at first-person size.
 func draws_shots() -> bool:
 	if _fx == null or _view == null:
 		return false
@@ -682,8 +678,8 @@ func _record_use(outcome: GSWeaponOutcome) -> void:
 				through.origin = eye.origin - eye.basis.z.normalized() * 0.6 - eye.basis.y.normalized() * 0.02
 				_fx.play_use(outcome, through, weapon_id)
 			else:
-				# Followed through the rig, not the view: once the view is hidden (a third-person camera) a beam still on screen
-				# re-seats on the world model's muzzle, where that camera sees the gun (judge round 6, 2026-12-15).
+				# Followed through the rig, not the view: once the view is hidden (third person) a beam still on screen
+				# re-seats on the world model's muzzle, where that camera sees the gun.
 				_fx.play_use(outcome, _view.muzzle_transform(), weapon_id, muzzle_transform)
 			if outcome.kind == GSWeaponOutcome.KIND_SHOT and _view.has_method(&"ejects") and _view.ejects():
 				_fx.play_eject(_view.eject_transform(), weapon_id, _view.eject_speed() if _view.has_method(&"eject_speed") else 1.0,

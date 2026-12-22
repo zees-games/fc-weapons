@@ -1,8 +1,7 @@
 extends RefCounted
-## Splits a gun's stock off its body mesh so the aim can fade it out: a stock modelled in one piece with the receiver
-## filled the lower view at the sights (the LMG's butt plate), and the eye cannot move back past it (the selftest keeps
-## the stock 0.1 m ahead of the eye). The split shares the vertices and only deals the triangles into two index lists,
-## so at the hip the two meshes draw exactly what the one did.
+## Splits a gun's stock off its body mesh so the aim can fade it out: a one-piece stock and receiver fills the lower view
+## at the sights, and the eye cannot move back past it (the selftest keeps the stock 0.1 m ahead). The split shares
+## vertices and deals triangles into two index lists, so at the hip the two meshes draw exactly what the one did.
 
 const NODE_NAME := "ads_stock"
 

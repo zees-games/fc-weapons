@@ -234,7 +234,7 @@ func _utility_fx() -> void:
 
 
 ## `cl_fx_pool`: a cloud goes back to gs-fx's pool when it ends and the next one reuses it; 0 is the old timer path.
-## A blended quad cloud at the lens sums to opaque white (owner footage 2026-12-05): both fade by distance.
+## A blended quad cloud at the lens sums to opaque white, so both fade by distance.
 func _clouds_fade_near_the_eye(defs: Array) -> void:
 	var bad: Array[String] = []
 	for def: GSFxDef in defs:

@@ -1,9 +1,8 @@
 extends RefCounted
 
-## The suite's ready-hold section: a knife rests in a hold (point tipped forward and in, wrist rolled, a livelier
-## idle) that is taken up smoothly after the draw and let go smoothly by a sprint, so the hand never snaps between a
-## stick held straight up and its hold. Pure pose arithmetic, 60 frames a second. Reports through the suite's
-## `_begin`, `_check` and `_end`.
+## Ready-hold section: a knife rests in a hold (point tipped forward and in, wrist rolled, livelier idle) taken up smoothly
+## after the draw and let go smoothly by a sprint, so the hand never snaps from an upright stick to its hold. Pure pose
+## arithmetic at 60 fps. Reports through the suite's `_begin`, `_check` and `_end`.
 
 const STEP := 1.0 / 60.0
 ## The most a held weapon may turn between two frames while the hold is taken up or let go (degrees): a snap is many degrees in one.

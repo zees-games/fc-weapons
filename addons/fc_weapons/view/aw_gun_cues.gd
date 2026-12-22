@@ -1,10 +1,8 @@
 class_name AwGunCues
 extends RefCounted
-## The handling sounds a gun ships of its own (cue_NAME_N.ogg beside its shot layers): the reload and cycle cues of
-## AwReloadCues and the aim-down cycle (bolt, pump) that GSWeaponSound would otherwise play from the stock set. A gun or
-## cue not listed here plays the stock one. A gun's own folder lists none now; the guns share the handling sets below,
-## cut by tools/make_handling_sounds.py from real firearm recordings that are CC0 (CREDITS.md). A cue no set has (the
-## pouch, belt, cell and launcher cues) still plays gs-audio's stock one.
+## Handling sounds a gun ships of its own (cue_NAME_N.ogg): reload and cycle cues of AwReloadCues and the aim-down cycle.
+## Guns share the sets below, cut by tools/make_handling_sounds.py from CC0 recordings (CREDITS.md). A cue no set has (pouch,
+## belt, cell, launcher) or a gun not listed plays gs-audio's stock one.
 
 ## gun -> cue -> how many variants cue_NAME_0 .. cue_NAME_(n-1) exist. The selftest checks this against the folder.
 const CUES := {}

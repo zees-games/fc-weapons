@@ -1,9 +1,8 @@
 extends RefCounted
 
-## The sleeve's cloth, drawn in code (no source-pack art): a diagonal twill with a heavier ripstop thread every few, a
-## little hash grain and a darker seam band, as a tileable tone near the sleeve's own colour. The arm mesh has no UVs, so
-## [AwRiggedArm] lays it triplanar; a flat dark colour with a near-white noise on it read as a bare cylinder.
-## No `class_name`: [AwRiggedArm] preloads it by path.
+## The sleeve's cloth drawn in code (no source-pack art): twill with ripstop threads, grain and a seam band, tileable near the
+## sleeve's colour; a flat colour with noise reads as a bare cylinder. The arm mesh has no UVs, so [AwRiggedArm] lays it
+## triplanar. No `class_name`: preloaded by path.
 
 ## The texture's side in pixels, and how many pixels a ripstop thread repeats on.
 const SIDE := 64

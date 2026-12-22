@@ -1,9 +1,8 @@
 extends Node
 
-## Every weapon x every attachment it can take, in the first-person view model AND the third-person world model: the fitted part is
-## in the tree, shown, on the weapon's render layers, has a mesh with size and a drawable material, and a red dot / holo / prism
-## carries a lit reticle surface that lies in front of the eye on the sight line (so it shows in the sight picture when aimed).
-## The owner's 2026-12-14 footage: "attachments still missing red dots, meshes". Run: godot --headless --path . res://examples/aw_selftest_attach_visible.tscn
+## Every weapon x attachment in both view and world model: the part is in the tree, shown, on the render layers, has a sized
+## mesh and drawable material, and a red dot / holo / prism has a lit reticle ahead of the eye on the sight line.
+## Run: godot --headless --path . res://examples/aw_selftest_attach_visible.tscn
 
 const Dress := preload("res://addons/fc_weapons/view/aw_attachment_dress.gd")
 const AwSightFit := preload("res://addons/fc_weapons/view/aw_sight_fit.gd")

@@ -1,9 +1,8 @@
 extends RefCounted
 
-## The suite's watcher-reload section: a gun whose model has its own magazine node (the row's `mag_node`, the rifle's
-## `magazine`) has that node carried out of the well to the support hand and back in by the third-person model during a
-## reload. Only a magazine carved out of a welded mesh moved there, and only once the first-person view had measured it,
-## so others saw the rifle reload with its magazine seated throughout (FC judge, real_match rifle D4).
+## Watcher-reload section: a gun whose model has its own magazine node (the row's `mag_node`, the rifle's `magazine`) has
+## that node carried out of the well to the support hand and back in by the third-person model during a reload, without
+## the first-person view having measured a carved magazine first; else others see it seated throughout.
 
 class Person extends Node3D:
 	var sprint_blend := 0.0

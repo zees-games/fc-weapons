@@ -1,10 +1,8 @@
 extends RefCounted
 
-## The suite's stray-part section: nothing the view model draws floats apart from the gun. The FC judge read a small dark
-## gun-shaped piece in mid-air right of the LMG's muzzle, in the same place in every first-person frame (2026-12-16): a mesh
-## under the view model but nowhere near the weapon. Each weapon is equipped on a view; every shown mesh under it (the arms
-## aside) is boxed in camera space, and any whose box is further than [constant GAP] from the weapon's own box is named.
-## Reports through the suite's `_begin`, `_check` and `_end`.
+## Stray-part section: nothing the view model draws floats apart from the gun (a mesh under it but nowhere near the
+## weapon shows as a dark piece in mid-air). On each equipped weapon every shown mesh (arms aside) is boxed in camera
+## space, and any further than [constant GAP] from the weapon's box is named. Reports through `_begin`, `_check`, `_end`.
 
 const Forearm := preload("aw_selftest_forearm.gd")
 

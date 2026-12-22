@@ -53,12 +53,9 @@ func _notification(what: int) -> void:
 func _drawn_live() -> bool:
 	return is_inside_tree() and is_visible_in_tree() and can_process() and get_parent() is Camera3D
 
-## Whether the gun as it is drawn is still in the world after [method _pull_out_of_world], held for [constant CLIP_HOLD] after the last contact.
-## The lens draws the gun larger and farther from the eye than its real size, and [method _advance_wall] probes the real size, so looking steeply down puts the drawn barrel through a floor the probe never reaches (and a wall or crate likewise).
-## The wall-free pass hides what the pull cannot, so it must run whenever the drawn gun is in the world, and only then: it draws the gun over the hands.
-## The wall push, then the drawn gun pulled out of the world (the wall-free pass is on only while it is still in it). During a reload the net
-## slide along the line of sight changes by at most [constant RELOAD_SLIDE_RATE]: the near-plane clears step by the depth of a mesh's bounds the
-## moment a prop comes into view (0.044 m on the launcher), and a reload's props come and go all through it.
+## Whether the drawn gun is still in the world after [method _pull_out_of_world] (held [constant CLIP_HOLD] past contact). It is
+## drawn larger and farther than [method _advance_wall] probes, so the wall-free pass runs exactly then (it draws the gun over
+## the hands). In a reload the slide changes at most [constant RELOAD_SLIDE_RATE], else props popping into view step it.
 func _wall_and_pull(delta: float) -> bool:
 	var rest := _animated.global_position
 	_advance_wall(delta)
@@ -274,10 +271,9 @@ func _drawn_gun_world_share() -> float:
 const SKIN_PAD := 0.04
 
 
-## A drawn mesh's box in world space, as it is posed. A skinned mesh's own box is its bind pose's: the rigged arm is posed
-## away from it, so a wall over the reaching forearm was missed by the probe, the wall-free pass stayed off and the arm
-## vanished for a frame. A skinned mesh is boxed round its skeleton's posed bones instead, grown by [constant SKIN_PAD].
-## [param skeleton] is the mesh's own (the probe passes the one its mesh walk found); null looks it up.
+## A drawn mesh's box in world space, as posed. A skinned mesh's own box is its bind pose's, so the probe would miss a reaching
+## forearm and the arm would vanish for a frame: it is boxed round its posed skeleton bones, grown by [constant SKIN_PAD].
+## [param skeleton] is the mesh's own; null looks it up.
 static func posed_bounds(mesh: MeshInstance3D, skeleton: Skeleton3D = null) -> AABB:
 	var bounds := mesh.global_transform * mesh.get_aabb()
 	if mesh.skin == null:

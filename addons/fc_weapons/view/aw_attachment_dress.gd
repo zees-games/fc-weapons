@@ -21,9 +21,9 @@ static func art_parts(art: AwWeaponVisual, parent: Node3D) -> Array[Node3D]:
 	return out
 
 
-## The narrowest eye end a fitted scope is given, in model metres. Its real one is its glass's radius (the built-in scopes' are
-## 0.0145 to 0.027): a smaller cue grew the body about the eye until the eye was inside the eyepiece (the 2026-12-06 ring round
-## the lens) and the mounts filled the screen.
+## The narrowest eye end a fitted scope is given, in model metres: its real one is the glass's radius (built-ins: 0.0145 to
+## 0.027). A smaller cue grows the body about the eye until the eye is inside the eyepiece (a ring round the lens) and the
+## mounts fill the screen.
 const OCULAR_RADIUS := 0.006
 
 ## Replaces [param before] with [param fitting]'s models on [param weapon]'s sockets; a mount with no socket or no art draws nothing.

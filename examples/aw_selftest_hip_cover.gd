@@ -1,17 +1,14 @@
 extends RefCounted
 
-## Every gun's hip picture against a screen budget, the reference being a classic military shooter's hip view: the gun comes
-## in from the lower-right corner pointing into the screen, its grip-to-muzzle line shallow (no steeper than [constant SLOPE_MAX]
-## degrees from level, or the judge reads a side-on gun canted 45 degrees: the sniper drew 47, FC judge 2026-12-14 D3), and it
-## covers at most [constant WIDTH_MAX] of the frame's width and [constant HEIGHT_MAX] of its height (the quad launcher drew 0.45
-## of the width over the HUD column). Measured through the hands' own lens (`hands_fov`, apart from the world's) with
-## [code]aw_selftest_hip_band.gd[/code]'s projection, under the pack's defaults and under a game tier's shift.
+## Every gun's hip picture against a screen budget (a classic military shooter's): from the lower-right corner into the
+## screen, grip-to-muzzle line at most [constant SLOPE_MAX] degrees from level (else it reads canted), covering at most
+## [constant WIDTH_MAX] x [constant HEIGHT_MAX] of the frame. Uses `aw_selftest_hip_band.gd`'s projection, pack and tier.
 
 const Band := preload("aw_selftest_hip_band.gd")
 const HipHold := preload("res://addons/fc_weapons/view/aw_hip_hold.gd")
 
-# Was 36; lowered to 28 on 2026-12-16 with hip_fit_muzzle_y 0.71: the judge read 35-45 degree bores as canted and wanted a
-# straighter gun, so the judge wins over the old band. The static bore is about 25; firing recoil adds a few degrees.
+# 28 with hip_fit_muzzle_y 0.71: 35-45 degree bores read as canted, so the gun is held straighter. The static bore is
+# about 25; firing recoil adds a few degrees.
 const SLOPE_MAX := 28.0
 # The minigun and beamer hold their rear housings off the eye, so their muzzle cannot rise: they stay near 36 degrees (the judge has not
 # flagged them; Nightly fc-weapons-visual-refill-b tracks straightening them).
@@ -19,12 +16,12 @@ const HEAVY_SLOPE_MAX := 38.0
 const HEAVY := [&"minigun", &"beamer"]
 const WIDTH_MAX := 0.42
 const HEIGHT_MAX := 0.5
-## Both hands are drawn inside the frame (0..1, y down): the firing hand's grip point and, for a gun with a support grip, the
-## fore-end's. The rifle, SMG and shotgun drew their firing hand at y 1.06-1.15, under the bottom edge, so the one glove in view
-## read as the grip hand and the judge saw "no support hand" (2026-12-16). A little room past the rule's 0.92 / 0.97.
+## Both hands are drawn inside the frame (0..1, y down): the firing hand's grip point and, for a gun with a support grip,
+## the fore-end's. Off the bottom edge, the one glove in view reads as the grip hand with no support hand. A little room
+## past the rule's 0.92 / 0.97.
 const HAND_MOST := Vector2(0.88, 1.0)
-## Fatal Contact's ammunition box (x 0.82+, y 0.86+): the rifle's firing hand drew at (0.82, 0.90) under it and the real match
-## judge saw "only the fingertips of the firing hand" (lane B 2026-12-18); the rifle's row holds hip_grip_most at 0.78 / 0.9 since.
+## Fatal Contact's ammunition box (x 0.82+, y 0.86+): a firing hand under it shows only its fingertips, so the rifle's row
+## holds hip_grip_most at 0.78 / 0.9.
 const AMMO_BOX := Rect2(0.82, 0.86, 0.18, 0.14)
 ## The guns the real-match judge reads (lane B) keep their firing hand clear of [constant AMMO_BOX]. The pack's default
 ## hip_grip_most (0.86 / 0.97) still puts the carbine, burst rifle, drum shotgun and charge rifle's hand at that corner: open.
@@ -47,8 +44,8 @@ func run() -> void:
 	var defs := AwWeaponPack.weapons({}, AwSpawnProvider.id_prefix, false)
 	_cover("pack defaults", band()._rules(defs, false), 1.0)
 	_cover("game tier shift", band()._rules(defs, true), 0.0)
-	# A gun whose own def row writes its grip keeps it: the steer read only the config's rows, so the revolver's grip x 0.74
-	# was slid right to put its muzzle at 0.655, and its firing hand drew at x 0.95 over the HUD column (FC viewarms, 2026-12-14).
+	# A gun whose own def row writes its grip keeps it: a steer reading only the config's rows slides the revolver's grip
+	# x 0.74 right to put its muzzle at 0.655, drawing its firing hand at x 0.95 over the HUD column.
 	var own := AwAdsRules.new()
 	own.set_def_row(&"own_grip", {"hip_fit_grip_x": 0.7})
 	suite._check("a weapon's own ADS row that writes hip_fit_grip_x turns the muzzle steer off (got %.3f)" % own.hip_fit_muzzle_x_for(&"own_grip"),

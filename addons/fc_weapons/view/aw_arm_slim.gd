@@ -1,15 +1,8 @@
 extends RefCounted
 
-## Slims the rigged arm's sleeve to a forearm's proportions, in code, from the vendored file (no new asset).
-##
-## [b]Why the mesh and not a bone scale.[/b] The file's sleeve is a fat cone: 19 cm across at the
-## bicep and 13 cm at the elbow, against an 8 cm palm. In first person that read as a pole twice the
-## fist's width. A bone scale cannot fix it: a uniform one grows the length with it and a non-uniform
-## one is sheared by the wrist's rotation. So each sleeve vertex is moved toward the arm's bone line,
-## by a factor that runs from [constant UPPER] at the shoulder to [constant WRIST] at the wrist; the
-## glove (and its cuff, which the slimmer sleeve now tucks into) is left as it is.
-##
-## Done once per source mesh and cached: the two arms share the result.
+## Slims the rigged arm's sleeve to a forearm's proportions in code (no new asset): the file's fat cone reads as a pole twice
+## the fist's width. A bone scale cannot (uniform grows the length, non-uniform shears with the wrist), so sleeve vertices move
+## toward the bone line, [constant UPPER] to [constant WRIST]; glove and cuff stay. Once per source mesh, shared by both arms.
 
 const UPPER := 0.6
 ## The upper arm's factor where it meets the elbow.

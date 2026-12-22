@@ -1,24 +1,9 @@
 class_name AwModelCache
 extends RefCounted
 
-## Loads a weapon mesh once, measures it once, and hands out copies.
-##
-## [b]Why a cache at all.[/b] Thirty players holding the same rifle is thirty
-## instances of one [PackedScene], not thirty loads of one file. `load()` is cached by
-## the engine, so the loading half of this is a convenience; the measuring half is not,
-## and that is the part that earns the file. Walking a scene tree to merge mesh bounding
-## boxes costs an instantiate, and doing it every time somebody switches weapons is a
-## hitch on every switch.
-##
-## [b]Measuring is how the muzzle is found.[/b] The alternative is a hand-authored
-## offset per weapon, and eighteen hand-authored offsets are eighteen chances to be
-## quietly wrong — including on `blaster-e`, whose mesh origin is at the stock rather
-## than at the centre, so the offset that is correct for the other seventeen puts its
-## muzzle somewhere behind the player's ear. A measurement cannot drift from the model
-## it measured.
-##
-## [b]A dedicated server keeps the models warm too[/b], so a first equip does not read a file;
-## headless, their textures are shrunk as they load ([member shrink_textures_headless]).
+## Loads a weapon mesh once, measures it once, and hands out copies; merging mesh bounds on every switch would hitch.
+## Measuring finds the muzzle: hand-authored offsets drift from the model (`blaster-e` has its origin at the stock).
+## A dedicated server keeps the models warm too; headless, textures are shrunk on load ([member shrink_textures_headless]).
 
 const CHANNEL := "aw.models"
 
@@ -31,8 +16,8 @@ static var _bounds: Dictionary = {}
 ## Path -> the model with its parts merged by material ([method instantiate_merged]).
 static var _merged: Dictionary = {}
 
-## Mesh parts [method instantiate_merged] keeps as their own nodes, by name pattern: found by name later (a sight's glass and
-## reticle, a scope's baked lens).
+## Mesh parts [method instantiate_merged] keeps as their own nodes, by name pattern: looked up by name later (a sight's glass
+## and reticle, a scope's baked lens).
 const KEEP_SEPARATE := ["*_glass", "reticle*", "scope_*"]
 
 ## "path|forward" -> the bore's offset from the forward axis ([method muzzle_bore]).
@@ -60,17 +45,9 @@ const _TABLE_PATH := "res://addons/fc_weapons/art/aw_weapon_art_table.gd"
 static var _fallback_roots: PackedStringArray = PackedStringArray()
 
 
-## Puts the art somewhere other than `res://assets/`, for a game delivered as a pack.
-##
-## [b]Every path in [AwWeaponArtTable] and [AwViewArms] says `res://assets/…`, and in a
-## delivered game that is the one place the art is not.[/b] The pack vendors it beside its
-## own files and gs-cloud mounts those under `res://gs_cloud/<id>/<version>/`, so a
-## client shell — which carries this addon and no art — resolves every weapon to nothing
-## and the WARN below says "the weapon will be invisible" for all twenty-seven. The table
-## is not rewritten because it is the one file that names art and must keep reading the same
-## in a game that builds the art in. Called by the game when it loads, with its mount root;
-## `res://` puts it back, and a game that sets it clears it when it goes, because a static
-## outlives the game in a shell that switches to another one.
+## Mounts the art somewhere other than `res://assets/`: a delivered pack's art sits under `res://gs_cloud/<id>/<version>/`
+## while [AwWeaponArtTable] and [AwViewArms] keep naming `res://assets/…`, so without this every weapon is invisible.
+## The game calls it on load with its mount root and clears it (`res://`) on exit, because a static outlives the game.
 static func set_asset_root(root: String) -> void:
 	_asset_root = root if root.ends_with("/") else root + "/"
 	_scenes.clear()
@@ -176,10 +153,9 @@ static func _keep(path: String, packed: PackedScene) -> void:
 static var _reading: Dictionary = {}
 
 
-## Begins reading [param path]'s scene on a loader thread, so a prewarm's frame does not wait on the file (a rifle up to 166 ms).
-## True while that read runs; poll [method reading] until false, then [method scene] answers from the cache. False when the scene is
-## cached already, cannot be found (left to [method scene] to say why), or loader threads do not run beside the frame
-## ([method GSLoadBudget.loader_threads_usable]): the caller then loads it synchronously as before.
+## Begins reading [param path]'s scene on a loader thread, so a prewarm's frame does not wait on the file (a rifle: up to 166 ms).
+## True while it runs: poll [method reading] until false, then [method scene]. False when cached, missing, or loader threads do
+## not run beside the frame ([method GSLoadBudget.loader_threads_usable]); the caller then loads it synchronously.
 static func request(path: String) -> bool:
 	if path == "" or _scenes.has(path):
 		return false
@@ -318,13 +294,8 @@ static func warm(paths: Array) -> int:
 	return cached
 
 
-## A fresh instance of the model at [param path], or null.
-##
-## [b]Returns null rather than failing loudly for a missing model[/b], because a missing
-## mesh must not stop a weapon from working. The gun still fires, still costs
-## ammunition and still kills; it is invisible, which is a visual bug and not a
-## simulation one. It is logged once per path, at WARN, because somebody should
-## eventually look.
+## A fresh instance of the model at [param path], or null. A missing mesh must not stop the weapon working (invisible is a
+## visual bug, not a simulation one), so it is only logged, once per path, at WARN.
 static func instantiate(path: String) -> Node3D:
 	var res := scene(path)
 
@@ -352,13 +323,9 @@ static func instantiate(path: String) -> Node3D:
 	return null
 
 
-## A copy of the model at [param path] with its mesh parts merged by material, or null as [method instantiate].
-##
-## [b]An attachment is dozens of small parts and few materials[/b] (a holo sight: forty parts, five materials), and every
-## part is a draw call in the view and again in each shadow cascade it casts into. Thirty players with sights drew 1000
-## calls a frame instead of 630. Merged, a part costs one draw per material. The look is the same: the same triangles
-## and materials, the transforms baked in. Parts matching [constant KEEP_SEPARATE], parts with children, a skin or blend
-## shapes stay their own nodes under the same names. Merged once per path; the copies share the meshes.
+## A copy of the model at [param path] with mesh parts merged by material, or null as [method instantiate]. Same look, one draw
+## per material instead of per part (30 players with sights: 1000 draw calls a frame against 630). Parts matching
+## [constant KEEP_SEPARATE], or with children, a skin or blend shapes, stay their own nodes. Merged once per path, meshes shared.
 static func instantiate_merged(path: String) -> Node3D:
 	if not _merged.has(path):
 		var source := instantiate(path)
@@ -482,11 +449,8 @@ static func bounds(path: String) -> AABB:
 	return box
 
 
-## Metres from the model origin to the far end of the mesh along [param forward].
-##
-## The end of the barrel on every model in this kit. Uses the bounding box corner that
-## is furthest along the axis, so it is correct for a mesh centred on its origin and for
-## one whose origin sits at the stock — which this kit contains one of.
+## Metres from the model origin to the far end of the mesh along [param forward]: the end of the barrel. Uses the furthest
+## bounding box corner, so it holds for a centred origin and for one at the stock.
 static func muzzle_distance(path: String, forward: Vector3) -> float:
 	var box := bounds(path)
 
@@ -503,12 +467,9 @@ static func muzzle_distance(path: String, forward: Vector3) -> float:
 	return maxf(0.0, best)
 
 
-## Where the bore leaves the mesh, off the forward axis: the centre of the mesh within [member muzzle_face_depth] of
-## its far end along [param forward], with the forward part taken out (model space, metres).
-##
-## [b]The kit's models are baked with the origin at the grip, below the bore[/b] (2 cm on the rifle, 11 on the
-## revolver, 17 on the drum shotgun), and a muzzle placed along the axis through the origin put the flash and the
-## tracer under the barrel. Measured once per model; zero for a model that cannot be loaded or has no mesh there.
+## Where the bore leaves the mesh, off the forward axis: the centre of the mesh within [member muzzle_face_depth] of its far end
+## along [param forward], forward part removed (model space, m). Needed because origins sit at the grip, 2-17 cm below the
+## bore, which would put flash and tracer under the barrel. Measured once per model; zero with no model or no mesh there.
 static func muzzle_bore(path: String, forward: Vector3) -> Vector3:
 	var axis := forward.normalized()
 	if muzzle_face_depth <= 0.0 or not axis.is_normalized():
@@ -594,14 +555,8 @@ static func describe() -> Dictionary:
 	}
 
 
-## Every mesh's bounding box, each already in the root's space.
-##
-## [b]Collected into a list and merged by the caller rather than merged as it goes.[/b]
-## [method AABB.merge] with a default-constructed box does not give the other box back —
-## it gives a box stretched to include the origin — so a model sitting entirely to one
-## side of its origin measures as reaching the origin, and its muzzle comes out at the
-## wrong end. Starting from the first real box instead is the whole fix, and it needs
-## the boxes in hand to know which one is first.
+## Every mesh's bounding box in the root's space, for the caller to merge starting from the first real box: merging into a
+## default [AABB] stretches it to the origin, which puts an off-centre model's muzzle at the wrong end.
 static func _collect_bounds(node: Node, at: Transform3D, into: Array[AABB]) -> void:
 	var here := at
 

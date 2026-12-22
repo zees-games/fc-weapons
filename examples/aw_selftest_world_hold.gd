@@ -1,13 +1,8 @@
 extends RefCounted
 
-## The suite's native hold section: a held gun stepped the same fixed frames (a swing, a throw, an inspect,
-## a reload, a sprint, a wall and two shots) with [member AwWorldModel.native_hold] on and off holds the same
-## transform to the bit, with the person's carry on and off. Without GameSpice Sim both passes run the script,
-## so the comparison still runs; with it, the kernel must have been made. A third pass steps the gun the way the
-## ticker does with its native batch (`aw_world_ticks.gd`'s `advance_all`), and the bench's 32 guns go through all
-## three; each frame compares the holder, the support grip the person was given and the magazine. Reports through
-## the suite's `_begin`, `_check` and `_end`. Partway through, the art is edited and says so ([signal Resource.changed]),
-## so a batch slot that kept the old rest pose shows as a difference.
+## Native hold section: held guns (and the bench's 32) stepped through the same fixed frames with
+## [member AwWorldModel.native_hold] off, on, and under `aw_world_ticks.gd`'s native batch hold bit-equal holder, support
+## grip and magazine, carry on and off. A mid-run art edit ([signal Resource.changed]) catches a stale batch rest pose.
 
 const FRAMES := 130
 const STEP := 1.0 / 60.0
@@ -203,7 +198,7 @@ static func _box(parent: Node, at: Vector3, size: Vector3, character := false) -
 
 
 ## The wall probe looks past its carrier's own body and past characters: a ray's exclusions are assigned whole
-## ([code]query.exclude[/code] hands back a copy, so appending to it used to exclude nothing).
+## ([code]query.exclude[/code] hands back a copy, so appending to it excludes nothing).
 func _wall_exclusions() -> void:
 	suite._begin("the wall probe excludes its carrier and passes characters")
 	var carrier := StaticBody3D.new()

@@ -6,7 +6,7 @@ extends "aw_selftest_sight.gd"
 
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
-const CHECKS := 1302
+const CHECKS := 1307
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
 const SUPPORT_ON_MESH := 0.05
 
@@ -735,8 +735,8 @@ func _heavy_support() -> void:
 		elif not fore.is_finite() or fore.z >= grip.z or absf(fore.x) > 0.25:
 			bad.append("%s: support %s vs grip %s" % [id, fore, grip])
 		else:
-			# Ahead of the grip but within the support arm's reach of it: the launcher's tube-front point, 26 cm on at full
-			# size, left the glove short of the tube in every hip frame (FC judge 2026-12-16, launcher D1).
+			# Ahead of the grip but within the support arm's reach: the launcher's tube-front point, 26 cm on at full
+			# size, leaves the glove short of the tube in every hip frame.
 			var view: Dictionary = row.get("view", {})
 			var span := (fore - grip).length() * float(view.get("scale", 1.0))
 			if span > HEAVY_SUPPORT_SPAN:

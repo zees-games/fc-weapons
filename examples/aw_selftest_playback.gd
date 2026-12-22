@@ -1,9 +1,8 @@
 extends RefCounted
 
-## The playback audit of aw_selftest.gd: every weapon, fired as the local player (play_use), as another player or a bot
-## (play_remote) and through the plain voice path (layered shots off), makes a sound with a stream, and a gun's own recording
-## is the one asked for. Headless audio has no real driver, so this asserts what AwShotFx asks to play (its [signal heard]
-## stream and its voices), not what reaches a speaker. Reports through the suite.
+## Playback audit of aw_selftest.gd: every weapon, fired locally (play_use), by others (play_remote) and on the plain voice
+## path (layered shots off), makes a sound with a stream, a gun's own recording being the one asked for. Headless audio has
+## no driver, so this asserts what AwShotFx asks to play (its [signal heard] stream and voices).
 
 const KIND_OF := {
 	&"knife": AwWeaponNet.KIND_SWING, &"frag": AwWeaponNet.KIND_THROW, &"sticky": AwWeaponNet.KIND_THROW,

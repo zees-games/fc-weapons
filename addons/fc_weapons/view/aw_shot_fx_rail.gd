@@ -29,12 +29,9 @@ func _beam(from: Vector3, to: Vector3) -> void:
 	_add(node, {"kind": &"beam", "life": 0.07})
 
 
-## Every Rail Rifle release (a part charge drew a rifle's yellow tracer, judge 2026-12-14): one camera-facing ribbon, a white core in a cyan glow, fading over
-## a third of a second, thinner below a full draw. The muzzle flash is the CHARGE row's; the 0.9 m orange ring that was drawn here as well was the
-## "orange pool ahead of the gun" and drew through walls for a watcher (judge round 4).
-## [param tether] (the shooter's own shot) returns the muzzle's current transform: the beam's muzzle end stays on the gun the camera sees.
-## Left where the shot left, the first-person muzzle by the eye, a third-person camera saw the beam start in the air by the head
-## and run down a wall or along the floor, never from the gun (judge round 6, 2026-12-15).
+## Every Rail Rifle release: one camera-facing ribbon (white core, cyan glow), fading over 1/3 s, thinner below full draw.
+## The flash is the CHARGE row's (an extra ring drew an orange pool and showed through walls). [param tether] (own shot)
+## returns the muzzle's transform so the beam stays on the gun a third-person camera sees, not starting in the air.
 func _rail_beam(from: Vector3, to: Vector3, tether: Callable = Callable()) -> void:
 	if from.distance_to(to) < 0.05:
 		return

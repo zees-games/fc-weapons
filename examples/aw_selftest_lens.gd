@@ -6,8 +6,8 @@ extends RefCounted
 const STEP := 1.0 / 60.0
 ## The most a wall response may move the gun in one 60 fps frame when the body is stopped dead: the pop it replaced was 0.08 m.
 const MAX_STEP_M := 0.02
-## How much nearer the centre the margin draws the launcher's hand: the hand seats on the fore-end's own section now, which
-## leaves the margin 0.009 m of lateral room where the whole-gun half width left 0.02 (vm-hands, FC footage 2026-12-17).
+## How much nearer the centre the margin draws the launcher's hand: it seats on the fore-end's own section, which leaves
+## the margin 0.009 m of lateral room.
 const GL_MARGIN_SHIFT := 0.008
 
 var suite: Node
@@ -28,10 +28,9 @@ func run() -> void:
 	suite._end()
 
 
-## The menu's default viewmodel_fov draws the holds at the rules' hands lens (the reference hip lens, 51 degrees vertical),
-## wider settings wider; rules with `hands_fov` 0 give back the 90-degree lens the poses were first written under, and new
-## rules re-derive a lens taken from the menu. Read as a real 42-degree lens with the hip place written for 90 it magnified
-## every gun about twice, grip and hand off screen (fc-vm-lens-fov-1); the hip place is now fitted under the lens drawn.
+## The menu's default viewmodel_fov draws the holds at the rules' hands lens (51 degrees vertical), wider settings wider;
+## `hands_fov` 0 gives the 90-degree lens the poses are written under, and new rules re-derive a lens taken from the menu.
+## The hip place is fitted under the lens drawn, else every gun draws about twice as large, grip and hand off screen.
 func _menu_lens() -> void:
 	var view := AwViewModel.new()
 	view.set_hands_fov_at_4_3(AwViewModel.SETTING_AUTHORED)
@@ -108,10 +107,9 @@ func _stop_dead() -> void:
 	suite._check("stopped dead against a wall the gun moves at most %.3f m a frame (%.4f at frame %d)" % [MAX_STEP_M, worst, worst_at], worst <= MAX_STEP_M)
 
 
-## At the hip the support hand's target is drawn above the screen's bottom by `support_screen_margin`, and on a gun wider than a
-## hand wraps it sits on the flank facing the camera: the grenade launcher's fore-end hold under its drum was hidden and cut by
-## the frame, and only the grip hand showed (FC judge). Margin 0 is the old placement; a narrow rifle keeps its hold. The launcher is
-## measured at that old hold under its drum ([constant UNDER_DRUM]): its row now holds the foregrip, in view without the margin.
+## At the hip the support hand's target is drawn `support_screen_margin` above the screen's bottom, and on a wide gun on the
+## flank facing the camera; margin 0 is the plain placement and a narrow rifle keeps its hold. The launcher is measured
+## under its drum ([constant UNDER_DRUM]), where the frame cuts the hand; its row holds the foregrip, in view without it.
 func _support_in_view() -> void:
 	var at := {}
 	for id: StringName in [&"grenade_launcher", &"rifle"]:
@@ -217,8 +215,8 @@ const LAUNCHER_WIDE := 0.37
 const LAUNCHER_AREA := 0.2
 
 
-## The launcher's receiver atlas is dark and even: baked at 0.33 mean with a 0.14 spread over a metallic map, it reflected the sky
-## as a pale blue checker, read as placeholder art (judge 2026-12-11). The park colour the art was built for is 0.10.
+## The launcher's receiver atlas is dark and even: at 0.33 mean with a 0.14 spread over a metallic map it reflects the sky
+## as a pale blue checker that reads as placeholder art. The art's park colour is 0.10.
 func _launcher_tone() -> void:
 	var image := Image.load_from_file(ProjectSettings.globalize_path(LAUNCHER_ATLAS))
 	var sum := 0.0
@@ -237,8 +235,8 @@ func _launcher_tone() -> void:
 		count > 0 and mean <= LAUNCHER_TONE and spread <= LAUNCHER_SPREAD)
 
 
-## A launcher's first-person flash is drawn no bigger than a shotgun's: its four petals were 14 cm wide half a metre from the eye
-## and its light 5.5, a cream disc over the sight that blew the receiver out (judge 2026-12-11).
+## A launcher's first-person flash is drawn no bigger than a shotgun's: 14 cm petals half a metre from the eye with a light
+## of 5.5 make a cream disc over the sight that blows the receiver out.
 func _launcher_flash() -> void:
 	var fx := AwShotFx.new()
 	fx.first_person = true
@@ -258,8 +256,8 @@ func _launcher_flash() -> void:
 	fx.queue_free()
 
 
-## The launcher's support hand holds its fore-end, ahead of the cylinder: under the drum it held a turning part with its fingers open
-## round nothing (judge 2026-12-11). The socket sits in the barrel group's bounds (handguard and foregrip), past the drum's front face.
+## The launcher's support hand holds its fore-end, ahead of the cylinder: under the drum it holds a turning part with its
+## fingers open round nothing. The socket sits in the barrel group's bounds (handguard and foregrip), past the drum.
 func _launcher_support() -> void:
 	var art := AwWeaponVisual.make(&"grenade_launcher")
 	AwArtDress.apply(art, AwWeaponArt.row_of(&"grenade_launcher"))

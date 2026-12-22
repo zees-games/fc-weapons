@@ -1,8 +1,8 @@
 extends Node
 
-## Headless suite for the first-person muzzle flash's light: it sits in the fire ahead of the muzzle, so a short gun's slide and
-## the hand on it are not lit from a few centimetres on every shot (a pistol washed pale silver on its shot frames and went
-## back to dark between them, judge 2026-12-11). Run: godot --headless --path . res://examples/aw_selftest_flash_light.tscn
+## Headless suite for the first-person muzzle flash's light: it sits in the fire ahead of the muzzle, so a short gun's
+## slide and the hand on it are not lit from a few centimetres on every shot (which washes a pistol pale silver).
+## Run: godot --headless --path . res://examples/aw_selftest_flash_light.tscn
 
 ## A sidearm's slide and the support hand on it: this far behind the muzzle, metres.
 const SLIDE_BEHIND := 0.1

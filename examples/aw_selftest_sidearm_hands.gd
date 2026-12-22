@@ -88,8 +88,8 @@ func _grip_on_handle() -> void:
 	suite._check("each sidearm's grip point is on its handle, within %.3f m of its handle's z span and not above the origin (off: %s; from the mesh alone: %s)" % [GRIP_AHEAD_MAX, off, measured], off.is_empty())
 
 
-## A written grip socket holds its handle at the palm's height, not at its top: the revolver's socket at y -0.008 (0.89 of its
-## handle) put the glove on the frame while the ivory handle hung bare below it (FC judge, real_match 2026-12-12).
+## A written grip socket holds its handle at the palm's height, not at its top: at y -0.008 (0.89 of its handle) the
+## revolver's glove sits on the frame while the ivory handle hangs bare below it.
 func _grip_height() -> void:
 	var off := {}
 	for role: StringName in HANDLE_Y:
@@ -101,9 +101,8 @@ func _grip_height() -> void:
 	suite._check("each written sidearm grip socket sits %.1f..%.1f up its handle (off: %s)" % [GRIP_HEIGHT.x, GRIP_HEIGHT.y, off], off.is_empty())
 
 
-## The revolver is drawn at least at the pistol's view scale, with a written hold. 0.62 with no hold was left from an older,
-## taller revolver model (c8178b4); at the pistol's 0.75 the real match judge read it as a toy beside the hands (lane B
-## 2026-12-18), so it is drawn at 0.9; REVOLVER_TALL_MAX still bounds its height.
+## The revolver is drawn at least at the pistol's view scale, with a written hold: at 0.75 it reads as a toy beside the
+## hands, so it is drawn at 0.9; REVOLVER_TALL_MAX still bounds its height.
 func _sidearm_view_scale() -> void:
 	var rows := AwWeaponArt.weapon_rows("")
 	var pview: Dictionary = rows[&"pistol"]["view"]
@@ -127,8 +126,8 @@ func _rigged_support_cup() -> void:
 	suite._check("rigged pistol support hand stands %.3f m beside the grip axis (max %.3f)" % [dx, SUPPORT_CUP_MAX_X], dx <= SUPPORT_CUP_MAX_X)
 
 
-## No weapon's own model glows: an emissive map drawn above its texture's light (the revolver's at 10 times) blew its chrome to
-## flat white in a dark room (FC judge, real_match 2026-12-11). Lit parts (a reticle, a glowing magazine) stay at 1.
+## No weapon's own model glows: an emissive map drawn above its texture's light (10 times on a revolver) blows chrome to
+## flat white in a dark room. Lit parts (a reticle, a glowing magazine) stay at 1.
 const EMISSION_MAX := 1.0
 
 

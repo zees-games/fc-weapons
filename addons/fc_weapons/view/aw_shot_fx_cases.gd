@@ -85,8 +85,8 @@ func _fly_shells(delta: float, life: float, shrink_from: float, shrink_to: float
 		shell["pos"] = (shell["pos"] as Vector3) + vel * delta
 		var spun: Basis = (shell["basis"] as Basis) * Basis.from_euler((shell["spin"] as Vector3) * delta)
 		shell["basis"] = spun.orthonormalized()
-		# Thrown at the drawn gun's scale, landed at life size: a first-person gun is drawn 2x, and its case kept
-		# that size on the floor read 3-4x a belt round to every other camera (judge 2026-12-16, lmg and rifle).
+		# Thrown at the drawn gun's scale, landed at life size: a first-person gun is drawn 2x, and a case keeping that size on
+		# the floor reads 3-4x a belt round to every other camera.
 		var length_scale := node.scale
 		if shell.has("life_size"):
 			# Only ever shrinks: the lmg drawn at 0.5 grew its case to twice its belt's rounds in the air (rm12 lmg D2).

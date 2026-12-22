@@ -1,9 +1,8 @@
 extends RefCounted
 
-## A reload as phases from an art's `reload` row and the rounds left: hand targets, gun turn and what is in sight, 0 to 1.
-## Row keys: `style`, `eject`, `part`, `round`, `case`, `clip`, `loader`, `weights`, `hands`, `anchors`, `prop_scale`, `prop_real`, `gun_scale`,
-## `show_turn` (degrees, [x, y, z]: the fresh magazine's turn while the hand brings it up, so a thin one is seen broadside).
-## Preloaded by path (no class_name), like aw_reload_parts.gd. Positions are in Aim space.
+## A reload as phases from an art's `reload` row and rounds left: hand targets, gun turn and what is in sight, 0 to 1, in Aim space.
+## Row keys: `style`, `eject`, `part`, `round`, `case`, `clip`, `loader`, `weights`, `hands`, `anchors`, `prop_scale`, `prop_real`, `gun_scale`, `show_turn` ([x, y, z] degrees: turns the shown magazine so a thin one is seen broadside).
+## Preloaded by path (no class_name), like aw_reload_parts.gd.
 
 const STYLES: Array[StringName] = [&"magazine", &"pistol", &"revolver", &"tube", &"bolt", &"belt", &"launcher", &"rocket_muzzle", &"rear_tube", &"cylinder", &"cell", &"generic"]
 
@@ -12,10 +11,9 @@ const GUN := {
 	&"rest": [Vector3.ZERO, Vector3.ZERO],
 	&"tilt": [Vector3(-0.07, 0.055, 0.015), Vector3(12.0, 14.0, -42.0)],
 	&"lift": [Vector3(-0.065, 0.08, 0.0), Vector3(32.0, 18.0, -22.0)],
-	## A magazine gun brought back toward upright while the fresh magazine is shown and hooked in: held at the tilt's 42 degrees
-	## through the show beat the gun read as rolled 40 degrees for half the reload (rm17 smg D2). Same place as the tilt, so the glove
-	## still reaches the magazine (at 20 degrees and nearer it held the drum shotgun's magazine 35% of the show, under 60%). Rolled back
-	## 16 degrees (to 26) the eased turn kinked 0.056 degrees a frame after its peak (smg selftest, at most 0.05).
+	# A magazine gun comes back toward upright while the fresh magazine is shown and hooked in (the full tilt reads rolled for
+	# half the reload), about the tilt's place so the glove still reaches. At 20 degrees or nearer the drum shotgun's magazine
+	# is held under 60% of the show; rolled back past 26 the eased turn kinks over 0.05 degrees a frame (smg selftest).
 	&"present": [Vector3(-0.07, 0.055, 0.015), Vector3(12.0, 14.0, -30.0)],
 	&"cant": [Vector3(-0.03, 0.025, 0.0), Vector3(4.0, 10.0, -16.0)],
 	&"open": [Vector3(-0.075, 0.085, 0.0), Vector3(30.0, 20.0, -48.0)],
@@ -27,10 +25,9 @@ const GUN := {
 	## never with the tube aimed at the sky. Pulled back toward the shoulder instead (z 0.14, no lift), the support hand worked
 	## below the frame for the whole reload and popped back at its end (headless_viewarms, weapon-polish judge D1).
 	&"level": [Vector3(-0.05, 0.10, 0.0), Vector3(6.0, 18.0, -8.0)],
-	## A drum launcher held level while its cylinder is swung out sideways: never nose-up (a break-open pitches the muzzle down, a magazine gun up).
-	## A multi-tube launcher eased a little about its grip so its rear comes toward the support hand (the bores stay level) while a rocket
-	## is pushed in at the back. Swung 34 degrees (with the hip yaw) it showed the back faces of all four tubes, a gun turned sideways
-	## (footage-1217 seg1 #11, seg2 #17); headless_viewarms holds the sideways swing to 30 degrees.
+	# A drum launcher stays level while its cylinder swings out (break-open pitches muzzle down, magazine gun up).
+	# A multi-tube launcher eases about its grip so its rear meets the support hand, bores level. A large swing shows the
+	# back faces of all tubes, a gun turned sideways; headless_viewarms holds the sideways swing to 30 degrees.
 	&"rear": [Vector3(-0.06, 0.05, 0.06), Vector3(0.0, -16.0, -8.0)],
 	&"swing": [Vector3(-0.06, 0.05, 0.02), Vector3(-6.0, 14.0, -34.0)],
 	&"break": [Vector3(-0.09, 0.09, 0.02), Vector3(-26.0, 28.0, -18.0)],
@@ -257,9 +254,8 @@ func _magazine(part: StringName, pistol: bool) -> void:
 	else:
 		old_track.append([_t1(&"mag_out"), _mid(&"pouch"), "hand", Vector3.ZERO, 0, rock, rock])
 	props.append({"part": part, "own": true, "segments": old_track})
-	# In: fetched, raised nose first, hooked into the well and rocked home so it ends exactly where it sits. A thin magazine
-	# seen from behind is only its back edge (the SMG's 5 cm read as a sliver in the hand, FC judge 2026-12-16): the row's
-	# `show_turn` holds it turned in the hand and unwinds it by the time it meets the well.
+	# In: fetched, raised nose first, hooked into the well and rocked home so it ends where it sits. A thin magazine seen from
+	# behind is only its back edge (a sliver in the hand): `show_turn` holds it turned and unwinds it before the well.
 	var st: Array = _spec.get("show_turn", [0.0, 0.0, 0.0])  # perf-lint: allow untyped_array key rows mix time, position and rotation
 	var show := rock + Vector3(float(st[0]), float(st[1]), float(st[2]))
 	props.append({"part": part, "own": true, "segments": [
@@ -309,11 +305,9 @@ func _launcher(eject: int, count: int) -> void:
 		props.append({"part": StringName(str(_spec.get("round", "grenade"))), "segments": [[_mid(StringName("fetch_%d" % i)), _t1(StringName("load_%d" % i)), "hand", Vector3.ZERO, 0]]})
 
 
-## A rocket launcher loaded from the muzzle: the gun comes level and back to the shoulder, the support hand takes a round from the
-## pouch, carries it tail first to the muzzle (its warhead toward the tube) and pushes it in; the tube stays level throughout. The round
-## shows only once the hand is at the pouch (low, off screen): shown from mid-fetch it popped in full size beside the grip.
-## The seat ends at 0.92 of the reload, next to the moment the arsenal counts the round in: ended at 0.84 the round was home a
-## second before the HUD's count moved (real-match judge rm13, launcher D1).
+## A muzzle-loaded rocket: gun level at the shoulder, the support hand carries a round from the pouch tail first and pushes it in.
+## It shows only once the hand is at the pouch (off screen), else it pops in beside the grip. The seat ends at 0.92, near when the
+## arsenal counts the round, so the HUD count does not lag a second behind the round going home.
 func _rocket_muzzle(count: int) -> void:
 	var span := 0.45 * prop_scale
 	_add(&"level", 0.08, &"level", &"fore")

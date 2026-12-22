@@ -1,10 +1,8 @@
 extends RefCounted
 
-## The suite's mapped-finish section: a model whose material the finish does not know by name but which carries its own
-## metal map (the revolver, the service pistol, the grenade launcher's body) is drawn in first person with its metallic
-## factor no higher than the finish's bare metal. Left at the import's 1.0 the revolver's bright map clipped to white
-## chrome in the sun and the launcher's dark one mirrored the sky as flat navy (FC judge, 2026-12-12). Reports through
-## the suite's `_begin`, `_check` and `_end`.
+## Mapped-finish section: a material the finish does not know that carries its own metal map (revolver, service pistol,
+## grenade launcher body) is drawn in first person with metallic no higher than the finish's bare metal; at the import's
+## 1.0 a bright map clips to white chrome in the sun and a dark one mirrors the sky as flat navy.
 
 const MODELS := ["revolver", "pistol_ph", "grenade_launcher"]
 ## The view model's default bare-metal factor (aw_view_model_materials.gd, finish_metal).
@@ -69,10 +67,9 @@ func run() -> void:
 	suite._end()
 
 
-## A sidearm's metal as drawn in first person (the row's `view_tints` times its texture) averages no brighter than
-## [constant VIEW_TONE_MAX] (sRGB luminance), and its third-person copy is matte and tinted: untinted, the revolver's
-## first-person gun clipped to chalk white and outshone a dark room, and the carried one mirrored the sky as pale cyan
-## (FC judge 2026-12-12); the service pistol's bare steel read as near-white blown-out metal the same way (2026-12-15).
+## A sidearm's metal in first person (`view_tints` times texture) averages at most [constant VIEW_TONE_MAX] (sRGB
+## luminance), and its third-person copy is matte and tinted: else it clips to chalk white, outshines a dark room or
+## mirrors the sky as pale cyan.
 func _view_tone(role: StringName, model: String) -> void:
 	var row := AwWeaponArt.row_of(role)
 	var art := AwWeaponVisual.make(role)
@@ -105,11 +102,9 @@ func _view_tone(role: StringName, model: String) -> void:
 			art.world_matte >= 0.0 and art.world_matte <= METAL and tinted)
 
 
-## The revolver's grip panels as drawn in first person (the row's `view_regions` painted into its texture, times its tint)
-## read darker than its frame: at most [constant GRIP_TONE_RATIO] of the frame's tone. The panels are measured where the
-## mesh puts them (the body's triangles below the trigger guard, on its sides), sampled at each triangle's texture
-## coordinate, so a region painted in the wrong place still fails. The source paints them pearl, which in first person
-## read as a pale untextured plank wider than the hand (FC judge 2026-12-12, D2/D3).
+## The revolver's grip panels in first person (`view_regions` painted into its texture, times tint) read at most
+## [constant GRIP_TONE_RATIO] of the frame's tone, else the source's pearl reads as a pale untextured plank. Sampled at
+## the body's side triangles below the trigger guard by texture coordinate, so a misplaced region fails.
 func _revolver_grip() -> void:
 	var row := AwWeaponArt.row_of(&"revolver")
 	var art := AwWeaponVisual.make(&"revolver")
@@ -233,7 +228,7 @@ static func mean_luminance(texture: Texture2D) -> float:
 
 
 ## A gun whose third-person copy is tinted (`world_tints`) is tinted the same in first person (`view_tints`, same material
-## names): the sniper's first-person model was orange tan camo while the carried one was dark wood (FC judge 2026-12-14).
+## names), so the two copies do not differ (orange tan camo against dark wood).
 func _world_view_same_finish() -> void:
 	var missing := ""
 	for id: StringName in AwWeaponArt.WEAPONS:
@@ -245,8 +240,7 @@ func _world_view_same_finish() -> void:
 
 
 ## A gun whose third-person scope housing is matte (`world_scope.housing_matte`) has a matte first-person housing too
-## (`view.scope.housing_matte`): without it aw_scope_housing leaves the tube glossy and it mirrored the sky as saturated
-## blue in the sniper's first-person view (FC judge 2026-12-14).
+## (`view.scope.housing_matte`): else aw_scope_housing leaves the tube glossy and it mirrors the sky as saturated blue.
 func _world_view_same_housing() -> void:
 	var missing := ""
 	for id: StringName in AwWeaponArt.WEAPONS:
@@ -256,8 +250,7 @@ func _world_view_same_housing() -> void:
 		if world.get("housing_matte", false) and view.has("housing") and not view.get("housing_matte", false):
 			missing += " %s" % id
 	suite._check("every matte world scope housing has a matte view housing (missing:%s)" % missing, missing == "")
-	# Every first-person housing is matte, world scope or not: the Rail Rifle's glossy one mirrored the sky as a fat blue
-	# ring round its lens (owner footage 2026-12-14, "the modern looking sniper").
+	# Every first-person housing is matte, world scope or not: a glossy one mirrors the sky as a fat blue ring round its lens.
 	var glossy := ""
 	for id: StringName in AwWeaponArt.WEAPONS:
 		var view := (AwWeaponArt.row_of(id).get("view", {}) as Dictionary).get("scope", {}) as Dictionary
@@ -266,11 +259,9 @@ func _world_view_same_housing() -> void:
 	suite._check("every first-person scope housing is matte (glossy:%s)" % glossy, glossy == "")
 
 
-## A row's `view_tints` never darken a textured first-person material below [constant VIEW_TONE_MIN] (its texture times
-## the tinted colour, sRGB luminance). The sniper's dark-wood tint (0.5, 0.4, 0.34) over its camo texture drew the stock and
-## receiver at 0.11 with the mapped finish's metallic 0.4: in the sun the near-black base lost to the blue sky's reflection
-## and the blue-grey ambient, and the gun read as dark navy (FC judge 2026-12-14). Untinted textured materials count too: the
-## smg, drum shotgun, grenade launcher and bullpup drew parts at 0.06 to 0.13 with no tint at all (judge 2026-12-14).
+## A row's `view_tints` never darken a textured first-person material below [constant VIEW_TONE_MIN] (texture times tinted
+## colour, sRGB luminance): a near-black base loses to the sky's reflection and blue-grey ambient and the gun reads as
+## dark navy. Untinted textured materials count too.
 func _view_tone_floor() -> void:
 	var dark := ""
 	var counted := 0
@@ -307,9 +298,8 @@ func _view_tone_floor() -> void:
 		root.free()
 	suite._check("no view tint darkens a textured first-person material below %.2f (%.2f for the judged guns; %d measured; dark:%s)" % [VIEW_TONE_MIN, VIEW_TONE_MIN_JUDGED, counted, dark],
 			counted >= 2 and dark == "")
-## A carried copy is matte (`world_matte` at most [constant METAL]): the quad launcher's olive tubes kept the model's full metal
-## and mirrored the sky as a long dark-blue box (FC judge 2026-12-14); the knife's blade read as saturated blue in third
-## person (FC knife judge 2026-12-18), a melee row's matte being dropped before it was read.
+## A carried copy is matte (`world_matte` at most [constant METAL]), melee rows too: at full metal the quad launcher's
+## olive tubes mirror the sky as a dark-blue box and the knife's blade reads as saturated blue.
 func _quad_world_matte() -> void:
 	for role: StringName in [&"quad_launcher", &"knife"]:
 		var art := AwWeaponVisual.make(role)
@@ -318,10 +308,9 @@ func _quad_world_matte() -> void:
 				art.world_matte >= 0.0 and art.world_matte <= METAL)
 
 
-## Bare metal, wood and polymer carry a fine grain (roughness and normal noise, item 4 "weapon material flat"): a flat-coloured
-## "Metal" or "Wood" gets it in the model's own space and its roughness never dips below the factor's
-## `1 - amount`; polymer gets a finer share of it (a flat-black grip read as a cut-out, FC judge rm14); a textured surface is
-## left alone, as triplanar mapping would move its base texture.
+## Bare metal, wood and polymer carry a fine grain (roughness and normal noise): a flat "Metal" or "Wood" gets it in model
+## space with roughness never below the factor's `1 - amount`; polymer gets a finer share (flat black reads as a cut-out);
+## a textured surface is left alone, as triplanar mapping would move its base texture.
 func _grain() -> void:
 	var amount := 0.35
 	var metal := StandardMaterial3D.new()
@@ -346,12 +335,9 @@ func _grain() -> void:
 			and not AwWeaponFinish.grain(textured, amount, 6.0) and not AwWeaponFinish.grain(none, 0.0, 6.0) and not textured.uv1_triplanar)
 
 
-## Every surface of each judged gun's first-person model, made as [AwViewModel] makes it (finish, grain, detail at the
-## defaults), carries a normal map or a detail normal and a roughness that is not one constant: a generated noise, or a
-## texture whose 10th and 90th percentiles differ. The judged guns read as flat-shaded prototype slabs (smg, lmg, revolver,
-## shotgun, launcher, rifle; FC judge rm14), their own roughness maps dropped for 0.55 and no detail on any surface. Glass and
-## a material the finish does not know (a colour atlas) are counted apart. The shotgun's wood-brown pump (`view_parts`) is
-## drawn as grained wood (its detail layer the wood map, no metal), not a flat orange-brown block (rm14).
+## Every surface of each judged gun's first-person model, made as [AwViewModel] makes it, carries a normal or detail normal
+## map and a roughness that is not one constant (noise, or a texture whose 10th and 90th percentiles differ), so none reads
+## as a flat slab. Glass and unknown materials are counted apart. The shotgun's `view_parts` pump is grained wood, no metal.
 func _judged_detail() -> void:
 	var flat := ""
 	var surfaces := 0
@@ -398,10 +384,9 @@ func _judged_detail() -> void:
 	suite._check("the shotgun's wood-brown pump is drawn as grained wood with no metal (%s)" % wood, wood)
 
 
-## Each judged gun's brightest textured first-person surface (texture times finish times `view_tints`, both in linear
-## light) averages at least [constant BASE_VALUE_MIN]. The sRGB tone floor passed while the guns drew at 0.05 linear,
-## which the real-match judge read as near-black: receiver and barrel one dark mass with no metal (shotgun, smg, launcher,
-## revolver; FC judge vb5b 2026-12-18).
+## Each judged gun's brightest textured first-person surface (texture times finish times `view_tints`, in linear light)
+## averages at least [constant BASE_VALUE_MIN]: an sRGB tone floor alone passes guns drawn at 0.05 linear, which read
+## near-black, receiver and barrel one dark mass with no metal.
 func _judged_base_value() -> void:
 	var low := ""
 	var values := ""

@@ -1,9 +1,8 @@
 class_name AwMissileArt
 extends RefCounted
 
-## What a launcher's shot looks like in flight: the launcher's own round, not a generic ball.
-## A launcher fires the round its reload loads (an [AwReloadParts] part): the rocket for the tube launchers, the 40 mm
-## grenade's projectile (no case: a cased round drew as a cube in flight) for the revolver. The models keep no loaded round in sight, so nothing is left in the tube after the shot.
+## A launcher fires the round its reload loads (an [AwReloadParts] part): the rocket, or the revolver's 40 mm projectile with no
+## case (a cased round draws as a cube in flight). The models show no loaded round, so nothing is left in the tube after a shot.
 ## Every round is centred on its middle with its nose toward -Z, so a host points it along the velocity.
 
 const ReloadParts := preload("../view/aw_reload_parts.gd")

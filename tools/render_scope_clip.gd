@@ -76,7 +76,7 @@ func _clip(out: String, id: StringName, name: String, frames: int, drive: Callab
 
 ## At full aim through the lens with the scope body on, the gun must be drawn round the ring: the same frame with and
 ## without the gun differs on at least [constant GUN_SHARE_MIN] of the pixels outside the lens. A lens over a hidden or
-## missing gun (FC's 2026-12-18 regression) fails the run.
+## missing gun fails the run.
 func _gun_check(id: StringName) -> void:
 	if not _view.is_scoped():
 		print("RESULT scope gun %s skipped: not scoped at full aim (no zoom levels)" % id)

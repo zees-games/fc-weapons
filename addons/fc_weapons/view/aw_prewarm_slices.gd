@@ -1,8 +1,7 @@
 extends RefCounted
 
-## The four stages of [method AwViewModel.prewarm_step] that work a few milliseconds a call instead of in one frame:
-## the sight line's own-sight sweep, the sight hole's cut, the hand reach's mesh walk and the magazine's split. Each runs the same work as
-## the one-call stage, only spread over frames. Holds the jobs between calls; [method reset] drops them for the next weapon.
+## The four stages of [method AwViewModel.prewarm_step] spread over frames at a few ms a call: own-sight sweep, sight hole cut,
+## hand reach mesh walk and magazine split, same work as one call. Holds the jobs between calls; [method reset] drops them.
 ## No `class_name`: preloaded by path.
 
 const SightFit := preload("aw_sight_fit.gd")

@@ -110,8 +110,7 @@ static func _shell_mesh_unit() -> CylinderMesh:
 static func _brass_mat() -> StandardMaterial3D:
 	if _brass_material == null:
 		_brass_material = StandardMaterial3D.new()
-		# No emission: a glowing case read as a flat yellow bar, not brass (FC judge 2026-12-16, lmg D3). Rim light
-		# gives the tube its shaded edge in shade instead.
+		# No emission: a glowing case reads as a flat yellow bar, not brass. Rim light gives the tube its shaded edge instead.
 		_brass_material.albedo_color = Color(0.72, 0.52, 0.2)
 		_brass_material.metallic = 0.75
 		_brass_material.roughness = 0.32
@@ -121,9 +120,8 @@ static func _brass_mat() -> StandardMaterial3D:
 	return _brass_material
 
 
-## First-person brass: the same, with a low glow. Thrown out of the port into the shade of a gun drawn twice life size,
-## shaded brass read as a dark gun-shaped piece beside the muzzle (FC real-match judge rm11-rm13, lmg D2); a third of
-## the albedo stays brass, not the flat yellow bar full emission drew (lmg D3, 2026-12-16).
+## First-person brass: the same with a low glow. In the shade of a gun drawn twice life size, shaded brass reads as a dark
+## gun-shaped piece by the muzzle; a third of the albedo stays brass, where full emission draws a flat yellow bar.
 static func _brass_view_mat() -> StandardMaterial3D:
 	if _brass_view_material == null:
 		_brass_view_material = _brass_mat().duplicate() as StandardMaterial3D
@@ -150,10 +148,9 @@ static func _beam_mat() -> StandardMaterial3D:
 	return _beam_material
 
 
-## The Rail Rifle's beam: a ribbon turned to face the camera in the vertex stage, a few pixels wide (its node's x scale is the width in metres,
-## held between 4 and 12 px at 1080 lines, never under 4 px), a white core in a cyan glow that falls to nothing at its edges, with a ripple running down it.
-## The box it replaced was a 16 cm slab with hard edges, a sixth of the screen wide from the eye (judge round 4, 2026-12-14).
-## Its node's transparency still fades it: ALPHA starts at 1 - transparency and is only multiplied here.
+## The Rail Rifle's beam: a camera-facing ribbon (node x scale = width in m, held to 4-12 px at 1080 lines), a white core in a
+## cyan glow fading to nothing at the edges, with a running ripple (a hard-edged slab fills a sixth of the screen).
+## The node's transparency still fades it: ALPHA starts at 1 - transparency and is only multiplied here.
 const RAIL_SHADER := """
 shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
@@ -242,8 +239,7 @@ static func _flash_mat(through: bool = true) -> StandardMaterial3D:
 static func _spark_mat() -> StandardMaterial3D:
 	if _spark_material == null:
 		_spark_material = _glow(Color(1.0, 0.9, 0.6, 1.0), true, true)
-		# A point of light with a falling halo, not the flash's flat-cored disc: with that disc a
-		# rifle's strike read as a lit ball on the wall (FC judge, rifle D2, 2026-12-16).
+		# A point of light with a falling halo, not the flash's flat-cored disc: that reads as a lit ball on the wall.
 		_spark_material.albedo_texture = _spark_disc()
 	return _spark_material
 
@@ -305,14 +301,13 @@ static func _mist_mat() -> StandardMaterial3D:
 static func _smoke_mat() -> StandardMaterial3D:
 	if _smoke_material == null:
 		_smoke_material = _glow(Color(0.62, 0.6, 0.56, 0.4), true, false)
-		# No flat core: with the flash's disc a launcher's smoke read as hard white balls (FC judge, launcher D5,
-		# 2026-12-16). The spark's halo thins from the centre out, which is how smoke looks.
+		# No flat core: the flash's disc makes smoke read as hard white balls; the spark's halo thins out like smoke.
 		_smoke_material.albedo_texture = _spark_disc()
 	return _smoke_material
 
 
-## A rocket's backblast: the smoke's soft disc, denser and darker. At the smoke's 0.4 alpha four 0.3 m puffs behind the tube
-## were not seen at all from behind or beside the shooter (FC judge, launcher D8, lane B3 2026-12-18).
+## A rocket's backblast: the smoke's soft disc, denser and darker. At the smoke's 0.4 alpha four 0.3 m puffs behind the
+## tube are not seen from behind or beside the shooter.
 static func _backblast_mat() -> StandardMaterial3D:
 	if _backblast_material == null:
 		_backblast_material = _glow(Color(0.5, 0.48, 0.45, 0.75), true, false)

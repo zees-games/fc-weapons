@@ -150,8 +150,8 @@ func fore_end_transform() -> Transform3D:
 	return Transform3D(_weapon.global_basis.orthonormalized(), _holder.global_transform * _support_local)
 
 
-## Puts a Marker3D named `fore_end` on the model at [member _support_local], so the hold on the handguard can be found by
-## name like the muzzle; a model whose GLB carries its own `fore_end` keeps it. A spared model's marker is moved.
+## Puts a Marker3D named `fore_end` on the model at [member _support_local], so the handguard hold is looked up by name like the
+## muzzle; a GLB with its own `fore_end` keeps it. A spared model's marker is moved.
 func _place_fore_end() -> void:
 	if _weapon == null or not _support_local.is_finite():
 		return

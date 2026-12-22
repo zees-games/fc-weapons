@@ -1,21 +1,8 @@
 extends Node
 
-## The one node that ticks every held gun when [member AwWorldModel.central_tick] is on: thirty-three
-## models cost one engine dispatch and one loop instead of two script calls each (`_notification`
-## and `_process`). [AwWorldModel] makes it, hangs it at the end of the root and keeps it on the main
-## loop's metadata, never on Engine's (see docs/gdscript-hazards.md). Each model answers whether it
-## stays on the list, so turning the switch off hands it back its own `_process`.
-##
-## With GameSpice Sim's `GSSimWorldHoldBatch` loaded (reached through [ClassDB] by name only) the ticker
-## also batches the holder poses: each gun's frame posts one row of what the script settled
-## ([code]AwWorldModel._post_row[/code]), then one native `step` follows every support hand and poses every
-## holder, and the posed guns finish their frame (the magazine) after it. Without the library a gun
-## poses itself as before.
-##
-## A gun with nothing to animate leaves the list for GameSpice Sim's `GSSimWorldSettled` (see
-## aw_world_model_settle.gd): that class owns those guns and their loop, and this node only hears of the ones whose
-## wall probe is due or whose own frame has to run again. A gun that animates goes to `GSSimWorldAwake` the same way
-## (aw_world_model_awake.gd), in two calls around the wall rays.
+## The one node ticking every held gun under [member AwWorldModel.central_tick] (one dispatch, not two calls a gun), hung at
+## the root on main-loop metadata (docs/gdscript-hazards.md). With `GSSimWorldHoldBatch` it batches holder poses, else each
+## gun poses itself; idle guns move to `GSSimWorldSettled`, animating ones to `GSSimWorldAwake` (see aw_world_model_*.gd).
 
 ## Typed, yet each entry is read into a Variant: a model freed since it joined is still on the list until this frame drops it.
 var _models: Array[Node] = []

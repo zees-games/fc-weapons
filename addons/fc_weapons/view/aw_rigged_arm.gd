@@ -1,25 +1,9 @@
 class_name AwRiggedArm
 extends Node3D
 
-## One first-person arm drawn from the rigged arm mesh (assets/arms/arms-rigged.glb), posed in
-## code: two-bone IK from the shoulder to the wrist, the hand turned onto its grip, and every
-## finger curled to wrap what it holds.
-##
-## [b]The file is one right arm and a mirror makes the left.[/b] A negative-determinant basis
-## draws a left hand, which is what [AwViewArms]' gloves already do. The file has no animation
-## and no constraints: its author's IK and copy-rotation controls are dropped by
-## art-src/arms/build_arms.py, because a game posing bones itself needs neither.
-##
-## [b]Grip types are one number, the radius the fingers wrap.[/b] Each finger segment bends by
-## its own length over that radius, so a pistol grip, a rifle fore-end, a knife handle, a
-## grenade (open, a ball is wide) and an empty fist (tight) are the same code, and a weapon with
-## a fatter handle gets a looser hand. Nothing is authored per weapon.
-##
-## [b]The flex axis is derived, not read from the file.[/b] A finger bends about
-## [code]d x n[/code] (finger direction, palm normal) in the rest pose, and the bone's own axes
-## depend on how the exporter rolled it. The palm normal is [code]d x s[/code], with [code]s[/code]
-## from the index knuckle to the little finger's: right-handed, so that is the palm of a right
-## hand.
+## One first-person arm from assets/arms/arms-rigged.glb, posed in code: two-bone IK, hand on its grip, fingers curled. The
+## file is a right arm (a mirrored basis draws the left). Grip type is one number, the radius the fingers wrap, nothing per
+## weapon. Flex axis is derived from the rest pose ([code]d x n[/code]), since bone roll depends on the exporter.
 
 ## How much of its bend each finger segment takes, knuckle to tip.
 const FINGER_CURL := [1.0, 0.95, 0.8]
@@ -41,11 +25,9 @@ const FINGER_THICKNESS := 0.011
 ## No joint folds further than this (radians): a finger bends past ninety degrees at the
 ## knuckle and a little less at the others, and a fist is the limit.
 const MAX_CURL := 1.65
-## The forearm's scale, uniform so the hand keeps its size under a counter-scale of its own
-## (a non-uniform one does not survive the wrist's rotation); the IK uses the scaled bone. It was
-## 1.3, to thicken a forearm thin beside its hand, which made it 3 hands long (wrist to middle
-## knuckle; a person's is about 2.5). The sleeve's width is now set in [code]aw_arm_slim.gd[/code],
-## so the file's own length stands.
+## The forearm's scale, uniform so the hand keeps its size under a counter-scale (non-uniform does not survive the wrist's
+## rotation); the IK uses the scaled bone. Kept at the file's length: longer makes a forearm over 2.5 hands long, and the
+## sleeve's width is set in [code]aw_arm_slim.gd[/code].
 const FOREARM_SCALE := 1.0
 ## How far the shoulder-to-wrist span may use of the arm's length before the arm is scaled up.
 const MAX_STRETCH := 0.96
@@ -135,12 +117,9 @@ func reach_length() -> float:
 	return _l_upper + _l_fore
 
 
-## Poses the arm. [param frame] is the grip frame in the parent's space: its Y along what is
-## held, its Z the way the forearm leaves, X the back of the hand (negated for a left hand, which
-## is why it can have a negative determinant). [param hand] is where the hand holds, [param
-## shoulder] where the arm comes from, both in the parent's space. [param radius] is the
-## grip's radius, [param size] the hand's scale and [param open] how far open the fingers stay
-## (0 closed round the grip, 1 flat).
+## Poses the arm. [param frame] is the grip frame in parent space: Y along the held thing, Z the way the forearm leaves, X
+## the back of the hand (negated for a left, so its determinant can be negative). [param hand] and [param shoulder] are in
+## parent space; [param radius] the grip's, [param size] hand scale, [param open] finger openness (0 closed, 1 flat).
 func pose_arm(
 	frame: Basis, hand: Vector3, shoulder: Vector3, radius: float, size: float, open: float,
 	outward: float

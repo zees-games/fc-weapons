@@ -7,12 +7,9 @@ extends RefCounted
 const MODEL_DIR := "res://addons/fc_weapons/assets/models"
 const ID_PREFIX := "aw_"
 
-## One size per tier (all within 2x of each other, the selftest checks it), so the game's life-size hands meet every gun at
-## about the same size; per-weapon scales from 0.2 to 1.7 had drawn an 8x spread of gun sizes.
-## A gun over a metre long (marksman 1.10 m, lmg 1.05 m), or with a stock 0.47 m behind its grip (drum shotgun), takes 0.6, so it is drawn about a
-## rifle's length and its stock stays in front of the eye.
-## A tier's roll is a few degrees, as on the judged rows: the old 22-30 degree cant drew every untuned gun on its side
-## and its stock across the eye (owner frame, LMG and SMG, 2026-12-02).
+## One size per tier (all within 2x, selftest-checked), so life-size hands meet every gun at about the same size. A gun over a
+## metre (marksman, lmg) or with a long stock behind the grip (drum shotgun) takes 0.6, keeping the stock in front of the eye.
+## A tier's roll is a few degrees: a 22-30 degree cant draws untuned guns on their side with the stock across the eye.
 const _SIDEARM :={"hold": Vector3(0.14, -0.13, -0.32), "rot": Vector3(0, 5, 4), "scale": 1.15, "zoom": 0.9}
 const _LONG := {"hold": Vector3(0.14, -0.08, -0.44), "rot": Vector3(0, 4, 6), "scale": 0.7, "zoom": 0.8}
 const _HEAVY := {"hold": Vector3(0.16, -0.09, -0.48), "rot": Vector3(0, 4, 6), "scale": 0.6, "zoom": 0.8}
@@ -109,10 +106,9 @@ static func model_path(file: String) -> String:
 
 ## The family's hand size (the pistol's, and the game's default for every gun).
 const HAND_SCALE := 0.45
-## The smallest share of [constant HAND_SCALE] a gun drawn under its tier's size sizes its hands to (1 keeps the family's hand
-## on every sidearm). At 0.6 the pistol and revolver were held by hands at 0.54 of life size against grips drawn at life size:
-## the revolver's grip ran 1.98 knuckle spans below the firing hand and the pistol's 1.68, against about 1.1 and 0.9 in life
-## (FC headless_viewarms grip-vs-hand check, revolver round 12; the judge's "grip about twice too long").
+## The smallest share of [constant HAND_SCALE] a gun under its tier's size sizes its hands to (1 keeps the family's hand on
+## every sidearm). At 0.6 the hands are 0.54 of life size against life-size grips, so the revolver's and pistol's grips run
+## about twice too long below the firing hand (the grip-vs-hand check in headless_viewarms).
 const HAND_SIZE_FLOOR := 1.0
 
 ## One row with its model path resolved and its tier's hold filled in.

@@ -26,8 +26,8 @@ var _fired_ago := 99.0
 var _ball: MeshInstance3D = null
 var _halo: MeshInstance3D = null
 var _light: OmniLight3D = null
-## True while the light must stay off: a held gun's view model hands it `is_scoped`. Through a scope its blue light
-## washed the matte housing round the lens a bright steel-blue, a second ring round the lens (owner footage 2026-12-14).
+## True while the light must stay off: a held gun's view model hands it `is_scoped`. Through a scope its blue light washes
+## the matte housing steel-blue, a second ring round the lens.
 var dark_when := Callable()
 var _motes: Array[MeshInstance3D] = []
 var _was_ready := false
@@ -155,8 +155,7 @@ func advance(delta: float) -> void:
 	_was_ready = ready
 	var pulse := 1.0 + (0.18 * sin(_time * 22.0) if ready else 0.0)
 
-	# A knot at the muzzle, not a disc: at 7.5 cm with a 3x halo it read as a 24 cm flat ring beside the barrel
-	# (judge round 1, 2026-12-14).
+	# A knot at the muzzle, not a disc: at 7.5 cm with a 3x halo it reads as a 24 cm flat ring beside the barrel.
 	var radius := lerpf(0.005, 0.026, level) * punch * pulse
 	_ball.scale = Vector3.ONE * radius
 	_halo.scale = Vector3.ONE * radius * (1.5 + 0.5 * level)

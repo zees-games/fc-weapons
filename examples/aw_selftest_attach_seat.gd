@@ -1,9 +1,8 @@
 extends RefCounted
 
-## How far a fitted or moving part sits off its gun: the shortest distance from the part's bounds to the gun's other shown faces,
-## in the gun's space (faces, not vertices: a long low-poly barrel has none along its length). The owner's 2026-12-17 footage: a
-## red dot floating above the carbine, a piece of the marksman's bolt adrift mid-cycle. Used by aw_selftest_attach_visible.gd and
-## aw_selftest_cycle.gd.
+## How far a fitted or moving part sits off its gun: the shortest distance from the part's bounds to the gun's other shown
+## faces, in gun space (faces, not vertices: a long low-poly barrel has none along it). Catches floating sights and adrift
+## bolts. Used by aw_selftest_attach_visible.gd and aw_selftest_cycle.gd.
 
 const Dress := preload("res://addons/fc_weapons/view/aw_attachment_dress.gd")
 

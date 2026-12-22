@@ -41,6 +41,8 @@ func run() -> void:
 		if differ.is_empty():
 			differ = _differs(pair[0], pair[1], frame)
 	suite._check("the same picture on every frame, %d effects at first (%s)" % [most, differ], differ.is_empty() and most >= 9)
+	for shots in pair:
+		shots.advance(AwShotFx.MARK_LIFE)
 	suite._check("all of them end (%d, %d left)" % [pair[1].live_count(), pair[1].mark_count()], pair[1].is_idle())
 	for shots in pair:
 		shots.queue_free()

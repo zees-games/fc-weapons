@@ -162,10 +162,9 @@ var _origin_seen := false
 var _aim_held: bool = false
 var _aim_fraction: float = 0.0
 
-## The vertical field of view, in degrees, the hands are drawn at whatever the camera's is. 0 uses the camera's lens.
-## Poses were set under 90 degrees; a different lens would make the same pose a different gun.
-## Done by scaling X and Y by tan(camera/2)/tan(this/2) with Z alone, which is exact for a perspective projection and keeps depth sorting.
-## Default: [AwAdsRules]' `hands_fov` (the reference hip lens). The hip place is fitted under it, so a change refits the held weapon.
+## Vertical FOV in degrees the hands are drawn at (0: the camera's); poses were set under 90, so a lens changes the gun.
+## Done by scaling X and Y by tan(camera/2)/tan(this/2), exact for perspective and keeps depth sorting. Default
+## [AwAdsRules]' `hands_fov`; the hip place is fitted under it, so a change refits the held weapon.
 @export var hands_fov: float = 51.0:
 	set(value):
 		if is_equal_approx(value, hands_fov):
@@ -252,10 +251,9 @@ static func cycle_back(f: float) -> float:
 	return 1.0 - smoothstep(CYCLE_SPLIT[1], CYCLE_SPLIT[2], f)
 
 
-## A pump's stroke: snapped back by 15%, held back to 90%, run home by the end. With the bolt's split (back by 40%, held to 50%)
-## a real match's quarter-second frames caught the fore-end back in at most one frame after a shot and read as no pump at all
-## (FC judge, shotgun D1, lane B3 2026-12-18); held over the middle of the stroke, two frames in a row show it racked. Still
-## one frame at 0.25/0.7 with a 0.62 s stroke (rm11, shotgun D2), so it is held to 90% of a 0.68 s stroke: about half a second back.
+## A pump's stroke: snapped back by 15%, held to 90%, run home by the end. With the bolt's split (back by 40%, held to 50%)
+## quarter-second frames catch the fore-end back at most once and it reads as no pump; held to 90% of 0.68 s it is back
+## about half a second, so two frames in a row show it racked.
 const PUMP_SPLIT: Array[float] = [0.15, 0.85, 1.0]  # back, held long enough for two 3 fps frames (_check_pump_legible)
 static func pump_back(f: float) -> float:
 	if f <= 0.0 or f >= 1.0:
@@ -295,12 +293,9 @@ func _grip_works_bolt() -> bool:
 	return _art != null and _art.bolt_lift != 0.0 and _art.cycle_style == &"bolt" and _art.cycle_at.length_squared() > 0.000001
 
 
-## Where in its cycle a hand-worked turn-bolt's stroke is at the cycle's [param f]: the handle waits for the hand until
-## [constant _BOLT_ON] and the whole lift, slide and turn down are done by [constant _BOLT_DOWN_BY], so the hand rides the handle
-## until it is turned down and locked ([method bolt_reach] lets go from there) and is back on the grip for the next shot; the
-## handle no longer turns down by itself after the hand has gone. The hand's way out and back takes the stretches either side
-## (about a quarter second each on the sniper): over the support hand's 0.17 s it read at 4 fps as a hand that popped onto the
-## handle with no travel (FC judge 2026-12-07).
+## Where a hand-worked turn-bolt's stroke is at cycle [param f]: the handle waits for the hand until [constant _BOLT_ON] and is
+## lifted, slid and turned down by [constant _BOLT_DOWN_BY], so the hand rides it until locked ([method bolt_reach] releases)
+## and is back for the next shot. Its way out and back takes about 0.25 s each; 0.17 s reads at 4 fps as a popped hand.
 const _BOLT_ON := 0.2
 const _BOLT_DOWN_BY := 0.7
 func _stroke_f(f: float) -> float:

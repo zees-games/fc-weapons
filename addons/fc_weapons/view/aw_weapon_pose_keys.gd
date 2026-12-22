@@ -80,25 +80,9 @@ const INSPECT_KEYS := [
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 
-## A melee swing, in four beats: a wind-up (the hand drawn high, barely right and back, the blade cocked over to the
-## right), a fast strike (forward, left and down on one diagonal from the upper right through the crosshair to the lower
-## left, the blade rolling over to the left), a short follow-through past the contact and a slower, eased recovery
-## back to the hold. Measured in the real FC client (60 fps, its lens share):
-## - The wind-up runs 0.13 s and eases in and out: at most about 0.1 of the screen a frame. A fast wind-up that stops
-##   and starts again before the strike read as a 45-60 degree snap at +150 ms (judge 2026-12-18 run 8).
-## - The strike's on-screen grip speed is about 1.3 times the wind-up's peak and the blade turns at most about 18
-##   degrees a frame. Its roll spans 80 degrees, not 88: the hand travel carries the strike, so it never reads as a
-##   wrist pivot (judge run 8: "wrist pivot").
-## - The wind-up lifts the grip to about a third of the screen's height and the strike passes within about 0.1 of the
-##   crosshair. With a 0.16 m lift the lens share kept the whole arc in the lower third (judge run 6) and barely
-##   crossing the crosshair (run 8).
-## - No key holds at the cut's end: two keys there (0.5 and 0.56) left the knife nearly still for 100 ms (judge run 8).
-## - The grip and the blade turn back from the cut on different frames (follow-through): the hand starts back at 0.48
-##   while the blade keeps rolling over to 0.68. Turned on the same frame, the 60 fps judge read a 216-300 ms hold at the
-##   cut's end, then a snap at 316 ms, in all 8 real-match configs (2026-12-18).
-## - The wind-up stays within 0.05 m of the hold across, or the forearm runs into the HUD column on the right.
-## Keys, because a melee weapon has no recoil spring to show a strike. aw_selftest_knife_swing.gd pins its shape:
-## per-frame steps, strike against recovery speed, reach, and the hand on the screen in every frame.
+## A melee swing: eased wind-up (upper right), fast diagonal strike through the crosshair, follow-through, slow recovery (keys: no recoil spring).
+## Limits: wind-up at most 0.1 screen a frame, 0.05 m across (HUD column); strike about 1.3x its peak, 18 degrees a frame, roll 80; grip lifts to 1/3 screen;
+## no double key at the cut's end; hand starts back at 0.48 while the blade rolls to 0.68 (else a hold, then a snap). Pinned by aw_selftest_knife_swing.gd.
 const SWING_KEYS := [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
 	[0.29, Vector3(0.05, 0.44, 0.08), Vector3(25.0, -15.0, -30.0)],

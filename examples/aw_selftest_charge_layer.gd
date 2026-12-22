@@ -1,7 +1,7 @@
 extends RefCounted
 
-## A held gun's charge ball is on the view model's layer like the gun: on the world layer the scope's lens camera
-## drew it, enlarged, as a pale blue blob in the lower lens of the Rail Rifle (owner footage 2026-12-14).
+## A held gun's charge ball is on the view model's layer like the gun: on the world layer the scope's lens camera draws it
+## enlarged, a pale blue blob in the Rail Rifle's lower lens.
 ## Split out of aw_selftest_fx.gd for file size; reports through the suite's `_check`, inside the section that calls it.
 
 var suite: Node
@@ -44,8 +44,8 @@ func run() -> void:
 	preload("aw_selftest_rail_tether.gd").new(suite).run()
 
 
-## Charging through the scope, the ball's blue light lit the matte housing round the lens a bright steel-blue ring
-## (owner footage 2026-12-14): a scoped view keeps the light off, and the hip view still has it.
+## Charging through the scope, the ball's blue light would ring the matte housing round the lens bright steel-blue: a
+## scoped view keeps the light off, and the hip view still has it.
 func _dark_scoped(view: Node) -> void:
 	var ball: Node = view.charge_fx()
 	view.set("_aim_fraction", 1.0)
@@ -60,9 +60,9 @@ func _dark_scoped(view: Node) -> void:
 	view.on_charge(0.0)
 
 
-## At full charge the halo was a 24 cm camera-facing disc beside the muzzle and the light reached 3.2 m, washing the
-## floor pale blue (and failing the real match's arms gate: hiding the gun changed the lit floor). Judge round 1,
-## 2026-12-14: the glow stays a small knot at the muzzle and the light reaches the gun and hands only.
+## At full charge a 24 cm camera-facing halo disc and a 3.2 m light wash the floor pale blue (and fail the real match's
+## arms gate, as hiding the gun changes the lit floor): the glow stays a small knot at the muzzle and the light reaches the
+## gun and hands only.
 func _compact(view: Node) -> void:
 	var ball: Node = view.charge_fx()
 	view.on_charge(1.0)
@@ -79,16 +79,15 @@ func _compact(view: Node) -> void:
 	view.on_charge(0.0)
 
 
-## The Rail Rifle's support hand sat 13 cm ahead of the grip, under the scope (fore_along 0.45): in first person the two hands
-## bunched at the receiver and read as one glove, with no hand on the fore-end (judge round 1 blocker, 2026-12-14). The hand
-## goes on the body under the barrel, ahead of the scope: a forearm's span from the grip.
+## A support hand 13 cm ahead of the grip, under the scope (fore_along 0.45), bunches the two hands at the receiver into one
+## glove in first person. The hand goes on the body under the barrel, ahead of the scope: a forearm's span from the grip.
 func _hands_apart(view: Node) -> void:
 	var art: AwWeaponVisual = view.get("_art")
 	var r: Dictionary = preload("res://addons/fc_weapons/view/aw_hand_reach.gd").measure(art, view.get("_weapon"), view.get("_holder"))
 	var along: float = ((r.fore as Vector3) - (r.grip as Vector3)).dot(art.model_forward.normalized())
 	suite._check("the Rail Rifle's support hand is on the fore-end, a forearm ahead of the grip (%.3f m)" % along, along >= 0.18)
-	# Taken at the middle of the 11 cm-tall fore-end, the fingers arched over its top as thin ribbons and nothing held it
-	# from below (judge round 2, 2026-12-14): the hand cups the underside, in the lower quarter of the body there.
+	# At the middle of the 11 cm-tall fore-end the fingers arch over its top as thin ribbons with nothing held from below:
+	# the hand cups the underside, in the lower quarter of the body there.
 	var under: Dictionary = preload("res://addons/fc_weapons/view/aw_hand_reach.gd").spans_for(art, view.get("_weapon"), view.get("_holder"), art.model_forward.normalized())[0]
 	var tall := maxf(float(under.high) - float(under.low), 0.001)
 	var up := ((r.fore as Vector3).y - float(under.low)) / tall
@@ -100,8 +99,8 @@ func _hands_apart(view: Node) -> void:
 	suite._check("the Rail Rifle's view is not canted (roll %.0f degrees)" % roll, roll <= 8.0)
 
 
-## A release at the hip dropped the 6 cm draw in one frame: the gun lunged forward as it fired and swallowed the recoil,
-## so the shot showed no kick (judge round 1, 2026-12-14). The draw eases out, and the kick pushes the gun back first.
+## A release at the hip that drops the 6 cm draw in one frame lunges the gun forward and swallows the recoil. The draw
+## eases out, and the kick pushes the gun back first.
 func _release_kicks() -> void:
 	var pose := AwWeaponPose.make()
 	pose.set_charge(1.0)
@@ -136,9 +135,9 @@ func _pull_unaimed() -> void:
 		aimed < 0.0005 and hip > 0.01)
 
 
-## The Rail Rifle's model is one mesh whose scope glass is a translucent steel-blue surface ("Glass") inside the housing:
-## scoped, the housing's open eye end looked down that glass, a light-blue ring round the overlay's lens (a second scope,
-## owner footage 2026-12-14). The style's `baked_glass` names it, and the view model must draw it nowhere.
+## The Rail Rifle is one mesh with a translucent "Glass" surface in the scope housing: scoped, the open eye end looks down
+## it, a light-blue ring round the overlay's lens (a second scope). The style's `baked_glass` names it, and the view
+## model must draw it nowhere.
 func _baked_glass(view: Node) -> void:
 	var names: Array = AwWeaponArt.weapon_rows("").get(&"charge_rifle", {}).get("view", {}).get("scope", {}).get("baked_glass", ["Glass"])
 	var found := 0
@@ -160,8 +159,8 @@ func _baked_glass(view: Node) -> void:
 		found > 0 and shown == 0)
 
 
-## Released short of a full draw the Rail Rifle drew a rifle's yellow tracer, from the knees in third person, and in first person
-## nothing read as its shot (judge round 2, 2026-12-14): every release draws the blue rail beam, thinner the less it was charged.
+## Released short of a full draw, a rifle's yellow tracer (from the knees in third person) does not read as the Rail
+## Rifle's shot: every release draws the blue rail beam, thinner the less it was charged.
 func _part_charge_beam() -> void:
 	for charge: float in [0.5, 1.0]:
 		var fx := AwShotFx.new()
@@ -174,8 +173,8 @@ func _part_charge_beam() -> void:
 				beams += 1
 				ribbon = entry.get("node") as MeshInstance3D
 		suite._check("a Rail Rifle shot at %.0f%% charge draws the rail beam (%d beam parts)" % [charge * 100.0, beams], beams >= 1)
-		# Judge round 4 (2026-12-14): the beam was a 16 cm box, a flat cyan slab a sixth of the screen wide from the eye. It is one ribbon
-		# the shader turns to the camera, at most 3 cm wide, whose muzzle end (local y +0.5) is the muzzle.
+		# A 16 cm box beam is a flat cyan slab a sixth of the screen wide from the eye. The beam is one ribbon the shader turns
+		# to the camera, at most 3 cm wide, whose muzzle end (local y +0.5) is the muzzle.
 		var width := ribbon.global_basis.x.length() if ribbon != null else -1.0
 		var start := ribbon.global_transform * Vector3(0.0, 0.5, 0.0) if ribbon != null else Vector3.INF
 		suite._check("the %.0f%% rail beam is a shader ribbon %.3f m wide (<= 0.03) starting %.3f m from the muzzle" % [charge * 100.0, width,
@@ -197,16 +196,16 @@ func _part_charge_beam() -> void:
 		fx.free()
 
 
-## The ball's light had no cull mask: on the view model it lit the floor and walls under the barrel, a pale blue ellipse
-## that moved with the gun (judge round 3, 2026-12-14). A held gun's charge light lights the view layer (gun, hands) only.
+## Without a cull mask the ball's light, on the view model, lights the floor and walls under the barrel as a pale blue
+## ellipse that moves with the gun. A held gun's charge light lights the view layer (gun, hands) only.
 func _light_on_gun(view: Node) -> void:
 	var ball: Node = view.charge_fx()
 	var light := ball.get("_light") as OmniLight3D
 	var want := 1 << (int(view.get("view_layer")) - 1)
 	suite._check("a held gun's charge light lights the view layer only (mask %d, want %d)" % [light.light_cull_mask if light != null else -1, want],
 		light != null and light.light_cull_mask == want)
-	# A reload tipped the rifle's lit side away from the key light and it went near-black for those frames (FC judge
-	# 2026-12-16): a weaker fill along the view lights whatever side faces the eye, on the view layer only.
+	# A reload tips the rifle's lit side away from the key light and it goes near-black: a weaker fill along the view lights
+	# whatever side faces the eye, on the view layer only.
 	var fill := view.get_node_or_null("ViewFill") as DirectionalLight3D
 	var key := view.get_node_or_null("ViewLight") as DirectionalLight3D
 	var along := fill.transform.basis.z.dot(Vector3.BACK) if fill != null else 0.0
@@ -215,9 +214,8 @@ func _light_on_gun(view: Node) -> void:
 		and fill.light_energy > 0.0 and fill.light_energy < key.light_energy)
 
 
-## The game sets charge_rifle's sound class to &"rail" (AwWeaponPack.SOUND_CLASSES), not &"charge": the shot code tested for
-## &"charge" only, so in a real match every release drew a rifle's yellow tracer and no beam, and the flash table had no row
-## for the class the selftest saw (judge round 3, 2026-12-14). Both names draw the beam and the rail flash.
+## The game sets charge_rifle's sound class to &"rail" (AwWeaponPack.SOUND_CLASSES), not &"charge". Both names must draw
+## the beam and the rail flash, else a real match draws a rifle's yellow tracer and no beam.
 func _game_rail_class() -> void:
 	var before := AwWeaponSound.class_for(&"charge_rifle", AwWeaponNet.kind_name(AwWeaponNet.KIND_SHOT))
 	AwWeaponSound.set_class(&"charge_rifle", &"rail")

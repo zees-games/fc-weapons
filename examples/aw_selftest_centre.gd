@@ -1,13 +1,8 @@
 extends RefCounted
 
-## The suite's ADS centre section: aimed, only the sights may sit on the screen's centre. Judges read the drum shotgun's,
-## the carbine's, the LMG's and the quad launcher's own body across the crosshair when aimed (FC videos 2026-12-14): the LMG's
-## top-cover lip stood 0.06 m past the rear sight because the sight cut stopped at the first thing on the axis instead of
-## the marked front post. Each open-sighted gun (the game's own art, aimed and settled) is cast with rays from the eye: the
-## centre, a ring of 8 at [constant RING] degrees and the upper half of a ring at [constant WIDE] degrees (below the line is
-## the gun itself, which a sight picture shows). A hit passes when its mesh is a sight part or it lies within
-## [constant SIGHT_DEPTH] of the front or rear sight's depth (the post's base, the rear's ears). A scoped gun is
-## cast too, with only its scope meshes allowed in the cone (anything else of the gun is a body across the glass).
+## ADS centre section: aimed, only sights may sit mid-screen. Each open-sighted gun is cast with rays from the eye (centre,
+## 8 at [constant RING] degrees, upper half at [constant WIDE]; below is the gun itself). A hit passes on a sight part or
+## within [constant SIGHT_DEPTH] of a sight's depth. A scoped gun allows only its scope meshes (else a body across the glass).
 
 const RING := 1.0
 const WIDE := 2.0

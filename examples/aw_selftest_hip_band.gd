@@ -1,19 +1,14 @@
 extends RefCounted
 
-## Every gun's hip screen box against the reference hip band, measured here independently of the hold code: the model's
-## bounds through [code]AwHipHold.sized[/code], projected through the hands' lens the rules name (`hands_fov`, the reference
-## hip lens: 51 degrees vertical; 16:9), with the view lens's pull-in given back as distance (the pack's view model) and not (the game's).
-## The band: the gun in the lower-right quadrant, drawn 0.25 to 0.5 screen heights from grip to muzzle, its muzzle right of
-## and below the centre and inside the hip band (x 0.5..0.68, y 0.52..0.7). Before the fit the revolver covered 0.05 and the
-## grenade launcher 0.09 of the screen at eye height, read as a small gun seen side-on. Measured under the pack's defaults and under a game tier that shifts every gun up and
-## right (view_shift 0.2, -0.02), as Fatal Contact's does: the band must hold under both. Under the 90-degree lens the poses were first
-## written at, a short gun drawn 0.25 long sat a quarter metre from the eye and its steep perspective read as a cant.
+## Every gun's hip screen box against the reference band, measured apart from the hold code: model bounds through
+## [code]AwHipHold.sized[/code], projected by the rules' `hands_fov` (51 degrees vertical, 16:9), for the pack and under a
+## game tier (view_shift 0.2, -0.02). Band: lower right, 0.25-0.5 screen heights grip to muzzle, muzzle x 0.5..0.68, y 0.52..0.7.
 
 const HipHold := preload("res://addons/fc_weapons/view/aw_hip_hold.gd")
 
-# 0.25 -> 0.23 (2026-12-16): the bullpup, tall and wide, draws 0.238 at the straighter bore.
+# 0.23, not 0.25: the bullpup, tall and wide, draws 0.238 at the straight bore.
 const LENGTH_MIN := 0.23
-# 0.5 -> 0.6 (2026-12-16): the muzzle's default y went 0.66 -> 0.60 for a straighter bore, so the grip-to-muzzle line grew.
+# 0.6, not 0.5: the muzzle's default y of 0.60 straightens the bore, so the grip-to-muzzle line is longer.
 const LENGTH_MAX := 0.6
 const MUZZLE_BAND := Rect2(0.5, 0.52, 0.18, 0.18)
 const ASPECT := 16.0 / 9.0
@@ -21,9 +16,9 @@ const ASPECT := 16.0 / 9.0
 const GRIP_FAR := 0.95
 ## The steepest a sidearm's grip-to-muzzle line is drawn, degrees from level.
 const REVOLVER_SLOPE_MAX := 33.0
-# The rifle's line went flatter with the straighter bore (2026-12-16: 44 -> 29), the sidearms' own rows did not: a few degrees over it.
+# The rifle's line is flat (29 degrees), the sidearms' own rows are not: a few degrees over it.
 const RIFLE_SLACK := 4.5
-## The sidearms held to it: the pistol at 40 degrees read as a muzzle-up cant at rest too (FC judge 2026-12-15).
+## The sidearms held to it: the pistol at 40 degrees reads as a muzzle-up cant at rest too.
 const LEVEL_SIDEARMS: Array[StringName] = [&"revolver", &"pistol"]
 
 var suite: Node
@@ -100,11 +95,9 @@ func _band(label: String, rules: AwAdsRules, depth_comp: float) -> void:
 	# A short gun's grip-to-muzzle line drawn steeper than the rifle's reads as a cant, its muzzle up toward the sky (the
 	# revolver at the default place drew 49 degrees from level against the rifle's 44).
 	var rifle: float = slope.get(&"rifle", 0.0)
-	# No steeper than the rifle was not enough: at 42 degrees (rifle 44) the judge still read the revolver as canted 35-45
-	# degrees up-left from the corner, its grip out of frame (FC judge 2026-12-12, D6).
-	# At 32.7 (rifle 28.8), its grip pulled in to 0.74 and the whole 10 degree roll kept, the judge still read a 35 degree
-	# tilt with the firing glove stretched to the corner as a brown slab (FC judge 2026-12-16): the revolver is held no
-	# steeper than the rifle, the pistol keeps the slack.
+	# The revolver is held no steeper than the rifle: at 32.7 degrees (rifle 28.8) with its grip pulled in to 0.74 and the
+	# whole 10 degree roll kept it reads as a 35 degree tilt, the firing glove stretched to the corner. The pistol keeps
+	# the slack.
 	for side: StringName in LEVEL_SIDEARMS:
 		var rev: float = slope.get(side, 90.0)
 		var slack: float = 0.0 if side == &"revolver" else RIFLE_SLACK

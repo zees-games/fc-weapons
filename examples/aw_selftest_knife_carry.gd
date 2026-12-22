@@ -1,7 +1,7 @@
 extends RefCounted
 
-## The knife's third-person size (FC knife judge 2026-12-05: "reaches past the knee", "reads as a machete", and the
-## long blade lay across the thigh on the run); split out of aw_selftest.gd for file size.
+## The knife's third-person size, so it does not reach past the knee, read as a machete or lie across the thigh on the run;
+## split out of aw_selftest.gd for file size.
 ## Reports through the suite's `_check`, inside the section that calls it.
 
 var suite: Node

@@ -198,8 +198,8 @@ func _fitting_and_prewarm_checks() -> void:
 	real.queue_free()
 
 
-## A fitted optic on the sniper takes the place of its own scope whole: the baked scope and the code-built housing round it go,
-## and they come back with the fitting off (the housing left drawn was the second scope in the 2026-12-06 footage).
+## A fitted optic on the sniper takes the place of its own scope whole: the baked scope and the code-built housing round
+## it go (a housing left drawn is a second scope), and they come back with the fitting off.
 func _one_scope_checks() -> void:
 	AwAttachmentPack.register_art()
 	var view := _rig(true)
@@ -222,8 +222,8 @@ func _one_scope_checks() -> void:
 	view.queue_free()
 
 
-## A fitted laser draws a glowing beam from its emitter and a glowing dot where it lands (none on a miss); in first person the beam is short,
-## for the others it runs to the hit (the 2026-12-06 footage: a laser fitted drew nothing).
+## A fitted laser draws a glowing beam from its emitter and a glowing dot where it lands (none on a miss); in first person
+## the beam is short, for the others it runs to the hit.
 func _laser_checks() -> void:
 	AwAttachmentPack.register_art()
 	var view := _rig(false)
@@ -341,8 +341,8 @@ func _scope_tubes(view: AwViewModel) -> Array[AABB]:
 	return tubes
 
 
-## One scope tube on a gun with a built housing: the model's own scope is wrapped by the housing (inside it, to a centimetre),
-## never a second tube beside it (sniper_ph's own scope nodes stood next to the housing in the 2026-12-11 footage).
+## One scope tube on a gun with a built housing: the model's own scope is wrapped by the housing (inside it, to a
+## centimetre), never a second tube beside it.
 func _single_scope_checks() -> void:
 	var doubled: PackedStringArray = []
 	var seen := 0

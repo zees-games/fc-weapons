@@ -1,30 +1,9 @@
 class_name AwShotFx
 extends "aw_shot_fx_cases.gd"
 
-## What a shot looks and sounds like: a tracer to where it landed, a flash at the muzzle,
-## a spark where it struck, and the report.
-##
-## [b]It existed nowhere, and that is why every weapon in the pack "fired nothing".[/b] The
-## rig decided the use, the ammunition went down, the server resolved the hit — and the
-## only thing a player saw was the gun kick. gs-weapon refuses to draw a shot, correctly;
-## this pack is the half that draws, and it drew the gun and stopped there, leaving the
-## rest to "a game hanging a muzzle flash off [signal AwViewModel.model_ready]". No game
-## did. Two games carried the pack and both were silent and tracerless.
-##
-## [b]Where the tracer ends is a presentation raycast, never the server's answer.[/b] A
-## client does not know what the server's lag-compensated hitboxes decided and must not
-## wait for it, so the line is drawn to whatever the client's own physics world has along
-## the shot's direction. It is right almost always, and on the occasions it is not the
-## server's damage is still the server's.
-##
-## [b]Only ever on a render frame, never on a server, never on a replayed tick.[/b] The rig
-## does not build one in [constant AwWeaponRig.Role.SERVER] and only calls it from
-## [method AwWeaponRig._record_use] outside a replay — a reconciliation that replayed
-## eight ticks would otherwise play eight reports.
-##
-## [b]Every node it makes is its own and freed by it.[/b] Effects are top-level so the
-## carrier moving does not drag a tracer already in flight, and capped, so a minigun held
-## down for a minute does not leave a thousand nodes behind.
+## What a shot looks and sounds like (tracer, muzzle flash, impact, report); gs-weapon draws none, this pack does. The tracer ends
+## at a client raycast, never the server's answer (damage stays the server's). Render frames only, never on a server or replayed
+## tick (else eight reports per replay). Effects are top-level, capped and freed here.
 
 # No CHANNEL: this runs per shot per frame, and there is nothing in it an operator acts on.
 
@@ -36,10 +15,9 @@ const MAX_TRACERS_PER_USE := 6
 const REMOTE_PREWARM_LIGHTS := 1
 const REMOTE_PREWARM_MESHES := 6
 
-## Quads built up front for the local gun. A flash draws its core and petals beside the pack's flash
-## (up to five quads, eleven with a shotgun's fan), and two flashes of a held gun overlap with its tracer, case and impact quads:
-## gs-fx's default of eight ran out on the first burst and built nodes mid-fire. The last
-## [constant MAX_MUZZLE_SMOKE] are the muzzle smoke's, which outlives the flash it came with.
+## Quads built up front for the local gun: a flash is up to eleven (shotgun fan), and two flashes overlap with tracer, case and
+## impacts, so gs-fx's default of eight runs out on the first burst and builds nodes mid-fire. The last
+## [constant MAX_MUZZLE_SMOKE] are the muzzle smoke's, which outlives its flash.
 const FIRST_PERSON_PREWARM_MESHES := 22 + MAX_MUZZLE_SMOKE
 
 ## Most marks left on the world at once, per carrier. A mark outlives every other effect, so
@@ -149,11 +127,8 @@ func prewarm_parked(meshes: int) -> void:
 		_meshes.prewarm(_quad_mesh(), _flash_mat(), meshes - _meshes.built())
 
 
-## Stops every report on the way out.
-##
-## [b]A report still playing when its player is freed is held by the audio server[/b], and
-## a process that quits in the same frame — a suite, a shell unloading a game — reports
-## the playback and its stream as leaked at exit.
+## Stops every report on the way out: a report still playing when its player is freed is held by the audio server, and a
+## same-frame quit reports it leaked.
 func _notification(what: int) -> void:
 	# Quads on loan from a shared pool go back when their shooter is freed; they would stay on screen for ever.
 	if what == NOTIFICATION_PREDELETE and _pools_shared:
@@ -191,11 +166,9 @@ func exclude_carrier(carrier: Node) -> void:
 		_collect_bodies(carrier, 0)
 
 
-## A use this machine simulated, with its shots in hand.
-##
-## [param muzzle] is where the effect leaves from — the view model's muzzle in first
-## person — and [param id] is the weapon, for its sound.
-## [param follow] (first person): returns the muzzle's current transform, so the flash stays on a kicking barrel.
+## A use this machine simulated, with its shots. [param muzzle] is where the effect leaves from (view model's muzzle in first
+## person), [param id] the weapon, for its sound. [param follow] (first person) returns the muzzle's current transform, so
+## the flash stays on a kicking barrel.
 func play_use(outcome: GSWeaponOutcome, muzzle: Transform3D, id: StringName, follow: Callable = Callable()) -> void:
 	if outcome == null or not outcome.used or not is_inside_tree():
 		return
@@ -210,7 +183,7 @@ func play_use(outcome: GSWeaponOutcome, muzzle: Transform3D, id: StringName, fol
 		GSWeaponOutcome.KIND_SWING, GSWeaponOutcome.KIND_THROW:
 			return
 		GSWeaponOutcome.KIND_SPAWN:
-			# By the launcher's own class: a grenade launcher's low-pressure thump drew a rocket's 1.4x launcher flash, 600 px across (judge 2026-12-14).
+			# By the launcher's own class: a grenade's low-pressure thump must not draw a rocket's 1.4x launcher flash (600 px across).
 			var spawn_class := AwWeaponSound.class_for(id, kind)
 			_flash(muzzle, 1.4 if spawn_class == AwWeaponSound.LAUNCHER else 1.0, spawn_class, id, true, follow)
 			if spawn_class == AwWeaponSound.LAUNCHER: _backblast(muzzle)
@@ -308,15 +281,9 @@ func shell_count() -> int:
 	return _shells.size()
 
 
-## A spent case leaves [param port] (the gun's ejection port: its origin on the receiver's
-## right, its +X out of the gun, +Y up, as [method AwViewModel.eject_transform] hands it).
-##
-## [b]Pooled, and no physics body.[/b] A case lives 0.7 s and is a ballistic arc written by
-## hand (a velocity, gravity, a tumble): a rigid body per case is a body per shot on a
-## machine that, on the web, has no threads to spend on it. The pool is [member max_shells]
-## nodes made on first use and reused oldest first, so a held minigun cannot grow the scene.
-## [param size_scale] is how many times life size the gun is drawn ([method AwViewModel.eject_scale]): the case, its
-## speed and its gravity scale with it, so a first-person case is not a speck beside a gun drawn twice life size.
+## A spent case leaves [param port] ([method AwViewModel.eject_transform]: +X out of the gun, +Y up). Pooled hand-written arc,
+## no physics body (the web has no threads to spend); [member max_shells] nodes reused oldest first.
+## [param size_scale] ([method AwViewModel.eject_scale]) scales case, speed and gravity with a gun drawn over life size.
 func play_eject(port: Transform3D, id: StringName, speed_scale: float = 1.0, size_scale: float = 1.0) -> void:
 	if not visuals or not eject_shells or max_shells <= 0 or not is_inside_tree():
 		return
@@ -345,7 +312,7 @@ func play_eject(port: Transform3D, id: StringName, speed_scale: float = 1.0, siz
 		return
 
 	node.material_override = _hull_mat() if hull else (_brass_view_mat() if first_person else _brass_mat())
-	# A first-person case is drawn with the view model: the world camera's wider lens put it beside the muzzle (LMG judge 2026-12-16).
+	# A first-person case is drawn with the view model: the world camera's wider lens puts it beside the muzzle.
 	if first_person:
 		_on_view_layer(node)
 	node.visible = false
@@ -378,14 +345,9 @@ func _advance_shells(delta: float) -> void:
 	_fly_shells(delta, shell_life, SHELL_SHRINK_FROM, SHELL_SHRINK_TO)
 
 
-## A body the server says this machine's shot hit, at [param at], the shot travelling along
-## [param direction].
-##
-## [b]For bodies the presentation ray cannot see.[/b] A game whose targets have no physics body
-## on the client (a horde drawn as figures, hit through the server's hitboxes) gets a world
-## impact behind its target from the ray, and the hit on the body only from this. Called from
-## the same confirmation that flashes the hit marker. A body the ray already drew within a
-## fifth of a second and half a metre of [param at] is not drawn again.
+## A body the server says this machine's shot hit, at [param at], travelling along [param direction]: for targets with no
+## client physics body (a horde of figures), which the ray draws only as a world hit behind. Called with the hit marker; a
+## body the ray drew within 0.2 s and 0.5 m of [param at] is not drawn again.
 func play_body_hit(at: Vector3, direction: Vector3 = Vector3.ZERO) -> void:
 	if not visuals or not is_inside_tree() or not at.is_finite():
 		return
@@ -639,10 +601,9 @@ func _trace(
 		play_impact(end, normal, collider, weapon_class, shape)
 
 
-## Where the game says a shot meets its characters, or unset: [code]func(eye, dir, reach) -> Dictionary[/code] with
-## position, normal and collider (the character, so it draws as flesh) for the nearest body the shot really hits
-## within reach, or empty for none. With this set the ray ignores [CharacterBody3D]s and the game's answer decides
-## every body; unset, a character's movement capsule is the body. See AwShotTrace.
+## Where the game says a shot meets its characters, or unset: [code]func(eye, dir, reach) -> Dictionary[/code] (position,
+## normal, collider; empty for none). Set, the ray ignores [CharacterBody3D]s and this decides every body (drawn as flesh);
+## unset, the movement capsule is the body. See AwShotTrace.
 var body_trace: Callable
 
 ## Where the presentation ray from [param eye] along [param dir] lands within [param reach]: a dictionary with
@@ -706,9 +667,8 @@ func _impact(
 
 	var spark := _mesh(_quad_mesh(), _spark_mat())
 	spark.global_position = lifted
-	# A strike's flash is a hand across, not a plate: at 0.24-0.32 m a wall two metres off showed a 170 px soft yellow
-	# disc round the crosshair on every hit (judge 2026-12-16). Far hits still grow with _distance_scale.
-	# 0.08-0.11 with a falling halo (rifle D2, 2026-12-16): the strike is a point, not a ball.
+	# A strike's flash is a point, not a plate: at 0.24-0.32 m a wall two metres off shows a 170 px yellow disc round the
+	# crosshair. Far hits still grow with _distance_scale. Hence 0.08-0.11 with a falling halo.
 	var spark_size := randf_range(0.08, 0.11) * hit_scale
 	spark.scale = Vector3.ONE * spark_size
 	_add(spark, {"kind": &"spark", "life": 0.09, "size": spark_size})
@@ -723,10 +683,8 @@ func _impact(
 		_mark(at, facing, hit_scale)
 
 
-## A dark scorch on the wall where a shot landed, flat on the surface, held for
-## [constant MARK_LIFE]. [b]The one effect that says where the shots went after they went[/b]:
-## a spark and a puff are gone in a third of a second, and a player correcting their aim reads
-## the group on the wall.
+## A dark scorch flat on the wall where a shot landed, held for [constant MARK_LIFE]: the one effect that lasts long enough
+## for a player correcting their aim to read the group.
 func _mark(at: Vector3, facing: Vector3, hit_scale: float = 1.0) -> void:
 	_pick_native_fx()
 	while _marks.size() >= rules.mark_cap(first_person, MAX_MARKS):

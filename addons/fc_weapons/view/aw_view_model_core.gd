@@ -75,19 +75,16 @@ var _belt: Node3D = null
 ## space: above, behind and to the left, so it rakes across the right side the hold shows.
 @export var view_light_rotation: Vector3 = Vector3(-38.0, -32.0, 0.0)
 
-## A weak fill from just above the eye: a reload tips the gun's lit side away from the key light, and with the world's
-## suns kept off the view layer the gun went near-black for those frames (FC judge 2026-12-16). 0 builds none.
+## A weak fill from just above the eye: a reload tips the lit side away from the key light, and with world suns off the view
+## layer the gun would go near-black. 0 builds none.
 @export_range(0.0, 2.0, 0.05) var view_fill_energy: float = 0.55
 
 ## The fill's rotation in the camera's space, as [member view_light_rotation]: nearly along the view, slightly from the right.
 @export var view_fill_rotation: Vector3 = Vector3(-12.0, 14.0, 0.0)
 
-## Sets [member hands_fov] from a horizontal field of view measured on a 4:3 frame, the
-## convention a game's `field_of_view` setting already uses, so the two are comparable.
-## [constant SETTING_AUTHORED] (the menu's default) gives the rules' `hands_fov` ([AwAdsRules]; the reference hip lens, 51 degrees
-## vertical); other values scale from there by the tangent of the half angle. Read as a real 42-degree lens with the hip place
-## written for 90 it magnified every gun about twice, its grip and firing hand off the screen (fc-vm-lens-fov-1); the hip
-## place is now fitted under the lens it is drawn at ([method fit_lens]), so a narrow lens only flattens the perspective.
+## Sets [member hands_fov] from a horizontal FOV on a 4:3 frame, the convention of a game's `field_of_view` setting.
+## [constant SETTING_AUTHORED] (menu default) gives [AwAdsRules]' `hands_fov` (51 degrees vertical); others scale by the
+## half-angle tangent. The hip place is fitted under the drawn lens ([method fit_lens]), so a narrow lens only flattens.
 func set_hands_fov_at_4_3(horizontal: float) -> void:
 	var lens := ads_rules.hands_fov() if ads_rules != null else AwAdsRules.default_hands_fov()
 	var widen := tan(deg_to_rad(lens) * 0.5) / tan(deg_to_rad(vertical_from_horizontal_4_3(SETTING_AUTHORED)) * 0.5)
@@ -95,10 +92,9 @@ func set_hands_fov_at_4_3(horizontal: float) -> void:
 	_lens_setting = horizontal
 
 
-## The lens the hip place is fitted under: (vertical degrees, the view model's Z) as [method _apply_hands_lens] will draw it.
-## With its own [member hands_fov] the lens is the same under any camera, so a rig equipped while parked under no camera
-## (the kill view's spares) fits as it will draw once mounted; the reference lens fitted those 90 degrees wide and the
-## replay drew the long guns' hands off the frame's bottom right. Only a camera-lens rig (0) needs its camera.
+## The lens the hip place is fitted under: (vertical degrees, view model Z) as [method _apply_hands_lens] will draw it. With
+## its own [member hands_fov] it is the same under any camera, so a rig equipped parked under none (kill view spares) fits
+## as it draws once mounted. Only a camera-lens rig (0) needs its camera.
 func fit_lens() -> Vector2:
 	if hands_fov > 1.0 and hands_fov < 179.0:
 		var size := GSViewLens.lens_scale(GSViewLens.REFERENCE_FOV, hands_fov)
@@ -352,10 +348,9 @@ var _props: ReloadProps = null
 var _carved: Node3D = null
 
 
-## Makes the magazine of a gun whose model draws it welded into the body a node of its own, from the triangles in the
-## magazine well's box (the row's `reload.mag_box`, six numbers in Aim space, or one measured from the well).
-## Where the magazine sits in each welded model, in the holder's space: x0, y0, z0, x1, y1, z1. Read off rendered side views
-## (tools/render_reload.gd --probe). An empty array means the mesh holds no magazine to take out.
+## Makes the magazine of a gun drawn welded into its body a node of its own, from the triangles in the well's box (row
+## `reload.mag_box`: x0, y0, z0, x1, y1, z1 in the holder's or Aim space, read off tools/render_reload.gd --probe, or
+## measured from the well). An empty array means the mesh holds no magazine to take out.
 const MAG_BOXES := {
 	"machine_pistol.glb": [-0.12, -0.175, -0.067, 0.12, -0.012, 0.031],
 	"marksman.glb": [-0.12, -0.03, -0.245, 0.12, 0.03, -0.14],

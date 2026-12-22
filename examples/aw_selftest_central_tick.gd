@@ -1,9 +1,8 @@
 extends RefCounted
 
-## The suite's central tick section: two held guns told the same things on the same frames, one on its own
-## `_process` and one on the ticker, hold the same transform every frame, stop and start through
-## `set_ticking` either way, and the ticker hands its gun back when the switch goes off. Reports through
-## the suite's `_begin`, `_check` and `_end`.
+## The suite's central tick section: two held guns told the same things on the same frames, one on its own `_process` and
+## one on the ticker, hold the same transform every frame, stop and start through `set_ticking`, and the ticker hands its
+## gun back when the switch goes off. Reports through the suite's `_begin`, `_check` and `_end`.
 
 const FRAMES := 90
 

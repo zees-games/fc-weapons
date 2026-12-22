@@ -1,9 +1,8 @@
 extends RefCounted
 
-## The scope's lens as real glass: a disc at the ocular showing the world through a second camera that rides the scope while the scope is raised.
-## The camera looks down the tube (-Z) in the model's space, on the view layer so the gun is not in its own lens; a reticle is drawn in the disc's shader.
-## The second camera draws the whole scene again, so it renders only while it is live (see [method update]); the rest of the time the model's baked lens shows.
-## Not built headless (nothing renders). Preloaded by path (no `class_name`), as aw_scope_housing.gd is.
+## The scope's lens as real glass: a disc at the ocular showing a second camera down the tube (-Z), reticle drawn in its shader,
+## on the view layer so the gun is not in its own lens. It redraws the whole scene, so only while live (see [method update]);
+## otherwise the baked lens shows. Not built headless. Preloaded by path (no `class_name`).
 
 ## The largest lens picture (pixels a side); a smaller lens on screen gets a smaller one, in steps of [constant RESOLUTION_STEP].
 const RESOLUTION := 384
@@ -127,11 +126,9 @@ static func side_for(pixels: float) -> int:
 	return clampi(ceili(maxf(pixels, 1.0) / RESOLUTION_STEP) * RESOLUTION_STEP, MIN_RESOLUTION, RESOLUTION)
 
 
-## Points the lens camera, once per frame: [param main] is the camera the view model hangs from, [param fov_scale] the zoom the glass shows
-## (the scope's current level, 0 or less leaves the main camera's own), [param shown] whether the glass is seen this frame, [param aim] how far
-## the scope is raised (0 at the hip, 1 aimed).
-## The lens renders only while shown, raised past [member live_from], in the tree and seen through a current camera; then it is armed for one
-## frame at a time (UPDATE_ONCE), so a view model that stops calling this (parked, hidden, stowed) stops the second render on its own.
+## Points the lens camera once a frame: [param main] the view model's camera, [param fov_scale] the zoom (0 or less: main's),
+## [param shown] glass seen, [param aim] scope raise (0..1). Renders only while shown, past [member live_from], under a current
+## camera, armed one frame at a time (UPDATE_ONCE), so a view model that stops calling stops the second render itself.
 static func update(root: Node3D, main: Camera3D, fov_scale: float, shown: bool, aim: float = 1.0) -> void:
 	if not is_instance_valid(root):
 		return

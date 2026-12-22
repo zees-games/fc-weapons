@@ -67,7 +67,7 @@ static func grip_kept(out: AwWeaponVisual, hands: Array[Vector3], most: Vector2,
 	var offset := out.view_offset
 	var muzzle := out.hip_muzzle()
 	# Shrunk about the muzzle the hand also goes deeper, so it moves further on screen than its share: the largest size that
-	# keeps it in, found by halving (a ratio step overshot the rifle from y 0.97 to 0.82).
+	# keeps it in is reached by halving (a ratio step overshoots, rifle y 0.97 to 0.82).
 	var lo := 0.2
 	var hi := 1.0
 	for i in 14:
@@ -146,12 +146,9 @@ const FIT_FAR := 1.4
 const GRIP_FAR := 0.95
 
 
-## Places [param out] (already sized) by where it is drawn instead of its written hold: the grip (the model's origin) at
-## [param grip] on a 0..1 screen (y down) through the hands' lens ([param fov] degrees, the view model at Z [param depth]), and the grip as deep as puts the muzzle, turned by the hip
-## turn toward the crosshair, [param muzzle_y] down the screen. So the gun runs from the lower right up toward the centre
-## and its side shows, the same size on screen whatever the model's metres. A model whose [param box] reaches back past
-## the eye from there is held further out, [param clear] in front of it (so no part is drawn through the head), and drawn shorter.
-## With [param muzzle_x] above 0 the grip slides right (from its written place to the edge) until the muzzle is drawn that far across too.
+## Places sized [param out] as drawn: grip at [param grip] (0..1 screen, y down; lens [param fov], view Z [param depth]), deep enough that the turned muzzle is [param muzzle_y] down.
+## A model whose [param box] reaches back past the eye is held [param clear] in front of it and drawn shorter. With [param muzzle_x]
+## above 0 the grip slides right until the muzzle is drawn that far across too.
 static func fit(out: AwWeaponVisual, box: AABB, grip: Vector2, muzzle_y: float, clear: float, roll: float, zero: float, lean: float, depth: float, fov: float = FIT_FOV, muzzle_x: float = 0.0) -> void:
 	var want := grip.y - muzzle_y
 	if want <= 0.0:
@@ -219,7 +216,7 @@ static func covered(out: AwWeaponVisual, box: AABB, most: Vector2, depth: float,
 
 
 ## The lowest a gun sunk to fit its height budget may draw its muzzle (0..1 down the screen).
-## (0.69 drew the tall guns' bore at 34-36 degrees; the judge wanted it straighter, 2026-12-16.)
+## (At 0.69 the tall guns' bore draws at 34-36 degrees; it must look straighter.)
 const SINK_MOST := 0.63
 
 

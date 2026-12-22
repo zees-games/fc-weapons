@@ -1,9 +1,8 @@
 extends Node
 
-## Where a held gun's frame goes: [constant GUNS] world models on stand-in people (a carry, a sprint
-## blend, a support grip), stepped [constant FRAMES] fixed frames with shots, swings, reloads and
-## sprints mixed in, the whole [method AwWorldModel.advance] timed and each of its parts on its own.
-## Prints one line per part (microseconds per gun per frame) and quits. A profiling tool, not a check.
+## Where a held gun's frame goes: [constant GUNS] world models on stand-in people (carry, sprint blend, support grip),
+## stepped [constant FRAMES] fixed frames with shots, swings, reloads and sprints, [method AwWorldModel.advance] and each
+## part timed. Prints one line per part (microseconds per gun per frame) and quits. A profiling tool, not a check.
 
 const GUNS := 32
 const FRAMES := 600

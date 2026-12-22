@@ -1,10 +1,8 @@
 extends RefCounted
 
-## The suite's third-person section. A carried gun pressed against a wall stays in the person's hand, level: the person's
-## carry poses the arms, so the wall pull (back along the barrel, pitched down about the grip) would tip the barrel
-## to the floor out of the hand: the pull goes to the carry instead ([code]carry.wall_pull[/code]), which folds the arm back. With the view model hidden (a third-person camera) the rig draws no shot, and the
-## carrier's world model (the gun that camera sees) draws it from its own muzzle. Reports through the suite's `_begin`,
-## `_check` and `_end`.
+## Third-person section. Against a wall a carried gun stays in the person's hand, level: the wall pull goes to the carry
+## ([code]carry.wall_pull[/code]), which folds the arm back, as tipping the gun drops its barrel out of the hand. With the
+## view model hidden the rig draws no shot; the carrier's world model draws it from its own muzzle.
 
 const Hold := preload("aw_selftest_world_hold.gd")
 const STEP := 1.0 / 60.0

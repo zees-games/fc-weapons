@@ -1,10 +1,8 @@
 extends RefCounted
 
-## The one stowed pose every weapon passes through at deploy 0, so a switch hands over without a jump.
-## Each gun's draw and holster keys are offsets from its own rest, so at deploy 0 two guns sat as far apart as
-## their rests (20 to 40 degrees of turn, and the hands with them) and the swap frame popped. Near deploy 0 the gun,
-## and the hands' targets on it, are blended into this one pose in the view's frame; at [constant BAND] and above
-## nothing changes.
+## The one stowed pose every weapon passes through at deploy 0, so a switch hands over without a jump (each gun's draw keys are
+## offsets from its own rest, 20-40 degrees apart). Near deploy 0 the gun and hand targets blend into it, in the view's frame;
+## at [constant BAND] and above nothing changes.
 
 ## The deploy fraction below which the blend starts; it is whole at 0. The whole draw, so the hand-over is spread over every frame of it.
 const BAND := 1.0

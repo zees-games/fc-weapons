@@ -1,9 +1,7 @@
 extends RefCounted
 
-## Judge round 6 (2026-12-15), the real match: the shooter's own rail beam stayed where the first-person muzzle was, by the eye, so
-## the behind-right and opponent cameras saw a 1 px dotted line start in the air and run down a wall or along the floor, never
-## from the gun. The beam's muzzle end follows the muzzle the rig reports (the world model's once the view is hidden), and the
-## ribbon is never under 4 px, whatever the screen's height (at 720 lines the floor was 1.7 px and its core under a pixel).
+## The shooter's rail beam starts at the muzzle the rig reports (the world model's once the view is hidden), not by the eye,
+## so other cameras see it leave the gun; the ribbon is never under 4 px at any screen height (thinner reads as dotted).
 ## Reports through the suite's `_check`, inside the section that calls it.
 
 var suite: Node

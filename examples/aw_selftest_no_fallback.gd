@@ -1,7 +1,7 @@
 extends RefCounted
 
 ## No weapon may resolve to a stand-in; split out of aw_selftest.gd for file size.
-## A missing pack model used to fall back silently: the sniper (tagged heavy) drew the vendored low-poly launcher.
+## A silent fallback for a missing pack model draws the wrong gun (the vendored low-poly launcher for the sniper).
 
 
 ## One [label, passed] pair per check: nothing fell back, and the sniper draws its own model.

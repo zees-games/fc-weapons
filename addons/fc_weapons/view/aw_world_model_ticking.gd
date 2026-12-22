@@ -5,11 +5,9 @@ extends "aw_world_model_fit.gd"
 ## or is one of the guns [code]aw_world_ticks.gd[/code] runs in one loop. The frame itself is
 ## [method _tick], which [AwWorldModel] defines.
 
-## One ticker node runs every held gun's frame instead of each gun's own `_process` (off by
-## default; a game maps its own cvar onto it). Same steps, same order within a gun, one
-## frame later in the tree than the gun's own place; nothing a shot or hit reads comes from here.
-## A game that turned a gun's processing off to thin it calls [method set_ticking] instead, which
-## works either way. Turned off at run time, every gun gets its own `_process` back on its next frame.
+## One ticker node runs every held gun's frame instead of each gun's `_process` (off by default; a game maps a cvar to it):
+## same steps and order, one frame later in the tree, nothing a shot reads. A game thinning a gun calls
+## [method set_ticking], which works either way. Turned off at run time, guns get `_process` back next frame.
 static var central_tick := false
 
 ## Every held gun joins the ticker even with [member central_tick] off when the ticker can batch the

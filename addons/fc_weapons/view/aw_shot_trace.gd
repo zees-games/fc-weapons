@@ -9,10 +9,9 @@ extends RefCounted
 const PASSES := 8
 
 
-## Where the ray from [param eye] along [param dir] lands within [param reach] in [param space]: a dictionary with
-## position, normal, collider and shape, or empty for a miss. [param body_trace] is [code]func(eye, dir, reach) ->
-## Dictionary[/code] (position, normal, collider) for the nearest body the shot really hits within reach, or empty.
-## Once per shot, not per frame.
+## Where the ray from [param eye] along [param dir] lands within [param reach] in [param space] (position, normal, collider,
+## shape; empty for a miss). [param body_trace] is [code]func(eye, dir, reach) -> Dictionary[/code] for the nearest body the
+## shot really hits, or empty. Once per shot, not per frame.
 static func ray(space: PhysicsDirectSpaceState3D, eye: Vector3, dir: Vector3, reach: float, mask: int,
 		exclude: Array[RID], body_trace: Callable) -> Dictionary:
 	var judged := body_trace.is_valid()

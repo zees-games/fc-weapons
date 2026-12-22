@@ -1,20 +1,15 @@
 extends RefCounted
 
-## The suite's fingertip section: every weapon's hands on the weapon. Judges read the off-hand floating beside the minigun,
-## the LMG, the battle rifle, the bullpup, the carbine, the quad launcher and the drum shotgun (FC videos 2026-12-14): the
-## hand closed on a point in the air beside the mesh. Each weapon is equipped on a view with stand-in rigged arms (the arm
-## file's bones, as [code]aw_selftest_forearm.gd[/code]); each shown hand's fingertips (the last finger and thumb joints) are
-## measured against the weapon's own triangles in the view's space. A hand that holds is one whose nearest fingertip is
-## within [constant TOUCH] of the surface. Reports through the suite's `_begin`, `_check` and `_end`.
-## What it cannot see is how they look: tools/screenshot.sh in game-fatal-contact renders the hands.
+## Fingertip section: each weapon is equipped with stand-in rigged arms (as aw_selftest_forearm.gd) and each shown hand's
+## fingertips are measured against the weapon's triangles in view space; a holding hand has one within [constant TOUCH],
+## else it closes on air. Looks are not judged here (game-fatal-contact's tools/screenshot.sh renders the hands).
 
 const Forearm := preload("aw_selftest_forearm.gd")
 
 const STEP := 0.02
-## How near a holding hand's nearest fingertip joint is to what it holds (metres, view space): the joint is on the
-## finger's centre line, a finger's thickness (0.011) off the surface when the finger lies on it, plus slack.
-## 0.020 -> 0.028 (2026-12-16): the straighter hip bore draws rifles about 12% larger, so the same few mm of finger gap measure larger
-## (drum shotgun 0.027, quad launcher 0.023, grenade launcher 0.021); Nightly fc-weapons-visual-refill-b tracks retuning their support grips.
+## How near a holding hand's nearest fingertip joint is to what it holds (metres, view space): the joint is on the finger's
+## centre line, 0.011 off the surface when the finger lies on it, plus slack. 0.028 because the straight hip bore draws
+## rifles about 12% larger (worst: drum shotgun 0.027); Nightly fc-weapons-visual-refill-b tracks retuning support grips.
 const TOUCH := 0.028
 const TIPS: Array[String] = ["f_index_3", "f_middle_3", "f_ring_3", "f_pinky_3", "thumb_3"]
 ## A cupping finger's joint off the firing hand's bone line: two fingers' thickness (each 0.011).

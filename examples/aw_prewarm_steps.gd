@@ -1,8 +1,7 @@
 extends Node3D
 
-## Times each AwViewModel stepped-prewarm call for every weapon row, one spare view as the game uses, and prints the slow ones:
-##   PREWARM_STEP <role> call <n> stage <s> <ms> ms
-## then PREWARM_STEPS_MAX <ms> <role> <stage>. Headless it measures script work only (no GPU upload).
+## Times every weapon row's stepped-prewarm calls on one spare view and prints the slow ones as
+## `PREWARM_STEP <role> call <n> stage <s> <ms> ms`, then PREWARM_STEPS_MAX. Headless it times script only.
 ## godot --headless res://examples/aw_prewarm_steps.tscn [-- --over MS]
 
 var over_ms := 10.0

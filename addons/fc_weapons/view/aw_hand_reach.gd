@@ -21,9 +21,8 @@ const MIN_GRIP_RADIUS := 0.008
 ## reach a socket under the handguard cut only its bottom rail, and the hand closed on 9 mm (the rifle's fingers 0.024 m off).
 const FORE_SLICE_REACH := 0.08
 ## How high up the fore-end's section the hip support hand may be lifted into view, as a share of its height from the bottom.
-## At 0.75 the palm rode up to the receiver's top and the hand read as resting on the gun, not holding it (FC judge, B5a
-## round 1: smg and lmg "support rests on top of the receiver"); at 0.6 it holds the flank. 0.5 put the drum shotgun's
-## support fingertips 0.029 off its fore-end (selftest fingertips, TOUCH 0.028).
+## At 0.75 the palm rides the receiver's top and reads as resting on the gun; 0.6 holds the flank. 0.5 puts the drum
+## shotgun's support fingertips 0.029 off its fore-end (selftest fingertips, TOUCH 0.028).
 const FORE_LIFT_SHARE := 0.6
 ## A thrown weapon's wrap radius, as a fraction of its smaller width across. At 0.4 the fingers curled round a ball larger than
 ## the grenade and stood 0.021-0.028 m off it (frag, sticky, incendiary); the palm and fingers already add their thickness.
@@ -111,10 +110,9 @@ static func _settle(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, m: Dict
 			m.fore = weapon.transform * art.support_grip
 			m.fore_aimed = m.fore
 		var gun := art.pose not in [&"melee", &"thrown"] and float(m.radius) > 0.0
-		# A gun's grip is far thinner than the gun: the bounds' width wrapped the fingers round air (the quad launcher's claw,
-		# the pistol's mitt), so the radius is the mesh's own width across, sliced square to the grip at the hand. A socket off
-		# the grip's middle (the revolver's and pistol's sat on its left face) wrapped half the fingers in the air, so the hand
-		# closes on the section's middle.
+		# The radius is the mesh's own width, sliced square to the grip at the hand, not the bounds' width (that wraps the
+		# fingers round air). A socket off the grip's middle would leave half the fingers in the air, so the hand closes on
+		# the section's middle.
 		if gun:
 			var at_grip := grip_across(art, weapon, holder, m.grip, m.grip_axis, GRIP_SLICE_REACH)
 			if at_grip.is_finite():
@@ -122,10 +120,9 @@ static func _settle(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, m: Dict
 				var centred: Vector3 = m.grip
 				centred.x = (at_grip.x + at_grip.y) * 0.5
 				m.grip = centred
-		# The support hand wraps the fore-end, not the grip: its own width across, sliced square to the barrel at the hand.
-		# Its middle stays where the row or bounds put it; the flank hold moves it at the hip, but only within this same section:
-		# measured off the whole gun's bounds, the quad launcher's tubes and the drum shotgun's drum put the hip hand 0.03-0.06 m
-		# out in the air beside a narrow fore-end, and the lift raised the launcher's 0.03 m over its top (FC footage 2026-12-17).
+		# The support hand wraps the fore-end: its own width, sliced square to the barrel at the hand, the middle where the row
+		# or bounds put it (the hip flank hold moves only within this section). Whole-gun bounds put the hand 0.03-0.06 m out
+		# in the air beside a narrow fore-end (quad launcher tubes, drum shotgun drum).
 		if gun and art.pose != &"pistol":
 			var fore: Vector3 = m.fore
 			var at_fore := section_box(art, weapon, holder, fore, m.fore_axis, FORE_SLICE_REACH)

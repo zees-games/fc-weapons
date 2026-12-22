@@ -54,8 +54,8 @@ func _throw_release() -> void:
 	_tap_mid_release()
 
 
-## The lab's fire clip cooks, releases, and taps again 20 frames into the release: the tap's cook used to cut the release
-## and snap the hand to rest (smoke fire #65, 0.181 m and 57.6 degrees in a frame). Cook and release are the rig's calls.
+## The lab's fire clip cooks, releases, and taps again 20 frames into the release: the tap's cook must not cut the release
+## and snap the hand to rest. Cook and release are the rig's calls.
 func _tap_mid_release() -> void:
 	var view := AwViewModel.new()
 	view.show_arms = false

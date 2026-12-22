@@ -1,10 +1,8 @@
 extends RefCounted
 
-## The scope body section of the self-test for every scoped gun: through the lens with the scope body on, the gun stays
-## drawn and the style's `ocular` sits in the model's own scope tube. An ocular off the tube grows the gun about the
-## wrong point: the marksman's sat on its turret top (y 0.116 against a tube axis at 0.0855), so the turret filled the
-## lens and the eyepiece hung under it (owner, 2026-12-11), and FC then turned the scope body off. Reports through the
-## suite's `_check`.
+## Scope body section for every scoped gun: through the lens with the scope body on, the gun stays drawn and the style's
+## `ocular` sits in the model's own scope tube. An ocular off the tube grows the gun about the wrong point, so the turret
+## fills the lens and the eyepiece hangs under it. Reports through the suite's `_check`.
 
 const Housing := preload("res://addons/fc_weapons/view/aw_scope_housing.gd")
 

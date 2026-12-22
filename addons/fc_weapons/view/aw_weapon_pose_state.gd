@@ -8,15 +8,12 @@ const Tunables := preload("aw_weapon_pose_tunables.gd")
 const Breath := preload("aw_pose_breath.gd")
 
 
-# --- Configuration ----------------------------------------------------------
+# Configuration
 
 var tunables := Tunables.new()
 
-## Multiplies sway and bob, and slows the recoil spring. A heavy weapon moves more and
-## settles more slowly.
-##
-## [b]It does not multiply the kick[/b], and it did. A weapon's recoil already says how
-## hard it kicks; scaling that by weight again counted the sniper's size twice.
+## Multiplies sway and bob, and slows the recoil spring: a heavy weapon moves more and settles more slowly.
+## [b]It does not multiply the kick[/b]: a weapon's recoil already says that, and weight would count its size twice.
 var weight: float = 1.0
 
 ## Seconds between the weapon's shots, or 0 when unknown. A faster weapon gets a stiffer kick spring (up to 1.8x) so the kick settles between shots; a slow one keeps the base spring.
@@ -29,19 +26,15 @@ var feel: float = 1.0
 ## applies at once. [AwViewModel] hands it in; a pose made alone gets the defaults.
 var rules := AwViewFeel.new()
 
-## Where the weapon pivots when it kicks, in the space this pose's transform is applied
-## in. [AwViewModel] sets it to the grip.
-##
-## [b]The grip, not the eye.[/b] A rotation about the origin of the view model is a
-## rotation about the camera, which does not tip the muzzle up: it carries the whole gun
-## up the screen. That was what every shot did before this existed.
+## Where the weapon pivots when it kicks, in the space the pose is applied in; [AwViewModel] sets it to the grip. About
+## the origin (the camera) a kick carries the whole gun up the screen without tipping the muzzle.
 var pivot := Vector3.ZERO
 
 ## The share of each move that is kept, so a move keeps its authored place on screen under a hands lens that draws the
 ## gun bigger ([method AwViewModel.lens_move_share]); depth too, or a sprint carry pulled the grip onto the shoulder. Pitch and yaw: [method lens_turn].
 var lens_share: float = 1.0
 
-# --- State ------------------------------------------------------------------
+# State
 
 ## Sway, in metres, x right and y up. Lags the look direction.
 var _sway := Vector2.ZERO

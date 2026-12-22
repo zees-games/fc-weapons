@@ -47,25 +47,9 @@ const SPECS := {
 	"hip_lean": {"default": 25.0, "min": -30.0, "max": 60.0},
 	# FC: the hip barrel crosses the crosshair 20 m out, so the gun points forward; a near zero turns it across the screen
 	"hip_zero": {"default": 20.0, "min": 0.0, "max": 200.0},
-	# The hip place by where the gun is drawn, not by a hold in metres: through the hands' lens the grip sits at
-	# (`hip_fit_grip_x`, `hip_fit_grip_y`) on a 0..1 screen, y down, and is as deep as puts the muzzle `hip_fit_muzzle_y`
-	# down (the reference hip band: grip low right, muzzle just right of and below the crosshair, the gun's side showing).
-	# A parallel barrel draws toward the screen centre, so the grip's place sets the line's slope: (0.77, 0.83) keeps it near
-	# 35 degrees; from (0.7, 0.86) it rose near 46 and a short gun held close read as canted. Along that line, the muzzle's share
-	# of the grip's way to the centre sets how far out the gun is against its own length: a barrel near parallel to the view
-	# draws grip and muzzle at the same point seen from depths d and d + L, so the muzzle sits at d / (d + L) of the grip's
-	# offset. (0.77, 0.83) to 0.62 held every gun at 0.57 of its length from the eye, whatever its scale or the lens, and a
-	# revolver's steep near perspective read as rolled and pointing up-left; (0.75, 0.88) to 0.66 holds it at 0.73 (the pistol's
-	# muzzle, above its grip, keeps the line from starting further right: from 0.77 it left the band at x 0.69).
-	# A parallel bore draws toward the crosshair, so its slope on screen is set by where its muzzle is drawn, not its grip:
-	# from a grip at x 0.75 a rifle's muzzle fell at x 0.62 and its bore at 36.8 degrees from level (the burst rifle 38.4, read
-	# by the judge as canted 45 degrees, 2026-12-14), a pistol's at 0.67 and 27.5. `hip_fit_muzzle_x` (0 = off) slides the
-	# grip across until the muzzle is drawn there, so every gun's bore lies near the same slope (`aw_selftest_hip_cover.gd`
-	# holds it to 28); a row that writes its own `hip_fit_grip_x` keeps that grip.
-	# 2026-12-16: the muzzle's default y went 0.66 -> 0.60 (bore about 30 -> 25 degrees): the judge read shotgun, revolver and
-	# LMG at 35-45 degrees canted and wanted a straighter bore, and a real match showed the held 36 degree band plus the firing kick
-	# crossing 40. The judge wins over the old band; the muzzle stays well inside the frame (y 0.60, x 0.655).
-	# Off, the written hold and view_shift place the gun as before.
+	# Hip place by where the gun is drawn: the grip at (`hip_fit_grip_x`, `hip_fit_grip_y`) on a 0..1 screen, y down, as deep as
+	# puts the muzzle `hip_fit_muzzle_y` down. `hip_fit_muzzle_x` (0 = off) slides the grip so every bore has a like slope, held
+	# to the judge's straight band by `aw_selftest_hip_cover.gd`; a row's own `hip_fit_grip_x` wins. Off, hold + view_shift place it.
 	"hip_fit": {"default": true},
 	"hip_fit_grip_x": {"default": 0.75, "min": 0.0, "max": 1.0},
 	"hip_fit_grip_y": {"default": 0.88, "min": 0.0, "max": 1.2},
@@ -79,22 +63,14 @@ const SPECS := {
 	# 0.59 of the height, over the HUD's column.
 	"hip_cover_w": {"default": 0.42, "min": 0.0, "max": 1.0},
 	"hip_cover_h": {"default": 0.5, "min": 0.0, "max": 1.0},
-	# The furthest right and down (0..1 screen, y down) the firing hand's grip point (the row's grip socket, else its measured
-	# grip) is drawn at the hip; past it the gun is drawn smaller about its muzzle (`AwHipHold.grip_kept`). 0 = no limit.
-	# The fit places the model's origin, not the hand: a rifle's grip socket sits below and behind it, and at 1.7x life size the
-	# rifle, SMG and shotgun drew their firing hand at y 1.06-1.15, under the bottom edge, so the one glove in view was the
-	# support hand and the judge read it as the grip hand ("no support hand", 2026-12-16).
-	# x 0.86 keeps the grip point left of a right-side HUD (weapon-slot rack from x 0.875, ammo box from x 0.82 at the bottom):
-	# at 0.92 the rifle's firing hand sat under the slot rack ("never sees a hand on the grip", judge 2026-12-16).
-	# 2026-12-18 (lane B real match): at (0.86, 0.97) the rifle's grip point was drawn at (0.82, 0.90) and the glove round it,
-	# which reaches past the point, sat under the ammo box (x 0.82+, y 0.86+): "only the fingertips of the firing hand show". The rifle's
-	# row holds it at (0.78, 0.9); as the default that shrank every gun about its muzzle and drew the derringer under 0.23 heights.
+	# The furthest right and down (0..1 screen) the firing hand's grip point is drawn at the hip; past it the gun is drawn smaller
+	# about its muzzle (`AwHipHold.grip_kept`), 0 = no limit, so the firing hand stays in view and clear of a bottom-right HUD
+	# (slot rack x 0.875+, ammo box x 0.82+). Too tight a default shrinks every gun and draws the derringer under 0.23 heights.
 	"hip_grip_most_x": {"default": 0.86, "min": 0.0, "max": 1.2},
 	"hip_grip_most_y": {"default": 0.97, "min": 0.0, "max": 1.2},
-	# The hands' lens (vertical degrees) the menu's authored `viewmodel_fov` draws at, and the lens the hip place is fitted
-	# under: the reference hip view, 65 degrees across a 4:3 frame (51 vertical). Under the 90-degree lens the poses were first
-	# written at, a short gun drawn long enough had to sit a quarter metre from the eye, and the steep perspective there drew
-	# its grip-to-muzzle line as a cant. 0 keeps that 90-degree lens. The world camera is not touched.
+	# The hands' lens (vertical degrees) the menu's `viewmodel_fov` draws at and the hip place is fitted under: 65 across a 4:3
+	# frame (51 vertical). Under a 90-degree lens a short gun sits so close its grip-to-muzzle line reads as a cant.
+	# 0 keeps that 90-degree lens. The world camera is not touched.
 	"hands_fov": {"default": 51.0, "min": 0.0, "max": 120.0},
 	"hit_flinch_multiplier": {"default": 1.0, "min": 0.0, "max": 5.0},
 	"sight_dot": {"default": 0.15, "min": 0.0, "max": 1.0},

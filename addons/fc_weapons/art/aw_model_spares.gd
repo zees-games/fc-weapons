@@ -1,11 +1,9 @@
 class_name AwModelSpares
 extends RefCounted
 
-## Built weapon models waiting outside the tree, so an equip on another player's hand takes one instead of instantiating inside a frame
-## (pistol first equip 57-72 ms, smg 33 ms, arena-equip-hitch-1). Fresh copies of [method AwModelCache.instantiate], never used ones:
-## a model a hand has dressed, carved or fitted is freed, not returned, so nothing carries one hand's state to the next.
-## Filled under the loading cover by [method stock]; a path taken from is topped up again by [method pump], one build a frame,
-## only on frames the equip budget has not been spent.
+## Built weapon models waiting outside the tree, so an equip on another player's hand does not instantiate inside a frame
+## (first equip 33-72 ms). Always fresh copies: a model a hand has dressed, carved or fitted is freed, never returned.
+## Filled under the loading cover by [method stock]; [method pump] tops up one a frame, only if the equip budget is unspent.
 
 ## False builds at equip as before (the fallback for a suspect spare).
 static var enabled := true

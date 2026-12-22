@@ -108,13 +108,12 @@ static func apply(art: AwWeaponVisual, row: Dictionary) -> void:
 static func _missing(art: AwWeaponVisual, model: String) -> void:
 	if model != "" and not AwModelCache.late_pending():
 		fallbacks[String(art.id)] = model
-		push_warning("AwArtDress: model '%s' for weapon '%s' is not in the pack; the stand-in is drawn" % [model, art.id])
+		GSLog.warn(AwModelCache.CHANNEL, "weapon model is not in the pack; the stand-in is drawn", {"model": model, "weapon": String(art.id)})
 
 
-## The third-person look from the row: the hold off the grip, for a gun whose length behind the grip runs into the body
-## (`world_offset`, metres in the hand's frame) or that the carry holds nose-down (`world_rotation`, degrees), none being
-## the bare grip; the world scope; and `world_matte` (the metallic cap, -1 = the model's own) with its roughness floor,
-## specular cap and per-material tints.
+## The third-person look from the row: the hold off the grip for a gun whose stock runs into the body (`world_offset`, metres
+## in the hand's frame) or that the carry holds nose-down (`world_rotation`, degrees), none being the bare grip; the world
+## scope; and `world_matte` (metallic cap, -1 = the model's own) with its roughness floor, specular cap and material tints.
 static func _world(art: AwWeaponVisual, row: Dictionary) -> void:
 	art.world_offset = _vec(row.get("world_offset"), Vector3.ZERO)
 	art.world_rotation = _vec(row.get("world_rotation"), Vector3.ZERO)

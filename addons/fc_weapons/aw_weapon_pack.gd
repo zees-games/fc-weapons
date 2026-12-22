@@ -63,10 +63,9 @@ const SOUND_CLASSES := {
 	&"beamer": &"beam", &"charge_rifle": &"rail",
 }
 
-## Drawn kick per gun, over the pose's defaults (`view_*` keys of [constant AwWeaponPose.Tunables.KICK_PARAMS]); presentation only, the bullet's climb
-## is the ballistics' `recoil_*`. Heavy single shots climb high, shove back and turn the camera with a slower settle; automatics climb more on the gun
-## but give the camera a smaller share, because the camera already follows the bullets' own climb.
-## The most a sidearm's drawn gun climbs per shot, degrees (see the revolver row).
+## Drawn kick per gun over the pose defaults (`view_*` keys of [constant AwWeaponPose.Tunables.KICK_PARAMS]); presentation only,
+## the bullet's climb is `recoil_*`. Heavy singles climb high, shove back and settle slower; automatics give the camera less,
+## since it already follows the bullets. The sidearm climb cap is below (see the revolver row).
 const SIDEARM_KICK_MAX := 3.5
 ## The magnum's own cap: one heavy shot, seen, not a rake.
 const REVOLVER_KICK_MAX := 4.0
@@ -76,12 +75,9 @@ const REVOLVER_KICK_MAX := 4.0
 const AUTO_KICK_MAX := 3.0
 const VIEW_FEEL_AUTO := {&"view_kick_pitch": 10.0, &"view_kick_min": 2.5, &"view_kick_max": AUTO_KICK_MAX, &"view_camera_share": 0.12, &"view_kick_yaw": 1.0, &"view_kick_roll": 0.3}
 const VIEW_FEEL := {
-	## A sidearm is held out ahead of the eye with its bore running into the screen, so a pitch about the grip reads three times
-	## as steep: a 9 degree climb raked the revolver's barrel 25-45 degrees on screen in the real match (judge 2026-12-16).
-	## The drawn climb is capped at [constant SIDEARM_KICK_MAX] and the camera carries the weight of a heavy shot instead.
-	## At the 3.5 degree cap with a 0.016 m shove and a fast settle the magnum's shot read as no recoil at all (judge, rm5 2026-12-16):
-	## it climbs to [constant REVOLVER_KICK_MAX] (the suite's 4 degree cap, about 12 on screen), shoves back twice as
-	## far, settles slower so it is seen over several 60 fps frames, and the camera takes a bigger share.
+	# A sidearm's bore runs into the screen, so pitch about the grip reads about three times as steep: climb is capped at
+	# [constant SIDEARM_KICK_MAX] and the camera carries the weight. The magnum at that cap reads as no recoil, so it climbs to
+	# [constant REVOLVER_KICK_MAX] (the suite's cap), shoves twice as far, settles slower and gives the camera a bigger share.
 	&"revolver": {&"view_kick_pitch": 7.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.026, &"view_kick_back_max": 0.09, &"view_kick_response": 7.0, &"view_kick_min": REVOLVER_KICK_MAX, &"view_kick_min_back": 0.032, &"view_kick_max": REVOLVER_KICK_MAX, &"view_camera_share": 2.2},
 	&"derringer": {&"view_kick_pitch": 6.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.008, &"view_kick_back_max": 0.06, &"view_kick_response": 16.0, &"view_kick_max": SIDEARM_KICK_MAX, &"view_camera_share": 1.0},
 	&"pistol": {&"view_kick_max": SIDEARM_KICK_MAX},

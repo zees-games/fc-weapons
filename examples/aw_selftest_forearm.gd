@@ -1,10 +1,8 @@
 extends RefCounted
 
-## The suite's forearm section: the rigged arm drawn on the knife, as the first-person camera sees it. Judges read
-## the knife's forearm as one and a half to two times too long: the posed forearm was 3 hands long (wrist to middle
-## knuckle; a person's is about 2.5) and the hand was drawn at 60 percent of a rifle's, the knife's handle being thin. Built on a
-## stand-in skeleton with the arm file's bone positions (the file itself is the game's), posed by the view's own
-## reach. Reports through the suite's `_begin`, `_check` and `_end`.
+## Forearm section: the rigged arm drawn on the knife, as the first-person camera sees it, so the forearm does not read too
+## long (a person's is about 2.5 hands, wrist to middle knuckle). Built on a stand-in skeleton with the arm file's bone
+## positions (the file is the game's), posed by the view's own reach. Reports through `_begin`, `_check` and `_end`.
 
 const STEP := 0.02
 ## The first-person camera's vertical field of view (degrees) and the frame's aspect.

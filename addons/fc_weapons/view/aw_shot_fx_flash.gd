@@ -6,13 +6,9 @@ extends "aw_shot_fx_native.gd"
 ## Most effects alive at once, per carrier.
 const MAX_LIVE := 48
 
-## Each weapon class's flash and case, by [AwWeaponSound] class: `size` scales the flash (1 is a rifle's, 12 cm across), `light` its light, `petals` the crossed
-## streaks (a shotgun's fat four, a sniper's long two), `length` stretches them, `case` is the spent case's length and `dia` its diameter in metres, true to the cartridge (9x19, 7.62x39, 5.56x45, 7.62x51, 12 gauge), `hull` true for a shotgun's fat red one,
-## A shotgun's first-person flash adds `fan` petals splayed `fan_out` degrees off the bore all round the muzzle: the crossed petals lie along the
-## barrel, which a hip view sees end-on, so alone they foreshortened to the core's orange dot (judge 2026-12-16, "a single small disc"). `fp_across`
-## and `fp_length` lift that view's core and petal caps, `petal_life` and `petal_hold` keep the star whole for a frame or two at 60 fps.
-## `fp_up` is the first-person case's upward share of its throw (default 0.5 to 0.9; a belt-fed gun's go down).
-## `delay` seconds before it leaves: the cycle's rearmost point (AwViewModelState.CYCLE_WAIT + cycle_time * CYCLE_SPLIT[0], or for a lifted bolt CYCLE_WAIT + cycle_time * (_BOLT_ON + (_BOLT_DOWN_BY - _BOLT_ON) * (LIFT_SPLIT[0] + CYCLE_SPLIT[0] * (LIFT_SPLIT[1] - LIFT_SPLIT[0])))). A class not here is a rifle's; no `case` ejects nothing (a revolver, a launcher).
+## Each class's flash and case ([AwWeaponSound] class; unlisted = rifle's, no `case` ejects nothing): `size` (1 = 12 cm), `light`, `petals`, `length`, `case`/`dia` (true cartridge metres), `hull` (shotgun red). `fan`/`fan_out` splay petals off the bore
+## (crossed petals alone are seen end-on at the hip), `fp_across`/`fp_length`/`petal_life`/`petal_hold` keep the star, `fp_up` is the case's upward share, `delay` is when it leaves:
+## the cycle's rearmost point (AwViewModelState.CYCLE_WAIT + cycle_time * CYCLE_SPLIT[0]; lifted bolt: CYCLE_WAIT + cycle_time * (_BOLT_ON + (_BOLT_DOWN_BY - _BOLT_ON) * (LIFT_SPLIT[0] + CYCLE_SPLIT[0] * (LIFT_SPLIT[1] - LIFT_SPLIT[0])))).
 const FLASH := {
 	AwWeaponSound.LIGHT: {"size": 0.7, "light": 0.7, "petals": 2, "length": 0.9, "case": 0.019, "dia": 0.0099},
 	AwWeaponSound.SUPPRESSED: {"size": 0.3, "light": 0.15, "petals": 1, "length": 0.6, "case": 0.019, "dia": 0.0099},
@@ -70,16 +66,14 @@ var first_person_layer: int = 0
 const FIRST_PERSON_PETAL_WIDE := 0.08
 ## Strongest a first-person flash light is, before [member flash_light_scale]: a shotgun's. See [method _flash_light].
 const FIRST_PERSON_LIGHT_MAX := 3.3
-## Metres ahead of the muzzle a first-person flash light sits, in the fire it lights. Behind the muzzle it sat on a pistol's slide
-## and support hand (a light of 2.2 at 3 cm against a key light of 0.3): every shot frame washed the gun pale silver and the
-## next went back to dark (judge 2026-12-11, "the pistol's material pops between neighbours"). A long gun's receiver is far either way.
+## Metres ahead of the muzzle a first-person flash light sits, in the fire it lights. Behind it, it washes a pistol's slide
+## and hand pale on every shot frame and dark the next (material popping). A long gun's receiver is far either way.
 const FIRST_PERSON_LIGHT_AHEAD := 0.15
 ## Metres a first-person flash light reaches when it cannot be limited to the view layer.
 const FIRST_PERSON_LIGHT_REACH := 1.0
-## Metres a rifle-sized flash light reaches (times the flash's size), and its energy per size. At 4.5 m and 2.2 a rifle's
-## flash washed the whole underside of an overhang orange on every shot (judge 2026-12-16); a real flash lights a metre or two round the gun.
-## The largest a first-person ejected case is drawn, of its world size: the view model is drawn larger than the world and a hand's
-## width from the eye, so its case at the view model's 1.74 filled an eighth of the screen (real-match judge rm13, lmg D2).
+## Metres a rifle-sized flash light reaches (times flash size) and its energy per size: more washes overhangs orange; a real
+## flash lights a metre or two. The next constant caps a first-person case's size in world sizes: the view model's case, a
+## hand's width from the eye at 1.74, fills an eighth of the screen.
 const FP_CASE_SCALE_MAX := 0.6  # rm17 rifle D4: at 0.8 a rifle case read a finger wide at the bottom edge
 const FLASH_LIGHT_REACH := 1.8
 const FLASH_LIGHT_ENERGY := 1.4
@@ -156,8 +150,8 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 		if not first_person:
 			length = minf(length, 0.22 if weapon_class == AwWeaponSound.SNIPER else 0.14)
 		var width := 0.05 * size
-		# The length cap alone left a launcher's four petals 14 cm wide half a metre from the eye: together a disc a quarter of
-		# the screen across over its sight (judge 2026-12-11). A shotgun's 8 cm is the widest that still reads as streaks.
+		# The length cap alone leaves a launcher's four petals 14 cm wide half a metre from the eye, a disc a quarter of the
+		# screen over its sight. A shotgun's 8 cm is the widest that still reads as streaks.
 		if first_person:
 			width = minf(width, FIRST_PERSON_PETAL_WIDE)
 		var x := forward.cross(Vector3.UP if absf(forward.dot(Vector3.UP)) < 0.98 else Vector3.RIGHT).normalized()
@@ -228,9 +222,8 @@ func _fan_petals(petals: Array[MeshInstance3D], muzzle: Transform3D, forward: Ve
 ## would otherwise keep growing the pool; a shot past the cap draws no puff (the older ones still hang there).
 const MAX_MUZZLE_SMOKE := 4
 
-## The slow heavy guns whose first-person shot leaves smoke at the muzzle: their flash is one frame in a
-## second or more between shots, and a still or a 4 fps capture showed no shot at all (judge 2026-12-07).
-## The revolver (magnum) is one of them: its double-action pull left no flash or smoke in a capture (judge 2026-12-17).
+## The slow heavy guns (magnum included) whose first-person shot leaves muzzle smoke: one flash frame per second or more
+## between shots is missed, so a still or a 4 fps capture shows no shot at all.
 const SMOKE_CLASSES := [AwWeaponSound.SNIPER, AwWeaponSound.HEAVY, &"marksman", &"battle", AwWeaponSound.SHOTGUN,
 	AwWeaponSound.MAGNUM]
 
@@ -240,8 +233,7 @@ const SMOKE_CLASSES := [AwWeaponSound.SNIPER, AwWeaponSound.HEAVY, &"marksman", 
 func _muzzle_smoke(muzzle: Transform3D, weapon_class: StringName) -> void:
 	if not SMOKE_CLASSES.has(weapon_class) or first_person_flash_scale <= 0.0:
 		return
-	# Capped: the puffs outlive the flash, and uncapped they took quads the impacts' prewarm counted on
-	# (headless_shot_nodes built a node mid-fire, 2026-12-07).
+	# Capped: the puffs outlive the flash, and uncapped they take quads the impacts' prewarm counts on (node built mid-fire).
 	var puffs := 0
 	for fx in _live:
 		if fx.get("smoke", false):
@@ -298,7 +290,7 @@ func _flash_light(muzzle: Transform3D, size: float, profile: Dictionary, _parent
 			or _too_far(muzzle.origin, rules.light_distance):
 		return null
 	var energy := FLASH_LIGHT_ENERGY * size * float(profile["light"]) / maxf(0.01, float(profile["size"])) * flash_light_scale
-	# In first person the light sits a hand's width from the receiver: a launcher's 5.5 blew the whole gun out to cream (judge 2026-12-11).
+	# In first person the light sits a hand's width from the receiver: a launcher's 5.5 blows the whole gun out to cream.
 	if first_person:
 		energy = minf(energy, FIRST_PERSON_LIGHT_MAX * flash_light_scale)
 	var forward := -muzzle.basis.z.normalized()
@@ -323,11 +315,9 @@ func _flash_light(muzzle: Transform3D, size: float, profile: Dictionary, _parent
 	return light
 
 
-## Where another shooter's flash light may go, or null for none. The light casts no shadow, so it lights whatever is in
-## its reach, walls or not: a muzzle pushed past a wall (the gun is longer than the body is wide) lit the far room, and
-## one behind a wall lit the near side of it. So the light is pulled back to the shooter's side of a wall between the
-## gun's [constant LIGHT_GUN_LENGTH] behind the muzzle and the muzzle, and dropped when a wall stands between the camera
-## and it. Only a [StaticBody3D] (walls, doors, props) counts: bodies and ragdolls never hide it.
+## Where another shooter's flash light may go, or null. It casts no shadow, so it is pulled back to the shooter's side of a wall
+## crossed between [constant LIGHT_GUN_LENGTH] behind the muzzle and the muzzle, and dropped if a wall stands between camera
+## and it. Only a [StaticBody3D] counts: bodies and ragdolls never hide it.
 func _light_seen(muzzle: Transform3D, at: Vector3) -> Variant:
 	var viewport := get_viewport() if is_inside_tree() else null  # perf-lint: allow singleton_lookup once per lit remote shot, capped by cl_shotfx_remote_lights
 	var world := viewport.find_world_3d() if viewport != null else null
@@ -372,18 +362,16 @@ const CLASS_CATEGORY := {
 	&"battle": "dmr", &"marksman": "dmr", &"lmg": "lmg", &"autoshot": "shotgun", &"grenade": "carbine", &"rail": "rifle",
 }
 
-## First-person pack flash size on top of the gs-fx category's, for the classes whose category size undersells them
-## (a revolver's "magnum" and the heavy guns' "lmg"/"dmr" are all MEDIUM, a rifle's): a free scale, no other art.
-## A launcher is shrunk instead: its grown flash covered the sight (judge 2026-12-11), and at a rifle's size its muzzle, a hand's width
-## from the eye at the hip, drew a white disc 600 px across over the viewmodel (judge 2026-12-14). A rocket leaves with little fire at the
-## muzzle and a grenade's low-pressure shot flashes less than a rifle.
+## First-person pack flash size over the gs-fx category's, where that undersells ("magnum", "lmg", "dmr" are MEDIUM like a
+## rifle): a free scale, no other art. A launcher is shrunk: a grown flash covers the sight and draws a 600 px white disc at
+## the hip; rockets and grenades show little muzzle fire.
 const PACK_GROW := {
 	AwWeaponSound.MAGNUM: 1.35, AwWeaponSound.HEAVY: 1.35, AwWeaponSound.MINIGUN: 1.4,
 	AwWeaponSound.SNIPER: 2.2, &"battle": 1.25, &"marksman": 1.3, &"lmg": 1.3, &"derringer": 1.2,
 	AwWeaponSound.LAUNCHER: 0.45, &"grenade": 0.55,
 }
 
-## Scale of a pack flash seen from outside: gs-fx's art is sized for a view model, and at 1 it ran as long as a carrier's torso (judge 2026-12-15).
+## Scale of a pack flash seen from outside: gs-fx art is sized for a view model, and at 1 it is as long as a carrier's torso.
 const THIRD_PERSON_PACK_SCALE := 0.45
 
 ## The Binbun flash materials a first-person flash was given, by the shared original: see [method _unfade].

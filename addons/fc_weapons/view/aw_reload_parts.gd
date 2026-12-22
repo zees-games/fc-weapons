@@ -138,9 +138,8 @@ static func _grenade(live: bool) -> Node3D:
 	return root
 
 
-## The 40 mm grenade as it flies, along its own +Y: only the projectile leaves the case, and it reads round from any
-## side. The live round's flat-ended case and body drew as a small cube in flight (weapon-polish judge, 2026-12-14).
-## An olive ball body (6 cm, a little longer than wide) with the yellow band and a darker nose cap.
+## The 40 mm grenade as it flies, along its own +Y: only the projectile leaves the case, and it reads round from any side
+## (a flat-ended cased round draws as a small cube). An olive ball body (6 cm, a little longer than wide), yellow band, dark cap.
 static func _grenade_shot() -> Node3D:
 	var root := Node3D.new()
 	root.name = "GrenadeShot"

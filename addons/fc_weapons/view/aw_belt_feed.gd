@@ -76,9 +76,8 @@ func _place() -> void:
 static func _round_mesh() -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	# (height, radius) profiles, base to tip; each is a lathe turned SIDES times, flat-shaded along the profile only.
-	# 7.62x51 mm NATO, the M60's round: a 51 mm case (rim and body about 12 mm across, shoulder 40 mm up) and a bullet
-	# standing 20 mm out of its neck, 71 mm overall. The 37.5 mm case before read as an intermediate round in a rifle-calibre
-	# belt (FC judge, LMG round, #22229).
+	# 7.62x51 mm NATO, the M60's round: a 51 mm case (about 12 mm across, shoulder 40 mm up) and a bullet 20 mm out of its
+	# neck, 71 mm overall. A shorter case reads as an intermediate round in a rifle-calibre belt.
 	var case_profile: Array[Vector2] = [
 		Vector2(-0.031, 0.0), Vector2(-0.031, 0.0060), Vector2(-0.0293, 0.0060), Vector2(-0.0293, 0.0051),
 		Vector2(-0.0275, 0.0051), Vector2(-0.0275, 0.0059), Vector2(0.0086, 0.0054), Vector2(0.0120, 0.0044),

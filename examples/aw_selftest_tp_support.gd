@@ -8,7 +8,7 @@ const STEP := 1.0 / 60.0
 const REACH := 0.06
 const CHOKE := 0.25
 const FRAMES := 60
-## Sidearms held two-handed in third person: the pistol one-handed read as a stray hand off the gun (FC judge 2026-12-15).
+## Sidearms are held two-handed in third person: a one-handed pistol reads as a stray hand off the gun.
 const TWO_HANDED := [&"pistol"]
 
 var _checks := 0

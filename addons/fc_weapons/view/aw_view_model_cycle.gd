@@ -8,19 +8,13 @@ const CYCLE_CANT_DEGREES := 20.0
 ## Where the gun is brought, in the view's space, at the middle of a lifted bolt's stroke: nearer the eye and a little in, so the
 ## receiver and the handle fill enough of the frame to read lifting, drawing back, pushing home and turning down (FC judge D4).
 const CYCLE_PRESENT := Vector3(-0.14, 0.07, 0.34)
-## A pump's rack: the gun is brought a little nearer and lower while the fore-end runs back, never rolled or tilted (PUMP_YAW_DEG turns it sideways).
-## Every roll or tilt tried (14, 22, 30 degrees of roll, 12-30 of tilt; FC judge rm11-rm14 shotgun D1/D4/D5) either hid the stroke
-## or, summed with the shot's kick, read in the real match as the gun flung about 40 degrees up for two frames (rm14 shotgun D1).
-## Brought nearer and down, the fore-end and the glove on it slide down and out across the frame; game examples/viewarms_pump.gd
-## measures that travel and bounds the barrel's turn. rm15 shotgun D4 (no stroke seen at 4 fps): moved more across and down the screen, less along the eye.
-## rm16 shotgun D1/D2: at (-0.14, -0.17, 0.02), held for the whole cycle, the gun read as a second, toy-sized pose pitched up at the
-## bottom centre and the stroke itself still went unseen (D9). Now a smaller dip, down and out the way the fore-end slides (not across it), only while the fore-end is back (rm17: further out, see PUMP_YAW_DEG).
+## A pump's rack: the gun dips a little, down and out the way the fore-end slides, only while it is back, so the fore-end and
+## glove travel across the frame. Never rolled or tilted: that hides the stroke or, summed with the kick, reads as the gun
+## flung 40 degrees up. A deep dip held all cycle reads as a second toy-sized pose. See viewarms_pump and PUMP_YAW_DEG.
 const PUMP_PRESENT := Vector3(0.08, -0.07, 0.03)
-## rm17 shotgun D4 (no pump seen): the dip (0.03, -0.09, 0.03) alone moved the fore-end 14% of the screen, under the 18% a 4 fps
-## frame catches. The dip now goes further out to the gun's side, and the rack turns the gun this far sideways about its grip, muzzle
-## out to the gun's side, while the fore-end is back: fore-end 18%, glove 22%, grip 18%, barrel 11 degrees (viewarms_pump). The view
-## model's depth stretch nearly doubles a yaw on screen: at 9 degrees the barrel turned 17 (at most 12); turned toward the middle it
-## cancelled the slide. A yaw never lifts the muzzle (the fling of rm13/rm14 was pitch and roll).
+## The dip alone moves the fore-end under the 18% of screen a 4 fps frame catches, so the rack also yaws the muzzle out to the
+## gun's side while the fore-end is back (fore-end 18%, barrel 11 degrees). The depth stretch nearly doubles a yaw on screen,
+## and a yaw toward the middle cancels the slide; a yaw never lifts the muzzle (the fling is pitch and roll).
 const PUMP_YAW_DEG := -6.0
 
 
@@ -84,10 +78,9 @@ func _end_cycle() -> void:
 	_bolt_w = 0.0
 
 
-## Draws the art's [member AwWeaponVisual.bolt_node] [param back] (0 rest, 1 fully charged) of [member AwWeaponVisual.bolt_travel]
-## along [member AwWeaponVisual.bolt_axis] toward the stock, turned [param lift] (0 to 1, below 0: up whenever it is back) of
-## [member AwWeaponVisual.bolt_lift] about [member AwWeaponVisual.bolt_pivot]. The rest transform is kept on the node the first time
-## it moves, so a sequence cut short puts it back. How the handle moved, in the holder's space, is left in [member _cycle_shift].
+## Draws [member AwWeaponVisual.bolt_node] [param back] (0..1) of [member AwWeaponVisual.bolt_travel] toward the stock, turned
+## [param lift] (0..1; below 0: up whenever back) of [member AwWeaponVisual.bolt_lift] about [member AwWeaponVisual.bolt_pivot].
+## The rest transform is kept on first move, so a cut-short sequence restores it. The handle's motion goes to [member _cycle_shift].
 func _set_bolt(back: float, lift: float = -1.0) -> void:
 	if _art == null or _art.bolt_node == &"" or _art.bolt_travel <= 0.0 or not is_instance_valid(_weapon):
 		return

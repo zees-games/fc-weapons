@@ -30,10 +30,9 @@ const BAKED_GLASS: Array[String] = ["Glass"]
 static var _materials: Dictionary = {}
 
 
-## The housing is the scope tube: the model's own scope body would poke out beside it as a second scope, so it is hidden.
-## A model whose scope is part of one mesh names its glass's materials in the style's `baked_glass` (default [constant BAKED_GLASS]);
-## those surfaces are drawn with a clear material: the housing's open eye end looked down the Rail Rifle's translucent glass,
-## a light-blue ring round the overlay's lens.
+## The housing is the scope tube, so the model's own scope body is hidden. A one-mesh model names its glass materials in the
+## style's `baked_glass` (default [constant BAKED_GLASS]); those surfaces are drawn clear, else the open eye end looks down
+## translucent glass as a light-blue ring round the overlay's lens.
 static func hide_baked_body(holder: Node, style: Dictionary = {}) -> void:  # perf-lint: allow untyped_array the scope style row is a mixed art dictionary
 	var body := holder.find_child("scope", true, false) as Node3D
 	if body != null:
@@ -178,8 +177,8 @@ static func _material(lip: bool) -> StandardMaterial3D:
 	return material
 
 
-## A third-person housing's finish (`housing_matte`): dark matte paint, no metal. Seen at range under an open sky the anodised
-## body's sheen read as a saturated blue tube (FC carry judge 2026-12-07); a matte body stays the dark grey of the gun.
+## A third-person housing's finish (`housing_matte`): dark matte paint, no metal. Anodised sheen under an open sky reads as a
+## saturated blue tube; matte stays the gun's dark grey.
 static func _matte() -> StandardMaterial3D:
 	if _materials.has("matte"):
 		return _materials["matte"]

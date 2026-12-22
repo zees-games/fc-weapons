@@ -3,18 +3,9 @@ extends Node3D
 
 ## Authored motion keys of AwWorldModel, split out for file size.
 
-# --- Authored motion ----------------------------------------------------------
-#
-# [b]A swing and a throw are keys here too, for the view model's reason[/b] ([AwWeaponPose]'s
-# SWING_KEYS): a melee weapon has no recoil, so a watcher saw somebody's knife ride the arm's
-# slash rigid in the hand, pointing where the held-gun pose points, and a grenade thrown from a
-# hand that never moved. Each key is [t, position in metres, rotation in degrees (pitch up,
-# yaw left, roll counter-clockwise)] in the hand's frame (-Z the way the person faces, +Y up),
-# turned about the grip, on top of [method AwWeaponVisual.world_transform], read through
-# [method AwWeaponPose.sample_keys]. [b]Not the view model's keys[/b]: those are in the camera's
-# frame at the view model's scale, and the arm under this one already moves (the person's
-# slash overlay), so these are the wrist's share only: cocked back as the arm comes up, cut
-# through as it comes down, followed through and back.
+# Authored motion: swings and throws are keys, as in the view model, else a melee weapon rides the arm rigid. Each key
+# is [t, position (m), rotation (deg: pitch up, yaw left, roll ccw)] in the hand frame, about the grip, on top of
+# [method AwWeaponVisual.world_transform]. Wrist share only: the arm already moves (the person's slash overlay).
 
 ## A melee swing, timed to the person's slash overlay (the arm is up at about 0.12 s and through
 ## by 0.3 s at the rate the family plays it).
@@ -29,14 +20,9 @@ const SWING_KEYS := [
 
 const SWING_SECONDS := 0.5
 
-## A throw: the wrist cocked back as the arm swings forward, flicked through, and the weapon gone
-## from [constant THROW_RELEASE] (the projectile is the game's, and a grenade still in the hand
-## beside it is two grenades) until it is back in the hand at [constant THROW_BACK]. The arm is
-## the person's: a thrown weapon is held with empty-handed arms, which have no throw of their
-## own, so [method throw] asks the person it hangs from for the slash overlay (see
-## [method _person]): up past the head and over, an overhand throw's path. Without an arm under
-## it a grenade moved by keys alone floated away from a hand that stayed where it was, and the
-## punch overlay punches with the other hand.
+## A throw: wrist cocked back, flicked through, weapon hidden from [constant THROW_RELEASE] (the projectile is the game's)
+## until [constant THROW_BACK]. The arm is the person's: [method throw] asks them for the slash overlay (overhand path,
+## see [method _person]), since keys alone float the grenade away from a still hand and a punch uses the other hand.
 const THROW_KEYS := [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
 	[0.20, Vector3(0.0, 0.03, 0.05), Vector3(55.0, 0.0, -8.0)],
@@ -52,13 +38,9 @@ const THROW_SECONDS := 0.55
 const THROW_RELEASE := 0.36
 const THROW_BACK := 0.9
 
-## A grenade's throw (a thrown-pose weapon, [constant AwWeaponArtTable.POSE_THROWN]): the grenade
-## leaves on the button's release, the projectile with it, so the arm is the person's knife-throw
-## release ([method throw] asks for `throw_release()`, a whip forward from the shoulder) and the
-## grenade is gone from [constant LOB_RELEASE], a few frames in, while the hand is still ahead of the
-## head. It comes back at [constant LOB_BACK] once the arm has dropped, grown in from
-## [constant LOB_BACK_SCALE] and risen from below the hand over the last keys: the next grenade out of
-## the pouch, not the same one snapping back into a hand at the hip (a judged pop).
+## A grenade's throw ([constant AwWeaponArtTable.POSE_THROWN]): it leaves on button release with the person's
+## `throw_release()` whip, hidden from [constant LOB_RELEASE] while the hand is ahead of the head, and returns at
+## [constant LOB_BACK] grown from [constant LOB_BACK_SCALE] and risen from below, so it never pops back in at the hip.
 const LOB_KEYS := [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
 	[0.12, Vector3(0.0, 0.01, -0.03), Vector3(-25.0, 0.0, 0.0)],

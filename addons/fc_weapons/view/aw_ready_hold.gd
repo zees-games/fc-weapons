@@ -1,10 +1,9 @@
 class_name AwReadyHold
 extends RefCounted
 
-## The hold a one-handed blade rests in, so it is not a prototype's stick held straight up: the point tipped forward and
-## in, the wrist rolled a little, and a livelier idle than a gun's (a hand with only a knife in it is never dead still).
-## Added to the pose by [AwWeaponPose] through its tunables, weighted by an eased draw, so drawing, sprinting and aiming
-## blend into and out of it and nothing snaps. Guns and throwables are left where their rows put them.
+## The hold a one-handed blade rests in (not a stick held upright): point tipped forward and in, wrist rolled, livelier idle.
+## [AwWeaponPose] adds it through its tunables, weighted by an eased draw, so draw, sprint and aim blend without snapping.
+## Guns and throwables stay where their rows put them.
 
 ## How quickly the hold is taken up after a draw, per second.
 const EASE_RATE := 3.0

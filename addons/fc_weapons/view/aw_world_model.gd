@@ -289,11 +289,9 @@ func on_fired_at(recoil: Vector2, kind: int, eye: Vector3, aim: Vector3) -> void
 ## The carrier's eye and aim for the next shot's effects ([method AwWorldModel.on_fired_at]); a zero aim draws along the barrel.
 var _shot_eye := Vector3.ZERO
 var _shot_aim := Vector3.ZERO
-## Metres the drawn muzzle may sit from the carrier's eye and still start the shot: anywhere a carried gun is, from the
-## shoulder to the thigh. Further (a model not yet placed, a hand mid swap at the origin) the shot starts
-## [member aim_muzzle_ahead] out along the aim from the eye instead. At 0.45 m off the aim line, a gun carried low or a
-## pump shotgun's kicked muzzle started its tracer from ahead of the eye, and outside views saw it come out of the air
-## above the gun and climb (FC judge, SMG and shotgun outside views, #22266).
+## Metres the drawn muzzle may sit from the carrier's eye and still start the shot (shoulder to thigh). Further (an unplaced
+## model, a hand mid swap at the origin) the shot starts [member aim_muzzle_ahead] out along the aim from the eye instead.
+## Too tight a limit (0.45 m off the aim line) makes low or kicked guns' tracers start in the air above them.
 @export_range(0.0, 5.0, 0.01) var aim_muzzle_reach: float = 1.6
 ## Metres ahead of the eye a shot drawn from the aim starts when the drawn muzzle is too far from the eye.
 @export_range(0.0, 2.0, 0.01) var aim_muzzle_ahead: float = 0.55
@@ -302,10 +300,9 @@ var _shot_aim := Vector3.ZERO
 @export_range(1.0, 200.0, 0.5) var aim_converge: float = 25.0
 
 
-## Where a shot's flash and tracer start and which way they fly (-Z): the barrel's muzzle and direction, or with an aim set
-## ([method AwWorldModel.on_fired_at]) from the drawn muzzle toward [member aim_converge] out along that aim (from ahead of
-## the eye when the muzzle is further than [member aim_muzzle_reach] from it).
-## A remote gun carried low pointed its barrel at the floor and drew every tracer and flash glow there (FC judge, SMG floor glow).
+## Where a shot's flash and tracer start and fly (-Z): the muzzle and barrel, or with an aim set ([method AwWorldModel.on_fired_at])
+## from the drawn muzzle toward [member aim_converge] along it (from ahead of the eye past [member aim_muzzle_reach]).
+## Else a gun carried low draws every tracer and glow into the floor.
 func shot_transform() -> Transform3D:
 	var muzzle := muzzle_transform()
 	if _shot_aim.is_zero_approx():
@@ -313,10 +310,9 @@ func shot_transform() -> Transform3D:
 	var aim := _shot_aim.normalized()
 	var from := muzzle.origin
 	var dir := aim
-	# Placed or not is the grip's question, not the muzzle's: a long gun carried at the hip has its muzzle a metre and more from the
-	# eye while it is drawn exactly there, and the test on the muzzle sent that flash and tracer to a point ahead of the head (FC judge
-	# rm14, LMG D3: "flash at head height left of the helmet while the gun is held at the hip"). A hand mid swap at the origin is
-	# far from the eye at the grip as well.
+	# Placed or not is judged at the grip, not the muzzle: a long hip-held gun's muzzle is over a metre from the eye while
+	# drawn right there, and testing it puts flash and tracer ahead of the head. A hand mid swap at the origin is far at
+	# the grip too.
 	var grip := _holder.global_position if _holder != null and _holder.is_inside_tree() else from
 	if not from.is_finite() or not grip.is_finite() or grip.distance_to(_shot_eye) > aim_muzzle_reach:
 		from = _shot_eye + aim * aim_muzzle_ahead

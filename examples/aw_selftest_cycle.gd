@@ -218,9 +218,9 @@ func _string_of_shots(id: StringName, defs: Array) -> Dictionary:
 	return {"interval": interval, "travel": travel, "idle": idle}
 
 
-## How much further across the bore than at rest any loose bit of [param id]'s cycling part (its pieces joined within SEAT_GAP)
-## gets from the gun's fixed parts over one shot's cycle (20 Hz). The owner's 2026-12-17 footage: the marksman's trigger, cut
-## into its bolt node, swung off the rifle with the handle.
+## How much further across the bore than at rest any loose bit of [param id]'s cycling part (pieces joined within SEAT_GAP)
+## gets from the gun's fixed parts over one shot's cycle (20 Hz): catches a trigger cut into the bolt node swinging off the
+## rifle with the handle.
 func _part_adrift(id: StringName) -> String:
 	var view := AwViewModel.new()
 	view.show_arms = false
@@ -481,10 +481,9 @@ static func _by_text(a: StringName, b: StringName) -> bool:
 	return String(a) < String(b)
 
 
-## The real match samples the view about every third of a second (FC judge rm11, shotgun D2: the pump stroke ran in the lab
-## and was never seen in the match): at the shotgun's own 0.8 s interval, sampled every 20 frames from any start phase, the
-## fore-end must read racked (most of its travel) in at least two samples; and the pump draws in its own fore-end colour, not
-## the gun's dark texture it vanished against (D4).
+## The real match samples the view about every third of a second: at the shotgun's own 0.8 s interval, sampled every 20
+## frames from any start phase, the fore-end must read racked (most of its travel) in at least two samples; and the pump
+## draws in its own fore-end colour, not the gun's dark texture it vanishes against.
 func _check_pump_legible() -> void:
 	var worst := 99
 	var twice := 0

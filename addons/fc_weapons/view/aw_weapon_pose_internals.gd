@@ -15,11 +15,9 @@ func _advance_sway(step: float, look_delta: Vector2) -> void:
 	rate.y = clampf(rate.y, -1.0, 1.0)
 
 	var scale := tunables.sway_amount * maxf(0.1, weight) * maxf(0.0, feel)
-	# The weapon lags the turn, so turning right leaves it behind on the left. Yaw is
-	# positive to the LEFT (the controller's Basis(UP, yaw)), so a right turn is a negative
-	# rate and the lag is that same sign on X: this was negated, and the contact sheet's
-	# "turning right" frame showed the gun leading the turn. Pitch is up-positive, so a look
-	# up leaves the weapon low: negated.
+	# The weapon lags the turn, so a right turn leaves it behind on the left. Yaw is positive LEFT (Basis(UP, yaw)), so a
+	# right turn is a negative rate and the lag keeps that sign on X. Pitch is up-positive, so a look up leaves it low:
+	# negated.
 	var target := Vector2(rate.x * scale, -rate.y * scale)
 
 	var follow := _smoothing(step, tunables.sway_response)
@@ -80,12 +78,9 @@ func _bob_offset() -> Vector3:
 	var scale := tunables.bob_amount * _bob_amount * maxf(0.1, weight) * maxf(0.0, feel)
 	scale *= lerpf(1.0, tunables.sprint_bob, _sprint * (1.0 - _aim))
 
-	# A figure of eight: the lateral term runs at half the vertical's frequency, which
-	# is what a walk cycle does — two footfalls per left-right sway.
-	#
-	# [b]sin squared, not |sin|.[/b] |sin| has the same period and a corner at every footfall:
-	# the weapon's vertical speed reverses in one frame, which at 144 fps is a 5 mm jolt per
-	# step, found by the suite's jolt check. sin squared turns over smoothly.
+	# A figure of eight: the lateral term at half the vertical's frequency, two footfalls per sway.
+	# [b]sin squared, not |sin|[/b]: |sin| has a corner at every footfall, so the vertical speed reverses in one frame
+	# (a 5 mm jolt per step at 144 fps).
 	var s := sin(phase)
 	return Vector3(
 		sin(phase * 0.5) * scale * tunables.bob_lateral,
@@ -94,17 +89,9 @@ func _bob_offset() -> Vector3:
 	)
 
 
-## The recoil spring, critically damped and solved exactly.
-##
-## [b]Exactly, not integrated, and both integrators were tried.[/b] Explicit Euler adds
-## energy at every step, so a spring that should settle grows until the weapon is flying
-## around the screen — a few seconds of held automatic fire before it shows, and it looks
-## like tuning rather than integration. Semi-implicit Euler fixed that and replaced it with
-## two quieter faults at this stiffness: it is only stable while w * dt stays under about
-## 2, which a 10 fps frame is not, and under critical damping it bleeds about a third of
-## every kick away in the first step, so the climb asked for was never the climb drawn.
-## A critically damped spring has a closed form, and the closed form has neither fault at
-## any frame time.
+## The recoil spring, critically damped and solved in closed form, not integrated: explicit Euler adds energy until the
+## gun flies around, semi-implicit is unstable past w * dt of about 2 (a 10 fps frame) and bleeds a third of each kick
+## in the first step. The closed form has neither fault at any frame time.
 func _advance_kick(step: float) -> void:
 	var omega := _omega()
 
@@ -181,11 +168,8 @@ func _advance_landing(step: float) -> void:
 	)
 
 
-## Frame-rate independent exponential smoothing.
-##
-## [b]`1 - exp(-rate * dt)`, not `rate * dt`.[/b] The linear form is the one everybody
-## writes and it is a different amount of smoothing at 60 fps and at 144, so a weapon
-## tuned on one machine sways visibly differently on another.
+## Frame-rate independent exponential smoothing: [b]`1 - exp(-rate * dt)`, not `rate * dt`[/b], which smooths differently
+## at 60 and 144 fps.
 static func _smoothing(step: float, rate: float) -> float:
 	return 1.0 - exp(-maxf(0.0, rate) * step)
 

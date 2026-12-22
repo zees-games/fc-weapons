@@ -1,9 +1,8 @@
 extends RefCounted
 
-## The suite's arm slimming section: the rigged arm's sleeve is squeezed toward its bone line by
-## aw_arm_slim.gd's factors (a cone twice the fist's width read as a pole in first person), the
-## glove is left alone, and the result is cached per source mesh. Built on a three-bone stand-in,
-## since the arm file itself is the game's. Reports through the suite's `_begin`, `_check` and `_end`.
+## The suite's arm slimming section: the sleeve is squeezed toward its bone line by aw_arm_slim.gd's factors (a fat cone
+## reads as a pole in first person), the glove left alone, cached per mesh. Built on a three-bone stand-in, since the arm
+## file is the game's. Reports through the suite's `_begin`, `_check` and `_end`.
 
 const ArmSlim := preload("res://addons/fc_weapons/view/aw_arm_slim.gd")
 

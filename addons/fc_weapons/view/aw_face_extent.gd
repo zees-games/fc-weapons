@@ -1,8 +1,7 @@
 extends RefCounted
 
-## How far a mesh's corners reach along a direction, read with engine-side work instead of a script loop over every corner:
-## the corners are mapped to their dot with the direction (the same float products a script `p.dot(d)` makes) and sorted natively.
-## The corners come from gs-weapon's `IronSight.faces_of` (deindexed natively since gs-weapon 62).
+## How far a mesh's corners reach along a direction, engine-side rather than a script loop: corners map to their dot with it
+## (the same float products as `p.dot(d)`) and sort natively. Corners come from gs-weapon's `IronSight.faces_of`.
 ## No `class_name`: preloaded by path.
 
 

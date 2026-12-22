@@ -1,24 +1,16 @@
 class_name AwWeaponFinish
 extends RefCounted
 
-## What a gun's surfaces are made of, told apart: bare metal, polymer, wood and glass shade
-## differently under the same light, which is most of what keeps a low-poly gun from reading as
-## a box. The imported materials carry only a flat colour and a roughness of 0.75, so every
-## surface of every gun was one dull plastic; this sets metallic and roughness per material
-## name ("Metal", "DarkMetal", "Black", "Wood", "Glass", "Green"...), and leaves a material it
-## does not recognise (a Kenney colormap, a launcher's texture) exactly as imported.
-##
-## [b]No texture file is added.[/b] Factors, plus [method grain]'s noise generated at run time, so nothing here needs to
-## survive pack delivery.
-## Every amount is an exported field on [AwViewModel] (`finish_*`), handed in as arguments.
+## Tells a gun's surfaces apart (metal, polymer, wood, glass): imports are flat colour at roughness 0.75, so this sets metallic
+## and roughness by material name, leaving unknown ones as imported. No texture file: factors plus [method grain]'s runtime
+## noise survive pack delivery. Every amount is an exported `finish_*` field on [AwViewModel], passed as arguments.
 
 const METAL := &"metal"
 const POLYMER := &"polymer"
 const WOOD := &"wood"
 const GLASS := &"glass"
-## A material the finish does not know by name that carries its own metal map (a scanned or painted model's one texture
-## set). Its metallic factor scales the map: left at the import's 1.0 a bright map clipped to white chrome in the sun (the
-## revolver, the pistol's slide) and a dark one mirrored the sky as flat navy (the grenade launcher; FC judge 2026-12-12).
+## A material unknown by name that carries its own metal map (one texture set). The metallic factor scales the map: at 1.0 a
+## bright map clips to white chrome in the sun and a dark one mirrors the sky as flat navy.
 const MAPPED := &"mapped"
 ## The roughness a mapped material is drawn with, its own roughness map dropped. The engine multiplies the factor into the
 ## map, so no factor can lift a map's glossy texels: the revolver's dips to 0.09 across the cylinder and drew it as mirror
@@ -59,11 +51,8 @@ static func kind_of(material_name: String) -> StringName:
 	return &""
 
 
-## Sets [param material] up for its kind. True when it changed anything.
-##
-## [param metal_amount] is the metallic factor of bare metal, and the three roughnesses are
-## each kind's. A metal with no environment to reflect looks black, so the metallic factor is
-## kept modest and the albedo lifted a little ([param lift], 1 = as authored).
+## Sets [param material] up for its kind; true when changed. [param metal_amount] is bare metal's metallic factor, the three
+## roughnesses each kind's. With no environment a metal looks black, so metallic is modest and albedo lifted by [param lift].
 static func apply(
 	material: BaseMaterial3D, metal_amount: float, metal_rough: float,
 	polymer_rough: float, wood_rough: float, lift: float
@@ -120,11 +109,9 @@ const GRAIN_FREQUENCY := 0.06
 const POLYMER_GRAIN := 0.6
 
 
-## Breaks up a flat-coloured metal or wood surface: the finish only set factors, so a receiver read as one even grey
-## plate with a single highlight (FC judge, item 4 "weapon material flat"). [param amount] (0 = none) is how far the
-## roughness dips below the factor and the normal map's strength; [param scale] is how many times the grain repeats per
-## model unit. Laid on in the model's own space (triplanar), as these imported surfaces carry no usable UVs, and only on
-## a material with no base texture of its own, because triplanar mapping moves every UV1 texture. True when it changed it.
+## Breaks up a flat metal or wood surface (else one even grey plate). [param amount] (0 = none): roughness dip and normal
+## strength; [param scale]: repeats per model unit. Triplanar (no usable UVs), so only on a material without a base texture,
+## since triplanar moves every UV1 texture. True when changed.
 static func grain(material: BaseMaterial3D, amount: float, scale: float) -> bool:
 	if amount <= 0.0 or material.albedo_texture != null or material.roughness_texture != null or material.normal_enabled:
 		return false
@@ -199,11 +186,9 @@ const DETAIL_WEAR := Color(0.46, 0.45, 0.42)
 const WOOD_STRETCH := 12.0
 
 
-## Lays a fine detail layer on a finished surface in the model's own space: pitting and scratches as a detail normal map,
-## and grime and worn-steel scratches mixed into the base colour, through the second UV set (triplanar), so a part's own texture, UVs and normal map
-## are kept. The judged guns drew as flat-shaded slabs with every surface one even sheen (FC judge rm14). [param amount]
-## (0 = none) is the layer's weight (the engine blends the detail normal over the baked one by it); [param scale] is how
-## many times it repeats per model unit. Glass and an unknown material (a Kenney colormap) are left. True when laid.
+## Lays detail on a finished surface via triplanar UV2 (the part's texture and normal map are kept): pitting and scratch
+## normals, grime in the base colour, so surfaces are not flat slabs. [param amount] (0 = none) is the layer's weight,
+## [param scale] repeats per model unit. Glass and unknown materials are left. True when laid.
 static func detail(material: BaseMaterial3D, amount: float, scale: float) -> bool:
 	if amount <= 0.0:
 		return false

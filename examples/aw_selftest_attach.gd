@@ -18,8 +18,7 @@ const SECTION_TIMEOUT_SEC := 120
 
 
 ## A row's third-person hold off the grip: a launcher forward and level, a gun without one on the bare grip. The tube's lift
-## is the game's shoulder carry's (its style turns), not the row's: a row tipped 20 degrees up stood the quad launcher, whose
-## row has none, 20 degrees nose down in the same carry (FC judge, launcher, 2026-12-17).
+## is the game's shoulder carry's, not the row's: a row tipped up stands a launcher without a row nose down in that carry.
 func _world_holds() -> void:
 	var tube := AwWeaponVisual.new()
 	AwArtDress.apply(tube, AwWeaponArt.row_of(&"launcher"))
@@ -121,7 +120,7 @@ func _optic_lines(gun: Node3D, art: AwWeaponVisual, rifle: GSWeaponDef) -> void:
 	_check("every optic's sight line runs along the bore, not skewed by its lens (%s)" % [", ".join(skew)], skew.is_empty())
 
 
-## A sidearm's red dot is a compact sight, not a tube half the slide long (the 2026-12-06 pistol judge read a rifle scope on a handgun).
+## A sidearm's red dot is a compact sight, not a tube half the slide long (that reads as a rifle scope on a handgun).
 func _sidearm_optic(pistol: GSWeaponDef) -> void:
 	var pistol_art := AwWeaponVisual.new()
 	AwArtDress.apply(pistol_art, AwWeaponArt.row_of(&"pistol"))
@@ -203,7 +202,7 @@ func _mounts_valid(defs: Array[GSWeaponDef], cat: GSWeaponAttachments) -> void:
 
 
 ## [param id]'s model merged ([method AwModelCache.instantiate_merged]) against the plain one: fewer draws (surfaces), the same
-## triangles, the glass and reticle still found by name.
+## triangles, the glass and reticle still present by name.
 func _merge_ok(id: StringName) -> bool:
 	var path := str(AwAttachmentArt.of(id).get("path", ""))
 	var plain := AwModelCache.instantiate(path)

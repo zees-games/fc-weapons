@@ -1,8 +1,8 @@
 extends RefCounted
 
-## The knife swing's shape (FC knife judges D5 "hold flip", 2026-12-05, and the 60 fps burst judge, 2026-12-18:
-## a 40 degree wrist tilt as slow as its recovery, a one-frame pop, the hand under the bottom edge); split out of
-## aw_selftest.gd for file size. Reports through the suite's `_check`, inside the section that calls it.
+## The knife swing's shape: no hold flip, no wrist tilt as slow as its recovery, no one-frame pop, no hand under the bottom
+## edge. Split out of aw_selftest.gd for file size.
+## Reports through the suite's `_check`, inside the section that calls it.
 
 const _Keys := preload("res://addons/fc_weapons/view/aw_weapon_pose_keys.gd")
 const STEP := 1.0 / 60.0
@@ -76,8 +76,8 @@ func _frames() -> void:
 	suite._check("the knife swing never turns more than 25 degrees in one 60 fps frame (%.1f at frame %d)" % [worst, worst_frame], worst < 25.0)
 	suite._check("the knife swing has no one-frame pop: no 10+ degree frame between two under a third of it (frame %d)" % pop, pop < 0)
 	suite._check("the knife swing turns the blade at most 100 degrees off its hold, no flip (%.1f)" % peak_turn, peak_turn < 100.0)
-	# Fast against the recovery, but spread: the 2026-12-18 burst judge read a four-frame strike at 22 degrees a frame as a one-frame
-	# snap with no in-between, so the strike is held to about 16 a frame on the screen (below) and spread over up to nine frames.
+	# Fast against the recovery, but spread: a four-frame strike at 22 degrees a frame reads as a one-frame snap, so it is
+	# held to about 16 a frame on the screen (below) and spread over up to nine frames.
 	suite._check("the knife strike is faster than its recovery: its fastest frame at least 1.7x the recovery's (%.1f vs %.1f deg/frame)" % [worst, recovery],
 		worst >= 1.7 * recovery and worst > 12.0)
 	suite._check("the knife strike lasts 3 to 9 frames at 60 fps, not the whole swing (%d)" % strike, strike >= 3 and strike <= 9)
@@ -92,7 +92,7 @@ func _keys() -> void:
 		cocked_p.x > 0.02 and cocked_p.y > 0.02 and cocked_p.z > 0.02 and cocked_r.z < -10.0 and cocked_r.x > 8.0)
 	var cut_p: Vector3 = _Keys.sample_field(_Keys.SWING_KEYS, 0.5, 1)
 	var cut_r: Vector3 = _Keys.sample_field(_Keys.SWING_KEYS, 0.5, 2)
-	# Across at the hold's height, not down: cut low, the 2026-12-18 burst judge saw the arc stay in the bottom right.
+	# Across at the hold's height, not down: cut low, the arc stays in the bottom right.
 	suite._check("the knife cuts forward and left across at the hold's height, the blade rolled over (%s %s)" % [cut_p, cut_r],
 		cut_p.x < -0.25 and absf(cut_p.y) < 0.06 and cut_p.z < -0.15 and cut_r.z > 35.0 and cut_r.x < -10.0)
 	var end: Vector3 = _Keys.sample_field(_Keys.SWING_KEYS, 1.0, 2)
@@ -120,8 +120,8 @@ func _on_screen(depth_comp: float) -> void:
 	view.hands_reached.connect(func(_a: Node3D, g: Vector3, _f: Vector3, _p: StringName) -> void: seen[0] = g)
 	for _i in 40:
 		view.advance(STEP)
-	# The hold, before the swing: a knife stood upright beside the crosshair, tip above the aim and a fifth of the
-	# screen tall, read as a torch (FC knife burst judge 2026-12-18 run 8; it measured 0.50 and 0.22 here).
+	# The hold, before the swing: a knife stood upright beside the crosshair, tip above the aim and a fifth of the screen
+	# tall, reads as a torch.
 	var held := _shot(cam, view, seen[0])
 	# The hold's place and size are written at the authored depth; Fatal Contact's depth 0 draws every gun about twice as
 	# large (the knife 0.45 of the screen tall, its grip at 0.90 down), a placement of the game's, so only the motion is
@@ -191,9 +191,8 @@ func _judge_swing(lens: String, placed: bool, angs: Array[float], grips: Array[V
 		longest <= 2)
 	if placed:
 		suite._check(lens + "the knife's fist and blade stay on a 16:9 screen in every frame of the swing (first off: %d %s)" % [off, off_at], off < 0)
-	# Follow-through: the grip's leftmost frame and the blade's furthest-left turn at least 3 frames apart, so one of them is
-	# still carrying through while the other turns back. Both turned on the same frame (14) and the 60 fps judge read the
-	# cut's end as a 216-300 ms hold, then a snap at 316 ms, in all 8 real-match configs (2026-12-18).
+	# Follow-through: the grip's leftmost frame and the blade's furthest-left turn at least 3 frames apart, so one is still
+	# carrying through while the other turns back. Turning on the same frame, the cut's end reads as a hold, then a snap.
 	var x_at := 0
 	var a_at := 0
 	for i in angs.size():
