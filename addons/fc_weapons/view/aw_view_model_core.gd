@@ -357,10 +357,10 @@ var _carved: Node3D = null
 ## Where the magazine sits in each welded model, in the holder's space: x0, y0, z0, x1, y1, z1. Read off rendered side views
 ## (tools/render_reload.gd --probe). An empty array means the mesh holds no magazine to take out.
 const MAG_BOXES := {
-	"machine_pistol.glb": [-0.12, -0.175, -0.067, 0.12, -0.012, 0.031],
-	"marksman.glb": [-0.12, -0.03, -0.245, 0.12, 0.03, -0.14],
-	"sniper_ph.glb": [-0.12, -0.01, -0.17, 0.12, 0.04, -0.095],
-	"lmg.glb": [-0.2, -0.125, -0.31, 0.2, 0.10, -0.155],
+	"machine_pistol.glb": [-0.0098, -0.175, -0.0555, 0.12, 0.036, -0.0095],
+	"marksman.glb": [-0.12, -0.04, -0.232, 0.12, 0.04, -0.148],
+	"sniper_ph.glb": [-0.12, -0.01, -0.17, 0.12, 0.045, -0.09],
+	"lmg.glb": [],
 	"bullpup.glb": [],
 }
 
@@ -397,13 +397,13 @@ func _carve_magazine(art: AwWeaponVisual, box_only := false) -> AABB:
 			box = AABB(w - Vector3(half.x, 0.17 * ps, half.z), Vector3(half.x * 2.0, 0.18 * ps, half.z * 2.0))
 		# In the holder's space, where the watcher's model of the gun finds it too.
 		box = to_aim.affine_inverse() * box
-	MagCarve.remember(art.model_path, box)
+	MagCarve.remember(art.model_path, box, held is Array and given == null)
 	if not box_only:
 		_carve_at(art, box)
 	return box
 
 func _carve_at(art: AwWeaponVisual, box: AABB) -> void:
-	_carved = MagCarve.carve(_weapon, _holder, Transform3D.IDENTITY, box, MagCarve.key_of(art.model_path, box))
+	_carved = MagCarve.carve(_weapon, _holder, Transform3D.IDENTITY, box, MagCarve.key_of(art.model_path, box), MagCarve.takes_whole(art.model_path))
 	if _carved != null:
 		_set_on_top(_carved)
 
@@ -542,13 +542,15 @@ func art_hand_scale() -> float:
 	return _art.hand_scale if _art != null else 0.0
 
 
-## How the hands close on the held weapon: its `hand_grip` row plus `pose` and the world `forward` and `up` of the drawn gun.
+## How the hands close on the held weapon: its `hand_grip` row plus `pose`, the world `forward` and `up` of the drawn gun, and `radius`: half the
+## handle's width under the palm as measured off the mesh, metres in the space [signal hands_reached] gives its points in.
 func art_hand_grip() -> Dictionary:
 	if _art == null or _weapon == null:
 		return {}
 	var out := _art.hand_grip.duplicate()
 	var b := _weapon.global_transform.basis.orthonormalized()
 	out["pose"] = _art.pose
+	out["radius"] = _grip_radius
 	var axis := hand_axis_of(_art)
 	out["forward"] = (b * axis).normalized()
 	if _art.pose != &"melee":
@@ -699,6 +701,7 @@ func _stow() -> void:
 		"roots": roots, "shape": _build_shape,
 		"weapon": _weapon, "magazine": _magazine, "sight": _sight, "belt": _belt, "carved": _carved,
 		"attachments": _attachments.duplicate(), "rear_rings": _rear_rings.duplicate(),
+		"ads_stock": _ads_stock, "sight_plugs": _sight_plugs.duplicate(),
 		"sight_line": _sight_line, "sight_aim": _sight_aim, "muzzle": _muzzle, "reach": _reach_state(),
 	})
 	_weapon = null
@@ -709,6 +712,8 @@ func _stow() -> void:
 	_attachments.clear()
 	_scope_glass = null
 	_rear_rings.clear()
+	_ads_stock = null
+	_sight_plugs.clear()
 
 
 ## Puts back the weapon kept under [param key], as [method equip]'s stages left it; false when none is kept.
@@ -736,6 +741,8 @@ func _unstow(key: String) -> bool:
 	_rear_rings.clear()
 	_rear_rings.append_array(slot.rear_rings)
 	_ring_fade = -1.0
+	_ads_stock = slot.ads_stock
+	_sight_plugs.assign(slot.sight_plugs)
 	_sight_line = slot.sight_line
 	_sight_aim = slot.sight_aim
 	_muzzle = slot.muzzle

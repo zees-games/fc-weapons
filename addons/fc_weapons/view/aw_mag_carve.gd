@@ -1,7 +1,8 @@
 extends RefCounted
 
 ## Splits a gun's magazine out of a model drawn as one welded mesh, so it is a node a reload can pull out, carry in the support hand and seat again.
-## The triangles whose middle lies in a box move to a new "Magazine" mesh; the rest stay on the gun.
+## The triangles whose middle lies in a box move to a new "Magazine" mesh; the rest stay on the gun. Where the box was read off
+## the model (AwViewModel's MAG_BOXES) only the parts wholly inside it move, so the gun is never cut.
 ## Preloaded by path (no class_name), as its siblings are.
 
 const HandReach := preload("aw_hand_reach.gd")
@@ -13,15 +14,23 @@ static var _cache: Dictionary = {}
 ## model path -> the magazine's box in the weapon's parent (holder) space, kept by the first person view that measured it so the
 ## watcher's model of the same gun splits the same triangles.
 static var _boxes: Dictionary = {}
+## model path -> true when only whole parts leave the gun at that box.
+static var _whole: Dictionary = {}
 
 
-static func remember(model_path: String, box: AABB) -> void:
+static func remember(model_path: String, box: AABB, whole := false) -> void:
 	_boxes[model_path] = box
+	_whole[model_path] = whole
 
 
 ## The box [method remember] was given for [param model_path], or an empty AABB.
 static func recall(model_path: String) -> AABB:
 	return _boxes.get(model_path, AABB())
+
+
+## True when [param model_path]'s box takes whole parts only, as [method remember] was told.
+static func takes_whole(model_path: String) -> bool:
+	return _whole.get(model_path, false)
 
 
 ## Puts a carved magazine back into the mesh it came from and frees its node, so a gun nobody is reloading is one mesh again.
@@ -38,15 +47,15 @@ static func merge_back(mag: Node3D) -> void:
 
 ## The cache key for [param model_path]'s split at [param box].
 static func key_of(model_path: String, box: AABB) -> String:
-	return "%s|%s" % [model_path, box]
+	return "%s|%s|%s" % [model_path, box, takes_whole(model_path)]
 
 
 ## A split of [param weapon] at [param box] to step over several calls (aw_mag_carve_job.gd), or null when [param key] is
 ## split already. Hand it to [method split_store] once it is done; [method carve] then finds it.
-static func split_job(weapon: Node3D, space: Node3D, to_space: Transform3D, box: AABB, key: String) -> RefCounted:
+static func split_job(weapon: Node3D, space: Node3D, to_space: Transform3D, box: AABB, key: String, whole := false) -> RefCounted:
 	if _cache.has(key):
 		return null
-	return Job.new(weapon, space, to_space, box, HandReach.meshes(weapon), key)
+	return Job.new(weapon, space, to_space, box, HandReach.meshes(weapon), key, whole)
 
 
 static func split_store(job: RefCounted) -> void:
@@ -56,9 +65,9 @@ static func split_store(job: RefCounted) -> void:
 ## Splits [param weapon]'s magazine out and returns the new node, or null when too little of the gun lies in [param box].
 ## The box is in the space [param to_space] takes [param space]'s own space to ([param space] is an ancestor of [param weapon]).
 ## [param key] names the split for the cache.
-static func carve(weapon: Node3D, space: Node3D, to_space: Transform3D, box: AABB, key: String) -> Node3D:
+static func carve(weapon: Node3D, space: Node3D, to_space: Transform3D, box: AABB, key: String, whole := false) -> Node3D:
 	if not _cache.has(key):
-		var job := Job.new(weapon, space, to_space, box, HandReach.meshes(weapon), key)
+		var job := Job.new(weapon, space, to_space, box, HandReach.meshes(weapon), key, whole)
 		job.run()
 		_cache[key] = job.entry
 	var entry: Dictionary = _cache[key]

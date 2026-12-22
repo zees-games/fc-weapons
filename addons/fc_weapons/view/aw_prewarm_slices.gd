@@ -113,7 +113,7 @@ func carve(view: AwViewModel, art: AwWeaponVisual) -> bool:
 		_carve_box = view._carve_magazine(art, true)
 		if _carve_box.size == Vector3.ZERO:
 			return true
-		_carve_job = MagCarve.split_job(view._weapon, view._holder, Transform3D.IDENTITY, _carve_box, MagCarve.key_of(art.model_path, _carve_box))
+		_carve_job = MagCarve.split_job(view._weapon, view._holder, Transform3D.IDENTITY, _carve_box, MagCarve.key_of(art.model_path, _carve_box), MagCarve.takes_whole(art.model_path))
 		if _carve_job != null:
 			return false
 	if _carve_job != null:

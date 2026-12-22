@@ -15,6 +15,8 @@ const HipHold := preload("res://addons/fc_weapons/view/aw_hip_hold.gd")
 const LENGTH_MIN := 0.23
 # 0.5 -> 0.6 (2026-12-16): the muzzle's default y went 0.66 -> 0.60 for a straighter bore, so the grip-to-muzzle line grew.
 const LENGTH_MAX := 0.6
+## The least of that drawn ahead of the hand on any gun: less, and the glove covers the muzzle.
+const GRIP_AHEAD_MIN := 0.15
 const MUZZLE_BAND := Rect2(0.5, 0.52, 0.18, 0.18)
 const ASPECT := 16.0 / 9.0
 ## The farthest a hip grip is drawn in front of the eye, metres (measured here, not read from the hold code).
@@ -85,14 +87,16 @@ func _band(label: String, rules: AwAdsRules, depth_comp: float) -> void:
 		slope[role] = rad_to_deg(atan2(-(muzzle.y - origin.y), -(muzzle.x - origin.x) * ASPECT))
 		if not (centre.x > 0.5 and centre.y > 0.5):
 			off_quadrant.append("%s (%.2f, %.2f; grip %.2f m ahead, nearest corner %.2f, top %.2f)" % [role, centre.x, centre.y, -sized.view_offset.z, nearest(sized, box) - depth, rect.position.y])
-		if length < LENGTH_MIN or length > LENGTH_MAX:
-			off_share.append("%s %.3f" % [role, length])
+		# A bullpup, a machine pistol and a shoulder tube carry half the gun behind the hand: too small is read off the whole drawn gun.
+		var whole := maxf(length, Vector2(rect.size.x * ASPECT, rect.size.y).length())
+		if whole < LENGTH_MIN or length > LENGTH_MAX or length < GRIP_AHEAD_MIN:
+			off_share.append("%s %.3f of %.3f" % [role, length, whole])
 		if not MUZZLE_BAND.has_point(muzzle):
 			off_muzzle.append("%s (%.2f, %.2f)" % [role, muzzle.x, muzzle.y])
 		if -sized.view_offset.z - depth > GRIP_FAR + 0.001:
 			off_far.append("%s %.2f m" % [role, -sized.view_offset.z - depth])
 	suite._check("%s: every gun's hip box centre is in the lower-right quadrant (%d measured; off: %s)" % [label, measured, ", ".join(off_quadrant)], measured > 0 and off_quadrant.is_empty())
-	suite._check("%s: every gun is drawn %.2f..%.2f screen heights from grip to muzzle (off: %s)" % [label, LENGTH_MIN, LENGTH_MAX, ", ".join(off_share)], measured > 0 and off_share.is_empty())
+	suite._check("%s: every gun is drawn at least %.2f screen heights long, and %.2f..%.2f from grip to muzzle (off: %s)" % [label, LENGTH_MIN, GRIP_AHEAD_MIN, LENGTH_MAX, ", ".join(off_share)], measured > 0 and off_share.is_empty())
 	suite._check("%s: every gun's hip muzzle is in the band right of and below the centre (off: %s)" % [label, ", ".join(off_muzzle)], measured > 0 and off_muzzle.is_empty())
 	# A long gun fitted by distance alone went 1.0 to 1.4 m out (the sniper 1.40), past where an arm reaches; Fatal Contact's
 	# view arms check holds the grip within 1 m. Past the limit the fit draws the same picture with a smaller gun nearer.

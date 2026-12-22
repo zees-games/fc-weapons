@@ -166,7 +166,9 @@ extends RefCounted
 #     by default, else as before). Additive.
 # 78: AwWorldModel.native_awake: a held gun that animates (a swing, a throw, a reload, an inspect, a sprint, a wall) keeps its
 #     state in gs-sim's GSSimWorldAwake when it is installed and is told of each change (on by default, else as before). Additive.
-const LEVEL := 78
+# 79: AwViewModel.art_hand_grip() also gives `radius`, half the handle's width under the palm as measured off the mesh, for a game that
+#     closes its fingers on the handle's own width instead of one grip for every gun. Additive.
+const LEVEL := 79
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,
