@@ -16,6 +16,11 @@ class Holder extends Node3D:
 	func set_hold(_kind: int) -> void:
 		pass
 
+	var grip := Vector3.INF
+
+	func set_support_grip(at: Vector3) -> void:
+		grip = at
+
 
 class Carry extends RefCounted:
 	var reloading := false
@@ -33,16 +38,12 @@ class Carry extends RefCounted:
 class Runner extends Holder:
 	signal sprint_shown_changed(shown: bool)
 	var carry := Carry.new()
-	var grip := Vector3.INF
 	var sprint_blend := 0.0:
 		set(v):
 			var was := sprint_blend > 0.0
 			sprint_blend = v
 			if was != (v > 0.0):
 				sprint_shown_changed.emit(v > 0.0)
-
-	func set_support_grip(at: Vector3) -> void:
-		grip = at
 
 
 func _init(host: Node) -> void:
@@ -134,6 +135,7 @@ func run() -> void:
 		central._central == batched and ticks.count() == int(batched) and central.is_processing() != batched)
 	AwWorldModel.central_tick = was
 	AwWorldModel.native_hold = was_native
+	await _stopped_grip()
 	own_pair[0].queue_free()
 	central_pair[0].queue_free()
 	suite._end()
@@ -238,3 +240,23 @@ func _run_awake() -> void:
 	for person in people:
 		person.queue_free()
 	suite._end()
+
+
+## A gun hidden when its frame is stopped (a far body thinned while a switch hid the gun) lets go of the support hand; shown
+## again, or given another gun, it hands the foregrip over although no frame of its own runs.
+func _stopped_grip() -> void:
+	var pair := _held(true)
+	var person: Holder = pair[0]
+	var held: AwWorldModel = pair[1]
+	held.visible = false
+	await suite.get_tree().process_frame
+	await suite.get_tree().process_frame
+	var hidden := person.grip
+	held.set_ticking(false)
+	held.visible = true
+	suite._check("a stopped gun shown again hands its foregrip over (hidden %s, shown %s)" % [hidden, person.grip],
+		not hidden.is_finite() and person.grip.is_finite())
+	person.grip = Vector3.INF
+	held.equip(suite._dressed(&"quad_launcher"))
+	suite._check("a stopped gun hands over the foregrip of the next gun put in the hand (%s)" % person.grip, person.grip.is_finite())
+	person.queue_free()

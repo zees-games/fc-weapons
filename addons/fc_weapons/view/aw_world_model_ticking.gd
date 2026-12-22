@@ -38,6 +38,8 @@ var _batch_via: Node = null
 ## ticker cannot see.
 func set_ticking(on: bool) -> void:
 	_tick_wanted = on
+	if not on:
+		_rest_support()
 	if _awake_by != null:
 		_awake_by.set_awake_on(_awake_slot, on)
 	elif _settled_by != null:
@@ -134,6 +136,17 @@ static func world_ticks() -> Node:
 		return null
 	var held: Variant = loop.get_meta(TICKS_META)
 	return held if is_instance_valid(held) else null
+
+
+## A stopped gun shown again (a respawn, a switch) hands its foregrip over once: no frame of its own does it.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and visible and not is_ticking() and not Engine.is_editor_hint():
+		_rest_support()
+
+
+## The support hand's place told once for a gun with no frame of its own, defined beside the every-frame version.
+func _rest_support() -> void:
+	pass
 
 
 ## One frame of the gun, defined by [AwWorldModel].
