@@ -28,7 +28,7 @@ static var _shell_mesh: CylinderMesh = null
 static var _streak: ArrayMesh = null
 static var _quad: QuadMesh = null
 static var _soft: GradientTexture2D = null
-static var _spark_soft: GradientTexture2D = null
+static var _spark_burst_tex: ImageTexture = null
 ## The pool's script (aw_fx_pool.gd), loaded at first use instead of named: the pool makes these
 ## effects, so naming it here closed a parser reference cycle Godot 4.7 never frees.
 static var _pool_script: Script = null
@@ -42,6 +42,11 @@ static func _fx_pool() -> Script:
 
 
 ## One tracer round, a unit long with its head at +Z: thin and clear at the tail, full and bright behind a short nose. A plain box
+## A strike's rays: angle (radians) and length, as a share of the picture's half side.
+const SPARK_RAYS: Array[Vector2] = [Vector2(0.2, 0.95), Vector2(0.9, 0.55), Vector2(1.7, 0.8), Vector2(2.3, 0.45),
+	Vector2(3.0, 0.9), Vector2(3.9, 0.6), Vector2(4.6, 0.98), Vector2(5.5, 0.7)]
+
+
 ## read as a solid yellow bar with cut ends.
 const STREAK_RINGS: Array[Vector3] = [Vector3(-0.5, 0.1, 0.0), Vector3(-0.1, 0.3, 0.22), Vector3(0.28, 0.5, 0.8), Vector3(0.44, 0.5, 1.0), Vector3(0.5, 0.12, 0.7)]
 
@@ -289,27 +294,33 @@ static func _flash_mat(through: bool = true) -> StandardMaterial3D:
 static func _spark_mat() -> StandardMaterial3D:
 	if _spark_material == null:
 		_spark_material = _glow(Color(1.0, 0.9, 0.6, 1.0), true, true)
-		# A point of light with a falling halo, not the flash's flat-cored disc: that reads as a lit ball on the wall.
-		_spark_material.albedo_texture = _spark_disc()
+		# Thin rays off a small hot point: any round disc, hard or soft, read as a lit ball on the wall.
+		_spark_material.albedo_texture = _spark_burst()
 	return _spark_material
 
 
-## A radial falloff with a small hot core: bright only at the centre, the edge never seen.
-static func _spark_disc() -> GradientTexture2D:
-	if _spark_soft == null:
-		var gradient := Gradient.new()
-		gradient.set_color(0, Color(1.0, 1.0, 1.0, 1.0))
-		gradient.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
-		gradient.add_point(0.1, Color(1.0, 1.0, 1.0, 0.7))
-		gradient.add_point(0.35, Color(1.0, 1.0, 1.0, 0.18))
-		_spark_soft = GradientTexture2D.new()
-		_spark_soft.gradient = gradient
-		_spark_soft.fill = GradientTexture2D.FILL_RADIAL
-		_spark_soft.fill_from = Vector2(0.5, 0.5)
-		_spark_soft.fill_to = Vector2(1.0, 0.5)
-		_spark_soft.width = 64
-		_spark_soft.height = 64
-	return _spark_soft
+## A strike's burst: a hot point with uneven rays that taper to nothing, drawn once for every spark.
+static func _spark_burst() -> ImageTexture:
+	if _spark_burst_tex == null:
+		var side := 64
+		var image := Image.create_empty(side, side, true, Image.FORMAT_RGBA8)
+		var middle := Vector2.ONE * (side - 1) * 0.5
+		for y in side:
+			for x in side:
+				var from := (Vector2(x, y) - middle) / (side * 0.5)
+				var out := from.length()
+				var alpha := clampf(1.0 - out / 0.16, 0.0, 1.0)
+				for ray in SPARK_RAYS.size():
+					var along := from.dot(Vector2.from_angle(SPARK_RAYS[ray].x))
+					if along <= 0.0 or along >= SPARK_RAYS[ray].y:
+						continue
+					var left := 1.0 - along / SPARK_RAYS[ray].y
+					var off := sqrt(maxf(out * out - along * along, 0.0))
+					alpha = maxf(alpha, left * clampf(1.0 - off / (0.02 + 0.05 * left), 0.0, 1.0))
+				image.set_pixel(x, y, Color(1.0, 1.0, 1.0, alpha))
+		image.generate_mipmaps()
+		_spark_burst_tex = ImageTexture.create_from_image(image)
+	return _spark_burst_tex
 
 
 static func _puff_mat() -> StandardMaterial3D:

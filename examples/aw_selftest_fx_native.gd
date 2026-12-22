@@ -48,6 +48,13 @@ func run() -> void:
 	for shots in pair:
 		shots.queue_free()
 	camera.queue_free()
+	var image := AwShotFx._spark_burst().get_image()
+	var lit := 0
+	for step in 72:
+		var at := Vector2(31.5, 31.5) + Vector2.from_angle(TAU * step / 72.0) * 14.0
+		lit += 1 if image.get_pixelv(Vector2i(at.round())).a > 0.1 else 0
+	suite._check("a strike is rays off a hot point, not a round ball (%d of 72 lit half way out, middle %.2f)"
+		% [lit, image.get_pixel(32, 32).a], lit >= 5 and lit <= 25 and image.get_pixel(32, 32).a > 0.8)
 	suite._end()
 
 
