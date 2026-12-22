@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Calms the soft mid-frequency patches of a baked GLB's albedo (rsi_asset_audit TEXTURE_QUALITY, `tex_blotch`) without a re-bake.
-  python3 -I tools/deblotch_glb.py <strength 0..1> [--tone L] [--islands] <glb>...
+  python3 -I tools/deblotch_glb.py <strength 0..1> [--tone L] [--islands] [--clouds] <glb>...
 For every base-colour image: the 3-12 px band (blur3 - blur12, the audit's `mf`) is scaled by (1 - strength) and the fine detail
 (L - blur1) is left alone, so edges, screws and grain stay crisp while the mottling goes. The JPEG is re-encoded (q92) inside the GLB
 and written again as the extracted `<glb stem>_<i>.jpg` beside it, which is what Godot renders when the .import extracts images.
@@ -11,6 +11,8 @@ instead of 0.10 read as pale blue-white chequer under a bright sky, its metal mi
 so bare-metal flecks mirror the sky as a grey-blue mottle). Per material, every UV island (triangles joined through shared
 vertices) becomes metal or polymer by its metallic map's majority and takes its median tone and roughness; the albedo keeps the
 fine detail (L - blur1.5) and chroma. The normal map is untouched, so panel lines and screws stay.
+--clouds also levels the broad light patches (blur40 against the image mean) of a bake whose steel looks smeared with chalk,
+and fades its straight bright scratches to 30%.
 Images are written as `<glb stem>_<image name or index>.jpg`, the file Godot extracts and renders. Needs numpy and PIL."""
 import io
 import json
@@ -52,11 +54,15 @@ def write_glb(path, gltf, binc):
         f.write(struct.pack("<II", len(binc), 0x004E4942) + binc)
 
 
-def calm(img, strength, tone=None):
+def calm(img, strength, tone=None, clouds=False):
     rgb = np.asarray(img.convert("RGB"), np.float32)
     lum = rgb @ np.array([0.299, 0.587, 0.114], np.float32)
     band = gaussian_filter(lum, 3.0) - gaussian_filter(lum, 12.0)
     target = lum - strength * band
+    if clouds:
+        broad = gaussian_filter(lum, 40.0)
+        fine = lum - gaussian_filter(lum, 1.5)
+        target = np.maximum(target - (broad - broad.mean()) - 0.7 * np.maximum(fine - 2.0, 0.0), 0.0)
     gain = (target + 1.0) / (lum + 1.0)
     rgb = rgb * gain[..., None]
     if tone is not None:
@@ -156,7 +162,7 @@ def zone(albedo, mr, ids):
             Image.fromarray(np.clip(out_mr, 0, 255).astype(np.uint8), "RGB").resize(mr.size, Image.BILINEAR))
 
 
-def process(path, strength, tone=None, islands=False):
+def process(path, strength, tone=None, islands=False, clouds=False):
     gltf, binc = read_glb(path)
     albedo = sorted({m["pbrMetallicRoughness"]["baseColorTexture"]["index"] for m in gltf["materials"]
                      if "baseColorTexture" in m.get("pbrMetallicRoughness", {})})
@@ -179,7 +185,7 @@ def process(path, strength, tone=None, islands=False):
     for i in sorted(set(src_of.values())):
         if i not in new:
             new[i] = Image.open(io.BytesIO(bytes(chunks[i])))
-        new[i] = calm(new[i], strength, tone)
+        new[i] = calm(new[i], strength, tone, clouds)
     for i, img in new.items():
         buf = io.BytesIO()
         img.save(buf, "JPEG", quality=92)
@@ -206,14 +212,15 @@ if __name__ == "__main__":
     s = float(sys.argv[1])
     args = sys.argv[2:]
     tone = None
-    islands = False
-    while args[:1] in (["--tone"], ["--islands"]):
+    islands = clouds = False
+    while args[:1] in (["--tone"], ["--islands"], ["--clouds"]):
         if args[0] == "--tone":
             tone = float(args[1])
             args = args[2:]
         else:
-            islands = True
+            islands = islands or args[0] == "--islands"
+            clouds = clouds or args[0] == "--clouds"
             args = args[1:]
     for p in args:
-        process(p, s, tone, islands)
+        process(p, s, tone, islands, clouds)
         print("calmed", p)
