@@ -87,7 +87,9 @@ func _held_beam() -> void:
 			ribbons += 1 if start.distance_to(moved) < 0.01 else 0
 		else:
 			at_gun = at_gun or node.global_position.distance_to(moved) < 0.01
-			at_hit = at_hit or node.global_position.distance_to(landed) < 0.1
+			# Drawn nearer the eye than it stands, or the surface it is centred on cuts the disc in half.
+			var glow := node.material_override as BaseMaterial3D
+			at_hit = at_hit or (node.global_position.distance_to(landed) < 0.1 and glow != null and glow.use_z_clip_scale and glow.z_clip_scale < 0.97)
 	suite._check("the held beam is a ribbon tethered to the gun, glowing at its emitter and where it lands (ribbons %d, emitter %s, hit %s)"
 			% [ribbons, at_gun, at_hit], ribbons == 1 and at_gun and at_hit)
 	fx.free()
