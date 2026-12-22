@@ -139,6 +139,7 @@ func run() -> void:
 	central_pair[0].queue_free()
 	suite._end()
 	await _run_settled()
+	await _run_awake()
 
 
 ## A gun at rest in `GSSimWorldSettled` against one on its own `_process`: told the same things, the same holder and the
@@ -197,6 +198,44 @@ func _run_settled() -> void:
 		await suite.get_tree().process_frame
 		suite._check("the switch off gives the gun its frame back", ticks.resting() == 0 and gun._settled_by == null and people[1].grip != grip)
 		AwWorldModel.native_settle = was
+	for person in people:
+		person.queue_free()
+	suite._end()
+
+
+## A gun animating in `GSSimWorldAwake` against one on its own `_process`: fired, swung, reloading and sprinting, the
+## same holder and support hand on every frame. Only CI, which has no gs-sim, may waive the library.
+func _run_awake() -> void:
+	suite._begin("a held gun animating in the native loop matches its own _process")
+	var library := ClassDB.class_exists(&"GSSimWorldAwake")
+	var was := [AwWorldModel.central_tick, AwWorldModel.native_settle, AwWorldModel.native_awake]
+	AwWorldModel.central_tick = true
+	AwWorldModel.native_settle = false
+	AwWorldModel.native_awake = true
+	var own_pair := _held(true, Runner.new())
+	var awake_pair := _held(false, Runner.new())
+	var people: Array[Runner] = [own_pair[0], awake_pair[0]]
+	var own: AwWorldModel = own_pair[1]
+	var gun: AwWorldModel = awake_pair[1]
+	var differ := -1
+	var awake := 0
+	for frame in range(160):
+		for person in people:
+			person.position = Vector3(0.01 * frame, 0.0, 0.0)
+			person.sprint_blend = 0.5 if frame >= 40 and frame < 50 else 0.0
+		_tell([own, gun], frame)
+		await suite.get_tree().process_frame
+		await suite.get_tree().process_frame
+		if differ < 0 and (own._holder.transform != gun._holder.transform or people[0].grip != people[1].grip):
+			differ = frame
+		if gun._awake_by != null:
+			awake += 1
+	suite._check("the holder and the support hand agree on all frames (first differs at %d)" % differ, differ < 0)
+	suite._check("the gun animates in gs-sim's loop (library %s, %d frames)" % [library, awake],
+		(library and awake > 20) or (not library and OS.has_environment("CI")))
+	AwWorldModel.central_tick = was[0]
+	AwWorldModel.native_settle = was[1]
+	AwWorldModel.native_awake = was[2]
 	for person in people:
 		person.queue_free()
 	suite._end()
