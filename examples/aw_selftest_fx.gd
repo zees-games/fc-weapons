@@ -355,6 +355,12 @@ func _shot_fx_unfade(holder: Node3D) -> void:
 			and (one["drift"] as Vector3).z > 0.0)
 	_check("a rocket launch blows a backblast out of the tube's rear, drifting back from the shot (%d puffs)" % blast.size(),
 		blast.size() == AwShotFx.BACKBLAST_PUFFS and behind)
+	fx.play_remote(AwWeaponNet.KIND_SPAWN, muzzle, Vector3.FORWARD, &"grenade_launcher")
+	var after_shell := fx._live.filter(func(one: Dictionary) -> bool: return bool(one.get("backblast", false))).size()
+	fx.play_remote(AwWeaponNet.KIND_SPAWN, muzzle, Vector3.FORWARD, &"launcher")
+	var after_rocket := fx._live.filter(func(one: Dictionary) -> bool: return bool(one.get("backblast", false))).size()
+	_check("only a rocket blows a backblast, never a grenade launcher's shell (%d, %d puffs)" % [after_shell, after_rocket],
+		after_shell == blast.size() and after_rocket == blast.size() + AwShotFx.BACKBLAST_PUFFS)
 	fx.queue_free()
 	GSMuzzleFlash.force_available = was
 
