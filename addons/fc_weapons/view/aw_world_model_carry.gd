@@ -196,6 +196,19 @@ func _follow_person(batching: bool = false) -> void:
 		_send_support(false)
 
 
+## Stopped while hidden or before its model came, a gun had told the person "no foregrip", so a far body's hand stayed open beside it.
+func _rest_support() -> void:
+	if visible and _built and _holder != null and is_inside_tree():
+		_follow_person()
+
+
+## After a build: the art's support hand is looked up again, and told at once by a gun with no frame of its own.
+func _support_changed() -> void:
+	_two_known = false
+	if not is_ticking():
+		_rest_support()
+
+
 ## The longest the person's support arm can stretch from its shoulder, in metres; 0 for a person with no skeleton to ask (a stub, a 2D game).
 ## The figure lengthens the forearm by at most [constant REACH_STRETCH] (gs-player-char's own constant, mirrored here), so a foregrip further off
 ## than that leaves the hand floating in the air in front of the fore-end. Cached per skeleton.
