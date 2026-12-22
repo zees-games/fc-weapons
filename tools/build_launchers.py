@@ -253,9 +253,10 @@ def quad_frame():
     ms = []
     for z0, z1 in ((Q_REAR - 0.040, Q_REAR - 0.075), (0.040, 0.000), (Q_FRONT + 0.065, Q_FRONT + 0.030)):
         ms += quad_band(z0, z1)
-    # top spine in the valley between the upper tubes, carrying the sights; side spines between the left and right pairs
+    # top spine in the valley between the upper tubes, carrying the sights; bottom spine, carrying the grips and the rest; side spines between the left and right pairs
     top = Q_Y + Q_P + Q_R * 0.62
     ms.append(bx((-0.011, top - 0.012, Q_REAR - 0.040), (0.011, top + 0.004, Q_FRONT + 0.030), 'park', 0.002))
+    ms.append(bx((-0.011, Q_Y - Q_HALF - 0.0085, Q_REAR - 0.040), (0.011, Q_Y - Q_P - 0.015, Q_FRONT + 0.030), 'park', 0.002))
     for sx in (-1, 1):
         ms.append(bx((sx * Q_HALF - 0.010, Q_Y - 0.008, Q_REAR - 0.075), (sx * Q_HALF + 0.001, Q_Y + 0.008, Q_FRONT + 0.065), 'park', 0.0015))
     # rear sight: a hooded aperture on a tower over the rear band
@@ -298,7 +299,7 @@ def quad_controls():
     ms.append(tr.xf([('x', -20)], (0, yb - 0.026, -0.030)))
     ms.append(bx((0.022, yb - 0.022, -0.020), (0.028, yb - 0.008, -0.046), 'steel', 0.001))   # arming lever
     # folding foregrip under the front half
-    fz = -0.250
+    fz = -0.180
     ms.append(bx((-0.014, yb - 0.014, fz - 0.020), (0.014, yb, fz + 0.020), 'park', 0.002))
     ms.append(tube_z(0.006, 0.017, -0.017, 'steel', (0, 0), 12).xf([('y', 90)], (0, yb - 0.008, fz)))   # hinge pin across
     fg = lathe([(0, 0.0), (0.0175, 0.0), (0.0185, -0.012), (0.0165, -0.040), (0.018, -0.070), (0.0195, -0.090), (0.019, -0.098), (0, -0.100)],
