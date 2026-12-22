@@ -11,6 +11,7 @@ const MAX_LIVE := 48
 ## A shotgun's first-person flash adds `fan` petals splayed `fan_out` degrees off the bore all round the muzzle: the crossed petals lie along the
 ## barrel, which a hip view sees end-on, so alone they foreshortened to the core's orange dot (judge 2026-12-16, "a single small disc"). `fp_across`
 ## and `fp_length` lift that view's core and petal caps, `petal_life` and `petal_hold` keep the star whole for a frame or two at 60 fps.
+## `fp_ahead` moves the first-person core that many metres past the muzzle: centred on a launcher's wide bell it burned inside the tube.
 ## `fp_up` is the first-person case's upward share of its throw (default 0.5 to 0.9; a belt-fed gun's go down).
 ## `delay` seconds before it leaves: the cycle's rearmost point (AwViewModelState.CYCLE_WAIT + cycle_time * CYCLE_SPLIT[0], or for a lifted bolt CYCLE_WAIT + cycle_time * (_BOLT_ON + (_BOLT_DOWN_BY - _BOLT_ON) * (LIFT_SPLIT[0] + CYCLE_SPLIT[0] * (LIFT_SPLIT[1] - LIFT_SPLIT[0])))). A class not here is a rifle's; no `case` ejects nothing (a revolver, a launcher).
 const FLASH := {
@@ -24,7 +25,7 @@ const FLASH := {
 	AwWeaponSound.SHOTGUN: {"size": 1.6, "light": 1.5, "petals": 4, "length": 0.9, "case": 0.070, "dia": 0.0205, "hull": true, "delay": 0.30,
 		"fan": 6, "fan_out": 62.0, "fp_across": 0.15, "fp_length": 0.17, "petal_life": 0.1, "petal_hold": 0.5},
 	AwWeaponSound.MINIGUN: {"size": 1.1, "light": 0.9, "petals": 3, "length": 1.2, "case": 0.051, "dia": 0.0119},
-	AwWeaponSound.LAUNCHER: {"size": 2.0, "light": 1.8, "petals": 4, "length": 1.4},
+	AwWeaponSound.LAUNCHER: {"size": 2.0, "light": 1.8, "petals": 4, "length": 1.4, "fp_across": 0.16, "fp_ahead": 0.07},
 	# The pack's finer sound classes (AwWeaponPack.SOUND_CLASSES): without a row they drew a rifle's flash and threw no case.
 	&"mpistol": {"size": 0.7, "light": 0.7, "petals": 2, "length": 0.8, "case": 0.019, "dia": 0.0099},
 	&"derringer": {"size": 0.9, "light": 0.9, "petals": 3, "length": 0.7},
@@ -130,9 +131,8 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 	var forward := -muzzle.basis.z.normalized()
 	node.global_position = muzzle.origin
 	node.rotate_object_local(Vector3.FORWARD, randf() * TAU)
-	# Fifteen centimetres, half a metre from the eye in first person: about a seventh of the screen.
-	# Twice the first seven was a pale square over the gun; seven, and later twelve, were
-	# still "almost no muzzle flash" in play tests and renders.
+	# Fifteen centimetres, half a metre from the eye in first person: about a seventh of the screen. Thirty reads as a pale
+	# square over the gun, twelve as almost no flash.
 	var across := 0.15 * size * randf_range(0.85, 1.15)
 	if not first_person:
 		across = minf(across, 0.13)
@@ -140,6 +140,7 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 	# was an opaque orange sheet over the whole sight picture (video 2026-11).
 	if first_person:
 		across = minf(across, 0.12 if weapon_class == AwWeaponSound.SNIPER else float(profile.get("fp_across", 0.1)))
+		node.global_position += forward * float(profile.get("fp_ahead", 0.0))
 	node.scale = Vector3.ONE * across
 
 	# Crossed petals along the barrel's line, so the flash has a direction and a shape and
@@ -168,8 +169,6 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 		petals.append(petal)
 	if first_person:
 		_fan_petals(petals, muzzle, forward, size, profile)
-
-	if first_person:
 		_on_view_layer(node)
 		for petal in petals:
 			_on_view_layer(petal)
