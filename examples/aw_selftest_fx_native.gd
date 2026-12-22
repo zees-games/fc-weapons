@@ -52,7 +52,20 @@ func run() -> void:
 		lit += 1 if image.get_pixelv(Vector2i(at.round())).a > 0.1 else 0
 	suite._check("a strike is rays off a hot point, not a round ball (%d of 72 lit half way out, middle %.2f)"
 		% [lit, image.get_pixel(32, 32).a], lit >= 5 and lit <= 25 and image.get_pixel(32, 32).a > 0.8)
+	var tongue := AwShotFx._flame_tongue().get_image()
+	var foot := _lit_across(tongue, 61)
+	var belly := _lit_across(tongue, 42)
+	var tip := _lit_across(tongue, 6)
+	suite._check("a flash petal is a tongue: narrow at the muzzle, full a third out, drawn to a tip (%d, %d and %d px)" % [foot, belly, tip],
+		foot > 2 and belly > foot and tip < foot)
 	suite._end()
+
+
+func _lit_across(image: Image, row: int) -> int:
+	var lit := 0
+	for x in image.get_width():
+		lit += 1 if image.get_pixel(x, row).a > 0.1 else 0
+	return lit
 
 
 ## One of every kind, a flash on a moving muzzle, and three marks.
