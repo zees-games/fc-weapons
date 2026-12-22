@@ -96,6 +96,9 @@ func punch(recoil: Vector2, signed_yaw: bool = false) -> void:
 		var lacking := maxf(0.0, tunables.kick_min * scale - climb)
 		_extra_pitch_velocity += lacking * to_velocity
 		_extra_back_velocity += lacking * tunables.kick_min_back * omega * 1.3 * exp(1.0)
+	elif is_zero_approx(recoil.x) and tunables.stream_kick > 0.0:
+		_extra_pitch_velocity += _rng.randf_range(-1.0, 1.0) * tunables.stream_kick * scale * to_velocity
+		_extra_back_velocity += tunables.stream_back * scale * to_velocity
 
 
 ## Plays a melee swing ([member Tunables.swing_keys]) from its start. A swing pressed during a

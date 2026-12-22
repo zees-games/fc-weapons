@@ -631,7 +631,7 @@ func _trace(
 	if rail:
 		_rail_beam(muzzle, end, follow)
 	elif beam:
-		_beam(muzzle, end)
+		_beam(muzzle, end, follow, hit)
 	elif streak:
 		_tracer(muzzle, end, weapon_class, follow)
 
