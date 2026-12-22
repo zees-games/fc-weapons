@@ -238,7 +238,7 @@ func _idle_after(command: GSWeaponCommand, tick: int, prof: bool = false) -> voi
 		_lap(PH_PRESENT)
 
 	# The previous command is only read for its buttons and slot; copy it only when they differ.
-	if _previous_command == null or _previous_command.buttons != 0 or _previous_command.slot != command.slot:
+	if _previous_command == null or _previous_command.buttons != command.buttons or _previous_command.slot != command.slot:
 		_keep_previous(command)
 	if prof:
 		_lap(PH_COPY)
@@ -272,7 +272,7 @@ func idle_batch(command: GSWeaponCommand, tick: int, entries: Array, k: int) -> 
 	_aim_ticks = 0
 	_charge_started = -1
 	_trigger_down = false
-	if _previous_command == null or _previous_command.buttons != 0 or _previous_command.slot != command.slot:
+	if _previous_command == null or _previous_command.buttons != command.buttons or _previous_command.slot != command.slot:
 		_keep_previous(command)
 	return outcome
 

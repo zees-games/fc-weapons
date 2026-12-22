@@ -158,7 +158,9 @@ extends RefCounted
 #     magazine reload), for a game's hand pose (GSViewHandPoses.MAGAZINE). Additive.
 # 74: AwWeaponRig.lane_for(command, tick, sprinting, blocks_fire, cool_ok): would_idle and would_cool in one ask, answered
 #     from gs-weapon 79's packed lane row (natively when gs-sim has weapon_lanes), else by the two asks. Additive.
-const LEVEL := 74
+# 75: An idle tick keeps the command it was given as the previous one even with a button down, so a game may turn on
+#     gs-weapon 87's wide lanes (GSWeaponArsenal.set_wide_lanes). Additive.
+const LEVEL := 75
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,
