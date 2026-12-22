@@ -17,17 +17,23 @@ const SECTION_TIMEOUT_SEC := 120
 
 
 
+## The middle of each launcher's rear grip, in the model's own metres.
+const REAR_GRIPS: Dictionary[StringName, Vector3] = {&"launcher": Vector3(0.0, -0.01, 0.005), &"quad_launcher": Vector3(0.0, -0.005, 0.025)}
+## Where the firing palm is in the weapon mount while a figure shoulders a launcher, metres.
+const CARRIED_PALM := Vector3(0.02, -0.066, -0.024)
+
+
 ## A row's third-person hold: a launcher level with its rear grip in the hand, a gun without one on the bare grip. The tube's lift
 ## is the game's shoulder carry's, not the row's: a row tipped up stands a launcher without a row nose down in that carry.
 func _world_holds() -> void:
-	var tube := AwWeaponVisual.new()
-	AwArtDress.apply(tube, AwWeaponArt.row_of(&"launcher"))
-	var held := tube.world_transform()
-	var nose := -held.basis.z.normalized()
-	# The middle of the wooden rear grip, in the model's own metres.
-	var grip := held.origin + held.basis.orthonormalized() * (Vector3(0.0, -0.01, 0.005) * tube.world_scale)
-	_check("a launcher's row puts its rear grip in the hand, level and never nose down (%.3f m off, nose %s)" % [grip.length(), nose],
-		grip.length() < 0.03 and absf(nose.y) < 0.05 and is_equal_approx(tube.world_scale, float(AwWeaponArt.row_of(&"launcher").get("world_scale", 1.0))) and tube.world_scale > 1.0)
+	for id: StringName in REAR_GRIPS:
+		var tube := AwWeaponVisual.new()
+		AwArtDress.apply(tube, AwWeaponArt.row_of(id))
+		var held := tube.world_transform()
+		var nose := -held.basis.z.normalized()
+		var off := (held.origin + held.basis.orthonormalized() * ((REAR_GRIPS[id] as Vector3) * tube.world_scale)).distance_to(CARRIED_PALM)
+		_check("%s: its row puts its rear grip in the shouldering palm, never nose down (%.3f m off, nose %s)" % [id, off, nose],
+			off < 0.03 and absf(nose.y) < 0.05 and is_equal_approx(tube.world_scale, float(AwWeaponArt.row_of(id).get("world_scale", 1.0))))
 	var rifle := AwWeaponVisual.new()
 	AwArtDress.apply(rifle, AwWeaponArt.row_of(&"rifle"))
 	_check("a gun row without a world hold keeps the bare grip", rifle.world_offset == Vector3.ZERO and rifle.world_rotation == Vector3.ZERO)

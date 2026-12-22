@@ -1,7 +1,7 @@
 """Adds modelled detail parts to the shipped weapon GLBs in place (pure python + numpy, no Blender): minigun barrel clamps and bores, rear sights on machine_pistol and carbine (the lmg's belt and sight pass left with its low-poly model);
 second pass (aw_parts_v2): the marksman's smooth scope; third pass (aw_parts_v3): the bullpup's red
 dot in place of the tan block and a de-blotched 2k receiver albedo, the machine_pistol's sights and slide
-detail, the battle_rifle's Loop-subdivided stock, the quad launcher's modelled end cap; fourth pass (aw_parts_v4): the marksman's bolt as its own node `bolt` (the source baked a
+detail, the battle_rifle's Loop-subdivided stock; fourth pass (aw_parts_v4): the marksman's bolt as its own node `bolt` (the source baked a
 mirrored handle into both sides of the receiver, so nothing could cycle it). Parts are plain-material meshes named aw_part_*
 (see glb_parts.py); the glb's asset.extras.aw_parts marks a model as done, so a second run does nothing.
 Usage: python3 tools/add_parts.py [model ...]   (default: every model of every pass). Needs numpy; own geometry, no new licence."""
@@ -20,6 +20,7 @@ TAG2 = 'aw_parts_v2'
 TAG3 = 'aw_parts_v3'
 TAG4 = 'aw_parts_v4'
 TAG5 = 'aw_parts_v5'
+TAG6 = 'aw_parts_v6'
 
 
 def edit_mesh(j, b, node, fn):
@@ -441,23 +442,6 @@ def battle_rifle_v3(j, b, p):
     print('battle_rifle stock tris subdivided', smooth_region(j, b, 'body', lambda C: C[:, 2] > 0.085, min_tris=500))
 
 
-def quad_rocket_launcher_v3(j, b, p):
-    """The rear end cap was one stretched texel field (863 texels/m like the rest, but large and flat): a modelled cover plate with
-    corner bolts, a vent and a data plate over it."""
-    zc, y0, y1, hx, r = 0.2955, -0.047, 0.128, 0.104, 0.012
-    yc, hy = (y0 + y1) / 2, y1 - y0
-    p.box('part_drab', (0, yc, zc), (2 * hx - 2 * r, hy, 0.003))
-    p.box('part_drab', (0, yc, zc), (2 * hx, hy - 2 * r, 0.003))
-    for sx in (-1, 1):
-        for y in (y0 + r, y1 - r):
-            p.cyl('part_drab', (sx * (hx - r), y, zc), r, r, 0.003, 'z', 20)
-            p.cyl('part_steel', (sx * (hx - r), y, 0.2985), 0.0055, 0.0055, 0.003, 'z', 6)
-    p.box('part_black', (0, 0.075, 0.2975), (0.11, 0.05, 0.002))
-    for k in range(5):
-        p.box('part_drab', (0, 0.058 + k * 0.0085, 0.2985), (0.104, 0.004, 0.003))
-    p.box('part_steel', (0, 0.008, 0.29775), (0.06, 0.022, 0.0015))
-
-
 def marksman_v4(j, b, p):
     """The bolt (shroud, root, handle, knob) as one node the view model works (aw_weapon_art.gd marksman: bolt_node "bolt", turned about
     the bore line y 0.11 then drawn back). The source's handle stood out of both sides at z -0.112 (a mirror artefact): cut, the right one
@@ -518,6 +502,33 @@ def marksman_v5(j, b, p):
     print('bipod triangles', n)
 
 
+def quad_rocket_launcher_v6(j, b, p):
+    """A bottom spine between the lower tubes, joining the three bands: the foregrip and the shoulder rest hung in the air under the
+    tubes. It is the frame's own top spine again, turned half round and stretched up into the valley, so it keeps the baked finish and
+    adds no surface."""
+    pr = prim(j, 'frame')
+    at = {k: g.accessor(j, b, i).copy() for k, i in pr['attributes'].items()}
+    idx = g.accessor(j, b, pr['indices']).reshape(-1, 3).astype(np.int64)
+    P = at['POSITION'].astype(np.float64)
+    lo, hi = np.array([-0.0115, 0.239, -0.42]), np.array([0.0115, 0.2566, 0.385])
+    inside = ((P >= lo) & (P <= hi)).all(1)
+    top = idx[inside[idx].all(1)]
+    used = np.unique(top)
+    q = P[used]
+    y0, y1 = q[:, 1].min(), q[:, 1].max()
+    q[:, 0] *= -1.0
+    q[:, 1] = 0.110 - (q[:, 1] - y0) / (y1 - y0) * (0.110 - 0.0725)
+    new = {k: v[used].copy() for k, v in at.items()}
+    new['POSITION'] = q
+    for k in ('NORMAL', 'TANGENT'):
+        if k in new:
+            new[k][:, :2] *= -1.0
+    remap = np.zeros(len(P), np.int64)
+    remap[used] = np.arange(len(used)) + len(P)
+    set_attrs(j, b, pr, {k: np.vstack([at[k], new[k]]) for k in at}, np.vstack([idx, remap[top]]))
+    print('bottom spine triangles', len(top), 'from', q.min(0).round(3), 'to', q.max(0).round(3))
+
+
 def _rename_bolt(j, tag):
     for key in ('nodes', 'meshes'):
         for n in j[key]:
@@ -528,14 +539,14 @@ def _rename_bolt(j, tag):
 DONE = {'carbine': carbine}
 # second pass (the judge's remodel list): its own tag, so a model done in the first pass still takes it once
 DONE2 = {}
-DONE3 = {'battle_rifle': battle_rifle_v3,
-         'quad_rocket_launcher': quad_rocket_launcher_v3}
+DONE3 = {'battle_rifle': battle_rifle_v3}
 DONE4 = {}
 DONE5 = {}
+DONE6 = {'quad_rocket_launcher': quad_rocket_launcher_v6}
 
 
 def main(names):
-    for tag, done in ((TAG, DONE), (TAG2, DONE2), (TAG3, DONE3), (TAG4, DONE4), (TAG5, DONE5)):
+    for tag, done in ((TAG, DONE), (TAG2, DONE2), (TAG3, DONE3), (TAG4, DONE4), (TAG5, DONE5), (TAG6, DONE6)):
         for n in names or list(done):
             f = done.get(n)
             if not f:
@@ -548,7 +559,7 @@ def main(names):
                 continue
             p = g.Parts(j, b)
             f(j, b, p)
-            if tag != TAG5:
+            if tag not in (TAG5, TAG6):
                 p.finish(n + {TAG: '', TAG2: '_v2', TAG3: '_v3', TAG4: '_v4'}[tag])
             if tag == TAG4:
                 _rename_bolt(j, n + '_v4')
