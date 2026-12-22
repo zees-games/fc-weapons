@@ -41,14 +41,14 @@ func _beam(from: Vector3, to: Vector3, tether: Callable = Callable(), hit: bool 
 		fx["width"] = width
 	_add(node, fx)
 
-	_beam_glow(from, BEAM_EMITTER_GLOW, tether)
+	_beam_glow(from, BEAM_EMITTER_GLOW, tether, _beam_glow_mat())
 	if hit:
 		# Off the surface it struck, or the wall cuts the disc in half.
-		_beam_glow(to + (from - to).normalized() * 0.04, BEAM_HIT_GLOW, Callable())
+		_beam_glow(to + (from - to).normalized() * 0.04, BEAM_HIT_GLOW, Callable(), _beam_hit_mat())
 
 
-func _beam_glow(at: Vector3, across: float, tether: Callable) -> void:
-	var node := _mesh(_quad_mesh(), _beam_glow_mat())
+func _beam_glow(at: Vector3, across: float, tether: Callable, material: Material) -> void:
+	var node := _mesh(_quad_mesh(), material)
 	var placed := Transform3D(Basis.from_scale(Vector3.ONE * across * randf_range(0.85, 1.15)), at)
 	node.global_transform = placed
 	var fx := {"kind": &"beam", "life": BEAM_LIFE, "hold": BEAM_HOLD}

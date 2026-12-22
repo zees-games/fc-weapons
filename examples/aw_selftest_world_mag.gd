@@ -22,6 +22,9 @@ const MIN_OUT := 0.06
 ## Mid-reload the magazine hangs from the support hand long axis down, not level beside the barrel (rm14 smg D3).
 const MAX_TILT_DEG := 25.0
 
+const ViewCore := preload("../addons/fc_weapons/view/aw_view_model_core.gd")
+const ReloadSequence := preload("../addons/fc_weapons/view/aw_reload_sequence.gd")
+
 var suite: Node
 
 
@@ -30,6 +33,9 @@ func _init(host: Node) -> void:
 
 
 func run() -> void:
+	suite._begin("a magazine reload carries the magazine drawn on the gun")
+	_own_magazines()
+	suite._end()
 	suite._begin("a watched reload carries the rifle's own magazine node out and back")
 	var person := Person.new()
 	suite.add_child(person)
@@ -67,3 +73,25 @@ func run() -> void:
 	suite._check("after the reload it is seated again (%.4f m off)" % back.distance_to(seat), back.distance_to(seat) < 0.002)
 	person.queue_free()
 	suite._end()
+
+
+## The bullpup's model had its magazine welded in and its box marked "none", so a reload swapped a built, blue box while the
+## gun's own bright magazine stayed on it (FC real match 2026-12-21). Every magazine reload has the model's own to carry.
+func _own_magazines() -> void:
+	var bare := ""
+	var guns := 0
+	for id: StringName in AwWeaponArt.WEAPONS:
+		var art: AwWeaponVisual = suite._dressed(id)
+		if art == null or ReloadSequence.style_of(art) != &"magazine":
+			continue
+		guns += 1
+		if art.hide_during_reload != &"":
+			var scene := load(art.model_path) as PackedScene
+			var root := scene.instantiate() if scene != null else null
+			if root == null or root.find_child(String(art.hide_during_reload), true, false) == null:
+				bare += " %s(no %s node)" % [id, art.hide_during_reload]
+			if root != null:
+				root.free()
+		elif not art.has_magazine() and ViewCore.MAG_BOXES.get(art.model_path.get_file(), [0]).is_empty():
+			bare += " %s" % id
+	suite._check("every magazine reload carries the magazine drawn on the gun (%d guns; without:%s)" % [guns, bare], guns >= 5 and bare == "")
