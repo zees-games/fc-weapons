@@ -31,8 +31,6 @@ func run() -> void:
 	held._own_tick = true
 	person.add_child(held)
 	held.equip(suite._dressed(&"marksman"))
-	held.set_ticking(false)
-	held.set_process(false)
 	var legs := MeshInstance3D.new()
 	legs.name = &"bipod"
 	var box := BoxMesh.new()
@@ -40,6 +38,8 @@ func run() -> void:
 	legs.mesh = box
 	legs.position = Vector3(0.0, -0.06, -0.5)
 	held._weapon.add_child(legs)
+	held.set_ticking(false)
+	held.set_process(false)
 	held.advance(1.0 / 60.0)
 	var bipod := held.find_child("bipod", true, false) as Node3D
 	suite._check("the model has a node named bipod", bipod != null)
