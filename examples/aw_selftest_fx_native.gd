@@ -3,7 +3,8 @@ extends RefCounted
 ## The suite's native effects section: two shooters given the same effects and marks, one stepped by the script and one
 ## by GSSimShotEffects, show the same thing on every frame. Reports through the suite's `_begin`, `_check` and `_end`.
 
-const FRAMES := 60
+## Long enough for the marks to end: 50 frames of 0.013 s, then 0.7 s each, past AwShotFx.MARK_LIFE.
+const FRAMES := 62
 
 var suite: Node
 
