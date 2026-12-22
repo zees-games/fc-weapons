@@ -162,7 +162,9 @@ extends RefCounted
 #     gs-weapon 87's wide lanes (GSWeaponArsenal.set_wide_lanes). Additive.
 # 76: AwWorldModel.native_settle: a held gun at rest leaves the script's loop for gs-sim's GSSimWorldSettled (on by default;
 #     needs gs-player-char 119's sprint_shown_changed on the person, else as before). Additive.
-const LEVEL := 76
+# 77: AwShotFx.native_effects: live effects and wall marks are stepped by gs-sim's GSSimShotEffects when it is installed (on
+#     by default, else as before). Additive.
+const LEVEL := 77
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,

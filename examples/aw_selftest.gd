@@ -125,6 +125,7 @@ func _state_checks() -> void:
 	await preload("aw_selftest_wall_bound.gd").new(self).run()
 	await preload("aw_selftest_hidden_overlay.gd").new(self).run()
 	await preload("aw_selftest_central_tick.gd").new(self).run()
+	preload("aw_selftest_fx_native.gd").new(self).run()
 	await preload("aw_selftest_frame_cache.gd").new(self).run()
 	await preload("aw_selftest_world_hold.gd").new(self).run()
 	await preload("aw_selftest_tp_hold.gd").new(self).run()

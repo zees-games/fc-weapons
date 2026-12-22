@@ -84,11 +84,6 @@ const SHELL_SHRINK_TO := 0.4
 ## owns this, see [method exclude_carrier].
 var exclude: Array[RID] = []
 
-## The marks on the world still showing, oldest first: {node, born}. See [constant MAX_MARKS].
-var _marks: Array[Dictionary] = []
-## Seconds of mark time so far; a mark's age is this minus its [code]born[/code].
-var _mark_clock := 0.0
-
 ## Where and when (msec) the last body was drawn hit, so a confirmation of the same hit
 ## arriving from the server ([method play_body_hit]) does not draw it twice.
 var _last_body_at := Vector3.INF
@@ -168,6 +163,7 @@ func _notification(what: int) -> void:
 					_dispose(entry["node"])
 			list.clear()
 		_clear_native_shells()
+		_tell_native_fx(&"clear")
 
 
 func _exit_tree() -> void:
@@ -457,6 +453,9 @@ func advance(delta: float) -> void:
 
 	if _live.is_empty():
 		return
+	if _native_fx != null:
+		_advance_native(delta)
+		return
 
 	# Compacted in place, in order: no new array each frame.
 	var write := 0
@@ -478,6 +477,21 @@ func advance(delta: float) -> void:
 		write += 1
 
 	_live.resize(write)
+
+
+## [method advance]'s effects through GSSimShotEffects: the nodes of the rows that ended go back to their pools, and the
+## rows on a moving muzzle are drawn here.
+func _advance_native(delta: float) -> void:
+	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var out: PackedFloat64Array = _native_fx.call(&"advance", delta, camera != null, camera.global_position if camera != null else Vector3.ZERO)  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
+	var ended := int(out[0])
+	for i in ended:
+		var at := int(out[1 + i]) - i
+		_dispose(_node_of(_live[at]))
+		_live.remove_at(at)
+	for i in range(1 + ended, out.size(), 2):
+		var fx := _live[int(out[i])]
+		_animate(fx, _node_of(fx), out[i + 1])
 
 
 func _animate(fx: Dictionary, node: Node3D, through: float) -> void:
@@ -557,6 +571,13 @@ func _follow(fx: Dictionary, node: Node3D) -> void:
 
 
 func _advance_marks(delta: float) -> void:
+	if _native_fx != null:
+		var over: int = _native_fx.call(&"advance_marks", delta, MARK_LIFE)  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
+		for i in over:
+			_dispose(_node_of(_marks[i]))
+		if over > 0:
+			_marks = _marks.slice(over)
+		return
 	_mark_clock += delta
 	# Marks are kept oldest first and all age together, so only a head of the list can be fading
 	# or done: the walk stops at the first mark still holding. A held mark keeps the transparency
@@ -707,7 +728,9 @@ func _impact(
 ## a spark and a puff are gone in a third of a second, and a player correcting their aim reads
 ## the group on the wall.
 func _mark(at: Vector3, facing: Vector3, hit_scale: float = 1.0) -> void:
+	_pick_native_fx()
 	while _marks.size() >= rules.mark_cap(first_person, MAX_MARKS):
+		_tell_native_fx(&"pop_mark")
 		var oldest: Dictionary = _marks.pop_front()
 		var old := _node_of(oldest)
 		if is_instance_valid(old):
@@ -725,6 +748,8 @@ func _mark(at: Vector3, facing: Vector3, hit_scale: float = 1.0) -> void:
 	node.global_transform = Transform3D(spin * Basis(x * size, y * size, facing),
 		at + facing * 0.004)
 	_marks.append({"node": node, "born": _mark_clock})
+	if _native_fx != null:
+		_native_fx.call(&"push_mark", node)  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
 	set_process(true)
 
 

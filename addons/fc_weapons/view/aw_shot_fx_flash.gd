@@ -1,4 +1,4 @@
-extends "aw_shot_fx_audio.gd"
+extends "aw_shot_fx_native.gd"
 
 ## Flash, pooled-effect and lifetime half of AwShotFx, split out for file size: the muzzle flash, its light,
 ## and the live-effect list every effect is added to. Behaviour lives in [AwShotFx], which extends this.
@@ -65,9 +65,6 @@ var first_person_layer: int = 0
 ## lives 0.06 s, so without a cap it is a light per frame; past the cap the flash is drawn
 ## without its light.
 @export_range(0, 8) var max_flash_lights: int = 2
-
-## What each effect still alive is: {node, age, life, kind, ...}.
-var _live: Array[Dictionary] = []
 
 ## Widest a first-person flash petal is drawn, in metres: a shotgun's. See [method _flash].
 const FIRST_PERSON_PETAL_WIDE := 0.08
@@ -503,7 +500,9 @@ static func _node_of(entry: Dictionary) -> Node3D:
 
 
 func _add(node: Node3D, fx: Dictionary) -> void:
+	_pick_native_fx()
 	if _live.size() >= _live_cap():
+		_tell_native_fx(&"pop_front")
 		var oldest: Dictionary = _live.pop_front()
 		var old := _node_of(oldest)
 		if is_instance_valid(old):
@@ -512,6 +511,7 @@ func _add(node: Node3D, fx: Dictionary) -> void:
 	fx["node"] = node
 	fx["age"] = 0.0
 	_live.append(fx)
+	_push_native_fx(node, fx)
 	set_process(true)
 
 
