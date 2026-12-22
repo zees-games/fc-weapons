@@ -7,6 +7,8 @@ extends "aw_selftest_sight.gd"
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
 const CHECKS := 1307
+## On top of CHECKS, the ones that need gs-sim's GSSimWorldSettled (a held gun at rest); CI has no gs-sim.
+const SETTLED_CHECKS := 3
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
 const SUPPORT_ON_MESH := 0.05
 
@@ -701,9 +703,10 @@ func _equip_budget() -> void:
 func _finish() -> void:
 	print("")
 	print("%d sections entered, %d finished, %d checks, %d failed" % [_entered, _finished, _checks, _failures])
-	var passed := _failures == 0 and _entered == _finished and _checks == CHECKS
-	if _checks != CHECKS:
-		print("!! %d checks ran, %d expected. A section aborted part-way." % [_checks, CHECKS])
+	var expected := CHECKS + (SETTLED_CHECKS if ClassDB.class_exists(&"GSSimWorldSettled") else 0)
+	var passed := _failures == 0 and _entered == _finished and _checks == expected
+	if _checks != expected:
+		print("!! %d checks ran, %d expected. A section aborted part-way." % [_checks, expected])
 	print("RESULT: %s" % ("PASS" if passed else "FAIL"))
 	await get_tree().create_timer(0.2).timeout
 	get_tree().quit(0 if passed else 1)
