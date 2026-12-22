@@ -22,8 +22,8 @@ static func of(art: AwWeaponVisual) -> Variant:
 	# other at the belt (FC judge, grenade launcher carry).
 	# A rocket launcher is shouldered, a minigun held at the hip: its own class (gs-player-char 112; an older one reads it as
 	# "heavy"), so a game can give it a shoulder stance. As "heavy" it hung one-handed at the thigh, bell to the floor (FC judge, launcher D1).
-	# The quad's four-tube box stays a hip-held "heavy": shouldered, its support palm sat 9 cm off its fore end.
-	if sound == &"launcher" and not String(art.id).ends_with("quad_launcher"):
+	# The quad's four-tube box too: at the hip its tubes ran through the body.
+	if sound == &"launcher":
 		return &"launcher"
 	if art.pose == &"heavy" and sound not in [&"sniper", &"marksman", &"rail", &"grenade"]:
 		return &"heavy"
