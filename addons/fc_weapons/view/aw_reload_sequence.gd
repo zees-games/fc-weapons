@@ -23,7 +23,7 @@ const GUN := {
 	&"heavy": [Vector3(-0.10, 0.09, 0.03), Vector3(11.0, 16.0, -32.0)],
 	## Level, drawn back so the muzzle is within an arm's length, and swung toward the middle of the view: a rocket goes in at the
 	## muzzle, never with the tube aimed at the sky. Raised as it comes back: without the lift the support hand works below the frame.
-	&"level": [Vector3(-0.05, 0.13, 0.20), Vector3(6.0, 18.0, -8.0)],
+	&"level": [Vector3(-0.05, 0.12, 0.28), Vector3(6.0, 18.0, -8.0)],
 	# A drum launcher stays level while its cylinder swings out (break-open pitches muzzle down, magazine gun up).
 	# A multi-tube launcher eases about its grip so its rear meets the support hand, bores level. A large swing shows the
 	# back faces of all tubes, a gun turned sideways; headless_viewarms holds the sideways swing to 30 degrees.
@@ -35,9 +35,9 @@ const GUN := {
 
 ## A prop's height above the hand that carries it, so it reads as held between the fingers.
 const CARRY := Vector3(0.0, 0.035, 0.0)
-## A muzzle-loaded rocket, metres up its own length from the nozzle: where the support hand holds it (round the warhead's
-## body), and how much of it (the booster) is inside the tube once it is home.
-const ROCKET_HOLD := 0.29
+## A muzzle-loaded rocket, metres up its own length from the nozzle: where the support hand holds it (round the neck,
+## behind the warhead), and how much of it (the booster) is inside the tube once it is home.
+const ROCKET_HOLD := 0.21
 const ROCKET_INSET := 0.19
 ## The fastest the gun may turn between two keys, in degrees a second on average: the keys are joined by a
 ## Catmull-Rom curve, whose peak runs about half again over the average, so this keeps a 60 fps frame near 10 degrees.
