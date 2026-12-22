@@ -385,6 +385,11 @@ func _rocket_art() -> void:
 		float(AwShotFx.PACK_GROW.get(AwWeaponSound.LAUNCHER, 1.0)) < 1.0 and float(AwShotFx.PACK_GROW.get(&"grenade", 1.0)) < 1.0
 		and float(AwShotFx.FLASH[&"grenade"]["size"]) < float(AwShotFx.FLASH[AwWeaponSound.LAUNCHER]["size"]) * 1.4
 		and gren_class in [AwWeaponSound.LAUNCHER, &"grenade"])
+	var grown_big: Array[StringName] = []
+	for c: StringName in AwShotFx.PACK_GROW:
+		if AwShotFx.CLASS_CATEGORY.get(c, "") in ["sniper", "shotgun"] and float(AwShotFx.PACK_GROW[c]) > 1.0:
+			grown_big.append(c)
+	_check("no class whose pack flash is the big one already grows it in first person (%s)" % [grown_big], grown_big.is_empty())
 	for n: Node in [missile, small, gren]:
 		if n != null:
 			n.free()
