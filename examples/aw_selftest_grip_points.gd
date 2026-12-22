@@ -35,6 +35,8 @@ func run() -> void:
 	var triggers := {}
 	var guards := 0
 	var measured := 0
+	var carried := {}
+	var carried_seen := 0
 	for role: StringName in AwWeaponArt.weapon_rows(""):
 		var row: Dictionary = AwWeaponArt.weapon_rows("")[role]
 		var art := AwWeaponVisual.make(role)
@@ -58,6 +60,11 @@ func run() -> void:
 		guards += int(above < INF)
 		if above < INF and above > TRIGGER_ABOVE:
 			triggers[role] = snappedf(above, 0.001)
+		if art.world_support_grip.is_finite():
+			carried_seen += 1
+			var gap := off_side(tris, Vector2(art.world_support_grip.z, art.world_support_grip.y))
+			if gap > SUPPORT_OFF:
+				carried[role] = [art.world_support_grip, snappedf(gap, 0.001)]
 		var fore: Vector3 = points["fore"]
 		var off := off_side(tris, Vector2(fore.z, fore.y))
 		if off > SUPPORT_OFF or (role not in BOTH_ON_THE_GRIP and grip.z - fore.z < HANDS_APART):
@@ -66,6 +73,8 @@ func run() -> void:
 	suite._check("the trigger is within the firing finger's reach, at most %.3f m above the grip point, on the %d guns whose guard shows (off: %s)" % [TRIGGER_ABOVE, guards, triggers],
 		guards >= 8 and triggers.is_empty())
 	suite._check("each support hand is within %.3f m of the gun and %.2f m ahead of the grip (off: %s)" % [SUPPORT_OFF, HANDS_APART, supports], supports.is_empty())
+	suite._check("the %d support hands placed for third person are within %.3f m of the gun, in the model's own space (off: %s)" % [carried_seen, SUPPORT_OFF, carried],
+		carried_seen >= 4 and carried.is_empty())
 	suite._end()
 
 
