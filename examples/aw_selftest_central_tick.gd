@@ -18,12 +18,39 @@ class Holder extends Node3D:
 		pass
 
 
+class Carry extends RefCounted:
+	var reloading := false
+	var switching := false
+	var wall_pull := 0.0
+
+	func fired(_kick: Variant = null) -> void:
+		pass
+
+	func set_class(_value: Variant) -> void:
+		pass
+
+
+## A person whose gun may settle: a carry, a support hand and the sprint signal.
+class Runner extends Holder:
+	signal sprint_shown_changed(shown: bool)
+	var carry := Carry.new()
+	var grip := Vector3.INF
+	var sprint_blend := 0.0:
+		set(v):
+			var was := sprint_blend > 0.0
+			sprint_blend = v
+			if was != (v > 0.0):
+				sprint_shown_changed.emit(v > 0.0)
+
+	func set_support_grip(at: Vector3) -> void:
+		grip = at
+
+
 func _init(host: Node) -> void:
 	suite = host
 
 
-func _held(own: bool) -> Array:
-	var person := Holder.new()
+func _held(own: bool, person: Holder = Holder.new()) -> Array:
 	suite.add_child(person)
 	var held := AwWorldModel.new()
 	held._own_tick = own
@@ -110,4 +137,66 @@ func run() -> void:
 	AwWorldModel.native_hold = was_native
 	own_pair[0].queue_free()
 	central_pair[0].queue_free()
+	suite._end()
+	await _run_settled()
+
+
+## A gun at rest in `GSSimWorldSettled` against one on its own `_process`: told the same things, the same holder and the
+## same support hand on every frame.
+func _run_settled() -> void:
+	suite._begin("a held gun at rest in the native loop matches its own _process")
+	var library := ClassDB.class_exists(&"GSSimWorldSettled")
+	var own_pair := _held(true, Runner.new())
+	var rest_pair := _held(false, Runner.new())
+	var people: Array[Runner] = [own_pair[0], rest_pair[0]]
+	var own: AwWorldModel = own_pair[1]
+	var gun: AwWorldModel = rest_pair[1]
+	var differ := -1
+	var rested := 0
+	var woke := {}
+	for frame in range(160):
+		for person in people:
+			person.position = Vector3(0.01 * frame, 0.0, 0.0)
+			person.sprint_blend = 0.5 if frame >= 40 and frame < 50 else 0.0
+		for held: AwWorldModel in [own, gun]:
+			match frame:
+				60:
+					held.swing()
+				90:
+					held.on_reloading(true)
+				110:
+					held.on_reloading(false)
+				130:
+					held.visible = false
+				135:
+					held.visible = true
+		await suite.get_tree().process_frame
+		await suite.get_tree().process_frame
+		if differ < 0 and (own._holder.transform != gun._holder.transform or people[0].grip != people[1].grip):
+			differ = frame
+		if gun._settled_by != null:
+			rested += 1
+		elif frame in [42, 62, 92, 132]:
+			woke[frame] = true
+	suite._check("the holder and the support hand agree on all frames (first differs at %d)" % differ, differ < 0)
+	suite._check("the gun rests in the native loop exactly when the library is loaded (library %s, %d frames, woke %s)" % [library, rested, woke.keys()],
+		(rested > 40 and woke.size() == 4) if library else rested == 0)
+	var ticks := AwWorldModel.world_ticks()
+	if library:
+		suite._check("it is at rest and counted (%d resting)" % ticks.resting(), ticks.resting() == 1 and ticks.count() == 1)
+		gun.set_ticking(false)
+		var grip := people[1].grip
+		people[1].position.x += 1.0
+		await suite.get_tree().process_frame
+		await suite.get_tree().process_frame
+		suite._check("set_ticking(false) stops a gun at rest", people[1].grip == grip and ticks.count() == 0)
+		gun.set_ticking(true)
+		var was := AwWorldModel.native_settle
+		AwWorldModel.native_settle = false
+		await suite.get_tree().process_frame
+		await suite.get_tree().process_frame
+		suite._check("the switch off gives the gun its frame back", ticks.resting() == 0 and gun._settled_by == null and people[1].grip != grip)
+		AwWorldModel.native_settle = was
+	for person in people:
+		person.queue_free()
 	suite._end()

@@ -1,5 +1,5 @@
 @tool
-extends "aw_world_model_keys.gd"
+extends "aw_world_model_settle.gd"
 
 ## AwWorldModel's third-person inspect: the state and the turn it samples, split out for file size.
 
@@ -21,6 +21,7 @@ func on_inspect(fraction: float) -> void:
 		_inspect = f
 		_inspect_shown = 1.0
 		_inspect_told = true
+		_wake()
 
 
 ## How far through the watcher's inspect, 0 to 1; 1 when none is showing.

@@ -498,3 +498,82 @@ func _person() -> Object:
 ## How far into the watcher's reload, 0 to 1 per cycle; -1 when none is showing.
 func reload_fraction() -> float:
 	return fposmod(_reload_time / _reload_period, 1.0) if _reload_blend > 0.0 else -1.0
+
+
+## The magazine's long side's turn from the world's vertical, degrees, while it is in the support hand; -1 when none is.
+func magazine_tilt() -> float:
+	if _mag == null or not is_instance_valid(_mag) or not _reloading:
+		return -1.0
+	var f := reload_fraction()
+	if f < 0.35 or f >= 0.65:
+		return -1.0
+	var mesh := _mag as MeshInstance3D
+	if mesh == null or mesh.mesh == null:
+		return -1.0
+	var box := mesh.mesh.get_aabb()
+	var axis := Vector3.UP if box.size.y >= maxf(box.size.x, box.size.z) else (Vector3.RIGHT if box.size.x >= box.size.z else Vector3.BACK)
+	return rad_to_deg(acos(absf((_mag.global_basis * axis).normalized().dot(Vector3.UP))))
+
+
+func describe() -> Dictionary:
+	return {
+		"equipped": String(_id),
+		"has_model": _weapon != null,
+		"attachments": _attachments.size(),
+		"attached": get_parent() != null,
+		"mount": String(mount),
+		"action": snappedf(_action, 0.01),
+		"reload": snappedf(reload_fraction(), 0.01),
+	}
+
+
+# --- At rest (see aw_world_model_settle.gd) ----------------------------------
+
+## The switches a settled gun stands on; the ticker asks one gun a frame, so turning any off hands every gun back.
+func _settle_allowed() -> bool:
+	return native_settle and native_hold and person_carry and person_cache and _wants_central()
+
+
+## Whether every later frame of this gun would only send the same support point and probe for a wall:
+## [method AwWorldModel.advance] asks once nothing is animating.
+func _at_rest() -> bool:
+	if not _central or _carry == null or _deferred or _wall_target != 0.0 or _carry_wall != 0.0 or not _settle_allowed():
+		return false
+	if _settle_known < 0:
+		_settle_known = int(ClassDB.class_exists(&"GSSimWorldSettled"))
+	if _settle_known == 0 or not visible or _weapon == null or not _weapon.visible:
+		return false
+	var person := _person()
+	if not person.has_signal(&"sprint_shown_changed"):
+		return false
+	# A two-handed gun on a person whose arm cannot be measured yet asks again every frame.
+	return not (_two_art and _person_grips and person.has_method(&"skeleton") and _arm_reach(person) <= 0.0)  # perf-lint: allow dynamic_call once as a gun settles
+
+
+## Opens this gun's slot in [param native] (a `GSSimWorldSettled`) and listens for the person's sprint.
+func _open_settled(native: Object) -> int:
+	var person := _person()
+	var two := _two_art and _person_grips
+	var slot := int(native.call(&"open", self, _holder, _weapon, person if two else null,  # perf-lint: allow dynamic_call GSSimWorldSettled is optional (ClassDB); once as a gun settles
+		_support_local if two else Vector3.ZERO, wall_response, _wall_clock))
+	if two and _arm_reach(person) > 0.0:
+		native.call(&"set_arm", slot, _arm_skeleton, _arm_bones[0], _arm_rest)  # perf-lint: allow dynamic_call GSSimWorldSettled is optional (ClassDB); once as a gun settles
+	if not person.is_connected(&"sprint_shown_changed", _on_person_sprint):
+		person.connect(&"sprint_shown_changed", _on_person_sprint)
+	return slot
+
+
+func _on_person_sprint(shown: bool) -> void:
+	if shown:
+		_wake()
+
+
+## A settled gun's wall probe, [param clock] seconds after the last. A wall wakes the gun, its frame already done.
+func _settled_probe(clock: float, frame: int, delta: float) -> void:
+	_wall_still += clock
+	_wall_target = _probe_wall()
+	if _wall_target == 0.0:
+		return
+	_ticked_frame = frame
+	_wake()
+	_advance_carry_wall(delta)

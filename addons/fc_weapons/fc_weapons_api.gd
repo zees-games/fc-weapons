@@ -160,7 +160,9 @@ extends RefCounted
 #     from gs-weapon 79's packed lane row (natively when gs-sim has weapon_lanes), else by the two asks. Additive.
 # 75: An idle tick keeps the command it was given as the previous one even with a button down, so a game may turn on
 #     gs-weapon 87's wide lanes (GSWeaponArsenal.set_wide_lanes). Additive.
-const LEVEL := 75
+# 76: AwWorldModel.native_settle: a held gun at rest leaves the script's loop for gs-sim's GSSimWorldSettled (on by default;
+#     needs gs-player-char 119's sprint_shown_changed on the person, else as before). Additive.
+const LEVEL := 76
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,

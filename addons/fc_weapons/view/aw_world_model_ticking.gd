@@ -40,7 +40,9 @@ var _batch_via: Node = null
 ## ticker cannot see.
 func set_ticking(on: bool) -> void:
 	_tick_wanted = on
-	if not _central:
+	if _settled_by != null:
+		_settled_by.set_settled_on(_settle_slot, on)
+	elif not _central:
 		set_process(on)
 	elif on and _parked:
 		_parked = false
@@ -89,8 +91,13 @@ func _central_step(frame: int, delta: float, via: Node = null) -> bool:
 		return true
 	_ticked_frame = frame
 	_batch_via = via
+	_settle_want = false
 	_tick(delta)
 	_batch_via = null
+	if _settle_want:
+		_settle_want = false
+		var ticks := _world_ticks()
+		return ticks == null or not ticks.settle(self)
 	return true
 
 

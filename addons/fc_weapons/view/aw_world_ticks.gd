@@ -11,6 +11,10 @@ extends Node
 ## ([code]AwWorldModel._post_row[/code]), then one native `step` follows every support hand and poses every
 ## holder, and the posed guns finish their frame (the magazine) after it. Without the library a gun
 ## poses itself as before.
+##
+## A gun with nothing to animate leaves the list for GameSpice Sim's `GSSimWorldSettled` (see
+## aw_world_model_settle.gd): that class owns those guns and their loop, and this node only hears of the ones whose
+## wall probe is due or whose own frame has to run again.
 
 ## Typed, yet each entry is read into a Variant: a model freed since it joined is still on the list until this frame drops it.
 var _models: Array[Node] = []
@@ -20,20 +24,92 @@ var batch: Object = null
 var support_keys_set := false
 var _rows := PackedFloat64Array()
 var _posed: Array[Node] = []
+## `GSSimWorldSettled`, null without the library, and the guns at rest by its slot (null for a free one).
+var settled: Object = null
+var _resting: Array[Node] = []
+var _resting_count := 0
 
 
 func _init() -> void:
 	if ClassDB.class_exists(&"GSSimWorldHoldBatch"):
 		batch = ClassDB.instantiate(&"GSSimWorldHoldBatch")
+	if ClassDB.class_exists(&"GSSimWorldSettled"):
+		settled = ClassDB.instantiate(&"GSSimWorldSettled")
 
 
 func join(model: Node) -> void:
 	_models.append(model)
 
 
-## How many models are on the list (a model told to stop ticking stays on it). For a suite.
+## Takes [param model] off the script's loop while it is at rest; false without the library.
+func settle(model: Node) -> bool:
+	if settled == null:
+		return false
+	var held: Variant = model
+	var slot: int = held._open_settled(settled)
+	if slot >= _resting.size():
+		_resting.resize(slot + 1)
+	_resting[slot] = model
+	_resting_count += 1
+	held._settled_by = self
+	held._settle_slot = slot
+	return true
+
+
+## Puts a settled [param model] back on the list, or parks it when [code]set_ticking[/code] has it stopped.
+func unsettle(model: Node, slot: int) -> void:
+	var held: Variant = model
+	held._wall_clock = settled.call(&"close", slot)  # perf-lint: allow dynamic_call GSSimWorldSettled is optional (ClassDB); once as a gun wakes
+	_resting[slot] = null
+	_resting_count -= 1
+	if held._tick_wanted:
+		_models.append(model)
+	else:
+		held._parked = true
+
+
+## [code]AwWorldModel.set_ticking[/code] for a settled gun.
+func set_settled_on(slot: int, on: bool) -> void:
+	settled.call(&"set_on", slot, on)  # perf-lint: allow dynamic_call GSSimWorldSettled is optional (ClassDB); when a game thins a body
+
+
+## How many guns are ticked, settled ones included; one told to stop is not. For a suite.
 func count() -> int:
-	return _models.size()
+	var on := _models.size()
+	for model: Variant in _resting:
+		if is_instance_valid(model) and model._tick_wanted:
+			on += 1
+	return on
+
+
+## How many guns are at rest in the native loop. For a suite and a bench.
+func resting() -> int:
+	return _resting_count
+
+
+## The settled guns' frame: one native call, then the wall probes it says are due and the guns it hands back.
+func _step_resting(frame: int, delta: float) -> void:
+	for model: Variant in _resting:
+		if is_instance_valid(model):
+			if not model._settle_frame():
+				_wake_all()
+				return
+			break
+	var due: PackedFloat64Array = settled.call(&"step", delta)  # perf-lint: allow dynamic_call GSSimWorldSettled is optional (ClassDB); one call a frame for every gun at rest
+	for i in range(0, due.size(), 2):
+		var model: Variant = _resting[int(due[i])]
+		if not is_instance_valid(model):
+			continue
+		if due[i + 1] < 0.0:
+			model._wake()
+		else:
+			model._settled_probe(due[i + 1], frame, delta)
+
+
+func _wake_all() -> void:
+	for model: Variant in _resting:
+		if is_instance_valid(model):
+			model._wake()
 
 
 ## One gun's row for this frame's step; [param posed] guns get [code]_finish_frame[/code] after it.
@@ -67,12 +143,19 @@ func _flush() -> void:
 func _process(delta: float) -> void:
 	var frame := Engine.get_process_frames()
 	var via: Node = self if batch != null else null
+	if _resting_count > 0:
+		_step_resting(frame, delta)
 	var kept := 0
-	for i in _models.size():
+	var listed := _models.size()
+	for i in listed:
 		var model: Variant = _models[i]
 		if is_instance_valid(model) and model._central_step(frame, delta, via):
 			_models[kept] = model
 			kept += 1
+	# A gun that joined during the loop stands past the ones it visited.
+	for i in range(listed, _models.size()):
+		_models[kept] = _models[i]
+		kept += 1
 	_models.resize(kept)
 	if via != null:
 		_flush()

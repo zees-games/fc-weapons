@@ -20,6 +20,7 @@ func _notification(what: int) -> void:
 		_owner_ok = false
 		_wall_carrier_known = false
 		_wall_from = Vector3.INF
+		_wake()
 	elif what == NOTIFICATION_PREDELETE and _batch_slot >= 0 and _batch != null:
 		_batch.call(&"close", _batch_slot)
 		_batch_slot = -1
@@ -77,6 +78,7 @@ func attach_to(character: Object) -> bool:
 
 ## Draws [param art]'s weapon at the hand, replacing whatever was there.
 func equip(art: AwWeaponVisual) -> GSResult:
+	_wake()
 	_build()
 	# The same weapon again (the late group's real model replacing its stand-in, on every body in one frame) with the
 	# frame's budget spent keeps the shown gun until the deferred build replaces it: clearing first left every body
@@ -202,6 +204,7 @@ func _build_deferred() -> void:
 
 
 func clear() -> void:
+	_wake()
 	_send_support(false)
 	_clear_models()
 	_deferred = false
@@ -354,6 +357,7 @@ func action_fraction() -> float:
 
 
 func _start_action(keys: Array, seconds: float, hides: bool) -> void:
+	_wake()
 	_action_keys = keys
 	_hold_keys_dirty = true
 	_batch_keys_dirty = true
@@ -389,6 +393,8 @@ func on_reloading(reloading: bool) -> void:
 		_reload_time = 0.0
 		_reload_period = _cycle_seconds()
 		_detach_magazine()
+	if reloading != _reloading:
+		_wake()
 	_reloading = reloading
 	_tell_carry()
 
@@ -439,6 +445,14 @@ func _tick(delta: float) -> void:
 	advance(delta)
 
 
+## What a frame does before any gun's own, for a ticker whose guns are all at rest; false when a switch they stand on
+## went off.
+func _settle_frame() -> bool:
+	if _budget_frame != Engine.get_process_frames() or _budget_spent == 0:
+		var _topped := AwModelSpares.pump()
+	return _settle_allowed()
+
+
 ## Seconds banked while hidden; below zero while shown.
 var _hidden_for := -1.0
 
@@ -451,6 +465,7 @@ func advance(delta: float) -> void:
 		return
 	if not is_finite(delta) or delta < 0.0:
 		return
+	_wake()
 
 	# Run by the ticker with its native batch: the support hand and the pose go into a row (see _post_row).
 	var via: Node = _batch_via if native_hold else null
@@ -459,10 +474,7 @@ func advance(delta: float) -> void:
 	_reload_time += delta
 	_follow_person(via != null)
 	_advance_wall(delta)
-	if _wall_amount <= 0.0 and _wall_was and _kick <= 0.00001:
-		_wall_was = false
-	elif _wall_amount > 0.0:
-		_wall_was = true
+	_latch_wall()
 	var told := _inspect_told
 	_inspect_told = false
 	var looked := _inspect_turn(delta, told)
@@ -471,6 +483,7 @@ func advance(delta: float) -> void:
 			and not _reloading and not looking and not _inspect_was_on:
 		if _row_flags != 0:
 			_post_row(via, looked, false)
+		_settle_want = _at_rest()
 		return
 	_inspect_was_on = looking
 	_sprint_was_on = _sprint > 0.0
@@ -527,6 +540,14 @@ func advance(delta: float) -> void:
 	_finish_frame()
 
 
+## Keeps the wall pull-back counted as on until the gun is back out and its kick is spent.
+func _latch_wall() -> void:
+	if _wall_amount <= 0.0 and _wall_was and _kick <= 0.00001:
+		_wall_was = false
+	elif _wall_amount > 0.0:
+		_wall_was = true
+
+
 ## The kernel when [member native_hold] may use it: made once through [ClassDB], null without the library.
 func _hold_kernel() -> Object:
 	if _hold_native == null and not _hold_tried:
@@ -571,6 +592,7 @@ var _sprint_world_out: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 ## [method Resource.emit_changed], since plain property sets do not): the batch slot gets the rest pose and sprint
 ## carry again on the next row. The script and single-kernel holds read the art every frame already.
 func _on_art_changed() -> void:
+	_wake()
 	_batch_art_set = false
 	_two_known = false
 
@@ -752,21 +774,6 @@ func _move_round() -> void:
 	_round.visible = true
 
 
-## The magazine's long side's turn from the world's vertical, degrees, while it is in the support hand; -1 when none is.
-func magazine_tilt() -> float:
-	if _mag == null or not is_instance_valid(_mag) or not _reloading:
-		return -1.0
-	var f := reload_fraction()
-	if f < 0.35 or f >= 0.65:
-		return -1.0
-	var mesh := _mag as MeshInstance3D
-	if mesh == null or mesh.mesh == null:
-		return -1.0
-	var box := mesh.mesh.get_aabb()
-	var axis := Vector3.UP if box.size.y >= maxf(box.size.x, box.size.z) else (Vector3.RIGHT if box.size.x >= box.size.z else Vector3.BACK)
-	return rad_to_deg(acos(absf((_mag.global_basis * axis).normalized().dot(Vector3.UP))))
-
-
 func _clear_models() -> void:
 	if _round != null and is_instance_valid(_round):
 		_round.queue_free()
@@ -786,15 +793,3 @@ func _clear_models() -> void:
 	_fit_code = -1
 	_kick = 0.0
 	_action = 1.0
-
-
-func describe() -> Dictionary:
-	return {
-		"equipped": String(_id),
-		"has_model": _weapon != null,
-		"attachments": _attachments.size(),
-		"attached": get_parent() != null,
-		"mount": String(mount),
-		"action": snappedf(_action, 0.01),
-		"reload": snappedf(reload_fraction(), 0.01),
-	}

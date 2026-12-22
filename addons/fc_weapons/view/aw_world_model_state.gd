@@ -27,7 +27,10 @@ const RECOIL_SHARE := 0.35
 @export var sounds: bool = true
 
 ## Pulls the weapon back and holds it low when a wall is within the gun's length, so a watcher does not see it through the wall. Off switch for a game with its own.
-@export var wall_response: bool = true
+@export var wall_response: bool = true:
+	set(v):
+		wall_response = v
+		_wake()
 ## Physics layers the wall probe stops on; the carrier's own body is skipped, and so are other characters.
 @export_flags_3d_physics var wall_mask: int = 0xFFFFFFFF
 ## Furthest the gun is pulled back, in metres.
