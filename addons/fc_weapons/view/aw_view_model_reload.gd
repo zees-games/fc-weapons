@@ -4,6 +4,7 @@ extends "aw_view_model_core.gd"
 ## AwViewModel's reload: the weapon's own phases, the parts the hand carries and the handling-sound cues.
 
 const ReloadCues := preload("aw_reload_cues.gd")
+const FeedCover := preload("aw_feed_cover.gd")
 
 ## A handling sound is due: the reload reached the part of the animation that makes it (see AwReloadCues).
 ## Emitted once per cue, on the first update at or after its moment, so it is at most one update late.
@@ -116,6 +117,8 @@ func _apply_reload(f: float) -> void:
 			_end_sequence()
 	_pose.set_reload(_reload_fraction)
 	_animate_magazine(_reload_fraction)
+	if _seq != null:
+		_swing_cover(FeedCover.share_at(_seq, _reload_fraction))
 	_fire_cues(_reload_fraction)
 
 
@@ -218,8 +221,17 @@ func reload_parts_shown(part: StringName = &"") -> int:
 	return _props.shown(part) if _props != null else 0
 
 
+func _swing_cover(share: float) -> void:
+	if _art == null or not is_instance_valid(_weapon):
+		return
+	var row := _art.reload
+	if row.has("cover"):
+		FeedCover.swing(_weapon, row["cover"], share)
+
+
 func _end_sequence() -> void:
 	_set_bolt(0.0)
+	_swing_cover(0.0)
 	_seq = null
 	_cue_plan = []
 	_cue_next = 0

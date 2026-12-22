@@ -1,7 +1,7 @@
 extends RefCounted
 
 ## A reload as phases from an art's `reload` row and rounds left: hand targets, gun turn and what is in sight, 0 to 1, in Aim space.
-## Row keys: `style`, `eject`, `part`, `round`, `case`, `clip`, `loader`, `weights`, `hands`, `anchors`, `prop_scale`, `prop_real`, `gun_scale`, `show_turn` ([x, y, z] degrees: turns the shown magazine so a thin one is seen broadside).
+## Row keys: `style`, `eject`, `part`, `round`, `case`, `clip`, `loader`, `weights`, `hands`, `anchors`, `prop_scale`, `prop_real`, `gun_scale`, `cover` (the lid a belt gun lifts, aw_feed_cover.gd), `show_turn` ([x, y, z] degrees: turns the shown magazine so a thin one is seen broadside).
 ## Preloaded by path (no class_name), like aw_reload_parts.gd.
 
 const STYLES: Array[StringName] = [&"magazine", &"pistol", &"revolver", &"tube", &"bolt", &"belt", &"launcher", &"rocket_muzzle", &"rear_tube", &"cylinder", &"cell", &"generic"]
@@ -452,6 +452,8 @@ func _belt(stub: bool) -> void:
 	_add(&"cover_close", 0.08, &"heavy", &"cover", Vector3(0.0, 0.10, -0.02))
 	_add(&"slap", 0.05, &"heavy", &"cover")
 	if empty:
+		# The left hand takes the gun back before the right one lets go of the grip: a gun this heavy is never held by neither.
+		_add(&"hold", 0.05, &"cant", &"fore")
 		_add(&"charge", 0.07, &"cant", &"fore", Vector3.ZERO, &"bolt")
 		_add(&"charge_back", 0.06, &"cant", &"fore", Vector3.ZERO, &"bolt", Vector3(0.0, 0.0, 0.09))
 	_add(&"return", 0.08, &"settle", &"fore")

@@ -98,6 +98,11 @@ var kick_min: float = 2.0
 ## Metres the weapon slides back per degree of that minimum lift.
 var kick_min_back: float = 0.012
 
+## A held stream (the beamer) asks for no recoil, so its aim stays true, and the gun was a still picture while it fired: each of its
+## shots trembles the gun, never the camera, by up to this many degrees and leans it back this many metres. 0 for every other gun.
+var stream_kick: float = 0.0
+var stream_back: float = 0.0
+
 ## The most the drawn weapon may pitch up from recoil, in degrees, kick and minimum lift together: a held automatic or a
 ## heavy revolver stacked its climb until the bore pointed far over the crosshair (lmg 55 deg on screen, revolver 40-45).
 ## Drawn only; the camera punch reads its own share. 0 = unlimited.
@@ -203,6 +208,7 @@ const KICK_PARAMS := {
 	&"view_kick_rate_max": &"kick_rate_max", &"view_camera_share": &"camera_share",
 	&"view_kick_min": &"kick_min", &"view_kick_min_back": &"kick_min_back",
 	&"view_kick_max": &"kick_max",
+	&"view_stream_kick": &"stream_kick", &"view_stream_back": &"stream_back",
 }
 
 
