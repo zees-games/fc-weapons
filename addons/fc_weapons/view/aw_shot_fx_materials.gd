@@ -29,6 +29,7 @@ static var _streak: ArrayMesh = null
 static var _quad: QuadMesh = null
 static var _soft: GradientTexture2D = null
 static var _spark_burst_tex: ImageTexture = null
+static var _flame_tex: ImageTexture = null
 ## The pool's script (aw_fx_pool.gd), loaded at first use instead of named: the pool makes these
 ## effects, so naming it here closed a parser reference cycle Godot 4.7 never frees.
 static var _pool_script: Script = null
@@ -41,12 +42,12 @@ static func _fx_pool() -> Script:
 	return _pool_script
 
 
-## One tracer round, a unit long with its head at +Z: thin and clear at the tail, full and bright behind a short nose. A plain box
 ## A strike's rays: angle (radians) and length, as a share of the picture's half side.
 const SPARK_RAYS: Array[Vector2] = [Vector2(0.2, 0.95), Vector2(0.9, 0.55), Vector2(1.7, 0.8), Vector2(2.3, 0.45),
 	Vector2(3.0, 0.9), Vector2(3.9, 0.6), Vector2(4.6, 0.98), Vector2(5.5, 0.7)]
 
 
+## One tracer round, a unit long with its head at +Z: thin and clear at the tail, full and bright behind a short nose. A plain box
 ## read as a solid yellow bar with cut ends.
 const STREAK_RINGS: Array[Vector3] = [Vector3(-0.5, 0.1, 0.0), Vector3(-0.1, 0.3, 0.22), Vector3(0.28, 0.5, 0.8), Vector3(0.44, 0.5, 1.0), Vector3(0.5, 0.12, 0.7)]
 
@@ -283,9 +284,11 @@ static func _flash_mat(through: bool = true) -> StandardMaterial3D:
 	if not through:
 		if _flash_world_material == null:
 			_flash_world_material = _glow(Color(1.0, 0.74, 0.32, 1.0), true, true)
+			_flash_world_material.albedo_texture = _ragged_puff(1)
 		return _flash_world_material
 	if _flash_material == null:
 		_flash_material = _glow(Color(1.0, 0.74, 0.32, 1.0), true, true)
+		_flash_material.albedo_texture = _ragged_puff(1)
 		# The flash sits a few centimetres past the muzzle, inside the depth the barrel
 		# has already written in first person. Tested against it, half the flash is cut
 		# off by the gun that made it.
@@ -331,6 +334,7 @@ static func _puff_mat() -> StandardMaterial3D:
 		# Darker and warmer than the pale grey it was: grey dust on a grey wall was invisible on
 		# every frame of the contact sheet after the spark had gone.
 		_puff_material = _glow(Color(0.36, 0.32, 0.27, 0.8), true, false)
+		_puff_material.albedo_texture = _ragged_puff(2)
 	return _puff_material
 
 
@@ -339,25 +343,49 @@ static func _petal_mat(through: bool = true) -> StandardMaterial3D:
 	if not through:
 		if _petal_world_material == null:
 			_petal_world_material = _glow(Color(1.0, 0.62, 0.22, 0.95), false, true)
-			_petal_world_material.albedo_texture = _soft_disc()
+			_petal_world_material.albedo_texture = _flame_tongue()
 		return _petal_world_material
 	if _petal_material == null:
 		_petal_material = _glow(Color(1.0, 0.62, 0.22, 0.95), false, true)
-		_petal_material.albedo_texture = _soft_disc()
+		_petal_material.albedo_texture = _flame_tongue()
 		_petal_material.no_depth_test = true
 		_petal_material.render_priority = 1
 	return _petal_material
 
 
+## A flame tongue for a petal: narrow and white at the muzzle (the quad's foot), fullest a third of the way out, then drawn to a
+## torn orange tip. Drawn once; a stretched disc read as a flat orange leaf.
+static func _flame_tongue() -> ImageTexture:
+	if _flame_tex == null:
+		var noise := FastNoiseLite.new()
+		noise.seed = 5
+		noise.frequency = 0.09
+		var image := Image.create_empty(32, 64, true, Image.FORMAT_RGBA8)
+		for y in 64:
+			var out := 1.0 - (y + 0.5) / 64.0
+			var wide := lerpf(0.35, 0.8, smoothstep(0.0, 0.3, out)) * (1.0 - smoothstep(0.3, 1.0, out))
+			for x in 32:
+				var n := noise.get_noise_2d(x, y)
+				var off := absf((x + 0.5) / 16.0 - 1.0 + n * 0.5 * out)
+				var solid := clampf(1.0 - off / maxf(wide, 0.001), 0.0, 1.0)
+				solid = smoothstep(0.0, 0.6, solid) * smoothstep(0.0, 0.06, out) * clampf(1.15 - out + n * 0.5 * out, 0.0, 1.0)
+				image.set_pixel(x, y, Color(1.0, lerpf(1.0, 0.75, out), lerpf(1.0, 0.5, out), solid))
+		image.generate_mipmaps()
+		_flame_tex = ImageTexture.create_from_image(image)
+	return _flame_tex
+
+
 static func _hit_mat() -> StandardMaterial3D:
 	if _hit_material == null:
 		_hit_material = _glow(Color(0.85, 0.05, 0.04, 0.95), true, false)
+		_hit_material.albedo_texture = _ragged_puff(1)
 	return _hit_material
 
 
 static func _mist_mat() -> StandardMaterial3D:
 	if _mist_material == null:
 		_mist_material = _glow(Color(0.45, 0.02, 0.03, 0.6), true, false)
+		_mist_material.albedo_texture = _ragged_puff(0)
 	return _mist_material
 
 
