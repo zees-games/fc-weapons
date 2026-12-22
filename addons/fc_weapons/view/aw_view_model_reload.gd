@@ -82,7 +82,7 @@ func _build_loaded_round(art: AwWeaponVisual) -> void:
 	rocket.name = "LoadedRound"
 	# Built along its own +Y with the nozzle at the origin: turned to point out of the muzzle (-Z), and set back so the
 	# booster (its first 19 cm) is in the tube and only the warhead stands out. The gun is modelled in metres (`prop_real`).
-	rocket.transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), _muzzle + Vector3(0.0, 0.0, LOADED_ROUND_INSET))
+	rocket.transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), _muzzle + Vector3(0.0, 0.0, ReloadSequence.ROCKET_INSET))
 	_weapon.add_child(rocket)
 	# Built after the gun was dressed onto the view layer, as the belt is: left on layer 1, other cameras saw it.
 	if view_layer > 0:
@@ -90,10 +90,6 @@ func _build_loaded_round(art: AwWeaponVisual) -> void:
 			(node as VisualInstance3D).layers = 1 << (view_layer - 1)
 	_loaded_round = rocket
 	_show_loaded_round()
-
-
-## How far behind the muzzle the loaded round's nozzle sits: the booster's length, so the warhead starts at the muzzle.
-const LOADED_ROUND_INSET := 0.19
 
 
 ## Drawn while the gun holds a round and no reload is carrying one: in a reload, from the moment the hand has seated it.

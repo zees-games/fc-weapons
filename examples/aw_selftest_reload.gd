@@ -128,6 +128,27 @@ func _rocket_muzzle(rows: Dictionary) -> void:
 	suite._check("the RPG reloads from the muzzle, level, round carried from the pouch to the muzzle (style %s, pitch %.1f, muzzle reach %.3f, pouch reach %.3f, cues %s, round shown %s, gone at end %s)" % [seq.style, pitch, nearest, pouch, str(names), seen_round, not shown_at_end],
 		seq.style == &"rocket_muzzle" and pitch <= 8.0 and nearest <= 0.06 and pouch <= 0.03 and names.find(&"pouch") >= 0 and names.find(&"pouch") < names.find(&"shell_load") and seen_round and not shown_at_end)
 
+	# Its warhead points away from the shooter while it is carried, its nozzle never behind the muzzle until it is on the
+	# bore, and the last pose is the loaded round's.
+	var backwards := 0
+	var last := {}
+	var off_bore := 0.0
+	for k in range(0, 401):
+		for e: Dictionary in seq.props_at(float(k) / 400.0):
+			if e.part != &"rocket" or not e.shown:
+				continue
+			var nose := Basis.from_euler((e.turn as Vector3) * (PI / 180.0)) * Vector3.UP
+			if nose.z > -0.9:
+				backwards += 1
+			var at: Vector3 = e.at
+			if String(seq.phase_at(float(k) / 400.0)).begins_with("load") and at.z > muzzle.z:
+				off_bore = maxf(off_bore, Vector2(at.x - muzzle.x, at.y - muzzle.y).length())
+			last = e
+	var home := muzzle + Vector3(0.0, 0.0, ReloadSequence.ROCKET_INSET * seq.prop_scale)
+	var short: float = (last.at as Vector3).distance_to(home) if last.has("at") else INF
+	suite._check("the RPG's round goes in booster first, along the bore, and ends where the loaded round is drawn (%d frames backwards, %.3f m off the bore, %.3f m short)" % [backwards, off_bore, short],
+		backwards == 0 and off_bore <= 0.01 and short <= 0.01)
+
 	var edges := [AwViewModel.seq_edge_weight(0.0), AwViewModel.seq_edge_weight(0.5), AwViewModel.seq_edge_weight(1.0)]
 	suite._check("the support hand carries the idle in-view shift at both ends of a reload and none in its middle, so it does not jump when the reload starts or ends (%s)" % str(edges),
 		edges[0] == 1.0 and edges[1] == 0.0 and edges[2] == 1.0)

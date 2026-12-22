@@ -36,9 +36,10 @@ const GUN := {
 
 ## A prop's height above the hand that carries it, so it reads as held between the fingers.
 const CARRY := Vector3(0.0, 0.035, 0.0)
-## Where a muzzle-loaded rocket sits in the support hand: above the palm and ahead of it (warhead toward the tube), so the fingers
-## close on its rear third instead of the glove sitting inside the body.
-const ROCKET_CARRY := Vector3(0.0, 0.05, -0.14)
+## A muzzle-loaded rocket, metres up its own length from the nozzle: where the support hand holds it (round the warhead's
+## body), and how much of it (the booster) is inside the tube once it is home.
+const ROCKET_HOLD := 0.29
+const ROCKET_INSET := 0.19
 ## The fastest the gun may turn between two keys, in degrees a second on average: the keys are joined by a
 ## Catmull-Rom curve, whose peak runs about half again over the average, so this keeps a 60 fps frame near 10 degrees.
 const TURN_RATE := 400.0
@@ -309,17 +310,23 @@ func _launcher(eject: int, count: int) -> void:
 ## It shows only once the hand is at the pouch (off screen), else it pops in beside the grip. The seat ends at 0.92, near when the
 ## arsenal counts the round, so the HUD count does not lag a second behind the round going home.
 func _rocket_muzzle(count: int) -> void:
-	var span := 0.45 * prop_scale
+	var clear := Vector3(0.0, 0.0, -ROCKET_HOLD * prop_scale - 0.03)
+	var home := Vector3(0.0, 0.0, (ROCKET_INSET - ROCKET_HOLD) * prop_scale)
+	var hold := -CARRY + Vector3(0.0, 0.0, ROCKET_HOLD * prop_scale)
+	var out := Vector3(-90.0, 0.0, 0.0)
 	_add(&"level", 0.08, &"level", &"fore")
 	for i in count:
-		_add(StringName("fetch_%d" % i), 0.26 / count, &"level", &"pouch" if i == 0 else &"near")  # perf-lint: allow all once per reload compose
-		_add(StringName("present_%d" % i), 0.18 / count, &"level", &"muzzle", Vector3(0.0, -0.03, -span - 0.06))  # perf-lint: allow all once per reload compose
-		_add(StringName("load_%d" % i), 0.22 / count, &"level", &"muzzle", Vector3(0.0, -0.03, -0.10))  # perf-lint: allow all once per reload compose
-	_add(&"seat", 0.18, &"level", &"muzzle", Vector3(0.0, -0.03, -0.08))  # perf-lint: allow all once per reload compose
+		_add(StringName("fetch_%d" % i), 0.24 / count, &"level", &"pouch" if i == 0 else &"near")  # perf-lint: allow all once per reload compose
+		_add(StringName("present_%d" % i), 0.12 / count, &"level", &"muzzle", clear + Vector3(-0.10, -0.03, 0.02))  # perf-lint: allow all once per reload compose
+		_add(StringName("align_%d" % i), 0.05 / count, &"level", &"muzzle", clear)  # perf-lint: allow all once per reload compose
+		_add(StringName("bore_%d" % i), 0.03 / count, &"level", &"muzzle", clear)  # perf-lint: allow all once per reload compose
+		_add(StringName("load_%d" % i), 0.22 / count, &"level", &"muzzle", home + Vector3(0.0, 0.0, -0.04))  # perf-lint: allow all once per reload compose
+	_add(&"seat", 0.18, &"level", &"muzzle", home)  # perf-lint: allow all once per reload compose
 	_add(&"return", 0.06, &"settle", &"fore")
 	_add(&"rest", 0.02, &"rest", &"fore")
 	for i in count:
-		props.append({"part": StringName(str(_spec.get("round", "rocket"))), "segments": [[_t1(StringName("fetch_%d" % i)), _t1(StringName("seat")) if i == count - 1 else _t1(StringName("load_%d" % i)), "hand", ROCKET_CARRY, 0, Vector3(90.0, 0.0, 0.0), Vector3(90.0, 0.0, 0.0)]]})  # perf-lint: allow all once per reload compose
+		var until := _t1(&"seat") if i == count - 1 else _t1(StringName("load_%d" % i))  # perf-lint: allow all once per reload compose
+		props.append({"part": StringName(str(_spec.get("round", "rocket"))), "segments": [[_t1(StringName("fetch_%d" % i)), until, "hand", hold, 0, out, out]]})  # perf-lint: allow all once per reload compose
 
 
 ## A cluster of tubes loaded at the back: the gun turns about the grip so its rear faces the support hand, the hand takes a round from
@@ -701,6 +708,14 @@ func bolt_back(f: float) -> float:
 			if f < release:
 				return 1.0 - smoothstep(t1, maxf(release, t1 + 0.0001), f)
 	return 0.0
+
+
+## How far the firing hand is from its grip to a bolt-action's handle at [param f]: on it from the lift to the turn down, home by
+## the end of `return`; 0 for any other style.
+func handle_reach(f: float) -> float:
+	if style != &"bolt":
+		return 0.0
+	return smoothstep(0.0, _span(&"bolt_up").x, f) * (1.0 - smoothstep(_span(&"bolt_down").y, _span(&"return").y, f))
 
 
 ## A bolt-action's handle at [param f] as (lift, back), each 0 to 1: turned up through `bolt_up`, drawn back through
