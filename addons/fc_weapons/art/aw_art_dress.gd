@@ -55,6 +55,7 @@ static func apply(art: AwWeaponVisual, row: Dictionary) -> void:
 		var socket: Variant = row.get("grip_socket")
 		if socket is Vector3:
 			art.grip_socket = socket
+		art.world_offset = _vec(row.get("world_offset"), art.world_offset)
 		# A blade's steel mirrors the sky as saturated blue in third person too: the row's matte reaches it (FC knife judge).
 		_matte(art, row)
 		_loose_hold(art, view)

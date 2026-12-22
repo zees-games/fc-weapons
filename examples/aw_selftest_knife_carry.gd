@@ -32,6 +32,7 @@ func run() -> void:
 	suite._check("the first-person hands keep their size, so the carry size does not move the view hands (view %.2f / life %.2f = %.2f, want 0.80)" % [view_scale, art.hands_life, hands_drawn],
 		absf(hands_drawn - 0.8) < 0.005)
 	_guns_life_size()
+	_grenades_life_size()
 
 
 ## The machine pistol was carried 0.84 m long, twice its model, because its `world_scale` was
@@ -46,3 +47,18 @@ func _guns_life_size() -> void:
 		if scale < 0.75 or scale > 1.15:
 			wrong.append("%s x%.2f" % [id, scale])
 	suite._check("every carried gun is drawn about its model's own size (%s)" % ", ".join(wrong), wrong.is_empty())
+
+
+## A grenade in another player's hand is one a hand closes round, its middle in the palm rather than at the wrist.
+func _grenades_life_size() -> void:
+	var wrong := PackedStringArray()
+	for id: StringName in AwWeaponArt.WEAPONS:
+		var row := AwWeaponArt.row_of(id)
+		if String(row.get("motion", "gun")) != "throw":
+			continue
+		var art := AwWeaponVisual.new()
+		AwArtDress.apply(art, row)
+		var size := AwModelCache.bounds(art.model_path).size * art.world_scale
+		if size.length() <= 0.0 or maxf(size.x, size.z) > 0.09 or size.y > 0.16 or art.world_offset.length() < 0.05:
+			wrong.append("%s %.3v" % [id, size])
+	suite._check("every carried grenade is hand sized and sits in the palm (%s)" % ", ".join(wrong), wrong.is_empty())
