@@ -1,5 +1,5 @@
 class_name AwShotFx
-extends "aw_shot_fx_rail.gd"
+extends "aw_shot_fx_cases.gd"
 
 ## What a shot looks and sounds like: a tracer to where it landed, a flash at the muzzle,
 ## a spark where it struck, and the report.
@@ -49,9 +49,6 @@ const MAX_MARKS := 32
 ## How long a mark stays on a wall, in seconds, the last quarter of it fading.
 const MARK_LIFE := 8.0
 
-## True when [member _lights] and [member _meshes] are the [AwFxPool]'s, shared by every other shooter.
-var _pools_shared := false
-
 var _last_impact_msec: int = -100000
 
 @export_group("Shell ejection")
@@ -86,12 +83,6 @@ const SHELL_SHRINK_TO := 0.4
 ## Bodies the presentation ray must not stop on: the carrier's own. Filled by whoever
 ## owns this, see [method exclude_carrier].
 var exclude: Array[RID] = []
-
-## Spent cases in the air: {node, pos, vel, spin, basis, age, delay}. Finished nodes wait,
-## hidden, in [member _shell_pool] and are never freed until the carrier is (a remote shooter on the [AwFxPool]'s shared
-## quads gives them back to it instead).
-var _shells: Array[Dictionary] = []
-var _shell_pool: Array[MeshInstance3D] = []
 
 ## The marks on the world still showing, oldest first: {node, born}. See [constant MAX_MARKS].
 var _marks: Array[Dictionary] = []
@@ -176,6 +167,7 @@ func _notification(what: int) -> void:
 				if is_instance_valid(entry["node"]):
 					_dispose(entry["node"])
 			list.clear()
+		_clear_native_shells()
 
 
 func _exit_tree() -> void:
@@ -352,8 +344,7 @@ func play_eject(port: Transform3D, id: StringName, speed_scale: float = 1.0, siz
 		node = _mesh(_shell_mesh_unit(), _brass_mat())
 	else:
 		# Out of pool: the oldest case is the one nobody is looking at.
-		var oldest: Dictionary = _shells.pop_front()
-		node = _node_of(oldest) as MeshInstance3D
+		node = _pop_oldest_shell()
 	if node == null or not is_instance_valid(node):
 		return
 
@@ -368,62 +359,27 @@ func play_eject(port: Transform3D, id: StringName, speed_scale: float = 1.0, siz
 	var back := port.basis.z.normalized()
 	var speed := randf_range(1.0, 1.5) * speed_scale * drawn
 	set_process(true)
-	_shells.append({
+	var vel: Vector3 = _case_throw(profile, out, up, back) * speed
+	var spin := Vector3(randf_range(-18.0, 18.0), randf_range(-18.0, 18.0), randf_range(-18.0, 18.0))
+	var delay := float(profile.get("delay", 0.0))
+	var thrown := port.basis.orthonormalized()
+	var life_size := Vector3(width, length, width) / drawn
+	_add_shell({
 		"node": node,
 		"pos": port.origin,
 		"gravity": 9.8 * drawn,
-		"vel": _case_throw(profile, out, up, back) * speed,
-		"spin": Vector3(randf_range(-18.0, 18.0), randf_range(-18.0, 18.0), randf_range(-18.0, 18.0)),
+		"vel": vel,
+		"spin": spin,
 		"age": 0.0,
-		"delay": float(profile.get("delay", 0.0)),
-		"basis": port.basis.orthonormalized(),
+		"delay": delay,
+		"basis": thrown,
 		"drawn": drawn,
-		"life_size": Vector3(width, length, width) / drawn,
+		"life_size": life_size,
 	})
 
 
 func _advance_shells(delta: float) -> void:
-	# Compacted in place, in order: no new array each frame.
-	var write := 0
-	for read in _shells.size():
-		var shell: Dictionary = _shells[read]
-		var node := _node_of(shell) as MeshInstance3D
-		if not is_instance_valid(node):
-			continue
-		var wait: float = shell["delay"]
-		if wait > 0.0:
-			shell["delay"] = wait - delta
-			_shells[write] = shell
-			write += 1
-			continue
-		shell["age"] = float(shell["age"]) + delta
-		if float(shell["age"]) >= shell_life:
-			node.visible = false
-			# A remote shooter's case goes back to the crowd's shared quads: kept here, 63 shooters held ten each.
-			if _pools_shared:
-				_dispose(node)
-			else:
-				_shell_pool.append(node)
-			continue
-		var vel: Vector3 = shell["vel"]
-		vel.y -= float(shell.get("gravity", 9.8)) * delta
-		shell["vel"] = vel
-		shell["pos"] = (shell["pos"] as Vector3) + vel * delta
-		var spun: Basis = (shell["basis"] as Basis) * Basis.from_euler((shell["spin"] as Vector3) * delta)
-		shell["basis"] = spun.orthonormalized()
-		# Thrown at the drawn gun's scale, landed at life size: a first-person gun is drawn 2x, and its case kept
-		# that size on the floor read 3-4x a belt round to every other camera (judge 2026-12-16, lmg and rifle).
-		var length_scale := node.scale
-		if shell.has("life_size"):
-			# Only ever shrinks: the lmg drawn at 0.5 grew its case to twice its belt's rounds in the air (rm12 lmg D2).
-			var shrink := lerpf(float(shell["drawn"]), minf(float(shell["drawn"]), 1.0), smoothstep(SHELL_SHRINK_FROM, SHELL_SHRINK_TO, float(shell["age"])))
-			length_scale = (shell["life_size"] as Vector3) * shrink
-			node.scale = length_scale
-		node.global_transform = Transform3D((shell["basis"] as Basis).scaled_local(length_scale), shell["pos"])
-		node.visible = true
-		_shells[write] = shell
-		write += 1
-	_shells.resize(write)
+	_fly_shells(delta, shell_life, SHELL_SHRINK_FROM, SHELL_SHRINK_TO)
 
 
 ## A body the server says this machine's shot hit, at [param at], the shot travelling along
