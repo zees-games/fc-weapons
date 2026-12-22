@@ -24,7 +24,7 @@ static var _brass_material: StandardMaterial3D = null
 static var _brass_view_material: StandardMaterial3D = null
 static var _hull_material: StandardMaterial3D = null
 static var _shell_mesh: CylinderMesh = null
-static var _streak: BoxMesh = null
+static var _streak: ArrayMesh = null
 static var _quad: QuadMesh = null
 static var _soft: GradientTexture2D = null
 static var _spark_soft: GradientTexture2D = null
@@ -40,10 +40,34 @@ static func _fx_pool() -> Script:
 	return _pool_script
 
 
-static func _streak_mesh() -> BoxMesh:
+## One tracer round, a unit long with its head at +Z: thin and clear at the tail, full and bright behind a short nose. A plain box
+## read as a solid yellow bar with cut ends.
+const STREAK_RINGS: Array[Vector3] = [Vector3(-0.5, 0.1, 0.0), Vector3(-0.1, 0.3, 0.22), Vector3(0.28, 0.5, 0.8), Vector3(0.44, 0.5, 1.0), Vector3(0.5, 0.12, 0.7)]
+
+
+static func _streak_mesh() -> ArrayMesh:
 	if _streak == null:
-		_streak = BoxMesh.new()
-		_streak.size = Vector3.ONE
+		var points := PackedVector3Array()
+		var shades := PackedColorArray()
+		var order := PackedInt32Array()
+		for ring in STREAK_RINGS.size():
+			var at := STREAK_RINGS[ring]  # x along the round, y half its width there, z how bright
+			for side in 4:
+				var turn := TAU * (float(side) + 0.5) / 4.0
+				points.append(Vector3(cos(turn) * at.y * sqrt(2.0), sin(turn) * at.y * sqrt(2.0), at.x))
+				shades.append(Color(1.0, 1.0, 1.0, at.z))
+				if ring > 0:
+					var here := ring * 4 + side
+					var next := ring * 4 + (side + 1) % 4
+					for corner: int in [here - 4, here, next, here - 4, next, next - 4]:  # perf-lint: allow alloc made once, then reused
+						order.append(corner)
+		var arrays := []  # perf-lint: allow alloc made once, then reused
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = points
+		arrays[Mesh.ARRAY_COLOR] = shades
+		arrays[Mesh.ARRAY_INDEX] = order
+		_streak = ArrayMesh.new()
+		_streak.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return _streak
 
 
@@ -94,6 +118,7 @@ static func _glow(colour: Color, billboard: bool, additive: bool) -> StandardMat
 static func _tracer_mat() -> StandardMaterial3D:
 	if _tracer_material == null:
 		_tracer_material = _glow(Color(1.0, 0.86, 0.52, 0.95), false, true)
+		_tracer_material.vertex_color_use_as_albedo = true
 	return _tracer_material
 
 
@@ -163,7 +188,7 @@ static func _beam_glow_mat() -> StandardMaterial3D:
 
 
 ## The light where the held beam lands, its depth drawn 8% nearer the eye: a camera-facing disc centred on a floor seen at a
-## slant has its lower half under the floor, and was cut in a straight line there (FC real match 2026-12-21).
+## slant has its lower half under the floor, and was cut in a straight line there.
 static func _beam_hit_mat() -> StandardMaterial3D:
 	if _beam_hit_material == null:
 		_beam_hit_material = _glow(Color(0.42, 0.78, 1.0, 1.0), true, true)
