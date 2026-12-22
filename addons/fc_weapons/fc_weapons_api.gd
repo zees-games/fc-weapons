@@ -164,7 +164,9 @@ extends RefCounted
 #     needs gs-player-char 119's sprint_shown_changed on the person, else as before). Additive.
 # 77: AwShotFx.native_effects: live effects and wall marks are stepped by gs-sim's GSSimShotEffects when it is installed (on
 #     by default, else as before). Additive.
-const LEVEL := 77
+# 78: AwViewModel.art_hand_grip() also gives `radius`, half the handle's width under the palm as measured off the mesh, for a game that
+#     closes its fingers on the handle's own width instead of one grip for every gun. Additive.
+const LEVEL := 78
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,

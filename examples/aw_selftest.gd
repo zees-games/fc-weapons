@@ -6,7 +6,7 @@ extends "aw_selftest_sight.gd"
 
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
-const CHECKS := 1300
+const CHECKS := 1307
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
 const SUPPORT_ON_MESH := 0.05
 
@@ -87,6 +87,7 @@ func _art_checks() -> void:
 	preload("aw_selftest_late_art.gd").new(self).run()
 	preload("aw_selftest_arm_slim.gd").new(self).run()
 	preload("aw_selftest_sidearm_hands.gd").new(self).run()
+	preload("aw_selftest_grip_points.gd").new(self).run()
 	preload("aw_selftest_revolver_mesh.gd").new(self).run()
 	await preload("aw_selftest_forearm.gd").new(self).run()
 	await preload("aw_selftest_fingertips.gd").new(self).run()

@@ -21,6 +21,7 @@ var _paths := PackedStringArray()
 var _meshes: Array[Mesh] = []
 var _xfs: Array[Transform3D] = []
 var _box: AABB
+var _whole := false
 var _deadline := NO_LIMIT
 var _turns := 0
 var _begun := false
@@ -28,9 +29,11 @@ var _finished := false
 
 
 ## [param meshes] are the gun's mesh nodes under [param weapon]; [param box] is in the space [param to_space] takes
-## [param space]'s own space to ([param space] is an ancestor of [param weapon]).
-func _init(weapon: Node3D, space: Node3D, to_space: Transform3D, box: AABB, meshes: Array[MeshInstance3D], split_key: String) -> void:
+## [param space]'s own space to ([param space] is an ancestor of [param weapon]). With [param whole] only the parts that lie
+## wholly in the box go (see [method _whole_parts]); without, every triangle whose middle does.
+func _init(weapon: Node3D, space: Node3D, to_space: Transform3D, box: AABB, meshes: Array[MeshInstance3D], split_key: String, whole := false) -> void:
 	key = split_key
+	_whole = whole
 	_box = box
 	for mi in meshes:
 		if mi.mesh == null or mi.get_meta(&"carved", false):
@@ -97,6 +100,9 @@ func _split(mesh: Mesh, xf: Transform3D, box: AABB) -> Array:
 	var rim_uv := PackedVector2Array()
 	var most_at := -1
 	var most := 0
+	var inside: Array[PackedByteArray] = []
+	if _whole:
+		inside = await _whole_parts(mesh, xf, box)
 	for s in mesh.get_surface_count():
 		var arrays := mesh.surface_get_arrays(s)
 		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -114,8 +120,12 @@ func _split(mesh: Mesh, xf: Transform3D, box: AABB) -> Array:
 			_turns += 1
 			if _turns >= CHECK_EVERY:
 				await _pause()
-			var c := (verts[idx[i]] + verts[idx[i + 1]] + verts[idx[i + 2]]) / 3.0
-			if box.has_point(xf * c):
+			var goes: bool
+			if _whole:
+				goes = inside[s][idx[i]] == 1
+			else:
+				goes = box.has_point(xf * ((verts[idx[i]] + verts[idx[i + 1]] + verts[idx[i + 2]]) / 3.0))
+			if goes:
 				take.append(idx[i])
 				take.append(idx[i + 1])
 				take.append(idx[i + 2])
@@ -135,9 +145,74 @@ func _split(mesh: Mesh, xf: Transform3D, box: AABB) -> Array:
 			most_at = s
 	if total == 0:
 		return []
-	if most_at >= 0:
+	# A whole part was never welded to the gun, so nothing was opened.
+	if most_at >= 0 and not _whole:
 		await _add_cap(mag, mesh.surface_get_material(most_at), rim, rim_uv)
 	return [rest, mag, total]
+
+
+## For each surface of [param mesh], 1 for every vertex of a part (triangles joined by a shared corner position, across
+## surfaces) that lies wholly in [param box]. A part that reaches out of it is the gun's, however much of it is inside:
+## taken by the triangle, the marksman's magazine left with a slab of the stock around it and a hole behind it.
+func _whole_parts(mesh: Mesh, xf: Transform3D, box: AABB) -> Array[PackedByteArray]:
+	var weld := Vector3.ONE * 0.00001
+	var out: Array[PackedByteArray] = []
+	var corner_of: Array[PackedInt32Array] = []
+	var ids := {}
+	# Union-find over the corners inside the box; 0 stands for the gun, which whatever reaches out of the box joins.
+	var up := PackedInt32Array([0])
+	for s in mesh.get_surface_count():
+		var arrays := mesh.surface_get_arrays(s)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var corner := PackedInt32Array()
+		corner.resize(verts.size())
+		for i in verts.size():
+			_turns += 1
+			if _turns >= CHECK_EVERY:
+				await _pause()
+			if not box.has_point(xf * verts[i]):
+				continue
+			var at := verts[i].snapped(weld)
+			var id: int = ids.get(at, 0)
+			if id == 0:
+				id = up.size()
+				ids[at] = id
+				up.append(id)
+			corner[i] = id
+		var idx := PackedInt32Array()
+		if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array:
+			idx = arrays[Mesh.ARRAY_INDEX]
+		var count := idx.size() if not idx.is_empty() else verts.size()
+		for i in range(0, count - 2, 3):
+			_turns += 1
+			if _turns >= CHECK_EVERY:
+				await _pause()
+			var a := corner[idx[i] if not idx.is_empty() else i]
+			for k in [1, 2]:
+				var b := corner[idx[i + k] if not idx.is_empty() else i + k]
+				if a == b:
+					continue
+				# The lower number is the root, so the gun's 0 always wins.
+				var ra := _root(up, a)
+				var rb := _root(up, b)
+				up[maxi(ra, rb)] = mini(ra, rb)
+		corner_of.append(corner)
+	for corner in corner_of:
+		var flags := PackedByteArray()
+		flags.resize(corner.size())
+		for i in corner.size():
+			_turns += 1
+			if _turns >= CHECK_EVERY:
+				await _pause()
+			flags[i] = 1 if corner[i] > 0 and _root(up, corner[i]) > 0 else 0
+		out.append(flags)
+	return out
+
+
+static func _root(up: PackedInt32Array, id: int) -> int:
+	while up[id] != id:
+		id = up[id]
+	return id
 
 
 ## Closes the opening of a carved magazine, which was welded to the gun there and so has no faces across it. [param tris] are the carved
