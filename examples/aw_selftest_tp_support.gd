@@ -9,7 +9,7 @@ const REACH := 0.06
 const CHOKE := 0.25
 const FRAMES := 60
 ## Sidearms are held two-handed in third person: a one-handed pistol reads as a stray hand off the gun.
-const TWO_HANDED := [&"pistol"]
+const TWO_HANDED := [&"pistol", &"machine_pistol"]
 
 var _checks := 0
 var _failures := 0
