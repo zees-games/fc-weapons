@@ -162,11 +162,7 @@ func _place_hands() -> void:
 		# The firing grip only, as the arms keep only the firing wrist deep; bounded, so a grip swung near the eye's plane
 		# (a reload) never blows the frame up (headless_viewarms derringer reload: hands 1.06 m off with the support hand counted).
 		scale = maxf(AwHandsFrame.keep_depth(scale, -near_grip.z, hands_min_depth), scale * DEPTH_KEEP_FLOOR)
-		# The shrink the near limit asks for is eased in time: the support hand's distance to the eye jumps as the bolt cycles
-		# and the recoil kicks, and the glove changed size between frames (FC judge, sniper burst).
-		var keep := scale / maxf(raw, 0.0001)
-		_keep_eased = keep if _keep_eased <= 0.0 else lerpf(_keep_eased, keep, 1.0 - exp(-14.0 * get_process_delta_time()))
-		scale = raw * _keep_eased
+		scale = _eased_keep(raw, scale, minf(near_grip.length(), near_fore.length()))
 		scale = Stow.frame_scale(scale, _stow_w)
 		AwHandsFrame.place(_hands_frame, self, _animated, scale)
 		anchor = _hands_frame
@@ -195,6 +191,19 @@ func _place_hands() -> void:
 	_arms.throw_grip = _pose.windup_fraction()
 	_arms.support_free = in_seq or (_has_well and not _feeds and _reload_fraction > 0.0 and _reload_fraction < 1.0)
 	_arms.reach(grip, fore, pose, grip_axis, fore_axis, _grip_radius, _fore_radius)
+
+
+## [param raw], shrunk toward [param kept] over time: the support hand's distance to the eye jumps as the bolt cycles and the recoil
+## kicks, and the glove changed size between frames. A hand [param drawn] metres off never waits for it nearer than [constant KEEP_HARD]
+## of the limit: a pose that moved to the eye in one frame (a wall, a swap) drew the hand over half the picture until the easing caught up.
+func _eased_keep(raw: float, kept: float, drawn: float) -> float:
+	var keep := kept / maxf(raw, 0.0001)
+	_keep_eased = keep if _keep_eased <= 0.0 else lerpf(_keep_eased, keep, 1.0 - exp(-14.0 * get_process_delta_time()))
+	var scale := AwHandsFrame.keep_distance(raw * _keep_eased, drawn, hands_min_distance * KEEP_HARD)
+	_keep_eased = scale / maxf(raw, 0.0001)
+	return scale
+
+const KEEP_HARD := 0.7
 
 
 ## How much of the idle in-view shift of the support hand a reload still carries: all of it at either end, none in the middle.
