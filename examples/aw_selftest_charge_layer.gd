@@ -70,7 +70,7 @@ func _shake_over(pose: AwWeaponPose, strain: float) -> float:
 	pose.set_strain(strain)
 	var far := 0.0
 	for i in 60:
-		pose.advance(1.0 / 60.0, false, 0.0, Vector2.ZERO)
+		pose.advance(1.0 / 60.0, Vector2.ZERO, 0.0, true)
 		far = maxf(far, pose.strain_shake().length())
 	return far
 
