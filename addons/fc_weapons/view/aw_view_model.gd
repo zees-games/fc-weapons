@@ -281,10 +281,10 @@ func scope_breath_angles() -> Vector2:
 	return _pose.view_breath(scope_fraction())
 
 
-## A charged weapon's draw, 0 to 1.
-func on_charge(fraction: float) -> void:
-	# A grenade's charge is its cook: the hand draws back by it like a knife's windup, and no charge ball glows on it.
-	if _art != null and _art.pose == AwWeaponArtTable.POSE_THROWN:
+## A charged weapon's draw, 0 to 1; [param strain] is how near it is to letting go, and the gun shakes harder the nearer.
+func on_charge(fraction: float, strain: float = 0.0) -> void:
+	_pose.set_strain(0.0 if _art != null and _art.pose == AwWeaponArtTable.POSE_THROWN else strain)
+	if _art != null and _art.pose == AwWeaponArtTable.POSE_THROWN:  # its charge is the cook: a windup, with no charge ball
 		_cook_windup = fraction if is_finite(fraction) and fraction > 0.0 else -1.0
 		if _cook_windup > 0.0:
 			_pin.pull()  # the pin comes out as the cook starts, once per grenade
@@ -300,15 +300,8 @@ func on_charge(fraction: float) -> void:
 		_charge_fx.set_charge(fraction)
 
 
-## How near the held charge is to letting go, 0 to 1: the weapon shakes harder the nearer it is.
-func on_strain(fraction: float) -> void:
-	if _art != null and _art.pose == AwWeaponArtTable.POSE_THROWN:
-		fraction = 0.0
-	_pose.set_strain(fraction)
-
-
-## A throw's meter (gs-weapon's `charge_of`): 0 to 1 while it winds up, below 0 when not. The hand draws back past
-## the ear, further the fuller it is; the throw outcome then releases from there.
+## A throw's meter (gs-weapon's `charge_of`): 0 to 1 while it winds up, below 0 when not. The hand draws back past the
+## ear, further the fuller it is; the throw outcome then releases from there.
 func on_windup(fraction: float) -> void:
 	_game_windup = fraction if is_finite(fraction) and fraction >= 0.0 else -1.0
 	_pose.set_windup(maxf(_cook_windup, _game_windup))
