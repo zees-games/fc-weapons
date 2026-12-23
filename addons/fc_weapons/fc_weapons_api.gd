@@ -171,7 +171,7 @@ extends RefCounted
 # 80: A held Rail Rifle shakes harder the longer it is held and whines as it charges; its `charge_max_hold_sec` weapon
 #     profile param fires it by itself after that long (0, the default, never). Needs gs-weapon 93. Additive.
 # 81: AwScopeOverlay.shade: the world outside a lens-view scope is darkened at aim (0.7; 0 leaves it clear). Additive.
-const LEVEL := 81
+const LEVEL := 82
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,
