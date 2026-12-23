@@ -2,6 +2,11 @@ extends RefCounted
 
 ## The ADS axis section of the self-test; split out of aw_selftest_sight.gd for file size. Reports through the suite's `_check`.
 
+## The widest a shoulder-fired gun may be at the aim, degrees: wider and its end-on tube is what the eye sees.
+const AIMED_WIDTH_MAX := 16.0
+## The widest the tube's closed end may be at the aim, degrees: it stood 0.1 m ahead of a near eye as a disc under the sight.
+const AIMED_END_MAX := 5.0
+
 var suite: Node
 
 
@@ -62,6 +67,11 @@ func _tube_ends() -> void:
 		# Marked over the empty centre line, the aim had no sight in it at all.
 		var gap := _gap(view._weapon, at)
 		suite._check("launcher: %s stands in the model's own sight (%.1f mm from it)" % [mark, gap * 1000.0], gap < 0.012)
+	# The tube's cut end stood 0.1 m from the eye and filled the sight picture.
+	var wide := _width(view, camera)
+	suite._check("launcher: aimed, the gun is under %.0f degrees wide (%.1f)" % [AIMED_WIDTH_MAX, wide], wide > 1.0 and wide < AIMED_WIDTH_MAX)
+	var end := _width(view, camera, "ads_cap")
+	suite._check("launcher: aimed, the tube's closed end is under %.0f degrees wide (%.1f)" % [AIMED_END_MAX, end], end > 0.2 and end < AIMED_END_MAX)
 	suite._check("launcher: aimed, the tube behind the cheek is not drawn", view._ads_stock != null and not view._ads_stock.visible)
 	var body := view._weapon.find_child("body", true, false) as MeshInstance3D
 	var last := body.mesh.surface_get_material(body.mesh.get_surface_count() - 1)
@@ -73,7 +83,13 @@ func _tube_ends() -> void:
 	var step := _biggest_jump(view)
 	suite._check("launcher: it goes to the aim and back without a jump (its move changes %.3f m a frame at most)" % step, step < 0.05)
 	view.queue_free()
+	view = _aimed(camera, &"quad_launcher")
+	wide = _width(view, camera)
+	suite._check("quad launcher: aimed, the gun is under %.0f degrees wide (%.1f)" % [AIMED_WIDTH_MAX, wide], wide > 1.0 and wide < AIMED_WIDTH_MAX)
+	view.queue_free()
 	view = _aimed(camera, &"grenade_launcher")
+	wide = _width(view, camera)
+	suite._check("grenade launcher: aimed, the gun is under %.0f degrees wide (%.1f)" % [AIMED_WIDTH_MAX, wide], wide > 1.0 and wide < AIMED_WIDTH_MAX)
 	suite._check("grenade launcher: aimed, the stock is not drawn below the sight", view._ads_stock != null and not view._ads_stock.visible)
 	port.queue_free()
 
@@ -91,6 +107,30 @@ func _aimed(camera: Camera3D, role: StringName) -> AwViewModel:
 	for _i in 80:
 		view._process(0.02)
 	return view
+
+
+## Degrees from the leftmost to the rightmost drawn corner of the gun, seen from the eye.
+func _width(view: AwViewModel, camera: Camera3D, material := "") -> float:
+	var to_camera := camera.global_transform.affine_inverse()
+	var left := 0.0
+	var right := 0.0
+	for mesh: MeshInstance3D in view._holder.find_children("*", "MeshInstance3D", true, false):
+		if mesh.mesh == null or not mesh.is_visible_in_tree():
+			continue
+		for s in mesh.mesh.get_surface_count():
+			var own := mesh.mesh.surface_get_material(s)
+			if material != "" and (own == null or own.resource_name != material):
+				continue
+			var arrays := mesh.mesh.surface_get_arrays(s)
+			var corners: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			# Only corners a triangle draws: the split shares its vertex list between the drawn and the hidden half.
+			var index: Variant = arrays[Mesh.ARRAY_INDEX]
+			for i: int in (index if index != null else range(corners.size())):
+				var at: Vector3 = to_camera * (mesh.global_transform * corners[i])
+				var angle := rad_to_deg(atan2(at.x, -at.z))
+				left = minf(left, angle)
+				right = maxf(right, angle)
+	return right - left
 
 
 ## Metres from [param mark] to the nearest corner of the gun's own mesh.
