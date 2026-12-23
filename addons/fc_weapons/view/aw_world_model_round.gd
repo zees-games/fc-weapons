@@ -22,6 +22,11 @@ const ROUND_HELD_GRENADE := 0.045
 ## A rear loader has several narrow tubes: its round is drawn this much smaller, or it is wider than the tube it goes into.
 const ROUND_TUBE_FIT := 0.85
 
+## Where the palm is from the wrist to the knuckle (gs-player-char's own constant, mirrored here).
+const PALM_SEAT := 0.7
+
+var _knuckle_of: Skeleton3D = null
+var _knuckle := -1
 var _round: Node3D = null
 var _round_art: AwWeaponVisual = null
 var _round_part := &""
@@ -75,6 +80,21 @@ func _round_hand(f: float) -> Vector3:
 	return fore.lerp(at, smoothstep(0.0, 1.0, _reload_blend))
 
 
+## The support palm as the person's skeleton is posed now, in the world; INF for a person with no such bones. The round is
+## drawn here, not at the point asked for: an arm still on its way there left the round in the air (FC judge, rocket reload).
+func _drawn_palm() -> Vector3:
+	if _arm_skeleton == null or not is_instance_valid(_arm_skeleton) or _arm_bones.size() < 2 or _arm_bones[1] < 0:
+		return Vector3.INF
+	var wrist := _arm_skeleton.get_bone_global_pose(_arm_bones[1])
+	if _knuckle_of != _arm_skeleton:
+		_knuckle_of = _arm_skeleton
+		var fingers := _arm_skeleton.get_bone_children(_arm_bones[1])
+		_knuckle = fingers[0] if not fingers.is_empty() else -1
+	if _knuckle < 0:
+		return _arm_skeleton.global_transform * wrist.origin
+	return _arm_skeleton.global_transform * wrist.origin.lerp(_arm_skeleton.get_bone_global_pose(_knuckle).origin, PALM_SEAT)
+
+
 ## Puts the support hand on its round's path and the round in it, from the belt until it is in the gun. Runs after the
 ## frame's pose, so it replaces the hand point the magazine reload's path gave.
 func _carry_round() -> void:
@@ -99,5 +119,8 @@ func _carry_round() -> void:
 	# Tip toward the muzzle, held by its middle (the part stands along +Y with its base at the origin).
 	var turn := Basis(Quaternion(Vector3.UP, muzzle_direction())).scaled(Vector3.ONE * size)
 	var held := ROUND_HELD_ROCKET if _round_part == &"rocket" else ROUND_HELD_GRENADE
+	var at := _drawn_palm() if person != null else Vector3.INF
+	if at.is_finite():
+		hand = at
 	_round.global_transform = Transform3D(turn, hand - turn * Vector3(0.0, held, 0.0))
 	_round.visible = true
