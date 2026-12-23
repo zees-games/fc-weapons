@@ -8,12 +8,17 @@ extends "aw_world_model_carry.gd"
 const RoundStyle := preload("aw_reload_sequence.gd")
 
 ## Reload styles whose round is carried to the gun in the support hand and shown to a watcher.
-const ROUND_STYLES: Array[StringName] = [&"rocket_muzzle", &"rear_tube"]
+const ROUND_STYLES: Array[StringName] = [&"rocket_muzzle", &"rear_tube", &"cylinder"]
 
 ## The model was missing at equip while a late addon group was on its way: built again once the group is mounted.
 var _late_wait := false
 ## Whether [method _tell_parts] last asked for the frame's end.
 var _parts_told := false
+
+
+## The art [member _round_style] was read from.
+var _round_for: AwWeaponVisual = null
+var _round_style := &""
 
 
 ## The switches an awake gun stands on; the ticker asks one gun a frame, so turning any off hands every gun back.
@@ -24,7 +29,17 @@ func _awake_allowed() -> bool:
 func _can_awake() -> bool:
 	if _awake_known < 0:
 		_awake_known = int(ClassDB.class_exists(&"GSSimWorldAwake"))
+	if (_reloading or _reload_blend > 0.0) and _carries_round():
+		return false  # the library knows neither the round's own path nor its smaller dip
 	return _awake_known == 1 and _art != null and not _late_wait and _wall_amount == 0.0 and not _wall_was and _can_hand_over()
+
+
+## Whether this gun is reloaded with a round the support hand carries to it (the launchers).
+func _carries_round() -> bool:
+	if _round_for != _art:
+		_round_for = _art
+		_round_style = RoundStyle.style_of(_art) if _art != null else &""
+	return _round_style in ROUND_STYLES
 
 
 ## Opens this gun's slot in [param native] (a `GSSimWorldAwake`) and hands its state over.
@@ -74,9 +89,9 @@ func _awake_probe(clock: float, pull: float) -> float:
 	return _wall_target
 
 
-## Tells the library whether this gun has a magazine out or a round to carry, which the script moves after each pose.
+## Tells the library whether this gun has a magazine out, which the script moves after each pose.
 func _tell_parts() -> void:
-	var on := _mag != null or ((_reloading or _reload_blend > 0.0) and RoundStyle.style_of(_art) in ROUND_STYLES)
+	var on := _mag != null
 	if on != _parts_told:
 		_parts_told = on
 		_awake_by.awake.call(&"set_parts", _awake_slot, on)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); as a reload starts or ends

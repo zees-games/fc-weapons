@@ -7,6 +7,7 @@ const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd"
 const GSWeaponApi := preload("res://addons/gs_weapon/gs_weapon_api.gd")
 const OwnSight := preload("aw_own_sight.gd")
 const Extent := preload("aw_face_extent.gd")
+const AdsStock := preload("aw_ads_stock.gd")
 const Cut := preload("aw_sight_cut.gd")
 const CutJob := preload("aw_sight_cut_job.gd")
 
@@ -91,7 +92,7 @@ static func fit(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, dressed_lin
 	if line.is_empty():
 		return {}
 	# The eye stands back far enough to keep the gun's back end past the near plane (a clip plane slices).
-	var behind := maxf(0.0, (basis * (line.back as Vector3)).z - (basis * (line.rear as Vector3)).z)
+	var behind := maxf(0.0, (basis * AdsStock.aimed_back(line.back as Vector3, art.ads_cut)).z - (basis * (line.rear as Vector3)).z)
 	var relief := maxf(art.aim_eye_relief, behind + near)
 	# The ring is sized to how far out it ends up, so a toy blaster and a real-sized rifle read alike.
 	var span := absf((basis * (line.front as Vector3)).z - (basis * (line.rear as Vector3)).z)

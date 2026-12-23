@@ -68,7 +68,7 @@ static func smg_magazine_under_body() -> bool:
 ## One entry a judged gun: the claim with its measured brightness, and whether it holds.
 static func view_brightness_checks() -> Dictionary[String, bool]:
 	var out: Dictionary[String, bool] = {}
-	for role: StringName in [&"carbine", &"machine_pistol", &"burst_rifle", &"marksman", &"quad_launcher", &"drum_shotgun"]:
+	for role: StringName in [&"carbine", &"machine_pistol", &"burst_rifle", &"marksman", &"quad_launcher", &"grenade_launcher", &"drum_shotgun"]:
 		var lit := view_luminance(role)
 		out["the %s view model is not near-black (%.0f)" % [role, lit]] = lit >= 65.0
 	var pale := view_luminance(&"charge_rifle")

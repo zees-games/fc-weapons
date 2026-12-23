@@ -176,7 +176,26 @@ static func _rocket() -> Node3D:
 	return _rocket_primitives()
 
 
-## Third-person copy of a carried round: every surface made opaque and matte. The baked steel is fully metallic, and a
+## A launcher's round as it sits in the gun: the warhead alone, opaque and matte. The booster is inside the tube, where its
+## fins (4.2 cm out) came through a wall 3.1 cm out, and the bare steel read as glass against the sky.
+static func loaded_round(part: StringName) -> Node3D:
+	var model: Node3D = null
+	if part == &"rocket" and ResourceLoader.exists(ROCKET_MODEL):
+		model = AwModelCache.instantiate(ROCKET_MODEL)
+	var root := Node3D.new() if model != null else build(part)
+	if root == null:
+		return null
+	if model != null:
+		root.add_child(model)
+		var motor := model.find_child("motor", true, false)
+		if motor != null:
+			motor.free()
+	root.name = "LoadedRound"
+	make_matte(root)
+	return root
+
+
+## Copy for a carried or loaded round: every surface made opaque and matte. The baked steel is fully metallic, and a
 ## metal sphere of sky outdoors reads as pale grey-blue glass at a watcher's distance (FC judge, launcher D2).
 const MATTE_METAL_MAX := 0.3
 const MATTE_ROUGHNESS_MIN := 0.6

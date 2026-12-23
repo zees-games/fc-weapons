@@ -242,11 +242,19 @@ static func mean_luminance(texture: Texture2D) -> float:
 ## names), so the two copies do not differ (orange tan camo against dark wood).
 func _world_view_same_finish() -> void:
 	var missing := ""
+	var pale := ""
 	for id: StringName in AwWeaponArt.WEAPONS:
 		var row := AwWeaponArt.row_of(id)
 		for named: Variant in (row.get("world_tints", {}) as Dictionary):
 			if not (row.get("view_tints", {}) as Dictionary).has(named):
 				missing += " %s/%s" % [id, named]
+				continue
+			# The outside copy is matte in open light: a tint above the first-person one drew the grenade launcher near white.
+			var world := (row["world_tints"][named] as Color).get_luminance()
+			var view := (row["view_tints"][named] as Color).get_luminance()
+			if world > maxf(view, 1.0) + 0.01:
+				pale += " %s/%s %.2f over %.2f" % [id, named, world, view]
+	suite._check("no world tint is brighter than the first-person one (pale:%s)" % pale, pale == "")
 	suite._check("every world-tinted material is view-tinted too (missing:%s)" % missing, missing == "")
 
 

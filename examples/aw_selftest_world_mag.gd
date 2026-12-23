@@ -34,6 +34,7 @@ func _init(host: Node) -> void:
 
 
 func run() -> void:
+	preload("aw_selftest_launchers.gd").new(suite).run()
 	suite._begin("a magazine reload carries the magazine drawn on the gun")
 	_own_magazines()
 	suite._end()

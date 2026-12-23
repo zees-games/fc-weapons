@@ -73,8 +73,9 @@ SPECS = {
         ('front_bead', taper((-0.0015, 0.0015, -0.6830, -0.6810, 0.1653), (-0.0014, 0.0014, -0.6830, -0.6810, 0.1680)))]),
     # Own hooded rear aperture (centre 0.32 at z 0.364) and own front post between guard ears (tip 0.32 at z -0.400): marks only.
     'quad_rocket_launcher': (0.3200, 0.364, -0.400, []),
-    # RPG-7 (paolinorenzo): own left-side leaf (top 0.176 at z 0.02) and front post (tip 0.174 at z -0.36): marks only.
-    'rocket_launcher': (0.1750, 0.020, -0.360, []),
+    # RPG-7 (paolinorenzo): own left-side leaf (opening 0.163-0.174 at z 0.02) and own hooded front post (tip 0.1645 at z
+    # -0.366), both at x -0.036 (SIGHT_X): marks only. Marked at x 0 the aim looked over empty air beside them.
+    'rocket_launcher': (0.1655, 0.020, -0.366, []),
     # AA-12 (Naudaff3D): own front post (tip 0.138 at z -0.44) and rear block (top 0.129 at z 0.06): marks only.
     'drum_shotgun': (0.1350, 0.060, -0.440, []),
     # Plasma rifle (Manny Ruiz): own rear scope block (top 0.127 at z 0.16) and front fin (0.098 at z -0.32): marks only.
@@ -83,6 +84,9 @@ SPECS = {
     # Two shoulders on the receiver strip lift the rear to the blade tip.
     'pump_shotgun': (0.0751, -0.100, -0.626, notch(-0.100, 0.0700, 0.0751, 0.0022, 0.0036, 0.010)),
 }
+
+# A model whose own sights stand beside its centre plane: the x its line, its samples and its marks take.
+SIGHT_X = {'rocket_launcher': -0.036}
 
 
 def load(path):
@@ -251,10 +255,10 @@ def hits_at(T, x, z):
     return out
 
 
-def line_clear(T, z, line, gap=0.003):
+def line_clear(T, z, line, gap=0.003, x=0.0):
     """True when the sight line at z is in open air: nothing within `gap` of it, and the nearest surface above it (a carry
     handle, a hood) faces down, so the line runs under the part rather than through the body."""
-    hits = hits_at(T, 0.0, z)
+    hits = hits_at(T, x, z)
     if any(abs(y - line) < gap for y, _ in hits):
         return False
     above = [h for h in hits if h[0] > line]
@@ -368,19 +372,20 @@ CUT_THROUGH = {'lmg': (-0.2765, -0.2645)}
 
 def run(path, name):
     line, rz, fz, parts = SPECS[name]
+    x = SIGHT_X.get(name, 0.0)
     j, bin_ = load(path)
     bin_ = strip(j, bin_)
     T = world_tris(j, bin_)
     # The sight line must clear the model between the stations, or the gun's own body sits in the picture. Sampled every
     # STEP metres along the whole line (19 stations missed the LMG's lip), over the triangles that cross the centre plane.
     # Within ZONE of a station the sight's own post, hood or leaf may rise OWN_RISE above the line.
-    plane = [t for t in T if min(v[0] for v in t) <= 1e-9 and max(v[0] for v in t) >= -1e-9]
+    plane = [t for t in T if min(v[0] for v in t) <= x + 1e-9 and max(v[0] for v in t) >= x - 1e-9]
     n = max(2, int(abs(fz - rz) / STEP))
     through = CUT_THROUGH.get(name)
     for i in range(1, n):
         z = rz + (fz - rz) * i / n
-        top = top_at(plane, 0.0, z)
-        if top is None or top <= line + 0.0005 or line_clear(plane, z, line):
+        top = top_at(plane, x, z)
+        if top is None or top <= line + 0.0005 or line_clear(plane, z, line, x=x):
             continue
         if min(abs(z - rz), abs(z - fz)) < ZONE and top <= line + OWN_RISE:
             continue
@@ -390,7 +395,7 @@ def run(path, name):
     if parts:
         add_parts(j, bin_, parts, T, name)
     for mark, z in (('sight_rear', rz), ('sight_front', fz)):
-        j['nodes'].append({'name': mark, 'translation': [0.0, line, z]})
+        j['nodes'].append({'name': mark, 'translation': [x, line, z]})
         j['scenes'][0]['nodes'].append(len(j['nodes']) - 1)
     if name in BORE:
         j['nodes'].append({'name': 'muzzle_bore', 'translation': list(BORE[name])})
