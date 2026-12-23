@@ -1,9 +1,7 @@
 extends Node
 
-## Every weapon x attachment through every phase of its reload: the part's foot stays on the gun as drawn at that moment, an
-## opened feed cover and a taken-out magazine included. The foot is read in slices along the part; a slice is held when gun is
-## right under it and no nearer or farther than at rest, so a part that floats, overhangs, is left behind by the piece it was
-## bolted to or has that piece swing through it shows as unheld length.
+## Every weapon x attachment through every reload phase: the part's foot stays on the gun as drawn that moment, opened feed cover and taken-out magazine included. The foot is read in slices along the part;
+## a slice is held when gun is right under it, no nearer or farther than at rest, so a part that floats, overhangs, is left behind or is swung through shows as unheld length.
 ## Run: godot --headless --path . res://examples/aw_selftest_attach_reload.tscn
 
 const FeedCover := preload("res://addons/fc_weapons/view/aw_feed_cover.gd")

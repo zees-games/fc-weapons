@@ -1,6 +1,6 @@
 extends RefCounted
 
-## Scoped aim shades the world outside the lens (footage 2026-12-22: a small disc on an open screen). Reports through the
+## Scoped aim shades the world outside the lens (else a small disc on an open screen). Reports through the
 ## suite's `_begin`, `_check` and `_end`.
 
 var suite: Node

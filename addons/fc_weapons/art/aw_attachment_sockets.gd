@@ -1,11 +1,9 @@
 class_name AwAttachmentSockets
 extends RefCounted
 
-## Where each gun model takes its attachments:
-## model name -> mount -> position in the model's space (origin at the grip, muzzle toward -Z), measured by tools/measure_sockets.gd. A mount a gun lacks is left out:
-## a built-in sight or scope has no optic mount (unless its parts are separate nodes: `replaces` names them, and the optic fitted hides them, as the sniper's), a pump or a tube no underbarrel, a launcher none but the single-missile launcher's `warhead`, on its missile's nose. `mag` names the model's magazine, which the magazine socket rides on; `magazine_tilt` (degrees) is its floorplate's slope, turning the part's -Y toward the muzzle.
-## `optic_scale` is also raised on a long gun, whose eye stands far back, until its window reads (examples/aw_selftest_ads_optics.gd).
-## Rows are corrected by hand where the measured point was not on the gun; examples/aw_selftest_attach_contact.gd holds every one to the model's surface, so check a re-measured row with it.
+## Model name -> mount -> position in model space (origin at the grip, muzzle toward -Z), from tools/measure_sockets.gd; a mount a gun lacks is left out (built-in sight, pump, tube; a launcher has only `warhead`). `replaces` names parts an optic hides; `mag` is the magazine node the socket rides on, `magazine_tilt` (degrees) its floorplate slope toward the muzzle.
+## `optic_scale` is raised on a long gun until its window reads (examples/aw_selftest_ads_optics.gd).
+## Rows are hand-corrected where the measured point was off the gun; examples/aw_selftest_attach_contact.gd holds every one to the surface, so check a re-measured row with it.
 const SOCKETS := {
 	&"pistol_ph": {"muzzle": Vector3(0.0, 0.058, -0.211), "optic": Vector3(0.0, 0.067, -0.072), "optic_scale": 0.65, "side": Vector3(0.014, 0.058, -0.121), "magazine": Vector3(0.0, -0.042, -0.003), "mag": "magazine", "mag_size": Vector2(0.016, 0.038)},
 	&"revolver": {"optic": Vector3(0.0, 0.041, -0.09), "optic_scale": 0.72, "side": Vector3(0.0105, 0.031, -0.135)},

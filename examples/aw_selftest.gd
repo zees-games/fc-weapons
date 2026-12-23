@@ -291,7 +291,7 @@ func _models() -> void:
 		var node := scene.instantiate() as Node3D
 		var box := _aabb(node, Transform3D.IDENTITY)
 		var rear_top := _rear_top(node, Transform3D.IDENTITY, float(row["muzzle"]), -INF, Vector3.ZERO)
-		# It shipped baked back to front (owner footage 2026-12-17): its tallest point is the post over the barrel port.
+		# It has shipped baked back to front: its tallest point is the post over the barrel port.
 		if role == &"beamer":
 			var post := Highest.vertex(node)
 			_check("beamer: the front post stands ahead of the grip, not behind it (z %.3f)" % post.z, post.z < -0.3)

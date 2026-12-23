@@ -1,8 +1,7 @@
 extends Node
 
-## Every gun x every optic it takes, aimed: a ray from the eye down the screen centre (and a small cone round it) meets no
-## opaque surface, the lens is see-through, and the reticle is on the axis the shot leaves on. A 6x scope (full scope picture)
-## must instead take the gun off the screen. Each bad pair is one line.
+## Every gun x every optic it takes, aimed: a ray from the eye down the screen centre (and a small cone round it) meets no opaque surface, the lens is see-through and the reticle is on the shot axis.
+## A 6x scope (full scope picture) must instead take the gun off the screen. Each bad pair is one line.
 ## Run: godot --headless --path . res://examples/aw_selftest_ads_optics.tscn
 
 const Centre := preload("res://examples/aw_selftest_centre.gd")

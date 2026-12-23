@@ -58,10 +58,9 @@ const JOB_ARG := "--cl_sight_job="
 static var sight_job := _job_from_cmdline()
 
 
-## `{line, aim, sight}` for [param art] on [param weapon] under [param holder] (`sight` a node to add under the holder, or
-## null), or `{}` when the weapon aims at its written hold. [param near] is the camera's near plane plus its margin.
-## A fitted optic's [param dressed_line] that is not a scope is always the sight line (`line.fitted`): on a gun with no sight
-## of its own to read, and on a scoped gun whose scope it replaces. Else the reticle hangs degrees off the screen's centre.
+## `{line, aim, sight}` for [param art] on [param weapon] under [param holder] (`sight` a node to add there, or null), or `{}` when the weapon aims at its written hold. [param near] is the camera near plane plus margin.
+## A fitted optic's non-scope [param dressed_line] is always the sight line (`line.fitted`), on a gun with no sight of its own and on a scoped gun whose scope it replaces,
+## else the reticle hangs degrees off the screen centre.
 static func fit(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, dressed_line: Dictionary, near: float, dot_degrees: float) -> Dictionary:
 	var fitted: bool = not dressed_line.is_empty() and not dressed_line.get("scoped", false)
 	if not art.aim_enabled or weapon == null or (not fitted and (art.aim_scoped or not (art.iron_sight or art.sight_own))):

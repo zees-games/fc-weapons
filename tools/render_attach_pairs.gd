@@ -1,11 +1,7 @@
 extends SceneTree
-## Every gun x attachment, one cell each: rows are guns, columns the bare gun and then every attachment it takes, fitted alone.
-## `side` draws the carried model (AwWorldModel) square on; `fp` and `ads` draw the first person at the hip and aimed; `sight` is the
-## middle of the aimed frame at 1080p, pixel for pixel, to judge the reticle and the glass.
-## `reload` draws one row per attachment, six moments of a reload from an empty magazine: a part must stay on the gun in all of them.
+## Every gun x attachment, one cell each (rows guns; bare, then each attachment alone). `side` is the carried model square on; `fp`/`ads` first person hip and aimed; `sight` the aimed frame's middle at 1080p; `reload` one row per attachment, six moments from empty.
 ## tools/render_attach_pairs.sh <out_dir under the project> [gun...] [bg=RRGGBB] [only=<attachment>]   (BARE=1: the bare gun only, aimed)
-## `bg=` paints the backdrop (a reticle is judged against white and black); `only=` draws just the bare gun and that attachment,
-## for the `sight` view alone, and keeps guns that take nothing (their built-in sight).
+## `bg=` paints the backdrop (judge a reticle on white and black); `only=` draws the bare gun and that attachment, `sight` view only, keeping guns that take nothing.
 
 const COLS := 6
 const CELL := Vector2i(400, 225)
