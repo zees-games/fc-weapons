@@ -14,8 +14,8 @@ tool built; give it a spec here before rerunning on it."""
 import json, math, os, struct, sys
 
 STRIP = ('rear_', 'front_', 'sight_', 'muzzle_bore', 'feed_cover', 'bipod_')
-# A model whose far end is not its bore gets a `muzzle_bore` empty here: AwModelCache.muzzle_bore reads it. The quad's tube cluster centre is its bore.
-BORE = {'quad_rocket_launcher': (0.0, 0.175, -0.448)}
+# A model whose far end is not its bore gets a `muzzle_bore` empty here: AwModelCache.muzzle_bore reads it. The quad's tube cluster centre is its bore; the plasma rifle's far end is the spike under its barrel port.
+BORE = {'quad_rocket_launcher': (0.0, 0.175, -0.448), 'plasma_rifle': (0.0, 0.187, -0.575)}
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -74,7 +74,7 @@ SPECS = {
     # AA-12 (Naudaff3D): own front post (tip 0.138 at z -0.44) and rear block (top 0.129 at z 0.06): marks only.
     'drum_shotgun': (0.1350, 0.060, -0.440, []),
     # Plasma rifle (Manny Ruiz): own rear scope block (top 0.127 at z 0.16) and front fin (0.098 at z -0.32): marks only.
-    'plasma_rifle': (0.1270, 0.160, -0.320, []),
+    'plasma_rifle': (0.3320, -0.050, -0.545, []),
     # Remington 870 (8sianDude): receiver top 0.0721 (strip 7 mm wide, z -0.152 to -0.007), own front blade (tip 0.0751 at z -0.626).
     # Two shoulders on the receiver strip lift the rear to the blade tip.
     'pump_shotgun': (0.0751, -0.100, -0.626, notch(-0.100, 0.0700, 0.0751, 0.0022, 0.0036, 0.010)),

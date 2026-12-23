@@ -21,7 +21,7 @@ const SOCKETS := {
 	&"lmg": {"muzzle": Vector3(0.000, 0.100, -0.769), "optic": Vector3(0.000, 0.196, -0.128), "optic_scale": 2.0, "underbarrel": Vector3(0.000, 0.034, -0.495), "side": Vector3(0.025, 0.100, -0.438)},
 	&"sniper_ph": {"optic": Vector3(0.0, 0.084, -0.074), "replaces": ["scope", "scope_lens", "scope_reticle", "scope_eyecup", "scope_eyecup_lip"], "muzzle": Vector3(0.0, 0.078, -0.804), "underbarrel": Vector3(0.0, 0.058, -0.270), "side": Vector3(0.013, 0.078, -0.490)},
 	&"grenade_launcher": {"side": Vector3(0.052, 0.100, -0.410)},
-	&"plasma_rifle": {"underbarrel": Vector3(0.0, -0.100, -0.450), "side": Vector3(0.046, -0.086, -0.402)},
+	&"plasma_rifle": {"underbarrel": Vector3(0.0, 0.022, -0.47), "side": Vector3(0.066, 0.155, -0.45)},
 	&"energy_rifle": {"underbarrel": Vector3(0.0, 0.03, -0.45), "side": Vector3(0.012, 0.06, -0.45)},
 	&"rocket_launcher": {"warhead": Vector3(0.0, 0.086, -0.406)},
 }

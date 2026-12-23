@@ -73,8 +73,9 @@ RECIPES = {
 		'parts': {'drum_magazine': ('Object_15', 'Object_16')},
 		'drop': ('Object_25', 'Object_26', 'Object_27', 'Object_28', 'Object_29')},
 	# Plasma Rifle by Manny Ruiz (CC-BY-4.0), the beamer. Source: one 35k-tri mesh with its own PBR maps, Z up, muzzle +Y, 3.4 units;
-	# 0.95 m here. The 4-tri sight card is left out.
-	'plasma_rifle': {'length': 0.95, 'muzzle': '+Y', 'grip': (0.225, -0.8, 1.2), 'drop': ('Object017',)},
+	# 0.95 m here (the muzzle is -Y: the vent block, the front post and the foregrip; the grip is the curved handle behind them).
+	# The 4-tri sight card is left out.
+	'plasma_rifle': {'length': 0.95, 'muzzle': '-Y', 'grip': (0.225, 0.488, 0.466), 'drop': ('Object017',)},
 	# RPG-7 by paolinorenzo (CC-BY-4.0), the launcher. Source: 15 meshes with one PBR set, Z up, muzzle -X, 2.07 units with the
 	# warhead; the warhead (Ojiva) is left out because the game's rocket round is loaded at the breech; 1.1 m here.
 	'rocket_launcher': {'length': 1.1, 'muzzle': '-X', 'grip': (-0.26, 0.0, -0.12), 'drop': ('Ojiva',)},

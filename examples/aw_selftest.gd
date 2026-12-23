@@ -6,7 +6,8 @@ extends "aw_selftest_sight.gd"
 
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
-const CHECKS := 1308
+const Highest := preload("aw_selftest_highest.gd")
+const CHECKS := 1309
 ## On top of CHECKS, the ones that need gs-sim's GSSimWorldSettled (a held gun at rest); CI has no gs-sim.
 const SETTLED_CHECKS := 3
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
@@ -285,6 +286,10 @@ func _models() -> void:
 		var node := scene.instantiate() as Node3D
 		var box := _aabb(node, Transform3D.IDENTITY)
 		var rear_top := _rear_top(node, Transform3D.IDENTITY, float(row["muzzle"]), -INF, Vector3.ZERO)
+		# It shipped baked back to front (owner footage 2026-12-17): its tallest point is the post over the barrel port.
+		if role == &"beamer":
+			var post := Highest.vertex(node)
+			_check("beamer: the front post stands ahead of the grip, not behind it (z %.3f)" % post.z, post.z < -0.3)
 		var mark := node.find_child("sight_rear", true, false) as Node3D
 		if mark != null:
 			rear_top = mark.transform.origin
