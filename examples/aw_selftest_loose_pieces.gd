@@ -1,9 +1,8 @@
 extends RefCounted
 
-## Loose-piece section: every weapon's view model, held at the hip and aimed, is one piece. The triangles of every shown mesh
-## (arms and reticles aside) are split into pieces joined through shared corners (aw_selftest_attach_seat.gd) and every piece
-## must reach the biggest one through pieces within SEAT_GAP of each other: what does not hangs in the air. The meshes are
-## taken as drawn, so a stub the sight cut leaves behind counts too. Reports through `_begin`, `_check`, `_end`.
+## Loose-piece section: every weapon's view model, held at the hip and aimed, is one piece. The shown meshes (arms and reticles aside) are split into pieces joined
+## through shared corners (aw_selftest_attach_seat.gd); every piece must reach the biggest one through pieces within SEAT_GAP of each other, or it hangs in the air.
+## Meshes are taken as drawn, so a stub the sight cut leaves behind counts too. Reports through `_begin`, `_check`, `_end`.
 
 const Seat := preload("aw_selftest_attach_seat.gd")
 
@@ -59,7 +58,10 @@ static func loose(view: Node3D) -> PackedStringArray:
 			if mat != null and mat.resource_name.to_lower().begins_with("reticle"):
 				continue
 			for tris in Seat.pieces(mesh, surface):
-				bits.append([mesh, tris, Seat.piece_box(mesh, tris, view, surface), surface])
+				var at := Seat.piece_box(mesh, tris, view, surface)
+				# A cut surface left empty keeps its index with one zero-size triangle, which draws nothing.
+				if at.size != Vector3.ZERO:
+					bits.append([mesh, tris, at, surface])
 	var of := Seat.joined(bits, view)
 	var sizes := {}
 	for k in bits.size():

@@ -1,10 +1,7 @@
 extends RefCounted
-## Splits a gun's stock off its body mesh so the aim can fade it out: a one-piece stock and receiver fills the lower view
-## at the sights, and the eye cannot move back past it (the selftest keeps the stock 0.1 m ahead). The split shares
-## vertices and deals triangles into two index lists, so at the hip the two meshes draw exactly what the one did.
-## A cut's further keys: `clip` cuts the triangles that cross the plane exactly on it and closes the front part's end as a tube's:
-## a steel rim around a dark bore (long triangles dealt whole leave a torn end), and `past` lets the aimed eye stand where the faded part was
-## (a shoulder tube that reaches behind the cheek).
+## Splits a gun's stock off its body mesh so the aim can fade it out: a one-piece stock and receiver fills the lower view at the sights, and the eye cannot
+## move back past it. The split shares vertices and deals triangles into two index lists, so the hip draws what the one mesh did. Further keys: `clip` cuts
+## crossing triangles on the plane and closes the front end as a tube (steel rim, dark bore); `past` lets the aimed eye stand where the faded part was.
 
 const NODE_NAME := "ads_stock"
 ## The closed end's rings from the outline inward: share of the outline's radius, depth into the tube (model metres), colour.

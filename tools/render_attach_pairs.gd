@@ -52,7 +52,7 @@ func _initialize() -> void:
 			for id: StringName in choices[mount]:
 				if only == &"" or id == only:
 					picks.append([mount, id])
-		# BARE=1: the bare gun alone, aimed (the whole frame and its middle), for judging iron sights.
+		# With BARE set to 1 only the bare gun is drawn, aimed (the whole frame and its middle), for judging iron sights.
 		var bare := OS.get_environment("BARE") == "1"
 		if bare:
 			picks.resize(1)
