@@ -166,6 +166,25 @@ func _pull_out_of_world(delta: float) -> bool:
 	return share < 1.0 and _pull_drawn > share * 0.995
 
 
+## The slide [method _keep_body_off_eye] last gave the gun at the hip, metres.
+var _hip_slide: float = 0.0
+## The weapon [method _hip_unsettled] counts on, and the frames it has stood at the hip.
+var _hip_art: AwWeaponVisual = null
+var _hip_frames: int = 0
+
+
+## Whether a gun whose tube is cut from the aim has yet to stand at the hip since it was taken out: its first frame is drawn before its
+## parts are in place, so [member _hip_slide] is right only from the second. The aim waits those two frames, even when it is already held.
+func _hip_unsettled() -> bool:
+	if _hip_art != _art:
+		_hip_art = _art
+		_hip_frames = 0
+	if _art == null or _hip_frames >= 2 or not _art.ads_cut.has("past"):
+		return false
+	_hip_frames += 1
+	return true
+
+
 ## Slides the drawn gun straight away from the eye until no drawn part of it (not the arms) is nearer than [member body_min_distance]
 ## (over the aim, [member aimed_body_min_distance]); a grenade's pin is not body. Returns the slide, metres. The nearest point of each mesh's box is used, as a part
 ## seen edge-on reaches the eye before any corner does.
@@ -183,6 +202,15 @@ func _keep_body_off_eye() -> float:
 			break
 		_animated.global_position -= camera.global_basis.z * slide
 		total += slide
+	if _aim_fraction <= 0.0:
+		_hip_slide = total
+	elif _art != null and _art.ads_cut.has("past"):
+		# The tube the hip is held off the eye for is gone from the aim: the hip's slide goes with the aim's own travel, else it all
+		# came back in the last third of the way down and the gun jumped 0.07 m in a frame.
+		var eased := _hip_slide * (1.0 - aim_fraction()) - total
+		if eased > 0.0:
+			_animated.global_position -= camera.global_basis.z * eased
+			total += eased
 	return total
 
 
@@ -197,13 +225,28 @@ func _body_slide(camera: Camera3D, keep: float) -> float:
 			continue
 		var to_mesh := mesh.global_transform
 		var box := mesh.get_aabb()
-		var near := to_mesh * (to_mesh.affine_inverse() * eye.origin).clamp(box.position, box.end)
+		var to_box := to_mesh.affine_inverse()
+		var inside := to_box * eye.origin
+		var near := to_mesh * inside.clamp(box.position, box.end)
 		if near.distance_squared_to(eye.origin) >= keep * keep:
+			continue
+		if box.has_point(inside):
+			# The eye is in the part itself, which has no nearest point to go by: its back end goes [param keep] in front of the eye.
+			slide = maxf(slide, _way_out(box, inside, to_box.basis * eye.basis.z) + keep)
 			continue
 		var at := inverse * near
 		var off_axis := Vector2(at.x, at.y).length_squared()
 		slide = maxf(slide, sqrt(maxf(keep * keep - off_axis, 0.0)) + at.z)
 	return slide
+
+
+## How far from [param at], a point inside [param box], the box ends along [param along], in lengths of that vector.
+static func _way_out(box: AABB, at: Vector3, along: Vector3) -> float:
+	var out := INF
+	for axis in 3:
+		if absf(along[axis]) > 0.000001:
+			out = minf(out, ((box.end[axis] if along[axis] > 0.0 else box.position[axis]) - at[axis]) / along[axis])
+	return out if out < INF else 0.0
 
 
 ## The drawn gun's life size as a share of its drawn size: the nearest the pull may bring it, so it never comes in front of the hands. 1 when unknown.

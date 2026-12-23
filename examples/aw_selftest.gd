@@ -7,7 +7,7 @@ extends "aw_selftest_sight.gd"
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
 const Highest := preload("aw_selftest_highest.gd")
-const CHECKS := 1395
+const CHECKS := 1403
 ## On top of CHECKS, the ones that need gs-sim's GSSimWorldSettled (a held gun at rest); CI has no gs-sim.
 const SETTLED_CHECKS := 3
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
@@ -299,17 +299,17 @@ func _models() -> void:
 			rear_top = mark.transform.origin
 		node.free()
 		if rear_top != Vector3.ZERO:
-			var aim_in: Vector3 = (row["view"] as Dictionary).get("aim", Vector3.ZERO)
-			var low := rad_to_deg(atan2(rear_top.y + aim_in.y, -(aim_in.z + rear_top.z)))
-			_check("%s: the rear sight sits %.2f degrees off the crosshair, under 0.15" % [role, low], absf(low) < 0.15)
+			var rear: Vector3 = rear_top + (row["view"] as Dictionary).get("aim", Vector3.ZERO)
+			var off := rad_to_deg(atan2(Vector2(rear.x if role == &"launcher" else 0.0, rear.y).length(), -rear.z)) # the launcher's sights stand beside its tube
+			_check("%s: the rear sight sits %.2f degrees off the crosshair, under 0.15" % [role, off], off < 0.15)
 		_check("%s: the barrel end is %.3f m ahead of the grip, as the table says" % [role, row["muzzle"]], absf(-box.position.z - float(row["muzzle"])) < 0.02)
 		_check("%s: a gun, not a tiny prop (%.2f m long)" % [role, box.size.z], box.size.z > 0.08 and box.size.z < 1.6)
-		# The drum shotgun was drawn 0.29 m tall at the hip and ran off the top of the screen.
-		var drawn_tall := box.size.y * float((row["view"] as Dictionary).get("scale", 1.0))
+		var drawn_tall := box.size.y * float((row["view"] as Dictionary).get("scale", 1.0)) # 0.29 m ran off the top of the screen
 		_check("%s: drawn %.3f m tall at the hip, at most 0.27" % [role, drawn_tall], drawn_tall <= 0.27)
 		long_tall[role] = HipTall.at_default_scale(role, drawn_tall)
 		var aim: Vector3 = (row["view"] as Dictionary).get("aim", Vector3.ZERO)
-		_check("%s: at the sights the stock ends %.2f m ahead of the eye" % [role, -(aim.z + box.end.z)], aim.z + box.end.z < -0.1)
+		if not ((row["view"] as Dictionary).get("ads_cut", {}) as Dictionary).get("past", false): # `_tube_ends` measures a cut tube
+			_check("%s: at the sights the stock ends %.2f m ahead of the eye" % [role, -(aim.z + box.end.z)], aim.z + box.end.z < -0.1)
 
 	for verdict: Array in HipTall.verdicts(long_tall):
 		_check(verdict[0], verdict[1])

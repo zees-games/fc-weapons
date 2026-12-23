@@ -461,7 +461,7 @@ func _advance_aim(delta: float) -> void:
 	# Lowering out of a scope takes at least SCOPE_LOWER_TIME, so the overlay and the zoom ease out over several frames, not two.
 	if target <= 0.0 and has_scope() and _aim_fraction > 0.0:
 		time = maxf(time, SCOPE_LOWER_TIME)
-	_aim_fraction = move_toward(_aim_fraction, target, delta / maxf(time, 0.01))
+	_aim_fraction = 0.0 if _hip_unsettled() else move_toward(_aim_fraction, target, delta / maxf(time, 0.01))
 	var surround := scope_fraction()
 	if surround >= SCOPE_GUN_HIDE_FRACTION:
 		_gun_covered = true
