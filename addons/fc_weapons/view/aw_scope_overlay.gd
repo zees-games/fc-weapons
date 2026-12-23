@@ -96,13 +96,13 @@ func _draw_shade(centre: Vector2, radius: float, reach: float) -> void:
 	var alpha := shade * _shown()
 	if alpha <= 0.0 or radius <= 0.5:
 		return
-	var mesh := shade_mesh(centre, radius, reach, size, alpha)
+	var mesh: Dictionary[String, Variant] = shade_mesh(centre, radius, reach, size, alpha)
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), mesh["indices"], mesh["points"], mesh["colors"])
 
 
 ## The shade's triangles, {points, colors, indices}: a ramp ring from [param radius] to [param reach] radii and a solid
 ## ring from there past the far corner of a [param screen]-sized overlay.
-static func shade_mesh(centre: Vector2, radius: float, reach: float, screen: Vector2, alpha: float) -> Dictionary:
+static func shade_mesh(centre: Vector2, radius: float, reach: float, screen: Vector2, alpha: float) -> Dictionary[String, Variant]:
 	const STEPS := 96
 	var mid := radius * maxf(reach, 1.0)
 	var far := maxf(mid, screen.length()) * 1.1
@@ -112,13 +112,13 @@ static func shade_mesh(centre: Vector2, radius: float, reach: float, screen: Vec
 	var indices := PackedInt32Array()
 	for i in STEPS:
 		var dir := Vector2.from_angle(TAU * float(i) / float(STEPS))
-		points.append_array([centre + dir * radius, centre + dir * mid, centre + dir * far])
-		colors.append_array([Color(0.0, 0.0, 0.0, inner_alpha), Color(0.0, 0.0, 0.0, alpha), Color(0.0, 0.0, 0.0, alpha)])
+		points.append_array([centre + dir * radius, centre + dir * mid, centre + dir * far])  # perf-lint: allow alloc one screen-space mesh per redraw of the one local scope overlay
+		colors.append_array([Color(0.0, 0.0, 0.0, inner_alpha), Color(0.0, 0.0, 0.0, alpha), Color(0.0, 0.0, 0.0, alpha)])  # perf-lint: allow alloc one screen-space mesh per redraw of the one local scope overlay
 		var a := i * 3
 		var b := ((i + 1) % STEPS) * 3
 		for ring in 2:
-			indices.append_array([a + ring, a + ring + 1, b + ring + 1, a + ring, b + ring + 1, b + ring])
-	return {"points": points, "colors": colors, "indices": indices}
+			indices.append_array([a + ring, a + ring + 1, b + ring + 1, a + ring, b + ring + 1, b + ring])  # perf-lint: allow alloc one screen-space mesh per redraw of the one local scope overlay
+	return {"points": points, "colors": colors, "indices": indices}  # perf-lint: allow alloc one screen-space mesh per redraw of the one local scope overlay
 
 
 ## The share of the main camera's [param fov] (vertical degrees) the lens camera takes so a lens
