@@ -167,7 +167,7 @@ static func bounds_in(space: Node3D, node: Node) -> AABB:
 ## never moves it; cached. Shared by the first-person rig and the held third-person gun.
 static func eject_local(weapon: Node3D, art: AwWeaponVisual) -> Vector3:
 	var f := art.eject_port if art != null and art.eject_port != Vector3.ZERO else Vector3(0.9, 0.72, 0.55)
-	var key := "%s|%s" % [art.model_path if art != null else "", f]
+	var key := hash(f) ^ (art.model_path.hash() if art != null else 0)
 	if _eject_cache.has(key):
 		return _eject_cache[key]
 	var bare := AwModelCache.instantiate(art.model_path) if art != null and art.model_path != "" else null

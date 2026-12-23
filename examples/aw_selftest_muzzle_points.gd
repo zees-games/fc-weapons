@@ -18,6 +18,15 @@ const HOLLOW_TIPS: Array[StringName] = [&"beamer"]
 const LOADED_ROUND := "LoadedRound"
 
 var suite: Node
+var off_tip: Array[String] = []
+var moved: Array[String] = []
+var floating: Array[String] = []
+var adrift: Array[String] = []
+var measured := 0
+var ports := 0
+var seated := 0
+## The current gun's port with nothing on its muzzle.
+var bare_port := Vector3.INF
 
 
 func _init(host: Node) -> void:
@@ -32,16 +41,9 @@ func run() -> void:
 	var catalog := AwSpawnProvider.attachment_defs()
 	var camera := Camera3D.new()
 	suite.add_child(camera)
-	var off_tip: Array[String] = []
-	var moved: Array[String] = []
-	var floating: Array[String] = []
-	var measured := 0
 	var fitted := 0
-	var ports := 0
 	var loud: Array[String] = []
 	var quietened := 0
-	var adrift: Array[String] = []
-	var seated := 0
 	for role: StringName in AwWeaponArt.WEAPONS:
 		var row := AwWeaponArt.row_of(role)
 		var def: GSWeaponDef = defs.get(role)
@@ -50,7 +52,6 @@ func run() -> void:
 		var fits: Array[StringName] = [&""]
 		for part: Variant in catalog.choices_for(def).get(GSWeaponAttachment.MOUNT_MUZZLE, []):
 			fits.append(part.id if part is GSWeaponAttachment else part)
-		var bare_port := Vector3.INF
 		var bare_tip := {}
 		for part_id in fits:
 			var fitting: GSWeaponFitting = null
@@ -77,31 +78,9 @@ func run() -> void:
 				quietened += 1 if world._fx.suppressed else 0
 				if world._fx.suppressed != (part_id == &"suppressor"):
 					loud.append("%s %s" % [role, part_id])
-			var forward := art.model_forward.normalized()
-			for held: Array in [["view", view, view._weapon], ["held", world, world._weapon]]:
-				var weapon: Node3D = held[2]
-				var muzzle: Vector3 = weapon.global_transform.affine_inverse() * (held[1].muzzle_transform() as Transform3D).origin
-				var gap := muzzle.dot(forward) - _tip(_faces(weapon), forward, muzzle)
-				measured += 1
-				if part_id == &"":
-					bare_tip[held[0]] = muzzle.dot(forward)
-				else:
-					var space := _part_start(weapon, forward) - float(bare_tip[held[0]])
-					seated += 1
-					if space > SEAT_SLACK and not role in HOLLOW_TIPS:
-						adrift.append("%s %s %s %.3f m" % [role, part_id, held[0], space])
-				if absf(gap) > TIP_SLACK and not (role in HOLLOW_TIPS and gap > 0.0):
-					off_tip.append("%s %s %s %.3f m" % [role, part_id, held[0], gap])
+			_check_tips(role, part_id, art.model_forward.normalized(), view, world, bare_tip)
 			if view.ejects():
-				var port := view._weapon.global_transform.affine_inverse() * view.eject_transform().origin
-				if part_id == &"":
-					bare_port = port
-					ports += 1
-					var wall := _wall(_faces(view._weapon), port)
-					if absf(port.x - wall) > PORT_SLACK:
-						floating.append("%s %.3f m" % [role, port.x - wall])
-				elif port.distance_to(bare_port) > PORT_SLACK:
-					moved.append("%s %s %.3f m" % [role, part_id, port.distance_to(bare_port)])
+				_check_port(role, part_id, view)
 			view.free()
 			world.free()
 	camera.free()
@@ -111,6 +90,37 @@ func run() -> void:
 	suite._check("a suppressed gun's shot draws the suppressed flash, no other does (%d suppressed; wrong: %s)" % [quietened, ", ".join(loud)], quietened > 0 and loud.is_empty())
 	suite._check("every muzzle attachment starts on the barrel, none floats ahead of it (%d seated; adrift: %s)" % [seated, ", ".join(adrift)], seated > 0 and adrift.is_empty())
 	suite._end()
+
+
+## The muzzle point against the drawn tip, and where a fitted part starts, in the view and the held model.
+func _check_tips(role: StringName, part_id: StringName, forward: Vector3, view: AwViewModel, world: AwWorldModel, bare_tip: Dictionary) -> void:
+	for held: Array in [["view", view, view._weapon], ["held", world, world._weapon]]:
+		var weapon: Node3D = held[2]
+		var muzzle: Vector3 = weapon.global_transform.affine_inverse() * (held[1].muzzle_transform() as Transform3D).origin
+		var gap := muzzle.dot(forward) - _tip(_faces(weapon), forward, muzzle)
+		measured += 1
+		if part_id == &"":
+			bare_tip[held[0]] = muzzle.dot(forward)
+		else:
+			var space := _part_start(weapon, forward) - float(bare_tip[held[0]])
+			seated += 1
+			if space > SEAT_SLACK and not role in HOLLOW_TIPS:
+				adrift.append("%s %s %s %.3f m" % [role, part_id, held[0], space])
+		if absf(gap) > TIP_SLACK and not (role in HOLLOW_TIPS and gap > 0.0):
+			off_tip.append("%s %s %s %.3f m" % [role, part_id, held[0], gap])
+
+
+## The eject port: on the receiver wall bare, and where it was with a muzzle part on.
+func _check_port(role: StringName, part_id: StringName, view: AwViewModel) -> void:
+	var port := view._weapon.global_transform.affine_inverse() * view.eject_transform().origin
+	if part_id == &"":
+		bare_port = port
+		ports += 1
+		var wall := _wall(_faces(view._weapon), port)
+		if absf(port.x - wall) > PORT_SLACK:
+			floating.append("%s %.3f m" % [role, port.x - wall])
+	elif port.distance_to(bare_port) > PORT_SLACK:
+		moved.append("%s %s %.3f m" % [role, part_id, port.distance_to(bare_port)])
 
 
 ## The drawn triangles in the weapon's own space.
