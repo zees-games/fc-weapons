@@ -21,6 +21,7 @@ func run() -> void:
 	_aim_eases_in()
 	_belt_left_off_grip()
 	_feed_cover()
+	_reload_framing()
 	suite._end()
 
 
@@ -208,6 +209,27 @@ func _feed_cover() -> void:
 	suite._check("the lmg's feed cover is shut on its own meshes after a reload (%s) and one cut short (%s)" % [ended, cut],
 		ended and lifted and cut)
 	suite._check("the lmg is never let go by both hands in a reload (the nearer hand at most %.3f m off its hold, 0.05)" % loose, loose <= 0.05)
+
+
+## Reload framing seen in the game's frames: the lmg raised by the "heavy" pose put a sleeve over half the view on the cover
+## phases, and the marksman's magazine changed hands under the bottom of the screen.
+func _reload_framing() -> void:
+	var rows := AwWeaponArt.weapon_rows("")
+	var lmg := AwWeaponVisual.make(&"lmg")
+	AwArtDress.apply(lmg, rows[&"lmg"])
+	var seq := ReloadSequence.new()
+	var anchors := ReloadSequence.anchors_for(Vector3.ZERO, Vector3(0.0, 0.0, -0.3), Vector3(0.0, 0.0, -0.6), null, {}, Transform3D.IDENTITY)
+	seq.compose(lmg, anchors, 100, 0)
+	var raised := 0.0
+	for key: Array in seq.gun_keys:
+		raised = maxf(raised, (key[1] as Vector3).y)
+	suite._check("the lmg's belt reload raises the gun at most 0.04 m (%.3f; 0.09 filled the view with its arm)" % raised, raised <= 0.04)
+	var thin: float = minf(float(rows[&"lmg"].get("forearm_scale", 1.0)), 1.0)
+	var bolt: float = float(rows[&"sniper"].get("forearm_scale", 1.0))
+	suite._check("the lmg and sniper, whose reloads cross the view with the support arm, thin it (%.2f, %.2f; at most 0.85)" % [thin, bolt], thin <= 0.85 and bolt <= 0.85)
+	var spec: Dictionary = rows[&"marksman"].get("reload", {}).get("anchors", {})
+	var low := minf(float(spec.get("below", [0, 0, 0])[1]), float(spec.get("pouch", [0, 0, 0])[1]))
+	suite._check("the marksman's magazine is pulled and fetched no lower than 0.16 m under the gun (%.2f; -0.21 and lower was off screen)" % low, low >= -0.16)
 
 
 ## The nearest the left hand's target comes to the grip where it rests on the feed cover, the right hand on the grip.

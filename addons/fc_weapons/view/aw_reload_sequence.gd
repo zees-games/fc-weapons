@@ -21,6 +21,9 @@ const GUN := {
 	&"roll": [Vector3(-0.08, 0.07, 0.015), Vector3(14.0, 15.0, -62.0)],
 	&"port": [Vector3(-0.10, 0.095, 0.05), Vector3(10.0, 21.0, -6.0)],
 	&"heavy": [Vector3(-0.10, 0.09, 0.03), Vector3(11.0, 16.0, -32.0)],
+	# A long top-fed gun whose cover already stands near the middle of the view: raised as "heavy" raises it, the arm that
+	# reaches the cover crosses the whole lower right of the screen. A row asks for it with "held".
+	&"belt_low": [Vector3(-0.06, 0.0, 0.01), Vector3(11.0, 16.0, -24.0)],
 	## Level, drawn back so the muzzle is within an arm's length, and swung toward the middle of the view: a rocket goes in at the
 	## muzzle, never with the tube aimed at the sky. Raised as it comes back: without the lift the support hand works below the frame.
 	&"level": [Vector3(-0.05, 0.12, 0.28), Vector3(6.0, 18.0, -8.0)],
@@ -448,15 +451,16 @@ func _bolt(clips: int, part: StringName = &"clip") -> void:
 
 
 func _belt(stub: bool) -> void:
-	_add(&"lift", 0.07, &"heavy", &"cover")
-	_add(&"cover_open", 0.07, &"heavy", &"cover", Vector3(0.0, 0.09, -0.02))
-	_add(&"box_grab", 0.06, &"heavy", &"well", Vector3(0.0, -0.02, 0.0))
-	_add(&"box_out", 0.09, &"heavy", &"below")
-	_add(&"fetch", 0.13, &"heavy", &"pouch")
-	_add(&"box_in", 0.11, &"heavy", &"well", Vector3(0.0, -0.03, 0.0))
-	_add(&"belt_lay", 0.10, &"heavy", &"cover", Vector3(0.0, 0.02, 0.0))
-	_add(&"cover_close", 0.08, &"heavy", &"cover", Vector3(0.0, 0.10, -0.02))
-	_add(&"slap", 0.05, &"heavy", &"cover")
+	var held := StringName(str(_spec.get("held", "heavy")))
+	_add(&"lift", 0.07, held, &"cover")
+	_add(&"cover_open", 0.07, held, &"cover", Vector3(0.0, 0.09, -0.02))
+	_add(&"box_grab", 0.06, held, &"well", Vector3(0.0, -0.02, 0.0))
+	_add(&"box_out", 0.09, held, &"below")
+	_add(&"fetch", 0.13, held, &"pouch")
+	_add(&"box_in", 0.11, held, &"well", Vector3(0.0, -0.03, 0.0))
+	_add(&"belt_lay", 0.10, held, &"cover", Vector3(0.0, 0.02, 0.0))
+	_add(&"cover_close", 0.08, held, &"cover", Vector3(0.0, 0.10, -0.02))
+	_add(&"slap", 0.05, held, &"cover")
 	if empty:
 		# The left hand takes the gun back before the right one lets go of the grip: a gun this heavy is never held by neither.
 		_add(&"hold", 0.05, &"cant", &"fore")
