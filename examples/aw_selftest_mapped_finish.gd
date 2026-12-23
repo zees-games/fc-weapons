@@ -325,6 +325,14 @@ func _quad_world_matte() -> void:
 		AwArtDress.apply(art, AwWeaponArt.row_of(role))
 		suite._check("the %s's third-person copy is matte (world_matte %.2f, at most %.2f)" % [role, art.world_matte, METAL],
 				art.world_matte >= 0.0 and art.world_matte <= METAL)
+	var shiny: Array[String] = []
+	for id: StringName in AwWeaponArt.WEAPONS:
+		var each := AwWeaponVisual.make(id)
+		AwArtDress.apply(each, AwWeaponArt.row_of(id))
+		if each.world_matte < 0.0 or each.world_matte > METAL:
+			shiny.append(String(id))
+	suite._check("every weapon's third-person copy is matte, not sky-silver (%d weapons; shiny: %s)" % [AwWeaponArt.WEAPONS.size(), ", ".join(shiny)],
+			AwWeaponArt.WEAPONS.size() >= 20 and shiny.is_empty())
 
 
 ## Bare metal, wood and polymer carry a fine grain (roughness and normal noise): a flat "Metal" or "Wood" gets it in model

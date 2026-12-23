@@ -3,6 +3,9 @@ extends "aw_view_model_wall.gd"
 
 ## View-layer materials of AwViewModel, split out for file size.
 
+## How far past the usual distance a view model keeps its full mesh (GeometryInstance3D.lod_bias, 1 = the engine's choice).
+const VIEW_LOD_BIAS := 128.0
+
 ## The render layer (1 to 20) every mesh of the view model and its arms is drawn on, and the
 ## only one [member view_light_energy]'s light reaches. 0 leaves the meshes on the default
 ## layer and builds no light. A game whose camera culls this layer does not see its hands.
@@ -91,9 +94,13 @@ static func _part_material(view: Material, colour: Color, wood_grain: float = 0.
 			_reveal_passes[part] = hidden
 			part.next_pass = hidden if _reveal_on else null
 		_part_materials[key] = part
+		_view_made[part] = true
 	return _part_materials[key]
 
 static var _view_sources: Array[Material] = []
+
+## The materials [method _view_material] and [method _part_material] made, as a set: one handed back in is already dressed.
+static var _view_made: Dictionary[Material, bool] = {}
 
 ## Where the wall-free pass cannot run (the web), the gun is drawn again where the world hid it. Set in _ready.
 var _reveal: bool = false
@@ -109,6 +116,10 @@ static var _reveal_on: bool = false
 func _set_on_top(root: Node) -> void:
 	for mesh in HandReach.meshes(root):
 		mesh.sorting_offset = 100.0
+
+		# Drawn at full detail: a view model fills a third of the frame, and an automatic level of detail that is right in
+		# outline still slides the texture across the seams of a gun whose faces each own their texels (drum_shotgun).
+		mesh.lod_bias = VIEW_LOD_BIAS
 
 		# A view model casts no shadow: it is drawn half a metre from the camera at under life size, so its shadow
 		# would be a large dark smear ahead of the player with no object; the world model casts the shadow others see.
@@ -130,7 +141,10 @@ func _set_on_top(root: Node) -> void:
 
 ## The view copy of [param source], made once per source and finish and kept for good.
 ## Kept for good: when the last copy dies the engine drops its shader, and recompiling it stalled 60 ms per switch.
+## A magazine carved out of the held gun arrives already wearing one: tinted again it was several times paler than its gun.
 func _view_material(source: Material) -> Material:
+	if source != null and _view_made.has(source):
+		return source
 	var source_name := String(source.resource_name) if source != null else ""
 	var tint: Color = _view_tints.get(source_name, Color(0, 0, 0, 0))
 	var regions: Array = _view_regions.get(source_name, [])  # perf-lint: allow untyped_array the row's plain data
@@ -155,6 +169,7 @@ func _view_material(source: Material) -> Material:
 		if _reveal and base.next_pass == null:
 			_add_reveal_pass(base)
 	_view_materials[key] = material
+	_view_made[material] = true
 	# The source is pinned with its copy: an id of a freed material could be handed to another.
 	_view_sources.append(source)
 	return material
