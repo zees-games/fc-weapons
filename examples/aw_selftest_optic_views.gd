@@ -1,8 +1,7 @@
 extends Node
 
-## Every weapon as sold, at the hip and aimed: the two views agree about the optic. A collimated sight (red dot window, dot, lens,
-## housing) is shown only when an optic attachment is fitted; without one, aiming looks along the gun's own irons, their line on
-## the screen centre. A gun with its own scope is a scope in both views.
+## Every weapon as sold: hip and aimed views agree about the optic. No collimated sight without a fitted optic (the gun's own
+## irons, on the screen centre, instead); a gun with its own scope is a scope in both views.
 ## Run: godot --headless --path . res://examples/aw_selftest_optic_views.tscn
 
 const SETTLE := 90
