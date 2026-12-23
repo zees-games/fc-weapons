@@ -282,6 +282,23 @@ func _show_turn_miss(seq: ReloadSequence, art: AwWeaponVisual) -> String:
 	return ""
 
 
+## A row's `mag_node` names a node its model has; without it the reload shows the built stand-in (the bullpup's did).
+func _own_magazines(rows: Dictionary) -> void:
+	var missing: Array[String] = []
+	for role: StringName in rows:
+		var node := str(rows[role].get("mag_node", ""))
+		if node == "" and role != &"bullpup":
+			continue
+		var art := AwWeaponVisual.make(role)
+		AwArtDress.apply(art, rows[role])
+		var model := AwModelCache.instantiate(art.model_path)
+		if node == "" or model == null or model.find_child(node, true, false) == null:
+			missing.append(str(role))
+		if model != null:
+			model.free()
+	suite._check("every row's mag_node is a node of its model, the bullpup's magazine too (%s)" % str(missing), missing.is_empty())
+
+
 ## A magazine reload drops the old magazine on every reload by default (`cl_vm_reload_drop` 1) and works the action
 ## only when empty (`cl_vm_reload_charge` 0); both on, every reload does both; the new magazine ends in its well, unturned,
 ## and the old and the new are never in sight together.
@@ -351,6 +368,7 @@ func drop_charge() -> void:
 	suite._check("the new magazine ends seated in its well, unturned (%s)" % str(off_well.slice(0, 3)), off_well.is_empty())
 	suite._check("the old and the new magazine are never in sight together, and a rocking magazine leaves the well rocked (%s %s)" % [str(both.slice(0, 3)), str(rocked)], both.is_empty() and rocked.is_empty())
 	suite._check("a row's show_turn holds the new magazine turned in the hand and unwinds it before the well (%s)" % str(shown_turn.slice(0, 3)), shown_turn.is_empty())
+	_own_magazines(rows)
 	var feel := AwViewFeel.new()
 	var defaults := feel.reload_drop == 1.0 and feel.reload_charge == 0.0
 	var set_ok := feel.set_cvar(AwViewFeel.CVAR_RELOAD_DROP, "0") and feel.set_cvar(AwViewFeel.CVAR_RELOAD_CHARGE, "1")

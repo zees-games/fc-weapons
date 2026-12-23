@@ -61,7 +61,8 @@ RECIPES = {
 	# beads hanging from the grip are left out; the drum is the `cylinder` part, the hammer the `bolt`.
 	'revolver': {'length': 0.32, 'muzzle': '-X', 'grip': (318.0, 0.0, -50.0), 'parts': {'cylinder': ('drum',), 'bolt': ('cock',)},
 		'drop': ('rosary', 'Sphere.018', 'Plane')},
-	# Bullpup assault rifle by hunter26 (CC-BY-4.0). Source tiny, long axis Y; 0.75 m real.
+	# Bullpup assault rifle by hunter26 (CC-BY-4.0). Source tiny, long axis Y; 0.75 m real. tools/split_bullpup_mag.py then makes
+	# its magazine the `magazine` node.
 	'bullpup': {'length': 0.75, 'muzzle': '-Y', 'grip': (0.006, 0.001, 0.0188), 'drop': ()},
 	# Minebea PM-9 by 8sianDude (CC-BY-4.0). Source long axis Y; spare magazines and loose rounds laid out beside it are left out.
 	'machine_pistol': {'length': 0.42, 'muzzle': '-Y', 'grip': (0.258, 3.80, 0.893),

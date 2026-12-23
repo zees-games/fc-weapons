@@ -356,7 +356,6 @@ const MAG_BOXES := {
 	"marksman.glb": [-0.12, -0.03, -0.245, 0.12, 0.03, -0.14],
 	"sniper_ph.glb": [-0.12, -0.01, -0.17, 0.12, 0.04, -0.095],
 	"lmg.glb": [-0.2, -0.125, -0.31, 0.2, 0.10, -0.155],
-	"bullpup.glb": [],
 }
 
 ## The magazine's box in holder space (empty AABB: none), split out unless [param box_only] (a stepped prewarm splits later).
