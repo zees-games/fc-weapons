@@ -60,7 +60,6 @@ var _wall_target: float = 0.0
 var _carry_wall: float = 0.0
 var _wall_clock: float = 0.0
 var _wall_was: bool = false
-var _attachments: Array[Node3D] = []
 
 ## True while [member _art]'s model waits for a frame with [member equip_budget_usec] to spare.
 var _deferred: bool = false

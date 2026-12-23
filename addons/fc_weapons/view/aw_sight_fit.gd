@@ -219,6 +219,25 @@ static func cut(art: AwWeaponVisual, rules: AwAdsRules, roots: Array, holder: No
 	return finish(art, rules, cone, job)
 
 
+## What a view model cuts: its gun and fitted parts. With a scoped optic nothing, and the gun gets back the meshes an earlier
+## cut (the bare gun's own red dot, a previous optic) took out of it: the scoped optic sits on the whole gun.
+static func roots(weapon: Node3D, dressed: Dictionary) -> Array:
+	if not bool(dressed.get("scoped", false)):
+		return [weapon] + (dressed.get("parts", []) as Array)
+	if weapon != null:
+		for mesh: MeshInstance3D in weapon.find_children("*", "MeshInstance3D", true, false):
+			var whole := Cut.source_of(mesh.mesh)
+			if whole == mesh.mesh:
+				continue
+			var overrides: Array[Material] = []
+			for s in mesh.get_surface_override_material_count():
+				overrides.append(mesh.get_surface_override_material(s))
+			mesh.mesh = whole
+			for s in mini(overrides.size(), whole.get_surface_count()):
+				mesh.set_surface_override_material(s, overrides[s])
+	return []
+
+
 ## A cut in progress for [param cone] (from [method cone_for], not empty): [code]step(usec)[/code] it a frame at a time until it reports
 ## done, then [method finish]. The same hole [method cut] makes at once.
 static func begin(roots: Array, holder: Node3D, cone: Dictionary) -> RefCounted:

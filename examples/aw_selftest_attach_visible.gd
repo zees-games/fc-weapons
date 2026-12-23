@@ -7,6 +7,7 @@ extends Node
 const Dress := preload("res://addons/fc_weapons/view/aw_attachment_dress.gd")
 const AwSightFit := preload("res://addons/fc_weapons/view/aw_sight_fit.gd")
 const Seat := preload("res://examples/aw_selftest_attach_seat.gd")
+const Contact := preload("res://examples/aw_selftest_attach_contact.gd")
 const STEP := 1.0 / 60.0
 ## An attachment smaller than this (metres, longest side of its bounds in the gun's model space) draws as nothing.
 const MIN_SIZE := 0.008
@@ -24,7 +25,7 @@ func _ready() -> void:
 	AwAttachmentPack.register_art()
 	var cat := AwSpawnProvider.attachment_defs()
 	var rows := AwSpawnProvider.art_rows()
-	var fails := {"fp": PackedStringArray(), "tp": PackedStringArray(), "dot": PackedStringArray(), "own": PackedStringArray(), "seat": PackedStringArray()}
+	var fails := {"fp": PackedStringArray(), "tp": PackedStringArray(), "dot": PackedStringArray(), "own": PackedStringArray(), "seat": PackedStringArray(), "loose": PackedStringArray()}
 	for def in AwSpawnProvider.weapon_defs():
 		if not rows.has(def.id):
 			continue
@@ -51,6 +52,7 @@ func _ready() -> void:
 				if why != "":
 					(fails.fp as PackedStringArray).append("%s: %s" % [tag, why])
 				_seated(fails.seat, tag + " (fp)", view._weapon, view._dressed)
+				_whole(fails.loose, tag, view._weapon, view._dressed)
 				if DOT_OPTICS.has(id):
 					var dot := _reticle(view._weapon, view._dressed)
 					if dot != "":
@@ -71,10 +73,17 @@ func _ready() -> void:
 					if dot2 != "":
 						(fails.dot as PackedStringArray).append("%s (tp): %s" % [tag, dot2])
 				held.queue_free()
+	var off := PackedStringArray()
+	var guns := 0
+	for key: StringName in AwAttachmentSockets.SOCKETS:
+		guns += 1
+		off.append_array(Contact.off_surface("res://addons/fc_weapons/assets/models/%s.glb" % key))
+	_check("every attachment socket of %d guns is on the gun's surface (%d off: %s)" % [guns, off.size(), "; ".join(off)], guns > 0 and off.is_empty())
 	_check("a good many weapon x attachment combos were tried (%d)" % _combos, _combos > 100)
 	_check("first person: every fitted attachment is drawn (%d bad: %s)" % [(fails.fp as PackedStringArray).size(), "; ".join(fails.fp)], (fails.fp as PackedStringArray).is_empty())
 	_check("third person: every fitted attachment is drawn (%d bad: %s)" % [(fails.tp as PackedStringArray).size(), "; ".join(fails.tp)], (fails.tp as PackedStringArray).is_empty())
 	_check("every fitted attachment sits on its gun, none hangs in the air (%d bad: %s)" % [(fails.seat as PackedStringArray).size(), "; ".join(fails.seat)], (fails.seat as PackedStringArray).is_empty())
+	_check("no fitted attachment has a loose piece hanging in the air (%d bad: %s)" % [(fails.loose as PackedStringArray).size(), "; ".join(fails.loose)], (fails.loose as PackedStringArray).is_empty())
 	_check("every red dot / holo / prism has a lit reticle on its sight line (%d bad: %s)" % [(fails.dot as PackedStringArray).size(), "; ".join(fails.dot)], (fails.dot as PackedStringArray).is_empty())
 	_check("every gun's built-in red dot shows a lit dot, lens, rim and housing when aimed (%d bad: %s)" % [(fails.own as PackedStringArray).size(), "; ".join(fails.own)], (fails.own as PackedStringArray).is_empty())
 	print("")
@@ -96,6 +105,14 @@ func _seated(out: PackedStringArray, tag: String, weapon: Node3D, dressed: Dicti
 			var off := Seat.off_gun(weapon, part)
 			if off != "":
 				out.append("%s: %s" % [tag, off])
+
+
+func _whole(out: PackedStringArray, tag: String, weapon: Node3D, dressed: Dictionary) -> void:
+	for part: Node3D in dressed.get("parts", []):
+		if is_instance_valid(part) and weapon != null:
+			var adrift := Seat.loose(weapon, part)
+			if adrift != "":
+				out.append("%s: %s" % [tag, adrift])
 
 
 ## Empty when the gun's own red dot (aw_sight_fit.gd) is drawn at full aim, or the gun has none.

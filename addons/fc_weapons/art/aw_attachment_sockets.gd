@@ -3,26 +3,27 @@ extends RefCounted
 
 ## Where each gun model takes its attachments:
 ## model name -> mount -> position in the model's space (origin at the grip, muzzle toward -Z), measured by tools/measure_sockets.gd. A mount a gun lacks is left out:
-## a built-in sight or scope has no optic mount (unless its parts are separate nodes: `replaces` names them, and the optic fitted hides them, as the sniper's), a pump or a tube no underbarrel, a launcher none but the single-missile launcher's `warhead`, on its missile's nose. `mag` names the model's magazine, which the magazine socket rides on.
+## a built-in sight or scope has no optic mount (unless its parts are separate nodes: `replaces` names them, and the optic fitted hides them, as the sniper's), a pump or a tube no underbarrel, a launcher none but the single-missile launcher's `warhead`, on its missile's nose. `mag` names the model's magazine, which the magazine socket rides on; `magazine_tilt` (degrees) is its floorplate's slope, turning the part's -Y toward the muzzle.
+## Rows are corrected by hand where the measured point was not on the gun; examples/aw_selftest_attach_contact.gd holds every one to the model's surface, so check a re-measured row with it.
 const SOCKETS := {
 	&"pistol_ph": {"muzzle": Vector3(0.0, 0.058, -0.211), "optic": Vector3(0.0, 0.067, -0.072), "optic_scale": 0.65, "side": Vector3(0.014, 0.058, -0.139), "magazine": Vector3(0.0, -0.042, -0.003), "mag": "magazine"},
-	&"revolver": {"optic": Vector3(0.0, 0.047, 0.0), "side": Vector3(0.018, 0.031, -0.135)},
-	&"machine_pistol": {"muzzle": Vector3(0.0, 0.042, -0.308), "optic": Vector3(0.0, 0.071, 0.0), "optic_scale": 1.2, "side": Vector3(0.032, 0.042, -0.144)},
+	&"revolver": {"optic": Vector3(0.0, 0.041, -0.09), "side": Vector3(0.0105, 0.031, -0.135)},
+	&"machine_pistol": {"muzzle": Vector3(0.0055, 0.037, -0.308), "optic": Vector3(0.0, 0.071, 0.0), "optic_scale": 1.2, "side": Vector3(0.032, 0.042, -0.144)},
 	&"derringer": {"optic": Vector3(-0.000, 0.029, -0.016), "side": Vector3(0.007, 0.011, -0.050)},  # 0.124 long
-	&"smg": {"muzzle": Vector3(-0.000, 0.049, -0.387), "optic": Vector3(-0.000, 0.126, 0.007), "underbarrel": Vector3(-0.000, -0.119, -0.210), "side": Vector3(0.023, 0.049, -0.183), "magazine": Vector3(0.000, -0.135, -0.157), "mag": "magazine"},  # 0.680 long
+	&"smg": {"muzzle": Vector3(0.0, 0.0345, -0.387), "optic": Vector3(0.0, 0.114, -0.09), "underbarrel": Vector3(0.0, 0.035, -0.255), "side": Vector3(0.023, 0.049, -0.183), "magazine": Vector3(0.0, -0.122, -0.189), "mag": "magazine", "magazine_tilt": 20.0},  # 0.680 long
 	&"carbine": {"muzzle": Vector3(-0.001, 0.051, -0.477), "optic": Vector3(-0.001, 0.086, -0.036), "replaces": ["rear_base", "rear_ring"], "underbarrel": Vector3(-0.001, 0.022, -0.280), "side": Vector3(0.028, 0.051, -0.249), "magazine": Vector3(-0.001, -0.093, -0.123), "mag": "magazine"},  # 0.760 long
-	&"rifle": {"muzzle": Vector3(0.0, 0.029, -0.573), "optic": Vector3(0.0, 0.058, -0.077), "underbarrel": Vector3(0.0, 0.003, -0.350), "side": Vector3(0.017, 0.029, -0.316), "magazine": Vector3(0.0, -0.170, -0.190), "mag": "magazine"},
-	&"bullpup": {"muzzle": Vector3(0.0, 0.078, -0.403), "underbarrel": Vector3(0.0, 0.03, -0.256), "side": Vector3(0.034, 0.078, -0.226)},
-	&"battle_rifle": {"muzzle": Vector3(0.000, 0.062, -0.672), "optic": Vector3(0.000, 0.101, -0.078), "underbarrel": Vector3(0.000, 0.030, -0.406), "side": Vector3(0.024, 0.062, -0.365), "magazine": Vector3(0.000, -0.129, -0.163), "mag": "magazine"},  # 1.025 long
-	&"burst_rifle": {"muzzle": Vector3(-0.000, 0.015, -0.579), "optic": Vector3(-0.000, 0.047, -0.047), "underbarrel": Vector3(-0.000, -0.001, -0.341), "side": Vector3(0.017, 0.015, -0.304), "magazine": Vector3(-0.000, -0.108, -0.070), "mag": "magazine"},  # 0.916 long
-	&"pump_shotgun": {"muzzle": Vector3(0.0, 0.0401, -0.648), "optic": Vector3(0.0, 0.0721, -0.08), "side": Vector3(0.023, 0.025, -0.37)},
-	&"drum_shotgun": {"muzzle": Vector3(0.0, 0.040, -0.676), "optic": Vector3(0.0, 0.111, -0.050), "optic_scale": 1.0, "underbarrel": Vector3(0.0, -0.010, -0.300), "side": Vector3(0.025, 0.040, -0.300)},
-	&"marksman": {"muzzle": Vector3(0.0, 0.0415, -0.840), "underbarrel": Vector3(0.0, 0.0, -0.50), "side": Vector3(0.03, 0.04, -0.45)},
-	&"lmg": {"muzzle": Vector3(0.000, 0.100, -0.769), "optic": Vector3(0.000, 0.196, -0.128), "optic_scale": 2.0, "underbarrel": Vector3(0.000, 0.034, -0.495), "side": Vector3(0.025, 0.100, -0.438)},
-	&"sniper_ph": {"optic": Vector3(0.0, 0.084, -0.074), "replaces": ["scope", "scope_lens", "scope_reticle", "scope_eyecup", "scope_eyecup_lip"], "muzzle": Vector3(0.0, 0.078, -0.804), "underbarrel": Vector3(0.0, 0.058, -0.270), "side": Vector3(0.013, 0.078, -0.490)},
+	&"rifle": {"muzzle": Vector3(0.0, 0.029, -0.573), "optic": Vector3(0.0, 0.058, -0.077), "underbarrel": Vector3(0.0, 0.003, -0.350), "side": Vector3(0.017, 0.029, -0.316), "magazine": Vector3(0.0, -0.151, -0.210), "mag": "magazine", "magazine_tilt": 48.0},
+	&"bullpup": {"muzzle": Vector3(0.0075, 0.0745, -0.403), "underbarrel": Vector3(0.0, 0.049, -0.256), "side": Vector3(0.034, 0.078, -0.226)},
+	&"battle_rifle": {"muzzle": Vector3(0.000, 0.062, -0.672), "optic": Vector3(0.000, 0.101, -0.078), "underbarrel": Vector3(0.000, 0.035, -0.406), "side": Vector3(0.024, 0.062, -0.365), "magazine": Vector3(0.000, -0.122, -0.167), "mag": "magazine", "magazine_tilt": 11.0},  # 1.025 long
+	&"burst_rifle": {"muzzle": Vector3(-0.000, 0.015, -0.579), "optic": Vector3(-0.000, 0.047, -0.047), "underbarrel": Vector3(-0.000, 0.004, -0.341), "side": Vector3(0.017, 0.015, -0.304), "magazine": Vector3(-0.000, -0.104, -0.070), "mag": "magazine", "magazine_tilt": 7.0},  # 0.916 long
+	&"pump_shotgun": {"muzzle": Vector3(0.0, 0.057, -0.648), "optic": Vector3(0.0, 0.0721, -0.08), "side": Vector3(0.023, 0.025, -0.37)},
+	&"drum_shotgun": {"muzzle": Vector3(0.0, 0.040, -0.676), "optic": Vector3(0.0, 0.111, -0.050), "optic_scale": 1.0, "underbarrel": Vector3(0.0, -0.015, -0.41), "side": Vector3(0.025, 0.040, -0.300)},
+	&"marksman": {"muzzle": Vector3(0.0, 0.0415, -0.840), "underbarrel": Vector3(0.0, 0.004, -0.50), "side": Vector3(0.022, 0.04, -0.45)},
+	&"lmg": {"muzzle": Vector3(0.000, 0.100, -0.769), "optic": Vector3(0.000, 0.150, -0.08), "optic_scale": 2.0, "underbarrel": Vector3(0.000, 0.035, -0.38), "side": Vector3(0.025, 0.100, -0.438)},
+	&"sniper_ph": {"optic": Vector3(0.0, 0.084, -0.074), "replaces": ["scope", "scope_lens", "scope_reticle", "scope_eyecup", "scope_eyecup_lip"], "muzzle": Vector3(0.0, 0.078, -0.804), "underbarrel": Vector3(0.0, 0.040, -0.270), "side": Vector3(0.013, 0.078, -0.490)},
 	&"grenade_launcher": {"side": Vector3(0.052, 0.100, -0.410)},
 	&"plasma_rifle": {"underbarrel": Vector3(0.0, 0.022, -0.47), "side": Vector3(0.066, 0.155, -0.45)},
-	&"energy_rifle": {"underbarrel": Vector3(0.0, 0.03, -0.45), "side": Vector3(0.012, 0.06, -0.45)},
+	&"energy_rifle": {"underbarrel": Vector3(0.0, 0.039, -0.45), "side": Vector3(0.012, 0.06, -0.45)},
 	&"rocket_launcher": {"warhead": Vector3(0.0, 0.086, -0.406)},
 }
 
@@ -71,6 +72,8 @@ static func ensure(weapon: Node3D) -> void:
 		var socket := Node3D.new()
 		socket.name = name
 		var at := Transform3D(Basis.IDENTITY, row[String(mount)])
+		if mount == GSWeaponAttachment.MOUNT_MAGAZINE:
+			at.basis = Basis(Vector3.RIGHT, deg_to_rad(float(row.get("magazine_tilt", 0.0))))
 		var parent: Node3D = weapon
 		if mount == GSWeaponAttachment.MOUNT_MAGAZINE:
 			# On the magazine itself, so a reload hides and carries the extension with it.

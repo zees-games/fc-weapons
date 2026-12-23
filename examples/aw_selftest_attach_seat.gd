@@ -19,6 +19,36 @@ static func off_gun(weapon: Node3D, part: Node3D) -> String:
 	return "%.3f m off the gun (nearest gun face point %s from the part's bounds %s..%s)" % [to.length(), to, box.position, box.end]
 
 
+## Empty when every loose piece of [param part]'s models reaches [param weapon], by itself or through other pieces of the part;
+## else the pieces that hang in the air (off_gun only asks whether the part's bounds as a whole reach the gun). A reticle floats
+## in its glass by design and is left out.
+static func loose(weapon: Node3D, part: Node3D) -> String:
+	var bits: Array = []
+	for node in part.get_children():
+		var mesh := node as MeshInstance3D
+		if mesh == null or mesh.mesh == null or not mesh.is_visible_in_tree():
+			continue
+		for surface in mesh.mesh.get_surface_count():
+			var mat := mesh.get_active_material(surface)
+			if mat != null and mat.resource_name.to_lower().begins_with("reticle"):
+				continue
+			for tris in pieces(mesh, surface):
+				bits.append([mesh, tris, piece_box(mesh, tris, weapon, surface), surface])
+	var of := joined(bits, weapon)
+	var seated := {}
+	for k in bits.size():
+		if not seated.has(of[k]) and gap_to(weapon, bits[k][2], part).length() <= SEAT_GAP:
+			seated[of[k]] = true
+	var adrift: Array[String] = []
+	for k in bits.size():
+		if not seated.has(of[k]):
+			var box: AABB = bits[k][2]
+			adrift.append("%s at %s size %s" % [(bits[k][0] as MeshInstance3D).name, box.get_center(), box.size])
+	if adrift.is_empty():
+		return ""
+	return "%d of %d pieces adrift: %s" % [adrift.size(), bits.size(), "; ".join(adrift.slice(0, 3))]
+
+
 ## The offset from [param box] (in [param weapon]'s space) to the nearest face of the gun's shown meshes, leaving out fitted
 ## attachments, meshes under [param skip], and the triangles [param own_tris] (first index of each) of [param own]'s surface 0;
 ## zero when touching, INF when there is nothing.
@@ -50,10 +80,10 @@ static func gap_to(weapon: Node3D, box: AABB, skip: Node3D = null, own: MeshInst
 	return to
 
 
-## The loose pieces of [param mesh]'s surface 0: triangles joined through shared corner positions, each piece a set of the first
+## The loose pieces of one [param surface] of [param mesh]: triangles joined through shared corner positions, each piece a set of the first
 ## index of its triangles.
-static func pieces(mesh: MeshInstance3D) -> Array[Dictionary]:
-	var arrays := mesh.mesh.surface_get_arrays(0)
+static func pieces(mesh: MeshInstance3D, surface := 0) -> Array[Dictionary]:
+	var arrays := mesh.mesh.surface_get_arrays(surface)
 	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var index := _index_of(arrays)
 	var root := {}
@@ -75,9 +105,9 @@ static func pieces(mesh: MeshInstance3D) -> Array[Dictionary]:
 	return out
 
 
-## [param tris]' bounds (first indices into [param mesh]'s surface 0) in [param space].
-static func piece_box(mesh: MeshInstance3D, tris: Dictionary, space: Node3D) -> AABB:
-	var arrays := mesh.mesh.surface_get_arrays(0)
+## [param tris]' bounds (first indices into [param surface] of [param mesh]) in [param space].
+static func piece_box(mesh: MeshInstance3D, tris: Dictionary, space: Node3D, surface := 0) -> AABB:
+	var arrays := mesh.mesh.surface_get_arrays(surface)
 	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var index := _index_of(arrays)
 	var xf := _to(mesh, space)
@@ -91,7 +121,7 @@ static func piece_box(mesh: MeshInstance3D, tris: Dictionary, space: Node3D) -> 
 	return box
 
 
-## For each of [param bits] ([mesh, tris, box in [param space]]) the index of the first bit it is joined to through bits whose
+## For each of [param bits] ([mesh, tris, box in [param space], surface = 0]) the index of the first bit it is joined to through bits whose
 ## faces come within SEAT_GAP of each other's bounds (both ways), so a handle on its bolt's stem counts as one bit with it.
 static func joined(bits: Array, space: Node3D) -> PackedInt32Array:
 	var root := PackedInt32Array()
@@ -117,7 +147,7 @@ static func _root_of(root: PackedInt32Array, k: int) -> int:
 
 static func _bit_gap(bit: Array, box: AABB, space: Node3D) -> float:
 	var mesh: MeshInstance3D = bit[0]
-	var arrays := mesh.mesh.surface_get_arrays(0)
+	var arrays := mesh.mesh.surface_get_arrays(bit[3] if bit.size() > 3 else 0)
 	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var index := _index_of(arrays)
 	var xf := _to(mesh, space)

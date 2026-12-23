@@ -111,7 +111,7 @@ The host binds `GSWeaponCommand.BUTTON_FIRE_MODE` to switch modes.
 | `examples/aw_selftest.tscn` | The headless test suite |
 | `examples/aw_selftest_ads.tscn` | Checks motion down the sights and through a scope |
 | `examples/aw_selftest_flash_light.tscn` | Checks the first-person flash light sits in the fire, off a pistol's slide |
-| `examples/aw_selftest_attach_visible.tscn` | Checks every gun x attachment is drawn in first and third person, and red dots show a lit dot |
+| `examples/aw_selftest_attach_visible.tscn` | Checks every gun x attachment is drawn in first and third person, seated on the gun with no piece adrift, every socket on the gun's surface, and red dots show a lit dot |
 
 ## Features for a host game
 

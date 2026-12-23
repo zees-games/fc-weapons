@@ -7,6 +7,7 @@ extends "aw_world_model_inspect.gd"
 const Dress := preload("aw_attachment_dress.gd")
 const MagCarve := preload("aw_mag_carve.gd")
 const HandReach := preload("aw_hand_reach.gd")
+const Housing := preload("aw_scope_housing.gd")
 ## The support hand's handguard node on a third-person model (API 66), and the meta marking the one the fit placed.
 const FORE_END := "fore_end"
 const FORE_END_META := &"aw_fore_end"
@@ -14,6 +15,8 @@ var _art: AwWeaponVisual = null
 var _dressed: Dictionary = {}
 var _fit_code: int = -1
 var _fitting: GSWeaponFitting = null
+## The third-person model's own extra parts (art parts and the `world_scope` tube).
+var _attachments: Array[Node3D] = []
 var _id: StringName = &""
 var _weapon: Node3D = null
 ## The catalogue [method on_fitted] decodes a replicated fitting against; the arsenal's own.
@@ -41,6 +44,14 @@ func set_fitting(fitting: GSWeaponFitting) -> void:
 		return
 	_dressed = Dress.apply(_weapon, _fitting, _art.model_forward, _dressed)
 	_apply_shadows()
+	_show_scope_housing()
+
+
+## The model's own third-person scope tube (`world_scope`) goes while a fitted optic replaces the gun's scope.
+func _show_scope_housing() -> void:
+	for node: Node3D in _attachments:
+		if node.has_meta(Housing.TAG):
+			node.visible = not bool(_dressed.get("replaced", false))
 
 
 ## Follows a carrier's replicated [code]net_fitted[/code] [param code]; needs [member attachments] to decode it.

@@ -565,8 +565,8 @@ func _cut_sight(art: AwWeaponVisual) -> void:
 
 
 func _cut_roots() -> Array:
-	var parts: Array = _dressed.get("parts", [])
-	return [_weapon] + parts
+	# Nothing is cut with a scoped optic fitted: the scope is the view, and the cone would saw the optic apart at the hip.
+	return SightFit.roots(_weapon, _dressed)
 
 
 func _place_sight(red: Node3D) -> void:
