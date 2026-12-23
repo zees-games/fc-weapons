@@ -81,8 +81,7 @@
   "addons/fc_weapons/assets/models/sniper_ph.*",
   "addons/fc_weapons/assets/models/sniper_ph_*.*",
   "_imported/sniper_ph.glb-*",
-  "_imported/sniper_ph_*.jpg-*",
-  "_imported/sniper_ph_*.png-*"
+  "_imported/sniper_ph_*.jpg-*"
  ],
  "weapon-minigun": [
   "addons/fc_weapons/assets/models/minigun.*",
@@ -98,9 +97,9 @@
  ],
  "weapon-quad_launcher": [
   "addons/fc_weapons/assets/models/quad_rocket_launcher.*",
-  "addons/fc_weapons/assets/models/quad_rocket_launcher_?.*",
+  "addons/fc_weapons/assets/models/quad_rocket_launcher_*.*",
   "_imported/quad_rocket_launcher.glb-*",
-  "_imported/quad_rocket_launcher_?.jpg-*"
+  "_imported/quad_rocket_launcher_*.jpg-*"
  ],
  "weapon-grenade_launcher": [
   "addons/fc_weapons/assets/models/grenade_launcher.*",
