@@ -9,8 +9,7 @@ add a small piece seated ON the surface below it (the model or an earlier part):
 the run fails (a floating part is a defect). `rear_ring*` and `rear_base*` parts are hidden at the hip by the view runtime.
 Stations are metres in the baked frame (origin at the grip, muzzle toward -Z, Y up). After a change, set each weapon's aim
 in `AwWeaponArt.WEAPONS` to `(0, -line, z)`; the selftest measures it against the rear mark.
-A `front_bead*` part is brass, the rest dark sight metal. The pistol still carries the parts an earlier Blender pass of this
-tool built; give it a spec here before rerunning on it."""
+A `front_bead*` part is brass, the rest dark sight metal."""
 import json, math, os, struct, sys
 
 STRIP = ('rear_', 'front_', 'sight_', 'muzzle_bore', 'feed_cover', 'bipod_')
@@ -39,6 +38,11 @@ def notch(cz, y0, line, half_gap, half_w, depth):
 
 # name -> line y, rear mark z, front mark z, parts [(node name, shape)]; numbers come from top profiles of the model itself.
 SPECS = {
+    # Service pistol (Poly Haven): no notch of its own, and its rear block (top 0.0734 at z -0.022) stands over the front
+    # tip (0.0677 at z -0.128). Two shoulders on the block and a post on the front boss put one line over the slide.
+    'pistol_ph': (0.0770, -0.022, -0.128, notch(-0.022, 0.0655, 0.0770, 0.0018, 0.0060, 0.006) + [
+        ('front_post', taper((-0.0012, 0.0012, -0.1295, -0.1265, 0.0665), (-0.0011, 0.0011, -0.1290, -0.1265, 0.0748))),
+        ('front_bead', taper((-0.0011, 0.0011, -0.1290, -0.1265, 0.0746), (-0.0010, 0.0010, -0.1290, -0.1265, 0.0770)))]),
     # Own rib top (0.0292 at z -0.020) and own front blade (tip 0.0291 at z -0.083): marks only.
     'derringer': (0.0291, -0.020, -0.083, []),
     # Own hammer spur (top 0.047 at z 0.003) and own front blade (tip 0.045 at z -0.247): marks only.
@@ -73,9 +77,8 @@ SPECS = {
         ('front_bead', taper((-0.0015, 0.0015, -0.6830, -0.6810, 0.1653), (-0.0014, 0.0014, -0.6830, -0.6810, 0.1680))),
         # The rear sight's windage knob is modelled 0.6 mm off its frame: a pin, so it does not hang there.
         ('rear_knob_pin', box(0.0090, 0.0105, 0.1755, 0.1805, -0.1540, -0.1490))]),
-    # Red dot gun: the line runs high enough over the tube rack (top 0.275) that the ring stands on it. At the model's own
-    # aperture height (0.32) the cut hollowed the tubes and left the ring hanging in the hole. Marks only.
-    'quad_rocket_launcher': (0.4500, 0.364, -0.400, []),
+    # Own hooded rear aperture (centre 0.32 at z 0.364) and own front post between guard ears (tip 0.32 at z -0.400): marks only.
+    'quad_rocket_launcher': (0.3200, 0.364, -0.400, []),
     # RPG-7 (paolinorenzo): own left-side leaf (opening 0.163-0.174 at z 0.02) and own hooded front post (tip 0.1645 at z
     # -0.366), both at x -0.036 (SIGHT_X): marks only. Marked at x 0 the aim looked over empty air beside them.
     'rocket_launcher': (0.1655, 0.020, -0.366, []),
