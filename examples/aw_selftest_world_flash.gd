@@ -4,8 +4,10 @@ extends RefCounted
 ## (an LMG at the hip, 1.9 m from a far eye, had them sent ahead of the head), a launcher reloaded in a watcher's view shows its
 ## rocket at the support hand, and a rifle pressed to a wall is pulled back off it.
 
-const CHECKS := 14
+const CHECKS := 17
 const NEAR := 0.03
+## The guns that leave no case behind: cylinders and break barrels keep theirs, launchers and energy guns have none.
+const NO_CASE: Array[StringName] = [&"revolver", &"derringer", &"launcher", &"quad_launcher", &"grenade_launcher", &"beamer", &"charge_rifle"]
 
 class Carry extends RefCounted:
 	var reloading := false
@@ -99,6 +101,7 @@ func run() -> void:
 	suite._check("and it is gone once the reload ends", held._round == null or not held._round.visible)
 	person.free()
 	_carried_reload()
+	_every_weapon()
 	# A rifle with a wall 0.35 m in front of the grip.
 	made = _model(&"rifle")
 	person = made[0]
@@ -127,6 +130,45 @@ func run() -> void:
 		origin.distance_to(held.muzzle_transform().origin) < NEAR)
 	person.free()
 	suite._end()
+
+
+## Every weapon seen firing: the flash stays on the muzzle while the gun moves under it, only the guns that should throw a
+## case do, and each reloading gun has a reload set of its class.
+func _every_weapon() -> void:
+	var adrift := PackedStringArray()
+	var cases := PackedStringArray()
+	var generic := PackedStringArray()
+	for id: StringName in AwWeaponPack.SOUND_CLASSES:
+		var sound_class: StringName = AwWeaponPack.SOUND_CLASSES[id]
+		# The minigun never reloads; a shotgun loads shells.
+		if id != &"minigun" and sound_class != &"shotgun" and not GSWeaponSound.RELOAD_CLASS.has(sound_class):
+			generic.append(id)
+		var made := _model(id)
+		var person: Node3D = made[0]
+		var held: AwWorldModel = made[1]
+		held.effects = true
+		var fx := held._shot_fx()
+		fx.binbun_flash = false
+		held.on_fired(Vector2(0.5, 0.1))
+		if fx.shell_count() != (0 if NO_CASE.has(id) else 1):
+			cases.append("%s %d" % [id, fx.shell_count()])
+		# The carry raising the gun after the shot.
+		person.global_position += Vector3(0.0, 0.15, -0.1)
+		fx.advance(0.01)
+		var flashes := 0
+		var muzzle := held.muzzle_transform().origin
+		for row: Dictionary in fx._live:
+			if row["kind"] == &"flash":
+				flashes += 1
+				var off := (row["node"] as Node3D).global_position.distance_to(muzzle)
+				if off > NEAR:
+					adrift.append("%s %.2f m" % [id, off])
+		if flashes == 0:
+			adrift.append("%s no flash" % id)
+		person.free()
+	suite._check("every weapon's watched flash rides its muzzle as the gun rises (off: %s)" % ", ".join(adrift), adrift.is_empty())
+	suite._check("only guns that eject throw a case, one a shot (wrong: %s)" % ", ".join(cases), cases.is_empty())
+	suite._check("every reloading gun has its class's reload set, not the generic one (generic: %s)" % ", ".join(generic), generic.is_empty())
 
 
 ## A carried launcher's reload keeps its rear end off the head: it is never higher than at rest, and moves little a frame.

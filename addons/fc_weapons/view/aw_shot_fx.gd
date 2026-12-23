@@ -212,7 +212,7 @@ func play_use(outcome: GSWeaponOutcome, muzzle: Transform3D, id: StringName, fol
 ## A use somebody else made, known only by its kind: a watcher's view, from the world
 ## model's muzzle along its barrel.
 func play_remote(
-	kind: int, muzzle: Transform3D, direction: Vector3, id: StringName, charge: float = 0.0
+	kind: int, muzzle: Transform3D, direction: Vector3, id: StringName, charge: float = 0.0, follow: Callable = Callable()
 ) -> void:
 	if not is_inside_tree():
 		return
@@ -227,13 +227,13 @@ func play_remote(
 			return
 		AwWeaponNet.KIND_SPAWN:
 			var spawn_class := AwWeaponSound.class_for(id, GSWeaponOutcome.KIND_SPAWN)
-			_flash(muzzle, 1.4 if fires_rocket(id) else 1.0, spawn_class, id, false)
+			_flash(muzzle, 1.4 if fires_rocket(id) else 1.0, spawn_class, id, false, follow)
 			if fires_rocket(id): _backblast(muzzle)
 			return
 
 	var beam := kind == AwWeaponNet.KIND_BEAM
 	if not beam:
-		_flash(muzzle, 1.0, AwWeaponSound.class_for(id, AwWeaponNet.kind_name(kind)), id, false)
+		_flash(muzzle, 1.0, AwWeaponSound.class_for(id, AwWeaponNet.kind_name(kind)), id, false, follow)
 
 	var weapon_class := AwWeaponSound.class_for(id, AwWeaponNet.kind_name(kind))
 	var rail := weapon_class == AwWeaponSound.CHARGE or weapon_class == RAIL

@@ -178,16 +178,16 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 		fx["energy"] = light.light_energy
 		fx["has_light"] = true
 
-	# A first-person flash rides the muzzle for its life: the view kicks ~20 degrees within two frames, and a flash left where the muzzle was sat well below it.
-	if first_person and follow.is_valid():
+	# Ride the muzzle: a view kicks and a watched figure raises its gun, which left a still flash well below the barrel.
+	if follow.is_valid():
 		fx["follow"] = follow
 		fx["rel"] = muzzle.affine_inverse() * node.global_transform
 		if _pack_drew and is_instance_valid(_pack_node):
 			fx["pack"] = _pack_node
-		if light != null:
+		if light != null and first_person:  # a watcher's light stays where the wall clamp put it
 			fx["light_rel"] = muzzle.affine_inverse() * light.global_transform
 	_add(node, fx)
-	_add_petals(petals, muzzle, profile, follow if first_person else Callable())
+	_add_petals(petals, muzzle, profile, follow)
 
 
 ## Registers each of [param petals] as a short-lived effect; with a valid [param follow] it rides the muzzle like the flash.
