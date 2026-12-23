@@ -44,12 +44,16 @@ SPECS = {
         ('front_bead', taper((-0.0011, 0.0011, -0.2065, -0.2035, 0.0675), (-0.0010, 0.0010, -0.2060, -0.2035, 0.0770)))]),
     # Own rib top (0.0292 at z -0.020) and own front blade (tip 0.0291 at z -0.083): marks only.
     'derringer': (0.0291, -0.020, -0.083, []),
-    # Own hammer spur (top 0.047 at z 0.003) and own front blade (tip 0.045 at z -0.247): marks only.
+    # Own hammer spur (top 0.047 at z 0.003) and own front blade (tip 0.045 at z -0.247), at x 0.0014 (SIGHT_X): marks only.
     'revolver': (0.0460, 0.003, -0.245, []),
     # Own rear drum (aperture ring 0.0997-0.1259 at z 0) and own hooded front post (tip 0.1245 at z -0.342): marks only.
     'smg': (0.1245, 0.000, -0.342, []),
-    # Own flip-up rear aperture (top 0.093 at z -0.098) and own front post (0.078 at z -0.152): marks only.
-    'machine_pistol': (0.0850, -0.098, -0.152, []),
+    # Own U-notch leaf (bottom 0.075, ears to 0.093 at z -0.098) and own front post (tip 0.0822 at z -0.140), both at x 0.0063
+    # (SIGHT_X): marks only. Marked at x 0 the aim looked past the post's left side.
+    'machine_pistol': (0.0822, -0.098, -0.140, []),
+    # Own backup irons on the scope: aperture block (hole 0.1985-0.2029 at z -0.027) and front post (tip 0.201 at z -0.099),
+    # both at x 0.0104 (SIGHT_X): marks only.
+    'bullpup': (0.2007, -0.027, -0.099, []),
     # Own rear peep (top 0.0786 at z 0.03) and own front post in its ears (0.073 at z -0.41): marks only, on the peep centre.
     'burst_rifle': (0.0720, 0.033, -0.410, []),
     # Own rear drum (top 0.1123 at z 0.01) and own hooded front post (hood 0.1257 at z -0.54): a brass tip on the post,
@@ -91,7 +95,7 @@ SPECS = {
 }
 
 # A model whose own sights stand beside its centre plane: the x its line, its samples and its marks take.
-SIGHT_X = {'rocket_launcher': -0.036}
+SIGHT_X = {'rocket_launcher': -0.036, 'bullpup': 0.0104, 'machine_pistol': 0.0063, 'revolver': 0.0014}
 
 
 def load(path):
