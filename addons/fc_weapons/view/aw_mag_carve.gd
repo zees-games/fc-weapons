@@ -2,11 +2,21 @@ extends RefCounted
 
 ## Splits a gun's magazine out of a model drawn as one welded mesh, so it is a node a reload can pull out, carry in the support hand and seat again.
 ## The triangles whose middle lies in a box move to a new "Magazine" mesh; the rest stay on the gun. Where the box was read off
-## the model (AwViewModel's MAG_BOXES) only the parts wholly inside it move, so the gun is never cut.
+## the model (BOXES below) only the parts wholly inside it move, so the gun is never cut.
 
 const HandReach := preload("aw_hand_reach.gd")
 const Job := preload("aw_mag_carve_job.gd")
 const MIN_TRIANGLES := 12
+
+## Magazine boxes written for guns drawn welded into their bodies (x0, y0, z0, x1, y1, z1 in the holder's or Aim space, read off
+## the game's tools/render_reload.gd --probe), keyed by model file; the row's `reload.mag_box` wins, and a gun without either is
+## measured from the well by the first person view. An empty array means the mesh holds no magazine to take out.
+const BOXES := {
+	"machine_pistol.glb": [-0.0098, -0.175, -0.0555, 0.12, 0.036, -0.0095],
+	"marksman.glb": [-0.12, -0.04, -0.232, 0.12, 0.04, -0.148],
+	"sniper_ph.glb": [-0.12, -0.01, -0.17, 0.12, 0.045, -0.09],
+	"lmg.glb": [],
+}
 
 ## key -> {mesh path: [rest ArrayMesh, magazine ArrayMesh, magazine triangle count]}, so a weapon equipped twice is split once.
 static var _cache: Dictionary = {}
@@ -22,9 +32,21 @@ static func remember(model_path: String, box: AABB, whole := false) -> void:
 	_whole[model_path] = whole
 
 
-## The box [method remember] was given for [param model_path], or an empty AABB.
-static func recall(model_path: String) -> AABB:
-	return _boxes.get(model_path, AABB())
+## The box [method remember] was given for [param model_path]; else the one written for it ([param reload] is the row's `reload`),
+## so a watcher who never held the gun sees its magazine move too; else an empty AABB.
+static func recall(model_path: String, reload: Dictionary = {}) -> AABB:
+	if _boxes.has(model_path):
+		return _boxes[model_path]
+	var written: Variant = reload.get("mag_box", BOXES.get(model_path.get_file(), null))
+	if not (written is Array) or (written as Array).size() != 6:
+		return AABB()
+	var h: Array = written
+	return AABB(Vector3(h[0], h[1], h[2]), Vector3(h[3] - h[0], h[4] - h[1], h[5] - h[2]))
+
+
+## Drops the remembered box for [param model_path] (a suite's way back to a client that never held the gun).
+static func forget(model_path: String) -> void:
+	_boxes.erase(model_path)
 
 
 ## True when [param model_path]'s box takes whole parts only, as [method remember] was told.

@@ -348,16 +348,6 @@ var _props: ReloadProps = null
 var _carved: Node3D = null
 
 
-## Makes the magazine of a gun drawn welded into its body a node of its own, from the triangles in the well's box (row
-## `reload.mag_box`: x0, y0, z0, x1, y1, z1 in the holder's or Aim space, read off tools/render_reload.gd --probe, or
-## measured from the well). An empty array means the mesh holds no magazine to take out.
-const MAG_BOXES := {
-	"machine_pistol.glb": [-0.0098, -0.175, -0.0555, 0.12, 0.036, -0.0095],
-	"marksman.glb": [-0.12, -0.04, -0.232, 0.12, 0.04, -0.148],
-	"sniper_ph.glb": [-0.12, -0.01, -0.17, 0.12, 0.045, -0.09],
-	"lmg.glb": [],
-}
-
 ## The magazine's box in holder space (empty AABB: none), split out unless [param box_only] (a stepped prewarm splits later).
 func _carve_magazine(art: AwWeaponVisual, box_only := false) -> AABB:
 	_carved = null
@@ -367,7 +357,7 @@ func _carve_magazine(art: AwWeaponVisual, box_only := false) -> AABB:
 	if style not in [&"magazine", &"pistol", &"cell", &"belt"]:
 		return AABB()
 	var box: AABB
-	var held: Variant = MAG_BOXES.get(art.model_path.get_file(), null)
+	var held: Variant = MagCarve.BOXES.get(art.model_path.get_file(), null)
 	var given: Variant = art.reload.get("mag_box", null)
 	if (held is Array and (held as Array).is_empty()) or (style == &"belt" and held == null and given == null):
 		return AABB()

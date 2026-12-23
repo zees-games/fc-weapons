@@ -83,7 +83,7 @@ func _detach_magazine() -> void:
 		if _mag != null:
 			_mag_local = _mag.transform
 		return
-	var box := MagCarve.recall(_art.model_path)
+	var box := MagCarve.recall(_art.model_path, _art.reload)
 	if box.size == Vector3.ZERO:
 		return
 	_mag = MagCarve.carve(_weapon, _holder, Transform3D.IDENTITY, box, MagCarve.key_of(_art.model_path, box), MagCarve.takes_whole(_art.model_path))
