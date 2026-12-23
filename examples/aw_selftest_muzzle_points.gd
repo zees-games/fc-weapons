@@ -14,6 +14,9 @@ const BORE_REACH := 0.035
 const PORT_SLACK := 0.002
 ## The beamer's emitter prongs stand around the bore, so its muzzle is past the mesh on the bore line itself.
 const HOLLOW_TIPS: Array[StringName] = [&"beamer"]
+## Where the real opening is on the guns whose default spot missed it, as (nearest the muzzle z, farthest z, highest y):
+## behind the grip on the bullpup, on the drive housing rather than the barrels on the minigun, under the lmg's feed cover.
+const PORT_AT := {&"bullpup": Vector3(0.08, 0.2, 0.1), &"minigun": Vector3(-0.33, -0.18, -0.12), &"lmg": Vector3(-0.15, -0.07, 0.095)}
 ## A round seated in the mouth (the launcher's rocket) is ammunition: the barrel ends where the tube does.
 const LOADED_ROUND := "LoadedRound"
 
@@ -22,6 +25,8 @@ var off_tip: Array[String] = []
 var moved: Array[String] = []
 var floating: Array[String] = []
 var adrift: Array[String] = []
+var misplaced: Array[String] = []
+var placed := 0
 var measured := 0
 var ports := 0
 var seated := 0
@@ -86,6 +91,7 @@ func run() -> void:
 	camera.free()
 	suite._check("every gun's muzzle point is at the drawn barrel tip, bare and fitted (%d measured, %d fittings; off: %s)" % [measured, fitted, ", ".join(off_tip)], measured > 0 and fitted > 0 and off_tip.is_empty())
 	suite._check("no muzzle attachment moves a gun's eject port (%s)" % ", ".join(moved), ports > 0 and fitted > 0 and moved.is_empty())
+	suite._check("the bullpup, minigun and lmg throw from their real openings (%d placed; off: %s)" % [placed, ", ".join(misplaced)], placed == PORT_AT.size() and misplaced.is_empty())
 	suite._check("every eject port sits on the receiver wall (%d ports; floating: %s)" % [ports, ", ".join(floating)], ports > 0 and floating.is_empty())
 	suite._check("a suppressed gun's shot draws the suppressed flash, no other does (%d suppressed; wrong: %s)" % [quietened, ", ".join(loud)], quietened > 0 and loud.is_empty())
 	suite._check("every muzzle attachment starts on the barrel, none floats ahead of it (%d seated; adrift: %s)" % [seated, ", ".join(adrift)], seated > 0 and adrift.is_empty())
@@ -119,6 +125,11 @@ func _check_port(role: StringName, part_id: StringName, view: AwViewModel) -> vo
 		var wall := _wall(_faces(view._weapon), port)
 		if absf(port.x - wall) > PORT_SLACK:
 			floating.append("%s %.3f m" % [role, port.x - wall])
+		if PORT_AT.has(role):
+			var zone: Vector3 = PORT_AT[role]
+			placed += 1
+			if port.z < zone.x or port.z > zone.y or port.y > zone.z:
+				misplaced.append("%s (%.3f, %.3f)" % [role, port.y, port.z])
 	elif port.distance_to(bare_port) > PORT_SLACK:
 		moved.append("%s %s %.3f m" % [role, part_id, port.distance_to(bare_port)])
 
