@@ -178,7 +178,7 @@ static func eject_local(weapon: Node3D, art: AwWeaponVisual) -> Vector3:
 	return port
 
 
-static var _eject_cache: Dictionary = {}
+static var _eject_cache: Dictionary[int, Vector3] = {}
 
 ## The port's search for the receiver wall: steps down from the fraction's height, and the least half width that counts as a
 ## wall (a sight blade or a rail above the receiver is thinner).
