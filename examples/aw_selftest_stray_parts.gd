@@ -57,6 +57,7 @@ func _rear_sight(art: AwWeaponVisual) -> void:
 		view.advance(STEP)
 	suite._check("aimed: both are drawn (%d of %d)" % [shown.call(), parts.size()], shown.call() == 2)
 	view.queue_free()
+	suite._end()
 
 
 ## Each shown mesh under the view of [param art] whose camera-space box is more than [constant GAP] from the weapon's.
