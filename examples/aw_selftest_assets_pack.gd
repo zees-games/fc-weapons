@@ -65,6 +65,58 @@ static func smg_magazine_under_body() -> bool:
 	return (tints["Maglow"] as Color).get_luminance() < 0.85 * (tints["material"] as Color).get_luminance()
 
 
+## One entry a judged gun: the claim with its measured brightness, and whether it holds.
+static func view_brightness_checks() -> Dictionary[String, bool]:
+	var out: Dictionary[String, bool] = {}
+	for role: StringName in [&"carbine", &"machine_pistol", &"burst_rifle", &"marksman", &"quad_launcher", &"drum_shotgun"]:
+		var lit := view_luminance(role)
+		out["the %s view model is not near-black (%.0f)" % [role, lit]] = lit >= 65.0
+	var pale := view_luminance(&"charge_rifle")
+	out["the rail rifle view model is not washed out (%.0f)" % pale] = pale <= 75.0
+	return out
+
+
+## The drawn gun's brightness on a 0..255 scale: each surface's mean base colour times its `view_tints` entry,
+## weighted by the surface's area. Near-black guns lose their shape in shade and pale ones read as untextured.
+static func view_luminance(role: StringName) -> float:
+	var row := AwWeaponArt.row_of(role)
+	var tints: Dictionary = row.get("view_tints", {})
+	var root: Node = (load(row["model"]) as PackedScene).instantiate()
+	var total := 0.0
+	var area_sum := 0.0
+	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh := (node as MeshInstance3D).mesh
+		for surface in mesh.get_surface_count():
+			var material := mesh.surface_get_material(surface) as BaseMaterial3D
+			var color := material.albedo_color
+			if material.albedo_texture != null:
+				var image := material.albedo_texture.get_image()
+				if image.is_compressed():
+					image.decompress()
+				image.resize(1, 1, Image.INTERPOLATE_TRILINEAR)
+				color *= image.get_pixel(0, 0)
+			var tint: Color = tints.get(material.resource_name, Color.WHITE)
+			var area := _area(mesh.surface_get_arrays(surface))
+			total += 255.0 * (color * tint).get_luminance() * area
+			area_sum += area
+	root.free()
+	return total / maxf(area_sum, 0.000001)
+
+
+static func _area(arrays: Array) -> float:
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var index := PackedInt32Array()
+	if arrays[Mesh.ARRAY_INDEX] != null:
+		index = arrays[Mesh.ARRAY_INDEX]
+	if index.is_empty():
+		index = PackedInt32Array(range(points.size()))
+	var area := 0.0
+	for i in range(0, index.size() - 2, 3):
+		var a := points[index[i]]
+		area += (points[index[i + 1]] - a).cross(points[index[i + 2]] - a).length()
+	return area
+
+
 ## Writes a pck holding a 0.2 m box scene at [param inside]; the pck's path, or "" if it could not.
 func _synth(inside: String) -> String:
 	var root := Node3D.new()

@@ -7,7 +7,7 @@ extends "aw_selftest_sight.gd"
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
 const Highest := preload("aw_selftest_highest.gd")
-const CHECKS := 1378
+const CHECKS := 1385
 ## On top of CHECKS, the ones that need gs-sim's GSSimWorldSettled (a held gun at rest); CI has no gs-sim.
 const SETTLED_CHECKS := 3
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
@@ -349,6 +349,9 @@ func _download_groups() -> void:
 	_check("the carbine is painted black, not blotchy tan", preload("aw_selftest_assets_pack.gd").carbine_is_black())
 	_check("the smg magazine is tinted well under its body", preload("aw_selftest_assets_pack.gd").smg_magazine_under_body())
 	_check("the incendiary body is painted all round, no grey teeth", preload("aw_selftest_assets_pack.gd").incendiary_body_is_painted())
+	var brightness: Dictionary[String, bool] = preload("aw_selftest_assets_pack.gd").view_brightness_checks()
+	for claim: String in brightness:
+		_check(claim, brightness[claim])
 	_end()
 
 
