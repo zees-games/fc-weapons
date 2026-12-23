@@ -90,7 +90,7 @@ func _apply() -> void:
 		# grew the mesh by a de-indexed copy each time.
 		var source := Cut.source_of(mi.mesh)
 		var to_space := Cut.to_space_of(mi, _space)
-		var cache_key := "%d|%s|%s|%s|%s|%s" % [source.get_instance_id(), to_space, _cut.eye, _cut.axis, _cut.tan, _cut.stop]
+		var cache_key := "%d|%s|%s|%s|%s|%s|%s" % [source.get_instance_id(), to_space, _cut.eye, _cut.axis, _cut.tan, _cut.stop, _cut.get("start", 0.0)]
 		var done := Cut.cached(cache_key)
 		if done.is_empty():
 			done = await _cut_mesh(source, to_space, planes)

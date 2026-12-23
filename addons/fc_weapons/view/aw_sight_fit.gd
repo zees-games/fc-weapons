@@ -308,6 +308,11 @@ static func cone_begin(art: AwWeaponVisual, rules: AwAdsRules, roots: Array, hol
 	var through := is_red or fitted
 	var post: bool = line.get("post", false) or line.get("marked", false)
 	var cone := Cut.cone(aim, degrees, line.front if post and not through else null)
+	if line.get("marked", false) and not through and not cone.is_empty():
+		var past := float((rules if rules != null else AwAdsRules.new()).value_for(art.id, "iron_cut_past"))
+		# The rear sight and its stem stand whole: the hole begins this far beyond the rear mark.
+		if past >= 0.0:
+			cone.start = ((line.rear as Vector3) - (cone.eye as Vector3)).dot(cone.axis) + past
 	var front: RefCounted = Cut.front_job(cone, roots[0], holder) if not through else null
 	return {"cone": cone, "red": is_red and not fitted, "front": front}
 

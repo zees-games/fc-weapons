@@ -70,9 +70,12 @@ SPECS = {
     # 0.156): a cap seated down in the post lifts its tip to the peep centre.
     'lmg': (0.1680, -0.151, -0.682, [
         ('front_post', taper((-0.0018, 0.0018, -0.6835, -0.6805, 0.1550), (-0.0015, 0.0015, -0.6830, -0.6810, 0.1655))),
-        ('front_bead', taper((-0.0015, 0.0015, -0.6830, -0.6810, 0.1653), (-0.0014, 0.0014, -0.6830, -0.6810, 0.1680)))]),
-    # Own hooded rear aperture (centre 0.32 at z 0.364) and own front post between guard ears (tip 0.32 at z -0.400): marks only.
-    'quad_rocket_launcher': (0.3200, 0.364, -0.400, []),
+        ('front_bead', taper((-0.0015, 0.0015, -0.6830, -0.6810, 0.1653), (-0.0014, 0.0014, -0.6830, -0.6810, 0.1680))),
+        # The rear sight's windage knob is modelled 0.6 mm off its frame: a pin, so it does not hang there.
+        ('rear_knob_pin', box(0.0090, 0.0105, 0.1755, 0.1805, -0.1540, -0.1490))]),
+    # Red dot gun: the line runs high enough over the tube rack (top 0.275) that the ring stands on it. At the model's own
+    # aperture height (0.32) the cut hollowed the tubes and left the ring hanging in the hole. Marks only.
+    'quad_rocket_launcher': (0.4500, 0.364, -0.400, []),
     # RPG-7 (paolinorenzo): own left-side leaf (opening 0.163-0.174 at z 0.02) and own hooded front post (tip 0.1645 at z
     # -0.366), both at x -0.036 (SIGHT_X): marks only. Marked at x 0 the aim looked over empty air beside them.
     'rocket_launcher': (0.1655, 0.020, -0.366, []),

@@ -79,6 +79,8 @@ const SPECS := {
 	# triangle it touches: 2 degrees took the rifle's whole rear leaf, the LMG's ladder and its carry handle's legs, and
 	# left the grip and a side lever floating.
 	"iron_cut": {"default": -1.0, "min": -1.0, "max": 15.0},
+	# Metres of the model past the rear mark where an iron sight's hole begins (-1: at the eye): keeps the rear sight's stem.
+	"iron_cut_past": {"default": -1.0, "min": -1.0, "max": 1.0},
 	"strafe_tilt": {"default": -1.0, "min": -1.0, "max": 3.0},
 	"strafe_yaw": {"default": -1.0, "min": -1.0, "max": 3.0},
 	"strafe_aimed": {"default": -1.0, "min": -1.0, "max": 1.0},

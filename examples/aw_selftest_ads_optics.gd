@@ -27,13 +27,15 @@ const STEP := 0.02
 const BENT_LOW := 0.1
 const BENT_HIGH := 0.99
 ## Guns aimed bare over irons, the ring their rear sight is looked for in and the fewest rays of 16 that must meet it.
-## battle_rifle is not here: its ring is wider than the cut, and cutting less keeps a body part inside the 2 degrees
-## aw_selftest_centre.gd keeps clear.
+## battle_rifle is not here: its ring is wider than the rays look.
 const BARE_IRONS: Array[String] = ["rifle", "lmg"]
 const REAR_RING := 1.2
 const REAR_RAYS := 3
-## Its ring has nothing at all under it (its launcher sits well below the aim line): on the Nightly scope item.
-const UNMOUNTED: Array[String] = ["quad_launcher"]
+## The loose-piece grid (see loose_pieces): its cell, and its half width in cells (6 degrees).
+const ISLAND_STEP := 0.05
+const ISLAND_HALF := 120
+## Guns whose sight picture must be all one piece with the gun: a stub the cut leaves hanging in the air fails.
+const WHOLE_IRONS: Array[String] = ["battle_rifle", "carbine", "lmg", "rifle"]
 
 var _checks := 0
 var _failures := 0
@@ -54,10 +56,11 @@ func _ready() -> void:
 	var uncovered := PackedStringArray()
 	var small := PackedStringArray()
 	var bent := PackedStringArray()
-	var pairs := 0
 	var floating := PackedStringArray()
-	var mounts := 0
 	var irons := PackedStringArray()
+	var mounts := 0
+	var loose := PackedStringArray()
+	var pairs := 0
 	for def in AwSpawnProvider.weapon_defs():
 		if not rows.has(def.id):
 			continue
@@ -100,7 +103,7 @@ func _ready() -> void:
 				if angle < 0.0 or angle > RETICLE_OFF:
 					off.append("%s: %s" % [tag, "no reticle shown" if angle < 0.0 else "%.2f deg" % angle])
 			view.free()
-		mounts += await _held_faults(def, rows, camera, floating, irons)
+		mounts += await _held_faults(def, rows, camera, floating, irons, loose)
 		var own_filled := await _own_dot_blockers(def, rows, camera)
 		if not own_filled.is_empty():
 			blocked.append(own_filled)
@@ -111,7 +114,7 @@ func _ready() -> void:
 	_check("a scope takes the gun off the screen (%d bad)" % uncovered.size(), uncovered.is_empty(), uncovered)
 	_check("every window and dot is big enough to read (%d bad)" % small.size(), small.is_empty(), small)
 	_check("every window's face is flat, so no light glints off it in spots (%d bad)" % bent.size(), bent.is_empty(), bent)
-	_check_held(mounts, floating, irons)
+	_check_held(mounts, floating, irons, loose)
 	print("")
 	print("%d checks, %d failed" % [_checks, _failures])
 	print("RESULT: %s" % ("PASS" if _failures == 0 else "FAIL"))
@@ -119,15 +122,16 @@ func _ready() -> void:
 
 
 ## The mount and bare-iron checks over every gun held plain; `_held_faults` filled the lists.
-func _check_held(mounts: int, floating: PackedStringArray, irons: PackedStringArray) -> void:
-	_check("every red dot ring is mounted on its gun (%d rings, %d floating)" % [mounts, floating.size()], mounts >= 3 and floating.is_empty(), floating)
+func _check_held(mounts: int, floating: PackedStringArray, irons: PackedStringArray, loose: PackedStringArray) -> void:
+	_check("every red dot ring is mounted on its gun (%d rings, %d floating)" % [mounts, floating.size()], mounts >= 4 and floating.is_empty(), floating)
 	_check("the bare iron sights survive the sight cut (%d bad)" % irons.size(), irons.is_empty(), irons)
+	_check("no piece of a gun hangs free in the sight picture (%d bad)" % loose.size(), loose.is_empty(), loose)
 	var grip := _grip_faults()
 	_check("the angled grip is a wedge along the rail, not a tilted box (%d bad)" % grip.size(), grip.is_empty(), grip)
 
 
 ## A gun aimed with nothing fitted: adds its faults to the lists, and returns 1 when it has a mounted ring to judge.
-func _held_faults(def: Variant, rows: Dictionary, camera: Camera3D, floating: PackedStringArray, irons: PackedStringArray) -> int:
+func _held_faults(def: Variant, rows: Dictionary, camera: Camera3D, floating: PackedStringArray, irons: PackedStringArray, loose: PackedStringArray) -> int:
 	var short := String(def.id).trim_prefix(AwSpawnProvider.id_prefix)
 	var plain := AwWeaponVisual.make(def.id)
 	AwArtDress.apply(plain, rows[def.id])
@@ -140,7 +144,7 @@ func _held_faults(def: Variant, rows: Dictionary, camera: Camera3D, floating: Pa
 	await get_tree().process_frame
 	var judged := 0
 	var gap := mount_gap(held)
-	if not is_nan(gap) and short not in UNMOUNTED:
+	if not is_nan(gap):
 		judged = 1
 		if gap > 0.0:
 			floating.append("%s: %.2f window radii of air under the mount" % [short, gap])
@@ -148,6 +152,9 @@ func _held_faults(def: Variant, rows: Dictionary, camera: Camera3D, floating: Pa
 		var near := rear_sight_rays(held)
 		if near < REAR_RAYS:
 			irons.append("%s: %d of 16 rays at %.1f deg meet the sight" % [short, near, REAR_RING])
+	if short in WHOLE_IRONS:
+		for piece in loose_pieces(held):
+			loose.append("%s: %s" % [short, piece])
 	held.free()
 	return judged
 
@@ -180,6 +187,34 @@ func _check(label: String, ok: bool, lines: PackedStringArray = PackedStringArra
 	print("  %s %s" % ["ok  " if ok else "FAIL", label])
 	for line in lines:
 		print("      " + line)
+
+
+## Aims the gun as sold and adds what its own sights get wrong to `found`.
+func _gun_faults(id: StringName, row: Dictionary, camera: Camera3D, found: Dictionary) -> void:
+	var short := String(id).trim_prefix(AwSpawnProvider.id_prefix)
+	var art := AwWeaponVisual.make(id)
+	AwArtDress.apply(art, row)
+	var held := AwViewModel.new()
+	camera.add_child(held)
+	held.equip(art)
+	held.aim(true)
+	for _i in SETTLE:
+		held.advance(STEP)
+	await get_tree().process_frame
+	var gap := mount_gap(held)
+	if not is_nan(gap):
+		found["mounts"] += 1
+		if gap > 0.0:
+			(found["floating"] as Array).append("%s: %.2f window radii of air under the mount" % [short, gap])
+	if short in BARE_IRONS:
+		var near := rear_sight_rays(held)
+		if near < REAR_RAYS:
+			(found["irons"] as Array).append("%s: %d of 16 rays at %.1f deg meet the sight" % [short, near, REAR_RING])
+	if short in WHOLE_IRONS:
+		var pieces := loose_pieces(held)
+		if not pieces.is_empty():
+			(found["loose"] as Array).append("%s: %s" % [short, ", ".join(pieces)])
+	held.free()
 
 
 ## The angled grip's body: flat along the rail (part y 0 and down), deeper at the muzzle end than at the rear.
@@ -276,6 +311,67 @@ static func rear_sight_rays(view: AwViewModel) -> int:
 			if not tris.intersect_ray(into * (dir * NEAR), into.basis * dir).is_empty():
 				met[k] = true
 	return met.size()
+
+
+## Each piece of the aimed picture round the aim point that hangs free of the gun: cells of a [constant ISLAND_STEP] degree
+## grid the gun fills, joined across one empty cell, with no path to the grid's bottom row.
+static func loose_pieces(view: AwViewModel) -> PackedStringArray:
+	var filled := {}
+	for mi: MeshInstance3D in view._holder.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		var tris := mi.mesh.generate_triangle_mesh()
+		if tris == null:
+			continue
+		var space := _to_view(view, mi)
+		var into := space.affine_inverse()
+		var cells := _cells(space, mi.mesh.get_aabb())
+		for x in range(cells.position.x, cells.end.x):
+			for y in range(cells.position.y, cells.end.y):
+				var dir := Vector3(tan(deg_to_rad(x * ISLAND_STEP)), tan(deg_to_rad(y * ISLAND_STEP)), -1.0)
+				if not filled.has(Vector2i(x, y)) and not tris.intersect_ray(into.origin, into.basis * dir).is_empty():
+					filled[Vector2i(x, y)] = true
+	var loose := PackedStringArray()
+	var seen := {}
+	for start: Vector2i in filled:
+		if seen.has(start):
+			continue
+		var piece: Array[Vector2i] = [start]
+		seen[start] = true
+		var lowest := start.y
+		var sum := Vector2.ZERO
+		var at := 0
+		while at < piece.size():
+			var cell := piece[at]
+			at += 1
+			lowest = mini(lowest, cell.y)
+			sum += Vector2(cell)
+			for dx in range(-2, 3):
+				for dy in range(-2, 3):
+					var near := cell + Vector2i(dx, dy)
+					if filled.has(near) and not seen.has(near):
+						seen[near] = true
+						piece.append(near)
+		if lowest > -ISLAND_HALF:
+			var mid := sum / piece.size() * ISLAND_STEP
+			loose.append("%d cells round (%.2f, %.2f) deg" % [piece.size(), mid.x, mid.y])
+	return loose
+
+
+## The loose-piece grid's cells a mesh's box can cover; all of them when the box reaches behind the eye.
+static func _cells(space: Transform3D, box: AABB) -> Rect2i:
+	var all := Rect2i(-ISLAND_HALF, -ISLAND_HALF, ISLAND_HALF * 2 + 1, ISLAND_HALF * 2 + 1)
+	var low := Vector2(INF, INF)
+	var high := -low
+	for i in 8:
+		var corner := space * box.get_endpoint(i)
+		if corner.z > -NEAR:
+			return all
+		var at := Vector2(rad_to_deg(atan(corner.x / -corner.z)), rad_to_deg(atan(corner.y / -corner.z))) / ISLAND_STEP
+		low = low.min(at)
+		high = high.max(at)
+	var from := Vector2i(low.floor())
+	return all.intersection(Rect2i(from, Vector2i(high.ceil()) - from + Vector2i.ONE))
 
 
 static func _to_view(view: AwViewModel, node: Node3D) -> Transform3D:

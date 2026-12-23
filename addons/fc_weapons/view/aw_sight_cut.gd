@@ -28,7 +28,7 @@ static var _spans: Dictionary = {}
 static var _warned: Dictionary = {}
 
 
-## The cut for an aim hold [param aim] (the holder's transform at full aim): `{eye, axis, tan, stop}` in the holder's space.
+## The cut for an aim hold [param aim] (the holder's transform at full aim): `{eye, axis, tan, stop, start}` in the holder's space.
 ## [param degrees] is the hole's angular radius; [param front] the front post (holder space) the hole stops short of, or null.
 static func cone(aim: Transform3D, degrees: float, front: Variant = null) -> Dictionary:
 	if degrees <= 0.0:
@@ -39,7 +39,7 @@ static func cone(aim: Transform3D, degrees: float, front: Variant = null) -> Dic
 	var stop := INF
 	if front is Vector3:
 		stop = ((front as Vector3) - eye).dot(axis) * (1.0 - POST_CLEAR)
-	return {"eye": eye, "axis": axis, "tan": tan(deg_to_rad(degrees)), "stop": stop}
+	return {"eye": eye, "axis": axis, "tan": tan(deg_to_rad(degrees)), "stop": stop, "start": 0.0}
 
 
 ## Gives every mesh under [param roots] the cut copy for [param cut] (from [method cone]) in [param space].
@@ -129,7 +129,7 @@ static func _triangle_mesh(mesh: Mesh) -> TriangleMesh:
 
 
 ## Rays from [param cut]'s eye inside its cone ([param share] of its radius, [param rings] rings of [param per_ring]) that hit a triangle
-## of [param node]'s meshes before the stop: 0 when the sight is seen through. A suite's check on the drawn meshes, not the cut.
+## of [param node]'s meshes between the cut's start and stop: 0 when the sight is seen through. A suite's check on the drawn meshes, not the cut.
 static func occluders(node: Node, space: Node3D, cut: Dictionary, share: float = 0.9, rings: int = 4, per_ring: int = 12) -> int:
 	if cut.is_empty():
 		return 0
@@ -152,9 +152,10 @@ static func occluders(node: Node, space: Node3D, cut: Dictionary, share: float =
 		for k in (1 if r == 0 else per_ring):
 			var phi := TAU * k / per_ring
 			var dir := (axis + (u * cos(phi) + v * sin(phi)) * t).normalized()
+			var from := eye + dir * float(cut.get("start", 0.0)) / dir.dot(axis)
 			var to := eye + dir * reach / dir.dot(axis)
 			for tri: Dictionary in triangles:
-				if Geometry3D.segment_intersects_triangle(eye, to, tri.a, tri.b, tri.c) != null:
+				if Geometry3D.segment_intersects_triangle(from, to, tri.a, tri.b, tri.c) != null:
 					hits += 1
 					break
 	return hits
@@ -173,7 +174,7 @@ static func planes_of(cut: Dictionary) -> Array:
 		var phi := TAU * k / SIDES
 		var n := u * cos(phi) + v * sin(phi) - axis * t
 		planes.append([n, n.dot(eye)])
-	planes.append([-axis, -axis.dot(eye)])
+	planes.append([-axis, -axis.dot(eye) - float(cut.get("start", 0.0))])
 	if is_finite(float(cut.stop)):
 		planes.append([axis, axis.dot(eye) + float(cut.stop)])
 	return planes
