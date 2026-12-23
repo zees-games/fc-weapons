@@ -577,6 +577,18 @@ func _at_rest() -> bool:
 	return _settle_known == 1 and _can_hand_over()
 
 
+## Nothing is animating: tells the ticker which list, if any, the gun's next frames belong on.
+func _ask_rest() -> void:
+	_idle_want = _lies_idle()
+	_settle_want = not _idle_want and _at_rest()
+
+
+## Whether every later frame of this gun would do nothing: it lies in nobody's hand (a dropped weapon), probes for no wall
+## and waits for no model. It needs no library: no frame runs at all until [method _wake].
+func _lies_idle() -> bool:
+	return _carry == null and not wall_response and not _deferred and not _waits_late() and _settle_allowed() and _person() == null
+
+
 ## Whether the library can run this gun at all: a carried gun in the hand, on a person who tells of its sprint.
 func _can_hand_over() -> bool:
 	if not _central or _carry == null or _deferred or not _hand_over_allowed():

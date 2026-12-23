@@ -98,7 +98,39 @@ func _ready() -> void:
 		print("aw_world_bench: %-14s %7.2f us/gun/frame" % [part, float(usec) / float(GUNS * FRAMES)])
 	AwWorldModel.native_hold = was
 	ticks.free()
+	await _run_dropped()
 	get_tree().quit(0)
+
+
+## The ticker's own frame over [constant GUNS] dropped guns (nobody's hand, no wall response), idle and with the switch off.
+func _run_dropped() -> void:
+	for held in _guns:
+		held.free()
+	_guns.clear()
+	var was := [AwWorldModel.central_tick, AwWorldModel.native_settle]
+	AwWorldModel.central_tick = true
+	for i in GUNS:
+		var gun := AwWorldModel.new()
+		gun.wall_response = false
+		add_child(gun)
+		gun.equip(_dressed(IDS[i % IDS.size()]))
+		_guns.append(gun)
+	for idle: bool in [false, true]:
+		AwWorldModel.native_settle = idle
+		for _frame in 60:
+			await get_tree().process_frame
+		var ticks := AwWorldModel.world_ticks()
+		ticks.set_process(false)
+		var spent := 0
+		for _frame in FRAMES:
+			await get_tree().process_frame
+			var t := Time.get_ticks_usec()
+			ticks._process(STEP)
+			spent += Time.get_ticks_usec() - t
+		ticks.set_process(true)
+		print("aw_world_bench: dropped, idle=%-5s %7.2f us/gun/frame (%d of %d idle)" % [idle, float(spent) / float(GUNS * FRAMES), ticks.idle(), GUNS])
+	AwWorldModel.central_tick = was[0]
+	AwWorldModel.native_settle = was[1]
 
 
 ## Steps every gun [constant FRAMES] frames through the same script of events and returns the

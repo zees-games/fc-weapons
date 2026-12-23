@@ -141,6 +141,7 @@ func run() -> void:
 	suite._end()
 	await _run_settled()
 	await _run_awake()
+	await _run_idle()
 
 
 ## A gun at rest in `GSSimWorldSettled` against one on its own `_process`: told the same things, the same holder and the
@@ -240,6 +241,72 @@ func _run_awake() -> void:
 	for person in people:
 		person.queue_free()
 	suite._end()
+
+
+## A dropped weapon (nobody's hand, no wall response) runs no frame while it lies there, yet matches one on its own
+## `_process` when it is fired and reloaded, taken out of the tree and put back; the switch off hands it back.
+func _run_idle() -> void:
+	suite._begin("a dropped gun runs no frame until something changes")
+	var was := [AwWorldModel.central_tick, AwWorldModel.native_settle]
+	AwWorldModel.central_tick = true
+	AwWorldModel.native_settle = true
+	var guns: Array[AwWorldModel] = []
+	for own: bool in [true, false]:
+		var made := AwWorldModel.new()
+		made._own_tick = own
+		made.wall_response = false
+		suite.add_child(made)
+		made.equip(suite._dressed(&"rifle"))
+		guns.append(made)
+	var gun := guns[1]
+	var differ := -1
+	var idle := 0
+	var moved := 0
+	var rest: Transform3D = gun._holder.transform
+	for frame in range(FRAMES):
+		_tell(guns, frame)
+		await suite.get_tree().process_frame
+		if differ < 0 and guns[0]._holder.transform != gun._holder.transform:
+			differ = frame
+		idle += int(gun._idle_by != null)
+		moved += int(gun._holder.transform != rest)
+	suite._check("the dropped gun and its twin agree on all frames (first differs at %d, %d frames off rest)" % [differ, moved],
+		differ < 0 and moved > 20)
+	await _frames(60)
+	var ticks := AwWorldModel.world_ticks()
+	var stamp := gun._ticked_frame
+	await _frames(5)
+	suite._check("lying still it runs no frame and is counted (%d of %d frames idle, %d idle)" % [idle, FRAMES, ticks.idle()],
+		idle > 0 and gun._idle_by != null and gun._ticked_frame == stamp and ticks.idle() >= 1 and not gun in ticks._models)
+	suite.remove_child(gun)
+	await _frames(3)
+	var pooled: bool = gun._idle_by != null and not gun in ticks._models
+	suite.add_child(gun)
+	await _frames(3)
+	suite._check("pooled outside the tree it is off the list, and back in it ran a frame", pooled and gun._ticked_frame > stamp)
+	gun.set_ticking(false)
+	gun.on_fired(Vector2(0.9, 0.2))
+	var held: Transform3D = gun._holder.transform
+	await _frames(3)
+	var stopped: bool = gun._parked and gun._holder.transform == held
+	gun.set_ticking(true)
+	await _frames(1)
+	suite._check("set_ticking stops and starts an idle gun", stopped and gun._holder.transform != held)
+	await _frames(60)
+	AwWorldModel.native_settle = false
+	stamp = gun._ticked_frame
+	await _frames(3)
+	suite._check("the switch off gives it its frame back", gun._idle_by == null and gun._ticked_frame > stamp and ticks.idle() == 0)
+	AwWorldModel.central_tick = was[0]
+	AwWorldModel.native_settle = was[1]
+	for made in guns:
+		made.queue_free()
+	suite._end()
+
+
+func _frames(count: int) -> void:
+	for _i in range(count):
+		await suite.get_tree().process_frame
 
 
 ## A gun hidden when its frame is stopped (a far body thinned while a switch hid the gun) lets go of the support hand; shown

@@ -26,6 +26,10 @@ func _awake_allowed() -> bool:
 	return native_awake and _hand_over_allowed()
 
 
+func _waits_late() -> bool:
+	return _late_wait
+
+
 func _can_awake() -> bool:
 	if _awake_known < 0:
 		_awake_known = int(ClassDB.class_exists(&"GSSimWorldAwake"))

@@ -19,9 +19,12 @@ func _notification(what: int) -> void:
 		_wall_carrier_known = false
 		_wall_from = Vector3.INF
 		_wake()
-	elif what == NOTIFICATION_PREDELETE and _batch_slot >= 0 and _batch != null:
-		_batch.call(&"close", _batch_slot)
-		_batch_slot = -1
+	elif what == NOTIFICATION_PREDELETE:
+		if is_instance_valid(_idle_by):
+			_idle_by.forget(get_instance_id())
+		if _batch_slot >= 0 and _batch != null:
+			_batch.call(&"close", _batch_slot)
+			_batch_slot = -1
 
 
 func _wants_central() -> bool:
@@ -502,7 +505,7 @@ func advance(delta: float) -> void:
 			_post_row(via, looked, false)
 		if _mag != null:
 			_finish_parts()  # the reload is over: seat the magazine and merge it back
-		_settle_want = _at_rest()
+		_ask_rest()
 		return
 	_inspect_was_on = looking
 	_sprint_was_on = _sprint > 0.0

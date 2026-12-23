@@ -20,6 +20,9 @@ var _resting_count := 0
 var awake: Object = null
 var _waking: Array[Node] = []
 var _waking_count := 0
+## Guns with no frame to run (lying dropped, or pooled outside the tree) by instance id: kept only to hand them back when
+## a switch goes off, and counted.
+var _idle: Dictionary[int, bool] = {}
 
 
 func _init() -> void:
@@ -33,6 +36,26 @@ func _init() -> void:
 
 func join(model: Node) -> void:
 	_models.append(model)
+
+
+## Takes [param model], which has nothing to do, off the list until [method unrest].
+func rest_idle(model: Node) -> void:
+	_idle[model.get_instance_id()] = true
+
+
+## Puts an idle [param model] back on the list, or parks it when [code]set_ticking[/code] has it stopped.
+func unrest(model: Node) -> void:
+	forget(model.get_instance_id())
+	var held: Variant = model
+	if held._tick_wanted:
+		_models.append(model)
+	else:
+		held._parked = true
+
+
+## An idle gun is gone.
+func forget(id: int) -> void:
+	_idle.erase(id)
 
 
 ## Takes [param model] off the script's loop while it is at rest; false without the library.
@@ -113,7 +136,7 @@ func set_awake_on(slot: int, on: bool) -> void:
 	awake.call(&"set_on", slot, on)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); when a game thins a body
 
 
-## How many guns are ticked, settled ones included; one told to stop is not. For a suite.
+## How many guns are ticked, settled and idle ones included; one told to stop is not. For a suite.
 func count() -> int:
 	var on := _models.size()
 	for model: Variant in _resting:
@@ -122,7 +145,16 @@ func count() -> int:
 	for model: Variant in _waking:
 		if is_instance_valid(model) and model._tick_wanted:
 			on += 1
+	for id in _idle:
+		var model: Variant = instance_from_id(id)
+		if model != null and model._tick_wanted:
+			on += 1
 	return on
+
+
+## How many guns have no frame to run at all. For a suite and a bench.
+func idle() -> int:
+	return _idle.size()
 
 
 ## How many guns the library animates. For a suite and a bench.
@@ -133,6 +165,19 @@ func waking() -> int:
 ## How many guns are at rest in the native loop. For a suite and a bench.
 func resting() -> int:
 	return _resting_count
+
+
+## The idle guns' frame: one gun answers for the switches, and off hands them all back.
+func _step_idle() -> void:
+	for id in _idle:
+		var first: Variant = instance_from_id(id)
+		if first == null or first._settle_frame():
+			return
+		break
+	for id: int in _idle.keys():
+		var model: Variant = instance_from_id(id)
+		if model != null:
+			model._wake()
 
 
 ## The settled guns' frame: one native call, then the wall probes it says are due and the guns it hands back.
@@ -247,6 +292,8 @@ func _flush() -> void:
 func _process(delta: float) -> void:
 	var frame := Engine.get_process_frames()
 	var via: Node = self if batch != null else null
+	if not _idle.is_empty():
+		_step_idle()
 	if _resting_count > 0:
 		_step_resting(frame, delta)
 	if _waking_count > 0:

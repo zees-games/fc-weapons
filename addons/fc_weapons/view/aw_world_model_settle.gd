@@ -14,6 +14,10 @@ var _settled_by: Object = null
 var _settle_slot := -1
 ## This frame found the gun at rest: the ticker may take it.
 var _settle_want := false
+## This frame found nothing a later one would do (see [method _lies_idle]): the ticker drops the gun from its list.
+var _idle_want := false
+## The ticker that dropped this gun as idle; [method _wake] puts it back on the list.
+var _idle_by: Object = null
 ## Whether a gun with something to animate gives its frame to GameSpice Sim's `GSSimWorldAwake` (see
 ## aw_world_model_awake.gd). Off, or without the library, the script runs it, with the same result.
 static var native_awake := true
@@ -27,6 +31,11 @@ var _awake_slot := -1
 ## Something about the gun changed: its own frame runs again.
 func _wake() -> void:
 	_leave_awake()
+	if _idle_by != null:
+		var idle_ticks: Variant = _idle_by
+		_idle_by = null
+		if is_instance_valid(idle_ticks):
+			idle_ticks.unrest(self)
 	if _settled_by == null:
 		return
 	var ticks: Variant = _settled_by

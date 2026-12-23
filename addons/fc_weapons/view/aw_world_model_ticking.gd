@@ -89,13 +89,19 @@ func _central_step(frame: int, delta: float, via: Node = null) -> bool:
 	if not _tick_wanted:
 		_parked = true
 		return false
-	if _ticked_frame == frame or not is_inside_tree() or not can_process():
+	if not is_inside_tree():
+		# A pooled drop: entering the tree wakes it.
+		return not (_settle_allowed() and _go_idle())
+	if _ticked_frame == frame or not can_process():
 		return true
 	_ticked_frame = frame
 	_batch_via = via
 	_settle_want = false
+	_idle_want = false
 	_tick(delta)
 	_batch_via = null
+	if _idle_want and _go_idle():
+		return false
 	if _settle_want:
 		_settle_want = false
 		var ticks := _world_ticks()
@@ -105,6 +111,26 @@ func _central_step(frame: int, delta: float, via: Node = null) -> bool:
 		var ticks := _world_ticks()
 		return ticks == null or not ticks.take_awake(self)
 	return true
+
+
+## Tells the ticker this gun has no frame to run until [method _wake].
+func _go_idle() -> bool:
+	var ticks := _world_ticks()
+	if ticks == null:
+		return false
+	_idle_by = ticks
+	ticks.rest_idle(self)
+	return true
+
+
+## Whether the switches let a gun leave the list; [code]aw_world_model_carry.gd[/code] answers it.
+func _settle_allowed() -> bool:
+	return false
+
+
+## Whether the model still waits for a late addon group; [code]aw_world_model_awake.gd[/code] answers it.
+func _waits_late() -> bool:
+	return false
 
 
 ## Whether the library may run this gun's next frames; [code]aw_world_model_awake.gd[/code] answers it.
