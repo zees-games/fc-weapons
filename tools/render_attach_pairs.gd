@@ -1,6 +1,7 @@
 extends SceneTree
 ## Every gun x attachment, one cell each: rows are guns, columns the bare gun and then every attachment it takes, fitted alone.
-## `side` draws the carried model (AwWorldModel) square on; `fp` and `ads` draw the first person at the hip and aimed.
+## `side` draws the carried model (AwWorldModel) square on; `fp` and `ads` draw the first person at the hip and aimed; `sight` is the
+## middle of the aimed frame at 1080p, pixel for pixel, to judge the reticle and the glass.
 ## tools/render_attach_pairs.sh <out_dir under the project> [gun...]
 
 const COLS := 6
@@ -39,7 +40,7 @@ func _initialize() -> void:
 		if picks.size() == 1:
 			continue
 		var lines := ceili(float(picks.size()) / COLS)
-		for mode in ["side", "fp", "ads"]:
+		for mode in ["side", "fp", "ads", "sight"]:
 			var sheet := Image.create(CELL.x * COLS, CELL.y * lines, false, Image.FORMAT_RGB8)
 			for i in picks.size():
 				var fit := GSWeaponFitting.make(def.id)
@@ -53,6 +54,7 @@ func _initialize() -> void:
 
 
 func _shot(id: StringName, row: Dictionary, fit: GSWeaponFitting, mode: String) -> Image:
+	root.size = Vector2i(1920, 1080) if mode == "sight" else CELL * 2
 	var cam := Camera3D.new()
 	cam.position = Vector3(0, 1.6, 0)
 	root.add_child(cam)
@@ -92,7 +94,7 @@ func _shot(id: StringName, row: Dictionary, fit: GSWeaponFitting, mode: String) 
 		cam.add_child(view)
 		view.equip(art)
 		view.set_fitting(fit)
-		view.aim(mode == "ads")
+		view.aim(mode != "fp")
 		for i in 90:
 			view.advance(STEP)
 		cam.fov = 80.0 * view.aim_fov_scale()
@@ -102,7 +104,10 @@ func _shot(id: StringName, row: Dictionary, fit: GSWeaponFitting, mode: String) 
 	await RenderingServer.frame_post_draw
 	var img := root.get_texture().get_image()
 	img.convert(Image.FORMAT_RGB8)
-	img.resize(CELL.x, CELL.y)
+	if mode == "sight":
+		img = img.get_region(Rect2i((img.get_size() - CELL) / 2, CELL))
+	else:
+		img.resize(CELL.x, CELL.y)
 	subject.queue_free()
 	cam.queue_free()
 	await process_frame

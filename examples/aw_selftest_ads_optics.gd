@@ -17,6 +17,9 @@ const RETICLE_OFF := 0.25
 ## The most a lens may hide: its material's alpha.
 const LENS_ALPHA := 0.5
 ## Geometry nearer the eye than this is behind the near plane.
+## The least a fitted optic must fill from the eye, degrees: its glass's half width and its dot's width (8 px at 1080p is 0.4).
+const WINDOW_MIN := 1.6
+const DOT_MIN := 0.38
 const NEAR := 0.01
 const SETTLE := 90
 const STEP := 0.02
@@ -38,6 +41,7 @@ func _ready() -> void:
 	var opaque := PackedStringArray()
 	var off := PackedStringArray()
 	var uncovered := PackedStringArray()
+	var small := PackedStringArray()
 	var pairs := 0
 	for def in AwSpawnProvider.weapon_defs():
 		if not rows.has(def.id):
@@ -68,6 +72,9 @@ func _ready() -> void:
 				var found := centre_blockers(view, false, window_angle(view) * IN_GLASS)
 				if not found.is_empty():
 					blocked.append("%s: %s" % [tag, " ".join(found)])
+				var dot := dot_angle(view)
+				if window_angle(view) < WINDOW_MIN or (dot >= 0.0 and dot < DOT_MIN):
+					small.append("%s: window %.2f deg, dot %.2f deg" % [tag, window_angle(view), dot])
 				var lens := opaque_lens(view)
 				if lens != "":
 					opaque.append("%s: %s" % [tag, lens])
@@ -97,6 +104,7 @@ func _ready() -> void:
 	_check("every lens is see-through (%d bad)" % opaque.size(), opaque.is_empty(), opaque)
 	_check("every reticle is on the view axis (%d bad)" % off.size(), off.is_empty(), off)
 	_check("a scope takes the gun off the screen (%d bad)" % uncovered.size(), uncovered.is_empty(), uncovered)
+	_check("every window and dot is big enough to read (%d bad)" % small.size(), small.is_empty(), small)
 	print("")
 	print("%d checks, %d failed" % [_checks, _failures])
 	print("RESULT: %s" % ("PASS" if _failures == 0 else "FAIL"))
@@ -195,7 +203,6 @@ static func _surface_triangles(mesh: Mesh, s: int) -> TriangleMesh:
 	return tm if tm.create_from_faces(faces) else null
 
 
-## The first lens surface of the fitted optic that hides what is behind it, or empty.
 ## The half angle the fitted optic's glass fills, in degrees; 0 with no glass.
 static func window_angle(view: AwViewModel) -> float:
 	for part: Node3D in view._dressed.get("parts", []):
@@ -205,6 +212,16 @@ static func window_angle(view: AwViewModel) -> float:
 	return 0.0
 
 
+## The angle the fitted optic's `reticle` dot fills across, in degrees, or -1 with none.
+static func dot_angle(view: AwViewModel) -> float:
+	for part: Node3D in view._dressed.get("parts", []):
+		for mi: MeshInstance3D in part.find_children("reticle", "MeshInstance3D", true, false):
+			var box := _to_view(view, mi) * mi.mesh.get_aabb()
+			return rad_to_deg(2.0 * atan(minf(box.size.x, box.size.y) * 0.5 / -box.get_center().z))
+	return -1.0
+
+
+## The first lens surface of the fitted optic that hides what is behind it, or empty.
 static func opaque_lens(view: AwViewModel) -> String:
 	for part: Node3D in view._dressed.get("parts", []):
 		for mi: MeshInstance3D in part.find_children("*", "MeshInstance3D", true, false):

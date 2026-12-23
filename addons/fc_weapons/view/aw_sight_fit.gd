@@ -20,6 +20,8 @@ const RED_DOT_NAME := "RedDot"
 const RED_SHOW_FROM := 0.35
 ## The hole through a fitted optic is as wide as this share of its glass, so the tube's closed ends go and the frame round the window stays.
 const GLASS_SHARE := 0.95
+## The least angle a fitted optic's reticle dot fills, about 8 px at 1080p.
+const DOT_DEGREES := 0.4
 ## The hole, in degrees, through a fitted optic with no glass to size it by.
 const FITTED_CUT := 0.7
 const RETICLE_NAME := "Reticle"
@@ -100,7 +102,26 @@ static func fit(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, dressed_lin
 		sight = IronSight.build(line, art.model_forward)
 	elif line.get("post", false) and dot_degrees > 0.0:
 		sight = _dot(line, art.model_forward, (relief + span) * tan(deg_to_rad(dot_degrees)) / art.view_scale)
-	return {"line": line, "aim": Transform3D(basis, Vector3(0.0, 0.0, -relief) - basis * (line.rear as Vector3)), "sight": sight}
+	var aim := Transform3D(basis, Vector3(0.0, 0.0, -relief) - basis * (line.rear as Vector3))
+	if fitted:
+		_grow_dot(weapon, holder, aim)
+	return {"line": line, "aim": aim, "sight": sight}
+
+
+## Widens a fitted optic's `reticle` dot about its own centre until it fills [constant DOT_DEGREES] from the eye of
+## [param aim]: the models' millimetre dots were a pixel or two across on a long gun. Set, not multiplied, so a refit is safe.
+static func _grow_dot(weapon: Node3D, holder: Node3D, aim: Transform3D) -> void:
+	var eye := aim.affine_inverse().origin
+	for found: Node in weapon.find_children("reticle", "MeshInstance3D", true, false):
+		var dot := found as MeshInstance3D
+		if dot.mesh == null or not (dot.get_parent() is Node3D):
+			continue
+		var own := dot.mesh.get_aabb()
+		var box := Cut.to_space_of(dot.get_parent() as Node3D, holder) * own
+		var seen := rad_to_deg(2.0 * atan(minf(box.size.x, box.size.y) * 0.5 / maxf(box.get_center().distance_to(eye), 0.001)))
+		var grow := clampf(DOT_DEGREES / maxf(seen, 0.001), 1.0, 4.0)
+		var basis := Basis.from_scale(Vector3(grow, grow, 1.0))
+		dot.transform = Transform3D(basis, own.get_center() - basis * own.get_center())
 
 
 ## The own-sight sweep [method fit] would run for [param art] as a job to `step(usec)` a frame at a time, then [method own_store];
