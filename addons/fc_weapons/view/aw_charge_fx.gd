@@ -191,16 +191,8 @@ func advance(delta: float) -> void:
 
 ## The charge-up whine: a loop that climbs in pitch and loudness with the draw.
 func _whine(level: float) -> void:
-	if not is_inside_tree():
+	if _voice == null or not is_inside_tree():
 		return
-	if _voice == null:
-		_voice = AudioStreamPlayer3D.new()
-		_voice.name = "ChargeWhine"
-		_voice.stream = AwWeaponSound.charge_whine()
-		_voice.bus = &"SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else &"Master"
-		_voice.unit_size = 6.0
-		_voice.max_distance = 60.0
-		add_child(_voice)
 	_voice.pitch_scale = lerpf(0.7, 2.4, level)
 	_voice.volume_db = lerpf(-18.0, -4.0, level)
 	if not _voice.playing and is_visible_in_tree():
@@ -225,6 +217,13 @@ func prewarm() -> void:
 func _build() -> void:
 	if _ball != null:
 		return
+	_voice = AudioStreamPlayer3D.new()
+	_voice.name = "ChargeWhine"
+	_voice.stream = AwWeaponSound.charge_whine()
+	_voice.bus = &"SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else &"Master"
+	_voice.unit_size = 6.0
+	_voice.max_distance = 60.0
+	add_child(_voice)
 	var sphere := SphereMesh.new()
 	sphere.radius = 1.0
 	sphere.height = 2.0
