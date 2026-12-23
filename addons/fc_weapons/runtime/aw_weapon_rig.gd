@@ -443,7 +443,10 @@ func _update_presentation(tick: int) -> void:
 	_per_round_sound()
 	_spin_sound()
 
+	var spent := role == Role.LOCAL and _spent(def)
+
 	if _view != null:
+		_view.set_spent(spent)
 		_view.on_deploy(_deploy_fraction(tick), _deploy_per_tick())
 		var held := arsenal.current()
 		_view.on_reload(_reload_fraction(tick), 1.0 / float(maxi(_reload_ticks, 1)), held.magazine if held != null else -1)
@@ -451,8 +454,16 @@ func _update_presentation(tick: int) -> void:
 		_view.on_charge(charge_shown, _strain_fraction(tick, def))
 
 	if _world != null:
+		_world.set_spent(spent)
 		_world.on_switching(arsenal.is_switching())
 		_world.on_reloading(arsenal.is_reloading())
+
+
+## A thrown weapon with none left: its slot stays in hand until something else is picked, so it is not drawn.
+func _spent(def: GSWeaponDef) -> bool:
+	if def == null or AwWeaponIds.TAG_THROWN not in def.tags or not def.uses_ammo() or def.uses_magazine():
+		return false
+	return not def.infinite_reserve and not arsenal.ammo().has(def.ammo_type, def.cost_per_use)
 
 
 ## Tells both models what is fitted to the weapon in hand, when that changes.

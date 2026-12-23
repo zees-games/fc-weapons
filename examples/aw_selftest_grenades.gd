@@ -82,6 +82,46 @@ func _grenades() -> void:
 	_end()
 
 
+## Every thrown weapon with none left leaves both hands empty, and draws again with one back.
+func _spent_grenades() -> void:
+	_begin("spent grenades are not drawn")
+	AwPackSource.register(&"aw_selftest", AwSpawnProvider, Callable(AwSpawnProvider, &"weapon_defs"))
+	var rig := AwWeaponRig.new()
+	var cat := GSWeaponCatalogue.new()
+	for def in AwWeaponPack.weapons(AwWeaponDamage.table(), AwSpawnProvider.id_prefix):
+		cat.add(def)
+	rig.catalogue = cat
+	add_child(rig)
+	var ok := rig.setup().ok
+	_check("the rig sets up", ok)
+	if ok:
+		rig._view = AwViewModel.new()
+		rig._world = AwWorldModel.new()
+		rig.add_child(rig._view)
+		rig.add_child(rig._world)
+		var tick := 0
+		for id: StringName in cat.ids():
+			var def := cat.get_def(id)
+			if AwWeaponIds.TAG_THROWN not in def.tags or not def.uses_ammo():
+				continue
+			var _given := rig.give(def.id)
+			rig.arsenal.equip(def.slot)
+			var seen: Array[bool] = []
+			for count: int in [1, 0, 1]:
+				rig.arsenal.ammo().set_count(def.ammo_type, count)
+				tick += 1
+				rig._update_presentation(tick)
+				await get_tree().process_frame
+				for model: Node3D in [rig._view, rig._world]:
+					var drawn: Node3D = model.get("_weapon")
+					seen.append(drawn != null and drawn.visible)
+			_check("%s is drawn with one, not with none, again with one (%s)" % [def.id, str(seen)],
+				seen == ([true, true, false, false, true, true] as Array[bool]))
+	rig.queue_free()
+	AwPackSource.unregister(&"aw_selftest")
+	_end()
+
+
 ## A dropped grenade rebounds as high as sv_grenade_bounce says; sv_grenade_damping drags it; a sticky still sticks.
 func _grenade_bounce(defs: Array[GSWeaponDef], floor_y: Callable) -> void:
 	var throw := func(id: StringName, vel: Vector3, r: GSGrenadeRules) -> GSGrenade:

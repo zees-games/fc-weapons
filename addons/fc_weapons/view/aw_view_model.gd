@@ -412,7 +412,7 @@ func advance(delta: float) -> void:
 	_animated.visible = scope_body_active() or not (scoped or scope_picture_up())
 	# A thrown weapon is gone from the hand from its release until the next, pin back in, is taken up from below.
 	if _weapon != null and _art != null and _art.pose == AwWeaponArtTable.POSE_THROWN:
-		_pin.follow(_weapon, not _pose.thrown_out(), delta)
+		_pin.follow(_weapon, not (_spent or _pose.thrown_out()), delta)
 	# Not while a fitted optic replaced the scope: an update shows the baked lens and eyecup again at the hip.
 	if _scope_glass != null and not _own_scope_off:
 		ScopeGlass.update(_scope_glass, get_parent() as Camera3D, scope_zoom_scale(), _animated.visible and is_visible_in_tree() and not scope_body_active(), _aim_fraction)

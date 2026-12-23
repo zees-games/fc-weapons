@@ -64,6 +64,15 @@ func set_rounds_in(rounds: int) -> void:
 	_show_loaded_round()
 
 
+## Whether the thrown weapon in hand has none left.
+var _spent := false
+
+
+## A thrown weapon with none left is not drawn. The rig says so every tick; the grenade pin's follow hides and shows it.
+func set_spent(spent: bool) -> void:
+	_spent = spent
+
+
 ## The loaded round on the gun in hand, or null. Looked up again after a switch: a gun kept from an earlier equip comes
 ## back whole with its round, its stages (and so [method _build_loaded_round]) not run again.
 func loaded_round() -> Node3D:

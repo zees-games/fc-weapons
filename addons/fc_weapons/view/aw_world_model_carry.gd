@@ -386,7 +386,18 @@ func _send_support(_on: bool) -> void:
 		person.call(&"set_support_grip", Vector3.INF)
 
 
+var _spent := false
+
+
+## A thrown weapon with none left: the hand stays empty whatever its action says.
+func set_spent(spent: bool) -> void:
+	if spent or _spent:
+		_spent = spent
+		_show_in_hand(not spent)
+
+
 func _show_in_hand(shown: bool) -> void:
+	shown = shown and not _spent
 	if _weapon != null and _weapon.visible != shown:
 		_weapon.visible = shown
 	for part in _attachments:
