@@ -13,6 +13,9 @@ const NO_SIGHTS := ["minigun"]
 ## The front sight is seen when the first thing met by a ray within this many degrees of the centre is at its depth.
 const FRONT_WITHIN := 0.6
 const FRONT_DEPTH := 0.03
+## The meshes are cast at this many times their size: the engine's ray test takes a triangle of a few square millimetres for one that is
+## parallel to the ray and misses it, and a front blade is made of those.
+const CAST_SCALE := 100.0
 
 var _checks := 0
 var _failures := 0
@@ -63,8 +66,9 @@ func _ready() -> void:
 				how = "irons %.3f deg%s" % [worst, " built" if view._sight != null and view._sight.name != &"OwnSight" else " own"]
 				if worst > LINE_OFF:
 					off.append("%s: %.2f deg off the screen centre" % [short, worst])
-				if not _front_seen(view, -(points.front as Vector3).z):
-					unseen.append("%s: nothing seen at the front sight's depth %.3f" % [short, -(points.front as Vector3).z])
+				var hider := _front_hider(view, -(points.front as Vector3).z)
+				if not hider.is_empty():
+					unseen.append("%s: front sight at depth %.3f is behind %s" % [short, -(points.front as Vector3).z, hider])
 		print("    %s: %s" % [short, how])
 		view.free()
 	_check("every weapon was equipped (%d)" % guns, guns >= 25)
@@ -77,31 +81,42 @@ func _ready() -> void:
 	get_tree().quit(0 if _failures == 0 else 1)
 
 
-## Whether the eye sees the gun itself at [param depth] beside the screen centre: a front sight that is missing, off to a side or
-## hidden behind the body leaves the aimed picture with nothing to aim by.
-static func _front_seen(view: AwViewModel, depth: float) -> bool:
+## Empty when the eye sees the gun itself at [param depth] beside the screen centre, else what it meets instead: a front sight that is
+## missing, off to a side or hidden behind the body or a hand leaves the aimed picture with nothing to aim by.
+static func _front_hider(view: AwViewModel, depth: float) -> String:
 	var to_view: Transform3D = view._animated.transform * view._aim_node.transform * view._holder.transform
 	var holder_inv: Transform3D = view._holder.global_transform.affine_inverse()
 	var tris: Array[TriangleMesh] = []
 	var xfs: Array[Transform3D] = []
+	var names := PackedStringArray()
 	for mi: MeshInstance3D in view._holder.find_children("*", "MeshInstance3D", true, false):
-		var tm: TriangleMesh = mi.mesh.generate_triangle_mesh() if mi.mesh != null and mi.is_visible_in_tree() else null
-		if tm != null:
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		var faces := Transform3D(Basis.from_scale(Vector3.ONE * CAST_SCALE), Vector3.ZERO) * mi.mesh.get_faces()
+		var tm := TriangleMesh.new()
+		if tm.create_from_faces(faces):
 			tris.append(tm)
-			xfs.append(to_view * (holder_inv * mi.global_transform))
+			xfs.append(to_view * (holder_inv * mi.global_transform) * Transform3D(Basis.from_scale(Vector3.ONE / CAST_SCALE), Vector3.ZERO))
+			names.append(mi.name)
+	var met := PackedStringArray()
 	for step in 13:
 		var down := FRONT_WITHIN * step / 12.0
 		for side: float in [0.0, -0.1, 0.1]:
 			var dir := Vector3(tan(deg_to_rad(side)), -tan(deg_to_rad(down)), -1.0).normalized()
 			var first := INF
+			var by := "nothing"
 			for j in tris.size():
 				var inv := xfs[j].affine_inverse()
 				var hit := tris[j].intersect_ray(inv * Vector3.ZERO, inv.basis * dir)
-				if not hit.is_empty():
-					first = minf(first, -(xfs[j] * (hit.position as Vector3)).z)
+				var deep := INF if hit.is_empty() else -(xfs[j] * (hit.position as Vector3)).z
+				if deep < first:
+					first = deep
+					by = "%s at %.3f" % [names[j], deep]
 			if absf(first - depth) <= FRONT_DEPTH:
-				return true
-	return false
+				return ""
+			if by not in met:
+				met.append(by)
+	return ", ".join(met.slice(0, 6))
 
 
 ## The names of the collimated-sight pieces drawn now.
