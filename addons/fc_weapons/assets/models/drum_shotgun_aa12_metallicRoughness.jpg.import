@@ -2,20 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dnrb14x1vjc4g"
-path.s3tc="res://.godot/imported/drum_shotgun_aa12_steel_normal.jpg-22e341ef27c5658dbebb1054f22cb508.s3tc.ctex"
+path.s3tc="res://.godot/imported/drum_shotgun_aa12_metallicRoughness.jpg-26ed8fdf7711009d8b8ffd685e3d2648.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "c8469b83e1c5f7171e0084411dd71768"
+"md5": "0ad195fadff64eaa22cf51c4d4cfb00e"
 }
 
 [deps]
 
-source_file="res://addons/fc_weapons/assets/models/drum_shotgun_aa12_steel_normal.jpg"
-dest_files=["res://.godot/imported/drum_shotgun_aa12_steel_normal.jpg-22e341ef27c5658dbebb1054f22cb508.s3tc.ctex"]
+source_file="res://addons/fc_weapons/assets/models/drum_shotgun_aa12_metallicRoughness.jpg"
+dest_files=["res://.godot/imported/drum_shotgun_aa12_metallicRoughness.jpg-26ed8fdf7711009d8b8ffd685e3d2648.s3tc.ctex"]
 
 [params]
 
@@ -25,7 +24,7 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=1
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

@@ -2,20 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bnabak5nny0tv"
-path.s3tc="res://.godot/imported/drum_shotgun_aa12_receiver_baseColor.jpg-6dee3f7ce7344f0c266423d09f2d4dd3.s3tc.ctex"
+path.s3tc="res://.godot/imported/drum_shotgun_aa12_normal.jpg-6542c46dc81cf0b53ba53df440177116.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "280d0a1834d68b5033722344c82e2e4d"
+"md5": "7d2c0606f2ca3ae3c6f019de5d5d669c"
 }
 
 [deps]
 
-source_file="res://addons/fc_weapons/assets/models/drum_shotgun_aa12_receiver_baseColor.jpg"
-dest_files=["res://.godot/imported/drum_shotgun_aa12_receiver_baseColor.jpg-6dee3f7ce7344f0c266423d09f2d4dd3.s3tc.ctex"]
+source_file="res://addons/fc_weapons/assets/models/drum_shotgun_aa12_normal.jpg"
+dest_files=["res://.godot/imported/drum_shotgun_aa12_normal.jpg-6542c46dc81cf0b53ba53df440177116.s3tc.ctex"]
 
 [params]
 
@@ -25,7 +24,7 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

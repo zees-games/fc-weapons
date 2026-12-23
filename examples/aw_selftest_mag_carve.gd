@@ -91,6 +91,8 @@ func _guns_uncut() -> void:
 	suite.add_child(view)
 	var cut: Array[String] = []
 	var carved: Array[String] = []
+	var off_tone: Array[String] = []
+	var toned := 0
 	for role: StringName in AwWeaponArt.weapon_rows(""):
 		var row: Dictionary = AwWeaponArt.weapon_rows("")[role]
 		if str(row.get("motion", "")) != "gun":
@@ -99,7 +101,12 @@ func _guns_uncut() -> void:
 		AwArtDress.apply(art, row)
 		view.equip(art)
 		var mag := view._carved as MeshInstance3D
-		if mag == null or not MagCarve.takes_whole(art.model_path):
+		if mag == null:
+			continue
+		toned += 1
+		if not _wears_the_guns_tone(mag, mag.get_meta(&"source") as MeshInstance3D):
+			off_tone.append(String(role))
+		if not MagCarve.takes_whole(art.model_path):
 			continue
 		carved.append(String(role))
 		var gun := _corners((mag.get_meta(&"source") as MeshInstance3D).mesh)
@@ -109,7 +116,22 @@ func _guns_uncut() -> void:
 		if shared > 0:
 			cut.append("%s %d" % [role, shared])
 	suite._check("the magazine lifts out of %s without cutting them (shared corners: %s)" % [carved, cut], not carved.is_empty() and cut.is_empty())
+	suite._check("a carved magazine keeps its gun's own tint (%d measured; tinted again: %s)" % [toned, off_tone], toned > 0 and off_tone.is_empty())
 	view.free()
+
+
+## Every named material on [param mag] has the base colour the gun it was cut from draws that material in.
+static func _wears_the_guns_tone(mag: MeshInstance3D, gun: MeshInstance3D) -> bool:
+	var colours: Dictionary[String, Color] = {}
+	for s in gun.mesh.get_surface_count():
+		var worn := gun.get_active_material(s) as BaseMaterial3D
+		if worn != null:
+			colours[worn.resource_name] = worn.albedo_color
+	for s in mag.mesh.get_surface_count():
+		var cut := mag.get_active_material(s) as BaseMaterial3D
+		if cut != null and colours.has(cut.resource_name) and not cut.albedo_color.is_equal_approx(colours[cut.resource_name]):
+			return false
+	return true
 
 
 static func _corners(mesh: Mesh) -> Dictionary[Vector3i, bool]:
