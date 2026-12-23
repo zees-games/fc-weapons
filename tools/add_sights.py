@@ -322,7 +322,8 @@ def footprint(shape):
     return None, []
 
 
-def add_parts(j, bin_, parts, T, name):
+def add_parts(j, bin_, parts, T, name, seated=True):
+    """[param seated] false for a part that hangs under the model, which has no top to stand on."""
     mi = len(j['materials'])
     j['materials'].append({'name': 'sight_metal', 'pbrMetallicRoughness': {'baseColorFactor': [0.035, 0.035, 0.04, 1.0], 'metallicFactor': 0.3, 'roughnessFactor': 0.75}})
     if any(p.startswith('front_bead') for p, _ in parts):
@@ -330,7 +331,7 @@ def add_parts(j, bin_, parts, T, name):
                                'pbrMetallicRoughness': {'baseColorFactor': [0.86, 0.64, 0.28, 1.0], 'metallicFactor': 1.0, 'roughnessFactor': 0.3}})
     for pname, shape in parts:
         y0, feet = footprint(shape)
-        for x, z in feet:
+        for x, z in feet if seated else []:
             top = top_at(T, x, z)
             if top is None or y0 > top + 0.0005:
                 sys.exit('%s: %s floats at (%.4f, %.4f): bottom %.4f, model top %s' % (name, pname, x, z, y0, top))
