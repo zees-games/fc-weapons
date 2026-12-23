@@ -30,14 +30,15 @@ static func describe_lines(view: Node3D) -> PackedStringArray:
 	return out
 
 
-## The visible `rear_ring` nodes under [param root].
+## The visible `rear_ring` and `rear_base` nodes under [param root]: a base left at the hip without its ring is a stray block on the rail.
 static func find_rear_rings(root: Node) -> Array[Node3D]:
 	var out: Array[Node3D] = []
 	if root == null:
 		return out
-	for node in root.find_children("rear_ring*", "Node3D", true, false):
-		if (node as Node3D).visible:
-			out.append(node)
+	for pattern: String in ["rear_ring*", "rear_base*"]:
+		for node in root.find_children(pattern, "Node3D", true, false):
+			if (node as Node3D).visible:
+				out.append(node)
 	return out
 
 

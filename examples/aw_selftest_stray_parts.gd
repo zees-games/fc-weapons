@@ -35,6 +35,28 @@ func run() -> void:
 	suite._check("every shown view-model mesh sits within %.2f m of its weapon (%d weapons; apart: %s)" % [
 		GAP, measured, ", ".join(stray)], measured >= AwWeaponArt.WEAPONS.size() - 1 and stray.is_empty())
 	suite._end()
+	await _rear_sight(arts[&"carbine"])
+
+
+## The carbine's added rear sight is a base and a ring: both hide at the hip and both show aimed.
+func _rear_sight(art: AwWeaponVisual) -> void:
+	suite._begin("the carbine's rear sight base hides at the hip with its ring")
+	var view := AwViewModel.new()
+	view.show_arms = false
+	suite.add_child(view)
+	view.equip(art)
+	for _i in SETTLE:
+		view.advance(STEP)
+	var parts: Array[Node] = view.find_children("rear_base*", "Node3D", true, false)
+	parts.append_array(view.find_children("rear_ring*", "Node3D", true, false))
+	var shown := func() -> int:
+		return parts.filter(func(n: Node) -> bool: return (n as Node3D).visible).size()
+	suite._check("hip: neither rear part is drawn (%d of %d)" % [shown.call(), parts.size()], parts.size() == 2 and shown.call() == 0)
+	view.aim(true)
+	for _i in SETTLE * 3:
+		view.advance(STEP)
+	suite._check("aimed: both are drawn (%d of %d)" % [shown.call(), parts.size()], shown.call() == 2)
+	view.queue_free()
 
 
 ## Each shown mesh under the view of [param art] whose camera-space box is more than [constant GAP] from the weapon's.
