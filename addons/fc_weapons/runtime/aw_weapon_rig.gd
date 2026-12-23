@@ -612,7 +612,8 @@ func _charge_fraction(tick: int, def: GSWeaponDef) -> float:
 func _strain_fraction(tick: int, def: GSWeaponDef) -> float:
 	if _charge_started < 0 or def == null or not def.is_charged():
 		return 0.0
-	var hold := arsenal.max_hold_ticks(def)
+	# By name: gs-weapon older than API 93 has no max hold, and a direct call stops every script here compiling.
+	var hold: int = arsenal.call(&"max_hold_ticks", def) if arsenal.has_method(&"max_hold_ticks") else 0
 	if hold <= 0:
 		return arsenal.charge_for(def, tick - _charge_started)
 	return clampf(float(tick - _charge_started) / float(hold), 0.0, 1.0)
