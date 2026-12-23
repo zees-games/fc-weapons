@@ -68,6 +68,7 @@ func _scope_checks() -> void:
 	_scope_body()
 	_scope_align()
 	preload("aw_selftest_ads_axis.gd").new(self).run()
+	preload("aw_selftest_muzzle_axis.gd").new(self).run()
 	preload("aw_selftest_scope_seat.gd").new(self).run()
 	_scope_glass()
 	preload("aw_selftest_reload.gd").new(self).cues()
