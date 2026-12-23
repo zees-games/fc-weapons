@@ -4,6 +4,9 @@ extends SceneTree
 ## middle of the aimed frame at 1080p, pixel for pixel, to judge the reticle and the glass.
 ## `reload` draws one row per attachment, six moments of a reload from an empty magazine: a part must stay on the gun in all of them.
 ## tools/render_attach_pairs.sh <out_dir under the project> [gun...]
+## tools/render_attach_pairs.sh <out_dir under the project> [gun...] [bg=RRGGBB] [only=<attachment>]
+## `bg=` paints the backdrop (a reticle is judged against white and black); `only=` draws just the bare gun and that attachment,
+## for the `sight` view alone, and keeps guns that take nothing (their built-in sight).
 
 const COLS := 6
 const CELL := Vector2i(400, 225)
@@ -17,13 +20,21 @@ func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
 	var out := ProjectSettings.globalize_path("res://" + a[0])
 	DirAccess.make_dir_recursive_absolute(out)
-	var wanted: Array = a.slice(1)
+	var opts := {"bg": "8cadd1", "only": ""}
+	var wanted: Array = []
+	for arg in a.slice(1):
+		var kv := arg.split("=")
+		if kv.size() == 2 and opts.has(kv[0]):
+			opts[kv[0]] = kv[1]
+		else:
+			wanted.append(arg)
+	var only := StringName(String(opts.only))
 	await process_frame
 	root.size = CELL * 2
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
 	env.environment.background_mode = Environment.BG_COLOR
-	env.environment.background_color = Color(0.55, 0.68, 0.82)
+	env.environment.background_color = Color.html(opts.bg)
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.environment.ambient_light_color = Color(0.75, 0.75, 0.8)
 	root.add_child(env)
@@ -40,11 +51,12 @@ func _initialize() -> void:
 		var choices := cat.choices_for(def)
 		for mount: StringName in choices:
 			for id: StringName in choices[mount]:
-				picks.append([mount, id])
-		if picks.size() == 1 and not wanted.has(String(def.id)):
+				if only == &"" or id == only:
+					picks.append([mount, id])
+		if picks.size() == 1 and only == &"" and not wanted.has(String(def.id)):
 			continue
 		var lines := ceili(float(picks.size()) / COLS)
-		for mode in ["side", "fp", "ads", "sight"]:
+		for mode in (["sight"] if only != &"" else ["side", "fp", "ads", "sight"]):
 			var sheet := Image.create(CELL.x * COLS, CELL.y * lines, false, Image.FORMAT_RGB8)
 			for i in picks.size():
 				var fit := GSWeaponFitting.make(def.id)

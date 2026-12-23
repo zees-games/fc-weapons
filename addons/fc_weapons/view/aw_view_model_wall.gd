@@ -120,15 +120,18 @@ var _pull: float = 1.0
 
 ## The pull as drawn: [member _pull], faded out over the aim of a grown scope body.
 var _pull_drawn: float = 1.0
+## The scope body's growth of the gun about the eye at the current aim (1 = not grown).
+var _grown: float = 1.0
 
 ## False until the first pull after the gun was drawn: that one takes the target at once, so a gun drawn beside a wall starts
 ## already pulled instead of closing on it over the first frames (a 0.03 m jump at the start of the launcher's walk clip).
 var _pull_primed: bool = false
 
 
-## The drawn gun's pull toward the eye now (1 = not pulled).
+## The drawn gun's size over its own now, both about the eye (so the picture is unchanged): the pull toward the eye,
+## and at aim the scope body's growth (1 = neither).
 func world_pull_share() -> float:
-	return _pull_drawn
+	return _pull_drawn * (_grown if _aim_fraction > 0.0 else 1.0)
 
 
 ## Probes the drawn gun as posed and pulls it toward the eye out of the world it reaches into. True while it is still in the world after the pull.

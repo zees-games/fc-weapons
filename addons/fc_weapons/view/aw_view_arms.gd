@@ -419,6 +419,12 @@ func has_arms() -> bool:
 	return _left != null or _right != null
 
 
+## The arms' own share of the world pull: none. The hands are put back after the gun is pulled, so whoever
+## scales a drawn size by the view's [code]world_pull_share[/code] must not scale the arms by it.
+func world_pull_share() -> float:
+	return 1.0
+
+
 ## The glove now worn: [member glove_color], or the light one when the held gun [param weapon] is as dark as it.
 func fit_glove_to(weapon: Node) -> Color:
 	var glove := glove_color

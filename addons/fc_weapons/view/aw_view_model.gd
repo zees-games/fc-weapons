@@ -491,6 +491,7 @@ func _apply_aim(f: float) -> void:
 
 	var ocular := _scope_ocular() if scope_body_active() else _NO_OCULAR
 	var grow := 1.0 if ocular.is_empty() else _scope_body_growth(float(ocular[1]))
+	_grown = lerpf(1.0, grow, f)
 	# The scope body view: the eye is where the camera is, in this rig's space (GSViewLens pulls the rig along z).
 	var eye := Vector3(0.0, 0.0, -position.z)
 	var sight := _aim_target() if ocular.is_empty() else _scope_body_target(ocular[0], eye, grow)
@@ -501,8 +502,7 @@ func _apply_aim(f: float) -> void:
 	if not ocular.is_empty():
 		now.origin = scope_body_origin(now, hip, sight, ocular[0], eye, f)
 		# Grown about the eye the gun looks the same, only nearer: the ocular ends past the near plane, filling the lens circle.
-		var m := lerpf(1.0, grow, f)
-		now = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * m), eye - eye * m) * now
+		now = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * _grown), eye - eye * _grown) * now
 	elif _art.aim_arc > 0.0:
 		now.origin.z -= _art.aim_arc * sin(PI * f)
 	_aim_node.transform = now * hip.affine_inverse()

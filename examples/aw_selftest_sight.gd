@@ -57,7 +57,7 @@ func _scope_body() -> void:
 	_check("body: the ocular is centred at the eye relief", Vector2(eye_space.x, eye_space.y).length() < 0.01 and absf(eye_space.z + view.scope_body_relief) < 0.01)
 	view._pull = 0.6
 	view._process(0.02)
-	_check("body: the world pull never shrinks the grown scope (a pinhole lens)", is_equal_approx(view.world_pull_share(), 1.0))
+	_check("body: the world pull never shrinks the grown scope (a pinhole lens); the view reports its growth", is_equal_approx(view._pull_drawn, 1.0) and view.world_pull_share() > 1.5 and is_equal_approx(view.world_pull_share(), view._aim_node.transform.basis.get_scale().x))
 	var overlay := AwScopeOverlay.new()
 	add_child(overlay)
 	overlay.bind_camera(camera)

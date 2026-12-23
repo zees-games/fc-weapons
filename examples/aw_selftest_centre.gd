@@ -31,6 +31,7 @@ func run() -> void:
 	var measured := 0
 	var measured_scoped := 0
 	var armed := 0
+	var unpulled := 0
 	for role: StringName in AwWeaponArt.WEAPONS:
 		var row := AwWeaponArt.row_of(role)
 		if str(row.get("motion", "")) != "gun" or not arts.has(role):
@@ -47,10 +48,12 @@ func run() -> void:
 		measured += 1
 		measured_scoped += 1 if scoped else 0
 		armed += 1 if view._arms != null and not view._arms.find_children("*", "MeshInstance3D", true, false).is_empty() else 0
+		unpulled += 1 if view._arms != null and is_equal_approx(view._arms.world_pull_share(), 1.0) else 0
 		if not bad.is_empty():
 			covered.append("%s: %s" % [role, " ".join(bad)])
 		view.free()
 	camera.queue_free()
+	suite._check("the arms report no world pull of their own (%d of %d with arms)" % [unpulled, armed], armed > 0 and unpulled == armed)
 	suite._check("aimed, only sight parts or the sights' own depth lie within %.0f degrees of the centre (%d measured, %d scoped, %d with arms; covered: %s)" % [
 		WIDE, measured, measured_scoped, armed, "; ".join(covered)], measured >= 8 and measured_scoped >= 2 and armed >= 8 and covered.is_empty())
 	suite._end()
