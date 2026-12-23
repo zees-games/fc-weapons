@@ -65,6 +65,9 @@ var _belt: Node3D = null
 ## Never built on the web (see [method AwViewOverlay.supported]): there a stencil pass draws the hidden part instead.
 @export var wall_overlay: bool = true
 
+## The group every view model's key and fill are in.
+const VIEW_LIGHT_GROUP := &"aw_view_light"
+
 @export_group("Light")
 
 ## The energy of the view model's own key light, which turns with the camera and lights only the view model. 0 builds none.
@@ -209,11 +212,14 @@ func _build_light() -> void:
 		_fill.light_specular = 0.2
 		_fill.rotation_degrees = view_fill_rotation
 		add_child(_fill)
+		_fill.add_to_group(VIEW_LIGHT_GROUP)
+	_light.add_to_group(VIEW_LIGHT_GROUP)
 	_keep_world_lights_off_view.call_deferred()
 
 
 ## The world's suns light every layer by default, so the gun went silver or near-black as the camera turned.
-## Takes the view layer out of their cull masks so the view light alone lights the view model.
+## Takes the view layer out of their cull masks so view lights alone light the view model. Another view model's lights (a
+## game's spare hands for a kill view) are not the world's: clearing them left every gun but the last-built one on ambient.
 func _keep_world_lights_off_view() -> void:
 	if not is_inside_tree():
 		return
@@ -221,7 +227,7 @@ func _keep_world_lights_off_view() -> void:
 	var stack: Array[Node] = [get_tree().root]  # perf-lint: allow all a once-per-viewmodel walk of the tree
 	while not stack.is_empty():
 		var n: Node = stack.pop_back()
-		if n is DirectionalLight3D and n != _light and n != _fill and (n.light_cull_mask & bit) != 0:
+		if n is DirectionalLight3D and not n.is_in_group(VIEW_LIGHT_GROUP) and (n.light_cull_mask & bit) != 0:
 			n.light_cull_mask &= ~bit
 		stack.append_array(n.get_children())
 

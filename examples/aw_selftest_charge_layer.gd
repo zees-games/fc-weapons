@@ -243,6 +243,24 @@ func _light_on_gun(view: Node) -> void:
 	suite._check("the view model's fill light faces the eye, lights the view layer only and stays under the key (along %.2f)" % along,
 		fill != null and key != null and fill.light_cull_mask == want and along > 0.9
 		and fill.light_energy > 0.0 and fill.light_energy < key.light_energy)
+	_spare_keeps_lights(view, key, fill, want)
+
+
+## A second view model (a game's spare hands) takes the world's suns off the view layer, and must leave the first one's
+## key and fill alone: it took them too, and every gun but the last-built one was drawn by the map's blue ambient only.
+func _spare_keeps_lights(view: Node, key: DirectionalLight3D, fill: DirectionalLight3D, want: int) -> void:
+	var sun := DirectionalLight3D.new()
+	suite.add_child(sun)
+	var spare := AwViewModel.new()
+	spare.show_arms = false
+	view.get_parent().add_child(spare)
+	spare.call("_keep_world_lights_off_view")
+	suite._check("a second view model keeps the first one's key and fill (masks %d, %d) and takes the view layer off the sun" % [
+			key.light_cull_mask if key != null else -1, fill.light_cull_mask if fill != null else -1],
+		key != null and fill != null and key.light_cull_mask == want and fill.light_cull_mask == want
+		and (sun.light_cull_mask & want) == 0)
+	spare.free()
+	sun.free()
 
 
 ## The game sets charge_rifle's sound class to &"rail" (AwWeaponPack.SOUND_CLASSES), not &"charge". Both names must draw
