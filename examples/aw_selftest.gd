@@ -7,7 +7,7 @@ extends "aw_selftest_sight.gd"
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
 const Highest := preload("aw_selftest_highest.gd")
-const CHECKS := 1368
+const CHECKS := 1376
 ## On top of CHECKS, the ones that need gs-sim's GSSimWorldSettled (a held gun at rest); CI has no gs-sim.
 const SETTLED_CHECKS := 3
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
@@ -71,6 +71,7 @@ func _scope_checks() -> void:
 	preload("aw_selftest_muzzle_axis.gd").new(self).run()
 	preload("aw_selftest_scope_seat.gd").new(self).run()
 	_scope_glass()
+	preload("aw_selftest_scope_shade.gd").new(self).run()
 	preload("aw_selftest_reload.gd").new(self).cues()
 	preload("aw_selftest_reload.gd").new(self).case_sizes()
 	preload("aw_selftest_reload.gd").new(self).drop_charge()

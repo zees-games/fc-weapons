@@ -20,6 +20,13 @@ var motion := Vector2.ZERO
 ## hip, too small to read the zoomed picture in, so the lens is drawn at least this big around the same centre.
 @export_range(0.0, 0.5) var body_min_radius := 0.13
 
+## How dark the world outside a lens-view scope goes at full aim (0 leaves it clear), so the scope reads as looked through
+## and not as a small disc on an open screen. A style may set it per gun.
+@export_range(0.0, 1.0) var shade := 0.7
+
+## Where the shade is full, in lens radii, round a scope body: it starts at the lens and leaves the housing readable.
+const BODY_SHADE_REACH := 2.0
+
 ## The view whose scope is drawn as its body (AwViewModel.scope_ocular_points), or null for the flat lens.
 var _body_view: Object = null
 
@@ -65,9 +72,12 @@ func _sync_lens() -> void:
 func _draw() -> void:
 	var body := _body_lens() if mode == 1 else {}
 	if not body.is_empty():
+		_draw_shade(body["centre"], body["radius"], BODY_SHADE_REACH)
 		_draw_lens_at(body["centre"], body["radius"])
 		return
 	var shift := motion * minf(size.x, size.y) * 0.5 * lens_scale * (lens_circle if mode == 1 else circle)
+	if mode == 1:
+		_draw_shade(size * 0.5 + shift, minf(size.x, size.y) * lens_circle * 0.5 * lens_scale, 1.0)
 	if shift.is_zero_approx() or fraction <= 0.0 or clear >= 1.0:
 		super._draw()
 		return
@@ -78,6 +88,37 @@ func _draw() -> void:
 	draw_set_transform(shift)
 	super._draw()
 	draw_set_transform(Vector2.ZERO)
+
+
+## The [member shade] outside the lens at [param centre]: from clear (body, [param reach] above 1) or full (flat lens,
+## reach 1) at [param radius] out to every corner of the screen.
+func _draw_shade(centre: Vector2, radius: float, reach: float) -> void:
+	var alpha := shade * _shown()
+	if alpha <= 0.0 or radius <= 0.5:
+		return
+	var mesh := shade_mesh(centre, radius, reach, size, alpha)
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), mesh["indices"], mesh["points"], mesh["colors"])
+
+
+## The shade's triangles, {points, colors, indices}: a ramp ring from [param radius] to [param reach] radii and a solid
+## ring from there past the far corner of a [param screen]-sized overlay.
+static func shade_mesh(centre: Vector2, radius: float, reach: float, screen: Vector2, alpha: float) -> Dictionary:
+	const STEPS := 96
+	var mid := radius * maxf(reach, 1.0)
+	var far := maxf(mid, screen.length()) * 1.1
+	var inner_alpha := alpha if reach <= 1.0 else 0.0
+	var points := PackedVector2Array()
+	var colors := PackedColorArray()
+	var indices := PackedInt32Array()
+	for i in STEPS:
+		var dir := Vector2.from_angle(TAU * float(i) / float(STEPS))
+		points.append_array([centre + dir * radius, centre + dir * mid, centre + dir * far])
+		colors.append_array([Color(0.0, 0.0, 0.0, inner_alpha), Color(0.0, 0.0, 0.0, alpha), Color(0.0, 0.0, 0.0, alpha)])
+		var a := i * 3
+		var b := ((i + 1) % STEPS) * 3
+		for ring in 2:
+			indices.append_array([a + ring, a + ring + 1, b + ring + 1, a + ring, b + ring + 1, b + ring])
+	return {"points": points, "colors": colors, "indices": indices}
 
 
 ## The share of the main camera's [param fov] (vertical degrees) the lens camera takes so a lens

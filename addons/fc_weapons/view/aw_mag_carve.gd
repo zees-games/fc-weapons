@@ -13,7 +13,6 @@ const MIN_TRIANGLES := 12
 ## measured from the well by the first person view. An empty array means the mesh holds no magazine to take out.
 const BOXES := {
 	"machine_pistol.glb": [-0.0098, -0.175, -0.0555, 0.12, 0.036, -0.0095],
-	"marksman.glb": [-0.12, -0.04, -0.232, 0.12, 0.04, -0.148],
 	"sniper_ph.glb": [-0.12, -0.01, -0.17, 0.12, 0.045, -0.09],
 	"lmg.glb": [],
 }

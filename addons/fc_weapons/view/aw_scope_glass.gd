@@ -120,6 +120,12 @@ static func live_at(aim: float) -> bool:
 	return aim >= live_from
 
 
+## Whether the glass is seen: with the gun drawn, and in the scope body view only until the HUD's lens is fully in ([param surround],
+## AwViewModel.scope_fraction, 1). Without it the raise looked into the model's opaque baked scope: a dark tunnel, not a scope.
+static func shown_with(drawn: bool, body: bool, surround: float) -> bool:
+	return drawn and not (body and surround >= 1.0)
+
+
 ## The lens picture's side (pixels) for a lens [param pixels] wide on screen: rounded up to [constant RESOLUTION_STEP], within
 ## [constant MIN_RESOLUTION] and [constant RESOLUTION].
 static func side_for(pixels: float) -> int:

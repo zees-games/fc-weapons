@@ -502,6 +502,15 @@ func _reload_bolt(rows: Dictionary) -> void:
 		model.free()
 	suite._check("the rifle's bolt node (%s, %s) is drawn back with the charge and home at both ends (peak %.2f, start %.2f, end %.2f, uncharged %.2f)" % [rifle.bolt_node, has_bolt, peak, start_back, end_back, still_peak],
 		has_bolt and rifle.bolt_travel > 0.0 and peak > 0.95 and start_back == 0.0 and end_back == 0.0 and still_peak == 0.0)
+	# A magazine with its own surface is a node, never a box carved out of the stock round it.
+	for id: StringName in [&"bullpup", &"marksman"]:
+		var gun := AwWeaponVisual.make(id)
+		AwArtDress.apply(gun, rows[id])
+		var body := AwModelCache.instantiate(gun.model_path) if ResourceLoader.exists(gun.model_path) else null
+		var own := body != null and body.find_child(String(gun.hide_during_reload), true, false) is MeshInstance3D
+		if body != null:
+			body.free()
+		suite._check("%s's reload takes out the model's own magazine node" % id, own)
 
 
 ## The sniper's empty reload feeds round by round: the support hand travels up the receiver's side to the port, never above the

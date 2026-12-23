@@ -108,7 +108,7 @@ func _guns_uncut() -> void:
 			shared += int(gun.has(at))
 		if shared > 0:
 			cut.append("%s %d" % [role, shared])
-	suite._check("the magazine lifts out of %s without cutting them (shared corners: %s)" % [carved, cut], carved.size() >= 2 and cut.is_empty())
+	suite._check("the magazine lifts out of %s without cutting them (shared corners: %s)" % [carved, cut], not carved.is_empty() and cut.is_empty())
 	view.free()
 
 

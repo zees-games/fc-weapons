@@ -784,6 +784,9 @@ func _scope_glass() -> void:
 	_check("every baked lens part is hidden and the rest stays", hidden == Glass.BAKED.size() and other.visible)
 	model.free()
 	_check("the lens is not live at the hip, live once raised past live_from", not Glass.live_at(0.0) and Glass.live_at(1.0) and Glass.live_at(Glass.live_from))
+	_check("scope body: the glass is see-through while the scope comes up, and leaves once the HUD lens is in",
+		Glass.shown_with(true, true, 0.0) and Glass.shown_with(true, true, 0.9) and not Glass.shown_with(true, true, 1.0))
+	_check("the glass follows the drawn gun without a scope body", Glass.shown_with(true, false, 1.0) and not Glass.shown_with(false, false, 0.0))
 	_check("the lens picture fits the lens on screen (%d %d %d)" % [Glass.side_for(10.0), Glass.side_for(200.0), Glass.side_for(4000.0)],
 		Glass.side_for(10.0) == Glass.MIN_RESOLUTION and Glass.side_for(200.0) == 256 and Glass.side_for(4000.0) == Glass.RESOLUTION)
 	var camera := Camera3D.new()

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Scope clips for the visual judge: a scoped gun at the hip, aimed, and zoomed through both levels, with landmarks (pillars at 8, 25 and 80 m, a fence, ground) so the lens shows what is behind it.
-## One PNG per frame under <out>/<gun>/<clip>/, which tools/render_scope_clip.sh turns into <out>/<gun>/<clip>.mp4. Args: out dir under the project; gun id (default sniper).
+## One PNG per frame under <out>/<gun>/<clip>/, which tools/render_scope_clip.sh turns into <out>/<gun>/<clip>.mp4. Args: out dir under the project; gun id or comma-separated ids (default sniper); clip names (default all).
 ## Clips: hip_idle (lens see-through with sway), aim_in, zoom_cycle (both levels, back to the widest), lower.
 const W := 960
 const H := 540
@@ -13,12 +13,14 @@ var _dir := ""
 var _failed := 0
 ## The least share of the frame outside the lens ring the gun must cover at full aim with the scope body on.
 const GUN_SHARE_MIN := 0.02
+## The most the lens may sit off the screen's centre at full aim, in pixels: the ocular is on the sight line.
+const LENS_OFF_MAX := 12.0
 
 
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
 	var out := ProjectSettings.globalize_path("res://" + a[0])
-	var id := StringName(a[1] if a.size() > 1 else "sniper")
+	var guns := (a[1] if a.size() > 1 else "sniper").split(",")
 	root.size = Vector2i(W, H)
 	_world()
 	_cam = Camera3D.new()
@@ -26,6 +28,13 @@ func _initialize() -> void:
 	_cam.position = Vector3(0, 1.6, 0)
 	root.add_child(_cam)
 	_cam.current = true
+	for gun in guns:
+		await _gun(out, StringName(gun), a[2] if a.size() > 2 else "")
+	quit(_failed)
+
+
+## One gun's clips, in a view model and HUD of its own; [param only] is clip names (comma-separated), empty for all.
+func _gun(out: String, id: StringName, only: String) -> void:
 	_view = AwViewModel.new()
 	_view.ads_rules = AwAdsRules.load_config()  # the game sets it: it sizes the hip pose and holds the zoom levels
 	_view.hands_fov = 55.0
@@ -40,24 +49,30 @@ func _initialize() -> void:
 	hud.add_child(_overlay)
 	_overlay.bind_camera(_cam, (1 << (_view.view_layer - 1)) if _view.view_layer > 0 else 0)  # as the game HUD binds it: the lens never sees the hands
 	_overlay.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	_overlay.size = Vector2(W, H)
+	_overlay.size = root.get_visible_rect().size  # the canvas's units, which a stretched project draws larger than the window
 	for _i in 60:
 		await _step(false)
-	var only := a[2] if a.size() > 2 else ""  # one clip name, default all
-	if only.is_empty() or only == "hip_idle":
+	if only.is_empty() or only.contains("hip_idle"):
 		await _clip(out, id, "hip_idle", 90, func(_f: int) -> void: _view.aim(false))
-	if only.is_empty() or only == "aim_in":
+	if only.is_empty() or only.contains("aim_in"):
 		await _clip(out, id, "aim_in", 75, func(_f: int) -> void: _view.aim(true))
 		await _gun_check(id)
-	if only.is_empty() or only == "zoom_cycle":
+	if only.contains("reload"):  # asked for by name: an empty-magazine reload from the hip, for the receiver and magazine
+		await _clip(out, id, "reload", 90, func(f: int) -> void:
+			_view.aim(false)
+			if f == 0:
+				_view.on_reload_begin(0, 10, 0.0, 1.5)
+			_view.on_reload(float(f) / 89.0))
+	if only.is_empty() or only.contains("zoom_cycle"):
 		await _clip(out, id, "zoom_cycle", 150, func(f: int) -> void:
 			_view.aim(true)
 			if f == 40 or f == 100:
 				_view.cycle_zoom())
-	if only.is_empty() or only == "lower":
+	if only.is_empty() or only.contains("lower"):
 		await _clip(out, id, "lower", 60, func(_f: int) -> void: _view.aim(false))
 	print("RESULT scope clips %s zoom_levels=%s" % [id, str(_view.zoom_scales())])
-	quit(_failed)
+	_view.queue_free()
+	hud.queue_free()
 
 
 ## Renders [param frames] frames of one clip, calling [param drive] before each.
@@ -67,7 +82,7 @@ func _clip(out: String, id: StringName, name: String, frames: int, drive: Callab
 	for f in frames:
 		drive.call(f)
 		await _step(true)
-		_cam.fov = 90.0 * _view.aim_fov_scale()
+		_cam.fov = 90.0 * _view.view_fov_scale()  # as the game: a lens scope leaves the main view at the hip's
 		await RenderingServer.frame_post_draw
 		var img := root.get_texture().get_image()
 		img.convert(Image.FORMAT_RGB8)
@@ -83,8 +98,9 @@ func _gun_check(id: StringName) -> void:
 		return
 	var body := _view.scope_body_active()
 	var lens := _overlay._body_lens()
-	var centre: Vector2 = lens.get("centre", Vector2(W, H) * 0.5)
-	var radius := float(lens.get("radius", minf(float(W), float(H)) * float(_view.scope_style().get("lens_circle", 0.46)) * 0.5))
+	var to_image := float(H) / _overlay.size.y  # canvas units to the saved frame's pixels
+	var centre: Vector2 = lens["centre"] * to_image if not lens.is_empty() else Vector2(W, H) * 0.5
+	var radius: float = lens["radius"] * to_image if not lens.is_empty() else float(H) * float(_view.scope_style().get("lens_circle", 0.46)) * 0.5
 	await RenderingServer.frame_post_draw
 	var with_gun := root.get_texture().get_image()
 	_view.set_process(false)
@@ -108,7 +124,9 @@ func _gun_check(id: StringName) -> void:
 			if absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b) > 0.06:
 				differ += 1
 	var share := float(differ) / float(maxi(outside, 1))
-	var ok := body and was and share >= GUN_SHARE_MIN
+	var off := centre.distance_to(Vector2(W, H) * 0.5)
+	print("RESULT scope lens %s centre=%s radius=%.1f overlay=%s visible=%s fov=%.1f" % [id, centre, radius, _overlay.size, root.get_visible_rect().size, _cam.fov])
+	var ok := body and was and share >= GUN_SHARE_MIN and off <= LENS_OFF_MAX
 	print("RESULT scope gun %s %s body=%s drawn=%s gun_share_outside_lens=%.3f (min %.2f)" % [id, "ok" if ok else "FAIL", body, was, share, GUN_SHARE_MIN])
 	if not ok:
 		_failed = 1

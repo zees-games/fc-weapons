@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Scope clips for the visual judge (see render_scope_clip.gd): tools/render_scope_clip.sh <out dir under the project> [gun]
+# Scope clips for the visual judge (see render_scope_clip.gd): tools/render_scope_clip.sh <out dir under the project> [gun[,gun...]]
 # [gun] [clip]: one clip only. Needs a GPU window (xvfb is enough for the frames, the judge wants a GPU box in the log); writes <out>/<gun>/<clip>/NNNN.png frames (gpu.sh shot copies new PNGs back); tools/encode_scope_clip.sh makes the mp4s.
 set -euo pipefail
 cd "$(dirname "$0")/.."
