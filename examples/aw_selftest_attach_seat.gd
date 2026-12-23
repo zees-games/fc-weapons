@@ -129,7 +129,8 @@ static func joined(bits: Array, space: Node3D) -> PackedInt32Array:
 		root.append(k)
 	for a in bits.size():
 		for b in range(a + 1, bits.size()):
-			var near_box: bool = (bits[a][2] as AABB).grow(SEAT_GAP).intersects(bits[b][2])
+			var apart := _root_of(root, a) != _root_of(root, b)
+			var near_box: bool = apart and (bits[a][2] as AABB).grow(SEAT_GAP).intersects(bits[b][2])
 			if near_box and _bit_gap(bits[a], bits[b][2], space) <= SEAT_GAP and _bit_gap(bits[b], bits[a][2], space) <= SEAT_GAP:
 				var ra := _root_of(root, a)
 				var rb := _root_of(root, b)

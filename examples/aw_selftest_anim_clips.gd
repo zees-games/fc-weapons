@@ -229,6 +229,11 @@ func _reload_framing() -> void:
 	var spun: float = float(rows[&"minigun"].get("forearm_scale", 1.0))
 	var relief: float = float((rows[&"minigun"]["view"] as Dictionary).get("relief", 0.0))
 	suite._check("the lmg and sniper arms are not large and the minigun's sit off its gun aimed (%.2f, %.2f, %.2f, held %.2f m out; at most 0.6, 0.65, 0.5, at least 0.45)" % [thin, bolt, spun, relief], thin <= 0.6 and bolt <= 0.65 and spun <= 0.5 and relief >= 0.45)
+	var held: Dictionary = rows[&"minigun"]
+	var bore := (held["muzzle_offset"] as Vector3).y
+	var firing := (held["grip_socket"] as Vector3).y
+	var carrying := (held["support_grip"] as Vector3).y
+	suite._check("the minigun is held from under its barrels, so neither forearm crosses the gun (grip %.3f, support %.3f, bore %.3f; both below)" % [firing, carrying, bore], firing < bore and carrying < bore)
 	var spec: Dictionary = rows[&"marksman"].get("reload", {}).get("anchors", {})
 	var low := minf(float(spec.get("below", [0, 0, 0])[1]), float(spec.get("pouch", [0, 0, 0])[1]))
 	suite._check("the marksman's magazine is pulled and fetched no lower than 0.16 m under the gun (%.2f; -0.21 and lower was off screen)" % low, low >= -0.16)

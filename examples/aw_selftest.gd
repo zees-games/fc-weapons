@@ -7,7 +7,7 @@ extends "aw_selftest_sight.gd"
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
 const Highest := preload("aw_selftest_highest.gd")
-const CHECKS := 1398
+const CHECKS := 1400
 ## On top of CHECKS, the ones that need gs-sim's GSSimWorldSettled (a held gun at rest); CI has no gs-sim.
 const SETTLED_CHECKS := 3
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
@@ -97,6 +97,7 @@ func _art_checks() -> void:
 	await preload("aw_selftest_forearm.gd").new(self).run()
 	await preload("aw_selftest_fingertips.gd").new(self).run()
 	await preload("aw_selftest_stray_parts.gd").new(self).run()
+	await preload("aw_selftest_loose_pieces.gd").new(self).run()
 	await preload("aw_selftest_centre.gd").new(self).run()
 	preload("aw_selftest_posed_bounds.gd").new(self).run()
 	preload("aw_selftest_hip_band.gd").new(self).run()
@@ -355,8 +356,7 @@ func _download_groups() -> void:
 	_end()
 
 
-## A pack mounted as an overlay does not register its uids ("Unrecognized UID" on the web), so a
-## shipped script names other files by path. Any "uid:// string in a .gd under the addon fails this.
+## A pack mounted as an overlay does not register its uids ("Unrecognized UID" on the web), so a shipped script names other files by path. Any "uid:// string in a .gd under the addon fails this.
 func _no_uid_loads() -> void:
 	_begin("no uid loads")
 	var hits: Array[String] = []
