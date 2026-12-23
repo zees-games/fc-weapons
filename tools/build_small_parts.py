@@ -44,7 +44,8 @@ def attachment(parts):
         glass = mat.endswith('_glass')
         segs = 32 if glass else SEG
         if kind == 'box':
-            m = box(size[0], size[1], size[2], mat)
+            # a pane stays unbevelled: bevel normals bend a glossy flat face into two round glints
+            m = box(size[0], size[1], size[2], mat, bevel=0.0 if glass else None)
         elif kind == 'tube':
             if glass or name in ('bore', 'emitter', 'reticle', 'face'):
                 m = chamfered_tube(size[0], size[2], size[1], mat, c=0.0, segs=segs)

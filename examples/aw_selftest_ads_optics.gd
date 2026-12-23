@@ -23,6 +23,9 @@ const DOT_MIN := 0.38
 const NEAR := 0.01
 const SETTLE := 90
 const STEP := 0.02
+## A window normal whose z lies between these is tilted: neither a face nor a rim.
+const BENT_LOW := 0.1
+const BENT_HIGH := 0.99
 
 var _checks := 0
 var _failures := 0
@@ -42,6 +45,7 @@ func _ready() -> void:
 	var off := PackedStringArray()
 	var uncovered := PackedStringArray()
 	var small := PackedStringArray()
+	var bent := PackedStringArray()
 	var pairs := 0
 	for def in AwSpawnProvider.weapon_defs():
 		if not rows.has(def.id):
@@ -75,6 +79,9 @@ func _ready() -> void:
 				var dot := dot_angle(view)
 				if window_angle(view) < WINDOW_MIN or (dot >= 0.0 and dot < DOT_MIN):
 					small.append("%s: window %.2f deg, dot %.2f deg" % [tag, window_angle(view), dot])
+				var curved := bent_pane(view)
+				if curved != "":
+					bent.append("%s: %s" % [tag, curved])
 				var lens := opaque_lens(view)
 				if lens != "":
 					opaque.append("%s: %s" % [tag, lens])
@@ -105,6 +112,7 @@ func _ready() -> void:
 	_check("every reticle is on the view axis (%d bad)" % off.size(), off.is_empty(), off)
 	_check("a scope takes the gun off the screen (%d bad)" % uncovered.size(), uncovered.is_empty(), uncovered)
 	_check("every window and dot is big enough to read (%d bad)" % small.size(), small.is_empty(), small)
+	_check("every window's face is flat, so no light glints off it in spots (%d bad)" % bent.size(), bent.is_empty(), bent)
 	print("")
 	print("%d checks, %d failed" % [_checks, _failures])
 	print("RESULT: %s" % ("PASS" if _failures == 0 else "FAIL"))
@@ -231,6 +239,19 @@ static func opaque_lens(view: AwViewModel) -> String:
 					continue
 				if mat.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED or mat.albedo_color.a > LENS_ALPHA:
 					return "%s alpha %.2f" % [mat.resource_name, mat.albedo_color.a]
+	return ""
+
+
+## The first fitted `*_glass` mesh with a normal that is neither along the view axis nor across it, or "": bent normals on a
+## glossy flat pane light it in round spots (the holo's specks).
+static func bent_pane(view: AwViewModel) -> String:
+	for part: Node3D in view._dressed.get("parts", []):
+		for mi: MeshInstance3D in part.find_children("*_glass", "MeshInstance3D", true, false):
+			for s in mi.mesh.get_surface_count():
+				var normals: PackedVector3Array = mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_NORMAL]
+				for n: Vector3 in normals:
+					if absf(n.z) > BENT_LOW and absf(n.z) < BENT_HIGH:
+						return "%s normal z %.2f" % [mi.name, n.z]
 	return ""
 
 
