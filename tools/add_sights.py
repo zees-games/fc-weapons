@@ -38,11 +38,15 @@ def notch(cz, y0, line, half_gap, half_w, depth):
 
 # name -> line y, rear mark z, front mark z, parts [(node name, shape)]; numbers come from top profiles of the model itself.
 SPECS = {
-    # Service pistol (Poly Haven): no notch of its own, and its rear block (top 0.0734 at z -0.022) stands over the front
-    # tip (0.0677 at z -0.128). Two shoulders on the block and a post on the front boss put one line over the slide.
-    'pistol_ph': (0.0770, -0.022, -0.128, notch(-0.022, 0.0655, 0.0770, 0.0018, 0.0060, 0.006) + [
-        ('front_post', taper((-0.0012, 0.0012, -0.1295, -0.1265, 0.0665), (-0.0011, 0.0011, -0.1290, -0.1265, 0.0748))),
-        ('front_bead', taper((-0.0011, 0.0011, -0.1290, -0.1265, 0.0746), (-0.0010, 0.0010, -0.1290, -0.1265, 0.0770)))]),
+    # Service pistol (Poly Haven): its own front blade at the muzzle (tip 0.0752 at z -0.205) lies under its rear block
+    # (top 0.0757 at z -0.022). Two shoulders on the block and a bead on the blade put one line over the slide.
+    'pistol_ph': (0.0770, -0.022, -0.205, notch(-0.022, 0.0655, 0.0770, 0.0018, 0.0060, 0.006) + [
+        ('front_bead', taper((-0.0011, 0.0011, -0.2065, -0.2035, 0.0675), (-0.0010, 0.0010, -0.2060, -0.2035, 0.0770)))]),
+    # Its carry hump tops out at 0.200 round the old line: a rear block with a notch and a tower ahead of it lift the
+    # line clear of the body.
+    'bullpup': (0.2320, -0.010, -0.150, [('rear_base', box(-0.0085, 0.0085, 0.1600, 0.2140, -0.0130, -0.0070))]
+        + notch(-0.010, 0.2140, 0.2320, 0.0025, 0.0085, 0.006) + [
+        ('front_bead', taper((-0.0040, 0.0040, -0.1530, -0.1470, 0.1860), (-0.0013, 0.0013, -0.1515, -0.1485, 0.2320)))]),
     # Own rib top (0.0292 at z -0.020) and own front blade (tip 0.0291 at z -0.083): marks only.
     'derringer': (0.0291, -0.020, -0.083, []),
     # Own hammer spur (top 0.047 at z 0.003) and own front blade (tip 0.045 at z -0.247): marks only.
