@@ -65,12 +65,25 @@ static func smg_magazine_under_body() -> bool:
 	return (tints["Maglow"] as Color).get_luminance() < 0.85 * (tints["material"] as Color).get_luminance()
 
 
+## True when the middle of the butt stock's atlas island is lit, warm wood (tools/stock_wood.py).
+static func shotgun_stock_is_wood() -> bool:
+	var image := Image.new()
+	var bytes := FileAccess.get_file_as_bytes("res://addons/fc_weapons/assets/models/pump_shotgun_R870_baseColor.jpg")
+	if bytes.is_empty() or image.load_jpg_from_buffer(bytes) != OK:
+		return false
+	var stock := image.get_region(Rect2i(300, 300, 640, 320))
+	stock.resize(1, 1, Image.INTERPOLATE_TRILINEAR)
+	var mean := stock.get_pixel(0, 0)
+	return 255.0 * mean.get_luminance() > 50.0 and 255.0 * (mean.r - mean.b) > 25.0
+
+
 ## One entry a judged gun: the claim with its measured brightness, and whether it holds.
 static func view_brightness_checks() -> Dictionary[String, bool]:
 	var out: Dictionary[String, bool] = {}
 	for role: StringName in [&"carbine", &"machine_pistol", &"burst_rifle", &"marksman", &"quad_launcher", &"drum_shotgun"]:
 		var lit := view_luminance(role)
 		out["the %s view model is not near-black (%.0f)" % [role, lit]] = lit >= 65.0
+	out["the pump shotgun's butt stock is wood like its forend, not a flat black slab"] = shotgun_stock_is_wood()
 	var pale := view_luminance(&"charge_rifle")
 	out["the rail rifle view model is not washed out (%.0f)" % pale] = pale <= 75.0
 	return out
