@@ -80,12 +80,15 @@ static func apply(art: AwWeaponVisual, row: Dictionary) -> void:
 	art.sight_own = true
 	art.iron_sight = bool(view.get("iron", not view.has("aim")))
 	art.sight_red_dot = str(view.get("sight", "")) == "red_dot"
-	art.aim_eye_relief = SIGHT_RELIEF
+	# A shoulder-fired tube reaches far behind its rear sight: its row's `view.relief` stands the sight further out, so the
+	# tube's back end is not at the camera's near plane, filling the screen.
+	art.aim_eye_relief = float(view.get("relief", SIGHT_RELIEF))
 	_world(art, row)
 	art.aim_rotation = Vector3.ZERO
 	art.view_scale = float(view.get("scale", 1.0))
 	art.view_drop = PackedStringArray(view.get("drop", []))
 	art.view_pull_min = float(view.get("pull_min", 0.0))
+	art.view_aim_keep = float(view.get("aim_keep", 0.0))
 	art.view_rotation = view.get("rot", Vector3.ZERO)
 
 	if view.has("hold"):
@@ -99,7 +102,7 @@ static func apply(art: AwWeaponVisual, row: Dictionary) -> void:
 	if view.has("aim"):
 		var aim: Vector3 = view["aim"]
 		var sight := Vector3(-aim.x, -aim.y, -SIGHT_RELIEF - aim.z) * art.view_scale
-		art.aim_offset = Vector3(-sight.x, -sight.y, -SIGHT_RELIEF - sight.z)
+		art.aim_offset = Vector3(-sight.x, -sight.y, -art.aim_eye_relief - sight.z)
 
 	_aim_view(art, view)
 

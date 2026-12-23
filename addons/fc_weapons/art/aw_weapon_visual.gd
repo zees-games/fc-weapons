@@ -102,6 +102,8 @@ static var _dress_script: Script = null
 
 ## The least share of its drawn distance the world pull may bring the first-person gun to (0 = as near as life size); a long gun pulled all the way in against a wall swallows the screen and the hands.
 @export var view_pull_min: float = 0.0
+## The nearest the aimed body may come to the eye, metres, above the view model's own floor; 0 leaves that floor.
+@export var view_aim_keep: float = 0.0
 
 ## Whether the sight is a red dot: a glowing dot on the aim axis in a lens window cut through the housing (ADS rules `red_dot_*`).
 @export var sight_red_dot: bool = false

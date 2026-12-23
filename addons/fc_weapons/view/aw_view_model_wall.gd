@@ -170,7 +170,8 @@ func _pull_out_of_world(delta: float) -> bool:
 ## (over the aim, [member aimed_body_min_distance]); a grenade's pin is not body. Returns the slide, metres. The nearest point of each mesh's box is used, as a part
 ## seen edge-on reaches the eye before any corner does.
 func _keep_body_off_eye() -> float:
-	var keep := lerpf(body_min_distance, aimed_body_min_distance, clampf(_aim_fraction, 0.0, 1.0))
+	var aimed := maxf(aimed_body_min_distance, _art.view_aim_keep if _art != null else 0.0)
+	var keep := lerpf(body_min_distance, aimed, clampf(_aim_fraction, 0.0, 1.0))
 	var camera := get_parent() as Camera3D
 	if keep <= 0.0 or camera == null or _animated == null or not _animated.visible:
 		return 0.0

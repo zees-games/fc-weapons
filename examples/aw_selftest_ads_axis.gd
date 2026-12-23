@@ -41,4 +41,35 @@ func run() -> void:
 		suite._check("%s: bore within 2 deg of the view axis (%.2f)" % [roleid, tilt], tilt < 2.0)
 		suite._check("%s: the ocular is in front of the eye" % roleid, centre.z < -0.02)
 		port.queue_free()
+	_tube_ends()
 	suite._end()
+
+
+## A shoulder-fired tube reaches far behind its sight: brought up to the eye, its aimed back end is slid out to the
+## row's `view.aim_keep`, or the bell fills the screen (the model's own 0.1 m floor is for short bodies).
+func _tube_ends() -> void:
+	var port := SubViewport.new()
+	port.size = Vector2i(1280, 720)
+	suite.add_child(port)
+	var camera := Camera3D.new()
+	port.add_child(camera)
+	var view := AwViewModel.new()
+	view.show_arms = false
+	camera.add_child(view)
+	var art := AwWeaponVisual.make(&"launcher")
+	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[&"launcher"])
+	view.equip(art)
+	view.aim(true)
+	for _i in 80:
+		view._process(0.02)
+	view._animated.global_position += camera.global_basis.z * 0.75
+	view._keep_body_off_eye()
+	var to_camera := camera.global_transform.affine_inverse()
+	var nearest := INF
+	for mesh: MeshInstance3D in view._holder.find_children("*", "MeshInstance3D", true, false):
+		if mesh.mesh == null or not mesh.is_visible_in_tree():
+			continue
+		var box: AABB = (to_camera * mesh.global_transform) * mesh.get_aabb()
+		nearest = minf(nearest, -box.end.z)
+	suite._check("launcher: aimed and crowded to the eye, the tube's back end is held over 0.25 m out (%.3f)" % nearest, nearest > 0.25 and nearest < INF)
+	port.queue_free()
