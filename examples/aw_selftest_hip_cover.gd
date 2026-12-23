@@ -63,6 +63,7 @@ func _cover(label: String, rules: AwAdsRules, depth_comp: float) -> void:
 	var steep: Array[String] = []
 	var handless: Array[String] = []
 	var wide: Array[String] = []
+	var adrift: Array[String] = []
 	var measured := 0
 	# The art a game draws (each gun's own base pose and hold), not AwWeaponVisual.make's class defaults: those gave every
 	# gun the rifle pose.
@@ -87,6 +88,8 @@ func _cover(label: String, rules: AwAdsRules, depth_comp: float) -> void:
 		var slope := bore_slope(sized, fov, depth)
 		var over := rect.intersection(HUD_BLOCK).get_area() / HUD_BLOCK.get_area() if rect.intersects(HUD_BLOCK) else 0.0
 		measured += 1
+		if not sized.aim_offset.is_equal_approx(art.aim_offset * (sized.view_scale / art.view_scale)):
+			adrift.append("%s scale x%.2f, aim z %.2f from %.2f" % [role, sized.view_scale / art.view_scale, sized.aim_offset.z, art.aim_offset.z])
 		print("hip cover %s %s: slope %.1f w %.2f h %.2f hud %.2f grip (%.2f, %.2f) hand (%.2f, %.2f) fore (%.2f, %.2f) muzzle (%.2f, %.2f) scale %.2f" % [label, role, slope, rect.size.x, rect.size.y, over, grip.x, grip.y, hand.x, hand.y, fore.x, fore.y, muzzle.x, muzzle.y, sized.view_scale])
 		if not (_inside(hand) and _inside(fore)) or (role in AMMO_CLEAR and AMMO_BOX.has_point(hand)):
 			handless.append("%s hand (%.2f, %.2f) fore (%.2f, %.2f)" % [role, hand.x, hand.y, fore.x, fore.y])
@@ -97,6 +100,7 @@ func _cover(label: String, rules: AwAdsRules, depth_comp: float) -> void:
 	suite._check("%s: every gun's hip bore line is at most %.0f degrees from level, or it reads as canted (%d measured; off: %s)" % [label, SLOPE_MAX, measured, ", ".join(steep)], measured > 0 and steep.is_empty())
 	suite._check("%s: every gun covers at most %.2f of the frame's width and %.2f of its height at the hip (off: %s)" % [label, WIDTH_MAX, HEIGHT_MAX, ", ".join(wide)], measured > 0 and wide.is_empty())
 	suite._check("%s: every gun draws its firing hand and its support grip inside the frame, the judged guns' hand clear of the ammunition box, at the hip (off: %s)" % [label, ", ".join(handless)], measured > 0 and handless.is_empty())
+	suite._check("%s: every gun's written aim hold is scaled by what its model is, after the fits, or a shrunk gun aims past the arms' reach (off: %s)" % [label, ", ".join(adrift)], measured > 0 and adrift.is_empty())
 
 
 static func _inside(p: Vector2) -> bool:

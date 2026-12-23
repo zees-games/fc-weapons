@@ -20,8 +20,6 @@ static func sized(art: AwWeaponVisual, rules: AwAdsRules, depth: float, fov: flo
 	if rules != null:
 		out.view_scale = art.view_scale * rules.view_scale_for(art.id)
 		out.view_offset = art.view_offset + rules.view_shift_for(art.id)
-		# A written aim hold grows about the eye with the gun, or the sight drops below the line of sight.
-		out.aim_offset = art.aim_offset * rules.view_scale_for(art.id)
 		lean = rules.hip_lean_for(art.id)
 		cant = rules.hip_cant_for(art.id)
 		zero = rules.hip_zero_for(art.id)
@@ -42,6 +40,9 @@ static func sized(art: AwWeaponVisual, rules: AwAdsRules, depth: float, fov: flo
 		if art.support_grip.is_finite():
 			hands.append(art.support_grip)
 		grip_kept(out, hands, keep, depth, fov)
+	# A written aim hold grows and shrinks about the eye with the gun, by whatever the rules AND the fits above made of it:
+	# left at the rules' size over a gun the fit drew smaller, the aimed minigun stood at twice its eye relief, past the arms' reach.
+	out.aim_offset = art.aim_offset * (out.view_scale / art.view_scale)
 	return out
 
 
