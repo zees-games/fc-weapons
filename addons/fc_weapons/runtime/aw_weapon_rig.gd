@@ -613,7 +613,7 @@ func _strain_fraction(tick: int, def: GSWeaponDef) -> float:
 	if _charge_started < 0 or def == null or not def.is_charged():
 		return 0.0
 	# By name: gs-weapon older than API 93 has no max hold, and a direct call stops every script here compiling.
-	var hold: int = arsenal.call(&"max_hold_ticks", def) if arsenal.has_method(&"max_hold_ticks") else 0
+	var hold: int = arsenal.call(&"max_hold_ticks", def) if arsenal.has_method(&"max_hold_ticks") else 0  # perf-lint: allow dynamic_call charged guns only; a direct call does not compile on the shipped gs-weapon (API 91)
 	if hold <= 0:
 		return arsenal.charge_for(def, tick - _charge_started)
 	return clampf(float(tick - _charge_started) / float(hold), 0.0, 1.0)
@@ -626,8 +626,8 @@ func _advance_charge(command: GSWeaponCommand, tick: int) -> void:
 	var def := arsenal.current_def()
 	if def == null or not def.is_charged():
 		_charge_started = -1
-	elif arsenal.has_method(&"charging_since"):
-		_charge_started = arsenal.call(&"charging_since")
+	elif arsenal.has_method(&"charging_since"):  # perf-lint: allow dynamic_call charged guns only; a direct call does not compile on the shipped gs-weapon (API 91)
+		_charge_started = arsenal.call(&"charging_since")  # perf-lint: allow dynamic_call charged guns only; a direct call does not compile on the shipped gs-weapon (API 91)
 	elif not command.is_pressed(GSWeaponCommand.BUTTON_ATTACK):
 		_charge_started = -1
 	elif _charge_started < 0:
