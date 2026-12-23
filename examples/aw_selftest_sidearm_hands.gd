@@ -41,7 +41,33 @@ func run() -> void:
 	_rigged_support_cup()
 	_no_glowing_metal()
 	_pistol_slide_size()
+	_break_open_hand_beside()
+	_hip_knob()
 	suite._end()
+
+
+## The derringer is 0.1 m long: a support wrist on its breech puts the glove and forearm over the whole gun for the open,
+## eject, load and close phases. The breech anchor stands on the support side (-X) and no higher than the bore.
+const BREECH_BESIDE_MIN := 0.03
+
+
+func _break_open_hand_beside() -> void:
+	var reload: Dictionary = AwWeaponArt.weapon_rows("")[&"derringer"]["reload"]
+	var at: Array = (reload["anchors"] as Dictionary)["breech"]
+	suite._check("derringer breech anchor %s is at least %.3f m to the support side and not above the bore" % [at, BREECH_BESIDE_MIN], float(at[0]) <= -BREECH_BESIDE_MIN and float(at[1]) <= 0.0)
+
+
+## A row's "view" hold x and y are NOT where a fitted gun is drawn at the hip: AwHipHold.fit replaces them with the screen
+## place in the row's "ads" (hip_fit_grip_x, hip_fit_grip_y, hip_fit_muzzle_y). Edit those; a hold edit renders the same.
+func _hip_knob() -> void:
+	var art := AwWeaponVisual.make(&"shotgun")
+	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[&"shotgun"])
+	var moved := art.duplicate() as AwWeaponVisual
+	moved.view_offset += Vector3(0.3, 0.2, 0.0)
+	var Hip := preload("res://addons/fc_weapons/view/aw_hip_hold.gd")
+	var a: Vector3 = Hip.sized(art, null, 0.0).view_offset
+	var b: Vector3 = Hip.sized(moved, null, 0.0).view_offset
+	suite._check("a fitted gun's hip place ignores its row's hold x and y (%s, %s)" % [a, b], art.model_path != "" and a.is_equal_approx(b))
 
 
 ## The pistol's slide, drawn at its view scale, is long and tall enough against the hand holding it. The pistol is drawn at 0.75
