@@ -212,7 +212,7 @@ func on_used(outcome: GSWeaponOutcome) -> void:
 		return
 	_pose.fire_interval = fire_interval
 	_pose.punch(outcome.recoil, outcome.recoil_signed)
-	if outcome.kind == GSWeaponOutcome.KIND_SHOT:
+	if outcome.kind == GSWeaponOutcome.KIND_SHOT or outcome.kind == GSWeaponOutcome.KIND_SPAWN:
 		if _belt != null:
 			_belt.step()
 		if loaded_round() != null:
