@@ -6,6 +6,9 @@ extends RefCounted
 const AdsStock := preload("aw_ads_stock.gd")
 const NODE_NAME := "feed_cover"
 const SEATED := &"aw_cover_seated"
+## The optic's mount, and where it stands with the cover shut: the optic is bolted to the cover and goes up with it.
+const OPTIC := "socket_optic"
+const OPTIC_REST := &"aw_optic_rest"
 ## Part of the slap the lid takes to fall: the hand is still pressing when it has shut.
 const SHUT_BY := 0.8
 
@@ -36,6 +39,7 @@ static func swing(weapon: Node3D, row: Dictionary, share: float) -> void:
 	if share <= 0.0:
 		if made != null and made.visible:
 			made.visible = false
+			_carry_optic(weapon, made)
 			_reseat(made.get_parent() as MeshInstance3D)
 		return
 	if made == null:
@@ -49,6 +53,27 @@ static func swing(weapon: Node3D, row: Dictionary, share: float) -> void:
 	var pivot := Vector3(float(at[0]), float(at[1]), float(at[2]))
 	var turn := Basis(Vector3.RIGHT, -deg_to_rad(float(row.get("open", 0.0))) * minf(share, 1.0))
 	made.transform = Transform3D(turn, pivot - turn * pivot)
+	_carry_optic(weapon, made)
+
+
+## Holds the optic mount of [param weapon] where the cover [param made] carries it; back at its own place once the cover is seated.
+static func _carry_optic(weapon: Node3D, made: MeshInstance3D) -> void:
+	var socket := weapon.find_child(OPTIC, true, false) as Node3D
+	if socket == null:
+		return
+	if not socket.has_meta(OPTIC_REST):
+		socket.set_meta(OPTIC_REST, socket.transform)
+	var rest: Transform3D = socket.get_meta(OPTIC_REST)
+	if not made.visible:
+		socket.transform = rest
+		return
+	var body := Transform3D.IDENTITY
+	var up := made.get_parent()
+	while up != null and up != weapon:
+		if up is Node3D:
+			body = (up as Node3D).transform * body
+		up = up.get_parent()
+	socket.transform = body * made.transform * body.affine_inverse() * rest
 
 
 ## How far the cover stands open now, in degrees; 0 seated or none.

@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://examples/aw_selftest_attach_reload.gd" id="1"]
+
+[node name="AwSelftestAttachReload" type="Node"]
+script = ExtResource("1")

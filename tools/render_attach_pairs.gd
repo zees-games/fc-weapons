@@ -2,11 +2,15 @@ extends SceneTree
 ## Every gun x attachment, one cell each: rows are guns, columns the bare gun and then every attachment it takes, fitted alone.
 ## `side` draws the carried model (AwWorldModel) square on; `fp` and `ads` draw the first person at the hip and aimed; `sight` is the
 ## middle of the aimed frame at 1080p, pixel for pixel, to judge the reticle and the glass.
+## `reload` draws one row per attachment, six moments of a reload from an empty magazine: a part must stay on the gun in all of them.
 ## tools/render_attach_pairs.sh <out_dir under the project> [gun...]
 
 const COLS := 6
 const CELL := Vector2i(400, 225)
 const STEP := 1.0 / 60.0
+const RELOAD_SECONDS := 3.0
+## The moments of the `reload` sheet, as shares of the reload.
+const RELOAD_AT: Array[float] = [0.1, 0.25, 0.4, 0.55, 0.7, 0.85]
 
 
 func _initialize() -> void:
@@ -37,7 +41,7 @@ func _initialize() -> void:
 		for mount: StringName in choices:
 			for id: StringName in choices[mount]:
 				picks.append([mount, id])
-		if picks.size() == 1:
+		if picks.size() == 1 and not wanted.has(String(def.id)):
 			continue
 		var lines := ceili(float(picks.size()) / COLS)
 		for mode in ["side", "fp", "ads", "sight"]:
@@ -49,11 +53,25 @@ func _initialize() -> void:
 				var img: Image = await _shot(def.id, rows[def.id], fit, mode)
 				sheet.blit_rect(img, Rect2i(Vector2i.ZERO, CELL), Vector2i(i % COLS, i / COLS) * CELL)
 			sheet.save_png("%s/%s-%s.png" % [out, def.id, mode])
+		await _reload_sheet(def.id, rows[def.id], picks, out)
 		print("RESULT %s: %s" % [def.id, ", ".join(picks.map(func(p: Array) -> String: return String(p[1]) if p[1] != &"" else "bare"))])
 	quit()
 
 
-func _shot(id: StringName, row: Dictionary, fit: GSWeaponFitting, mode: String) -> Image:
+func _reload_sheet(id: StringName, row: Dictionary, picks: Array, out: String) -> void:
+	if picks.size() == 1:
+		return
+	var sheet := Image.create(CELL.x * COLS, CELL.y * (picks.size() - 1), false, Image.FORMAT_RGB8)
+	for i in range(1, picks.size()):
+		var fit := GSWeaponFitting.make(id)
+		fit.fit(picks[i][0], picks[i][1])
+		for k in RELOAD_AT.size():
+			var img: Image = await _shot(id, row, fit, "reload", RELOAD_AT[k])
+			sheet.blit_rect(img, Rect2i(Vector2i.ZERO, CELL), Vector2i(k, i - 1) * CELL)
+	sheet.save_png("%s/%s-reload.png" % [out, id])
+
+
+func _shot(id: StringName, row: Dictionary, fit: GSWeaponFitting, mode: String, reload_at: float = 0.0) -> Image:
 	root.size = Vector2i(1920, 1080) if mode == "sight" else CELL * 2
 	var cam := Camera3D.new()
 	cam.position = Vector3(0, 1.6, 0)
@@ -94,9 +112,14 @@ func _shot(id: StringName, row: Dictionary, fit: GSWeaponFitting, mode: String) 
 		cam.add_child(view)
 		view.equip(art)
 		view.set_fitting(fit)
-		view.aim(mode != "fp")
+		view.aim(mode != "fp" and mode != "reload")
 		for i in 90:
 			view.advance(STEP)
+		if mode == "reload":
+			view.on_reload_begin(0, 30, 0.0, RELOAD_SECONDS)
+			for i in ceili(reload_at * RELOAD_SECONDS / STEP):
+				view.on_reload(i * STEP / RELOAD_SECONDS)
+				view.advance(STEP)
 		cam.fov = 80.0 * view.aim_fov_scale()
 		subject = view
 	for i in 3:
