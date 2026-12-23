@@ -2,7 +2,7 @@ extends RefCounted
 
 ## Puts a fitting's models on a gun's sockets, in the view model and the world model alike. No `class_name`: both preload it by path.
 ## The state it returns is a Dictionary: `parts` and `hidden` (nodes to undo), `reach` (the muzzle's end along the gun's forward),
-## `scoped` and `zoom` (an optic's), `ocular` ([x, y, z, radius] of a scoped optic's eye end in the gun's space, for the scope body view), and `line` (`rear` and `front` through an optic's glass, in the gun's space).
+## `scoped` and `zoom` (an optic's), `ocular` ([x, y, z, radius] of a scoped optic's eye end in the gun's space, for the scope body view), and `line` (`rear` and `front` through an optic's glass in the gun's space, and `scoped`).
 
 const Laser := preload("res://addons/fc_weapons/view/aw_laser_sight.gd")
 
@@ -70,6 +70,7 @@ static func apply(weapon: Node3D, fitting: GSWeaponFitting, forward: Vector3, be
 			middle -= f * middle.dot(f)
 			out.line = {"rear": middle + f * _near_end(box, f), "front": middle + f * _far_end(box, f)}
 			out.scoped = aim == &"scoped"
+			out.line.scoped = out.scoped
 			if out.scoped:
 				var rear: Vector3 = out.line.rear
 				out.ocular = [rear.x, rear.y, rear.z, ocular_radius(box, f)]

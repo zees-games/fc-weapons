@@ -56,6 +56,13 @@ func _yield_if_spent() -> void:
 		await _resume
 
 
+## A sight's glass and its reticle are left whole: the hole is for what blocks the eye (a gun, a sight's body, the closed
+## ends of a prism's tube), and cutting these took the reticle off the screen.
+func _is_window(node: Node) -> bool:
+	var n := String(node.name)
+	return n.ends_with("_glass") or n.begins_with("reticle")
+
+
 func _apply() -> void:
 	var meshes: Array[MeshInstance3D] = []
 	for root: Variant in _roots:
@@ -66,7 +73,7 @@ func _apply() -> void:
 			var n: Node = stack.pop_back()
 			stack.append_array(n.get_children())
 			var mi := n as MeshInstance3D
-			if mi != null and mi.name != Cut.PLUG_NAME and (mi.mesh is ArrayMesh or mi.mesh is PrimitiveMesh):
+			if mi != null and mi.name != Cut.PLUG_NAME and not _is_window(mi) and (mi.mesh is ArrayMesh or mi.mesh is PrimitiveMesh):
 				meshes.append(mi)
 	if _cut.is_empty():
 		# No hole for this fitting: a part cut for the last one gets its whole mesh back.

@@ -18,6 +18,10 @@ const RED_DOT_NAME := "RedDot"
 ## The red dot's reticle and lens tint show from this aim fraction on, as the sight comes to the eye; its housing (tube,
 ## mount and turrets round the window) and rim show at every fraction, filling the hole the window cuts in the gun.
 const RED_SHOW_FROM := 0.35
+## The hole through a fitted optic is as wide as this share of its glass, so the tube's closed ends go and the frame round the window stays.
+const GLASS_SHARE := 0.95
+## The hole, in degrees, through a fitted optic with no glass to size it by.
+const FITTED_CUT := 0.7
 const RETICLE_NAME := "Reticle"
 const LENS_NAME := "Lens"
 const HOUSING_NAME := "Housing"
@@ -53,8 +57,11 @@ static var sight_job := _job_from_cmdline()
 
 ## `{line, aim, sight}` for [param art] on [param weapon] under [param holder] (`sight` a node to add under the holder, or
 ## null), or `{}` when the weapon aims at its written hold. [param near] is the camera's near plane plus its margin.
+## A fitted optic's [param dressed_line] that is not a scope is always the sight line (`line.fitted`): on a gun with no sight
+## of its own to read, and on a scoped gun whose scope it replaces. Else the reticle hangs degrees off the screen's centre.
 static func fit(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, dressed_line: Dictionary, near: float, dot_degrees: float) -> Dictionary:
-	if not (art.iron_sight or art.sight_own) or not art.aim_enabled or art.aim_scoped or weapon == null:
+	var fitted: bool = not dressed_line.is_empty() and not dressed_line.get("scoped", false)
+	if not art.aim_enabled or weapon == null or (not fitted and (art.aim_scoped or not (art.iron_sight or art.sight_own))):
 		return {}
 	var basis := art.orientation().scaled(Vector3.ONE * art.view_scale)
 	var key := _line_key(art, weapon, holder, basis)
@@ -71,6 +78,14 @@ static func fit(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, dressed_lin
 		line.merge(dressed_line, true)
 		line.post = false
 		built = false
+	if fitted:
+		if line.is_empty():
+			line = dressed_line.duplicate()
+			var f := art.model_forward.normalized()
+			var back_t := minf((line.rear as Vector3).dot(f), Extent.range_along(IronSight.faces_of(weapon, holder), f).x)
+			line.back = (line.rear as Vector3) + f * (back_t - (line.rear as Vector3).dot(f))
+			built = false
+		line.fitted = true
 	if line.is_empty():
 		return {}
 	# The eye stands back far enough to keep the gun's back end past the near plane (a clip plane slices).
@@ -231,17 +246,45 @@ static func cone_for(art: AwWeaponVisual, rules: AwAdsRules, roots: Array, holde
 ## [method cone_for] in two halves, so the walk over the gun's faces that stops the hole short of a front post can be stepped a frame
 ## at a time: `{cone, red, front}` where `front` is null (the cone is final) or a job to `step(usec)` until done; then [method cone_end].
 static func cone_begin(art: AwWeaponVisual, rules: AwAdsRules, roots: Array, holder: Node3D, aim: Transform3D, line: Dictionary) -> Dictionary:
-	if art == null or not art.aim_enabled or art.aim_scoped or roots.is_empty() or roots[0] == null:
+	if art == null or not art.aim_enabled or (art.aim_scoped and not line.get("fitted", false)) or roots.is_empty() or roots[0] == null:
 		return {"cone": {}, "red": false, "front": null}
 	var red := _red(art, rules)
 	var is_red := art.sight_red_dot or bool(red.on)
-	var degrees: float = float(red.window) if is_red else (rules.sight_cut_for(art.id) if rules != null else float(AwAdsRules.SPECS["sight_cut"]["default"]))
 	# A marked line names its front post: the hole runs to it. Guessing the post from the first thing on the axis stopped the
 	# LMG's hole at its top cover's front lip, 0.12 m past the rear sight, and left the lip across the screen's centre.
+	# A fitted optic has no front post to stop short of, and its own reticle: the hole runs through and no second dot is drawn.
+	var fitted: bool = line.get("fitted", false)
+	var degrees: float = rules.sight_cut_for(art.id) if rules != null else float(AwAdsRules.SPECS["sight_cut"]["default"])
+	if fitted:
+		# A `sight_cut` of 0 still cuts nothing.
+		degrees = 0.0 if degrees <= 0.0 else _window_degrees(roots, holder, aim)
+	elif is_red:
+		degrees = float(red.window)
+	var through := is_red or fitted
 	var post: bool = line.get("post", false) or line.get("marked", false)
-	var cone := Cut.cone(aim, degrees, line.front if post and not is_red else null)
-	var front: RefCounted = Cut.front_job(cone, roots[0], holder) if not is_red else null
-	return {"cone": cone, "red": is_red, "front": front}
+	var cone := Cut.cone(aim, degrees, line.front if post and not through else null)
+	var front: RefCounted = Cut.front_job(cone, roots[0], holder) if not through else null
+	return {"cone": cone, "red": is_red and not fitted, "front": front}
+
+
+## The half angle the glass of the fitted optic under [param roots] fills from the eye of [param aim]; [constant FITTED_CUT] with no glass.
+static func _window_degrees(roots: Array, holder: Node3D, aim: Transform3D) -> float:
+	var back := aim.affine_inverse()
+	for root: Variant in roots:
+		if not (root is Node):
+			continue
+		for found: Node in (root as Node).find_children("*_glass", "MeshInstance3D", true, false):
+			var glass := found as MeshInstance3D
+			if glass.mesh == null:
+				continue
+			var box := Cut.to_space_of(glass, holder) * glass.mesh.get_aabb()
+			var away := (box.get_center() - back.origin).dot((back.basis * Vector3.FORWARD).normalized())
+			var half: Array[float] = [box.size.x * 0.5, box.size.y * 0.5, box.size.z * 0.5]
+			half.sort()
+			# The least side is the pane's thickness; the next is its narrower half width.
+			if away > 0.0:
+				return rad_to_deg(atan(half[1] * GLASS_SHARE / away))
+	return FITTED_CUT
 
 
 ## The cone of [method cone_begin] once its `front` job (if any) is done.
