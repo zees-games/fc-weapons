@@ -27,6 +27,11 @@ var motion := Vector2.ZERO
 ## Where the shade is full, in lens radii, round a scope body: it starts at the lens and leaves the housing readable.
 const BODY_SHADE_REACH := 2.0
 
+## The pale edge round the dark reticle, so it reads on a dark target as well as a bright one.
+@export var reticle_halo := Color(0.92, 0.94, 0.96, 0.45)
+## How far the edge reaches past a line on each side, pixels at 1080p.
+@export_range(0.0, 4.0) var reticle_halo_width := 1.25
+
 ## The view whose scope is drawn as its body (AwViewModel.scope_ocular_points), or null for the flat lens.
 var _body_view: Object = null
 
@@ -151,6 +156,23 @@ func _to_overlay(viewport_point: Vector2) -> Vector2:
 	if view.x <= 0.0 or view.y <= 0.0:
 		return viewport_point
 	return viewport_point / view * size
+
+
+## The pale edge at four diagonals first, then the dark reticle on top, in place.
+func _draw_reticle(centre: Vector2, radius: float, unit: float) -> void:
+	var dark := reticle_colour
+	var reach := maxf(1.0, reticle_halo_width * unit)
+	for corner in 4:
+		var offset := Vector2(-reach if corner % 2 == 0 else reach, -reach if corner < 2 else reach)
+		_draw_reticle_pass(centre + offset, radius, unit, reticle_halo)
+	_draw_reticle_pass(centre, radius, unit, dark)
+	reticle_colour = dark
+
+
+## One drawing of the shared reticle in [param colour].
+func _draw_reticle_pass(centre: Vector2, radius: float, unit: float, colour: Color) -> void:
+	reticle_colour = colour
+	super._draw_reticle(centre, radius, unit)
 
 
 ## The lens view's drawing (gs-weapon's _draw_lens) at [param centre] with [param radius] pixels: the scope body's ocular.

@@ -24,6 +24,7 @@ func run() -> void:
 	suite._check("flat and body: the screen's corner is shaded", _alpha_at(flat, Vector2(1, 1)) > shade - 0.01 and _alpha_at(body, Vector2(1599, 899)) > shade - 0.01)
 	suite._check("body: the shade ramps in past the lens, leaving the housing readable", _alpha_at(body, centre + Vector2(210, 1)) < shade * 0.2)
 	suite._end()
+	preload("aw_selftest_scope_reticle.gd").new(suite).run()
 
 
 ## The shade's alpha at [param at]: the mesh's colours interpolated in the triangle that holds it, 0 outside.

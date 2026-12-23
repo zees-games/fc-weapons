@@ -36,8 +36,9 @@ var _zoom_level := 0
 ## The scope drawn as its own body (lens view only): the gun stays up at full aim, grown about the eye until its ocular
 ## is the lens circle, and [AwScopeOverlay] draws the zoomed picture into that ocular. Off (the default) keeps the flat lens.
 var scope_body := false
-## How far in front of the eye the ocular sits in the scope body view, in metres; it must be past the camera's near plane.
-var scope_body_relief: float = 0.1
+## How far in front of the eye the ocular sits in the scope body view, in metres. The gun behind the ocular reaches back toward
+## the eye: under 0.13 the sniper's receiver is drawn within 0.08 m of it. The picture is the same at any value.
+var scope_body_relief: float = 0.13
 ## The lens circle a scope style without `lens_circle` gets: the shared overlay's own default.
 const SCOPE_BODY_CIRCLE := 0.46
 

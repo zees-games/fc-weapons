@@ -24,6 +24,7 @@ render_mode unshaded, cull_disabled, depth_draw_opaque, shadows_disabled;
 uniform sampler2D picture : source_color, filter_linear;
 uniform vec4 tint : source_color = vec4(0.82, 0.95, 0.9, 1.0);
 uniform vec4 reticle_colour : source_color = vec4(0.02, 0.02, 0.02, 0.95);
+uniform vec4 reticle_halo : source_color = vec4(0.92, 0.94, 0.96, 0.55);
 uniform float vignette = 0.5;
 varying vec2 uv_at;
 void vertex() { uv_at = UV; }
@@ -46,6 +47,10 @@ void fragment() {
 		ticks = max(ticks, (1.0 - smoothstep(0.012, 0.012 + px, length(p - vec2(0.0, d)))) + (1.0 - smoothstep(0.012, 0.012 + px, length(p + vec2(0.0, d)))));
 	}
 	float mark = clamp(max(line, ticks * (1.0 - small)), 0.0, 1.0) * reticle_colour.a * mix(1.0, 0.45, small);
+	// A pale edge either side of the dark cross, so it reads on a dark target too.
+	float edge = hw + px;
+	float halo = max(1.0 - smoothstep(edge, edge + px, abs(p.x)), 1.0 - smoothstep(edge, edge + px, abs(p.y))) * step(0.06, r);
+	col = mix(col, reticle_halo.rgb, halo * reticle_halo.a * (1.0 - small));
 	col = mix(col, reticle_colour.rgb, mark);
 	// Glass: a soft diagonal glint across the upper left (large lens only) and a dark metal lip at the edge, thin on the small lens.
 	float glint = smoothstep(0.35, 0.0, abs(p.x * 0.7 + p.y * 0.7 + 0.45)) * (1.0 - smoothstep(0.7, 0.95, r)) * 0.22 * (1.0 - small);
