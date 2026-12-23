@@ -142,7 +142,7 @@ func simulate_tick(
 	if prof:
 		_lap(PH_BASH)
 
-	_advance_charge()
+	_advance_charge(command, tick)
 	_trigger_down = command.is_pressed(GSWeaponCommand.BUTTON_ATTACK)
 	_update_presentation(tick)
 	if prof:
@@ -231,7 +231,7 @@ func _idle_before(tick: int) -> void:
 ## The idle tick's bookkeeping after the arsenal's step.
 func _idle_after(command: GSWeaponCommand, tick: int, prof: bool = false) -> void:
 	_notice_switch_end()
-	_advance_charge()
+	_advance_charge(command, tick)
 	_trigger_down = command.is_pressed(GSWeaponCommand.BUTTON_ATTACK)
 	_update_presentation(tick)
 	if prof:
@@ -333,7 +333,7 @@ func _cool_before(tick: int) -> void:
 
 func _cool_after(command: GSWeaponCommand, tick: int) -> void:
 	_notice_switch_end()
-	_advance_charge()
+	_advance_charge(command, tick)
 	_trigger_down = true
 	_update_presentation(tick)
 	_keep_previous(command)
@@ -619,11 +619,19 @@ func _strain_fraction(tick: int, def: GSWeaponDef) -> float:
 	return clampf(float(tick - _charge_started) / float(hold), 0.0, 1.0)
 
 
-## Tracks a charged weapon's draw, so the view model can pull the weapon back. The arsenal's own: nothing shows while it
-## holds no charge (refused, empty, or fired itself at its max hold with the trigger still down).
-func _advance_charge() -> void:
+## Tracks a charged weapon's draw, so the view model can pull the weapon back. The arsenal's own where it says (gs-weapon
+## API 93): nothing shows while it holds no charge (refused, empty, or fired itself at its max hold with the trigger still
+## down). An older one does not say, so the draw is timed from the trigger.
+func _advance_charge(command: GSWeaponCommand, tick: int) -> void:
 	var def := arsenal.current_def()
-	_charge_started = arsenal.charging_since() if def != null and def.is_charged() else -1
+	if def == null or not def.is_charged():
+		_charge_started = -1
+	elif arsenal.has_method(&"charging_since"):
+		_charge_started = arsenal.call(&"charging_since")
+	elif not command.is_pressed(GSWeaponCommand.BUTTON_ATTACK):
+		_charge_started = -1
+	elif _charge_started < 0:
+		_charge_started = tick
 
 
 ## Catches the start of a switch, which no signal announces.

@@ -176,5 +176,7 @@ const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,
 ## or older than GS_SIM_MIN, the spread tick stays in GDScript).
-const GS_WEAPON_MIN := 93
+## 91 is what the games ship (gs-weapon v0.1.86). Keep it at or below that: what needs a newer level is asked for by
+## has_method (the Rail Rifle's max hold, 93), or setup() refuses and the pack draws no weapon at all.
+const GS_WEAPON_MIN := 91
 const GS_SIM_MIN := "1a28540"

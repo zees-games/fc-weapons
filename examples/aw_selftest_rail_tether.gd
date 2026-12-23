@@ -15,6 +15,7 @@ func run() -> void:
 	_tethered()
 	_floor_px()
 	_held_beam()
+	_older_arsenal()
 
 
 func _tethered() -> void:
@@ -92,3 +93,11 @@ func _held_beam() -> void:
 			% [ribbons, at_gun, at_hit], ribbons == 1 and at_gun and at_hit)
 	fx.free()
 	gun.free()
+
+
+## A gs-weapon at the pack's floor (GS_WEAPON_MIN) has no charge clock of its own: a direct call to one passes every
+## compile and fails on each tick in a game.
+func _older_arsenal() -> void:
+	var source := FileAccess.get_file_as_string((AwWeaponRig as Script).resource_path)
+	var direct := source.contains("arsenal.charging_since(") or source.contains("arsenal.max_hold_ticks(")
+	suite._check("the rig asks a gs-weapon's API 93 charge clock by name only", not source.is_empty() and not direct)
