@@ -454,6 +454,8 @@ static func beamer(t: Dictionary = {}) -> GSWeaponDef:
 static func charge_rifle(t: Dictionary = {}) -> GSWeaponDef:
 	var def := _gun(&"charge_rifle", "Rail Rifle", AwWeaponIds.heavy_slot(), GSWeaponDef.Fire.CHARGE, rpm_ticks(90.0), [&"heavy", &"energy", &"scoped"], AMMO_CELL, 4, 24, 2.6)
 	def.charge_ticks = sec_ticks(1.1)
+	# Seconds the trigger may be held before it fires itself; 0 for no limit (a weapon profile sets it).
+	def.params[&"charge_max_hold_sec"] = 0.0
 	def.charge_requires_min = true
 	def.min_charge = 0.34
 	def.deploy_ticks = sec_ticks(0.5)

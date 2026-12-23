@@ -51,6 +51,9 @@ func advance(
 	_advance_windup(step)
 	_charge = lerpf(_charge, _charge_target, _smoothing(step, tunables.charge_release)) if _charge > _charge_target else _charge_target
 	_ready_w += (_deploy - _ready_w) * _smoothing(step, AwReadyHold.EASE_RATE)
+	# The shake quickens as well as grows.
+	if _strain > 0.0:
+		_strain_time = fposmod(_strain_time + step * (1.0 + _strain), TAU * 100.0)
 
 
 ## Adds recoil. [param recoil] is the pitch and yaw in degrees a behaviour asked for.
@@ -303,6 +306,29 @@ func set_charge(fraction: float) -> void:
 	_charge = maxf(_charge, _charge_target)
 
 
+## A held charge's nearness to letting go, 0 to 1; 0 stills the weapon at once.
+func set_strain(fraction: float) -> void:
+	_strain = clampf(fraction, 0.0, 1.0) if is_finite(fraction) else 0.0
+
+
+## The shake of a held charge now, in metres. Zero when nothing is held.
+func strain_shake() -> Vector3:
+	var t := _strain_time
+	var moved := Vector3(sin(t * 47.0) + 0.5 * sin(t * 83.0), sin(t * 59.0) + 0.5 * sin(t * 97.0), 0.0)
+	return moved * (tunables.strain_shake * _strain_amount() / 1.5)
+
+
+## The same shake's turn, in degrees of pitch, yaw and roll.
+func strain_twist() -> Vector3:
+	var t := _strain_time
+	var turned := Vector3(sin(t * 53.0), sin(t * 71.0 + 1.0), sin(t * 43.0 + 2.0))
+	return turned * (tunables.strain_shake_degrees * _strain_amount())
+
+
+func _strain_amount() -> float:
+	return pow(_strain, 1.7) * lerpf(1.0, 0.4, _aim) * clampf(feel, 0.0, 1.0)
+
+
 ## Drops every spring to rest. For a respawn, a teleport and a correction.
 ##
 ## [b]Called on a teleport, and it matters.[/b] Sway is driven by how far the view moved
@@ -325,6 +351,7 @@ func reset() -> void:
 	_landing = 0.0
 	_charge = 0.0
 	_charge_target = 0.0
+	_strain = 0.0
 	_aim = 0.0
 	_action = 1.0
 	_inspect = 1.0
@@ -393,6 +420,9 @@ func offset(kicked: bool = true) -> Transform3D:
 		acted.x -= stepped.y * 2.0 * tunables.bob_pitch * bob_kept
 		acted.z += stepped.x / maxf(0.1, tunables.bob_lateral) * tunables.bob_roll * steady_x
 	position += keyed_pos + tunables.ready_offset * stance + tunables.sprint_offset * _carry() + Vector3(drift.x, drift.y, 0.0) * Breath.HIP_REACH
+	if _strain > 0.0:
+		position += strain_shake()
+		acted += strain_twist()
 	var stride := TAU * run_phase()
 	# Forward and up together, back and down: the running arm's arc.
 	position += Vector3(0.0, sin(stride), -sin(stride)) * tunables.sprint_pump * run_amount()

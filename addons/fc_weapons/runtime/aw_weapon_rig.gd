@@ -142,7 +142,7 @@ func simulate_tick(
 	if prof:
 		_lap(PH_BASH)
 
-	_advance_charge(command, tick)
+	_advance_charge()
 	_trigger_down = command.is_pressed(GSWeaponCommand.BUTTON_ATTACK)
 	_update_presentation(tick)
 	if prof:
@@ -231,7 +231,7 @@ func _idle_before(tick: int) -> void:
 ## The idle tick's bookkeeping after the arsenal's step.
 func _idle_after(command: GSWeaponCommand, tick: int, prof: bool = false) -> void:
 	_notice_switch_end()
-	_advance_charge(command, tick)
+	_advance_charge()
 	_trigger_down = command.is_pressed(GSWeaponCommand.BUTTON_ATTACK)
 	_update_presentation(tick)
 	if prof:
@@ -333,7 +333,7 @@ func _cool_before(tick: int) -> void:
 
 func _cool_after(command: GSWeaponCommand, tick: int) -> void:
 	_notice_switch_end()
-	_advance_charge(command, tick)
+	_advance_charge()
 	_trigger_down = true
 	_update_presentation(tick)
 	_keep_previous(command)
@@ -449,6 +449,7 @@ func _update_presentation(tick: int) -> void:
 		_view.on_reload(_reload_fraction(tick), 1.0 / float(maxi(_reload_ticks, 1)), held.magazine if held != null else -1)
 		charge_shown = _charge_fraction(tick, def)
 		_view.on_charge(charge_shown)
+		_view.on_strain(_strain_fraction(tick, def))
 
 	if _world != null:
 		_world.on_switching(arsenal.is_switching())
@@ -597,22 +598,21 @@ func _charge_fraction(tick: int, def: GSWeaponDef) -> float:
 	return arsenal.charge_for(def, tick - _charge_started)
 
 
-## Tracks a charged weapon's draw, so the view model can pull the weapon back.
-##
-## The arsenal has this number and does not publish it, for the reason above.
-func _advance_charge(command: GSWeaponCommand, tick: int) -> void:
+## How near a held charge is to letting go, 0 to 1: of the max hold when the weapon has one, else of the draw.
+func _strain_fraction(tick: int, def: GSWeaponDef) -> float:
+	if _charge_started < 0 or def == null or not def.is_charged():
+		return 0.0
+	var hold := arsenal.max_hold_ticks(def)
+	if hold <= 0:
+		return arsenal.charge_for(def, tick - _charge_started)
+	return clampf(float(tick - _charge_started) / float(hold), 0.0, 1.0)
+
+
+## Tracks a charged weapon's draw, so the view model can pull the weapon back. The arsenal's own: nothing shows while it
+## holds no charge (refused, empty, or fired itself at its max hold with the trigger still down).
+func _advance_charge() -> void:
 	var def := arsenal.current_def()
-
-	if def == null or not def.is_charged():
-		_charge_started = -1
-		return
-
-	var down := command.is_pressed(GSWeaponCommand.BUTTON_ATTACK)
-
-	if down and _charge_started < 0:
-		_charge_started = tick
-	elif not down:
-		_charge_started = -1
+	_charge_started = arsenal.charging_since() if def != null and def.is_charged() else -1
 
 
 ## Catches the start of a switch, which no signal announces.

@@ -36,12 +36,43 @@ func run() -> void:
 	_compact(view)
 	_light_on_gun(view)
 	_hands_apart(view)
+	_strain_and_whine(view)
 	view.free()
 	_pull_unaimed()
 	_release_kicks()
 	_part_charge_beam()
 	_game_rail_class()
 	preload("aw_selftest_rail_tether.gd").new(suite).run()
+
+
+## Holding the trigger: the charge whines and stops, and the gun trembles harder the nearer it is to letting go.
+func _strain_and_whine(view: Node) -> void:
+	var ball: Node = view.charge_fx()
+	view.on_charge(0.6)
+	var sounding: bool = ball.whining()
+	view.on_charge(0.0)
+	suite._check("a charging Rail Rifle whines and stops on release (charging %s, after %s)" % [sounding, ball.whining()],
+		sounding and not ball.whining())
+	var stream := AwWeaponSound.charge_whine() as AudioStreamWAV
+	suite._check("the charge whine loops", stream != null and stream.loop_mode == AudioStreamWAV.LOOP_FORWARD)
+	var pose := AwWeaponPose.new()
+	var still := _shake_over(pose, 0.0)
+	var mild := _shake_over(pose, 0.4)
+	var hard := _shake_over(pose, 1.0)
+	suite._check("an idle gun does not tremble and a held charge trembles harder toward the hold limit (%.4f, %.4f, %.4f m)"
+		% [still, mild, hard], still == 0.0 and mild > 0.0 and hard > mild * 2.0)
+	var def := AwWeaponPack.charge_rifle()
+	suite._check("the Rail Rifle ships with no hold limit", float(def.params.get(&"charge_max_hold_sec", -1.0)) == 0.0)
+
+
+## The furthest the strain moves the gun over a second at `strain`.
+func _shake_over(pose: AwWeaponPose, strain: float) -> float:
+	pose.set_strain(strain)
+	var far := 0.0
+	for i in 60:
+		pose.advance(1.0 / 60.0, false, 0.0, Vector2.ZERO)
+		far = maxf(far, pose.strain_shake().length())
+	return far
 
 
 ## Charging through the scope, the ball's blue light would ring the matte housing round the lens bright steel-blue: a

@@ -190,6 +190,9 @@ var sprint_pump := Vector3.ZERO
 
 ## Metres it is pulled back at full charge.
 var charge_pull: float = 0.06
+## Metres and degrees a held charge shakes the weapon by as it is about to let go.
+var strain_shake: float = 0.007
+var strain_shake_degrees: float = 1.6
 ## How fast the draw eases out after a release, per second: dropped in one frame, the gun lunged forward as it fired
 ## and swallowed the shot's kick.
 var charge_release: float = 4.0

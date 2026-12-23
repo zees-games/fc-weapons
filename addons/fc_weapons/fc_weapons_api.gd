@@ -168,10 +168,12 @@ extends RefCounted
 #     state in gs-sim's GSSimWorldAwake when it is installed and is told of each change (on by default, else as before). Additive.
 # 79: AwViewModel.art_hand_grip() also gives `radius`, half the handle's width under the palm as measured off the mesh, for a game that
 #     closes its fingers on the handle's own width instead of one grip for every gun. Additive.
-const LEVEL := 79
+# 80: A held Rail Rifle shakes harder the longer it is held and whines as it charges; its `charge_max_hold_sec` weapon
+#     profile param fires it by itself after that long (0, the default, never). Needs gs-weapon 93. Additive.
+const LEVEL := 80
 const OLDEST := 56
 
 ## The oldest addons this pack runs on. gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (without it,
 ## or older than GS_SIM_MIN, the spread tick stays in GDScript).
-const GS_WEAPON_MIN := 71
+const GS_WEAPON_MIN := 93
 const GS_SIM_MIN := "1a28540"

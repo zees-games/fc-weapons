@@ -300,6 +300,13 @@ func on_charge(fraction: float) -> void:
 		_charge_fx.set_charge(fraction)
 
 
+## How near the held charge is to letting go, 0 to 1: the weapon shakes harder the nearer it is.
+func on_strain(fraction: float) -> void:
+	if _art != null and _art.pose == AwWeaponArtTable.POSE_THROWN:
+		fraction = 0.0
+	_pose.set_strain(fraction)
+
+
 ## A throw's meter (gs-weapon's `charge_of`): 0 to 1 while it winds up, below 0 when not. The hand draws back past
 ## the ear, further the fuller it is; the throw outcome then releases from there.
 func on_windup(fraction: float) -> void:

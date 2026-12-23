@@ -243,6 +243,7 @@ const WEAPONS := {
 
 ## Baked streams by class, and a game's own by weapon id or class.
 static var _baked: Dictionary = {}
+static var _whine: AudioStreamWAV = null
 static var _overrides: Dictionary = {}
 
 ## Another pack's weapons, by id -> class ([method set_class]).
@@ -502,6 +503,29 @@ static func _encode(samples: PackedFloat32Array, frames: int, peak: float, gain:
 	out.stereo = false
 	out.data = data
 	return out
+
+
+## The charging whine's loop: one second of a coil's hum with its harmonics and a flutter, every part a whole number of
+## cycles so the seam is silent. [AwChargeFx] raises its pitch with the draw. A game overrides it as `charge_whine`.
+static func charge_whine() -> AudioStream:
+	if _overrides.has(&"charge_whine"):
+		return _overrides[&"charge_whine"]
+	if _whine != null:
+		return _whine
+	var data := PackedByteArray()
+	data.resize(RATE * 2)
+	for i in range(RATE):
+		var t := float(i) / float(RATE)
+		var hum := sin(TAU * 180.0 * t) * 0.45 + sin(TAU * 361.0 * t) * 0.25 + sin(TAU * 722.0 * t) * 0.18 + sin(TAU * 1447.0 * t) * 0.08
+		var flutter := 0.75 + 0.25 * sin(TAU * 14.0 * t)
+		data.encode_s16(i * 2, clampi(int(hum * flutter * 0.7 * 32767.0), -32768, 32767))
+	_whine = AudioStreamWAV.new()
+	_whine.format = AudioStreamWAV.FORMAT_16_BITS
+	_whine.mix_rate = RATE
+	_whine.data = data
+	_whine.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	_whine.loop_end = RATE
+	return _whine
 
 
 ## A one-pole low-pass coefficient for a cutoff of [param hz].

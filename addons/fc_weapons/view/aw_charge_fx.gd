@@ -26,6 +26,7 @@ var _fired_ago := 99.0
 var _ball: MeshInstance3D = null
 var _halo: MeshInstance3D = null
 var _light: OmniLight3D = null
+var _voice: AudioStreamPlayer3D = null
 ## True while the light must stay off: a held gun's view model hands it `is_scoped`. Through a scope its blue light washes
 ## the matte housing steel-blue, a second ring round the lens.
 var dark_when := Callable()
@@ -71,6 +72,9 @@ func set_charge(fraction: float) -> void:
 			global_position = (follow.call() as Transform3D).origin  # perf-lint: allow dynamic_call Callable.call, not a call by name
 		visible = true
 		set_process(true)
+		_whine(f)
+	else:
+		_hush()
 
 
 ## Everything off, for a respawn or a switch.
@@ -80,6 +84,7 @@ func reset() -> void:
 	_collapse = -1.0
 	_was_ready = false
 	visible = false
+	_hush()
 
 
 ## The weapon fired: a collapse already under way is a shot, not a fizzle.
@@ -119,6 +124,8 @@ func _process(delta: float) -> void:
 func advance(delta: float) -> void:
 	_fired_ago += delta
 	_time += delta
+	if _voice != null and _voice.playing and not is_visible_in_tree():
+		_voice.stop()
 	if not visible:
 		return
 
@@ -180,6 +187,34 @@ func advance(delta: float) -> void:
 		mote.position = local
 		mote.scale = Vector3.ONE * radius * 0.15
 		mote.visible = level > 0.12
+
+
+## The charge-up whine: a loop that climbs in pitch and loudness with the draw.
+func _whine(level: float) -> void:
+	if not is_inside_tree():
+		return
+	if _voice == null:
+		_voice = AudioStreamPlayer3D.new()
+		_voice.name = "ChargeWhine"
+		_voice.stream = AwWeaponSound.charge_whine()
+		_voice.bus = &"SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else &"Master"
+		_voice.unit_size = 6.0
+		_voice.max_distance = 60.0
+		add_child(_voice)
+	_voice.pitch_scale = lerpf(0.7, 2.4, level)
+	_voice.volume_db = lerpf(-18.0, -4.0, level)
+	if not _voice.playing and is_visible_in_tree():
+		_voice.play()
+
+
+func _hush() -> void:
+	if _voice != null and _voice.playing:
+		_voice.stop()
+
+
+## Whether the whine is sounding, for a suite.
+func whining() -> bool:
+	return _voice != null and _voice.playing
 
 
 ## Builds the ball's nodes now, hidden, so the first charge creates nothing. For [AwFxPool].

@@ -99,6 +99,8 @@ var _reload: float = 0.0
 var _charge: float = 0.0
 ## 0 to 1, the draw the weapon reported last.
 var _charge_target: float = 0.0
+var _strain := 0.0
+var _strain_time := 0.0
 
 ## Metres of landing dip left to recover.
 var _landing: float = 0.0

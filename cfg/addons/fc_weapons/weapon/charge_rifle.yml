@@ -85,3 +85,4 @@ extra:
     bash_reach: 1.9
     bash_cooldown_ticks: 51
     death_power: 0.9
+    charge_max_hold_sec: 0.0
