@@ -8,6 +8,10 @@ extends "res://addons/gs_weapon/view/gs_weapon_scope_overlay.gd"
 ## each frame.
 
 var _own_style: Dictionary = {}
+## The hash of the style last taken from a view; the same style is not put back and taken again.
+var _own_style_hash := {}.hash()
+
+const NO_LENS: Dictionary = {}
 
 ## Where the lens and reticle sit off centre, in lens radii (x right, y down); [method follow] takes it from the view.
 var motion := Vector2.ZERO
@@ -24,19 +28,22 @@ var _body_view: Object = null
 func follow(view: Object) -> void:
 	# A weapon's style keys go back to the overlay's own values first, so the next gun does not keep the last one's look.
 	var style: Dictionary = view.scope_style()
-	for key: Variant in style:
-		if key is String and key in self and not _own_style.has(key):
-			_own_style[key] = get(key)
-	for key: String in _own_style:
-		set(key, _own_style[key])
+	var style_hash := style.hash()
+	if style_hash != _own_style_hash:
+		_own_style_hash = style_hash
+		for key: Variant in style:
+			if key is String and key in self and not _own_style.has(key):
+				_own_style[key] = get(key)
+		for key: String in _own_style:
+			set(key, _own_style[key])
 	super.follow(view)
 	_body_view = view if view.has_method(&"scope_ocular_points") and not (view.scope_ocular_points() as Dictionary).is_empty() else null
-	var body := _body_lens()
+	var body := _body_lens() if fraction > 0.0 else NO_LENS
 	if is_instance_valid(_source) and size.y > 0.0:
 		var share := minf(size.x, size.y) * lens_circle * lens_scale / size.y
 		share = share if body.is_empty() else 2.0 * float(body["radius"]) / size.y
 		lens_zoom = lens_fov_share(_source.fov, view.aim_fov_scale(), share)
-	if _body_view != null:
+	if _body_view != null and fraction > 0.0:
 		queue_redraw()
 	# The scope body moves in the 3D hands, so the lens follows its ocular and not the drawn motion.
 	var moved: Vector2 = view.scope_offset() if view.has_method(&"scope_offset") and _body_view == null else Vector2.ZERO

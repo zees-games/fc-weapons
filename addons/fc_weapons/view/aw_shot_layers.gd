@@ -24,7 +24,10 @@ const ROOM_FROM := {&"mpistol": &"smg", &"derringer": &"light", &"carbine": &"ri
 	&"marksman": &"heavy", &"lmg": &"rifle", &"autoshot": &"shotgun", &"grenade": &"launcher", &"rail": &"charge"}
 
 ## Steps the room probe itself from the viewport's camera, for one shared by many shooters ([AwFxPool]); off, the owner calls [method probe].
-var follow_camera: bool = false
+var follow_camera: bool = false:
+	set(on):
+		follow_camera = on
+		_sleep_unless_following()
 
 var player: Node = null
 var enclosure: Node = null
@@ -68,6 +71,15 @@ static func has_gun_sound(weapon_id: StringName) -> bool:
 	return gun != &"" and ResourceLoader.exists(GUN_SOUNDS + String(gun) + "/attack_0.ogg")
 
 
+func _ready() -> void:
+	_sleep_unless_following()
+
+
+## Only a probe that steps itself is called each frame.
+func _sleep_unless_following() -> void:
+	set_process(follow_camera and _ready_ok)
+
+
 func is_ready() -> bool:
 	return _ready_ok
 
@@ -104,6 +116,7 @@ func setup(send_bus: StringName) -> bool:
 	for gun: StringName in AwWeaponPack.SOUND_CLASSES:
 		_register_gun(gun)
 	_ready_ok = true
+	_sleep_unless_following()
 	return true
 
 

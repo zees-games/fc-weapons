@@ -218,6 +218,17 @@ func _drawn_gun_touches_world() -> bool:
 	return _drawn_gun_world_share() < 1.0
 
 
+## [method _drawn_gun_world_share]'s ray and its nine points, kept between frames.
+var _share_query: PhysicsRayQueryParameters3D = null
+var _share_points: PackedVector3Array = _nine_points()
+
+
+static func _nine_points() -> PackedVector3Array:
+	var points := PackedVector3Array()
+	points.resize(9)
+	return points
+
+
 ## A ray from the eye to each corner of the box round the drawn gun's meshes, and to the muzzle, stopped short of the point: the nearest
 ## hit as a share of its ray's length (1 = the world is in front of no part of the gun). Scaled about the eye by less than this, the gun is clear.
 func _drawn_gun_world_share() -> float:
@@ -236,23 +247,33 @@ func _drawn_gun_world_share() -> float:
 		return 1.0
 	var space := get_world_3d().direct_space_state
 	var eye := camera.global_position
-	var points: Array[Vector3] = [muzzle_transform().origin]
-	var reach := 0.0
+	_share_points[0] = muzzle_transform().origin
 	for corner in 8:
-		points.append(box.get_endpoint(corner))
-	for point in points:
+		_share_points[corner + 1] = box.get_endpoint(corner)
+	var reach := 0.0
+	for point in _share_points:
 		reach = maxf(reach, eye.distance_to(point))
 	# In the open nothing is within the gun's reach of the eye: one sphere query answers for the nine rays.
 	if not _world_near(space, eye, reach):
 		return 1.0
 	var share := 1.0
-	for point in points:
+	if _share_query == null:
+		_share_query = PhysicsRayQueryParameters3D.new()
+		_share_query.collide_with_areas = false
+	var query := _share_query
+	query.from = eye
+	query.collision_mask = wall_mask
+	query.exclude = _wall_exclude()  # the query copies the list
+	var skipping := false
+	for point in _share_points:
 		var gap := point - eye
 		var length := gap.length()
 		if length < 0.05:
 			continue
-		var query := PhysicsRayQueryParameters3D.create(eye, point - gap / length * 0.02, wall_mask, _wall_exclude())  # the query copies the list
-		query.collide_with_areas = false
+		query.to = point - gap / length * 0.02
+		if skipping:
+			query.exclude = _wall_exclude()
+			skipping = false
 		for _hop in 4:
 			var found := space.intersect_ray(query)
 			if found.is_empty():
@@ -262,6 +283,7 @@ func _drawn_gun_world_share() -> float:
 				var skip: Array[RID] = query.exclude
 				skip.append(found["rid"])
 				query.exclude = skip
+				skipping = true
 				continue
 			share = minf(share, eye.distance_to(found["position"]) / length)
 			break
@@ -270,18 +292,26 @@ func _drawn_gun_world_share() -> float:
 ## How far a skinned mesh's skin reaches past its bones, metres (a forearm is about 4 cm to the bone).
 const SKIN_PAD := 0.04
 
+## Boxes a skinned mesh with gs-sim's [code]GSSimPosedBox[/code] where the library has it; off, or without it, the script loop does.
+static var native_posed_box := true
+static var _boxer: RefCounted = null
+static var _boxer_asked := false
+
 
 ## A drawn mesh's box in world space, as posed. A skinned mesh's own box is its bind pose's, so the probe would miss a reaching
 ## forearm and the arm would vanish for a frame: it is boxed round its posed skeleton bones, grown by [constant SKIN_PAD].
 ## [param skeleton] is the mesh's own; null looks it up.
 static func posed_bounds(mesh: MeshInstance3D, skeleton: Skeleton3D = null) -> AABB:
-	var bounds := mesh.global_transform * mesh.get_aabb()
-	if mesh.skin == null:
-		return bounds
 	if skeleton == null:
 		skeleton = skeleton_of(mesh)
-	if skeleton == null or skeleton.get_bone_count() == 0:
-		return bounds
+	if mesh.skin == null or skeleton == null or skeleton.get_bone_count() == 0:
+		return mesh.global_transform * mesh.get_aabb()
+	if not _boxer_asked:
+		_boxer_asked = true
+		if ClassDB.class_exists(&"GSSimPosedBox"):
+			_boxer = ClassDB.instantiate(&"GSSimPosedBox")
+	if native_posed_box and _boxer != null:
+		return _boxer.world_box(skeleton, SKIN_PAD)
 	var to_world := skeleton.global_transform
 	var box := AABB(to_world * skeleton.get_bone_global_pose(0).origin, Vector3.ZERO)
 	for bone in range(1, skeleton.get_bone_count()):
