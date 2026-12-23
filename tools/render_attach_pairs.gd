@@ -3,8 +3,7 @@ extends SceneTree
 ## `side` draws the carried model (AwWorldModel) square on; `fp` and `ads` draw the first person at the hip and aimed; `sight` is the
 ## middle of the aimed frame at 1080p, pixel for pixel, to judge the reticle and the glass.
 ## `reload` draws one row per attachment, six moments of a reload from an empty magazine: a part must stay on the gun in all of them.
-## tools/render_attach_pairs.sh <out_dir under the project> [gun...]
-## tools/render_attach_pairs.sh <out_dir under the project> [gun...] [bg=RRGGBB] [only=<attachment>]
+## tools/render_attach_pairs.sh <out_dir under the project> [gun...] [bg=RRGGBB] [only=<attachment>]   (BARE=1: the bare gun only, aimed)
 ## `bg=` paints the backdrop (a reticle is judged against white and black); `only=` draws just the bare gun and that attachment,
 ## for the `sight` view alone, and keeps guns that take nothing (their built-in sight).
 
@@ -53,10 +52,14 @@ func _initialize() -> void:
 			for id: StringName in choices[mount]:
 				if only == &"" or id == only:
 					picks.append([mount, id])
-		if picks.size() == 1 and only == &"" and not wanted.has(String(def.id)):
+		# BARE=1: the bare gun alone, aimed (the whole frame and its middle), for judging iron sights.
+		var bare := OS.get_environment("BARE") == "1"
+		if bare:
+			picks.resize(1)
+		elif picks.size() == 1 and only == &"" and not wanted.has(String(def.id)):
 			continue
 		var lines := ceili(float(picks.size()) / COLS)
-		for mode in (["sight"] if only != &"" else ["side", "fp", "ads", "sight"]):
+		for mode in (["sight"] if only != &"" else (["ads", "sight"] if bare else ["side", "fp", "ads", "sight"])):
 			var sheet := Image.create(CELL.x * COLS, CELL.y * lines, false, Image.FORMAT_RGB8)
 			for i in picks.size():
 				var fit := GSWeaponFitting.make(def.id)

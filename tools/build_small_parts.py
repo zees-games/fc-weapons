@@ -3,7 +3,8 @@ Run: blender -b -P tools/build_small_parts.py -- <out dir> [<name>...]   (no nam
 The attachments keep the layout of tools/make_attachments.gd PARTS (read from that file, so the sockets, optic lines and `*_glass` meshes stay
 where the game expects them); each part is rebuilt as a bevelled box or a chamfered lathe at KIT_SEG=128 KIT_BOX_SEG=10 (env, see blender_mesh_kit.py) for the high-poly attachments, then dressed: picatinny cross bars on
 rails, hex screws on mounts, knurled bands and dials, turret caps, seam rings on long tubes.
-Output: <out>/<name>.glb for every part (attachments by id). Textures come from addons/gs_weapon/tools/texbake/tex_pipeline.sh."""
+Output: <out>/<name>.glb for every part (attachments by id). Textures come from addons/gs_weapon/tools/texbake/tex_pipeline.sh.
+After the bake run tools/shape_angled_grip.py on the shipped angled_grip.glb (its wedge is not a box)."""
 import bpy, bmesh, sys, os, re, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
