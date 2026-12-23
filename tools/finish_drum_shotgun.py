@@ -154,7 +154,8 @@ for ob in [o for o in bpy.data.objects if o.type == 'MESH']:
 	bpy.ops.object.mode_set(mode='OBJECT')
 for ob in [o for o in bpy.data.objects if o.type == 'MESH']:
 	for i, slot in enumerate(ob.material_slots):
-		slot.material = mats[CLASS[slot.material.name]]
+		# The drum is one material: its rear cap, the face the holder sees, drawn in steel read as a blank pale disc.
+		slot.material = mats['polymer' if ob.name == 'drum_magazine' else CLASS[slot.material.name]]
 	ob.data.materials  # keep slot order
 bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', export_apply=True, export_yup=True, export_texcoords=True,
 	export_normals=True, export_materials='EXPORT', export_image_format='JPEG', export_jpeg_quality=92)

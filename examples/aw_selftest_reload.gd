@@ -4,6 +4,7 @@ extends RefCounted
 ## Reports through the suite's `_begin`, `_check` and `_end`.
 
 const ReloadSequence := preload("../addons/fc_weapons/view/aw_reload_sequence.gd")
+const ReloadParts := preload("res://addons/fc_weapons/view/aw_reload_parts.gd")
 const ReloadCues := preload("../addons/fc_weapons/view/aw_reload_cues.gd")
 
 var suite: Node
@@ -299,6 +300,27 @@ func _own_magazines(rows: Dictionary) -> void:
 	suite._check("every row's mag_node is a node of its model, the bullpup's magazine too (%s)" % str(missing), missing.is_empty())
 
 
+## A reload's parts read as parts, not placeholders: the drum is one dark material (its rear cap in bare steel drew as a
+## blank pale disc), and the belt's box is a can with more to it than a body, a lid and its rounds.
+func _finished_parts(rows: Dictionary) -> void:
+	var art := AwWeaponVisual.make(&"drum_shotgun")
+	AwArtDress.apply(art, rows[&"drum_shotgun"])
+	var model := AwModelCache.instantiate(art.model_path)
+	var drum := model.find_child("drum_magazine", true, false) as MeshInstance3D
+	var faces: Array[String] = []
+	if drum != null:
+		for surface in drum.mesh.get_surface_count():
+			faces.append(drum.mesh.surface_get_material(surface).resource_name)
+	suite._check("the drum magazine wears one dark material, no bare steel cap (%s)" % str(faces), not faces.is_empty() and faces.all(func(n: String) -> bool: return n == "aa12_polymer"))
+	model.free()
+	var can := ReloadParts.ammo_box()
+	var colours := {}
+	for node: Node in can.get_children():
+		colours[((node as MeshInstance3D).mesh.surface_get_material(0) as StandardMaterial3D).albedo_color] = true
+	suite._check("the belt's box is a dressed ammo can, not a bare block (%d pieces, %d colours)" % [can.get_child_count(), colours.size()], can.get_child_count() >= 30 and colours.size() >= 5)
+	can.free()
+
+
 ## A magazine reload drops the old magazine on every reload by default (`cl_vm_reload_drop` 1) and works the action
 ## only when empty (`cl_vm_reload_charge` 0); both on, every reload does both; the new magazine ends in its well, unturned,
 ## and the old and the new are never in sight together.
@@ -369,6 +391,7 @@ func drop_charge() -> void:
 	suite._check("the old and the new magazine are never in sight together, and a rocking magazine leaves the well rocked (%s %s)" % [str(both.slice(0, 3)), str(rocked)], both.is_empty() and rocked.is_empty())
 	suite._check("a row's show_turn holds the new magazine turned in the hand and unwinds it before the well (%s)" % str(shown_turn.slice(0, 3)), shown_turn.is_empty())
 	_own_magazines(rows)
+	_finished_parts(rows)
 	var feel := AwViewFeel.new()
 	var defaults := feel.reload_drop == 1.0 and feel.reload_charge == 0.0
 	var set_ok := feel.set_cvar(AwViewFeel.CVAR_RELOAD_DROP, "0") and feel.set_cvar(AwViewFeel.CVAR_RELOAD_CHARGE, "1")

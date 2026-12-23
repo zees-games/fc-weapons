@@ -340,23 +340,36 @@ static func cell() -> Node3D:
 	return root
 
 
-## An olive ammunition box (lighter than army olive: the darker one vanished against a grey floor), 15 cm long along the barrel (Z), with a belt of seven brass rounds
-## climbing out of its lid and leaning toward the gun (-X). The belt is what says "machine gun"
-## rather than "a box": without it the swap read as a crate being moved.
+## A steel ammunition can, 15 cm long along the barrel (Z), with a belt of seven brass rounds climbing out of it and leaning
+## toward the gun (-X). Its lid lip, carry handle, latch, side ribs and stencil band are what say "ammo can": a plain
+## bright box read as a placeholder. The olive stays lighter than army olive, which vanished against a grey floor.
 static func ammo_box() -> Node3D:
 	var root := Node3D.new()
 	root.name = "AmmoBox"
-	var olive := _material(Color(0.42, 0.50, 0.26), 0.0, 0.8)
-	var lid := _material(Color(0.28, 0.33, 0.18), 0.0, 0.8)
-	var dark := _material(Color(0.12, 0.13, 0.16), 0.0, 0.7)
+	var olive := _material(Color(0.27, 0.31, 0.19), 0.45, 0.5)
+	var lid := _material(Color(0.20, 0.23, 0.14), 0.45, 0.5)
+	var dark := _material(Color(0.12, 0.13, 0.16), 0.5, 0.5)
+	var stencil := _material(Color(0.90, 0.74, 0.18), 0.0, 0.7)
 	var brass := _material(Color(0.85, 0.62, 0.22), 0.6, 0.35)
 	var w := 0.075
 	var tall := 0.10
 	var length := 0.15
 	_box(root, Vector3(w, tall, length), Vector3(0.0, tall * 0.5, 0.0), olive)
 	_box(root, Vector3(w + 0.008, 0.014, length + 0.008), Vector3(0.0, tall + 0.004, 0.0), lid)
-	_box(root, Vector3(0.012, 0.016, 0.05), Vector3(w * 0.5 + 0.006, tall * 0.55, 0.0), dark)
-	_box(root, Vector3(w * 1.02, tall * 0.9, 0.012), Vector3(0.0, tall * 0.5, length * 0.5 - 0.02), lid)
+	_box(root, Vector3(w + 0.004, 0.008, length + 0.004), Vector3(0.0, 0.004, 0.0), lid)
+	for side: float in [-1.0, 1.0]:
+		var face := side * w * 0.5
+		# Two pressed ribs down each long face, the stencil band between them.
+		for z: float in [-0.052, 0.052]:
+			_box(root, Vector3(0.005, tall * 0.74, 0.010), Vector3(face, tall * 0.48, z), lid)
+		_box(root, Vector3(0.002, 0.016, 0.070), Vector3(face, tall * 0.42, 0.0), stencil)
+	# The latch over the lid's front end and the hinge along its back.
+	_box(root, Vector3(0.024, 0.040, 0.006), Vector3(0.0, tall - 0.012, -length * 0.5 - 0.004), dark)
+	_cylinder(root, 0.005, w * 0.8, Vector3(0.0, tall, length * 0.5 + 0.005), dark, Basis(Vector3.BACK, PI * 0.5))
+	# The folding carry handle, standing a finger clear of the lid, behind the belt's slot.
+	for z: float in [0.018, 0.058]:
+		_box(root, Vector3(0.008, 0.016, 0.006), Vector3(0.018, tall + 0.018, z), dark)
+	_cylinder(root, 0.0045, 0.052, Vector3(0.018, tall + 0.028, 0.038), dark, Basis(Vector3.RIGHT, PI * 0.5))
 	var count := 7
 	for i in count:
 		var t := float(i) / float(count - 1)
