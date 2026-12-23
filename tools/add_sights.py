@@ -82,6 +82,12 @@ SPECS = {
         ('rear_knob_pin', box(0.0090, 0.0105, 0.1755, 0.1805, -0.1540, -0.1490))]),
     # Own hooded rear aperture (centre 0.32 at z 0.364) and own front post between guard ears (tip 0.32 at z -0.400): marks only.
     'quad_rocket_launcher': (0.3200, 0.364, -0.400, []),
+    # Own flip-up rear peep (hole 0.205-0.213 at z 0.008). Its own front post (tip 0.178 at z -0.456) stands under the top rail
+    # (0.187), out of sight from the peep: a post on a tower at the rail's front end takes the line.
+    'grenade_launcher': (0.2090, 0.008, -0.330, [
+        ('front_tower', taper((-0.0060, 0.0060, -0.338, -0.322, 0.1775), (-0.0030, 0.0030, -0.334, -0.326, 0.2000))),
+        ('front_post', taper((-0.0016, 0.0016, -0.333, -0.327, 0.1990), (-0.0015, 0.0015, -0.3325, -0.327, 0.2060))),
+        ('front_bead', taper((-0.0014, 0.0014, -0.332, -0.3275, 0.2055), (-0.0012, 0.0012, -0.332, -0.3275, 0.2090)))]),
     # RPG-7 (paolinorenzo): own left-side leaf (opening 0.163-0.174 at z 0.02) and own hooded front post (tip 0.1645 at z
     # -0.366), both at x -0.036 (SIGHT_X): marks only. Marked at x 0 the aim looked over empty air beside them.
     'rocket_launcher': (0.1655, 0.020, -0.366, []),

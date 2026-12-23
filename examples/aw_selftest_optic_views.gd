@@ -10,6 +10,9 @@ const STEP := 0.02
 const LINE_OFF := 0.25
 ## Guns whose model carries no iron sights at all (the M134 has none): aimed along the written hold, still with no optic.
 const NO_SIGHTS := ["minigun"]
+## The front sight is seen when the first thing met by a ray within this many degrees of the centre is at its depth.
+const FRONT_WITHIN := 0.6
+const FRONT_DEPTH := 0.03
 
 var _checks := 0
 var _failures := 0
@@ -25,6 +28,7 @@ func _ready() -> void:
 	add_child(camera)
 	var phantom := PackedStringArray()
 	var off := PackedStringArray()
+	var unseen := PackedStringArray()
 	var guns := 0
 	for def in AwSpawnProvider.weapon_defs():
 		if not rows.has(def.id):
@@ -59,15 +63,45 @@ func _ready() -> void:
 				how = "irons %.3f deg%s" % [worst, " built" if view._sight != null and view._sight.name != &"OwnSight" else " own"]
 				if worst > LINE_OFF:
 					off.append("%s: %.2f deg off the screen centre" % [short, worst])
+				if not _front_seen(view, -(points.front as Vector3).z):
+					unseen.append("%s: nothing seen at the front sight's depth %.3f" % [short, -(points.front as Vector3).z])
 		print("    %s: %s" % [short, how])
 		view.free()
 	_check("every weapon was equipped (%d)" % guns, guns >= 25)
 	_check("no gun shows an optic it does not carry, at the hip or aimed (%d bad)" % phantom.size(), phantom.is_empty(), phantom)
 	_check("every unscoped gun's sight line is on the screen centre aimed (%d bad)" % off.size(), off.is_empty(), off)
+	_check("every unscoped gun's front sight is seen from the eye aimed (%d bad)" % unseen.size(), unseen.is_empty(), unseen)
 	print("")
 	print("%d checks, %d failed" % [_checks, _failures])
 	print("RESULT: %s" % ("PASS" if _failures == 0 else "FAIL"))
 	get_tree().quit(0 if _failures == 0 else 1)
+
+
+## Whether the eye sees the gun itself at [param depth] beside the screen centre: a front sight that is missing, off to a side or
+## hidden behind the body leaves the aimed picture with nothing to aim by.
+static func _front_seen(view: AwViewModel, depth: float) -> bool:
+	var to_view: Transform3D = view._animated.transform * view._aim_node.transform * view._holder.transform
+	var holder_inv: Transform3D = view._holder.global_transform.affine_inverse()
+	var tris: Array[TriangleMesh] = []
+	var xfs: Array[Transform3D] = []
+	for mi: MeshInstance3D in view._holder.find_children("*", "MeshInstance3D", true, false):
+		var tm: TriangleMesh = mi.mesh.generate_triangle_mesh() if mi.mesh != null and mi.is_visible_in_tree() else null
+		if tm != null:
+			tris.append(tm)
+			xfs.append(to_view * (holder_inv * mi.global_transform))
+	for step in 13:
+		var down := FRONT_WITHIN * step / 12.0
+		for side: float in [0.0, -0.1, 0.1]:
+			var dir := Vector3(tan(deg_to_rad(side)), -tan(deg_to_rad(down)), -1.0).normalized()
+			var first := INF
+			for j in tris.size():
+				var inv := xfs[j].affine_inverse()
+				var hit := tris[j].intersect_ray(inv * Vector3.ZERO, inv.basis * dir)
+				if not hit.is_empty():
+					first = minf(first, -(xfs[j] * (hit.position as Vector3)).z)
+			if absf(first - depth) <= FRONT_DEPTH:
+				return true
+	return false
 
 
 ## The names of the collimated-sight pieces drawn now.
