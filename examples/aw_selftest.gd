@@ -23,8 +23,7 @@ func _arm_look() -> void:
 
 func _ready() -> void:
 	print("fc-weapons self-test")
-	# The idle breath moves every pose a little; the motion checks below measure exact positions.
-	AwWeaponPose.breathing = false
+	AwWeaponPose.breathing = false # the idle breath moves every pose; the checks measure exact ones
 	await _load_checks()
 	await _sound_checks()
 	await _scope_checks()
