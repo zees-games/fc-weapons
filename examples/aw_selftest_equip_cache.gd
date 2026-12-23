@@ -240,6 +240,8 @@ func _laser_checks() -> void:
 		return
 	suite._check("a laser builds nothing until the end of the frame that fitted it (it is never built inside a frame)", laser.find_child("Beam", false, false) == null)
 	laser.call(&"build")
+	suite._check("an unplaced laser draws nothing (its beam was a 2 m red quad at the world's origin)",
+		["Beam", "Dot"].all(func(n: String) -> bool: return not (laser.find_child(n, false, false) as Node3D).visible))
 	laser.call(&"place", Vector3.ZERO, Vector3.FORWARD, 5.0, Vector3.BACK, true)
 	var beam := laser.find_child("Beam", false, false) as MeshInstance3D
 	var dot := laser.find_child("Dot", false, false) as MeshInstance3D
@@ -268,7 +270,10 @@ func _laser_checks() -> void:
 	other.call(&"build")
 	other.call(&"place", Vector3.ZERO, Vector3.FORWARD, 7.0, Vector3.BACK, true)
 	var long := other.find_child("Beam", false, false) as MeshInstance3D
-	suite._check("in third person the beam runs all the way to the dot", long != null and absf(long.global_basis.z.length() - 7.0) < 0.001)
+	suite._check("in third person the beam runs all the way to the dot", long != null and absf(long.global_basis.z.length() - 7.0) < 0.001 and long.visible)
+	third.visible = false
+	other.call(&"_process", 0.0)
+	suite._check("a hidden laser hides its beam until placed again, so a body shown late in a frame draws no stale one", long != null and not long.visible)
 	third.queue_free()
 	view.queue_free()
 

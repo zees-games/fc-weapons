@@ -107,7 +107,7 @@ func _shot(id: StringName, row: Dictionary, fit: GSWeaponFitting, mode: String, 
 		var box := AABB()
 		var first := true
 		for mesh: MeshInstance3D in held.find_children("*", "MeshInstance3D", true, false):
-			if mesh.mesh == null or not mesh.is_visible_in_tree():
+			if mesh.mesh == null or mesh.top_level or not mesh.is_visible_in_tree(): # a laser beam is 100 m long
 				continue
 			var b := mesh.global_transform * mesh.get_aabb()
 			box = b if first else box.merge(b)

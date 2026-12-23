@@ -64,9 +64,12 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if not is_visible_in_tree():
-		return
 	if _beam == null:
+		return
+	if not is_visible_in_tree():
+		# Placed again before it next shows: a body shown after this frame's update drew the beam where it last was.
+		_beam.visible = false
+		_dot.visible = false
 		return
 	if _space == null:
 		_space = get_world_3d().direct_space_state  # perf-lint: allow singleton_lookup once per entering the tree
@@ -95,6 +98,7 @@ func place(from: Vector3, forward: Vector3, distance: float, normal: Vector3, la
 	side = side.normalized()
 	var up := side.cross(forward).normalized()
 	_beam.global_transform = Transform3D(Basis(side * beam_radius, up * beam_radius, -forward * shown), from)
+	_beam.visible = true
 	_dot.visible = landed
 	if landed:
 		var size := maxf(dot_min, distance * dot_per_metre)
@@ -139,6 +143,8 @@ func _hang(node: MeshInstance3D, layers: int) -> void:
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.layers = layers
 	node.sorting_offset = 100.0
+	# Hidden until [method place]: top-level and unplaced it is a 2 m red quad at the world's origin.
+	node.visible = false
 	add_child(node)
 
 
