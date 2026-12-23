@@ -1,6 +1,6 @@
 extends SceneTree
 ## Contact sheet of one shot's drawn kick per gun: rows are guns, columns 60 fps frames after the trigger, the camera turned by view_punch. Args: out.png; "before" (pose
-## defaults), "after" (pack params), "fx" (after plus the rig's flash and case) or "tp" (third person side-on); "proc" for the procedural flash ("-" keeps gs-fx's); a comma
+## defaults), "after" (pack params), "fx" (after plus the rig's flash and case) "tp" (third person side-on) or "hold" (no shot: hip then aimed, for hands and arms); "proc" for the procedural flash ("-" keeps gs-fx's); a comma
 ## list of gun ids to replace the default rows. Run with --fixed-fps 60 (tools/render_kick.sh) so the effects step one 60th a frame.
 const GUNS := [&"sniper", &"shotgun", &"revolver", &"rifle"]
 const FRAMES := [0, 3, 6, 12, 24]
@@ -20,7 +20,7 @@ func _initialize() -> void:
 	_proc = a.size() > 2 and a[2] == "proc"
 	if a.size() > 3 and a[3] != "":
 		_guns = Array(a[3].split(",")).map(func(g: String) -> StringName: return StringName(g))
-	var frames: Array = FX_FRAMES if mode in ["fx", "tp"] else FRAMES
+	var frames: Array = FX_FRAMES if mode in ["fx", "tp"] else ([0, 1] if mode == "hold" else FRAMES)
 	root.size = Vector2i(W * 2, H * 2)
 	_lights()
 	_scenery()
@@ -55,6 +55,12 @@ func _initialize() -> void:
 		for _i in 90:
 			view.advance(1.0 / 60.0)
 			await process_frame
+		if mode == "hold":
+			await _hold_row(view, sheet, row)
+			print("RESULT %s hold aim=%.2f" % [id, view.aim_fraction()])
+			view.free()
+			cam.free()
+			continue
 		var b := def.tuning as GSWeaponBallistics
 		var shot := GSWeaponOutcome.new()
 		shot.used = true
@@ -77,6 +83,20 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(out.get_base_dir())
 	sheet.save_png(out)
 	quit()
+
+
+## The hip pose in the first column, aimed down the sights in the second.
+func _hold_row(view: AwViewModel, sheet: Image, row: int) -> void:
+	for col in 2:
+		view.aim(col == 1)
+		for _i in 60:
+			view.advance(1.0 / 60.0)
+			await process_frame
+		await RenderingServer.frame_post_draw
+		var img := root.get_texture().get_image()
+		img.convert(Image.FORMAT_RGB8)
+		img.resize(W, H)
+		sheet.blit_rect(img, Rect2i(0, 0, W, H), Vector2i(col * W, row * H))
 
 
 ## Steps [param view] through [param frames] after the shot, turning [param cam] by its view punch, and blits each
