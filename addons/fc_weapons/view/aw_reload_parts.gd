@@ -22,7 +22,9 @@ const DRUM_MAGAZINE := &"drum_magazine"
 ## The reload sequence's loose pieces (aw_reload_sequence.gd): cases thrown out, rounds carried in.
 ## The rocket's baked model; [method _rocket] falls back to primitives without it.
 const ROCKET_MODEL := "res://addons/fc_weapons/assets/models/rocket_round.glb"
-const LOOSE := [&"casing", &"round", &"shell", &"grenade", &"grenade_case", &"rocket", &"speedloader", &"clip", &"cartridge", &"belt"]
+const LOOSE := [&"casing", &"round", &"shell", &"grenade", &"grenade_case", &"rocket", &"speedloader", &"clip", &"cartridge", &"belt", &"open_bore"]
+## The radius `open_bore` is built at; the sequence sizes it to the bore.
+const OPEN_BORE := 0.02
 
 
 ## Every part built once, for [method AwViewModel.prewarm] to dress and free under a loading cover: the first
@@ -67,6 +69,9 @@ static func build(part: StringName) -> Node3D:
 			node = _grenade_shot()
 		&"rocket":
 			node = _rocket()
+		&"open_bore":
+			node = Node3D.new()
+			_cylinder(node, OPEN_BORE, 0.0005, Vector3.ZERO, _material(Color(0.015, 0.015, 0.017), 0.0, 1.0))
 		&"speedloader":
 			node = _speedloader()
 		&"clip":

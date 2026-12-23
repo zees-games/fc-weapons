@@ -59,7 +59,7 @@ func show_at(seq: RefCounted, f: float, to_holder: Transform3D, size: float) -> 
 			if on_top.is_valid():
 				on_top.call(node)  # perf-lint: allow dynamic_call Callable.call, not a call by name
 			_nodes[e.index] = node
-		node.transform = Transform3D(turned.scaled(Vector3.ONE * size), at)
+		node.transform = Transform3D(turned.scaled(Vector3.ONE * size * float(e.get("size", 1.0))), at)
 		node.visible = at.is_finite()
 	if _own != null and not own_moving:
 		# In its well until the hand pulls it, out of sight while the hand fetches the next, in its well again.

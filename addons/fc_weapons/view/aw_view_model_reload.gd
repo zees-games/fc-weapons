@@ -5,6 +5,7 @@ extends "aw_view_model_core.gd"
 
 const ReloadCues := preload("aw_reload_cues.gd")
 const FeedCover := preload("aw_feed_cover.gd")
+const Tubes := preload("aw_reload_tubes.gd")
 
 ## A handling sound is due: the reload reached the part of the animation that makes it (see AwReloadCues).
 ## Emitted once per cue, on the first update at or after its moment, so it is at most one update late.
@@ -123,6 +124,7 @@ func _apply_reload(f: float) -> void:
 	_animate_magazine(_reload_fraction)
 	if _seq != null:
 		_swing_cover(FeedCover.share_at(_seq, _reload_fraction))
+		_turn_drum(Tubes.drum_angle(_seq, _reload_fraction))
 	_fire_cues(_reload_fraction)
 
 
@@ -167,6 +169,7 @@ func on_reload_begin(left: int, magazine: int, start_share: float = 0.0, seconds
 	if own != null and not (_art.reload.get("anchors", {}) as Dictionary).has("well"):
 		well = to_aim * _in_holder(own) * HandReach.bounds_in(own, own).get_center()
 	var anchors := ReloadSequence.anchors_for(_grip_at, _fore_at, to_aim * (_weapon.transform * _muzzle), well, _art.reload.get("anchors", {}), to_aim)
+	anchors[&"to_aim"] = to_aim * _weapon.transform
 	anchors[&"model_scale"] = (to_aim * _weapon.transform).basis.get_scale().x
 	var seq := ReloadSequence.new()
 	seq.drop_always = feel_rules.reload_drop >= 0.5
@@ -175,6 +178,9 @@ func on_reload_begin(left: int, magazine: int, start_share: float = 0.0, seconds
 	if seq.phases.is_empty():
 		return
 	_seq = seq
+	if _art.reload.has("drum"):
+		_drum = _weapon.find_child(String(_art.reload.drum.node), true, false) as Node3D
+		_drum_rest = _drum.transform if _drum != null else Transform3D.IDENTITY
 	_seq_ran = false
 	_cue_plan = ReloadCues.plan(seq)
 	_cue_next = 0
@@ -233,9 +239,21 @@ func _swing_cover(share: float) -> void:
 		FeedCover.swing(_weapon, row["cover"], share)
 
 
+## The drum of a gun whose row names one (`drum`), as its reload turns it; its own place at 0.
+var _drum: Node3D = null
+var _drum_rest := Transform3D.IDENTITY
+
+
+func _turn_drum(degrees: float) -> void:
+	if _drum != null and is_instance_valid(_drum):
+		Tubes.turn(_drum, _drum_rest, _art.reload.drum.axis, degrees)
+
+
 func _end_sequence() -> void:
 	_set_bolt(0.0)
 	_swing_cover(0.0)
+	_turn_drum(0.0)
+	_drum = null
 	_seq = null
 	_cue_plan = []
 	_cue_next = 0

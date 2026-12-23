@@ -4,6 +4,9 @@ extends RefCounted
 ## Row keys: `style`, `eject`, `part`, `round`, `case`, `clip`, `loader`, `weights`, `hands`, `anchors`, `prop_scale`, `prop_real`, `gun_scale`, `cover` (the lid a belt gun lifts, aw_feed_cover.gd), `show_turn` ([x, y, z] degrees: turns the shown magazine so a thin one is seen broadside).
 ## Preloaded by path (no class_name), like aw_reload_parts.gd.
 
+const Tubes := preload("aw_reload_tubes.gd")
+const ReloadParts := preload("aw_reload_parts.gd")
+
 const STYLES: Array[StringName] = [&"magazine", &"pistol", &"revolver", &"tube", &"bolt", &"belt", &"launcher", &"rocket_muzzle", &"rear_tube", &"cylinder", &"cell", &"generic"]
 
 ## Gun offsets per pose, [position, rotation degrees], turned about the grip as AwWeaponPose's reload keys are.
@@ -28,9 +31,9 @@ const GUN := {
 	## muzzle, never with the tube aimed at the sky. Raised as it comes back: without the lift the support hand works below the frame.
 	&"level": [Vector3(-0.05, 0.12, 0.28), Vector3(6.0, 18.0, -8.0)],
 	# A drum launcher stays level while its cylinder swings out (break-open pitches muzzle down, magazine gun up).
-	# A multi-tube launcher eases about its grip so its rear meets the support hand, bores level. A large swing shows the
-	# back faces of all tubes, a gun turned sideways; headless_viewarms holds the sideways swing to 30 degrees.
-	&"rear": [Vector3(-0.06, 0.05, 0.06), Vector3(0.0, -16.0, -8.0)],
+	# A multi-tube launcher eases about its grip so its rear meets the support hand, bores level (30 degrees of sideways swing at
+	# most: headless_viewarms), and is held out, because a rocket lined up behind the tubes would else be in the eye.
+	&"rear": [Vector3(-0.03, 0.04, -0.12), Vector3(0.0, -16.0, -8.0)],
 	&"swing": [Vector3(-0.06, 0.05, 0.02), Vector3(-6.0, 14.0, -34.0)],
 	&"break": [Vector3(-0.09, 0.09, 0.02), Vector3(-26.0, 28.0, -18.0)],
 	&"settle": [Vector3(0.0, -0.004, 0.02), Vector3(-2.0, 2.0, 0.0)],
@@ -64,11 +67,13 @@ var left_keys: Array = []
 var right_keys: Array = []
 var gun_keys: Array = []
 ## [{part, segments: [[t0, t1, mode, a: Vector3, i, turn0, turn1]]}]; mode "hand" (follows the left hand), "rhand", "at" (fixed),
-## "from" (starts at a, rides in the hand), "into" (eases from the hand to a), "fall" (from a), "drop" (falls from where the hand was
+## "line" (a to the eighth value), "drum" (on chamber i of a turning drum), "from" (starts at a, rides in the hand), "into" (eases from the hand to a), "fall" (from a), "drop" (falls from where the hand was
 ## at t0), "eject". The optional turn0/turn1 (degrees) ramp the prop's turn over the segment.
 var props: Array = []
 ## While the gun's own magazine is out of it: [t0, t1], or empty.
 var own_out: Array = []
+## A drum's turns: [[t, degrees]] (aw_reload_tubes.gd); empty for a gun without one.
+var drum_keys: Array = []  # perf-lint: allow untyped_array key rows mix time and angle
 ## Set before [method compose]: drop the old magazine on every reload (else only an empty one, a full one going to the pouch).
 var drop_always := true
 ## Set before [method compose]: work the charging handle or slide on every reload (default: only after the last round).
@@ -193,11 +198,11 @@ func compose(art: AwWeaponVisual, anchors: Dictionary, magazine: int, left: int,
 		&"rear_tube":
 			ejected = 0
 			loaded = missing
-			_rear_tube(loaded)
+			Tubes.rear_tube(self, loaded, magazine - loaded)
 		&"cylinder":
 			ejected = {"none": 0, "all": magazine}.get(eject, spent)
 			loaded = magazine if eject == "all" else missing
-			_cylinder(ejected, loaded)
+			Tubes.cylinder(self, ejected, loaded)
 		&"tube":
 			loaded = missing
 			_tube(loaded, start_share)
@@ -324,43 +329,13 @@ func _rocket_muzzle(count: int) -> void:
 		_add(StringName("bore_%d" % i), 0.03 / count, &"level", &"muzzle", clear)  # perf-lint: allow all once per reload compose
 		_add(StringName("load_%d" % i), 0.22 / count, &"level", &"muzzle", home + Vector3(0.0, 0.0, -0.04))  # perf-lint: allow all once per reload compose
 	_add(&"seat", 0.18, &"level", &"muzzle", home)  # perf-lint: allow all once per reload compose
-	_add(&"return", 0.06, &"settle", &"fore")
-	_add(&"rest", 0.02, &"rest", &"fore")
+	# Still on the bore: turning for home at the end of the seat swung the round sideways inside the tube.
+	_add(&"let_go", 0.02, &"level", &"muzzle", home)
+	_add(&"return", 0.05, &"settle", &"fore")
+	_add(&"rest", 0.01, &"rest", &"fore")
 	for i in count:
 		var until := _t1(&"seat") if i == count - 1 else _t1(StringName("load_%d" % i))  # perf-lint: allow all once per reload compose
 		props.append({"part": StringName(str(_spec.get("round", "rocket"))), "segments": [[_t1(StringName("fetch_%d" % i)), until, "hand", hold, 0, out, out]]})  # perf-lint: allow all once per reload compose
-
-
-## A cluster of tubes loaded at the back: the gun turns about the grip so its rear faces the support hand, the hand takes a round from
-## the pouch, carries it warhead first to the rear of a tube and pushes it in; the bores stay level (never aimed at the sky).
-func _rear_tube(count: int) -> void:
-	var span := 0.45 * prop_scale
-	_add(&"turn", 0.10, &"rear", &"fore")
-	for i in count:
-		_add(StringName("fetch_%d" % i), 0.26 / count, &"rear", &"pouch" if i == 0 else &"near")  # perf-lint: allow all once per reload compose
-		_add(StringName("present_%d" % i), 0.18 / count, &"rear", &"rear", Vector3(0.0, 0.0, span * 0.5 + 0.06))  # perf-lint: allow all once per reload compose
-		_add(StringName("load_%d" % i), 0.22 / count, &"rear", &"rear", Vector3(0.0, 0.0, 0.10))  # perf-lint: allow all once per reload compose
-	_add(&"seat", 0.08, &"rear", &"rear", Vector3(0.0, 0.0, 0.06))  # perf-lint: allow all once per reload compose
-	_add(&"return", 0.10, &"settle", &"fore")
-	_add(&"rest", 0.04, &"rest", &"fore")
-	for i in count:
-		props.append({"part": StringName(str(_spec.get("round", "rocket"))), "segments": [[_mid(StringName("fetch_%d" % i)), _t1(StringName("seat")) if i == count - 1 else _t1(StringName("load_%d" % i)), "hand", Vector3.ZERO, 0, Vector3(-90.0, 0.0, 0.0), Vector3(-90.0, 0.0, 0.0)]]})  # perf-lint: allow all once per reload compose
-
-
-## A drum launcher: the gun stays level, the cylinder swings out, the spent cases drop, each grenade is fetched and pushed
-## into its chamber by hand, the cylinder swings shut.
-func _cylinder(eject: int, count: int) -> void:
-	_add(&"open", 0.12, &"swing", &"cylinder")
-	_add(&"eject", 0.10 + 0.02 * eject, &"swing", &"cylinder", Vector3(0.0, 0.02, 0.0))
-	for i in count:
-		_add(StringName("fetch_%d" % i), 0.30 / count, &"swing", &"pouch" if i == 0 else &"near")  # perf-lint: allow all once per reload compose
-		_add(StringName("load_%d" % i), 0.22 / count, &"swing", &"cylinder", Vector3(0.0, 0.015, 0.02))  # perf-lint: allow all once per reload compose
-	_add(&"close", 0.10, &"cant", &"cylinder", Vector3(0.03, 0.0, 0.0))
-	_add(&"return", 0.08, &"settle", &"fore")
-	_add(&"rest", 0.04, &"rest", &"fore")
-	_eject_cases(StringName(str(_spec.get("case", "grenade_case"))), eject, &"eject", &"cylinder")  # perf-lint: allow all once per reload compose
-	for i in count:
-		props.append({"part": StringName(str(_spec.get("round", "grenade"))), "segments": [[_mid(StringName("fetch_%d" % i)), _t1(StringName("load_%d" % i)), "hand", Vector3.ZERO, 0]]})  # perf-lint: allow all once per reload compose
 
 
 func _tube(count: int, start_share: float) -> void:
@@ -532,6 +507,8 @@ func _finish() -> void:
 		for s: Array in prop.segments:
 			s[0] = clampf(float(s[0]) / total, 0.0, 1.0)
 			s[1] = clampf(float(s[1]) / total, 0.0, 1.0)
+	for k: Array in drum_keys:
+		k[0] = float(k[0]) / total
 	if own_out.size() == 2:
 		own_out = [float(own_out[0]) / total, float(own_out[1]) / total]
 
@@ -645,7 +622,7 @@ func props_at(f: float) -> Array:
 	var right: Vector3 = _anchors.get(&"right", Vector3.RIGHT)
 	for k in props.size():
 		var prop: Dictionary = props[k]
-		var entry := {"part": prop.part, "own": prop.get("own", false), "index": k, "shown": false, "at": Vector3.ZERO, "turn": Vector3.ZERO}
+		var entry := {"part": prop.part, "own": prop.get("own", false), "index": k, "size": prop.get("size", 1.0), "shown": false, "at": Vector3.ZERO, "turn": Vector3.ZERO}
 		for s: Array in prop.segments:
 			var t0 := float(s[0])
 			var t1 := float(s[1])
@@ -658,11 +635,16 @@ func props_at(f: float) -> Array:
 			match str(s[2]):
 				"hand":
 					# `a` is where the part sits in the palm (zero = on the hand's origin): a long round is carried by its tail.
-					entry.at = left_hand(f) + CARRY + a
+					# An eighth value is where it sits by the end: the palm slides along the round as it pushes it home.
+					entry.at = left_hand(f) + CARRY + (a if s.size() < 8 else a.lerp(s[7], eased))
 				"rhand":
 					entry.at = _grip + right_offset(f) + CARRY
 				"at":
 					entry.at = a
+				"line":
+					entry.at = a.lerp(s[7], eased)
+				"drum":
+					entry.at = Tubes.on_drum(self, a, int(s[4]), f)
 				"from":
 					# Rides in the hand from the first frame: the gap between `a` and the hand at t0 closes as the hand draws it out.
 					# A lerp from `a` toward the moving hand left the magazine hanging 0.1 m below the glove mid-draw (footage-1217

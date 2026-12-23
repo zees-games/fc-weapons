@@ -56,6 +56,7 @@ func run() -> void:
 		_kick(id)
 		_reload(id)
 	suite._end()
+	load("res://examples/aw_selftest_launcher_loads.gd").new(suite).run()
 
 
 func _kick(id: StringName) -> void:
@@ -110,16 +111,22 @@ func _reload(id: StringName) -> void:
 	var frames := 0
 	var loose := 0.0
 	var nearest := INF
+	var was := Vector3.INF
 	var sink := 0.0
 	for _i in int(held._cycle_seconds() * 60.0) - 1:
 		held.advance(1.0 / 60.0)
 		sink = maxf(sink, held._holder.position.distance_to(rest))
 		if held._round == null or not held._round.visible:
+			was = Vector3.INF
 			continue
 		frames += 1
 		var middle := held._round.global_transform * Vector3(0.0, held.ROUND_HELD_ROCKET if held._round_part == &"rocket" else held.ROUND_HELD_GRENADE, 0.0)
-		loose = maxf(loose, middle.distance_to(person.grip))
-		nearest = minf(nearest, middle.distance_to(held.round_mouth()))
+		# The palm slides from the middle to the tail as it pushes, so it is on the round's body, not at one point of it.
+		loose = maxf(loose, Geometry3D.get_closest_point_to_segment(person.grip, held._round.global_position, middle).distance_to(person.grip))
+		# Along its way since the last frame: a push covers more than AT_MOUTH in one.
+		var mouth: Vector3 = held.round_mouth()
+		nearest = minf(nearest, Geometry3D.get_closest_point_to_segment(mouth, was if was.is_finite() else middle, middle).distance_to(mouth))
+		was = middle
 	suite._check("the %s's round is in the support hand on every frame it shows (%d frames, %.3f m off)" % [id, frames, loose], frames > 10 and loose <= IN_HAND)
 	suite._check("the %s's round reaches its mouth (%.3f m)" % [id, nearest], nearest <= AT_MOUTH)
 	suite._check("the %s stays in the trigger hand while it reloads (%.3f m)" % [id, sink], sink > 0.0 and sink <= SINK_MAX)

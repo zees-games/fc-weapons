@@ -104,8 +104,10 @@ func run() -> void:
 		if f >= 0.3 and f < 0.65:
 			shown = shown or vis
 			if vis:
-				worst = maxf(worst, (held._round.global_position - held._support_world()).length())
-	suite._check("the launcher's rocket is in the support hand mid-reload (within %.2f m of it) and a part of the cycle shows it" % worst, shown and worst < 0.35)
+				# The hand the reload asks for: _support_world is the magazine's path, which a launcher's round does not follow.
+				var middle := held._round.global_transform * Vector3(0.0, held.ROUND_HELD_ROCKET, 0.0)
+				worst = maxf(worst, middle.distance_to(held._round_hand(f)))
+	suite._check("the launcher's rocket is in the support hand mid-reload (within %.2f m of it) and a part of the cycle shows it" % worst, shown and worst < 0.02)
 	suite._check("and it is not there before a quarter or after 0.7 of the reload", not early and not late)
 	held.on_reloading(false)
 	for i in 30:
