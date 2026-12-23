@@ -34,6 +34,9 @@ const BODY_SHADE_REACH := 2.0
 
 ## The view whose scope is drawn as its body (AwViewModel.scope_ocular_points), or null for the flat lens.
 var _body_view: Object = null
+## How much of the [member shade] is clear because the player moves. It is the view's `scope_clear` in both looks, while the
+## picture's own [member clear] is 0 on a scope body: behind that glass is the inside of the tube, not the world.
+var _shade_clear := 0.0
 
 ## Takes the view's state, then sets the lens camera so the glass magnifies: the shared overlay
 ## spreads the zoomed camera's whole frame over the lens, which on screen is barely bigger than the hip view.
@@ -50,6 +53,9 @@ func follow(view: Object) -> void:
 			set(key, _own_style[key])
 	super.follow(view)
 	_body_view = view if view.has_method(&"scope_ocular_points") and not (view.scope_ocular_points() as Dictionary).is_empty() else null
+	_shade_clear = clear
+	if _body_view != null:
+		clear = 0.0
 	var body := _body_lens() if fraction > 0.0 else NO_LENS
 	if is_instance_valid(_source) and size.y > 0.0:
 		var share := minf(size.x, size.y) * lens_circle * lens_scale / size.y
@@ -98,7 +104,7 @@ func _draw() -> void:
 ## The [member shade] outside the lens at [param centre]: from clear (body, [param reach] above 1) or full (flat lens,
 ## reach 1) at [param radius] out to every corner of the screen.
 func _draw_shade(centre: Vector2, radius: float, reach: float) -> void:
-	var alpha := shade * _shown()
+	var alpha := shade * fraction * (1.0 - _shade_clear)
 	if alpha <= 0.0 or radius <= 0.5:
 		return
 	var mesh: Dictionary[String, Variant] = shade_mesh(centre, radius, reach, size, alpha)

@@ -1,7 +1,7 @@
 extends RefCounted
 
 ## Scope reticle section: the cross reads on a dark target and on a bright one, in the flat overlay and in the lens glass;
-## and no scope or optic puts its gun against the eye at full aim.
+## and no scope or optic puts its gun against the eye at full aim, or shows its own tube through the picture on the move.
 ## Reports through the suite's `_check`.
 
 const Glass := preload("res://addons/fc_weapons/view/aw_scope_glass.gd")
@@ -57,6 +57,11 @@ func _run_eye() -> void:
 	var close := PackedStringArray()
 	var scoped := 0
 	var pairs := 0
+	var solid := PackedStringArray()
+	var ghosted := PackedStringArray()
+	var overlay := AwScopeOverlay.new()
+	port.add_child(overlay)
+	overlay.bind_camera(camera)
 	for def in AwSpawnProvider.weapon_defs():
 		if not rows.has(def.id):
 			continue
@@ -85,10 +90,20 @@ func _run_eye() -> void:
 				var rays := near_rays(view, camera)
 				if rays > 0:
 					close.append("%s/%s: %d rays" % [def.id, optic, rays])
+				view.drive(Vector2.ZERO, 6.0, true)
+				view.advance(0.02)
+				if view.scope_body_active():
+					overlay.follow(view)
+					var seen := overlay._shown()
+					if view.scope_clear() > 0.4 and seen > 0.99:
+						solid.append("%s/%s" % [def.id, optic])
+					else:
+						ghosted.append("%s/%s: %.2f" % [def.id, optic, seen])
 			view.free()
 	port.free()
 	suite._check("scoped and optic guns were aimed (%d, %d scoped)" % [pairs, scoped], pairs >= 30 and scoped >= 3)
 	suite._check("nothing drawn within %.2f m of the eye (%d bad) %s" % [NEAR_M, close.size(), " ".join(close)], close.is_empty())
+	suite._check("on the run the picture stays solid over the scope's own tube (%d solid, %d not) %s" % [solid.size(), ghosted.size(), " ".join(ghosted)], ghosted.is_empty() and solid.size() >= 3)
 	suite._end()
 
 
