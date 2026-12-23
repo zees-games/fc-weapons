@@ -19,6 +19,9 @@ const GRIP_TONE_FLOOR := 0.25
 const GRIP_OPEN_MIN := 0.6
 ## The darkest a textured first-person material may average (texture times colour, sRGB luminance; see [method _view_tone_floor]).
 const VIEW_TONE_MIN := 0.15
+## The brightest a firearm's third-person copy averages (texture times colour, sRGB luminance over the drawn faces): in the
+## sun the matte copy of a brighter one read as a white-silver revolver and a pale grey lmg in the opponent's view.
+const WORLD_TONE_MAX := 0.3
 ## The floor for the guns the real-match judge reads (lane B): the lmg's receiver at a 0.6 tint passed 0.15 and still read near
 ## black in a real match (rm12 D6). The other guns stay on [constant VIEW_TONE_MIN] until they are judged.
 const VIEW_TONE_MIN_JUDGED := 0.2
@@ -68,6 +71,8 @@ func run() -> void:
 	_judged_detail()
 	_judged_base_value()
 	_quad_world_matte()
+	_world_tone()
+	_world_parts()
 	suite._end()
 
 
@@ -504,3 +509,80 @@ static func roughness_spread(material: BaseMaterial3D) -> float:
 			values.append(v)
 	values.sort()
 	return material.roughness * (values[values.size() * 9 / 10] - values[values.size() / 10])
+
+
+## Every firearm's third-person copy, as it is drawn, averages at most [constant WORLD_TONE_MAX].
+func _world_tone() -> void:
+	var pale := ""
+	var guns := 0
+	for id: StringName in AwWeaponArt.WEAPONS:
+		var row := AwWeaponArt.row_of(id)
+		if str(row.get("motion", "")) in ["melee", "throw"]:
+			continue
+		var art := AwWeaponVisual.make(id)
+		AwArtDress.apply(art, row)
+		var scene := load(str(row.get("model", ""))) as PackedScene
+		if scene == null:
+			continue
+		var root := scene.instantiate()
+		var tone := _drawn_tone(art, root)
+		root.free()
+		if tone < 0.0:
+			continue
+		guns += 1
+		if tone > WORLD_TONE_MAX:
+			pale += " %s %.3f" % [id, tone]
+	suite._check("no firearm's third-person copy averages over %.2f (%d read; pale:%s)" % [WORLD_TONE_MAX, guns, pale],
+			guns >= 20 and pale == "")
+
+
+## [param root]'s textured surfaces as [param art]'s third-person copy draws them: texture times colour, weighted by face
+## area; -1 with none.
+static func _drawn_tone(art: AwWeaponVisual, root: Node) -> float:
+	var sum := 0.0
+	var total := 0.0
+	for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		if mesh.mesh == null:
+			continue
+		for i in mesh.mesh.get_surface_count():
+			var source := mesh.mesh.surface_get_material(i)
+			var drawn := AwWorldModel.world_override(art, String(mesh.name), source) as BaseMaterial3D
+			if drawn == null:
+				drawn = source as BaseMaterial3D
+			if drawn == null or drawn.albedo_texture == null or drawn.albedo_texture.get_image() == null:
+				continue
+			var image := drawn.albedo_texture.get_image().duplicate() as Image
+			if image.is_compressed():
+				var _err := image.decompress()
+			image.convert(Image.FORMAT_RGBA8)
+			image.resize(64, 64, Image.INTERPOLATE_BILINEAR)
+			var arrays := mesh.mesh.surface_get_arrays(i)
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+			var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			var colour := drawn.albedo_color
+			for t in range(0, index.size(), 3):
+				var a := points[index[t]]
+				var area := (points[index[t + 1]] - a).cross(points[index[t + 2]] - a).length()
+				var uv := (uvs[index[t]] + uvs[index[t + 1]] + uvs[index[t + 2]]) / 3.0
+				var c := image.get_pixelv(Vector2i((uv.posmod(1.0) * 63.0).floor()))
+				sum += area * (0.2126 * c.r * colour.r + 0.7152 * c.g * colour.g + 0.0722 * c.b * colour.b)
+				total += area
+	return sum / total if total > 0.0 else -1.0
+
+
+## A mesh the first-person model repaints flat (`view_parts`) is repainted on the third-person copy too.
+func _world_parts() -> void:
+	var missing := ""
+	var parts := 0
+	var steel := StandardMaterial3D.new()
+	for id: StringName in AwWeaponArt.WEAPONS:
+		var art := AwWeaponVisual.make(id)
+		AwArtDress.apply(art, AwWeaponArt.row_of(id))
+		for part: String in art.view_parts:
+			parts += 1
+			var drawn := AwWorldModel.world_override(art, part, steel) as BaseMaterial3D
+			if drawn == null or drawn.albedo_texture != null or not is_equal_approx(drawn.albedo_color.h, (art.view_parts[part] as Color).h):
+				missing += " %s/%s" % [id, part]
+	suite._check("every first-person repainted part is repainted in third person (%d; missing:%s)" % [parts, missing],
+			parts > 0 and missing == "")

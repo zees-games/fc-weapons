@@ -7,6 +7,10 @@ extends "aw_world_model_inspect.gd"
 const Dress := preload("aw_attachment_dress.gd")
 const MagCarve := preload("aw_mag_carve.gd")
 const HandReach := preload("aw_hand_reach.gd")
+## A `view_parts` colour in the open sun is this much darker than under the first-person light, and its wood has the
+## first-person grain ([member AwViewModel.finish_wood_grain]).
+const PART_SHADE := 0.25
+const PART_GRAIN := 70.0
 const Housing := preload("aw_scope_housing.gd")
 ## The support hand's handguard node on a third-person model (API 66), and the meta marking the one the fit placed.
 const FORE_END := "fore_end"
@@ -201,9 +205,31 @@ func _apply_matte(art: AwWeaponVisual) -> void:
 		if mesh.mesh == null:
 			continue
 		for i in mesh.mesh.get_surface_count():
-			var source := mesh.mesh.surface_get_material(i)
-			var tint: Color = art.world_tints.get(String(source.resource_name) if source != null else "", Color(0, 0, 0, 0))
-			mesh.set_surface_override_material(i, _matte_of(source, art.world_matte, art.world_matte_rough, art.world_matte_specular, tint) if art.world_matte >= 0.0 else null)
+			mesh.set_surface_override_material(i, world_override(art, String(mesh.name), mesh.mesh.surface_get_material(i)))
+
+
+## The override [param art]'s third-person copy draws the surface of mesh [param part] with (null: [param source] as
+## imported): matte and tinted, and flat in the first-person model's colour on a `view_parts` mesh (the shotgun's pump).
+static func world_override(art: AwWeaponVisual, part: String, source: Material) -> Material:
+	if art.world_matte < 0.0 or source == null:
+		return null
+	var tint: Color = art.world_tints.get(String(source.resource_name), Color(0, 0, 0, 0))
+	var matte := _matte_of(source, art.world_matte, art.world_matte_rough, art.world_matte_specular, tint)
+	var colour: Color = art.view_parts.get(part, Color(0, 0, 0, 0))
+	var base := (matte if matte != null else source) as BaseMaterial3D
+	if colour.a <= 0.0 or base == null:
+		return matte
+	var key := "%d/%s" % [base.get_instance_id(), colour.to_html()]  # perf-lint: allow string_build once per surface, when a model is dressed
+	if not _matte_materials.has(key):
+		var painted := base.duplicate() as BaseMaterial3D  # perf-lint: allow alloc once per material and colour, cached
+		painted.albedo_texture = null
+		painted.albedo_color = colour.darkened(PART_SHADE)
+		painted.metallic = 0.0
+		painted.metallic_texture = null
+		if AwWeaponFinish.is_wood_colour(colour):
+			AwWeaponFinish.wood(painted, PART_GRAIN)
+		_matte_materials[key] = painted
+	return _matte_materials[key]
 
 
 ## A matte copy of [param source], or null when it is already as matte and untinted; [param tint] (alpha 0 = none) replaces its base colour.
