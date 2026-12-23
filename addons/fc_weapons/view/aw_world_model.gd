@@ -107,6 +107,8 @@ func equip(art: AwWeaponVisual) -> GSResult:
 		_id = &""
 		return GSResult.fail(GSError.CODE_INVALID, "No art to equip.")
 
+	if art.id != _id:
+		_seated_in = true
 	_id = art.id
 	_holder.transform = _rest()
 	_support_local = Vector3.INF
@@ -168,6 +170,7 @@ func _build_model(art: AwWeaponVisual) -> GSResult:
 			housing.transform = _weapon.transform * housing.transform
 			_holder.add_child(housing)
 			_attachments.append(housing)
+	_build_seated(art)
 
 	_apply_shadows()
 	_apply_matte(art)
@@ -256,6 +259,7 @@ func on_fired(
 		AwWeaponNet.KIND_THROW:
 			throw()
 		_:
+			_set_seated(false)
 			var carry := _person_carry()
 			if carry != null:
 				carry.call(&"fired")
@@ -391,6 +395,7 @@ func on_aiming(aiming: bool) -> void:
 
 ## Whether the character is reloading (the replicated flag): plays the watcher's reload while it is on.
 func on_reloading(reloading: bool) -> void:
+	_seat_on_reload(reloading)
 	if reloading and not _reloading:
 		_reload_time = 0.0
 		_reload_period = _cycle_seconds()
@@ -717,6 +722,9 @@ func _clear_models() -> void:
 	if _round != null and is_instance_valid(_round):
 		_round.queue_free()
 	_round = null
+	if _seated != null and is_instance_valid(_seated):
+		_seated.queue_free()
+	_seated = null
 	_mag = null
 	_mag_own = false
 	if _weapon != null:

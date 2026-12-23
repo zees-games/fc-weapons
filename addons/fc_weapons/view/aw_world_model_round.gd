@@ -31,6 +31,10 @@ var _round: Node3D = null
 var _round_art: AwWeaponVisual = null
 var _round_part := &""
 var _round_size := 1.0
+## The round in a muzzle loader's tube. A watcher is not sent the ammunition, so it is what they saw: loaded when drawn, empty
+## from the shot, loaded again once the reload has pushed the next one in.
+var _seated: Node3D = null
+var _seated_in := true
 
 
 ## Builds the reload round when there is none or the art's changed (once per equip, not per frame); false when it has no part.
@@ -49,6 +53,35 @@ func _ensure_round() -> bool:
 	RoundParts.make_matte(_round)
 	add_child(_round)
 	return true
+
+
+## Builds the round in the tube's mouth, on the holder and never under the weapon (a spare is reused).
+func _build_seated(art: AwWeaponVisual) -> void:
+	if RoundStyle.style_of(art) != &"rocket_muzzle":
+		return
+	_seated = RoundParts.loaded_round(StringName(str(art.reload.get("round", "rocket"))))
+	if _seated == null:
+		return
+	var reach := art.muzzle_distance if art.muzzle_distance > 0.0 else AwModelCache.muzzle_distance(art.model_path, art.model_forward)
+	var forward := art.model_forward.normalized()
+	_seated.transform = _weapon.transform * Transform3D(Basis(Quaternion(Vector3.UP, forward)),
+		forward * (reach - RoundStyle.ROCKET_INSET) + art.muzzle_offset)
+	_seated.visible = _seated_in
+	_holder.add_child(_seated)
+
+
+func _set_seated(there: bool) -> void:
+	_seated_in = there
+	if _seated != null and is_instance_valid(_seated):
+		_seated.visible = there
+
+
+## A reload empties the tube, if the shot was not seen; one that ended with its round pushed in leaves it loaded.
+func _seat_on_reload(reloading: bool) -> void:
+	if reloading and not _reloading:
+		_set_seated(false)
+	elif _reloading and not reloading and _reload_time >= ROUND_TO * _reload_period:
+		_set_seated(true)
 
 
 ## Where a round goes into this gun, in the world: the bore's end for a muzzle loader, else the row's own reload anchor.
@@ -110,6 +143,8 @@ func _carry_round() -> void:
 		if _person_grips and _two_art and visible and _weapon.visible:
 			person.call(&"set_support_grip", hand)  # perf-lint: allow dynamic_call only while a launcher reloads
 			_support_sent = true
+	if _reloading and f >= ROUND_TO and not _seated_in:
+		_set_seated(true)
 	if not _reloading or f < ROUND_FROM or f >= ROUND_TO or not _ensure_round():
 		if _round != null and _round.visible:
 			_round.visible = false

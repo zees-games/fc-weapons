@@ -85,12 +85,11 @@ func _build_loaded_round(art: AwWeaponVisual) -> void:
 	_loaded_round = null
 	if art == null or _weapon == null or ReloadSequence.style_of(art) != &"rocket_muzzle":
 		return
-	var rocket := preload("aw_reload_parts.gd").build(StringName(str(art.reload.get("round", "rocket"))))
+	var rocket := preload("aw_reload_parts.gd").loaded_round(StringName(str(art.reload.get("round", "rocket"))))
 	if rocket == null:
 		return
-	rocket.name = "LoadedRound"
 	# Built along its own +Y with the nozzle at the origin: turned to point out of the muzzle (-Z), and set back so the
-	# booster (its first 19 cm) is in the tube and only the warhead stands out. The gun is modelled in metres (`prop_real`).
+	# warhead's base cone fills the tube's mouth (3.1 cm out at 22 cm up) and the rest of it stands out. The gun is modelled in metres (`prop_real`).
 	rocket.transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), _muzzle + Vector3(0.0, 0.0, ReloadSequence.ROCKET_INSET))
 	_weapon.add_child(rocket)
 	# Built after the gun was dressed onto the view layer, as the belt is: left on layer 1, other cameras saw it.

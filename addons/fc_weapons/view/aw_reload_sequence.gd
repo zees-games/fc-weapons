@@ -41,7 +41,7 @@ const CARRY := Vector3(0.0, 0.035, 0.0)
 ## A muzzle-loaded rocket, metres up its own length from the nozzle: where the support hand holds it (round the neck,
 ## behind the warhead), and how much of it (the booster) is inside the tube once it is home.
 const ROCKET_HOLD := 0.21
-const ROCKET_INSET := 0.19
+const ROCKET_INSET := 0.22
 ## The fastest the gun may turn between two keys, in degrees a second on average: the keys are joined by a
 ## Catmull-Rom curve, whose peak runs about half again over the average, so this keeps a 60 fps frame near 10 degrees.
 const TURN_RATE := 400.0

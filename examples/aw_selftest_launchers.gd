@@ -104,6 +104,8 @@ func _reload(id: StringName) -> void:
 	for _i in 30:
 		held.advance(1.0 / 60.0)
 	var rest := held._holder.position
+	if id == &"launcher":
+		_seated(held)
 	held.on_reloading(true)
 	var frames := 0
 	var loose := 0.0
@@ -124,5 +126,40 @@ func _reload(id: StringName) -> void:
 	held.on_reloading(false)
 	for _i in 30:
 		held.advance(1.0 / 60.0)
+	if id == &"launcher":
+		suite._check("a watched launcher shows its new rocket once the reload pushed it in", held._seated != null and held._seated.visible)
 	suite._check("the %s's round is gone after the reload" % id, held._round == null or not held._round.visible)
 	person.queue_free()
+
+
+## A watched launcher has the warhead out of its muzzle until it fires; the rest of the rocket is not drawn, because its fins are
+## wider than the tube.
+func _seated(held: AwWorldModel) -> void:
+	var round_in: Node3D = held._seated
+	if round_in == null:
+		suite._check("a watched launcher is drawn with its rocket in", false)
+		suite._check("a shot empties a watched launcher", false)
+		return
+	var forward: Vector3 = held.muzzle_direction()
+	var mouth: Vector3 = held.muzzle_transform().origin  # round_mouth() has no style before the first reload
+	var out := 0.0
+	var side := 0.0
+	var behind := 0.0
+	var clear := true
+	var to_gun: float = held._weapon.global_basis.get_scale().x
+	for node in round_in.find_children("*", "MeshInstance3D", true, false):
+		var part := node as MeshInstance3D
+		for surface in part.mesh.get_surface_count():
+			var material := part.get_active_material(surface) as BaseMaterial3D
+			clear = clear and material != null and material.metallic <= 0.301 and material.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED
+			for point: Vector3 in part.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+				var off := (part.global_transform * point - mouth) / to_gun
+				var along := off.dot(forward)
+				out = maxf(out, along)
+				behind = maxf(behind, -along)
+				if along < -0.002:
+					side = maxf(side, (off - forward * along).length())
+	suite._check("a watched launcher shows a matte warhead %.3f m out of its muzzle, and what is in the tube (%.3f m back) stays inside it (%.3f m from the bore)" % [out, behind, side],
+		round_in.visible and clear and out > 0.15 and out < 0.25 and behind < 0.05 and side < 0.031)
+	held.on_fired(Vector2(0.5, 0.1), AwWeaponNet.KIND_SHOT, false)
+	suite._check("a shot empties a watched launcher", not round_in.visible)
