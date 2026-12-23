@@ -50,6 +50,9 @@ var catalogue: GSWeaponCatalogue = null
 ## Size of a first-person flash on top of everything else; the rig sets it below 1 while the view is scoped, because the zoom magnifies the flash with the world.
 var first_person_flash_scale: float = 1.0
 
+## The gun firing has a suppressor on: its flash is the suppressed class's, whatever its own. Set before every shot by whoever draws it.
+var suppressed: bool = false
+
 ## The render layer (1 to 20, 0 for none) a first-person flash's drawn parts go on: the view's own, so the shooter's camera sees them and nobody
 ## else's does (another camera would see a flare at the view's muzzle, not the gun's). The rig sets it to the view layer; its light is limited to that layer too.
 var first_person_layer: int = 0
@@ -107,6 +110,8 @@ func _lights_live() -> int:
 
 func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeaponSound.RIFLE,
 		id: StringName = &"", first_person: bool = false, follow: Callable = Callable()) -> void:
+	if suppressed:
+		weapon_class = AwWeaponSound.SUPPRESSED
 	_pack_drew = false
 	_pack_node = null
 	if first_person:

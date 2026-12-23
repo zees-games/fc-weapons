@@ -162,14 +162,64 @@ static func bounds_in(space: Node3D, node: Node) -> AABB:
 	return out
 
 
-## [param art]'s ejection port in [param weapon]'s own space: the receiver's right side, by the art's `eject_port` fractions of the
-## mesh bounds (default 45% from stock to muzzle). Shared by the first-person rig and the held third-person gun.
+## [param art]'s ejection port in [param weapon]'s own space: on the receiver's right side, at the art's `eject_port` fractions of
+## the bare model's bounds (default 45% from stock to muzzle). Measured on the model alone, so a fitted suppressor, sight or belt
+## never moves it; cached. Shared by the first-person rig and the held third-person gun.
 static func eject_local(weapon: Node3D, art: AwWeaponVisual) -> Vector3:
-	var box := bounds_in(weapon, weapon)
+	var f := art.eject_port if art != null and art.eject_port != Vector3.ZERO else Vector3(0.9, 0.72, 0.55)
+	var key := "%s|%s" % [art.model_path if art != null else "", f]
+	if _eject_cache.has(key):
+		return _eject_cache[key]
+	var bare := AwModelCache.instantiate(art.model_path) if art != null and art.model_path != "" else null
+	var port := _port_on(bare if bare != null else weapon, f)
+	if bare != null:
+		bare.free()
+		_eject_cache[key] = port
+	return port
+
+
+static var _eject_cache: Dictionary = {}
+
+## The port's search for the receiver wall: steps down from the fraction's height, and the least half width that counts as a
+## wall (a sight blade or a rail above the receiver is thinner).
+const PORT_STEP := 0.004
+const PORT_STEPS := 24
+const PORT_MIN_WALL := 0.009
+
+
+## The port on [param gun]: its bounds' fractions [param f], then x on the first wall a ray from the right meets at or under
+## that height. The bounds' side is past the widest part (a bolt handle, a drum), which left cases starting in the air.
+static func _port_on(gun: Node3D, f: Vector3) -> Vector3:
+	var box := bounds_in(gun, gun)
 	if box.size == Vector3.ZERO:
 		return Vector3.ZERO
-	var f := art.eject_port if art != null and art.eject_port != Vector3.ZERO else Vector3(0.9, 0.72, 0.55)
-	return Vector3(box.end.x * f.x, box.position.y + box.size.y * f.y, box.position.z + box.size.z * f.z)
+	var port := Vector3(box.end.x * f.x, box.position.y + box.size.y * f.y, box.position.z + box.size.z * f.z)
+	var faces := PackedVector3Array()
+	for mi: MeshInstance3D in meshes(gun):
+		if mi.mesh == null:
+			continue
+		var to_gun := Transform3D.IDENTITY
+		var walk: Node = mi
+		while walk != null and walk != gun:
+			if walk is Node3D:
+				to_gun = (walk as Node3D).transform * to_gun
+			walk = walk.get_parent()
+		for v: Vector3 in mi.mesh.get_faces():
+			faces.append(to_gun * v)
+	var best := Vector3.INF
+	for step in PORT_STEPS:
+		var y := port.y - PORT_STEP * step
+		var wall := -INF
+		for i in range(0, faces.size(), 3):
+			var hit: Variant = Geometry3D.ray_intersects_triangle(
+				Vector3(box.end.x + 0.1, y, port.z), Vector3.LEFT, faces[i], faces[i + 1], faces[i + 2])
+			if hit != null:
+				wall = maxf(wall, (hit as Vector3).x)
+		if wall >= PORT_MIN_WALL:
+			return Vector3(wall, y, port.z)
+		if wall > 0.0 and not best.is_finite():
+			best = Vector3(wall, y, port.z)
+	return best if best.is_finite() else port
 
 
 ## Every mesh under [param node].

@@ -679,6 +679,7 @@ func _record_use(outcome: GSWeaponOutcome) -> void:
 			_fx.first_person_flash_scale = _view.flash_scale()
 			_fx.first_person_layer = _view.view_layer if "view_layer" in _view else 0
 			_fx.rail_charge = charge_shown
+			_fx.suppressed = AwAttachmentPack.suppresses(arsenal.fitting_at(arsenal.current_slot()))
 			_view.note_fired()
 			if _view.has_method(&"is_scoped") and _view.is_scoped():
 				# Through a scope the gun is drawn magnified and off the line of sight, so its muzzle is not where the barrel looks from:

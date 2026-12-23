@@ -268,6 +268,7 @@ func on_fired(
 		if _charge_fx != null:
 			_charge_fx.note_fired()
 		var shot := shot_transform()
+		_shot_fx().suppressed = AwAttachmentPack.suppresses(_fitting)
 		_shot_fx().play_remote(kind, shot, -shot.basis.z, _id, _last_charge)
 		if kind == AwWeaponNet.KIND_SHOT and _art != null and _art.ejects and _weapon != null:
 			var drawn := _weapon.global_transform.basis.get_scale()

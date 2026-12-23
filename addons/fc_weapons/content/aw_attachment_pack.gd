@@ -79,6 +79,16 @@ static func register_art() -> void:
 	AwAttachmentArt.add_source(SOURCE, Callable(AwAttachmentPack, &"art_of"))
 
 
+## Whether [param fitting] has one of the pack's suppressing parts on: the shot's effects then draw the small suppressed flash.
+static func suppresses(fitting: GSWeaponFitting) -> bool:
+	if fitting == null:
+		return false
+	for part: StringName in fitting.ids():
+		if bool((ROWS.get(part, {}) as Dictionary).get("params", {}).get(GSWeaponAttachment.PARAM_SUPPRESSED, false)):
+			return true
+	return false
+
+
 ## The sound class a fitted gun fires with: [constant AwWeaponSound.SUPPRESSED] when its def says so, else [param base].
 static func sound_class_for(def: GSWeaponDef, base: StringName) -> StringName:
 	return AwWeaponSound.SUPPRESSED if def != null and bool(def.params.get(GSWeaponAttachment.PARAM_SUPPRESSED, false)) else base
