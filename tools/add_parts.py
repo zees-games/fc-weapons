@@ -2,7 +2,8 @@
 second pass (aw_parts_v2): the marksman's smooth scope; third pass (aw_parts_v3): the bullpup's red
 dot in place of the tan block and a de-blotched 2k receiver albedo, the machine_pistol's sights and slide
 detail, the battle_rifle's Loop-subdivided stock; fourth pass (aw_parts_v4): the marksman's bolt as its own node `bolt` (the source baked a
-mirrored handle into both sides of the receiver, so nothing could cycle it). Parts are plain-material meshes named aw_part_*
+mirrored handle into both sides of the receiver, so nothing could cycle it); seventh (aw_parts_v7): an ammo can under the
+minigun's cut-off belt and a riser under the drum_shotgun's optic rail. Parts are plain-material meshes named aw_part_*
 (see glb_parts.py); the glb's asset.extras.aw_parts marks a model as done, so a second run does nothing.
 Usage: python3 tools/add_parts.py [model ...]   (default: every model of every pass). Needs numpy; own geometry, no new licence."""
 import math
@@ -21,6 +22,7 @@ TAG3 = 'aw_parts_v3'
 TAG4 = 'aw_parts_v4'
 TAG5 = 'aw_parts_v5'
 TAG6 = 'aw_parts_v6'
+TAG7 = 'aw_parts_v7'
 
 
 def edit_mesh(j, b, node, fn):
@@ -536,6 +538,23 @@ def _rename_bolt(j, tag):
                 n['name'] = 'bolt'
 
 
+# ---- seventh pass: the clipping judge's loose ends ----
+
+def minigun_v7(j, b, p):
+    """The modelled belt ran 0.5 m down and stopped in mid-air at the holder's knee: it ends in an ammo can instead,
+    hung from the gearbox on a strap."""
+    cut_world(j, b, 'body', lambda C: (C[:, 0] > 0.095) & (C[:, 1] < -0.235) & (C[:, 2] > -0.22) & (C[:, 2] < -0.125))
+    p.box('part_olive', (0.186, -0.295, -0.158), (0.072, 0.13, 0.15))
+    p.box('part_blued', (0.186, -0.233, -0.158), (0.078, 0.012, 0.156))   # lid rim
+    p.box('part_blued', (0.125, -0.236, -0.14), (0.06, 0.012, 0.014))     # strap out from under the gearbox
+    p.box('part_blued', (0.101, -0.188, -0.14), (0.012, 0.108, 0.014))
+
+
+def drum_shotgun_v7(j, b, p):
+    """The optic rail's rear end stood clear of the receiver: a riser under it."""
+    p.box('part_blued', (0, 0.0945, 0.112), (0.015, 0.015, 0.07))
+
+
 DONE = {'carbine': carbine}
 # second pass (the judge's remodel list): its own tag, so a model done in the first pass still takes it once
 DONE2 = {}
@@ -543,10 +562,11 @@ DONE3 = {'battle_rifle': battle_rifle_v3}
 DONE4 = {}
 DONE5 = {}
 DONE6 = {'quad_rocket_launcher': quad_rocket_launcher_v6}
+DONE7 = {'minigun': minigun_v7, 'drum_shotgun': drum_shotgun_v7}
 
 
 def main(names):
-    for tag, done in ((TAG, DONE), (TAG2, DONE2), (TAG3, DONE3), (TAG4, DONE4), (TAG5, DONE5), (TAG6, DONE6)):
+    for tag, done in ((TAG, DONE), (TAG2, DONE2), (TAG3, DONE3), (TAG4, DONE4), (TAG5, DONE5), (TAG6, DONE6), (TAG7, DONE7)):
         for n in names or list(done):
             f = done.get(n)
             if not f:
@@ -560,7 +580,7 @@ def main(names):
             p = g.Parts(j, b)
             f(j, b, p)
             if tag not in (TAG5, TAG6):
-                p.finish(n + {TAG: '', TAG2: '_v2', TAG3: '_v3', TAG4: '_v4'}[tag])
+                p.finish(n + {TAG: '', TAG2: '_v2', TAG3: '_v3', TAG4: '_v4', TAG7: '_v7'}[tag])
             if tag == TAG4:
                 _rename_bolt(j, n + '_v4')
             ex[tag] = True

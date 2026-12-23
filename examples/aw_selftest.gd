@@ -7,7 +7,7 @@ extends "aw_selftest_sight.gd"
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
 const Highest := preload("aw_selftest_highest.gd")
-const CHECKS := 1435
+const CHECKS := 1436
 ## On top of CHECKS, the ones that need gs-sim's GSSimWorldSettled (a held gun at rest); CI has no gs-sim.
 const SETTLED_CHECKS := 3
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).

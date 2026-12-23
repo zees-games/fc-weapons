@@ -365,6 +365,13 @@ func _check_belt_round_shrink() -> void:
 	var belt: Node3D = load("res://addons/fc_weapons/view/aw_belt_feed.gd").new()
 	suite.add_child(belt)
 	belt.build(Vector3.ZERO, Vector3(0.0, 0.0, -0.3))
+	var drawn_at_rest: bool = belt.visible
+	belt.step()
+	var drawn_firing: bool = belt.visible
+	for i in 60:
+		belt.advance(1.0 / 60.0)
+	suite._check("the belt's loose rounds draw only while it is pulled: at rest %s, on a shot %s, a second later %s"
+			% [drawn_at_rest, drawn_firing, belt.visible], not drawn_at_rest and drawn_firing and not belt.visible)
 	var flattest := INF
 	for i in 120:
 		belt.step()
