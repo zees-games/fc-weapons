@@ -300,6 +300,10 @@ static func cone_begin(art: AwWeaponVisual, rules: AwAdsRules, roots: Array, hol
 		degrees = 0.0 if degrees <= 0.0 else _window_degrees(roots, holder, aim)
 	elif is_red:
 		degrees = float(red.window)
+	elif line.get("marked", false):
+		# A view with no rules (a drawn-only gun) still takes the gun's own row.
+		var iron := float((rules if rules != null else AwAdsRules.new()).value_for(art.id, "iron_cut"))
+		degrees = iron if iron >= 0.0 else degrees
 	var through := is_red or fitted
 	var post: bool = line.get("post", false) or line.get("marked", false)
 	var cone := Cut.cone(aim, degrees, line.front if post and not through else null)

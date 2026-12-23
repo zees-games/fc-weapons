@@ -49,8 +49,10 @@ SPECS = {
     'machine_pistol': (0.0850, -0.098, -0.152, []),
     # Own rear peep (top 0.0786 at z 0.03) and own front post in its ears (0.073 at z -0.41): marks only, on the peep centre.
     'burst_rifle': (0.0720, 0.033, -0.410, []),
-    # Own rear drum (top 0.1123 at z 0.01) and own hooded front post (hood 0.1257 at z -0.54): marks only.
-    'battle_rifle': (0.1120, 0.012, -0.535, []),
+    # Own rear drum (top 0.1123 at z 0.01) and own hooded front post (hood 0.1257 at z -0.54): a brass tip on the post,
+    # whose own 1 px of grey read as an empty ring.
+    'battle_rifle': (0.1120, 0.012, -0.535, [
+        ('front_bead', taper((-0.0014, 0.0014, -0.5362, -0.5338, 0.1092), (-0.0012, 0.0012, -0.5360, -0.5338, 0.1120)))]),
     # Flat-top rail (0.0858 from z -0.06 to -0.005) and a low gas block (0.0731 at z -0.39): a peep on a rail base and a
     # post on a tower over the block.
     'carbine': (0.1000, -0.030, -0.392, [
@@ -62,11 +64,13 @@ SPECS = {
     # ears 0.0688): a cap seated down in the post lifts its tip to the notch floor. Unmarked, the eye sat on the leaf's top and
     # the receiver cover behind the post crossed the screen's centre when aimed.
     'rifle': (0.0744, -0.225, -0.550, [
-        ('front_post', taper((-0.0010, 0.0010, -0.5515, -0.5485, 0.0660), (-0.0008, 0.0008, -0.5510, -0.5485, 0.0744)))]),
+        ('front_post', taper((-0.0018, 0.0018, -0.5515, -0.5485, 0.0660), (-0.0015, 0.0015, -0.5510, -0.5485, 0.0724))),
+        ('front_bead', taper((-0.0015, 0.0015, -0.5510, -0.5485, 0.0722), (-0.0014, 0.0014, -0.5510, -0.5485, 0.0744)))]),
     # Own rear leaf (peep 0.160-0.176, centre 0.168 at z -0.151) and own front post (tip 0.162 at z -0.682, between ears at
     # 0.156): a cap seated down in the post lifts its tip to the peep centre.
     'lmg': (0.1680, -0.151, -0.682, [
-        ('front_post', taper((-0.0010, 0.0010, -0.6835, -0.6805, 0.1550), (-0.0008, 0.0008, -0.6830, -0.6810, 0.1680)))]),
+        ('front_post', taper((-0.0018, 0.0018, -0.6835, -0.6805, 0.1550), (-0.0015, 0.0015, -0.6830, -0.6810, 0.1655))),
+        ('front_bead', taper((-0.0015, 0.0015, -0.6830, -0.6810, 0.1653), (-0.0014, 0.0014, -0.6830, -0.6810, 0.1680)))]),
     # Own hooded rear aperture (centre 0.32 at z 0.364) and own front post between guard ears (tip 0.32 at z -0.400): marks only.
     'quad_rocket_launcher': (0.3200, 0.364, -0.400, []),
     # RPG-7 (paolinorenzo): own left-side leaf (top 0.176 at z 0.02) and front post (tip 0.174 at z -0.36): marks only.

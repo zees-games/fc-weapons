@@ -26,6 +26,14 @@ const STEP := 0.02
 ## A window normal whose z lies between these is tilted: neither a face nor a rim.
 const BENT_LOW := 0.1
 const BENT_HIGH := 0.99
+## Guns aimed bare over irons, the ring their rear sight is looked for in and the fewest rays of 16 that must meet it.
+## battle_rifle is not here: its ring is wider than the cut, and cutting less keeps a body part inside the 2 degrees
+## aw_selftest_centre.gd keeps clear.
+const BARE_IRONS: Array[String] = ["rifle", "lmg"]
+const REAR_RING := 1.2
+const REAR_RAYS := 3
+## Its ring has nothing at all under it (its launcher sits well below the aim line): on the Nightly scope item.
+const UNMOUNTED: Array[String] = ["quad_launcher"]
 
 var _checks := 0
 var _failures := 0
@@ -47,6 +55,9 @@ func _ready() -> void:
 	var small := PackedStringArray()
 	var bent := PackedStringArray()
 	var pairs := 0
+	var floating := PackedStringArray()
+	var mounts := 0
+	var irons := PackedStringArray()
 	for def in AwSpawnProvider.weapon_defs():
 		if not rows.has(def.id):
 			continue
@@ -89,6 +100,7 @@ func _ready() -> void:
 				if angle < 0.0 or angle > RETICLE_OFF:
 					off.append("%s: %s" % [tag, "no reticle shown" if angle < 0.0 else "%.2f deg" % angle])
 			view.free()
+		mounts += await _held_faults(def, rows, camera, floating, irons)
 		var own_filled := await _own_dot_blockers(def, rows, camera)
 		if not own_filled.is_empty():
 			blocked.append(own_filled)
@@ -99,10 +111,45 @@ func _ready() -> void:
 	_check("a scope takes the gun off the screen (%d bad)" % uncovered.size(), uncovered.is_empty(), uncovered)
 	_check("every window and dot is big enough to read (%d bad)" % small.size(), small.is_empty(), small)
 	_check("every window's face is flat, so no light glints off it in spots (%d bad)" % bent.size(), bent.is_empty(), bent)
+	_check_held(mounts, floating, irons)
 	print("")
 	print("%d checks, %d failed" % [_checks, _failures])
 	print("RESULT: %s" % ("PASS" if _failures == 0 else "FAIL"))
 	get_tree().quit(0 if _failures == 0 else 1)
+
+
+## The mount and bare-iron checks over every gun held plain; `_held_faults` filled the lists.
+func _check_held(mounts: int, floating: PackedStringArray, irons: PackedStringArray) -> void:
+	_check("every red dot ring is mounted on its gun (%d rings, %d floating)" % [mounts, floating.size()], mounts >= 3 and floating.is_empty(), floating)
+	_check("the bare iron sights survive the sight cut (%d bad)" % irons.size(), irons.is_empty(), irons)
+	var grip := _grip_faults()
+	_check("the angled grip is a wedge along the rail, not a tilted box (%d bad)" % grip.size(), grip.is_empty(), grip)
+
+
+## A gun aimed with nothing fitted: adds its faults to the lists, and returns 1 when it has a mounted ring to judge.
+func _held_faults(def: Variant, rows: Dictionary, camera: Camera3D, floating: PackedStringArray, irons: PackedStringArray) -> int:
+	var short := String(def.id).trim_prefix(AwSpawnProvider.id_prefix)
+	var plain := AwWeaponVisual.make(def.id)
+	AwArtDress.apply(plain, rows[def.id])
+	var held := AwViewModel.new()
+	camera.add_child(held)
+	held.equip(plain)
+	held.aim(true)
+	for _i in SETTLE:
+		held.advance(STEP)
+	await get_tree().process_frame
+	var judged := 0
+	var gap := mount_gap(held)
+	if not is_nan(gap) and short not in UNMOUNTED:
+		judged = 1
+		if gap > 0.0:
+			floating.append("%s: %.2f window radii of air under the mount" % [short, gap])
+	if short in BARE_IRONS:
+		var near := rear_sight_rays(held)
+		if near < REAR_RAYS:
+			irons.append("%s: %d of 16 rays at %.1f deg meet the sight" % [short, near, REAR_RING])
+	held.free()
+	return judged
 
 
 ## A gun with a dot of its own (no optic mount): nothing may fill its window either. The bad line, or empty.
@@ -135,6 +182,36 @@ func _check(label: String, ok: bool, lines: PackedStringArray = PackedStringArra
 		print("      " + line)
 
 
+## The angled grip's body: flat along the rail (part y 0 and down), deeper at the muzzle end than at the rear.
+static func _grip_faults() -> PackedStringArray:
+	var part: Node = (load("res://addons/fc_weapons/assets/attachments/angled_grip.tscn") as PackedScene).instantiate()
+	var body := part.find_child("ramp", true, false) as MeshInstance3D
+	var faults := PackedStringArray()
+	if body == null:
+		faults.append("no ramp mesh")
+	else:
+		var faces := body.mesh.get_faces()
+		var box := body.mesh.get_aabb()
+		var along := Vector2(box.end.z, box.position.z)
+		var front := 0.0
+		var rear := 0.0
+		for v in faces:
+			if v.y > box.end.y - 0.002:
+				along = Vector2(minf(along.x, v.z), maxf(along.y, v.z))
+			if v.z < box.get_center().z:
+				front = minf(front, v.y)
+			else:
+				rear = minf(rear, v.y)
+		if box.end.y > 0.0005:
+			faults.append("pokes up through the rail, top %.4f" % box.end.y)
+		if along.y - along.x < 0.07:
+			faults.append("top face spans %.3f m of the rail" % maxf(along.y - along.x, 0.0))
+		if front > rear - 0.005:
+			faults.append("front %.3f is not deeper than rear %.3f" % [front, rear])
+	part.free()
+	return faults
+
+
 static func _rays(wide: bool, window: float) -> Array[Vector3]:
 	var polar: Array[Vector2] = [Vector2.ZERO]
 	for k in 8:
@@ -150,6 +227,55 @@ static func _rays(wide: bool, window: float) -> Array[Vector3]:
 		var t := tan(deg_to_rad(ray.x))
 		out.append(Vector3(t * cos(deg_to_rad(ray.y)), t * sin(deg_to_rad(ray.y)), -1.0).normalized())
 	return out
+
+
+## The air between a red dot's lowest mount piece and the gun under it, in window radii (negative when seated); NAN without a ring.
+static func mount_gap(view: AwViewModel) -> float:
+	var housing := view._holder.find_child("Housing", true, false) as Node3D
+	if housing == null:
+		return NAN
+	var red := housing.get_parent() as Node3D
+	var lowest := 0.0
+	for piece: MeshInstance3D in housing.get_children():
+		lowest = minf(lowest, (piece.transform * piece.mesh.get_aabb()).position.z)
+	var window := float(red.get_meta(&"window"))
+	var down := -red.transform.basis.z.normalized()
+	var nearest := INF
+	for mi: MeshInstance3D in view._holder.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or not mi.is_visible_in_tree() or red.is_ancestor_of(mi):
+			continue
+		var tris := mi.mesh.generate_triangle_mesh()
+		if tris == null:
+			continue
+		var space := view._holder.global_transform.affine_inverse() * mi.global_transform
+		var into := space.affine_inverse()
+		# The clamp is 1.5 radii wide: a rail under either edge of it carries the ring too.
+		for x: float in [-0.6, 0.0, 0.6]:
+			for y: float in [-1.1, -0.8, -0.5]:
+				var from := red.transform * (Vector3(x, y, -1.2) * window)
+				var hit := tris.intersect_segment(into * from, into * (from + down * window * 20.0))
+				if not hit.is_empty():
+					nearest = minf(nearest, (space * (hit.position as Vector3) - from).dot(down) / window)
+	return lowest + 1.2 + nearest if nearest < INF else INF
+
+
+## How many of 16 rays [constant REAR_RING] degrees off the aim point meet the gun: its rear sight stands there.
+static func rear_sight_rays(view: AwViewModel) -> int:
+	var met := {}
+	for mi: MeshInstance3D in view._holder.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		var tris := mi.mesh.generate_triangle_mesh()
+		if tris == null:
+			continue
+		var space := _to_view(view, mi)
+		var into := space.affine_inverse()
+		var t := tan(deg_to_rad(REAR_RING))
+		for k in 16:
+			var dir := Vector3(t * cos(TAU * k / 16.0), t * sin(TAU * k / 16.0), -1.0).normalized()
+			if not tris.intersect_ray(into * (dir * NEAR), into.basis * dir).is_empty():
+				met[k] = true
+	return met.size()
 
 
 static func _to_view(view: AwViewModel, node: Node3D) -> Transform3D:

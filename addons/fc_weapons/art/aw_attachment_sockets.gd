@@ -7,16 +7,16 @@ extends RefCounted
 ## `optic_scale` is also raised on a long gun, whose eye stands far back, until its window reads (examples/aw_selftest_ads_optics.gd).
 ## Rows are corrected by hand where the measured point was not on the gun; examples/aw_selftest_attach_contact.gd holds every one to the model's surface, so check a re-measured row with it.
 const SOCKETS := {
-	&"pistol_ph": {"muzzle": Vector3(0.0, 0.058, -0.211), "optic": Vector3(0.0, 0.067, -0.072), "optic_scale": 0.65, "side": Vector3(0.014, 0.058, -0.139), "magazine": Vector3(0.0, -0.042, -0.003), "mag": "magazine"},
-	&"revolver": {"optic": Vector3(0.0, 0.041, -0.09), "side": Vector3(0.0105, 0.031, -0.135)},
+	&"pistol_ph": {"muzzle": Vector3(0.0, 0.058, -0.211), "optic": Vector3(0.0, 0.067, -0.072), "optic_scale": 0.65, "side": Vector3(0.014, 0.058, -0.139), "magazine": Vector3(0.0, -0.042, -0.003), "mag": "magazine", "mag_size": Vector2(0.016, 0.038)},
+	&"revolver": {"optic": Vector3(0.0, 0.041, -0.09), "optic_scale": 0.72, "side": Vector3(0.0105, 0.031, -0.135)},
 	&"machine_pistol": {"muzzle": Vector3(0.0055, 0.037, -0.308), "optic": Vector3(0.0, 0.071, 0.0), "optic_scale": 1.2, "side": Vector3(0.032, 0.042, -0.144)},
-	&"derringer": {"optic": Vector3(-0.000, 0.029, -0.016), "side": Vector3(0.007, 0.011, -0.050)},  # 0.124 long
-	&"smg": {"muzzle": Vector3(0.0, 0.0345, -0.387), "optic": Vector3(0.0, 0.114, -0.09), "optic_scale": 1.2, "underbarrel": Vector3(0.0, 0.035, -0.255), "side": Vector3(0.023, 0.049, -0.183), "magazine": Vector3(0.0, -0.122, -0.189), "mag": "magazine", "magazine_tilt": 20.0},  # 0.680 long
-	&"carbine": {"muzzle": Vector3(-0.001, 0.051, -0.477), "optic": Vector3(-0.001, 0.086, -0.036), "optic_scale": 1.1, "replaces": ["rear_base", "rear_ring"], "underbarrel": Vector3(-0.001, 0.022, -0.280), "side": Vector3(0.028, 0.051, -0.249), "magazine": Vector3(-0.001, -0.093, -0.123), "mag": "magazine"},  # 0.760 long
-	&"rifle": {"muzzle": Vector3(0.0, 0.029, -0.573), "optic": Vector3(0.0, 0.058, -0.077), "optic_scale": 1.4, "underbarrel": Vector3(0.0, 0.003, -0.350), "side": Vector3(0.017, 0.029, -0.316), "magazine": Vector3(0.0, -0.151, -0.210), "mag": "magazine", "magazine_tilt": 48.0},
+	&"derringer": {"optic": Vector3(-0.000, 0.029, -0.016), "optic_scale": 0.5, "side": Vector3(0.007, 0.011, -0.050)},  # 0.124 long
+	&"smg": {"muzzle": Vector3(0.0, 0.0345, -0.387), "optic": Vector3(0.0, 0.114, -0.09), "optic_scale": 1.2, "underbarrel": Vector3(0.0, 0.035, -0.255), "side": Vector3(0.023, 0.049, -0.183), "magazine": Vector3(0.0, -0.122, -0.189), "mag": "magazine", "mag_size": Vector2(0.054, 0.054), "magazine_tilt": 20.0},  # 0.680 long
+	&"carbine": {"muzzle": Vector3(-0.001, 0.051, -0.477), "optic": Vector3(-0.001, 0.086, -0.036), "optic_scale": 1.1, "replaces": ["rear_base", "rear_ring"], "underbarrel": Vector3(-0.001, 0.022, -0.280), "side": Vector3(0.028, 0.051, -0.249), "magazine": Vector3(-0.001, -0.093, -0.123), "mag": "magazine", "mag_size": Vector2(0.025, 0.065)},  # 0.760 long
+	&"rifle": {"muzzle": Vector3(0.0, 0.029, -0.573), "optic": Vector3(0.0, 0.058, -0.077), "optic_scale": 1.4, "underbarrel": Vector3(0.0, 0.003, -0.350), "side": Vector3(0.017, 0.029, -0.316), "magazine": Vector3(0.0, -0.151, -0.210), "mag": "magazine", "mag_size": Vector2(0.029, 0.065), "magazine_tilt": 48.0},
 	&"bullpup": {"muzzle": Vector3(0.0075, 0.0745, -0.403), "underbarrel": Vector3(0.0, 0.049, -0.256), "side": Vector3(0.034, 0.078, -0.226)},
-	&"battle_rifle": {"muzzle": Vector3(0.000, 0.062, -0.672), "optic": Vector3(0.000, 0.101, -0.078), "optic_scale": 1.35, "underbarrel": Vector3(0.000, 0.035, -0.406), "side": Vector3(0.024, 0.062, -0.365), "magazine": Vector3(0.000, -0.122, -0.167), "mag": "magazine", "magazine_tilt": 11.0},  # 1.025 long
-	&"burst_rifle": {"muzzle": Vector3(-0.000, 0.015, -0.579), "optic": Vector3(-0.000, 0.047, -0.047), "optic_scale": 1.35, "underbarrel": Vector3(-0.000, 0.004, -0.341), "side": Vector3(0.017, 0.015, -0.304), "magazine": Vector3(-0.000, -0.104, -0.070), "mag": "magazine", "magazine_tilt": 7.0},  # 0.916 long
+	&"battle_rifle": {"muzzle": Vector3(0.000, 0.062, -0.672), "optic": Vector3(0.000, 0.101, -0.078), "optic_scale": 1.35, "underbarrel": Vector3(0.000, 0.035, -0.406), "side": Vector3(0.024, 0.062, -0.365), "magazine": Vector3(0.000, -0.122, -0.167), "mag": "magazine", "mag_size": Vector2(0.028, 0.075), "magazine_tilt": 11.0},  # 1.025 long
+	&"burst_rifle": {"muzzle": Vector3(-0.000, 0.015, -0.579), "optic": Vector3(-0.000, 0.047, -0.047), "optic_scale": 1.35, "underbarrel": Vector3(-0.000, 0.004, -0.341), "side": Vector3(0.017, 0.015, -0.304), "magazine": Vector3(-0.000, -0.104, -0.070), "mag": "magazine", "mag_size": Vector2(0.026, 0.068), "magazine_tilt": 7.0},  # 0.916 long
 	&"pump_shotgun": {"muzzle": Vector3(0.0, 0.057, -0.648), "optic": Vector3(0.0, 0.0721, -0.08), "optic_scale": 1.5, "side": Vector3(0.023, 0.025, -0.37)},
 	&"drum_shotgun": {"muzzle": Vector3(0.0, 0.040, -0.676), "optic": Vector3(0.0, 0.111, -0.050), "optic_scale": 1.3, "underbarrel": Vector3(0.0, -0.015, -0.41), "side": Vector3(0.025, 0.040, -0.300)},
 	&"marksman": {"muzzle": Vector3(0.0, 0.0415, -0.840), "underbarrel": Vector3(0.0, 0.004, -0.50), "side": Vector3(0.022, 0.04, -0.45)},
@@ -37,6 +37,17 @@ static func replaced_by_optic(model_path: String) -> Array:
 static func optic_scale(model_path: String) -> float:
 	var row: Dictionary = SOCKETS.get(model_key(model_path), {})
 	return float(row.get("optic_scale", 1.0))
+
+
+## The extended magazine part as modelled, width (X) and depth (Z); a row's `mag_size` is its gun's own magazine.
+const MAG_PART := Vector2(0.030, 0.034)
+
+
+## The scale that makes the extended magazine part as wide and deep as the gun's magazine, so it reads as one piece with it.
+static func magazine_scale(model_path: String) -> Vector3:
+	var row: Dictionary = SOCKETS.get(model_key(model_path), {})
+	var size: Vector2 = row.get("mag_size", MAG_PART)
+	return Vector3(size.x / MAG_PART.x, 1.0, size.y / MAG_PART.y)
 
 
 ## The tip of a launcher's loaded missile: the Rocketjump goes there.
