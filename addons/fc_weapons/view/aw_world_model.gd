@@ -492,9 +492,11 @@ func advance(delta: float) -> void:
 	var looked := _inspect_turn(delta, told)
 	var looking := _inspect_shown > 0.0
 	if not _wall_was and _kick <= 0.00001 and _action >= 1.0 and _sprint <= 0.0 and not _sprint_was_on and _reload_blend <= 0.0 \
-			and not _reloading and not looking and not _inspect_was_on and _mag == null:
+			and not _reloading and not looking and not _inspect_was_on:
 		if _row_flags != 0:
 			_post_row(via, looked, false)
+		if _mag != null:
+			_finish_parts()  # the reload is over: seat the magazine and merge it back
 		_settle_want = _at_rest()
 		return
 	_inspect_was_on = looking
