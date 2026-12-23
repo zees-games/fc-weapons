@@ -89,23 +89,9 @@ func _ready() -> void:
 				if angle < 0.0 or angle > RETICLE_OFF:
 					off.append("%s: %s" % [tag, "no reticle shown" if angle < 0.0 else "%.2f deg" % angle])
 			view.free()
-		# A gun with a dot of its own (no optic mount): nothing may fill its window either.
-		var own := AwWeaponVisual.make(def.id)
-		AwArtDress.apply(own, rows[def.id])
-		if not (own.sight_own and own.sight_red_dot):
-			continue
-		var bare := AwViewModel.new()
-		bare.show_arms = true
-		camera.add_child(bare)
-		bare.equip(own)
-		bare.aim(true)
-		for _i in SETTLE:
-			bare.advance(STEP)
-		await get_tree().process_frame
-		var filled := centre_blockers(bare, true)
-		if not filled.is_empty():
-			blocked.append("%s/own dot: %s" % [String(def.id).trim_prefix(AwSpawnProvider.id_prefix), " ".join(filled)])
-		bare.free()
+		var own_filled := await _own_dot_blockers(def, rows, camera)
+		if not own_filled.is_empty():
+			blocked.append(own_filled)
 	_check("a good many gun x optic pairs were aimed (%d)" % pairs, pairs >= 30)
 	_check("nothing opaque lies on the screen centre of any pair (%d bad)" % blocked.size(), blocked.is_empty(), blocked)
 	_check("every lens is see-through (%d bad)" % opaque.size(), opaque.is_empty(), opaque)
@@ -117,6 +103,27 @@ func _ready() -> void:
 	print("%d checks, %d failed" % [_checks, _failures])
 	print("RESULT: %s" % ("PASS" if _failures == 0 else "FAIL"))
 	get_tree().quit(0 if _failures == 0 else 1)
+
+
+## A gun with a dot of its own (no optic mount): nothing may fill its window either. The bad line, or empty.
+func _own_dot_blockers(def: Variant, rows: Dictionary, camera: Camera3D) -> String:
+	var own := AwWeaponVisual.make(def.id)
+	AwArtDress.apply(own, rows[def.id])
+	if not (own.sight_own and own.sight_red_dot):
+		return ""
+	var bare := AwViewModel.new()
+	bare.show_arms = true
+	camera.add_child(bare)
+	bare.equip(own)
+	bare.aim(true)
+	for _i in SETTLE:
+		bare.advance(STEP)
+	await get_tree().process_frame
+	var filled := centre_blockers(bare, true)
+	bare.free()
+	if filled.is_empty():
+		return ""
+	return "%s/own dot: %s" % [String(def.id).trim_prefix(AwSpawnProvider.id_prefix), " ".join(filled)]
 
 
 func _check(label: String, ok: bool, lines: PackedStringArray = PackedStringArray()) -> void:
