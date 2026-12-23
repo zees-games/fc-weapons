@@ -281,6 +281,22 @@ func _turn_rate(rows: Dictionary) -> void:
 					unbounded = worst
 	suite._check("%d reloads with their length turn the gun at most 12 degrees a 60 fps frame (%s); the shotgun's top-up unbounded turned %.1f" % [runs, str(fast.slice(0, 5)), unbounded],
 		runs > 0 and fast.is_empty() and unbounded > 12.0)
+	_shell_fetch(rows)
+
+
+## Each shell is fetched from below the loading port, so it is seen going in: a hand that stayed at the port hid all
+## of them inside the receiver for the whole reload.
+func _shell_fetch(rows: Dictionary) -> void:
+	var art := AwWeaponVisual.make(&"shotgun")
+	AwArtDress.apply(art, rows[&"shotgun"])
+	var anchors := ReloadSequence.anchors_for(Vector3.ZERO, Vector3(0, 0, -0.3), Vector3(0, 0, -0.6), null, art.reload.get("anchors", {}), Transform3D.IDENTITY)
+	var seq := ReloadSequence.new()
+	seq.compose(art, anchors, 8, 4, 0.3 / 1.98, 1.98)
+	var least := INF
+	for i in range(1, 4):
+		var down := seq.left_hand(seq._t1(StringName("push_%d" % (i - 1)))).y - seq.left_hand(seq._t1(StringName("fetch_%d" % i))).y
+		least = minf(least, down)
+	suite._check("the shotgun's hand drops at least 7 cm below the port for each next shell (%.3f m)" % least, least >= 0.07)
 
 
 ## The first-person-hand check of a `show_turn` row: "" when the new magazine is held turned and unwound before the well, else what it measured.
