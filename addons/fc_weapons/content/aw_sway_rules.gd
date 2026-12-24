@@ -29,11 +29,11 @@ const HEAVY_WEIGHT := 6.0
 const STILL_BEHAVIOURS := ["gs_weapon_melee.gd", "gs_weapon_thrown.gd"]
 
 var scale := 1.0
-var normal_degrees := 0.08
+var normal_degrees := 0.13
 var aimed_share := 0.7
-var heavy_degrees := 0.3
+var heavy_degrees := 0.38
 var sniper_degrees := 0.35
-var sniper_hip_degrees := 0.2
+var sniper_hip_degrees := 0.25
 var hold_sec := 4.0
 var recover_sec := 5.0
 var breath_share := 0.08
