@@ -27,6 +27,8 @@ func run() -> void:
 	var camera := Camera3D.new()
 	suite.add_child(camera)
 	camera.current = true
+	var lamp := OmniLight3D.new()
+	wall.add_child(lamp)
 	var view := AwViewModel.new()
 	camera.add_child(view)
 	var art := AwWeaponVisual.make(&"minigun")
@@ -46,6 +48,7 @@ func run() -> void:
 			lights += 1
 			seen += int(on and ((n as Light3D).layers & view._overlay._camera.cull_mask) != 0)
 	suite._check("the wall-free pass sees every view light (%d of %d)" % [seen, lights], lights >= 2 and seen == lights)
+	suite._check("the wall-free pass sees a world lamp", on and (lamp.layers & view._overlay._camera.cull_mask) != 0)
 	view.visible = false
 	var off := true
 	# Still processed while hidden (a dead player's rig is): every frame must leave the pass off, not only the one it hid on.

@@ -71,16 +71,15 @@ const VIEW_LIGHT_GROUP := &"aw_view_light"
 @export_group("Light")
 
 ## The energy of the view model's own key light, which turns with the camera and lights only the view model. 0 builds none.
-## The world's sun is fixed, so turning round leaves the gun lit by ambient alone; a key light keeps its side lit the same way.
-@export_range(0.0, 4.0, 0.05) var view_light_energy: float = 1.0
+## Higher washes pale steel out to white in a real match (0.4 measured best over 8 guns, tools/gun_look_probe.gd in the game).
+@export_range(0.0, 4.0, 0.05) var view_light_energy: float = 0.4
 
 ## Where that light comes from, as Euler degrees of the light's own rotation in the camera's
 ## space: above, behind and to the left, so it rakes across the right side the hold shows.
 @export var view_light_rotation: Vector3 = Vector3(-38.0, -32.0, 0.0)
 
-## A weak fill from just above the eye: a reload tips the lit side away from the key light, and with world suns off the view
-## layer the gun would go near-black. 0 builds none.
-@export_range(0.0, 2.0, 0.05) var view_fill_energy: float = 0.3
+## A weak fill from just above the eye: a reload tips the lit side off the key light, and the gun would go near-black. 0 builds none.
+@export_range(0.0, 2.0, 0.05) var view_fill_energy: float = 0.2
 
 ## The fill's rotation in the camera's space, as [member view_light_rotation]: nearly along the view, slightly from the right.
 @export var view_fill_rotation: Vector3 = Vector3(-12.0, 14.0, 0.0)
@@ -218,18 +217,17 @@ func _build_light() -> void:
 
 
 ## The world's suns light every layer by default, so the gun went silver or near-black as the camera turned.
-## Takes the view layer out of their cull masks so view lights alone light the view model. Another view model's lights (a
-## game's spare hands for a kill view) are not the world's: clearing them left every gun but the last-built one on ambient.
+## Takes the view layer out of their cull masks (not of another view model's lights: that left those guns on ambient). World
+## lamps do light the gun, so they go on the view layer too: the wall-free pass sees only it and skips a light not on it.
 func _keep_world_lights_off_view() -> void:
 	if not is_inside_tree():
 		return
 	var bit := 1 << (view_layer - 1)
-	var stack: Array[Node] = [get_tree().root]  # perf-lint: allow all a once-per-viewmodel walk of the tree
-	while not stack.is_empty():
-		var n: Node = stack.pop_back()
+	for n: Node in get_tree().root.find_children("*", "Light3D", true, false):  # perf-lint: allow all a once-per-viewmodel walk of the tree
 		if n is DirectionalLight3D and not n.is_in_group(VIEW_LIGHT_GROUP) and (n.light_cull_mask & bit) != 0:
 			n.light_cull_mask &= ~bit
-		stack.append_array(n.get_children())
+		elif n is Light3D and (n.light_cull_mask & bit) != 0:
+			n.layers |= bit
 
 
 # Weapons:
