@@ -42,6 +42,12 @@ var _body_view: Object = null
 ## picture's own [member clear] is 0 on a scope body: behind that glass is the inside of the tube, not the world.
 var _shade_clear := 0.0
 
+## A new camera changes the lens's zoom, so the next [method follow] takes everything again, even with the scope down.
+func bind_camera(camera: Camera3D, hide_layers: int = 0) -> void:
+	super.bind_camera(camera, hide_layers)
+	_down_view = 0
+
+
 ## Takes the view's state, then sets the lens camera so the glass magnifies: the shared overlay
 ## spreads the zoomed camera's whole frame over the lens, which on screen is barely bigger than the hip view.
 func follow(view: Object) -> void:
