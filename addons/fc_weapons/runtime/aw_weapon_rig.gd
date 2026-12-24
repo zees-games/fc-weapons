@@ -71,6 +71,7 @@ static func native_spread_active() -> bool:
 
 ## Microseconds per part of [method simulate_tick], summed while [member phase_timers] is on (a profiler recording's
 ## sub-spans, the bench); [member phase_calls] counts the idle and the full ticks they cover.
+## They only read clocks: a joined batch entry still joins, and the host times the batch call.
 const PHASES: Array[StringName] = [&"idle_pre", &"idle_arsenal", &"aim", &"arsenal", &"use", &"bash", &"present", &"copy"]
 enum { PH_IDLE_PRE, PH_IDLE_ARSENAL, PH_AIM, PH_ARSENAL, PH_USE, PH_BASH, PH_PRESENT, PH_COPY }
 static var phase_us := PackedInt64Array([0, 0, 0, 0, 0, 0, 0, 0])
@@ -248,7 +249,7 @@ func _idle_after(command: GSWeaponCommand, tick: int, prof: bool = false) -> voi
 ## [code]GSSimWeaponIdleBatch.run[/code] (row [param k], still flag [code][9][/code]) and does the rest of the idle tick. Null
 ## if it cannot join (then call simulate_idle_row). Run the batch before reading state; declined: [method idle_batch_declined].
 func idle_batch(command: GSWeaponCommand, tick: int, entries: Array, k: int) -> GSWeaponOutcome:
-	if role != Role.SERVER or phase_timers:
+	if role != Role.SERVER:
 		return null
 	# Typed calls, not call(&"...") (GS_WEAPON_MIN is past every level these need): one dispatch less per join.
 	var outcome := arsenal.idle_batch_add(entries, k)
@@ -303,11 +304,9 @@ func simulate_cooling_row(command: GSWeaponCommand, tick: int, row: PackedFloat6
 
 
 ## [method simulate_cooling_row] joined to a GSSimWeaponIdleBatch like [method idle_batch] (same entries and rows; call
-## [method idle_batch_declined] for a declined entry). Null when it cannot join (phase timers on, a reload finishing, a
+## [method idle_batch_declined] for a declined entry). Null when it cannot join (a reload finishing, a
 ## weapon with no twin): then [method simulate_cooling_row].
 func cooling_batch(command: GSWeaponCommand, tick: int, entries: Array, k: int) -> GSWeaponOutcome:
-	if phase_timers:
-		return null
 	var outcome := arsenal.cooling_batch_add(entries, k, tick)
 	if outcome == null:
 		return null
