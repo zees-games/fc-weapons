@@ -25,6 +25,7 @@ func run() -> void:
 	suite._check("body: the shade ramps in past the lens, leaving the housing readable", _alpha_at(body, centre + Vector2(210, 1)) < shade * 0.2)
 	suite._end()
 	preload("aw_selftest_scope_reticle.gd").new(suite).run()
+	preload("aw_selftest_scope_lens.gd").new(suite).run()
 
 
 ## The shade's alpha at [param at]: the mesh's colours interpolated in the triangle that holds it, 0 outside.

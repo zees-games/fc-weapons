@@ -415,7 +415,7 @@ func advance(delta: float) -> void:
 		_pin.follow(_weapon, not (_spent or _pose.thrown_out()), delta)
 	# Not while a fitted optic replaced the scope: an update shows the baked lens and eyecup again at the hip.
 	if _scope_glass != null and not _own_scope_off:
-		ScopeGlass.update(_scope_glass, get_parent() as Camera3D, scope_zoom_scale(), ScopeGlass.shown_with(_animated.visible and is_visible_in_tree(), scope_body_active(), scope_fraction()), _aim_fraction)
+		ScopeGlass.update(_scope_glass, get_parent() as Camera3D, scope_zoom_scale(), ScopeGlass.shown_through(_scope_glass, _animated.visible and is_visible_in_tree(), scope_body_active(), scope_fraction()), _aim_fraction)
 	if _arms != null:
 		_arms.visible = not (scoped or scope_picture_up() or arms_hidden_by_scope())
 

@@ -41,6 +41,9 @@ var _body_view: Object = null
 ## How much of the [member shade] is clear because the player moves. It is the view's `scope_clear` in both looks, while the
 ## picture's own [member clear] is 0 on a scope body: behind that glass is the inside of the tube, not the world.
 var _shade_clear := 0.0
+## The glass's drawn-frame clock, and its count when the lens picture was last allocated (-1 while the lens is off).
+const _Glass := preload("aw_scope_glass.gd")
+var _lens_armed := -1
 
 ## A new camera changes the lens's zoom, so the next [method follow] takes everything again, even with the scope down.
 func bind_camera(camera: Camera3D, hide_layers: int = 0) -> void:
@@ -89,9 +92,40 @@ func follow(view: Object) -> void:
 ## The shared lens, without the omni and spot shadow atlas a new SubViewport carries: the lens would redraw
 ## every lit caster into it for a picture a few hundred pixels across.
 func _sync_lens() -> void:
-	super._sync_lens()
+	_sync_full_size()
 	if _port != null and _port.positional_shadow_atlas_size != 0:
 		_port.positional_shadow_atlas_size = 0
+
+
+## The shared sync, with the full aim's picture size from the first frame: the shared one grows with [member fraction], a new
+## and undrawn target on nearly every frame of the raise.
+# hot-script: wraps the shared overlay's viewport sync, engine calls with nothing to compute natively
+func _sync_full_size() -> void:
+	var live := lens_active()
+	var before := _port.size if _port != null else Vector2i.ZERO
+	var raised := fraction
+	if live:
+		fraction = 1.0
+	super._sync_lens()
+	fraction = raised
+	if not live:
+		_lens_armed = -1
+	elif _lens_armed < 0 or _port.size != before:
+		_lens_armed = _Glass.drawn_frame()
+
+
+## The lens's picture, or null until the target it is in has been rendered: before that it shows whatever the memory held.
+# hot-script: hands out a viewport texture, nothing to compute natively
+func lens_picture() -> Texture2D:
+	if _port == null or not lens_active() or _lens_armed < 0 or _Glass.drawn_frame() <= _lens_armed:
+		return null
+	return _port.get_texture()
+
+
+## The shared flat lens, drawn here so it waits for its picture too.
+# hot-script: one canvas draw call
+func _draw_lens() -> void:
+	_draw_lens_at(size * 0.5, minf(size.x, size.y) * lens_circle * 0.5 * lens_scale)
 
 
 ## The shared drawing, shifted by [member motion]: lens, rim and reticle move as one, as a scope
@@ -208,9 +242,9 @@ func _draw_lens_at(centre: Vector2, radius: float) -> void:
 		var dir := Vector2.from_angle(TAU * float(i) / float(steps))
 		points.append(centre + dir * radius)
 		uvs.append(Vector2(0.5, 0.5) + dir * 0.5)
-	if _port != null and lens_active():
-		draw_colored_polygon(points, Color(1.0, 1.0, 1.0, alpha), uvs, _port.get_texture())
-	else:
+	if lens_picture() != null:
+		draw_colored_polygon(points, Color(1.0, 1.0, 1.0, alpha), uvs, lens_picture())
+	elif not lens_active():
 		draw_colored_polygon(points, Color(0.02, 0.03, 0.03, 0.55 * alpha))
 	if glass_tint.a > 0.0:
 		draw_circle(centre, radius, Color(glass_tint, glass_tint.a * alpha), true, -1.0, true)

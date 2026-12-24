@@ -39,7 +39,8 @@ const PARTS := {
 	"prism_3x": [
 		["rail", "box", Vector3(0.038, 0.008, 0.070), Vector3(0, 0.004, 0), "nickel"],
 		["riser", "box", Vector3(0.022, 0.014, 0.040), Vector3(0, 0.013, 0), "metal"],
-		["body", "tube", Vector3(0.0205, 0.074, 0), Vector3(0, 0.0395, -0.004), "metal"],
+		# Open at both ends, or its rear cap fills the eyepiece at the hip. tools/open_prism_tube.py did the same to the baked model, and lifted hump and slope clear of the bore: run it after a new bake.
+		["body", "ring", Vector3(0.0205, 0.074, 0.0190), Vector3(0, 0.0395, -0.004), "metal"],
 		["objective", "ring", Vector3(0.0285, 0.022, 0.0205), Vector3(0, 0.0395, -0.036), "metal"],
 		["objective_lip", "ring", Vector3(0.0300, 0.004, 0.0215), Vector3(0, 0.0395, -0.048), "dark"],
 		["prism_hump", "box", Vector3(0.026, 0.016, 0.034), Vector3(0, 0.0615, 0.010), "metal"],

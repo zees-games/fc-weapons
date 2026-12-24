@@ -60,6 +60,16 @@ void fragment() {
 }
 """
 
+## Frames drawn so far. A lens picture is shown only once this has moved on from the frame that sized it: a viewport's new
+## target holds whatever the video memory held until it is rendered. A test puts its own count here (below 0: the engine's).
+static var test_frame := -1
+## Root metas: the drawn-frame count when the picture was last allocated (absent while not live), and the side the last full aim needed.
+const _ARMED := &"lens_armed"
+const _FULL_SIDE := &"lens_full_side"
+## Root meta: the last drawn-frame count at which the HUD's lens was not fully in, and the frames the glass stays after it.
+const _SEEN := &"lens_seen"
+const HANDOFF_FRAMES := 2
+
 static var _shader: Shader = null
 ## A put-away glass gives back its picture: the port shrinks to one pixel until [method update] next makes it live (each kept lens held a
 ## 384-pixel MSAA target, about 3.5 MB of video memory, for every scoped gun stowed in any view or kill-view rig). False keeps it, as before.
@@ -131,6 +141,22 @@ static func shown_with(drawn: bool, body: bool, surround: float) -> bool:
 	return drawn and not (body and surround >= 1.0)
 
 
+## Frames drawn so far, by [member test_frame] in a test.
+# hot-script: one engine getter, nothing to compute natively
+static func drawn_frame() -> int:
+	return test_frame if test_frame >= 0 else Engine.get_frames_drawn()
+
+
+## [method shown_with], kept up [constant HANDOFF_FRAMES] more: the HUD follows a frame late and its picture needs one to be
+## drawn, and with the glass gone by then the raise showed the opaque baked scope.
+# hot-script: one meta and one compare a frame, nothing to compute natively
+static func shown_through(root: Node3D, drawn: bool, body: bool, surround: float) -> bool:
+	if shown_with(drawn, body, surround):
+		root.set_meta(_SEEN, drawn_frame())
+		return true
+	return drawn and root.has_meta(_SEEN) and drawn_frame() - int(root.get_meta(_SEEN)) <= HANDOFF_FRAMES
+
+
 ## The lens picture's side (pixels) for a lens [param pixels] wide on screen: rounded up to [constant RESOLUTION_STEP], within
 ## [constant MIN_RESOLUTION] and [constant RESOLUTION].
 static func side_for(pixels: float) -> int:
@@ -139,7 +165,7 @@ static func side_for(pixels: float) -> int:
 
 ## Points the lens camera once a frame: [param main] the view model's camera, [param fov_scale] the zoom (0 or less: main's),
 ## [param shown] glass seen, [param aim] scope raise (0..1). Renders only while shown, past [member live_from], under a current
-## camera, armed one frame at a time (UPDATE_ONCE), so a view model that stops calling stops the second render itself.
+## camera, one frame at a time (UPDATE_ONCE). The disc takes over from the baked lens a drawn frame after it goes live.
 static func update(root: Node3D, main: Camera3D, fov_scale: float, shown: bool, aim: float = 1.0) -> void:
 	if not is_instance_valid(root):
 		return
@@ -148,12 +174,13 @@ static func update(root: Node3D, main: Camera3D, fov_scale: float, shown: bool, 
 	if port == null:
 		return
 	var live := shown and live_at(aim) and main != null and main.current and root.is_visible_in_tree()
+	var ready := _picture_ready(root, port, main, aim, live)
 	var disc := root.get_node_or_null(^"Disc") as Node3D
 	if disc != null:
-		disc.visible = live
+		disc.visible = ready
 	for baked: Variant in (root.get_meta(&"baked") if root.has_meta(&"baked") else _NO_BAKED):
 		if is_instance_valid(baked):
-			(baked as Node3D).visible = not live
+			(baked as Node3D).visible = not ready
 	port.render_target_update_mode = SubViewport.UPDATE_ONCE if live else SubViewport.UPDATE_DISABLED
 	var camera := port.get_node_or_null(^"Lens") as Camera3D
 	if camera == null or not live:
@@ -164,9 +191,33 @@ static func update(root: Node3D, main: Camera3D, fov_scale: float, shown: bool, 
 	camera.fov = clampf(rad_to_deg(2.0 * atan(tan(deg_to_rad(main.fov) * 0.5) * scale_by)), 1.0, 120.0)
 	if camera.environment == null:
 		camera.environment = _lens_environment(main)
-	var side := side_for(_lens_pixels(root, main))
-	if port.size.x != side:
+
+
+## Whether [param root]'s lens picture may be shown: it is live, and a frame has been drawn since its target was allocated.
+# hot-script: metas and one viewport resize, engine calls with nothing to compute natively
+static func _picture_ready(root: Node3D, port: SubViewport, main: Camera3D, aim: float, live: bool) -> bool:
+	if live:
+		_size_port(root, port, main, aim)
+	elif root.has_meta(_ARMED):
+		root.remove_meta(_ARMED)
+	return live and drawn_frame() > int(root.get_meta(_ARMED))
+
+
+## Sizes [param port] as it goes live, to what the last full aim needed ([constant RESOLUTION] before there was one), and marks
+## the frame. While live it only ever grows, and in one step: every new size is a new target, blank or worse for a frame.
+# hot-script: metas and one viewport resize, engine calls with nothing to compute natively
+static func _size_port(root: Node3D, port: SubViewport, main: Camera3D, aim: float) -> void:
+	var needed := side_for(_lens_pixels(root, main))
+	if aim >= 0.999:
+		root.set_meta(_FULL_SIDE, needed)
+	var side := port.size.x
+	if not root.has_meta(_ARMED):
+		side = maxi(needed, int(root.get_meta(_FULL_SIDE, RESOLUTION)))
+	elif side < needed:
+		side = RESOLUTION
+	if port.size.x != side or not root.has_meta(_ARMED):
 		port.size = Vector2i(side, side)
+		root.set_meta(_ARMED, drawn_frame())
 
 
 ## Lets [param root]'s port give back its picture while the glass is put away (see [member release_stowed]): one pixel and no render.
@@ -179,6 +230,7 @@ static func release(root: Node3D) -> void:
 		return
 	port.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	port.size = Vector2i(1, 1)
+	root.remove_meta(_ARMED)
 
 
 ## Draws [param root]'s lens once at full size through [param main]'s view, for a load cover: the lens's own pass (its MSAA and
@@ -199,6 +251,7 @@ static func prime(root: Node3D, main: Camera3D) -> void:
 	if disc != null:
 		disc.visible = true
 	port.size = Vector2i(RESOLUTION, RESOLUTION)
+	root.remove_meta(_ARMED)
 	port.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
