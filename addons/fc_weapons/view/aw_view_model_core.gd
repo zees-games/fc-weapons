@@ -345,6 +345,18 @@ func eject_transform() -> Transform3D:
 	return Transform3D(world.basis.orthonormalized(), world * HandReach.eject_local(_weapon, _art))
 
 
+## The case port of the gun in hand, asked again when the case leaves it ([method AwShotFx.play_eject]); invalid with no gun.
+func eject_follow() -> Callable:
+	return _eject_port_of.bind(_weapon.get_instance_id()) if _weapon != null else Callable()  # perf-lint: allow dynamic_call bound once a shot, to the gun that fired
+
+
+## A non-finite origin once another gun is in hand: the case stayed in the one put away.
+func _eject_port_of(gun: int) -> Transform3D:
+	if _weapon == null or _weapon.get_instance_id() != gun:
+		return Transform3D(Basis.IDENTITY, Vector3.INF)
+	return eject_transform()
+
+
 # Being told what happened:
 
 

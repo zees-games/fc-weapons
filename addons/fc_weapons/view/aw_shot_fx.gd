@@ -132,6 +132,9 @@ func prewarm_parked(meshes: int) -> void:
 func _notification(what: int) -> void:
 	# Quads on loan from a shared pool go back when their shooter is freed; they would stay on screen for ever.
 	if what == NOTIFICATION_PREDELETE and _pools_shared:
+		for held: Dictionary in _waiting:
+			_shells.append(held["shell"])
+		_waiting.clear()
 		for list: Array in [_live, _marks, _shells]:
 			for entry: Dictionary in list:
 				if is_instance_valid(entry["node"]):
@@ -278,13 +281,14 @@ func lights_built() -> int:
 
 
 func shell_count() -> int:
-	return _shells.size()
+	return _shells.size() + _waiting.size()
 
 
 ## A spent case leaves [param port] ([method AwViewModel.eject_transform]: +X out of the gun, +Y up). Pooled hand-written arc,
 ## no physics body (the web has no threads to spend); [member max_shells] nodes reused oldest first.
 ## [param size_scale] ([method AwViewModel.eject_scale]) scales case, speed and gravity with a gun drawn over life size.
-func play_eject(port: Transform3D, id: StringName, speed_scale: float = 1.0, size_scale: float = 1.0) -> void:
+## [param follow], when valid, returns the port as it is now: the case then leaves it once the gun is posed and its delay is up.
+func play_eject(port: Transform3D, id: StringName, speed_scale: float = 1.0, size_scale: float = 1.0, follow := Callable()) -> void:
 	if not visuals or not eject_shells or max_shells <= 0 or not is_inside_tree():
 		return
 
@@ -303,9 +307,9 @@ func play_eject(port: Transform3D, id: StringName, speed_scale: float = 1.0, siz
 	var node: MeshInstance3D = null
 	if not _shell_pool.is_empty():
 		node = _shell_pool.pop_back()
-	elif _shells.size() < max_shells:
+	elif shell_count() < max_shells:
 		node = _mesh(_shell_mesh_unit(), _brass_mat())
-	else:
+	elif not _shells.is_empty():
 		# Out of pool: the oldest case is the one nobody is looking at.
 		node = _pop_oldest_shell()
 	if node == null or not is_instance_valid(node):
@@ -327,7 +331,7 @@ func play_eject(port: Transform3D, id: StringName, speed_scale: float = 1.0, siz
 	var delay := float(profile.get("delay", 0.0))
 	var thrown := port.basis.orthonormalized()
 	var life_size := Vector3(width, length, width) / drawn
-	_add_shell({
+	var shell := {
 		"node": node,
 		"pos": port.origin,
 		"gravity": 9.8 * drawn,
@@ -338,7 +342,11 @@ func play_eject(port: Transform3D, id: StringName, speed_scale: float = 1.0, siz
 		"basis": thrown,
 		"drawn": drawn,
 		"life_size": life_size,
-	})
+	}
+	if follow.is_valid():
+		_wait_shell(shell, follow, thrown)
+	else:
+		_add_shell(shell)
 
 
 func _advance_shells(delta: float) -> void:
@@ -397,7 +405,7 @@ func _process(delta: float) -> void:
 
 ## True when no effect, mark or shell is left to move on.
 func is_idle() -> bool:
-	return _live.is_empty() and _marks.is_empty() and _shells.is_empty()
+	return _live.is_empty() and _marks.is_empty() and _shells.is_empty() and _waiting.is_empty()
 
 
 ## Moves every effect on by [param delta] seconds. [method _process] calls it; a capture that
@@ -412,6 +420,8 @@ func advance(delta: float) -> void:
 
 	if not _shells.is_empty():
 		_advance_shells(delta)
+	if not _waiting.is_empty():
+		_tick_waiting(delta)
 
 	if _live.is_empty():
 		return
@@ -528,6 +538,8 @@ func _reseat() -> void:
 			var node := _node_of(fx)
 			if is_instance_valid(node):
 				_animate(fx, node, float(fx.get("through", 0.0)))
+	if _launch_waiting():
+		_advance_shells(0.0)
 	# Cleared last, so the placing above does not queue another.
 	_reseat_queued = false
 
@@ -743,7 +755,7 @@ func describe() -> Dictionary:
 		"live": _live.size(),
 		"tracers": tracer_count(),
 		"marks": _marks.size(),
-		"shells": _shells.size(),
+		"shells": shell_count(),
 		"voices": _voices.size(),
 		"excluded": exclude.size(),
 		"visuals": visuals,

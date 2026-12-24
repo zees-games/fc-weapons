@@ -281,7 +281,7 @@ func on_fired(
 		if kind == AwWeaponNet.KIND_SHOT and _art != null and _art.ejects and _weapon != null:
 			var drawn := _weapon.global_transform.basis.get_scale()
 			_shot_fx().play_eject(eject_transform(), _id, _art.eject_speed,
-					(absf(drawn.x) + absf(drawn.y) + absf(drawn.z)) / 3.0)
+					(absf(drawn.x) + absf(drawn.y) + absf(drawn.z)) / 3.0, eject_follow())
 
 
 ## [method on_fired] with the carrier's [param eye] and [param aim] (world, unit): the flash and tracer start at the drawn

@@ -15,6 +15,58 @@ var _shell_pool: Array[MeshInstance3D] = []
 var _native_shells: RefCounted
 
 
+## Cases still in a moving gun ([method AwShotFx.play_eject]'s `follow`): {shell, follow, vel (in the port's own frame), wait}.
+var _waiting: Array[Dictionary] = []
+
+
+## Holds [param shell], thrown from a port turned [param port], until its delay is up.
+func _wait_shell(shell: Dictionary, follow: Callable, port: Basis) -> void:
+	_waiting.append({"shell": shell, "follow": follow, "vel": port.inverse() * (shell["vel"] as Vector3), "wait": shell["delay"]})
+
+
+## Counts the delays down and, when a case is due, asks for [method _launch_waiting] behind the skeleton's update.
+func _tick_waiting(delta: float) -> void:
+	var due := false
+	for held: Dictionary in _waiting:
+		held["wait"] = float(held["wait"]) - delta
+		due = due or float(held["wait"]) <= 0.0
+	if due:
+		_queue_reseat()
+
+
+## Lets every due case out of the port where the gun is now: a shot-time port left a bolt or pump action's case in empty
+## air half a second later, and a carried gun's under the barrel the carry then raised. A gun no longer held drops none.
+## True when one left.
+func _launch_waiting() -> bool:
+	var launched := false
+	var write := 0
+	for held: Dictionary in _waiting:
+		if float(held["wait"]) > 0.0:
+			_waiting[write] = held
+			write += 1
+			continue
+		var shell: Dictionary = held["shell"]
+		var node := _node_of(shell) as MeshInstance3D
+		if not is_instance_valid(node):
+			continue
+		var follow: Callable = held["follow"]
+		var port := Transform3D(Basis.IDENTITY, Vector3.INF)
+		if follow.is_valid():
+			port = follow.call()  # perf-lint: allow dynamic_call the shooter's own gun, once a case
+		if not port.origin.is_finite():
+			_retire_shell(node)
+			continue
+		var turned := port.basis.orthonormalized()
+		shell["pos"] = port.origin
+		shell["vel"] = turned * (held["vel"] as Vector3)
+		shell["basis"] = turned
+		shell["delay"] = 0.0
+		_add_shell(shell)
+		launched = true
+	_waiting.resize(write)
+	return launched
+
+
 ## Adds a thrown case, newest last: the dictionary [member _shells] describes.
 func _add_shell(shell: Dictionary) -> void:
 	if _native_shells == null and _shells.is_empty() and ClassDB.class_exists(&"GSSimShells"):

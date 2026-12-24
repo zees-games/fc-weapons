@@ -175,7 +175,9 @@ extends RefCounted
 #     about them changes (AwWorldModel.native_settle; world_ticks().idle() counts them). Additive.
 # 84: AwScopeOverlay.reticle_halo / reticle_halo_width: a pale edge round the dark reticle (the glass disc draws it too).
 #     scope_body_relief is 0.13, so no scoped gun is drawn within 0.08 m of the eye. Additive.
-const LEVEL := 84
+# 85: AwShotFx.play_eject takes `follow` (the port as it is when the case leaves), and AwViewModel / AwWorldModel.eject_follow()
+#     give it: a case leaves the gun where it is now, after a bolt or pump's wait too. Additive.
+const LEVEL := 85
 const OLDEST := 56
 
 ## Oldest addons this pack runs on: gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (older than GS_SIM_MIN keeps the spread tick in GDScript).

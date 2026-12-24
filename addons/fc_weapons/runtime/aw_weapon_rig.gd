@@ -703,7 +703,8 @@ func _record_use(outcome: GSWeaponOutcome) -> void:
 				_fx.play_use(outcome, _view.muzzle_transform(), weapon_id, muzzle_transform)
 			if outcome.kind == GSWeaponOutcome.KIND_SHOT and _view.has_method(&"ejects") and _view.ejects():
 				_fx.play_eject(_view.eject_transform(), weapon_id, _view.eject_speed() if _view.has_method(&"eject_speed") else 1.0,
-						_view.eject_scale() if _view.has_method(&"eject_scale") else 1.0)
+						_view.eject_scale() if _view.has_method(&"eject_scale") else 1.0,
+						_view.eject_follow() if _view.has_method(&"eject_follow") else Callable())
 
 		if _world != null:
 			# The world model draws the shot itself only when nothing here did.

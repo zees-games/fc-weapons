@@ -4,7 +4,7 @@ extends RefCounted
 ## (an LMG at the hip, 1.9 m from a far eye, had them sent ahead of the head), a launcher reloaded in a watcher's view shows its
 ## rocket at the support hand, and a rifle pressed to a wall is pulled back off it.
 
-const CHECKS := 18
+const CHECKS := 21
 const NEAR := 0.03
 ## The guns that leave no case behind: cylinders and break barrels keep theirs, launchers and energy guns have none.
 const NO_CASE: Array[StringName] = [&"revolver", &"derringer", &"launcher", &"quad_launcher", &"grenade_launcher", &"beamer", &"charge_rifle"]
@@ -117,6 +117,7 @@ func run() -> void:
 	_carried_reload()
 	_every_weapon()
 	await _posed_after_process()
+	await _cases_leave_the_port()
 	# A rifle with a wall 0.35 m in front of the grip.
 	made = _model(&"rifle")
 	person = made[0]
@@ -210,6 +211,48 @@ func _posed_after_process() -> void:
 		if row["kind"] == &"flash":
 			off = (row["node"] as Node3D).global_position.distance_to(muzzle)
 	suite._check("a flash is drawn on the muzzle a deferred skeleton update leaves (off %.3f m)" % off, off < NEAR)
+	person.free()
+
+
+## A spent case leaves the port where the gun is when it leaves: after the carry and the skeleton have moved it, and after a
+## bolt or pump action's wait. A gun put away meanwhile drops none.
+func _cases_leave_the_port() -> void:
+	for id: StringName in [&"rifle", &"sniper"]:
+		var made := _model(id)
+		var person: Node3D = made[0]
+		var held: AwWorldModel = made[1]
+		held.effects = true
+		var fx := held._shot_fx()
+		await suite.get_tree().process_frame
+		await suite.get_tree().process_frame
+		var fired_at := held.eject_transform().origin
+		held.on_fired(Vector2(0.5, 0.1))
+		var pose := LatePose.new()
+		pose.person = person
+		person.add_child(pose)
+		if id == &"sniper":
+			# The shooter runs on before the bolt is worked.
+			person.global_position += Vector3(2.0, 0.0, 0.0)
+		var off := INF
+		for i in 120:
+			await suite.get_tree().create_timer(0.0).timeout
+			if not fx._shells.is_empty():
+				off = (fx._shells[0]["node"] as Node3D).global_position.distance_to(held.eject_transform().origin)
+				break
+			OS.delay_msec(10)
+		suite._check("%s: its case leaves the port as the gun is now, %.2f m from where the shot was (off %.3f m)" % [id, fired_at.distance_to(held.eject_transform().origin), off], off < NEAR)
+		person.free()
+	var made := _model(&"sniper")
+	var person: Node3D = made[0]
+	var held: AwWorldModel = made[1]
+	held.effects = true
+	var fx := held._shot_fx()
+	held.on_fired(Vector2(0.5, 0.1))
+	held.equip(suite._dressed(&"pistol"))
+	for i in 3:
+		fx.advance(0.3)
+		await suite.get_tree().process_frame
+	suite._check("a sniper put away before its bolt is worked drops no case (%d)" % fx.shell_count(), fx.shell_count() == 0)
 	person.free()
 
 
