@@ -45,6 +45,8 @@ static func apply(weapon: Node3D, fitting: GSWeaponFitting, forward: Vector3, be
 			part.scale = Vector3.ONE * AwAttachmentSockets.optic_scale(weapon.scene_file_path)
 		elif mount == GSWeaponAttachment.MOUNT_MAGAZINE:
 			part.scale = AwAttachmentSockets.magazine_scale(weapon.scene_file_path)
+		elif mount == GSWeaponAttachment.MOUNT_SIDE:
+			part.scale = Vector3.ONE * AwAttachmentSockets.side_scale(weapon.scene_file_path)
 		out.parts.append(part)
 		light_reticles(part)
 		if entry.get("aim", &"") == &"glass":
@@ -168,6 +170,9 @@ static func clear_lenses(part: Node3D) -> int:
 ## paint, and on the attachments' own light greys it made every optic and suppressor a pale block against the receiver, a
 ## holo's side plates floating above its dark base.
 const SEAT_TONE := 0.5
+## The same for a textured metal housing (optics, suppressor, laser): its map is a light grey, which [constant SEAT_TONE] left
+## a pale block, brighter than any gun's receiver.
+const SEAT_TONE_METAL := 0.35
 
 static var _toned: Dictionary[int, StandardMaterial3D] = {}
 
@@ -175,10 +180,11 @@ static var _toned: Dictionary[int, StandardMaterial3D] = {}
 ## A darker copy of [param mat]; the copy holds [param mat] so its instance id (the cache key) is never reused.
 static func _toned_copy(mat: StandardMaterial3D) -> StandardMaterial3D:
 	var copy := mat.duplicate() as StandardMaterial3D
-	copy.albedo_color = copy.albedo_color.darkened(1.0 - SEAT_TONE)
+	var metal := AwWeaponFinish.kind_of(copy.resource_name) == AwWeaponFinish.METAL
+	copy.albedo_color = copy.albedo_color.darkened(1.0 - (SEAT_TONE_METAL if metal and copy.albedo_texture != null else SEAT_TONE))
 	# The view finish reads the name: bare "metal" gets a metallic factor that mirrors the sky, so a red dot housing or a scope tube
 	# showed as a pale glossy ice block beside the gun's blued steel. A seated attachment is finished as satin polymer instead.
-	if AwWeaponFinish.kind_of(copy.resource_name) == AwWeaponFinish.METAL:
+	if metal:
 		copy.resource_name = "polymer"
 	copy.set_meta(&"src", mat)
 	return copy

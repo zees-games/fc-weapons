@@ -37,6 +37,13 @@ static func optic_scale(model_path: String) -> float:
 	return float(row.get("optic_scale", 1.0))
 
 
+## The scale of a gun's side part (`side_scale` in its row): absent, a gun small enough to shrink its optic shrinks its laser
+## alike, and a long gun, whose optic is only enlarged to read, keeps the laser at its own size.
+static func side_scale(model_path: String) -> float:
+	var row: Dictionary = SOCKETS.get(model_key(model_path), {})
+	return float(row.get("side_scale", minf(1.0, optic_scale(model_path))))
+
+
 ## The extended magazine part as modelled, width (X) and depth (Z); a row's `mag_size` is its gun's own magazine.
 const MAG_PART := Vector2(0.030, 0.034)
 

@@ -21,6 +21,10 @@ const SECTION_TIMEOUT_SEC := 120
 const REAR_GRIPS: Dictionary[StringName, Vector3] = {&"launcher": Vector3(0.0, -0.01, 0.005), &"quad_launcher": Vector3(0.0, -0.005, 0.025)}
 ## Where the firing palm is in the weapon mount while a figure shoulders a launcher, metres.
 const CARRIED_PALM := Vector3(0.02, -0.066, -0.024)
+## The most of a gun's own size (box diagonal) its laser may be.
+const SIDE_SHARE_MAX := 0.27
+## The most a seated attachment's textured metal may draw at, its map's mean luminance by its tint.
+const HOUSING_MAX := 0.18
 
 
 ## A row's third-person hold: a launcher level with its rear grip in the hand, a gun without one on the bare grip. The tube's lift
@@ -111,6 +115,8 @@ func _attachments() -> void:
 	_sidearm_optic(_def(defs, &"aw_pistol"))
 	gun.free()
 	_sniper_optic(_def(defs, &"aw_sniper"))
+	_side_sizes()
+	_housing_tone(atts)
 	_mounts_valid(defs, cat)
 	_end()
 
@@ -164,6 +170,68 @@ func _sidearm_optic(pistol: GSWeaponDef) -> void:
 	var optic_len := absf(Dress._bounds(d.parts[0], pistol_gun).size.dot(f)) if not (d.parts as Array).is_empty() else 0.0
 	_check("a pistol's red dot is a compact sight (%.3f of a %.3f m gun)" % [optic_len, gun_len], optic_len > 0.0 and optic_len < 0.25 * gun_len)
 	pistol_gun.free()
+
+
+## A laser is a small box under the barrel: on a sidearm it shrinks with the gun (on the derringer it was as big as the gun),
+## on a rifle it keeps its own size.
+func _side_sizes() -> void:
+	var big := PackedStringArray()
+	for id: StringName in [&"pistol", &"revolver", &"derringer", &"rifle"]:
+		var art := AwWeaponVisual.new()
+		AwArtDress.apply(art, AwWeaponArt.row_of(id))
+		var gun := AwModelCache.instantiate(art.model_path)
+		var fit := GSWeaponFitting.make(id)
+		fit.fit(GSWeaponAttachment.MOUNT_SIDE, &"laser")
+		var d := Dress.apply(gun, fit, art.model_forward, {})
+		var part: Node3D = d.parts[0] if not (d.parts as Array).is_empty() else null
+		var scale := part.scale.x if part != null else 0.0
+		var share := Dress._bounds(part, gun).size.length() / Dress._bounds(gun, gun).size.length() if part != null else INF
+		print("  laser on %s: scale %.2f, %.2f of the gun" % [id, scale, share])
+		if part == null or share > SIDE_SHARE_MAX or (id == &"rifle") != is_equal_approx(scale, 1.0):
+			big.append("%s %.2f x%.2f" % [id, share, scale])
+		gun.free()
+	_check("a sidearm's laser is sized to its gun, a rifle's is full size (%s)" % ", ".join(big), big.is_empty())
+
+
+## Every attachment's textured metal, seated on a gun and lifted by the view finish, stays darker than [constant HOUSING_MAX]:
+## above it an optic or a suppressor reads as a pale block beside the receiver.
+func _housing_tone(atts: Array[GSWeaponAttachment]) -> void:
+	var pale := PackedStringArray()
+	var seen := 0
+	for a in atts:
+		var part := AwModelCache.instantiate_merged(str(AwAttachmentArt.of(a.id).get("path", "")))
+		if part == null:
+			continue
+		var before: Dictionary[MeshInstance3D, Array] = {}
+		for mesh: MeshInstance3D in part.find_children("*", "MeshInstance3D", true, false):
+			before[mesh] = range(mesh.mesh.get_surface_count()).map(func(s: int) -> Material: return mesh.get_active_material(s))
+		Dress.tone_to_gun(part)
+		for mesh in before:
+			for s in mesh.mesh.get_surface_count():
+				var was := before[mesh][s] as StandardMaterial3D
+				if was == null or was.albedo_texture == null or AwWeaponFinish.kind_of(was.resource_name) != AwWeaponFinish.METAL:
+					continue
+				seen += 1
+				var drawn := (mesh.get_active_material(s) as StandardMaterial3D).albedo_color.get_luminance() * _mean(was.albedo_texture)
+				print("  %s %s: seated %.3f" % [a.id, was.resource_name, drawn])
+				if drawn > HOUSING_MAX:
+					pale.append("%s %.3f" % [a.id, drawn])
+		part.free()
+	_check("a seated attachment's metal is as dark as a gun, not a pale block (%d housings; %s)" % [seen, ", ".join(pale)], seen >= 6 and pale.is_empty())
+
+
+## The mean luminance of [param texture].
+func _mean(texture: Texture2D) -> float:
+	var image := texture.get_image()
+	if image.is_compressed():
+		image.decompress()
+	image.clear_mipmaps()
+	image.resize(16, 16, Image.INTERPOLATE_LANCZOS)
+	var sum := 0.0
+	for y in 16:
+		for x in 16:
+			sum += image.get_pixel(x, y).get_luminance()
+	return sum / 256.0
 
 
 ## A fitted optic on the sniper hides its built-in scope and takes over the sight picture; clearing the fitting brings the scope back.
