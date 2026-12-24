@@ -26,7 +26,14 @@ var _failures := 0
 var _palm_gap := 0.0
 ## The last measure's right (grip) palm to the nearest drawn triangle of the gun.
 var _grip_gap := 0.0
-
+## The share of the last measure's gun surface the drawn avatar leaves in sight, over its two sides and from above.
+var _shown := 0.0
+## A sidearm must show this much of itself past the hand: the derringer at its model's size sat inside the fist,
+## invisible to everyone but its holder.
+const SHOWN := 0.2
+## Points of the gun's surface asked about, spread by area, and how far each looks for something in the way.
+const SAMPLES := 200
+const LOOK := 0.3
 
 func _ready() -> void:
 	print("fc-weapons third-person support-hand self-test")
@@ -45,6 +52,8 @@ func _ready() -> void:
 				off_gun[id] = snappedf(_palm_gap, 0.001)
 			if GRIPPED.has(id) and _grip_gap > ON_GUN:
 				off_grip[id] = snappedf(_grip_gap, 0.001)
+		if id == &"derringer" or id == &"pistol" or id == &"revolver":
+			_check("%s: %.0f%% of the gun or more is in sight past the avatar (%.0f%%)" % [id, SHOWN * 100.0, _shown * 100.0], _shown >= SHOWN)
 		if TWO_HANDED.has(id):
 			# Dressed as the game dresses a sidearm (AwPackSource: the pistol base, then the row), not the rifle base _measure uses.
 			var real := AwWeaponArtTable.pistol()
@@ -110,6 +119,7 @@ func _measure(id: StringName) -> Vector2:
 			var tris := _triangles(held._weapon)
 			_palm_gap = _gap(tris, at)
 			_grip_gap = _gap(tris, _palm(sk, "Middle1.R"))
+			_shown = _seen(tris, _drawn(fig, tris), held._weapon.global_transform.basis)
 	fig.free()
 	return result
 
@@ -160,6 +170,79 @@ static func _triangles(weapon: Node3D) -> PackedVector3Array:
 		for p: Vector3 in mi.mesh.get_faces():
 			out.append(mi.global_transform * p)
 	return out
+
+
+## The avatar's skinned triangles, as posed, that come near enough [param gun] to stand in front of it.
+static func _drawn(fig: GSHumanoidFigure, gun: PackedVector3Array) -> PackedVector3Array:
+	var sk := fig.skeleton()
+	var near := AABB(gun[0], Vector3.ZERO)
+	for p: Vector3 in gun:
+		near = near.expand(p)
+	near = near.grow(LOOK)
+	var out := PackedVector3Array()
+	for mi: MeshInstance3D in fig.find_children("*", "MeshInstance3D", true, false):
+		if mi.skin == null or not mi.is_visible_in_tree():
+			continue
+		for surface in mi.mesh.get_surface_count():
+			var data := mi.mesh.surface_get_arrays(surface)
+			var verts: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+			var bones: PackedInt32Array = data[Mesh.ARRAY_BONES]
+			var weights: PackedFloat32Array = data[Mesh.ARRAY_WEIGHTS]
+			var per := bones.size() / maxi(verts.size(), 1)
+			var posed := PackedVector3Array()
+			posed.resize(verts.size())
+			for v in verts.size():
+				var sum := Vector3.ZERO
+				for k in per:
+					var weight := weights[v * per + k]
+					if weight <= 0.0:
+						continue
+					var bind := bones[v * per + k]
+					var bone := mi.skin.get_bind_bone(bind)
+					if bone < 0:
+						bone = sk.find_bone(mi.skin.get_bind_name(bind))
+					sum += weight * (sk.get_bone_global_pose(bone) * mi.skin.get_bind_pose(bind) * verts[v])
+				posed[v] = sk.global_transform * sum
+			var order: PackedInt32Array = data[Mesh.ARRAY_INDEX] if data[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(verts.size()))
+			for i in range(0, order.size(), 3):
+				var a := posed[order[i]]
+				var b := posed[order[i + 1]]
+				var c := posed[order[i + 2]]
+				if near.intersects(AABB(a, Vector3.ZERO).expand(b).expand(c).grow(0.001)):
+					out.append_array([a, b, c])
+	return out
+
+
+## The share of [param gun]'s surface with nothing of [param body] between it and a viewer on either side or above,
+## along [param axes]' X and Y.
+static func _seen(gun: PackedVector3Array, body: PackedVector3Array, axes: Basis) -> float:
+	var total := 0.0
+	for i in range(0, gun.size(), 3):
+		total += (gun[i + 1] - gun[i]).cross(gun[i + 2] - gun[i]).length()
+	var side := axes.x.normalized() * LOOK
+	var views: Array[Vector3] = [side, -side, axes.y.normalized() * LOOK]
+	var step := total / SAMPLES
+	var next := step * 0.5
+	var run := 0.0
+	var asked := 0
+	var seen := 0
+	for i in range(0, gun.size(), 3):
+		run += (gun[i + 1] - gun[i]).cross(gun[i + 2] - gun[i]).length()
+		while run > next:
+			next += step
+			var from := (gun[i] + gun[i + 1] + gun[i + 2]) / 3.0
+			for view: Vector3 in views:
+				asked += 1
+				seen += 0 if _blocked(from, from + view, body) else 1
+	print("    in sight %d of %d rays past %d triangles" % [seen, asked, body.size() / 3])
+	return float(seen) / asked if asked > 0 else 0.0
+
+
+static func _blocked(from: Vector3, to: Vector3, body: PackedVector3Array) -> bool:
+	for i in range(0, body.size(), 3):
+		if Geometry3D.segment_intersects_triangle(from, to, body[i], body[i + 1], body[i + 2]) != null:
+			return true
+	return false
 
 
 static func _gap(tris: PackedVector3Array, p: Vector3) -> float:

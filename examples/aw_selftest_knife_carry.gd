@@ -6,8 +6,9 @@ extends RefCounted
 
 var suite: Node
 
-## The guns drawn above life size in other players' hands on purpose: the shoulder tube and the rotary gun.
-const OVERSIZED: Array[StringName] = [&"launcher", &"minigun"]
+## The guns drawn above life size in other players' hands on purpose: the shoulder tube, the rotary gun, and the
+## derringer, which at its model's size sits inside the fist (aw_selftest_tp_support holds it in sight).
+const OVERSIZED: Array[StringName] = [&"launcher", &"minigun", &"derringer"]
 
 
 func _init(host: Node) -> void:
