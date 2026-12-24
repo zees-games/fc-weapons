@@ -3,6 +3,7 @@
 Library recordings, with the layer splitting, tails and levels of gs-audio's tools/make_shot_layers.py, which this
 runs rather than copies. Heavy guns get a generated low thump under the body. Two variants per gun: the take, and
 the same take a few percent lower with its own tail seeds. Room tails stay the stock class's (AwShotLayers).
+Heavy guns are voiced for crack before splitting (PUNCH).
 
 The launchers and energy guns have no firearm recording: the rocket launchers layer a pitched-down shotgun blast with a
 generated thump and two CC0 OpenGameArt rocket recordings (fetched into tools/sound_sources/, which is not committed);
@@ -86,10 +87,25 @@ SMALL_THUMP = {"derringer": (90.0, -6.0), "revolver": (68.0, -2.0), "smg": (82.0
 LEVELS = {
     "derringer": (-23.5, -29.0), "pistol": (None, -27.0), "revolver": (-18.0, -26.0), "machine_pistol": (None, -27.0),
     "smg": (-19.0, -27.0), "carbine": (None, -26.0), "rifle": (None, -25.0), "bullpup": (None, -25.0),
-    "burst_rifle": (-18.0, -25.0), "battle_rifle": (None, -24.0), "marksman": (-19.0, -24.0), "lmg": (None, -24.0),
-    "sniper": (None, -23.0), "shotgun": (None, -24.0), "drum_shotgun": (None, -24.0), "minigun": (-17.0, -24.0),
-    "launcher": (-16.0, -22.0), "quad_launcher": (-16.0, -22.0), "grenade_launcher": (-19.0, -26.0),
-    "beamer": (-17.0, -25.0), "charge_rifle": (-15.0, -22.0),
+    "burst_rifle": (-18.0, -25.0), "battle_rifle": (-13.0, -21.0), "marksman": (-13.0, -21.0), "lmg": (-14.0, -22.0),
+    "sniper": (-11.0, -19.0), "shotgun": (-11.5, -20.0), "drum_shotgun": (-13.0, -21.0), "minigun": (-17.0, -24.0),
+    "launcher": (-12.0, -20.0), "quad_launcher": (-13.0, -20.0), "grenade_launcher": (-15.0, -23.0),
+    "beamer": (-17.0, -25.0), "charge_rifle": (-12.5, -20.0),
+}
+# Heavy guns whose report was nearly all sub bass (low band ~ -0.5 dB of the whole, 2-6 kHz -22 dB), so they read dull
+# and quiet however high their level: (dB kept below 160 Hz, dB added 1.5-7 kHz, saturation drive, thump dB against
+# the body's 200 Hz - 3 kHz band, open-air tail peak dB).
+PUNCH = {
+    "sniper": (-11.0, 10.0, 2.6, -4.0, -10.0),
+    "shotgun": (-9.0, 8.0, 2.8, -3.0, -11.0),
+    "drum_shotgun": (-9.0, 8.0, 2.6, -4.0, -13.0),
+    "battle_rifle": (-11.0, 9.0, 2.2, -6.0, -13.0),
+    "marksman": (-10.0, 8.0, 2.0, -6.0, -12.0),
+    "lmg": (-11.0, 8.0, 2.2, -6.0, -14.0),
+    "grenade_launcher": (-8.0, 5.0, 1.8, None, -15.0),
+    "launcher": (-6.0, 2.0, 1.8, None, -13.0),
+    "quad_launcher": (-6.0, 2.0, 1.6, None, -14.0),
+    "charge_rifle": (-7.0, 2.0, 1.6, None, -13.0),
 }
 # Guns whose take is too bright: its high cut (Hz).
 SOFTEN = {}
@@ -120,6 +136,22 @@ def band_energy(x, lo, hi):
     spec = np.abs(np.fft.rfft(x)) ** 2
     freq = np.fft.rfftfreq(len(x), 1.0 / RATE)
     return float(np.sum(spec[(freq >= lo) & (freq < hi)])) + 1e-12
+
+
+def voiced(x, low_db, presence_db, drive):
+    """[param x] with the boom below about 180 Hz turned down, the crack's 1.5-7 kHz turned up and soft saturation that
+    thickens the blast and holds its peak, so a heavy gun is loud where the ear is, not only on the meter. The shelf
+    is applied in the spectrum, with no phase shift: a filtered copy subtracted from the take cancelled its own cut."""
+    n = len(x) + RATE // 4
+    freq = np.fft.rfftfreq(n, 1.0 / RATE)
+    low = 1.0 - L["ramp"](len(freq), int(120.0 * n / RATE), int(280.0 * n / RATE))
+    presence = L["ramp"](len(freq), int(900.0 * n / RATE), int(1800.0 * n / RATE)) \
+        * (1.0 - L["ramp"](len(freq), int(6500.0 * n / RATE), int(10000.0 * n / RATE)))
+    # The takes' own rumble under 80 Hz outlasts the crack by 15-20 dB; the generated thump carries the weight instead.
+    rumble = 1.0 - L["ramp"](len(freq), int(45.0 * n / RATE), int(110.0 * n / RATE))
+    gain = 10 ** ((low_db * low - 18.0 * rumble + presence_db * presence) / 20.0)
+    y = np.fft.irfft(np.fft.rfft(x, n) * gain, n)[:len(x)]
+    return norm(np.tanh(drive * norm(y)))
 
 
 def pitched(x, factor):
@@ -300,8 +332,15 @@ def build(gun):
         if gun in SOFTEN:
             x = norm(lowpass(x, SOFTEN[gun], 2))
             f = norm(lowpass(f, SOFTEN[gun], 2))
+        punch = PUNCH.get(gun)
+        if punch:
+            x, f = voiced(x, *punch[:3]), voiced(f, punch[0], punch[1] * 0.5, punch[2])
         attack, body, late = L["split"](x)
-        if hz > 0.0:
+        if punch:
+            if punch[3] is not None:
+                boom = thump(len(body), hz * factor, 90 + n)
+                body = body + boom * np.sqrt(band_energy(body, 200.0, 3000.0) / band_energy(boom, 20.0, 200.0) * 10 ** (punch[3] / 10.0))
+        elif hz > 0.0:
             body = mid_lift(body, MID_LIFT_DB) + 0.3 * thump(len(body), hz * factor, 90 + n)
         elif gun in SMALL_THUMP:
             t_hz, t_db = SMALL_THUMP[gun]
@@ -311,7 +350,8 @@ def build(gun):
             body = body + 0.12 * motor_whir(len(body), 600 + n)
         save(os.path.join(folder, "attack_%d.ogg" % n), levelled(attack, MADE_ATTACK_DB if gun in MADE else None))
         save(os.path.join(folder, "body_%d.ogg" % n), levelled(body, body_db))
-        L["write"](os.path.join(folder, "tail_outdoor_%d.ogg" % n), L["outdoor_for"](x, late, 700 + n), L["OUTDOOR_DB"])
+        L["write"](os.path.join(folder, "tail_outdoor_%d.ogg" % n), L["outdoor_for"](x, late, 700 + n),
+                   punch[4] if punch else L["OUTDOOR_DB"])
         save(os.path.join(folder, "far_%d.ogg" % n), levelled(L["far_for"](f, 40 + n), far_db))
     print(gun, VARIANTS, "variants")
 

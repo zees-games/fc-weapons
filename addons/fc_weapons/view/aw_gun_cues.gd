@@ -1,11 +1,34 @@
 class_name AwGunCues
 extends RefCounted
 ## Handling sounds a gun ships of its own (cue_NAME_N.ogg): reload and cycle cues of AwReloadCues and the aim-down cycle.
-## Guns share the sets below, cut by tools/make_handling_sounds.py from CC0 recordings (CREDITS.md). A cue no set has (pouch,
-## belt, cell, launcher) or a gun not listed plays gs-audio's stock one.
+## Every gun has its own draw and, where no shared set voices its action (shells, belt, launchers, cells), its own reload cues,
+## layered by tools/make_gun_cues.py. The rest play the shared sets below, cut by tools/make_handling_sounds.py. Both come from
+## CC0 recordings (CREDITS.md). A cue neither has (pouch) plays gs-audio's stock one.
 
 ## gun -> cue -> how many variants cue_NAME_0 .. cue_NAME_(n-1) exist. The selftest checks this against the folder.
-const CUES := {}
+const CUES := {
+	&"battle_rifle": {&"draw": 1},
+	&"beamer": {&"cell_out": 1, &"cell_in": 1, &"cell_charge": 1, &"draw": 1},
+	&"bullpup": {&"draw": 1},
+	&"burst_rifle": {&"draw": 1},
+	&"carbine": {&"draw": 1},
+	&"charge_rifle": {&"cell_out": 1, &"cell_in": 1, &"cell_charge": 1, &"draw": 1},
+	&"derringer": {&"break_open": 1, &"case_eject": 2, &"shell_load": 1, &"break_close": 1, &"draw": 1},
+	&"drum_shotgun": {&"mag_out": 2, &"mag_seat": 2, &"draw": 1},
+	&"grenade_launcher": {&"cyl_open": 1, &"case_eject": 1, &"shell_load": 2, &"cyl_close": 1, &"draw": 1},
+	&"launcher": {&"shell_load": 1, &"break_close": 1, &"draw": 1},
+	&"lmg": {&"cover_open": 1, &"box_out": 1, &"box_in": 1, &"belt_lay": 1, &"cover_close": 1, &"cover_slap": 1, &"draw": 1},
+	&"machine_pistol": {&"draw": 1},
+	&"marksman": {&"draw": 1},
+	&"minigun": {&"cover_open": 1, &"box_out": 1, &"box_in": 1, &"belt_lay": 1, &"cover_close": 1, &"cover_slap": 1, &"draw": 1},
+	&"pistol": {&"draw": 1},
+	&"quad_launcher": {&"shell_load": 2, &"break_close": 1, &"draw": 1},
+	&"revolver": {&"draw": 1},
+	&"rifle": {&"draw": 1},
+	&"shotgun": {&"shell_load": 3, &"draw": 1},
+	&"smg": {&"draw": 1},
+	&"sniper": {&"draw": 1},
+}
 
 ## The shared sets in assets/sounds/handling/SET/: set -> cue -> variant count. Besides the AwReloadCues names a set may
 ## carry dry (the hammer falling on nothing) and draw (the gun coming up), which AwShotFxAudio plays before the stock feel.
@@ -19,7 +42,7 @@ const SETS := {
 	&"revolver": {&"cyl_twist": 2, &"round_tick": 4, &"dry": 1, &"draw": 1},
 }
 
-## gun -> the sets it plays, first one holding the cue wins. A gun not listed (the launchers, energy guns) plays the stock.
+## gun -> the sets it plays, first one holding the cue wins. A gun not listed (the launchers, energy guns) has only its own.
 const GUN_SET := {
 	&"pistol": [&"pistol"], &"machine_pistol": [&"pistol"], &"derringer": [&"pistol"], &"revolver": [&"revolver"],
 	&"smg": [&"ar15"], &"carbine": [&"ar15"], &"rifle": [&"ar15"], &"bullpup": [&"ar15"], &"battle_rifle": [&"ar15"],

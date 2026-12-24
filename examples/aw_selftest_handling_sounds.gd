@@ -46,5 +46,5 @@ func run() -> void:
 			if AwGunCues.stream(StringName("aw_" + String(gun)), cue, 1) == null:
 				missing.append(String(cue))
 		suite._check("%s plays recorded handling cues (missing: %s)" % [gun, ", ".join(missing)], missing.is_empty())
-	suite._check("the launchers and energy guns keep the stock cues", AwGunCues.stream(&"aw_launcher", &"break_open", 0) == null and AwGunCues.stream(&"aw_beamer", &"cell_out", 0) == null)
+	suite._check("the launchers and energy guns play their own reload cues", AwGunCues.stream(&"aw_launcher", &"shell_load", 1) != null and AwGunCues.stream(&"aw_beamer", &"cell_out", 1) != null)
 	suite._end()

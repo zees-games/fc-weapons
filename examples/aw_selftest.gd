@@ -6,7 +6,7 @@ extends "aw_selftest_sight.gd"
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
 const Highest := preload("aw_selftest_highest.gd")
-const CHECKS := 1510
+const CHECKS := 1565
 ## On top of CHECKS, the ones that need gs-sim's GSSimWorldSettled (a held gun at rest); CI has no gs-sim.
 const SETTLED_CHECKS := 3
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
@@ -210,6 +210,11 @@ func _sound_coverage() -> void:
 	_check("no gun folder holds a cue file the manifest does not list (%d)" % unlisted, unlisted == 0)
 	_check("the minigun's spin up, loop and down exist", AwGunCues.SPIN.all(func(part: StringName) -> bool: return AwGunCues.spin_stream(part) != null))
 	_check("a gun with no cues of its own falls back to stock", AwGunCues.stream(&"aw_rifle", &"bolt_back", 0) == null and AwGunCues.stream(&"aw_sniper", &"mag_out", 0) == null)
+	var mute := PackedStringArray()
+	for folder in DirAccess.get_directories_at(AwShotLayers.GUN_SOUNDS):
+		if folder != "handling" and folder != "breath" and AwGunCues.stream(StringName(folder), &"draw", 0) == null:
+			mute.append(folder)
+	_check("every gun is heard coming out with its own draw: %s" % ", ".join(mute), mute.is_empty())
 	_end()
 
 
@@ -261,7 +266,7 @@ func _sound_hooks() -> void:
 	rig.free()
 	fx.free()
 	holder.queue_free()
-	_check("the shotgun's shell and the AK's mag release, which no recording has, play the stock cues", AwGunCues.stream(&"aw_shotgun", &"shell_load", 3) == null and AwGunCues.stream(&"aw_rifle", &"mag_release", 0) == null and GSWeaponSound.count(&"cue_shell_load") > 0 and GSWeaponSound.count(&"cue_mag_release") > 0)
+	_check("the shotgun loads its own recorded shells; the AK's mag release, which no recording has, plays the stock cue", AwGunCues.stream(&"aw_shotgun", &"shell_load", 3) != null and AwGunCues.stream(&"aw_rifle", &"mag_release", 0) == null and GSWeaponSound.count(&"cue_mag_release") > 0)
 	var publish := FileAccess.get_file_as_string("res://tools/publish.sh")
 	_check("publish.sh keeps assets-src (the raw recordings) out of the pack", publish.contains("--exclude-dir assets-src"))
 	var shipped_from_src := 0

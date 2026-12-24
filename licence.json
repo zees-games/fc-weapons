@@ -259,6 +259,83 @@
         "title": "Gun draw from a leather holster (Freesound 239959, CC0): handling cues pistol/, revolver/ cue_draw, cut by tools/make_handling_sounds.py"
     },
     {
+        "paths": ["addons/fc_weapons/assets/sounds/derringer/cue_case_eject_0.ogg", "addons/fc_weapons/assets/sounds/derringer/cue_case_eject_1.ogg", "addons/fc_weapons/assets/sounds/grenade_launcher/cue_case_eject_0.ogg"],
+        "licence": "CC0-1.0",
+        "author": "GrayJoy",
+        "url": "https://freesound.org/s/210102/",
+        "title": "Brass casing dropped on concrete (Freesound 210102, CC0): per-gun draw and reload cues, layered by tools/make_gun_cues.py"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/battle_rifle/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/beamer/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/bullpup/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/burst_rifle/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/carbine/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/charge_rifle/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/derringer/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/drum_shotgun/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/grenade_launcher/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/launcher/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/lmg/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/machine_pistol/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/marksman/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/minigun/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/pistol/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/quad_launcher/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/revolver/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/rifle/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/shotgun/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/smg/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/sniper/cue_draw_0.ogg"],
+        "licence": "CC0-1.0",
+        "author": "huddwink",
+        "url": "https://freesound.org/s/239959/",
+        "title": "Gun drawn from a leather holster (Freesound 239959, CC0): per-gun draw and reload cues, layered by tools/make_gun_cues.py"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/battle_rifle/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/beamer/cue_cell_in_0.ogg", "addons/fc_weapons/assets/sounds/beamer/cue_cell_out_0.ogg", "addons/fc_weapons/assets/sounds/beamer/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/bullpup/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/burst_rifle/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/carbine/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/charge_rifle/cue_cell_in_0.ogg", "addons/fc_weapons/assets/sounds/charge_rifle/cue_cell_out_0.ogg", "addons/fc_weapons/assets/sounds/charge_rifle/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/drum_shotgun/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/drum_shotgun/cue_mag_out_0.ogg", "addons/fc_weapons/assets/sounds/drum_shotgun/cue_mag_out_1.ogg", "addons/fc_weapons/assets/sounds/drum_shotgun/cue_mag_seat_0.ogg", "addons/fc_weapons/assets/sounds/drum_shotgun/cue_mag_seat_1.ogg", "addons/fc_weapons/assets/sounds/lmg/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/machine_pistol/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/marksman/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/rifle/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/smg/cue_draw_0.ogg"],
+        "licence": "CC0-1.0",
+        "author": "wadaltmon",
+        "url": "https://freesound.org/s/263513/",
+        "title": "AR-15 magazine and charging handle (Freesound 263513, CC0): per-gun draw and reload cues, layered by tools/make_gun_cues.py"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/marksman/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/sniper/cue_draw_0.ogg"],
+        "licence": "CC0-1.0",
+        "author": "Zott820",
+        "url": "https://freesound.org/s/370345/",
+        "title": "Mosin Nagant bolt cycle (Freesound 370345, CC0): per-gun draw and reload cues, layered by tools/make_gun_cues.py"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/derringer/cue_break_close_0.ogg", "addons/fc_weapons/assets/sounds/derringer/cue_break_open_0.ogg", "addons/fc_weapons/assets/sounds/machine_pistol/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/pistol/cue_draw_0.ogg"],
+        "licence": "CC0-1.0",
+        "author": "nikkolaus",
+        "url": "https://freesound.org/s/442560/",
+        "title": "Sig P229 slide rack (Freesound 442560, CC0): per-gun draw and reload cues, layered by tools/make_gun_cues.py"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/grenade_launcher/cue_shell_load_0.ogg", "addons/fc_weapons/assets/sounds/grenade_launcher/cue_shell_load_1.ogg"],
+        "licence": "CC0-1.0",
+        "author": "xFromarge1",
+        "url": "https://freesound.org/s/520047/",
+        "title": "Grenade launcher cycle and reload (Freesound 520047, CC0): per-gun draw and reload cues, layered by tools/make_gun_cues.py"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/charge_rifle/cue_cell_charge_0.ogg", "addons/fc_weapons/assets/sounds/drum_shotgun/cue_mag_seat_0.ogg", "addons/fc_weapons/assets/sounds/drum_shotgun/cue_mag_seat_1.ogg", "addons/fc_weapons/assets/sounds/grenade_launcher/cue_cyl_close_0.ogg", "addons/fc_weapons/assets/sounds/grenade_launcher/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/launcher/cue_break_close_0.ogg", "addons/fc_weapons/assets/sounds/launcher/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/launcher/cue_shell_load_0.ogg", "addons/fc_weapons/assets/sounds/minigun/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/quad_launcher/cue_break_close_0.ogg", "addons/fc_weapons/assets/sounds/quad_launcher/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/quad_launcher/cue_shell_load_0.ogg", "addons/fc_weapons/assets/sounds/quad_launcher/cue_shell_load_1.ogg"],
+        "licence": "CC0-1.0",
+        "author": "serøutōnin--deprivəd",
+        "url": "https://freesound.org/s/725401/",
+        "title": "Rocket inserted into an RPG-7 (Freesound 725401, CC0): per-gun draw and reload cues, layered by tools/make_gun_cues.py"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/shotgun/cue_draw_0.ogg"],
+        "licence": "CC0-1.0",
+        "author": "TotallyPhilip",
+        "url": "https://freesound.org/s/755495/",
+        "title": "Remington 870 pump (Freesound 755495, CC0): per-gun draw and reload cues, layered by tools/make_gun_cues.py"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/beamer/cue_cell_charge_0.ogg", "addons/fc_weapons/assets/sounds/burst_rifle/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/derringer/cue_break_open_0.ogg", "addons/fc_weapons/assets/sounds/derringer/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/derringer/cue_shell_load_0.ogg", "addons/fc_weapons/assets/sounds/grenade_launcher/cue_cyl_close_0.ogg", "addons/fc_weapons/assets/sounds/grenade_launcher/cue_cyl_open_0.ogg", "addons/fc_weapons/assets/sounds/grenade_launcher/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/revolver/cue_draw_0.ogg"],
+        "licence": "CC0-1.0",
+        "author": "Guy_Personface",
+        "url": "https://freesound.org/s/795318/",
+        "title": "Remington 1875 revolver cylinder (Freesound 795318, CC0): per-gun draw and reload cues, layered by tools/make_gun_cues.py"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/lmg/cue_belt_lay_0.ogg", "addons/fc_weapons/assets/sounds/lmg/cue_box_in_0.ogg", "addons/fc_weapons/assets/sounds/lmg/cue_box_out_0.ogg", "addons/fc_weapons/assets/sounds/lmg/cue_cover_close_0.ogg", "addons/fc_weapons/assets/sounds/lmg/cue_cover_open_0.ogg", "addons/fc_weapons/assets/sounds/lmg/cue_cover_slap_0.ogg", "addons/fc_weapons/assets/sounds/lmg/cue_draw_0.ogg", "addons/fc_weapons/assets/sounds/minigun/cue_belt_lay_0.ogg", "addons/fc_weapons/assets/sounds/minigun/cue_box_in_0.ogg", "addons/fc_weapons/assets/sounds/minigun/cue_box_out_0.ogg", "addons/fc_weapons/assets/sounds/minigun/cue_cover_close_0.ogg", "addons/fc_weapons/assets/sounds/minigun/cue_cover_open_0.ogg", "addons/fc_weapons/assets/sounds/minigun/cue_cover_slap_0.ogg", "addons/fc_weapons/assets/sounds/minigun/cue_draw_0.ogg"],
+        "licence": "CC0-1.0",
+        "author": "serøutōnin--deprivəd",
+        "url": "https://freesound.org/s/881369/",
+        "title": "M60 reload with the belt and top cover (Freesound 881369, CC0): per-gun draw and reload cues, layered by tools/make_gun_cues.py"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/shotgun/cue_shell_load_0.ogg", "addons/fc_weapons/assets/sounds/shotgun/cue_shell_load_1.ogg", "addons/fc_weapons/assets/sounds/shotgun/cue_shell_load_2.ogg"],
+        "licence": "CC0-1.0",
+        "author": "serøutōnin--deprivəd",
+        "url": "https://freesound.org/s/882671/",
+        "title": "SPAS 12 loaded with three shells (Freesound 882671, CC0): per-gun draw and reload cues, layered by tools/make_gun_cues.py"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/sounds/breath/breath_in.ogg"],
         "licence": "CC0-1.0",
         "author": "ValentinPetiteau",
