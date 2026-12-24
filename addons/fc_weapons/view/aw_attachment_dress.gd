@@ -136,6 +136,7 @@ static var _lens: StandardMaterial3D
 
 
 ## The one window material a see-through sight's glass draws with (named `lens_clear`: "glass" would make the view finish gloss it).
+# hot-script: built once and cached, only when an optic is fitted or its gun equipped (apply), never per frame
 static func lens_material() -> StandardMaterial3D:
 	if _lens == null:
 		var m := StandardMaterial3D.new()
