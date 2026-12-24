@@ -174,6 +174,7 @@ static func _matte(art: AwWeaponVisual, row: Dictionary) -> void:
 	art.world_matte = float(row.get("world_matte", -1.0))
 	art.world_matte_rough = float(row.get("world_matte_rough", 0.75))
 	art.world_matte_specular = float(row.get("world_matte_specular", 0.3))
+	art.world_lift = float(row.get("world_lift", 0.0))
 	art.world_tints = (row.get("world_tints", {}) as Dictionary).duplicate()
 
 

@@ -11,6 +11,10 @@ const HandReach := preload("aw_hand_reach.gd")
 ## first-person grain ([member AwViewModel.finish_wood_grain]).
 const PART_SHADE := 0.25
 const PART_GRAIN := 70.0
+## A darkened `view_parts` colour is at least this bright: the grenade launcher's cylinder drew as a black hole in the shade.
+const PART_FLOOR := 0.16
+## The grey [member world_lift] mixes in (sRGB): dark parkerised steel, about the mean of the guns that need it.
+const LIFT_TONE := 0.25
 const Housing := preload("aw_scope_housing.gd")
 ## The support hand's handguard node on a third-person model (API 66), and the meta marking the one the fit placed.
 const FORE_END := "fore_end"
@@ -222,11 +226,12 @@ func _apply_matte(art: AwWeaponVisual) -> void:
 
 ## The override [param art]'s third-person copy draws the surface of mesh [param part] with (null: [param source] as
 ## imported): matte and tinted, and flat in the first-person model's colour on a `view_parts` mesh (the shotgun's pump).
+# hot-script: builds each material once when a model is dressed, cached; nothing here runs per tick or frame
 static func world_override(art: AwWeaponVisual, part: String, source: Material) -> Material:
 	if art.world_matte < 0.0 or source == null:
 		return null
 	var tint: Color = art.world_tints.get(String(source.resource_name), Color(0, 0, 0, 0))
-	var matte := _matte_of(source, art.world_matte, art.world_matte_rough, art.world_matte_specular, tint)
+	var matte := _matte_of(source, art.world_matte, art.world_matte_rough, art.world_matte_specular, tint, art.world_lift)
 	var colour: Color = art.view_parts.get(part, Color(0, 0, 0, 0))
 	var base := (matte if matte != null else source) as BaseMaterial3D
 	if colour.a <= 0.0 or base == null:
@@ -235,7 +240,10 @@ static func world_override(art: AwWeaponVisual, part: String, source: Material) 
 	if not _matte_materials.has(key):
 		var painted := base.duplicate() as BaseMaterial3D  # perf-lint: allow alloc once per material and colour, cached
 		painted.albedo_texture = null
-		painted.albedo_color = colour.darkened(PART_SHADE)
+		painted.detail_enabled = false  # the lift is for a texture; wood lays its own grain below
+		var shaded := colour.darkened(PART_SHADE)
+		shaded.v = maxf(shaded.v, PART_FLOOR)
+		painted.albedo_color = shaded
 		painted.metallic = 0.0
 		painted.metallic_texture = null
 		if AwWeaponFinish.is_wood_colour(colour):
@@ -244,12 +252,15 @@ static func world_override(art: AwWeaponVisual, part: String, source: Material) 
 	return _matte_materials[key]
 
 
-## A matte copy of [param source], or null when it is already as matte and untinted; [param tint] (alpha 0 = none) replaces its base colour.
-static func _matte_of(source: Material, metal: float, rough: float, specular: float = 0.3, tint := Color(0, 0, 0, 0)) -> Material:
+## A matte copy of [param source], or null when it is already as matte, untinted, unlifted and has no occlusion map;
+## [param tint] (alpha 0 = none) replaces its base colour. The occlusion map goes: it scales the ambient light, which is all
+## a gun in the shade has, and most of these maps are near 0 over whole parts, so the gun was a black cut-out there.
+# hot-script: builds each material once when a model is dressed, cached; nothing here runs per tick or frame
+static func _matte_of(source: Material, metal: float, rough: float, specular: float = 0.3, tint := Color(0, 0, 0, 0), lift := 0.0) -> Material:
 	# Glossy glass (a lens, metallic 0) mirrors the sky as much as bare metal does: it is dulled too.
-	if not (source is BaseMaterial3D) or (tint.a <= 0.0 and (source as BaseMaterial3D).metallic <= metal and (source as BaseMaterial3D).roughness >= rough and (source as BaseMaterial3D).metallic_specular <= specular):
+	if not (source is BaseMaterial3D) or (tint.a <= 0.0 and lift <= 0.0 and (source as BaseMaterial3D).ao_texture == null and (source as BaseMaterial3D).metallic <= metal and (source as BaseMaterial3D).roughness >= rough and (source as BaseMaterial3D).metallic_specular <= specular):
 		return null
-	var key := "%d/%.3f/%.3f/%.3f/%s" % [source.get_instance_id(), metal, rough, specular, tint.to_html()]  # perf-lint: allow string_build once per surface, when a model is dressed
+	var key := "%d/%.3f/%.3f/%.3f/%s/%.3f" % [source.get_instance_id(), metal, rough, specular, tint.to_html(), lift]  # perf-lint: allow string_build once per surface, when a model is dressed
 	if not _matte_materials.has(key):
 		var matte := source.duplicate() as BaseMaterial3D  # perf-lint: allow alloc once per source material, cached
 		if tint.a > 0.0:
@@ -260,8 +271,28 @@ static func _matte_of(source: Material, metal: float, rough: float, specular: fl
 		matte.roughness = maxf(matte.roughness, rough)
 		matte.roughness_texture = null
 		matte.metallic_specular = minf(matte.metallic_specular, specular)
+		matte.ao_enabled = false
+		matte.ao_texture = null
+		if lift > 0.0:
+			matte.detail_enabled = true
+			matte.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+			matte.detail_albedo = _lift_map(lift)
 		_matte_materials[key] = matte
 	return _matte_materials[key]
+
+
+## The flat grey the detail layer mixes in at weight [param lift], by weight in 1/255.
+static var _lift_maps: Dictionary[int, ImageTexture] = {}
+
+
+# hot-script: one 4x4 texture per weight, made once
+static func _lift_map(lift: float) -> ImageTexture:
+	var weight := clampi(roundi(lift * 255.0), 0, 255)
+	if not _lift_maps.has(weight):
+		var image := Image.create_empty(4, 4, false, Image.FORMAT_RGBA8)
+		image.fill(Color(LIFT_TONE, LIFT_TONE, LIFT_TONE, weight / 255.0))
+		_lift_maps[weight] = ImageTexture.create_from_image(image)
+	return _lift_maps[weight]
 
 
 func _meshes(node: Node) -> Array[MeshInstance3D]:

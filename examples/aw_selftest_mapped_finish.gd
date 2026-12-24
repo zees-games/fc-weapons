@@ -26,6 +26,9 @@ const VIEW_TONE_MIN := 0.15
 ## The brightest a firearm's third-person copy averages (texture times colour, sRGB luminance over the drawn faces): in the
 ## sun the matte copy of a brighter one read as a white-silver revolver and a pale grey lmg in the opponent's view.
 const WORLD_TONE_MAX := 0.3
+## [method _world_shade]'s dark limit (sRGB tone) and the share of a gun's faces that may draw under it.
+const SHADE_FLOOR := 0.12
+const SHADE_SHARE := 0.1
 ## The floor for the guns the real-match judge reads (lane B): the lmg's receiver at a 0.6 tint passed 0.15 and still read near
 ## black in a real match (rm12 D6). The other guns stay on [constant VIEW_TONE_MIN] until they are judged.
 const VIEW_TONE_MIN_JUDGED := 0.2
@@ -78,6 +81,8 @@ func run() -> void:
 	_judged_base_value()
 	_quad_world_matte()
 	_world_tone()
+	_world_shade()
+	_atlas_owned()
 	_world_parts()
 	suite._end()
 
@@ -570,11 +575,86 @@ func _world_tone() -> void:
 			guns >= 20 and pale == "")
 
 
+## No firearm's third-person copy is a black cut-out in the shade, where only ambient light reaches it: at most
+## [constant SHADE_SHARE] of its area draws under [constant SHADE_FLOOR], occlusion map and repainted parts counted.
+func _world_shade() -> void:
+	var black := ""
+	var guns := 0
+	for id: StringName in AwWeaponArt.WEAPONS:
+		var row := AwWeaponArt.row_of(id)
+		if str(row.get("motion", "")) in ["melee", "throw"]:
+			continue
+		var art := AwWeaponVisual.make(id)
+		AwArtDress.apply(art, row)
+		var scene := load(str(row.get("model", ""))) as PackedScene
+		if scene == null:
+			continue
+		var root := scene.instantiate()
+		var dark := 0.0
+		var total := 0.0
+		for face in _drawn_faces(art, root, true):
+			total += face.x
+			dark += face.x if face.y < SHADE_FLOOR else 0.0
+		root.free()
+		if total <= 0.0:
+			continue
+		guns += 1
+		if dark / total > SHADE_SHARE:
+			black += " %s %.2f" % [id, dark / total]
+	suite._check("at most %.2f of any firearm's third-person copy is under %.2f in the shade (%d read; black:%s)" % [SHADE_SHARE,
+			SHADE_FLOOR, guns, black], guns >= 20 and black == "")
+
+
+## Every face of the drum shotgun's shared atlas reads its own material's metal: a bake margin once painted drum polymer over
+## a fifth of the receiver and a third of the steel, and the gun looked blotched.
+func _atlas_owned() -> void:
+	var metal := {"aa12_receiver": 0.55, "aa12_polymer": 0.0, "aa12_steel": 1.0, "aa12_rail": 0.7}
+	var path := str(AwWeaponArt.row_of(&"drum_shotgun").get("model", ""))
+	var root := (load(path) as PackedScene).instantiate()
+	var image := Image.new()  # the picture itself: a headless run's imported one is a 4 px stub
+	var _err := image.load_jpg_from_buffer(FileAccess.get_file_as_bytes(path.get_basename() + "_aa12_metallicRoughness.jpg"))
+	var area := {}
+	var wrong := {}
+	for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count():
+			var mat := mesh.mesh.surface_get_material(i) as BaseMaterial3D
+			if mat == null or not metal.has(mat.resource_name):
+				continue
+			var arrays := mesh.mesh.surface_get_arrays(i)
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+			var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			for t in range(0, index.size(), 3):
+				var a := points[index[t]]
+				var size := (points[index[t + 1]] - a).cross(points[index[t + 2]] - a).length()
+				var at := ((uvs[index[t]] + uvs[index[t + 1]] + uvs[index[t + 2]]) / 3.0).posmod(1.0) * Vector2(image.get_size())
+				var off := absf(image.get_pixelv(Vector2i(at)).b - float(metal[mat.resource_name])) > 0.15
+				area[mat.resource_name] = float(area.get(mat.resource_name, 0.0)) + size
+				wrong[mat.resource_name] = float(wrong.get(mat.resource_name, 0.0)) + (size if off else 0.0)
+	root.free()
+	var bad := ""
+	for id: String in area:
+		if float(wrong[id]) / float(area[id]) > 0.05:
+			bad += " %s %.2f" % [id, float(wrong[id]) / float(area[id])]
+	suite._check("the drum shotgun's atlas gives each face its own material (%d of %d read; wrong:%s)" % [area.size(), metal.size(),
+			bad], area.size() == metal.size() and bad == "")
+
+
 ## [param root]'s textured surfaces as [param art]'s third-person copy draws them: texture times colour, weighted by face
 ## area; -1 with none.
 static func _drawn_tone(art: AwWeaponVisual, root: Node) -> float:
 	var sum := 0.0
 	var total := 0.0
+	for face in _drawn_faces(art, root, false):
+		sum += face.x * face.y
+		total += face.x
+	return sum / total if total > 0.0 else -1.0
+
+
+## Each drawn face's (area, sRGB tone) with the row's `world_lift` mixed in. [param shade] counts the flat surfaces too and
+## scales by the occlusion map, as ambient light alone shows the gun.
+static func _drawn_faces(art: AwWeaponVisual, root: Node, shade: bool) -> PackedVector2Array:
+	var out := PackedVector2Array()
 	for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		if mesh.mesh == null:
 			continue
@@ -583,26 +663,48 @@ static func _drawn_tone(art: AwWeaponVisual, root: Node) -> float:
 			var drawn := AwWorldModel.world_override(art, String(mesh.name), source) as BaseMaterial3D
 			if drawn == null:
 				drawn = source as BaseMaterial3D
-			if drawn == null or drawn.albedo_texture == null or drawn.albedo_texture.get_image() == null:
+			if drawn == null or (drawn.albedo_texture == null and not shade):
 				continue
-			var image := drawn.albedo_texture.get_image().duplicate() as Image
-			if image.is_compressed():
-				var _err := image.decompress()
-			image.convert(Image.FORMAT_RGBA8)
-			image.resize(64, 64, Image.INTERPOLATE_BILINEAR)
+			if drawn.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED and drawn.albedo_texture == null:
+				continue  # glass
+			var image := _small(drawn.albedo_texture)
+			var occlusion := _small(drawn.ao_texture if shade and drawn.ao_enabled else null)
+			var lift := _small(drawn.detail_albedo if drawn.detail_enabled and drawn.detail_blend_mode == BaseMaterial3D.BLEND_MODE_MIX else null)
+			if image == null and drawn.albedo_texture != null:
+				continue
 			var arrays := mesh.mesh.surface_get_arrays(i)
 			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-			var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+			var uvs := PackedVector2Array()
+			if arrays[Mesh.ARRAY_TEX_UV] != null:
+				uvs = arrays[Mesh.ARRAY_TEX_UV]
 			var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 			var colour := drawn.albedo_color
 			for t in range(0, index.size(), 3):
 				var a := points[index[t]]
 				var area := (points[index[t + 1]] - a).cross(points[index[t + 2]] - a).length()
-				var uv := (uvs[index[t]] + uvs[index[t + 1]] + uvs[index[t + 2]]) / 3.0
-				var c := image.get_pixelv(Vector2i((uv.posmod(1.0) * 63.0).floor()))
-				sum += area * (0.2126 * c.r * colour.r + 0.7152 * c.g * colour.g + 0.0722 * c.b * colour.b)
-				total += area
-	return sum / total if total > 0.0 else -1.0
+				var at := Vector2i.ZERO
+				if not uvs.is_empty():
+					at = Vector2i((((uvs[index[t]] + uvs[index[t + 1]] + uvs[index[t + 2]]) / 3.0).posmod(1.0) * 63.0).floor())
+				var c := (image.get_pixelv(at) if image != null else Color.WHITE) * colour
+				if lift != null:
+					var grey := lift.get_pixelv(at)
+					c = c.srgb_to_linear().lerp(grey.srgb_to_linear(), grey.a).linear_to_srgb()
+				if occlusion != null:
+					c = (c.srgb_to_linear() * occlusion.get_pixelv(at)[int(drawn.ao_texture_channel) % 4]).linear_to_srgb()
+				var _full := out.append(Vector2(area, 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b))
+	return out
+
+
+## [param texture] at 64 x 64, uncompressed; null without one.
+static func _small(texture: Texture2D) -> Image:
+	if texture == null or texture.get_image() == null:
+		return null
+	var image := texture.get_image().duplicate() as Image
+	if image.is_compressed():
+		var _err := image.decompress()
+	image.convert(Image.FORMAT_RGBA8)
+	image.resize(64, 64, Image.INTERPOLATE_BILINEAR)
+	return image
 
 
 ## A mesh the first-person model repaints flat (`view_parts`) is repainted on the third-person copy too.

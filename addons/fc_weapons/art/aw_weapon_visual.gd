@@ -170,6 +170,9 @@ static var _dress_script: Script = null
 ## The matte copy's specular at most this: a dark scope body still showed the open sky as a blue-grey sheen at 0.3 (FC carry
 ## judge, marksman scope).
 @export var world_matte_specular: float = 0.3
+## How much of a flat dark grey (AwWorldModel LIFT_TONE) is mixed into the matte copy's texture (0 = none): near-black texels
+## come up while the average stays, for a texture that is a black cut-out in a real match's shade (bullpup, plasma beamer).
+@export_range(0.0, 1.0) var world_lift: float = 0.0
 ## The matte copy's base colour by the imported material's name (`part_scope`: Color), its texture kept: a near-black scope
 ## body with a blue bias read slate blue against a tan gun under an open sky (FC carry judge, marksman scope). Empty tints none.
 @export var world_tints: Dictionary = {}

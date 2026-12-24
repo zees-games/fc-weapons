@@ -1,7 +1,8 @@
 """Moves a gun whose tiling materials share texels (drum_shotgun) onto one atlas where every face owns its texels, so
 tools/edge_wear.py can paint wear along its edges. All meshes are unwrapped together, the base colour (with its factor),
 roughness-metal and normal of every material are baked across, and the materials keep their names and share the three images.
-  blender -b --factory-startup -P tools/unique_atlas.py -- <in .glb> <out .glb> <image prefix> [px]"""
+  blender -b --factory-startup -P tools/unique_atlas.py -- <in .glb> <out .glb> <image prefix> [px]
+Then tools/rebake_atlas.py <in .glb> <out .glb>, which fills the space between the islands without crossing them."""
 import math
 import os
 import sys
@@ -12,13 +13,14 @@ import bpy
 src, out, prefix = sys.argv[sys.argv.index("--") + 1:][:3]
 rest = sys.argv[sys.argv.index("--") + 4:]
 PX = int(rest[0]) if rest else 2048
+MARGIN = 1  # each object's margin is painted over the islands of the objects baked before it
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=os.path.abspath(src))
 scene = bpy.context.scene
 scene.render.engine = "CYCLES"
 scene.cycles.samples = 4
-scene.render.bake.margin = 64
+scene.render.bake.margin = MARGIN
 objects = [o for o in bpy.data.objects if o.type == "MESH"]
 bpy.ops.object.select_all(action="DESELECT")
 for ob in objects:
@@ -71,7 +73,7 @@ def bake(name, kind):
             tree.links.new(orm.outputs[0], emit.inputs["Color"])
         tree.links.new(emit.outputs[0], output.inputs["Surface"])
         undo.append((tree, bsdf, output))
-    bpy.ops.object.bake(type=kind, use_clear=True, margin=64)
+    bpy.ops.object.bake(type=kind, use_clear=True, margin=MARGIN)
     for tree, bsdf, output in undo:
         tree.links.new(bsdf.outputs[0], output.inputs["Surface"])
     path = os.path.join(tempfile.mkdtemp(), image.name + ".png")
