@@ -1,19 +1,22 @@
 extends RefCounted
-## Splits a gun's stock off its body mesh so the aim can fade it out: a one-piece stock and receiver fills the lower view at the sights, and the eye cannot
-## move back past it. The split shares vertices and deals triangles into two index lists, so the hip draws what the one mesh did. Further keys: `clip` cuts
-## crossing triangles on the plane and closes the front end as a tube (steel rim, dark bore); `past` lets the aimed eye stand where the faded part was;
-## `also` names further meshes cut on the same plane, whose stock hangs under the first and fades with it; `grip` is [y, z]: what lies below that
-## height and ahead of that z stays whole in the hand, and the closed end covers only what is above it; `bore` is the closed end's depth
-## (0.12), less where the gun narrows ahead of the cut and the tube would come out through its side.
+## Splits a gun's stock off its body mesh so the aim can fade it out (at the sights it fills the lower view); vertices are shared, triangles dealt in two.
+## Cut keys: `clip` cuts on the plane and closes the end with a flat plate (`tube`: an open dark tube, only for a launcher's breech, on a gun it reads as a muzzle);
+## `past` lets the aimed eye stand where the stock was; `also` cuts further meshes there; `grip` [y, z] keeps what lies below y and ahead of z whole in the hand.
 
 const NODE_NAME := "ads_stock"
-## The closed end's rings from the outline inward: share of the outline's radius, depth into the tube (share of its bore), colour.
+## A cut gun's closed end, rings from the outline inward: share of the outline's radius, depth (share of [constant BORE]), colour. All in the plane.
+const PLATE_RINGS: Array[Array] = [
+	[1.0, 0.0, Color(0.34, 0.34, 0.35)], [0.86, 0.0, Color(0.34, 0.34, 0.35)],
+	[0.83, 0.0, Color(0.2, 0.2, 0.21)], [0.77, 0.0, Color(0.27, 0.27, 0.28)],
+]
+
+## A tube's end, the same way.
 const CAP_RINGS: Array[Array] = [
 	[1.0, 0.0, Color(0.42, 0.42, 0.43)], [0.86, 0.0, Color(0.42, 0.42, 0.43)],
 	[0.84, 0.0333, Color(0.3, 0.3, 0.31)], [0.8, 1.0, Color(0.07, 0.07, 0.075)],
 ]
 
-## The tube's depth (model metres) for a cut that names none.
+## A tube's depth, model metres.
 const BORE := 0.12
 
 ## The split meshes by source mesh and cut, so a second view of the same gun does not walk its triangles again.
@@ -63,10 +66,10 @@ static func _split_one(root: Node, node_name: String, cut: Dictionary) -> MeshIn
 	var z := float(cut.get("z", 0.0))
 	var clip := bool(cut.get("clip", false))
 	var grip: Array = cut.get("grip", [-INF, -INF])
-	var bore := float(cut.get("bore", BORE))
-	var key := "%d:%s:%s:%s:%s" % [src.mesh.get_instance_id(), z, clip, grip, bore]
+	var tube := bool(cut.get("tube", false))
+	var key := "%d:%s:%s:%s:%s" % [src.mesh.get_instance_id(), z, clip, grip, tube]
 	if not _cache.has(key):
-		_cache[key] = _deal(src.mesh, z, clip, float(grip[0]), float(grip[1]), bore)
+		_cache[key] = _deal(src.mesh, z, clip, float(grip[0]), float(grip[1]), tube)
 	var pair: Array = _cache[key]
 	if pair[1] == null:
 		return null
@@ -92,7 +95,7 @@ static func aimed_back(back: Vector3, cut: Dictionary) -> Vector3:
 
 ## [front mesh, stock mesh] of [param mesh]; the stock is null when no triangle lies behind [param z]. What is below [param grip_y] and ahead of
 ## [param grip_z] stays on the front.
-static func _deal(mesh: Mesh, z: float, clip: bool, grip_y: float, grip_z: float, bore: float) -> Array:
+static func _deal(mesh: Mesh, z: float, clip: bool, grip_y: float, grip_z: float, tube: bool) -> Array:
 	var front := ArrayMesh.new()
 	var back := ArrayMesh.new()
 	var any_back := false
@@ -125,7 +128,7 @@ static func _deal(mesh: Mesh, z: float, clip: bool, grip_y: float, grip_z: float
 		if p.y >= grip_y:
 			open.append(p)
 	if any_back and open.size() > 2:
-		_add_cap(front, open, z, bore)
+		_add_cap(front, open, z, tube)
 	return [front, back if any_back else null]
 
 
@@ -178,9 +181,10 @@ static func _clip(arrays: Array, index: PackedInt32Array, z: float, rim: PackedV
 	return out
 
 
-## Closes the cut end over the outline of [param rim], as the front mesh's last surface: a rim and the bore inside it. The bore is as wide on
-## one side as on the other, so a knob on one side of the outline does not push the tube out through the wall ahead of it.
-static func _add_cap(front: ArrayMesh, rim: PackedVector2Array, z: float, bore: float) -> void:
+## Closes the cut end over the outline of [param rim], as the front mesh's last surface: a plate, or for a [param tube] a rim and the bore inside
+## it. The bore is as wide on one side as on the other, so a knob on one side of the outline does not push the tube out through the wall ahead of it.
+static func _add_cap(front: ArrayMesh, rim: PackedVector2Array, z: float, tube: bool) -> void:
+	var rings := CAP_RINGS if tube else PLATE_RINGS
 	var hull := Geometry2D.convex_hull(rim)
 	var sides := hull.size() - 1
 	var middle := Vector2.ZERO
@@ -195,21 +199,21 @@ static func _add_cap(front: ArrayMesh, rim: PackedVector2Array, z: float, bore: 
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colours := PackedColorArray()
-	for ring: Array in CAP_RINGS:
+	for ring: Array in rings:
 		for k in sides:
 			var p := middle.lerp(hull[k], float(ring[0]))
-			var depth := float(ring[1]) * bore
+			var depth := float(ring[1]) * BORE
 			var x := clampf(p.x, -half * float(ring[0]), half * float(ring[0])) if depth > 0.0 else p.x
 			points.append(Vector3(x, p.y, z - depth))
 			normals.append(Vector3.BACK)
 			colours.append(ring[2])
 	var index := PackedInt32Array()
-	for r in CAP_RINGS.size() - 1:
+	for r in rings.size() - 1:
 		for k in sides:
 			var a := r * sides + k
 			var b := r * sides + (k + 1) % sides
 			index.append_array(PackedInt32Array([a, a + sides, b, b, a + sides, b + sides]))
-	var floor_at := (CAP_RINGS.size() - 1) * sides
+	var floor_at := (rings.size() - 1) * sides
 	for k in range(1, sides - 1):
 		index.append_array(PackedInt32Array([floor_at, floor_at + k + 1, floor_at + k]))
 	var arrays := []

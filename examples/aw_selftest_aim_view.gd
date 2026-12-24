@@ -8,7 +8,7 @@ const Optics := preload("res://examples/aw_selftest_ads_optics.gd")
 const Centre := preload("res://examples/aw_selftest_centre.gd")
 
 ## The guns players aimed into their own stock, hands or flash.
-const GUNS: Array[StringName] = [&"rifle", &"carbine", &"burst_rifle", &"lmg", &"smg", &"shotgun", &"revolver", &"derringer", &"launcher"]
+const GUNS: Array[StringName] = [&"rifle", &"carbine", &"burst_rifle", &"lmg", &"smg", &"shotgun", &"revolver", &"derringer", &"launcher", &"machine_pistol", &"quad_launcher", &"grenade_launcher"]
 ## No part of an aimed gun is nearer the eye than this, metres: what is nearer is stock, a blur across the lower view.
 const NEAREST := 0.2
 ## The widest the gun may be from the row below the sights to the bottom of the view, degrees (the view is 80 wide).
@@ -24,6 +24,11 @@ const HAND_ROWS: Array[float] = [-1.0, -2.0, -3.0, -4.0]
 const FLASH_OVER := 0.8
 const FLASH_REACH := 3.0
 const SHOTS := 8
+## The guns whose stock is cut off square to the eye. A dark hollow there read as looking into a muzzle: the end is flat (metres behind
+## the cut) and no part of it is near black.
+const CUT_ENDS: Array[StringName] = [&"smg", &"carbine", &"rifle", &"burst_rifle"]
+const END_DEPTH_MAX := 0.002
+const END_DARKEST := 0.15
 ## Ray spacing and half width of a row, degrees.
 const STEP := 0.25
 const HALF := 25.0
@@ -62,6 +67,8 @@ func _ready() -> void:
 		_gather(view)
 		_check_gun(id)
 		_check_flash(id, view)
+		if id in CUT_ENDS:
+			_check_cut_end(id, view, float(art.ads_cut["z"]))
 		view.free()
 	print("%d checks, %d failed" % [_checks, _failures])
 	print("RESULT: %s" % ("PASS" if _failures == 0 else "FAIL"))
@@ -127,6 +134,28 @@ func _check_flash(id: StringName, view: AwViewModel) -> void:
 	fx.free()
 	_check("%s: the aimed flash stays under the sights (top %.2f degrees, %.1f allowed)" % [id, top, FLASH_OVER], parts > 0 and top <= FLASH_OVER)
 	_check("%s: the aimed flash is small (%.2f degrees from the muzzle, %.1f allowed)" % [id, reach, FLASH_REACH], parts > 0 and reach <= FLASH_REACH)
+
+
+func _check_cut_end(id: StringName, view: AwViewModel, cut_z: float) -> void:
+	var deep := 0.0
+	var darkest := INF
+	var ends := 0
+	for mi: MeshInstance3D in view._weapon.find_children("*", "MeshInstance3D", true, false):
+		for s in (mi.mesh.get_surface_count() if mi.mesh != null else 0):
+			var mat := mi.mesh.surface_get_material(s)
+			if mat == null or mat.resource_name != "ads_cap":
+				continue
+			ends += 1
+			var arrays := mi.mesh.surface_get_arrays(s)
+			# A part the sight hole made keeps an empty placeholder surface, with no colours.
+			if arrays[Mesh.ARRAY_COLOR] == null:
+				continue
+			for p: Vector3 in arrays[Mesh.ARRAY_VERTEX]:
+				deep = maxf(deep, cut_z - p.z)
+			for c: Color in arrays[Mesh.ARRAY_COLOR]:
+				darkest = minf(darkest, c.get_luminance())
+	_check("%s: the cut end is flat, not a hole into the gun (%.3f m deep, %.3f allowed)" % [id, deep, END_DEPTH_MAX], ends > 0 and deep <= END_DEPTH_MAX)
+	_check("%s: no part of the cut end is near black (darkest %.2f, at least %.2f)" % [id, darkest, END_DARKEST], ends > 0 and darkest >= END_DARKEST)
 
 
 static func _angles(p: Vector3) -> Vector2:
