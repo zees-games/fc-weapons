@@ -112,6 +112,9 @@ static var _dress_script: Script = null
 ## far enough that the gun's back end stays in front of the near plane.
 @export_range(0.05, 1.0, 0.01) var aim_eye_relief: float = 0.2
 
+## The same with an optic fitted: its window fills less of the view the further off the eye is. 0 keeps [member aim_eye_relief].
+@export_range(0.0, 1.0, 0.01) var fitted_eye_relief: float = 0.0
+
 ## Seconds from hip to full aim (and back).
 @export_range(0.01, 1.0, 0.01) var aim_time: float = 0.16
 

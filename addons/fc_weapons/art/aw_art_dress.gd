@@ -83,6 +83,7 @@ static func apply(art: AwWeaponVisual, row: Dictionary) -> void:
 	# A shoulder-fired tube reaches far behind its rear sight: its row's `view.relief` stands the sight further out, so the
 	# tube's back end is not at the camera's near plane, filling the screen.
 	art.aim_eye_relief = float(view.get("relief", SIGHT_RELIEF))
+	art.fitted_eye_relief = float(view.get("fitted_relief", 0.0))
 	_world(art, row)
 	art.aim_rotation = Vector3.ZERO
 	art.view_scale = float(view.get("scale", 1.0))

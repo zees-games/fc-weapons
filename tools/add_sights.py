@@ -44,16 +44,28 @@ SPECS = {
         ('front_bead', taper((-0.0011, 0.0011, -0.2065, -0.2035, 0.0675), (-0.0010, 0.0010, -0.2060, -0.2035, 0.0770)))]),
     # Own rib top (0.0292 at z -0.020) and own front blade (tip 0.0291 at z -0.083): marks only.
     'derringer': (0.0291, -0.020, -0.083, []),
-    # Own hammer spur (top 0.047 at z 0.003) and own front blade (tip 0.045 at z -0.247), at x 0.0014 (SIGHT_X): marks only.
-    'revolver': (0.0460, 0.003, -0.245, []),
-    # Own rear drum (aperture ring 0.0997-0.1259 at z 0) and own hooded front post (tip 0.1245 at z -0.342): marks only.
-    'smg': (0.1245, 0.000, -0.342, []),
+    # Own hammer spur (top 0.047 at z 0.003) and own front blade (tip 0.045 at z -0.247), at x 0.0014 (SIGHT_X). The blade is a
+    # 1.8 mm sliver, one pixel wide aimed: a ramp on the barrel round it, with a post and a brass tip up to the line, which
+    # is 1.6 mm over the blade so the cylinder (top 0.039) stays a degree under it from the row's eye relief.
+    'revolver': (0.0476, 0.003, -0.245, [
+        ('front_ramp', taper((-0.0014, 0.0042, -0.2500, -0.2250, 0.0395), (-0.0008, 0.0036, -0.2490, -0.2380, 0.0430))),
+        ('front_post', taper((-0.0006, 0.0034, -0.2480, -0.2420, 0.0425), (-0.0005, 0.0033, -0.2480, -0.2420, 0.0469))),
+        ('front_bead', taper((-0.0004, 0.0032, -0.2478, -0.2422, 0.0466), (-0.0003, 0.0031, -0.2478, -0.2422, 0.0476)))]),
+    # Own rear drum (aperture ring 0.0997-0.1259 at z 0) and own hooded front post (tip 0.1245 at z -0.342). Both read as pale
+    # slivers aimed: dark shoulders on the drum's block, a dark sleeve on the hood, and a wider post with a brass tip.
+    'smg': (0.1245, 0.012, -0.342, [
+        ('rear_notch-1', box(-0.0085, -0.0026, 0.1140, 0.1262, 0.009, 0.015)),
+        ('rear_notch1', box(0.0026, 0.0085, 0.1140, 0.1262, 0.009, 0.015)),
+        ('front_hood', ring(0.1246, -0.3405, 0.0110, 0.0080, 0.0156)),
+        ('front_post', taper((-0.0016, 0.0016, -0.345, -0.339, 0.1150), (-0.0014, 0.0014, -0.3445, -0.339, 0.1230))),
+        ('front_bead', taper((-0.0014, 0.0014, -0.3445, -0.339, 0.1228), (-0.0013, 0.0013, -0.3445, -0.339, 0.1245)))]),
     # Own U-notch leaf (bottom 0.075, ears to 0.093 at z -0.098) and own front post (tip 0.0822 at z -0.140), both at x 0.0063
     # (SIGHT_X): marks only. Marked at x 0 the aim looked past the post's left side.
     'machine_pistol': (0.0822, -0.098, -0.140, []),
-    # Own backup irons on the scope: aperture block (hole 0.1985-0.2029 at z -0.027) and front post (tip 0.201 at z -0.099),
-    # both at x 0.0104 (SIGHT_X): marks only.
-    'bullpup': (0.2007, -0.027, -0.099, []),
+    # Its scope and holographic sight are gone (seat_loose_parts.sh), which leaves its own folding notch (floor 0.1512, ears
+    # 0.1541 at z 0.012) and own hooded front post (tip 0.1534 at z -0.281), both at x 0.0100 (SIGHT_X): a brass tip.
+    'bullpup': (0.1536, 0.012, -0.281, [
+        ('front_bead', taper((0.0088, 0.0112, -0.2830, -0.2795, 0.1500), (0.0089, 0.0111, -0.2830, -0.2795, 0.1536)))]),
     # Own rear peep (top 0.0786 at z 0.03) and own front post in its ears (0.073 at z -0.41): marks only, on the peep centre.
     'burst_rifle': (0.0720, 0.033, -0.410, []),
     # Own rear drum (top 0.1123 at z 0.01) and own hooded front post (hood 0.1257 at z -0.54): a brass tip on the post,
@@ -67,41 +79,49 @@ SPECS = {
         ('rear_ring', ring(0.1000, -0.030, 0.0060, 0.0026, 0.005)),
         ('front_tower', taper((-0.0035, 0.0035, -0.400, -0.384, 0.0560), (-0.0030, 0.0030, -0.398, -0.386, 0.0900))),
         ('front_post', taper((-0.0012, 0.0012, -0.394, -0.388, 0.0890), (-0.0008, 0.0008, -0.393, -0.388, 0.1000)))]),
-    # Own tangent rear leaf (notch floor 0.0744 at z -0.225, walls 0.076) and own hooded front post (tip 0.0721 at z -0.550,
-    # ears 0.0688): a cap seated down in the post lifts its tip to the notch floor. Unmarked, the eye sat on the leaf's top and
-    # the receiver cover behind the post crossed the screen's centre when aimed.
-    'rifle': (0.0744, -0.225, -0.550, [
-        ('front_post', taper((-0.0018, 0.0018, -0.5515, -0.5485, 0.0660), (-0.0015, 0.0015, -0.5510, -0.5485, 0.0724))),
-        ('front_bead', taper((-0.0015, 0.0015, -0.5510, -0.5485, 0.0722), (-0.0014, 0.0014, -0.5510, -0.5485, 0.0744)))]),
+    # Own tangent rear leaf (top 0.0772 at z -0.174, with a 1.8 mm slot) and own hooded front post (tip 0.0721 at z -0.550,
+    # ears 0.0776). The slot is two pixels wide aimed: shoulders on the leaf make a 4.4 mm notch, and a cap seated down in the
+    # post takes its tip up to them. The hump at z -0.225 (top 0.0744) stays 1 degree under the line.
+    'rifle': (0.0825, -0.174, -0.550, [
+        ('rear_notch-1', box(-0.0115, -0.0022, 0.0725, 0.0825, -0.1752, -0.1732)),
+        ('rear_notch1', box(0.0022, 0.0115, 0.0725, 0.0825, -0.1752, -0.1732)),
+        ('front_post', taper((-0.0020, 0.0020, -0.5520, -0.5485, 0.0660), (-0.0017, 0.0017, -0.5515, -0.5485, 0.0805))),
+        ('front_bead', taper((-0.0017, 0.0017, -0.5515, -0.5485, 0.0803), (-0.0016, 0.0016, -0.5515, -0.5485, 0.0825)))]),
     # Own rear leaf (peep 0.160-0.176, centre 0.168 at z -0.151) and own front post (tip 0.162 at z -0.682, between ears at
     # 0.156): a cap seated down in the post lifts its tip to the peep centre.
     'lmg': (0.1680, -0.151, -0.682, [
-        ('front_post', taper((-0.0018, 0.0018, -0.6835, -0.6805, 0.1550), (-0.0015, 0.0015, -0.6830, -0.6810, 0.1655))),
-        ('front_bead', taper((-0.0015, 0.0015, -0.6830, -0.6810, 0.1653), (-0.0014, 0.0014, -0.6830, -0.6810, 0.1680))),
+        ('front_post', taper((-0.0018, 0.0018, -0.6835, -0.6805, 0.1550), (-0.0022, 0.0022, -0.6830, -0.6810, 0.1650))),
+        ('front_bead', taper((-0.0022, 0.0022, -0.6830, -0.6810, 0.1648), (-0.0021, 0.0021, -0.6830, -0.6810, 0.1680))),
         # The rear sight's windage knob is modelled 0.6 mm off its frame: a pin, so it does not hang there.
         ('rear_knob_pin', box(0.0090, 0.0105, 0.1755, 0.1805, -0.1540, -0.1490))]),
-    # Own hooded rear aperture (centre 0.32 at z 0.364) and own front post between guard ears (tip 0.32 at z -0.400): marks only.
-    'quad_rocket_launcher': (0.3200, 0.364, -0.400, []),
-    # Own flip-up rear peep (hole 0.205-0.213 at z 0.008). Its own front post (tip 0.178 at z -0.456) stands under the top rail
+    # Own hooded rear aperture (centre 0.32 at z 0.364) and own front post between guard ears (tip 0.316 at z -0.400), both
+    # widened by seat_loose_parts.sh so the peep needs no cut: a brass tip takes the post up to the line.
+    'quad_rocket_launcher': (0.3200, 0.364, -0.400, [
+        ('front_bead', taper((-0.0038, 0.0038, -0.4030, -0.3970, 0.3140), (-0.0036, 0.0036, -0.4028, -0.3970, 0.3200)))]),
+    # Own flip-up rear peep (centre 0.209 at z 0.008, hole bored to 11 mm by seat_loose_parts.sh). Its own front post (tip 0.178 at z -0.456) stands under the top rail
     # (0.187), out of sight from the peep: a post on a tower at the rail's front end takes the line.
     'grenade_launcher': (0.2090, 0.008, -0.330, [
         ('front_tower', taper((-0.0060, 0.0060, -0.338, -0.322, 0.1775), (-0.0030, 0.0030, -0.334, -0.326, 0.2000))),
-        ('front_post', taper((-0.0016, 0.0016, -0.333, -0.327, 0.1990), (-0.0015, 0.0015, -0.3325, -0.327, 0.2060))),
-        ('front_bead', taper((-0.0014, 0.0014, -0.332, -0.3275, 0.2055), (-0.0012, 0.0012, -0.332, -0.3275, 0.2090)))]),
+        ('front_post', taper((-0.0023, 0.0023, -0.333, -0.327, 0.1990), (-0.0022, 0.0022, -0.3325, -0.327, 0.2060))),
+        ('front_bead', taper((-0.0022, 0.0022, -0.332, -0.3275, 0.2055), (-0.0020, 0.0020, -0.332, -0.3275, 0.2090)))]),
     # RPG-7 (paolinorenzo): own left-side leaf (opening 0.163-0.174 at z 0.02) and own hooded front post (tip 0.1645 at z
-    # -0.366), both at x -0.036 (SIGHT_X): marks only. Marked at x 0 the aim looked over empty air beside them.
-    'rocket_launcher': (0.1655, 0.020, -0.366, []),
+    # -0.366), both at x -0.036 (SIGHT_X). Marked at x 0 the aim looked over empty air beside them. The line runs through the leaf's
+    # opening, over its plate: the post, a sliver that ended level with the plate, gets a wider cap and a brass tip.
+    'rocket_launcher': (0.1690, 0.020, -0.366, [
+        ('front_post', taper((-0.0377, -0.0343, -0.3685, -0.3635, 0.1590), (-0.0374, -0.0346, -0.3680, -0.3635, 0.1670))),
+        ('front_bead', taper((-0.0374, -0.0346, -0.3680, -0.3635, 0.1668), (-0.0373, -0.0347, -0.3680, -0.3635, 0.1690)))]),
     # AA-12 (Naudaff3D): own front post (tip 0.138 at z -0.44) and rear block (top 0.129 at z 0.06): marks only.
     'drum_shotgun': (0.1350, 0.060, -0.440, []),
     # Plasma rifle (Manny Ruiz): own rear scope block (top 0.127 at z 0.16) and front fin (0.098 at z -0.32): marks only.
     'plasma_rifle': (0.3320, -0.050, -0.545, []),
     # Remington 870 (8sianDude): receiver top 0.0721 (strip 7 mm wide, z -0.152 to -0.007), own front blade (tip 0.0751 at z -0.626).
-    # Two shoulders on the receiver strip lift the rear to the blade tip.
-    'pump_shotgun': (0.0751, -0.100, -0.626, notch(-0.100, 0.0700, 0.0751, 0.0022, 0.0036, 0.010)),
+    # Two shoulders on the receiver lift the rear to a brass bead on the blade.
+    'pump_shotgun': (0.0795, -0.100, -0.626, notch(-0.100, 0.0670, 0.0795, 0.0024, 0.0070, 0.010) + [
+        ('front_bead', taper((-0.0018, 0.0018, -0.6275, -0.6205, 0.0730), (-0.0016, 0.0016, -0.6270, -0.6205, 0.0795)))]),
 }
 
 # A model whose own sights stand beside its centre plane: the x its line, its samples and its marks take.
-SIGHT_X = {'rocket_launcher': -0.036, 'bullpup': 0.0104, 'machine_pistol': 0.0063, 'revolver': 0.0014}
+SIGHT_X = {'rocket_launcher': -0.036, 'bullpup': 0.0100, 'machine_pistol': 0.0063, 'revolver': 0.0014}
 
 
 def load(path):

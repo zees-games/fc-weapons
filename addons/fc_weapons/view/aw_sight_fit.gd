@@ -92,7 +92,8 @@ static func fit(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, dressed_lin
 		return {}
 	# The eye stands back far enough to keep the gun's back end past the near plane (a clip plane slices).
 	var behind := maxf(0.0, (basis * AdsStock.aimed_back(line.back as Vector3, art.ads_cut)).z - (basis * (line.rear as Vector3)).z)
-	var relief := maxf(art.aim_eye_relief, behind + near)
+	var stand := art.fitted_eye_relief if fitted and art.fitted_eye_relief > 0.0 else art.aim_eye_relief
+	var relief := maxf(stand, behind + near)
 	# The ring is sized to how far out it ends up, so a toy blaster and a real-sized rifle read alike.
 	var span := absf((basis * (line.front as Vector3)).z - (basis * (line.rear as Vector3)).z)
 	var sight: Node3D = null
