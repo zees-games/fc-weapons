@@ -139,10 +139,91 @@ func run() -> void:
 	own_pair[0].queue_free()
 	central_pair[0].queue_free()
 	suite._end()
+	await _run_stopped_reload()
+	await _run_stopped_awake()
 	await _run_settled()
 	await _run_awake(&"rifle")
 	await _run_awake(&"quad_launcher")
 	await _run_idle()
+
+
+## A stopped launcher told of a reload runs its frame until the gun is back at the carry; a stopped rifle stays stopped.
+func _run_stopped_reload() -> void:
+	suite._begin("a stopped launcher still runs its reload")
+	for own: bool in [true, false]:
+		var pair := _held(own)
+		var gun: AwWorldModel = pair[1]
+		var way := "own _process" if own else "ticker"
+		for id: StringName in [&"launcher", &"quad_launcher", &"rifle"]:
+			gun.set_ticking(true)
+			gun.equip(suite._dressed(id))
+			await _frames(5)
+			gun.set_ticking(false)
+			await _frames(3)
+			gun.on_reloading(true)
+			await _frames(5)
+			var moves := id != &"rifle"
+			suite._check("%s, %s: %s (blend %.2f)" % [way, id, "reloads while stopped" if moves else "stays stopped", gun._reload_blend],
+				gun.is_ticking() == moves and (gun._reload_blend > 0.0) == moves)
+			gun.on_reloading(false)
+			var ends := Time.get_ticks_msec() + 2000
+			while gun.is_ticking() and Time.get_ticks_msec() < ends:
+				await suite.get_tree().process_frame
+			await _frames(3)
+			suite._check("%s, %s: stopped again at the carry (blend %.2f)" % [way, id, gun._reload_blend],
+				not gun.is_ticking() and gun._reload_blend == 0.0 and (own or gun._parked))
+		pair[0].queue_free()
+	suite._end()
+
+
+## The same for a launcher the library animates when it is stopped, before its reload or in the middle of it, with the
+## library's own reload dip and (the older library) without it. Only CI, which has no gs-sim, may waive the library.
+func _run_stopped_awake() -> void:
+	suite._begin("a launcher stopped in the native loop still runs its reload")
+	var library := ClassDB.class_exists(&"GSSimWorldAwake")
+	var dips := library and ClassDB.class_has_method(&"GSSimWorldAwake", &"set_reload_dip")
+	var was := [AwWorldModel.central_tick, AwWorldModel.native_settle, AwWorldModel.native_awake,
+		AwWorldModel._awake_known, AwWorldModel._awake_dips]
+	AwWorldModel.central_tick = true
+	AwWorldModel.native_settle = false
+	AwWorldModel.native_awake = true
+	for dip: bool in [true, false]:
+		for midway: bool in [false, true]:
+			var pair := _held(false, Runner.new(), &"launcher")
+			var gun: AwWorldModel = pair[1]
+			AwWorldModel._awake_known = int(library)
+			AwWorldModel._awake_dips = dip and dips
+			var way := "%s, stopped %s it" % ["native dip %s" % dips if dip else "no native dip", "during" if midway else "before"]
+			await _frames(5)
+			gun.on_fired(Vector2(0.9, 0.2))
+			await _frames(3)
+			var taken := gun._awake_by != null
+			if midway:
+				gun.on_reloading(true)
+				await _frames(3)
+				taken = taken and (gun._awake_by != null) == AwWorldModel._awake_dips
+			gun.set_ticking(false)
+			var from := gun._reload_blend
+			await _frames(3)
+			if not midway:
+				gun.on_reloading(true)
+			await _frames(8)
+			suite._check("%s: it reloads (in the loop %s, blend %.2f to %.2f)" % [way, taken, from, gun._reload_blend],
+				(taken or (not library and OS.has_environment("CI"))) and gun._awake_by == null and gun._reload_blend > from)
+			gun.on_reloading(false)
+			var ends := Time.get_ticks_msec() + 2000
+			while gun.is_ticking() and Time.get_ticks_msec() < ends:
+				await suite.get_tree().process_frame
+			await _frames(3)
+			suite._check("%s: stopped again at the carry (blend %.2f)" % [way, gun._reload_blend],
+				gun._parked and gun._reload_blend == 0.0)
+			pair[0].queue_free()
+	AwWorldModel.central_tick = was[0]
+	AwWorldModel.native_settle = was[1]
+	AwWorldModel.native_awake = was[2]
+	AwWorldModel._awake_known = was[3]
+	AwWorldModel._awake_dips = was[4]
+	suite._end()
 
 
 ## A gun at rest in `GSSimWorldSettled` against one on its own `_process`: told the same things, the same holder and the

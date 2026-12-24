@@ -35,7 +35,7 @@ var _batch_via: Node = null
 
 ## Starts or stops this gun's frame: `set_process` when it ticks itself, the ticker's skip when it is
 ## central. A game thinning far bodies calls this rather than `set_process`, which the central
-## ticker cannot see.
+## ticker cannot see. A stopped gun still runs a launcher's reload to its end (see [method _runs_stopped]).
 func set_ticking(on: bool) -> void:
 	_tick_wanted = on
 	if not on:
@@ -45,22 +45,52 @@ func set_ticking(on: bool) -> void:
 	elif _settled_by != null:
 		_settled_by.set_settled_on(_settle_slot, on)
 	elif not _central:
-		set_process(on)
-	elif on and _parked:
-		_parked = false
-		var ticks := _world_ticks()
-		if ticks != null:
-			ticks.join(self)
+		set_process(on or _runs_stopped())
+	elif on:
+		_unpark()
+
+
+## Puts a parked gun back on the ticker's list.
+# hot-script: runs once as a stopped gun is started again, only a list membership
+func _unpark() -> void:
+	if not _parked:
+		return
+	_parked = false
+	var ticks := _world_ticks()
+	if ticks != null:
+		ticks.join(self)
+
+
+## Whether a gun [method set_ticking] stopped runs its frame all the same, until this is false again;
+## [code]aw_world_model_awake.gd[/code] answers it.
+# hot-script: answers which loop owns the gun; no arithmetic to move
+func _runs_stopped() -> bool:
+	return false
+
+
+## Starts the frame of a stopped gun that has a reason to run it (see [method _runs_stopped]).
+# hot-script: runs once as a reload is told of, only a list membership
+func _run_stopped() -> void:
+	if _tick_wanted or not _runs_stopped():
+		return
+	if _central:
+		_unpark()
+	else:
+		set_process(true)
 
 
 ## Whether this gun's frame runs, by [method set_ticking] or by `set_process` while it ticks itself.
 func is_ticking() -> bool:
-	return _tick_wanted if _central else is_processing()
+	return (_tick_wanted or _runs_stopped()) if _central else is_processing()
 
 
+# hot-script: the node callback itself; the frame it starts is _tick
 func _process(delta: float) -> void:
 	_ticked_frame = Engine.get_process_frames()
 	_tick(delta)
+	if not _tick_wanted:
+		set_process(_runs_stopped())
+		return
 	if not _own_tick and _wants_central() and not Engine.is_editor_hint():
 		_join_central()
 
@@ -80,13 +110,14 @@ func _join_central() -> void:
 
 ## The ticker's call, once a frame: false drops this gun from its list. [param via] is the ticker
 ## when it batches the holder poses (see [member _batch_via]).
+# hot-script: picks which loop (script, settled, awake) runs the gun next; the animation is GSSimWorldAwake
 func _central_step(frame: int, delta: float, via: Node = null) -> bool:
 	if not _central or not _wants_central():
 		_central = false
 		_parked = false
-		set_process(_tick_wanted)
+		set_process(_tick_wanted or _runs_stopped())
 		return false
-	if not _tick_wanted:
+	if not _tick_wanted and not _runs_stopped():
 		_parked = true
 		return false
 	if not is_inside_tree():
@@ -100,6 +131,8 @@ func _central_step(frame: int, delta: float, via: Node = null) -> bool:
 	_idle_want = false
 	_tick(delta)
 	_batch_via = null
+	if not _tick_wanted:
+		return true  # a stopped gun's reload: parked by the next step once it is over
 	if _idle_want and _go_idle():
 		return false
 	if _settle_want:

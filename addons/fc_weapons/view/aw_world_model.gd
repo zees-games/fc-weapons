@@ -415,6 +415,7 @@ func on_reloading(reloading: bool) -> void:
 		else:
 			_wake()
 	_reloading = reloading
+	_run_stopped()
 	if _awake_by != null:
 		_tell_parts()
 	_tell_carry()

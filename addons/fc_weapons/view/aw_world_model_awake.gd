@@ -47,6 +47,24 @@ func _awake_reloads() -> bool:
 	return _awake_dips or not _carries_round()
 
 
+## Whether a launcher's reload is under way, its last blend back to the carry included.
+func _round_moves() -> bool:
+	return (_reloading or _reload_blend > 0.0) and _carries_round()
+
+
+## A watcher sees a far launcher's reload: the gun dips and the round is in the hand, which only the gun's frame does.
+func _runs_stopped() -> bool:
+	return _round_moves()
+
+
+## A launcher being stopped takes its state back from the library: a slot switched off would freeze a reload half way, or
+## one told of later, and [method _runs_stopped] needs the blend as it is now.
+func set_ticking(on: bool) -> void:
+	if not on and _awake_by != null and _carries_round():
+		_leave_awake()
+	super(on)
+
+
 ## Whether this gun is reloaded with a round the support hand carries to it (the launchers).
 func _carries_round() -> bool:
 	if _round_for != _art:
@@ -106,7 +124,7 @@ func _awake_probe(clock: float, pull: float) -> float:
 
 ## Tells the library whether this gun has a magazine out or a round on its way, which the script moves after each pose.
 func _tell_parts() -> void:
-	var on := _mag != null or ((_reloading or _reload_blend > 0.0) and _carries_round())
+	var on := _mag != null or _round_moves()
 	if on != _parts_told:
 		_parts_told = on
 		_awake_by.awake.call(&"set_parts", _awake_slot, on)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); as a reload starts or ends
