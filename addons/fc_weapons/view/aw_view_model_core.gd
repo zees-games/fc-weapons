@@ -199,11 +199,8 @@ func _build_light() -> void:
 	_light.name = "ViewLight"
 	_light.light_energy = view_light_energy
 	_light.light_cull_mask = 1 << (view_layer - 1)
-	# On the view layer itself too: the engine skips a light whose own layers a camera culls, so on the default layer the
-	# wall-free pass ([AwViewOverlay], which sees this layer alone) drew the gun unlit, flipping it dark at every touch.
-	_light.layers = _light.light_cull_mask
-	# A light for one object a metre from the eye casts nothing worth a shadow map, and it
-	# must not draw a second sun in the sky.
+	_light.layers = _light.light_cull_mask  # A camera skips a light on layers it culls: the wall-free pass drew the gun unlit.
+	# Nothing this near the eye is worth a shadow map, and it must not draw a second sun in the sky.
 	_light.shadow_enabled = false
 	_light.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	_light.rotation_degrees = view_light_rotation

@@ -307,10 +307,8 @@ func _flash_light(muzzle: Transform3D, size: float, profile: Dictionary, _parent
 	var at := muzzle.origin + forward * (FIRST_PERSON_LIGHT_AHEAD if first_person else -0.05)
 	# First person without a view layer lights the world too: at 4.5 m it threw a big orange blob on the floor and walls
 	# away from the gun, read as a second flash. The gun and hands are inside a metre. See FLASH_LIGHT_REACH.
-	var reach := FLASH_LIGHT_REACH * size
 	# A long gun's own stock sits 0.8 m behind the muzzle: a profile "light_reach" keeps the orange off it (the LMG's stock went gold on every shot).
-	if profile.has("light_reach"):
-		reach = minf(reach, float(profile["light_reach"]))
+	var reach := minf(FLASH_LIGHT_REACH * size, float(profile.get("light_reach", INF)))
 	if first_person and first_person_layer <= 0:
 		reach = minf(reach, FIRST_PERSON_LIGHT_REACH)
 	if not first_person:
