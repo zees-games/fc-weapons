@@ -72,7 +72,7 @@ const VIEW_LIGHT_GROUP := &"aw_view_light"
 
 ## The energy of the view model's own key light, which turns with the camera and lights only the view model. 0 builds none.
 ## The world's sun is fixed, so turning round leaves the gun lit by ambient alone; a key light keeps its side lit the same way.
-@export_range(0.0, 4.0, 0.05) var view_light_energy: float = 1.8
+@export_range(0.0, 4.0, 0.05) var view_light_energy: float = 1.0
 
 ## Where that light comes from, as Euler degrees of the light's own rotation in the camera's
 ## space: above, behind and to the left, so it rakes across the right side the hold shows.
@@ -80,7 +80,7 @@ const VIEW_LIGHT_GROUP := &"aw_view_light"
 
 ## A weak fill from just above the eye: a reload tips the lit side away from the key light, and with world suns off the view
 ## layer the gun would go near-black. 0 builds none.
-@export_range(0.0, 2.0, 0.05) var view_fill_energy: float = 0.55
+@export_range(0.0, 2.0, 0.05) var view_fill_energy: float = 0.3
 
 ## The fill's rotation in the camera's space, as [member view_light_rotation]: nearly along the view, slightly from the right.
 @export var view_fill_rotation: Vector3 = Vector3(-12.0, 14.0, 0.0)
