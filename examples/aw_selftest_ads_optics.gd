@@ -57,6 +57,7 @@ func _ready() -> void:
 	var bent := PackedStringArray()
 	var irons := PackedStringArray()
 	var loose := PackedStringArray()
+	var dotted := PackedStringArray()
 	var pairs := 0
 	for def in AwSpawnProvider.weapon_defs():
 		if not rows.has(def.id):
@@ -100,7 +101,7 @@ func _ready() -> void:
 				if angle < 0.0 or angle > RETICLE_OFF:
 					off.append("%s: %s" % [tag, "no reticle shown" if angle < 0.0 else "%.2f deg" % angle])
 			view.free()
-		await _held_faults(def, rows, camera, irons, loose)
+		await _held_faults(def, rows, camera, irons, loose, dotted)
 	_check("a good many gun x optic pairs were aimed (%d)" % pairs, pairs >= 30)
 	_check("nothing opaque lies on the screen centre of any pair (%d bad)" % blocked.size(), blocked.is_empty(), blocked)
 	_check("every lens is see-through (%d bad)" % opaque.size(), opaque.is_empty(), opaque)
@@ -109,6 +110,7 @@ func _ready() -> void:
 	_check("every window and dot is big enough to read (%d bad)" % small.size(), small.is_empty(), small)
 	_check("every window's face is flat, so no light glints off it in spots (%d bad)" % bent.size(), bent.is_empty(), bent)
 	_check_held(irons, loose)
+	_check("no gun with nothing fitted shows a dot when aimed (%d bad)" % dotted.size(), dotted.is_empty(), dotted)
 	print("")
 	print("%d checks, %d failed" % [_checks, _failures])
 	print("RESULT: %s" % ("PASS" if _failures == 0 else "FAIL"))
@@ -124,7 +126,8 @@ func _check_held(irons: PackedStringArray, loose: PackedStringArray) -> void:
 
 
 ## A gun aimed with nothing fitted: adds its faults to the lists.
-func _held_faults(def: Variant, rows: Dictionary, camera: Camera3D, irons: PackedStringArray, loose: PackedStringArray) -> void:
+func _held_faults(def: Variant, rows: Dictionary, camera: Camera3D, irons: PackedStringArray, loose: PackedStringArray,
+		dotted: PackedStringArray) -> void:
 	var short := String(def.id).trim_prefix(AwSpawnProvider.id_prefix)
 	var plain := AwWeaponVisual.make(def.id)
 	AwArtDress.apply(plain, rows[def.id])
@@ -135,6 +138,10 @@ func _held_faults(def: Variant, rows: Dictionary, camera: Camera3D, irons: Packe
 	for _i in SETTLE:
 		held.advance(STEP)
 	await get_tree().process_frame
+	for dot: String in [AwViewModel.SightFit.GLOW_NODE_NAME, AwViewModel.SightFit.RED_DOT_NAME]:
+		for node: Node3D in held._holder.find_children(dot, "Node3D", true, false):
+			if node.is_visible_in_tree():
+				dotted.append("%s: %s" % [short, dot])
 	if short in BARE_IRONS:
 		var near := rear_sight_rays(held)
 		if near < REAR_RAYS:
