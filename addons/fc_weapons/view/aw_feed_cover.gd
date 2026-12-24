@@ -3,6 +3,7 @@ extends RefCounted
 ## Off its seat the cover is a node of its own and the body (and the stock split off it, aw_ads_stock.gd) are copies without
 ## it; seated, the gun draws exactly the meshes it came with.
 
+const ReloadNative := preload("aw_reload_native.gd")
 const AdsStock := preload("aw_ads_stock.gd")
 const NODE_NAME := "feed_cover"
 const SEATED := &"aw_cover_seated"
@@ -19,6 +20,10 @@ static var _cache: Dictionary[String, Array] = {}
 ## How far open the cover is (0 shut, 1 open) at [param f] of the reload [param seq]: up with the hand through `cover_open`,
 ## held through the belt, down through `slap`. 0 for a reload without those phases.
 static func share_at(seq: RefCounted, f: float) -> float:
+	var reload := seq as ReloadNative
+	var known := reload.answer(f) if reload != null else PackedFloat64Array()
+	if not known.is_empty():
+		return known[ReloadNative.COVER]
 	if seq == null or f <= 0.0 or f >= 1.0:
 		return 0.0
 	var rise: Vector2 = seq.call(&"_span", &"cover_open")

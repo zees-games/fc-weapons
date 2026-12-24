@@ -4,6 +4,7 @@ extends RefCounted
 ## Gun metres, turned into Aim space by the anchors' `to_aim`. `bores`: each tube's mouth [x, y, z]; `drum`: turning node and axis [x, y].
 
 ## A palm's place up the round (metres of the part) while it is carried, and at the end of the push, when only its tail is outside.
+const ReloadNative := preload("aw_reload_native.gd")
 const HOLD_ROCKET := Vector2(0.10, -0.01)
 ## A grenade is held by its base: a palm further up it covered all but a sliver of it.
 const HOLD_GRENADE := Vector2.ZERO
@@ -142,6 +143,10 @@ static func _mouth(seq: RefCounted, row: Dictionary, i: int, anchor: StringName)
 
 ## How far the drum has turned at [param f], in degrees.
 static func drum_angle(seq: RefCounted, f: float) -> float:
+	var reload := seq as ReloadNative
+	var known := reload.answer(f) if reload != null else PackedFloat64Array()
+	if not known.is_empty():
+		return known[ReloadNative.DRUM]
 	var keys: Array = seq.drum_keys  # perf-lint: allow untyped_array key rows mix time and angle
 	var at := 0.0
 	var from := 0.0

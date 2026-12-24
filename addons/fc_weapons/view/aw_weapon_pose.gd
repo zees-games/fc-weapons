@@ -1,5 +1,5 @@
 class_name AwWeaponPose
-extends "aw_weapon_pose_internals.gd"
+extends "aw_weapon_pose_native.gd"
 
 ## Where a first-person weapon sits this frame: sway, bob, recoil, deploy, reload and charge, as one transform.
 ## Pure arithmetic with no Node, viewport or clock, so a headless suite can assert it settles, never makes a NaN and returns to where it started.
@@ -23,6 +23,7 @@ static func make(p_weight: float = 1.0) -> AwWeaponPose:
 ## sanitised on the way in, because a single NaN reaching a [Transform3D] makes the
 ## weapon vanish with no error anywhere — which presents as "the view model broke" and
 ## takes an hour to trace back to one frame with a zero delta in it.
+# native-twin: GSSimWeaponPose.advance
 func advance(
 	delta: float,
 	look_delta: Vector2,
@@ -32,6 +33,10 @@ func advance(
 	strafe: float = 0.0
 ) -> void:
 	if not is_finite(delta) or delta <= 0.0:
+		return
+	var twin := _twin()
+	if twin != null:
+		_take_state(twin.advance(_row, delta, look_delta, speed, on_floor, crouched, strafe))  # perf-lint: allow dynamic_call the optional library has no script type
 		return
 
 	# Capped rather than trusted: a frame after a level load can be a whole second long,
@@ -365,7 +370,11 @@ func reset() -> void:
 # --- The result -------------------------------------------------------------
 
 ## Everything above, as one transform to apply on top of the weapon's resting place; with [param kicked] off, the same without the recoil (its turn and its push back).
+# native-twin: GSSimWeaponPose.offset
 func offset(kicked: bool = true) -> Transform3D:
+	var twin := _twin()
+	if twin != null:
+		return twin.offset(_row, kicked)  # perf-lint: allow dynamic_call the optional library has no script type
 	var holstered := 1.0 - _deploy
 
 	# Aiming steadies what the hands add, and leaves what the weapon does (kick, reload,
@@ -441,9 +450,13 @@ func offset(kicked: bool = true) -> Transform3D:
 
 
 ## The recoil's share of [method offset], in the weapon's own space ([code]offset() == offset(false) * kick_carry()[/code]): arms carried by it keep their pose on the gun through a shot.
+# native-twin: GSSimWeaponPose.kick_carry
 func kick_carry() -> Transform3D:
 	if is_zero_approx(_kick) and is_zero_approx(_extra_back) and _kick_rotation.is_zero_approx() and is_zero_approx(_extra_pitch):
 		return Transform3D.IDENTITY
+	var twin := _twin()
+	if twin != null:
+		return twin.kick_carry(_row)  # perf-lint: allow dynamic_call the optional library has no script type
 	return offset(false).affine_inverse() * offset()
 
 
@@ -458,7 +471,11 @@ static func lens_turn(angle: float, share: float) -> float:
 ## Where a scope's lens and reticle sit off the screen's centre, in lens radii (x right, y down):
 ## a turn or a strafe drags them against the motion, the walk bob and each shot's climb shake them. Scaled by
 ## mp_vm_scope_sway and mp_vm_scope_shake; zero at rest.
+# native-twin: GSSimWeaponPose.scope_offset
 func scope_offset() -> Vector2:
+	var twin := _twin()
+	if twin != null:
+		return twin.scope_offset(_row)  # perf-lint: allow dynamic_call the optional library has no script type
 	var carried := maxf(0.1, weight) * maxf(0.0, feel)
 	var x := -_strafe * SCOPE_STRAFE_REACH * carried * maxf(0.0, rules.scope_sway)
 	var shake := maxf(0.0, rules.scope_shake)

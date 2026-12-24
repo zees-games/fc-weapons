@@ -181,7 +181,10 @@ extends RefCounted
 #     rows and assets/sounds/breath/. Additive.
 # 90: AwWorldModel.reload_heard: a gun somebody else holds voices its reload from the gun (AwWeaponNet.apply turns it on). Additive.
 # 91: AwWallSlam.probe_row, prober and native_probe: the wall probes run in gs-sim's GSSimGunWall where it is there. Additive.
-const LEVEL := 91
+# 92: AwWeaponPose.native_enabled, HOOKS and AwWeaponPoseTunables.row and revision: the pose's springs run in gs-sim's
+#     GSSimWeaponPose where it is there; a subclass that overrides a hook keeps its script. Additive.
+#     The same for a composed reload: aw_reload_native.gd (native_enabled, HOOKS) over GSSimReloadSequence.
+const LEVEL := 92
 const OLDEST := 56
 
 ## Oldest addons this pack runs on: gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (older than GS_SIM_MIN keeps the spread tick in GDScript).

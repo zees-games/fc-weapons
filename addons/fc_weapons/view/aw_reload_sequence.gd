@@ -1,4 +1,4 @@
-extends RefCounted
+extends "aw_reload_native.gd"
 
 ## A reload as phases from an art's `reload` row and rounds left: hand targets, gun turn and what is in sight, 0 to 1, in Aim space.
 ## Row keys: `style`, `eject`, `part`, `round`, `case`, `clip`, `loader`, `weights`, `hands`, `anchors`, `prop_scale`, `prop_real`, `gun_scale`, `cover` (the lid a belt gun lifts, aw_feed_cover.gd), `show_turn` ([x, y, z] degrees: turns the shown magazine so a thin one is seen broadside).
@@ -56,24 +56,10 @@ const REAL_LENGTH := {&"pistol": 0.22, &"revolver": 0.28, &"magazine": 0.85, &"c
 const PART := {&"magazine": &"box_magazine", &"pistol": &"box_magazine", &"cell": &"cell", &"belt": &"ammo_box", &"tube": &"shell", &"launcher": &"grenade", &"rocket_muzzle": &"rocket", &"rear_tube": &"rocket", &"cylinder": &"grenade", &"bolt": &"clip", &"revolver": &"speedloader"}
 ## Which part each style reloads with.
 
-var style: StringName = &"generic"
 var empty := false
 var ejected := 0
 var loaded := 0
 var prop_scale := 1.0
-## [{name, t0, t1, gun, left: Vector3, right: Vector3 offset from the grip}]
-var phases: Array = []
-var left_keys: Array = []
-var right_keys: Array = []
-var gun_keys: Array = []
-## [{part, segments: [[t0, t1, mode, a: Vector3, i, turn0, turn1]]}]; mode "hand" (follows the left hand), "rhand", "at" (fixed),
-## "line" (a to the eighth value), "drum" (on chamber i of a turning drum), "from" (starts at a, rides in the hand), "into" (eases from the hand to a), "fall" (from a), "drop" (falls from where the hand was
-## at t0), "eject". The optional turn0/turn1 (degrees) ramp the prop's turn over the segment.
-var props: Array = []
-## While the gun's own magazine is out of it: [t0, t1], or empty.
-var own_out: Array = []
-## A drum's turns: [[t, degrees]] (aw_reload_tubes.gd); empty for a gun without one.
-var drum_keys: Array = []  # perf-lint: allow untyped_array key rows mix time and angle
 ## Set before [method compose]: drop the old magazine on every reload (else only an empty one, a full one going to the pouch).
 var drop_always := true
 ## Set before [method compose]: work the charging handle or slide on every reload (default: only after the last round).
@@ -82,11 +68,9 @@ var charge_always := false
 var dropped := false
 var charged := false
 
-var _anchors: Dictionary = {}
-var _grip := Vector3.ZERO
-var _spec: Dictionary = {}
 ## The reload's length in seconds (0 when the caller does not know it): bounds how far the gun turns between keys.
 var _seconds := 0.0
+var _loaded_from := 1.0
 
 
 ## The style a row names, else the one its art implies; "generic" only for an art with nothing to say.
@@ -161,6 +145,7 @@ static func anchors_for(grip: Vector3, fore: Vector3, muzzle: Vector3, well: Var
 ## of the reload before the first round arrives, for a reload by the round (the arsenal's own timing); 0 otherwise.
 ## [param seconds] is how long the reload runs: a short one (a shotgun's single shell) turns the gun less, never faster.
 func compose(art: AwWeaponVisual, anchors: Dictionary, magazine: int, left: int, start_share: float = 0.0, seconds: float = 0.0) -> void:
+	_recompose()
 	_seconds = maxf(seconds, 0.0)
 	_spec = art.reload if art != null else {}
 	_anchors = anchors
@@ -474,7 +459,7 @@ func _point(row: Variant, anchor: StringName, offset: Vector3) -> Vector3:
 	if row is Array and (row as Array).size() == 2 and row[1] is Array and (row[1] as Array).size() == 3:
 		anchor = StringName(str(row[0]))
 		offset = Vector3(float(row[1][0]), float(row[1][1]), float(row[1][2]))
-	return (_anchors.get(anchor, _anchors.get(&"fore", Vector3.ZERO)) as Vector3) + offset
+	return (_anchors.get(anchor, _anchors.get(&"fore", Vector3.ZERO)) as Vector3) + offset  # perf-lint: allow dynamic_call a Dictionary lookup
 
 
 ## Weights to times, then the keys. Props were written against the cumulative weights, so they are rescaled too.
@@ -515,6 +500,8 @@ func _finish() -> void:
 		k[0] = float(k[0]) / total
 	if own_out.size() == 2:
 		own_out = [float(own_out[0]) / total, float(own_out[1]) / total]
+	_loaded_from = _t1(&"seat") if not _phase(&"seat").is_empty() else 1.0
+	_composed = true
 
 
 ## A row's pose (plain numbers) as a [constant GUN] one.
@@ -592,7 +579,7 @@ func _t1(name: StringName) -> float:
 ## Where in the reload the gun holds its new round, for a gun that shows it loaded (`rocket_muzzle`): the end of `seat`,
 ## else the end of the reload.
 func loaded_from() -> float:
-	return _t1(&"seat") if not _phase(&"seat").is_empty() else 1.0
+	return _loaded_from
 
 
 func _mid(name: StringName) -> float:
@@ -600,7 +587,11 @@ func _mid(name: StringName) -> float:
 
 
 ## The support hand at [param f], in Aim space.
+# native-twin: GSSimReloadSequence.frame
 func left_hand(f: float) -> Vector3:
+	var known := answer(f)
+	if not known.is_empty():
+		return Vector3(known[LEFT], known[LEFT + 1], known[LEFT + 2])
 	return AwWeaponPose.sample_field(left_keys, f, 1)
 
 
@@ -609,14 +600,22 @@ func left_hand(f: float) -> Vector3:
 ## pose while it reached for the well showed a fist closed on air (FC judge B9, smg and rifle FP reload).
 const MAGAZINE_HOLDS: Array[StringName] = [&"mag_out", &"pouch", &"rise", &"show", &"mag_in", &"seat"]
 
+# native-twin: GSSimReloadSequence.frame
 func holds_magazine(f: float) -> bool:
+	var known := answer(f)
+	if not known.is_empty():
+		return known[HOLDS] != 0.0
 	if style != &"magazine" and style != &"pistol" and style != &"cell":
 		return false
 	return phase_at(f) in MAGAZINE_HOLDS
 
 
 ## The firing hand's offset from its grip at [param f].
+# native-twin: GSSimReloadSequence.frame
 func right_offset(f: float) -> Vector3:
+	var known := answer(f)
+	if not known.is_empty():
+		return Vector3(known[RIGHT], known[RIGHT + 1], known[RIGHT + 2])
 	return AwWeaponPose.sample_field(right_keys, f, 1)
 
 
@@ -631,7 +630,7 @@ func phase_at(f: float) -> StringName:
 ## Every prop at [param f]: [{part, index, shown, at (Aim space), turn (degrees)}], one entry per track.
 func props_at(f: float) -> Array:
 	var out: Array = []
-	var right: Vector3 = _anchors.get(&"right", Vector3.RIGHT)
+	var right: Vector3 = _anchors.get(&"right", Vector3.RIGHT)  # perf-lint: allow dynamic_call a Dictionary lookup
 	for k in props.size():
 		var prop: Dictionary = props[k]
 		var entry := {"part": prop.part, "own": prop.get("own", false), "index": k, "size": prop.get("size", 1.0), "shown": false, "at": Vector3.ZERO, "turn": Vector3.ZERO}
@@ -683,7 +682,11 @@ func props_at(f: float) -> Array:
 
 
 ## True while the gun's own magazine is out of it.
+# native-twin: GSSimReloadSequence.frame
 func own_magazine_out(f: float) -> bool:
+	var known := answer(f)
+	if not known.is_empty():
+		return known[OWN_OUT] != 0.0
 	return own_out.size() == 2 and f >= float(own_out[0]) and f < float(own_out[1])
 
 
@@ -709,7 +712,11 @@ func bolt_back(f: float) -> float:
 
 ## How far the firing hand is from its grip to a bolt-action's handle at [param f]: on it from the lift to the turn down, home by
 ## the end of `return`; 0 for any other style.
+# native-twin: GSSimReloadSequence.frame
 func handle_reach(f: float) -> float:
+	var known := answer(f)
+	if not known.is_empty():
+		return known[REACH]
 	if style != &"bolt":
 		return 0.0
 	return smoothstep(0.0, _span(&"bolt_up").x, f) * (1.0 - smoothstep(_span(&"bolt_down").y, _span(&"return").y, f))
@@ -718,7 +725,11 @@ func handle_reach(f: float) -> float:
 ## A bolt-action's handle at [param f] as (lift, back), each 0 to 1: turned up through `bolt_up`, drawn back through
 ## `bolt_back`, held open while the rounds go in, run home through `bolt_fwd` and turned down through `bolt_down`.
 ## (-1, [method bolt_back]) for any other style, so the caller's own lift rule applies.
+# native-twin: GSSimReloadSequence.frame
 func bolt_stroke(f: float) -> Vector2:
+	var known := answer(f)
+	if not known.is_empty():
+		return Vector2(known[STROKE], known[STROKE + 1])
 	if style != &"bolt":
 		return Vector2(-1.0, bolt_back(f))
 	var up := _span(&"bolt_up")
