@@ -222,10 +222,11 @@ static func muzzle_reach(art: AwWeaponVisual, fitting: GSWeaponFitting) -> float
 
 
 ## [method muzzle_reach] for the attachment model at [param path].
+# hot-script: one lookup in a cache filled before the match
 static func reach_of_part(art: AwWeaponVisual, path: String) -> float:
 	if path == "":
 		return 0.0
-	var key := "%s|%s|%s" % [art.model_path, path, art.model_forward]
+	var key := "%s|%s|%s" % [art.model_path, path, art.model_forward]  # perf-lint: allow string_build the cache's key, one a call as before the split
 	if _reach_cache.has(key):
 		return _reach_cache[key]
 	return _measure_reach(art, path, key, shipped_socket(art.model_path))
@@ -234,12 +235,14 @@ static func reach_of_part(art: AwWeaponVisual, path: String) -> float:
 ## True when [param model_path] is one of this addon's own models. None ships its own `socket_muzzle`
 ## (examples/aw_selftest_attach.gd), so [constant AwAttachmentSockets.SOCKETS] alone says where the part sits, or that the gun
 ## takes none. Any other model may bring its own socket and is loaded and asked.
+# hot-script: one prefix compare, once a pair
 static func shipped_socket(model_path: String) -> bool:
 	return model_path.begins_with(AwModelCache.ASSETS_BASE)
 
 
 ## Measures one pair and caches it. [param by_row] stands a bare node in for the gun: only the socket's place counts, and reading
 ## a gun's file inside a server tick was a hitch of up to a second.
+# hot-script: loads and measures a model once a pair, before the match; engine nodes only
 static func _measure_reach(art: AwWeaponVisual, path: String, key: String, by_row: bool) -> float:
 	var weapon: Node3D
 	if by_row:
@@ -266,17 +269,20 @@ static func _measure_reach(art: AwWeaponVisual, path: String, key: String, by_ro
 
 ## Measures every gun in the art table with every muzzle attachment in [param ids], so no pair is first met inside a tick.
 ## Returns how many pairs are cached. Guns placed by their own `muzzle_socket` never ask.
+# hot-script: runs once, before the match
 static func warm_muzzle_reach(ids: Array[StringName]) -> int:
 	var cached := 0
 	for id in ids:
-		var path := str(AwAttachmentArt.of(id).get("path", ""))
+		var entry := AwAttachmentArt.of(id)
+		var held: Variant = entry.get("path", "")  # perf-lint: allow dynamic_call once a part, before the match
+		var path := str(held)  # perf-lint: allow string_build once a part, before the match
 		if path == "":
 			continue
 		for art: AwWeaponVisual in AwWeaponArtTable.table().values():
 			if art.model_path == "" or art.muzzle_socket.is_finite():
 				continue
 			var _reach := reach_of_part(art, path)
-			cached += int(_reach_cache.has("%s|%s|%s" % [art.model_path, path, art.model_forward]))
+			cached += int(_reach_cache.has("%s|%s|%s" % [art.model_path, path, art.model_forward]))  # perf-lint: allow string_build once a pair, before the match
 	return cached
 
 
