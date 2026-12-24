@@ -18,8 +18,13 @@ var dot_per_metre := 0.0055
 var dot_min := 0.004
 ## The render layers the dot is on in first person: the world's, as the view model's own layer is drawn over everything by its own camera.
 var world_layers := 1
+## In first person the beam and dot go to the point under the crosshair while the barrel is this close to the camera's aim
+## (cosine of 25 degrees): a canted hip hold's own barrel ray crossed the aim a few metres out and ran up-left. Past it
+## (a reload, a lowered gun) the ray follows the barrel.
+var converge_cos := 0.906
 
 var _first_person := false
+var _camera: Camera3D = null
 var _beam: MeshInstance3D = null
 var _dot: MeshInstance3D = null
 var _query: PhysicsRayQueryParameters3D = null
@@ -50,9 +55,11 @@ func _enter_tree() -> void:
 	_space = null
 	var up := get_parent()
 	_first_person = false
+	_camera = null
 	while up != null:
 		if up is AwViewModel:
 			_first_person = true
+			_camera = up.get_parent() as Camera3D
 			break
 		up = up.get_parent()
 
@@ -75,13 +82,27 @@ func _process(_delta: float) -> void:
 		_space = get_world_3d().direct_space_state  # perf-lint: allow singleton_lookup once per entering the tree
 	var from := global_position
 	var forward := -global_basis.z.normalized()
-	_query.from = from
-	_query.to = from + forward * reach
+	# One ray: from the eye along the aim when the gun points that way, else from the emitter along the barrel.
+	var origin := from
+	var aim := forward
+	if _camera != null:
+		var look := -_camera.global_basis.z.normalized()
+		if forward.dot(look) > converge_cos:
+			origin = _camera.global_position
+			aim = look
+	_query.from = origin
+	_query.to = origin + aim * reach
 	var found := _space.intersect_ray(_query)
-	if found.is_empty():
-		place(from, forward, reach, Vector3.ZERO, false)
-	else:
-		place(from, forward, from.distance_to(found.position), found.normal, true)  # perf-lint: allow dynamic_call Dictionary reads of the ray's result, once a frame
+	var target := _query.to
+	var normal := Vector3.ZERO
+	var landed := not found.is_empty()
+	if landed:
+		target = found.position  # perf-lint: allow dynamic_call Dictionary reads of the ray's result, once a frame
+		normal = found.normal  # perf-lint: allow dynamic_call Dictionary reads of the ray's result, once a frame
+	place(from, from.direction_to(target), from.distance_to(target), normal, landed)
+	# A wall nearer the eye than the emitter: the dot is right, a beam back toward the eye is not.
+	if (target - from).dot(aim) <= 0.0:
+		_beam.visible = false
 
 
 ## Draws the beam from [param from] along [param forward] for [param distance] metres and, on a hit, the dot there facing [param normal].
