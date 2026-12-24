@@ -53,10 +53,11 @@ func _round_moves() -> bool:
 
 
 ## A watcher sees a far gun's reload: the gun dips and its magazine or round is in the hand, which only the gun's frame
-## does. A thinned body's magazine would else hang in mid-air. A deferred build is the frame's too: without it the hand
-## stays empty. A hidden gun waits until it is shown.
+## does. A thinned body's magazine would else hang in mid-air. A deferred build is the frame's too, and so is noticing a
+## late group's mount with nothing drawn yet: without them the hand stays empty. A hidden gun waits until it is shown.
 func _runs_stopped() -> bool:
-	return (_deferred or _reloading or _reload_blend > 0.0 or _mag != null) and is_visible_in_tree()
+	return (_deferred or (_late_wait and _weapon == null) or _reloading or _reload_blend > 0.0 or _mag != null) \
+			and is_visible_in_tree()
 
 
 ## A gun being stopped takes its state back from the library: a slot switched off would freeze a reload half way, or

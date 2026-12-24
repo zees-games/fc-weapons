@@ -2,10 +2,13 @@ extends RefCounted
 
 ## Thinned-build section: a gun whose model was left for a later frame ([member AwWorldModel.equip_budget_usec]) still
 ## gets it while a game has it stopped with `set_ticking(false)`, then stops again; else a far body has empty hands.
+## The same for a model that was missing because its addon group had not been mounted yet.
 
 const Person := preload("aw_selftest_world_mag.gd").Person
 ## Longest wait for a build; it takes one frame.
 const WAIT_MSEC := 2000
+## A model path nothing provides until [method _mount] does.
+const LATE_PATH := "res://assets/models/zz_late_thinned_probe.glb"
 
 var suite: Node
 
@@ -64,8 +67,65 @@ func _builds(own: bool, how: String) -> void:
 	person.add_child(held)
 	await _wait(held)
 	suite._check("%s, equipped outside the tree, it builds once back in" % how, _done(held))
+	await _late_builds(held, person, how)
 	person.queue_free()
 	await suite.get_tree().process_frame
+
+
+## A gun left with nothing while its addon group is on the way, stopped, draws it once the group is mounted.
+func _late_builds(held: AwWorldModel, person: Node3D, how: String) -> void:
+	await _pend(held, true)
+	held.equip(_late_art())
+	held.set_ticking(false)
+	await _mount(held)
+	suite._check("%s, stopped while its group is on the way, it draws once mounted and stops" % how, _done(held))
+
+	await _pend(held, false)
+	held.equip(_late_art())
+	await _mount(held)
+	suite._check("%s, equipped while stopped with its group on the way, it draws once mounted" % how, _done(held))
+
+	await _pend(held, false)
+	AwWorldModel._budget_frame = Engine.get_process_frames()
+	AwWorldModel._budget_spent = 10
+	held.equip(_late_art())
+	await _mount(held)
+	suite._check("%s, a build put off that found no model draws once mounted" % how, _done(held))
+
+	await _pend(held, false)
+	person.visible = false
+	held.equip(_late_art())
+	await _mount(held)
+	var waited := held._weapon == null
+	person.visible = true
+	await _wait(held)
+	suite._check("%s, mounted while hidden, it draws once shown" % how, waited and _done(held))
+	AwModelCache._scenes.erase(LATE_PATH)
+
+
+## Empties [param held], sets it running or stopped, and puts the group on the way.
+func _pend(held: AwWorldModel, ticking: bool) -> void:
+	held.clear()
+	held.set_ticking(ticking)
+	AwModelCache._scenes.erase(LATE_PATH)
+	ProjectSettings.set_setting(AwModelCache.LATE_PENDING, true)
+	await _frames(3)
+
+
+## Art under an id the table does not know: its own path is what the group brings.
+func _late_art() -> AwWeaponVisual:
+	var art: AwWeaponVisual = suite._dressed(&"rifle").duplicate()
+	art.id = &"zz_late_probe"
+	art.model_path = LATE_PATH
+	return art
+
+
+## Lets the gun look for the missing model, then mounts it.
+func _mount(held: AwWorldModel) -> void:
+	await _frames(3)
+	AwModelCache._scenes[LATE_PATH] = AwModelCache.scene(suite._dressed(&"rifle").model_path).value
+	ProjectSettings.set_setting(AwModelCache.LATE_PENDING, false)
+	await _wait(held)
 
 
 ## Equips [param id] with this frame's budget already spent, so the model is left for a later one.

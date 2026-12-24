@@ -133,8 +133,14 @@ func equip(art: AwWeaponVisual) -> GSResult:
 		_defer_build()
 		return GSResult.success(null)
 
+	return _build_noted(art)
+
+
+## Builds [param art]'s model, noting a miss for the late group's mount, which only the frame notices.
+func _build_noted(art: AwWeaponVisual) -> GSResult:
 	var built := _build_model(art)
 	_late_failed = not built.ok
+	_run_stopped()
 	return built
 
 
@@ -213,7 +219,7 @@ func _build_deferred() -> void:
 		_eject_local = Vector3.INF
 		_wall_from = Vector3.INF
 		_two_known = false
-	var _res := _build_model(_art)
+	var _res := _build_noted(_art)
 	if fitting != null:
 		set_fitting(fitting)
 
@@ -223,6 +229,7 @@ func clear() -> void:
 	_send_support(false)
 	_clear_models()
 	_deferred = false
+	_late_wait = false
 	_replace_kept = false
 	if _art != null and _art.changed.is_connected(_on_art_changed):
 		_art.changed.disconnect(_on_art_changed)

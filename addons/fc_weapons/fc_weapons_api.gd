@@ -188,7 +188,9 @@ extends RefCounted
 #     stowed, in gs-sim's GSSimViewHands where it is there; a subclass that overrides a hook keeps its script. Additive.
 # 94: AwViewModel.cycle_native, wall_native and their HOOKS, AwWallSlam.spring and packed: the weapon cycle, the wall push and
 #     a fed round's hand run in gs-sim where it is there; a subclass that overrides a hook keeps its script. Additive.
-const LEVEL := 94
+# 95: AwWorldModel guns stopped with set_ticking(false) still build a deferred or late model (their hands stayed empty).
+#     Behaviour only.
+const LEVEL := 95
 const OLDEST := 56
 
 ## Oldest addons this pack runs on: gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (older than GS_SIM_MIN keeps the spread tick in GDScript).
