@@ -257,5 +257,26 @@
         "author": "huddwink",
         "url": "https://freesound.org/s/239959/",
         "title": "Gun draw from a leather holster (Freesound 239959, CC0): handling cues pistol/, revolver/ cue_draw, cut by tools/make_handling_sounds.py"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/breath/breath_in.ogg"],
+        "licence": "CC0-1.0",
+        "author": "ValentinPetiteau",
+        "url": "https://freesound.org/s/569568/",
+        "title": "Breath in and out (Freesound, CC0; cut by tools/make_breath_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/breath/breath_out.ogg"],
+        "licence": "CC0-1.0",
+        "author": "ValentinPetiteau",
+        "url": "https://freesound.org/s/569568/",
+        "title": "Breath in and out (Freesound, CC0; cut by tools/make_breath_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/breath/breath_gasp.ogg"],
+        "licence": "CC0-1.0",
+        "author": "bertiehs",
+        "url": "https://freesound.org/s/271245/",
+        "title": "Gasp Male (Freesound, CC0; cut by tools/make_breath_sounds.py)"
     }
 ]

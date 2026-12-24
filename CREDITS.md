@@ -47,6 +47,8 @@ Each gun's own layered report (attack, body, outdoor tail, distant; two takes ea
 | `assets/sounds/handling/` revolver/ (cylinder clicks, dry) | Guy_Personface | CC0 1.0 | https://freesound.org/s/795318/ (Remington 1875 revolver cylinder) |
 | `assets/sounds/handling/` ar15/, bolt/, pump/ cue_dry | serøutōnin--deprivəd | CC0 1.0 | https://freesound.org/s/725402/ (Ruger 10/22 dry fire) |
 | `assets/sounds/handling/` pistol/, revolver/ cue_draw | huddwink | CC0 1.0 | https://freesound.org/s/239959/ (Gun draw from a leather holster) |
+| `assets/sounds/breath/` breath_in, breath_out (sniper's held breath, cut by `tools/make_breath_sounds.py`) | ValentinPetiteau | CC0 1.0 | https://freesound.org/s/569568/ (Sigh, man, breath in and out) |
+| `assets/sounds/breath/breath_gasp` | bertiehs | CC0 1.0 | https://freesound.org/s/271245/ (Gasp Male) |
 | `assets/grenade_sounds/frag_blast_*`, `sticky_blast_*` | EZduzziteh | CC0 1.0 | https://opengameart.org/content/explosions-4 |
 | `assets/grenade_sounds/flash_bang_0` | teeeece | CC0 1.0 | https://opengameart.org/content/flash-bang-sound |
 | `assets/grenade_sounds/smoke_hiss_*` (smoke grenade) | bart | CC0 1.0 | https://opengameart.org/content/steam-release-sounds |

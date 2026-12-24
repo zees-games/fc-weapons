@@ -177,7 +177,9 @@ extends RefCounted
 #     scope_body_relief is 0.13, so no scoped gun is drawn within 0.08 m of the eye. Additive.
 # 85: AwShotFx.play_eject takes `follow` (the port as it is when the case leaves), and AwViewModel / AwWorldModel.eject_follow()
 #     give it: a case leaves the gun where it is now, after a bolt or pump's wait too. Additive.
-const LEVEL := 85
+# 86: Aim sway and the sniper's held breath: AwSwayRules (fc_sway* / fc_breath* cvars), AwAimSway, `sway` on attachment
+#     rows and assets/sounds/breath/. Additive.
+const LEVEL := 86
 const OLDEST := 56
 
 ## Oldest addons this pack runs on: gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (older than GS_SIM_MIN keeps the spread tick in GDScript).

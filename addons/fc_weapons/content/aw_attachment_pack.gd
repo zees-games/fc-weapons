@@ -17,11 +17,11 @@ const ROWS := {
 	&"prism_3x": {"name": "3x Prism", "mount": &"optic", "aim": &"glass", "zoom": 0.33, "excludes": [&"sidearm"]},
 	&"scope_6x": {"name": "6x Scope", "mount": &"optic", "aim": &"scoped", "zoom": 0.17, "excludes": [&"sidearm"]},
 	&"suppressor": {"name": "Suppressor", "mount": &"muzzle", "scale": {"damage": 0.92, "recoil_pitch": 0.9}, "params": {"suppressed": true}},
-	&"compensator": {"name": "Compensator", "mount": &"muzzle", "scale": {"recoil_pitch": 0.75, "recoil_yaw": 0.8}},
-	&"vertical_grip": {"name": "Vertical Grip", "mount": &"underbarrel", "scale": {"recoil_pitch": 0.8}},
-	&"angled_grip": {"name": "Angled Grip", "mount": &"underbarrel", "scale": {"recoil_yaw": 0.7, "spread_moving": 0.85}},
-	&"laser": {"name": "Laser Sight", "mount": &"side", "beam": Vector3(0.018, 0.004, -0.0468), "scale": {"spread": 0.8, "spread_moving": 0.85}},
-	&"extended_mag": {"name": "Extended Magazine", "mount": &"magazine", "scale": {"magazine": 1.5, "reload_ticks": 1.15}},
+	&"compensator": {"sway": 0.9, "name": "Compensator", "mount": &"muzzle", "scale": {"recoil_pitch": 0.75, "recoil_yaw": 0.8}},
+	&"vertical_grip": {"sway": 0.65, "name": "Vertical Grip", "mount": &"underbarrel", "scale": {"recoil_pitch": 0.8}},
+	&"angled_grip": {"sway": 0.75, "name": "Angled Grip", "mount": &"underbarrel", "scale": {"recoil_yaw": 0.7, "spread_moving": 0.85}},
+	&"laser": {"sway": 0.85, "name": "Laser Sight", "mount": &"side", "beam": Vector3(0.018, 0.004, -0.0468), "scale": {"spread": 0.8, "spread_moving": 0.85}},
+	&"extended_mag": {"sway": 1.1, "name": "Extended Magazine", "mount": &"magazine", "scale": {"magazine": 1.5, "reload_ticks": 1.15}},
 	# Its damage cut is the sv_rocket_jump_damage_scale cvar, so [method attachments] sets it from the rules.
 	&"rocketjump": {"name": "Rocketjump", "mount": &"warhead", "params": {"rocketjump": true}},
 }
