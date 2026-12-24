@@ -14,8 +14,8 @@ const PARTS := {
 		["hood_side_r", "box", Vector3(0.006, 0.035, 0.046), Vector3(0.0175, 0.0345, -0.004), "metal"],
 		["turret_top", "tube", Vector3(0.0050, 0.008, 0), Vector3(0, 0.0575, -0.006), "nickel", Vector3(90, 0, 0)],
 		["turret_side", "tube", Vector3(0.0050, 0.008, 0), Vector3(0.0235, 0.0345, -0.006), "nickel", Vector3(0, 0, 90)],
-		["red_dot_glass", "tube", Vector3(0.0139, 0.0016, 0), Vector3(0, 0.0345, -0.0275), "glass"],
-		["reticle", "tube", Vector3(0.0011, 0.0006, 0), Vector3(0, 0.0345, -0.0287), "reticle"],
+		["red_dot_glass", "tube", Vector3(0.0139, 0.0016, 0), Vector3(0, 0.0345, 0.0165), "glass"],
+		["reticle", "tube", Vector3(0.0011, 0.0006, 0), Vector3(0, 0.0345, 0.0153), "reticle"],
 	],
 	"holo": [
 		["rail", "box", Vector3(0.040, 0.007, 0.072), Vector3(0, 0.0035, 0), "nickel"],
@@ -32,9 +32,9 @@ const PARTS := {
 		["rear_bottom", "box", Vector3(0.036, 0.0085, 0.021), Vector3(0, 0.02025, 0.0195), "metal"],
 		["emitter", "box", Vector3(0.018, 0.005, 0.012), Vector3(0, 0.0565, 0.020), "dark"],
 		["dial", "tube", Vector3(0.0045, 0.005, 0), Vector3(0.0215, 0.036, 0.020), "dark", Vector3(0, 0, 90)],
-		["holo_glass", "box", Vector3(0.030, 0.0255, 0.0016), Vector3(0, 0.0365, -0.0275), "glass"],
-		["reticle", "tube", Vector3(0.0013, 0.0006, 0), Vector3(0, 0.0365, -0.0286), "reticle"],
-		["reticle_ring", "ring", Vector3(0.0085, 0.0006, 0.0077), Vector3(0, 0.0365, -0.0286), "reticle"],
+		["holo_glass", "box", Vector3(0.0252, 0.0242, 0.0016), Vector3(0, 0.0365, 0.0265), "glass"],
+		["reticle", "tube", Vector3(0.0013, 0.0006, 0), Vector3(0, 0.0365, 0.0254), "reticle"],
+		["reticle_ring", "ring", Vector3(0.0085, 0.0006, 0.0077), Vector3(0, 0.0365, 0.0254), "reticle"],
 	],
 	"prism_3x": [
 		["rail", "box", Vector3(0.038, 0.008, 0.070), Vector3(0, 0.004, 0), "nickel"],

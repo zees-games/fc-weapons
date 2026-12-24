@@ -47,6 +47,8 @@ static func apply(weapon: Node3D, fitting: GSWeaponFitting, forward: Vector3, be
 			part.scale = AwAttachmentSockets.magazine_scale(weapon.scene_file_path)
 		out.parts.append(part)
 		light_reticles(part)
+		if entry.get("aim", &"") == &"glass":
+			clear_lenses(part)
 		tone_to_gun(part)
 		if entry.has("beam"):
 			part.add_child(Laser.make(entry["beam"]))
@@ -127,6 +129,40 @@ static func light_reticles(part: Node3D) -> int:
 	return lit
 
 
+## The faint blue of a sight's window. Unshaded: as glossy glass it mirrored a bright sky into a solid cyan pane when aimed.
+const LENS_TINT := Color(0.45, 0.7, 0.8, 0.16)
+
+static var _lens: StandardMaterial3D
+
+
+## The one window material a see-through sight's glass draws with (named `lens_clear`: "glass" would make the view finish gloss it).
+static func lens_material() -> StandardMaterial3D:
+	if _lens == null:
+		var m := StandardMaterial3D.new()
+		m.resource_name = "lens_clear"
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = LENS_TINT
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.disable_receive_shadows = true
+		_lens = m
+	return _lens
+
+
+## Gives every glass surface of [param part] the clear window, the same at the hip and aimed. Returns how many it set.
+static func clear_lenses(part: Node3D) -> int:
+	var done := 0
+	for node in part.get_children():
+		var mesh := node as MeshInstance3D
+		if mesh == null or mesh.mesh == null:
+			continue
+		for s in mesh.mesh.get_surface_count():
+			var mat := mesh.get_active_material(s)
+			if mat != null and mat.resource_name.to_lower().contains("glass"):
+				mesh.set_surface_override_material(s, lens_material())
+				done += 1
+	return done
+
+
 ## How much of its albedo a fitted attachment keeps before the view finish lifts it: the lift (1.4) is tuned for the guns' dark
 ## paint, and on the attachments' own light greys it made every optic and suppressor a pale block against the receiver, a
 ## holo's side plates floating above its dark base.
@@ -159,7 +195,7 @@ static func tone_to_gun(part: Node3D) -> int:
 			if mat == null or mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
 				continue
 			var n := mat.resource_name.to_lower()
-			if n.contains("glass") or n.begins_with("reticle") or n.begins_with("bore"):
+			if n.contains("glass") or n.begins_with("lens") or n.begins_with("reticle") or n.begins_with("bore"):
 				continue
 			var key := mat.get_instance_id()
 			if not _toned.has(key):

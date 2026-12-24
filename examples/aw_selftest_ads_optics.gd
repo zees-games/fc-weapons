@@ -371,7 +371,7 @@ static func opaque_lens(view: AwViewModel) -> String:
 		for mi: MeshInstance3D in part.find_children("*", "MeshInstance3D", true, false):
 			for s in mi.mesh.get_surface_count():
 				var mat := mi.get_active_material(s) as BaseMaterial3D
-				if mat == null or not mat.resource_name.to_lower().contains("glass"):
+				if mat == null or not (mat.resource_name.to_lower().contains("glass") or mat.resource_name.begins_with("lens")):
 					continue
 				if mat.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED or mat.albedo_color.a > LENS_ALPHA:
 					return "%s alpha %.2f" % [mat.resource_name, mat.albedo_color.a]
