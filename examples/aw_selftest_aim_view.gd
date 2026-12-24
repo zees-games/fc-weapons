@@ -1,0 +1,195 @@
+extends Node
+
+## Bare guns aimed over their irons, measured from the eye through the hands lens: how much of the lower view the gun and hands take, how near
+## the eye its closest part is, whether the view over the sight line is open, and how far the muzzle flash reaches over the sights.
+## Run: godot --headless --path . res://examples/aw_selftest_aim_view.tscn
+
+const Optics := preload("res://examples/aw_selftest_ads_optics.gd")
+const Centre := preload("res://examples/aw_selftest_centre.gd")
+
+## The guns players aimed into their own stock, hands or flash.
+const GUNS: Array[StringName] = [&"rifle", &"carbine", &"burst_rifle", &"lmg", &"smg", &"shotgun", &"revolver", &"derringer", &"launcher"]
+## No part of an aimed gun is nearer the eye than this, metres: what is nearer is stock, a blur across the lower view.
+const NEAREST := 0.2
+## The widest the gun may be from the row below the sights to the bottom of the view, degrees (the view is 80 wide).
+const WIDE_MAX := 10.0
+const LOW_ROWS: Array[float] = [-3.0, -4.0, -6.0, -8.0, -10.0, -14.0, -18.0, -22.0, -25.0]
+## Over the sight line, where the target stands: the gun and hands may take this much of a row 20 degrees wide.
+const OVER_MAX := 3.0
+const OVER_ROWS: Array[float] = [1.0, 2.0, 4.0, 6.0]
+## The hands stay off the rows right under the sights, degrees.
+const HANDS_MAX := 3.0
+const HAND_ROWS: Array[float] = [-1.0, -2.0, -3.0, -4.0]
+## The aimed flash: its top edge over the sight line and its reach from the muzzle, degrees.
+const FLASH_OVER := 0.8
+const FLASH_REACH := 3.0
+const SHOTS := 8
+## Ray spacing and half width of a row, degrees.
+const STEP := 0.25
+const HALF := 25.0
+const OVER_HALF := 10.0
+
+var _checks := 0
+var _failures := 0
+var _tris: Array[TriangleMesh] = []
+var _to_mesh: Array[Transform3D] = []
+var _is_arm: Array[bool] = []
+
+
+func _ready() -> void:
+	print("fc-weapons aimed view self-test")
+	seed(1)
+	AwWeaponPose.breathing = false
+	AwAttachmentPack.register_art()
+	var rows := AwWeaponArt.weapon_rows("")
+	var camera := Camera3D.new()
+	camera.fov = 75.0
+	add_child(camera)
+	for id: StringName in GUNS:
+		var art := AwWeaponVisual.make(id)
+		AwArtDress.apply(art, rows[id])
+		var view := AwViewModel.new()
+		view.show_arms = true
+		view.ads_rules = AwAdsRules.new()
+		camera.add_child(view)
+		view.equip(art)
+		var hip_flash := view.flash_scale()
+		view.aim(true)
+		for _i in 90:
+			view.advance(0.02)
+		await get_tree().process_frame
+		_check("%s: a hip shot keeps its full flash" % id, is_equal_approx(hip_flash, 1.0))
+		_gather(view)
+		_check_gun(id)
+		_check_flash(id, view)
+		view.free()
+	print("%d checks, %d failed" % [_checks, _failures])
+	print("RESULT: %s" % ("PASS" if _failures == 0 else "FAIL"))
+	get_tree().quit(0 if _failures == 0 else 1)
+
+
+func _check(label: String, ok: bool) -> void:
+	_checks += 1
+	if not ok:
+		_failures += 1
+	print("  %s %s" % ["ok  " if ok else "FAIL", label])
+
+
+func _check_gun(id: StringName) -> void:
+	var near := INF
+	var wide := 0.0
+	var wide_at := 0.0
+	for y: float in LOW_ROWS:
+		var row := _row(y, HALF)
+		if row.x > wide:
+			wide = row.x
+			wide_at = y
+		near = minf(near, row.z)
+	var over := 0.0
+	for y: float in OVER_ROWS:
+		var row := _row(y, OVER_HALF)
+		over = maxf(over, row.x + row.y)
+	var hands := 0.0
+	for y: float in HAND_ROWS:
+		hands = maxf(hands, _row(y, HALF).y)
+	_check("%s: nothing of the gun is nearer the eye than %.2f m (%.3f)" % [id, NEAREST, near], near >= NEAREST)
+	_check("%s: the gun takes at most %.1f degrees of any row under the sights (%.2f at %.0f)" % [id, WIDE_MAX, wide, wide_at], wide <= WIDE_MAX)
+	_check("%s: the view over the sight line is open (%.2f of 20 degrees taken, %.1f allowed)" % [id, over, OVER_MAX], over <= OVER_MAX)
+	_check("%s: the hands stay off the sights (%.2f degrees, %.1f allowed)" % [id, hands, HANDS_MAX], hands <= HANDS_MAX)
+
+
+## Fires at full aim and measures the flash core and petals from the eye; the pack flash is drawn at the same scale.
+func _check_flash(id: StringName, view: AwViewModel) -> void:
+	var fx := AwShotFx.new()
+	add_child(fx)
+	fx.binbun_flash = false  # without a display the pack flash draws nothing and the core and petals are skipped with it
+	fx.first_person_flash_scale = view.flash_scale()
+	var muzzle := view.muzzle_transform()
+	var eye := view.global_transform.affine_inverse()
+	var at := _angles(eye * muzzle.origin)
+	var kind := AwWeaponSound.class_for(id, GSWeaponOutcome.KIND_SPAWN if id == &"launcher" else GSWeaponOutcome.KIND_SHOT)
+	var top := -INF
+	var reach := 0.0
+	var parts := 0
+	for _shot in SHOTS:
+		fx.stop_flashes()
+		fx._flash(muzzle, 1.0, kind, id, true)
+		for entry: Dictionary in fx._live:
+			var node := AwShotFx._node_of(entry) as MeshInstance3D
+			if node == null or not (entry["kind"] in [&"flash", &"petal"]):
+				continue
+			parts += 1
+			var box := node.get_aabb()
+			for c in 8:
+				var a := _angles(eye * (node.global_transform * box.get_endpoint(c)))
+				top = maxf(top, a.y)
+				reach = maxf(reach, a.distance_to(at))
+	fx.free()
+	_check("%s: the aimed flash stays under the sights (top %.2f degrees, %.1f allowed)" % [id, top, FLASH_OVER], parts > 0 and top <= FLASH_OVER)
+	_check("%s: the aimed flash is small (%.2f degrees from the muzzle, %.1f allowed)" % [id, reach, FLASH_REACH], parts > 0 and reach <= FLASH_REACH)
+
+
+static func _angles(p: Vector3) -> Vector2:
+	return Vector2(rad_to_deg(atan2(p.x, -p.z)), rad_to_deg(atan2(p.y, -p.z)))
+
+
+## The view's opaque triangles in view space, gun and hands apart.
+func _gather(view: AwViewModel) -> void:
+	_tris.clear()
+	_to_mesh.clear()
+	_is_arm.clear()
+	for mi: MeshInstance3D in view._holder.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or not mi.is_visible_in_tree() or (view._arms != null and view._arms.is_ancestor_of(mi)):
+			continue
+		for s in mi.mesh.get_surface_count():
+			var mat := mi.get_active_material(s)
+			if Optics._is_reticle(mat) or (mat is BaseMaterial3D and (mat as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED):
+				continue
+			_keep(Optics._surface_triangles(mi.mesh, s), Optics._to_view(view, mi), false)
+	if view._arms == null:
+		return
+	var inv_view := view.global_transform.affine_inverse()
+	for mi: MeshInstance3D in view._arms.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		var skeleton := mi.get_node_or_null(mi.skeleton) as Skeleton3D if mi.get_skin_reference() != null else null
+		var tm := Centre.skinned_triangles(mi, skeleton) if skeleton != null else mi.mesh.generate_triangle_mesh()
+		_keep(tm, inv_view * (skeleton.global_transform if skeleton != null else mi.global_transform), true)
+
+
+func _keep(tm: TriangleMesh, xf: Transform3D, arm: bool) -> void:
+	if tm != null:
+		_tris.append(tm)
+		_to_mesh.append(xf.affine_inverse())
+		_is_arm.append(arm)
+
+
+## One row of the view at [param y] degrees, [param half] to each side: the degrees where the gun is what the eye meets first, the same
+## for the hands, and the gun's least depth in metres.
+func _row(y: float, half: float) -> Vector3:
+	var gun := 0
+	var arm := 0
+	var near := INF
+	for x in range(-int(half / STEP), int(half / STEP) + 1):
+		var dir := Vector3(tan(deg_to_rad(x * STEP)), tan(deg_to_rad(y)), -1.0)
+		var best := INF
+		var who := -1
+		for j in _tris.size():
+			var inv := _to_mesh[j]
+			var from := inv * (dir * 0.01)
+			var way := inv.basis * dir
+			var hit := _tris[j].intersect_ray(from, way.normalized())
+			if not hit.is_empty():
+				# dir has unit depth, so the ray's length in `way` is the depth.
+				var depth := 0.01 + from.distance_to(hit["position"]) / way.length()
+				if depth < best:
+					best = depth
+					who = j
+		if who < 0:
+			continue
+		if _is_arm[who]:
+			arm += 1
+		else:
+			gun += 1
+			near = minf(near, best)
+	return Vector3(gun * STEP, arm * STEP, near)

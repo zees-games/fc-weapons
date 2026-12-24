@@ -440,9 +440,17 @@ func is_aim_held() -> bool:
 	return _aim_held
 
 
-## How big a muzzle flash is drawn: 1 at the hip, the scope's own zoom through a scope, which cancels the magnification.
+## The flash's size at full aim over bare sights: the muzzle is a few degrees under the sight line, and a hip flash there hides the target.
+const AIMED_FLASH := 0.3
+
+
+## How big a muzzle flash is drawn: 1 at the hip, [constant AIMED_FLASH] over the sights, the scope's own zoom through a scope,
+## which cancels the magnification.
+# hot-script: a scalar lerp read once per shot when its flash is drawn, never per frame
 func flash_scale() -> float:
-	return clampf(aim_fov_scale(), 0.1, 1.0) if is_scoped() else 1.0
+	if is_scoped():
+		return clampf(aim_fov_scale(), 0.1, 1.0)
+	return lerpf(1.0, AIMED_FLASH, _ease(clampf(_aim_fraction, 0.0, 1.0)))
 
 
 func _advance_aim(delta: float) -> void:
@@ -545,6 +553,8 @@ func _fit_sight_line(art: AwWeaponVisual) -> void:
 	_ring_fade = -1.0
 	_rear_rings = Describe.find_rear_rings(_weapon)
 	_ads_stock = AdsStock.split(_weapon, art.ads_cut)
+	if _reveal and _ads_stock != null:
+		_reveal_caps(_weapon)
 	var camera := get_parent() as Camera3D
 	var near := (camera.near if camera != null else 0.05) + NEAR_MARGIN
 	var dot := ads_rules.sight_dot_for(art.id) if ads_rules != null else float(AwAdsRules.SPECS["sight_dot"]["default"])

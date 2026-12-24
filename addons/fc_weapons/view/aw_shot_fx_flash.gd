@@ -49,7 +49,7 @@ var catalogue: GSWeaponCatalogue = null
 ## Multiplier on every flash's size, on top of the weapon class's own ([constant FLASH]).
 @export_range(0.0, 3.0, 0.05) var flash_scale: float = 1.0
 
-## Size of a first-person flash on top of everything else; the rig sets it below 1 while the view is scoped, because the zoom magnifies the flash with the world.
+## Size of a first-person flash on top of everything else; the rig sets it below 1 while the view is aimed: a scope magnifies the flash with the world, and over bare sights a full flash hides the target.
 var first_person_flash_scale: float = 1.0
 
 ## The gun firing has a suppressor on: its flash is the suppressed class's, whatever its own. Set before every shot by whoever draws it.
@@ -139,7 +139,7 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 	# Aimed down sights the muzzle is half a metre from the eye and the flash ignores depth: past ~10 cm it
 	# was an opaque orange sheet over the whole sight picture (video 2026-11).
 	if first_person:
-		across = minf(across, 0.12 if weapon_class == AwWeaponSound.SNIPER else float(profile.get("fp_across", 0.1)))
+		across = minf(across, 0.12 if weapon_class == AwWeaponSound.SNIPER else float(profile.get("fp_across", 0.1))) * first_person_flash_scale
 		node.global_position += forward * float(profile.get("fp_ahead", 0.0))
 	node.scale = Vector3.ONE * across
 
@@ -153,14 +153,14 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 		var petal := _mesh(_quad_mesh(), _petal_mat(first_person))
 		var length := 0.16 * size * float(profile["length"]) * randf_range(0.85, 1.2)
 		if first_person:
-			length = minf(length, 0.45 if weapon_class == AwWeaponSound.SNIPER else 0.2)
+			length = minf(length, 0.45 if weapon_class == AwWeaponSound.SNIPER else 0.2) * first_person_flash_scale
 		if not first_person:
 			length = minf(length, 0.22 if weapon_class == AwWeaponSound.SNIPER else 0.14)
 		var width := 0.05 * size
 		# The length cap alone leaves a launcher's four petals 14 cm wide half a metre from the eye, a disc a quarter of the
 		# screen over its sight. A shotgun's 8 cm is the widest that still reads as streaks.
 		if first_person:
-			width = minf(width, FIRST_PERSON_PETAL_WIDE)
+			width = minf(width, FIRST_PERSON_PETAL_WIDE) * first_person_flash_scale
 		var x := forward.cross(Vector3.UP if absf(forward.dot(Vector3.UP)) < 0.98 else Vector3.RIGHT).normalized()
 		x = x.rotated(forward, turn)
 		# The quad lies in its X/Y plane: Y along the barrel, X across it.
@@ -214,8 +214,8 @@ func _fan_petals(petals: Array[MeshInstance3D], muzzle: Transform3D, forward: Ve
 	for i in count:
 		var radial := side.rotated(forward, spin + TAU * float(i) / float(count))
 		var along := (forward * cos(out) + radial * sin(out)).normalized()
-		var length := minf(0.16 * size * float(profile["length"]) * randf_range(0.75, 1.15), float(profile.get("fp_length", 0.2)))
-		var width := minf(0.04 * size, FIRST_PERSON_PETAL_WIDE)
+		var length := minf(0.16 * size * float(profile["length"]) * randf_range(0.75, 1.15), float(profile.get("fp_length", 0.2))) * first_person_flash_scale
+		var width := minf(0.04 * size, FIRST_PERSON_PETAL_WIDE) * first_person_flash_scale
 		var across := along.cross(forward).normalized()
 		var petal := _mesh(_quad_mesh(), _petal_mat(true))
 		petal.global_transform = Transform3D(Basis(across * width, along * length, across.cross(along)),

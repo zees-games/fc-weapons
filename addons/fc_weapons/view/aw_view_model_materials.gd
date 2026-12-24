@@ -196,6 +196,19 @@ func _add_reveal_pass(base: BaseMaterial3D) -> void:
 	_reveal_passes[base] = hidden
 	base.next_pass = hidden if _reveal_on else null
 
+## Gives the ends closed by the aim's cut, made after the gun was dressed, the hidden-part pass of the gun's other surfaces.
+# hot-script: runs once when a gun is dressed on the web, never per frame.
+func _reveal_caps(root: Node) -> void:
+	for mesh in HandReach.meshes(root):
+		for surface in (mesh.mesh.get_surface_count() if mesh.mesh != null else 0):
+			var cap := mesh.mesh.surface_get_material(surface) as BaseMaterial3D
+			if cap == null or cap.resource_name != "ads_cap" or mesh.get_surface_override_material(surface) != null:
+				continue
+			if not _reveal_passes.has(cap):
+				_add_reveal_pass(cap)
+			mesh.set_surface_override_material(surface, cap)
+
+
 ## Turns the hidden-part pass on or off. Only while the drawn gun is in the world, as the wall-free pass:
 ## it also draws the gun over the hands.
 static func _set_reveal(on: bool) -> void:

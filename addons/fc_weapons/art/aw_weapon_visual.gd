@@ -68,7 +68,7 @@ static var _dress_script: Script = null
 ## empty keeps the single [member aim_zoom]. The aim key `zoom_cycle` steps through them ([method AwViewModel.cycle_zoom]).
 @export var aim_zoom_levels: Array = []
 ## Where the stock is cut off the body mesh so the aim can fade it out ({"node": mesh name, "z": model metres behind which a
-## triangle is stock}); empty leaves the gun whole. See [AwAdsStock].
+## triangle is stock, "also": more mesh names cut there, "grip": [y, z] kept whole below y and ahead of z, "bore": depth of the closed end}); empty leaves the gun whole. See [AwAdsStock].
 @export var ads_cut: Dictionary = {}
 
 ## Whether full aim looks through a scope: the model is hidden and the game draws a scope

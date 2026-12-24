@@ -1,14 +1,20 @@
 extends RefCounted
 ## Splits a gun's stock off its body mesh so the aim can fade it out: a one-piece stock and receiver fills the lower view at the sights, and the eye cannot
 ## move back past it. The split shares vertices and deals triangles into two index lists, so the hip draws what the one mesh did. Further keys: `clip` cuts
-## crossing triangles on the plane and closes the front end as a tube (steel rim, dark bore); `past` lets the aimed eye stand where the faded part was.
+## crossing triangles on the plane and closes the front end as a tube (steel rim, dark bore); `past` lets the aimed eye stand where the faded part was;
+## `also` names further meshes cut on the same plane, whose stock hangs under the first and fades with it; `grip` is [y, z]: what lies below that
+## height and ahead of that z stays whole in the hand, and the closed end covers only what is above it; `bore` is the closed end's depth
+## (0.12), less where the gun narrows ahead of the cut and the tube would come out through its side.
 
 const NODE_NAME := "ads_stock"
-## The closed end's rings from the outline inward: share of the outline's radius, depth into the tube (model metres), colour.
+## The closed end's rings from the outline inward: share of the outline's radius, depth into the tube (share of its bore), colour.
 const CAP_RINGS: Array[Array] = [
 	[1.0, 0.0, Color(0.42, 0.42, 0.43)], [0.86, 0.0, Color(0.42, 0.42, 0.43)],
-	[0.84, 0.004, Color(0.3, 0.3, 0.31)], [0.8, 0.12, Color(0.07, 0.07, 0.075)],
+	[0.84, 0.0333, Color(0.3, 0.3, 0.31)], [0.8, 1.0, Color(0.07, 0.07, 0.075)],
 ]
+
+## The tube's depth (model metres) for a cut that names none.
+const BORE := 0.12
 
 ## The split meshes by source mesh and cut, so a second view of the same gun does not walk its triangles again.
 static var _cache: Dictionary = {}
@@ -23,14 +29,44 @@ static func split(root: Node, cut: Dictionary) -> MeshInstance3D:
 	var made := root.find_child(NODE_NAME, true, false) as MeshInstance3D
 	if made != null:
 		return made
-	var src := root.find_child(String(cut.get("node", "body")), true, false) as MeshInstance3D
+	var stock := _split_one(root, String(cut.get("node", "body")), cut)
+	if stock == null:
+		return null
+	for other: String in cut.get("also", []):
+		var part := _split_one(root, other, cut)
+		if part != null:
+			var src := part.get_parent() as MeshInstance3D
+			var under := _under(root, stock).affine_inverse() * _under(root, src)
+			src.remove_child(part)
+			part.name = NODE_NAME + "_" + other
+			stock.add_child(part)
+			part.transform = under
+	return stock
+
+
+## [param node]'s transform in [param root]'s space; neither need be in the tree.
+static func _under(root: Node, node: Node3D) -> Transform3D:
+	var xf := node.transform
+	var up := node.get_parent()
+	while up != null and up != root:
+		if up is Node3D:
+			xf = (up as Node3D).transform * xf
+		up = up.get_parent()
+	return xf
+
+
+## The stock of the one mesh [param node_name], made as its child; null when nothing of it lies behind the plane.
+static func _split_one(root: Node, node_name: String, cut: Dictionary) -> MeshInstance3D:
+	var src := root.find_child(node_name, true, false) as MeshInstance3D
 	if src == null or src.mesh == null:
 		return null
 	var z := float(cut.get("z", 0.0))
 	var clip := bool(cut.get("clip", false))
-	var key := "%d:%s:%s" % [src.mesh.get_instance_id(), z, clip]
+	var grip: Array = cut.get("grip", [-INF, -INF])
+	var bore := float(cut.get("bore", BORE))
+	var key := "%d:%s:%s:%s:%s" % [src.mesh.get_instance_id(), z, clip, grip, bore]
 	if not _cache.has(key):
-		_cache[key] = _deal(src.mesh, z, clip)
+		_cache[key] = _deal(src.mesh, z, clip, float(grip[0]), float(grip[1]), bore)
 	var pair: Array = _cache[key]
 	if pair[1] == null:
 		return null
@@ -54,8 +90,9 @@ static func aimed_back(back: Vector3, cut: Dictionary) -> Vector3:
 	return Vector3(back.x, back.y, minf(back.z, float(cut.get("z", 0.0)))) if cut.has("past") else back
 
 
-## [front mesh, stock mesh] of [param mesh]; the stock is null when no triangle lies behind [param z].
-static func _deal(mesh: Mesh, z: float, clip: bool) -> Array:
+## [front mesh, stock mesh] of [param mesh]; the stock is null when no triangle lies behind [param z]. What is below [param grip_y] and ahead of
+## [param grip_z] stays on the front.
+static func _deal(mesh: Mesh, z: float, clip: bool, grip_y: float, grip_z: float, bore: float) -> Array:
 	var front := ArrayMesh.new()
 	var back := ArrayMesh.new()
 	var any_back := false
@@ -74,16 +111,21 @@ static func _deal(mesh: Mesh, z: float, clip: bool) -> Array:
 		var keep := PackedInt32Array()
 		var cut := PackedInt32Array()
 		for t in range(0, index.size() - 2, 3):
-			var centre := (verts[index[t]].z + verts[index[t + 1]].z + verts[index[t + 2]].z) / 3.0
-			var into := cut if centre > z else keep
+			var centre := (verts[index[t]] + verts[index[t + 1]] + verts[index[t + 2]]) / 3.0
+			var held := centre.y < grip_y and centre.z < grip_z
+			var into := cut if centre.z > z and not held else keep
 			into.append(index[t])
 			into.append(index[t + 1])
 			into.append(index[t + 2])
 		any_back = any_back or not cut.is_empty()
 		_add_surface(front, mesh, s, arrays, keep)
 		_add_surface(back, mesh, s, arrays, cut)
-	if any_back and rim.size() > 2:
-		_add_cap(front, rim, z)
+	var open := PackedVector2Array()
+	for p in rim:
+		if p.y >= grip_y:
+			open.append(p)
+	if any_back and open.size() > 2:
+		_add_cap(front, open, z, bore)
 	return [front, back if any_back else null]
 
 
@@ -136,20 +178,29 @@ static func _clip(arrays: Array, index: PackedInt32Array, z: float, rim: PackedV
 	return out
 
 
-## Closes the cut end over the outline of [param rim], as the front mesh's last surface: a rim and the bore inside it.
-static func _add_cap(front: ArrayMesh, rim: PackedVector2Array, z: float) -> void:
+## Closes the cut end over the outline of [param rim], as the front mesh's last surface: a rim and the bore inside it. The bore is as wide on
+## one side as on the other, so a knob on one side of the outline does not push the tube out through the wall ahead of it.
+static func _add_cap(front: ArrayMesh, rim: PackedVector2Array, z: float, bore: float) -> void:
 	var hull := Geometry2D.convex_hull(rim)
 	var sides := hull.size() - 1
 	var middle := Vector2.ZERO
 	for k in sides:
 		middle += hull[k] / sides
+	var least := INF
+	var most := -INF
+	for p in hull:
+		least = minf(least, p.x)
+		most = maxf(most, p.x)
+	var half := minf(-least, most) if least < 0.0 and most > 0.0 else INF
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colours := PackedColorArray()
 	for ring: Array in CAP_RINGS:
 		for k in sides:
 			var p := middle.lerp(hull[k], float(ring[0]))
-			points.append(Vector3(p.x, p.y, z - float(ring[1])))
+			var depth := float(ring[1]) * bore
+			var x := clampf(p.x, -half * float(ring[0]), half * float(ring[0])) if depth > 0.0 else p.x
+			points.append(Vector3(x, p.y, z - depth))
 			normals.append(Vector3.BACK)
 			colours.append(ring[2])
 	var index := PackedInt32Array()

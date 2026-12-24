@@ -280,7 +280,7 @@ func _fade_ads_stock(f: float) -> void:
 	var clear := smoothstep(ADS_STOCK_FADE_FROM, ADS_STOCK_GONE_AT, f)
 	if is_instance_valid(_ads_stock):
 		_ads_stock.visible = clear < 1.0
-		_ads_stock.transparency = clear
+		_set_clear(_ads_stock, clear)
 	for plug in _sight_plugs:
 		if is_instance_valid(plug):
 			plug.visible = clear < 1.0
