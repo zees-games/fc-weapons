@@ -14,6 +14,8 @@ const GSWeaponApi := preload("res://addons/gs_weapon/gs_weapon_api.gd")
 ## Layers the wall probe stops on beyond the shot mask: set it to what stops the carrier (clip brushes and fences a shot passes), so the gun lowers at them.
 @export_flags_3d_physics var wall_extra_mask: int = 0:
 	set(v):
+		if v != wall_extra_mask and arsenal != null:
+			arsenal._bump_revision()  # what holds a copy of the arsenal holds this mask too
 		wall_extra_mask = v
 		if _view != null and _fx != null:
 			_view.wall_mask = _fx.collision_mask | v
