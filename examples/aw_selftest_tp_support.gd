@@ -11,6 +11,9 @@ const FRAMES := 60
 ## The support palm is this near the drawn mesh itself: REACH only holds the hand to the point it was
 ## sent, and a written point in the hollow of a frame passes it with the hand in mid-air (the minigun, 7 cm).
 const ON_GUN := 0.04
+## The guns whose third-person pistol grip is held to the right palm (`world_offset` rows). Thrown items and the knife are
+## not in it yet: their grip palm still reads 4.4-5.2 cm off.
+const GRIPPED: Array[StringName] = [&"shotgun", &"sniper", &"lmg", &"pistol", &"revolver", &"derringer"]
 ## Sidearms are held two-handed in third person: a one-handed pistol reads as a stray hand off the gun.
 const TWO_HANDED := [&"pistol", &"machine_pistol"]
 
@@ -18,6 +21,8 @@ var _checks := 0
 var _failures := 0
 ## The last measure's left palm to the nearest drawn triangle of the gun.
 var _palm_gap := 0.0
+## The last measure's right (grip) palm to the nearest drawn triangle of the gun.
+var _grip_gap := 0.0
 
 
 func _ready() -> void:
@@ -28,12 +33,15 @@ func _ready() -> void:
 	var seen := 0
 	var held_seen := 0
 	var off_gun := {}
+	var off_grip := {}
 	for id: StringName in ids:
 		var got: Vector2 = await _measure(id)
 		if got.x >= 0.0:
 			held_seen += 1
 			if _palm_gap > ON_GUN:
 				off_gun[id] = snappedf(_palm_gap, 0.001)
+			if GRIPPED.has(id) and _grip_gap > ON_GUN:
+				off_grip[id] = snappedf(_grip_gap, 0.001)
 		if TWO_HANDED.has(id):
 			# Dressed as the game dresses a sidearm (AwPackSource: the pistol base, then the row), not the rifle base _measure uses.
 			var real := AwWeaponArtTable.pistol()
@@ -47,6 +55,8 @@ func _ready() -> void:
 		_check("%s: the hand is within %.0f cm of the written fore-end (%.0f cm back)" % [id, CHOKE * 100.0, got.y * 100.0], got.y <= CHOKE)
 	_check("the support palm on each of the %d guns is within %.0f cm of the gun's mesh (off: %s)" % [held_seen, ON_GUN * 100.0, off_gun],
 		held_seen > 10 and off_gun.is_empty())
+	_check("the grip palm on the long guns and sidearms %s is within %.0f cm of the gun's mesh (off: %s)" % [GRIPPED, ON_GUN * 100.0, off_grip],
+		off_grip.is_empty())
 	_check("some weapons were measured (%d)" % seen, seen > 10)
 	print("")
 	print("%d checks, %d failed" % [_checks, _failures])
@@ -91,6 +101,7 @@ func _measure(id: StringName) -> Vector2:
 			result = Vector2(at.distance_to(fig.support_point), fig.support_point.distance_to(held._support_world()))
 			var tris := _triangles(held._weapon)
 			_palm_gap = _gap(tris, at)
+			_grip_gap = _gap(tris, _palm(sk, "Middle1.R"))
 	fig.free()
 	return result
 
