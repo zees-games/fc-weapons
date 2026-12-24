@@ -10,6 +10,10 @@ extends "res://addons/gs_weapon/view/gs_weapon_scope_overlay.gd"
 var _own_style: Dictionary = {}
 ## The hash of the style last taken from a view; the same style is not put back and taken again.
 var _own_style_hash := {}.hash()
+## The view and the style object of the last full [method follow]: while the scope stays down and both are the same objects,
+## only [member mode] is taken (the HUD reads it), and the first frame of the next aim-in takes everything again.
+var _down_view := 0
+var _down_style: Variant = null
 
 const NO_LENS: Dictionary = {}
 
@@ -43,6 +47,12 @@ var _shade_clear := 0.0
 func follow(view: Object) -> void:
 	# A weapon's style keys go back to the overlay's own values first, so the next gun does not keep the last one's look.
 	var style: Dictionary = view.scope_style()
+	var same := _down_view == view.get_instance_id() and is_same(style, _down_style) and not style.has("mode")
+	if same and fraction <= 0.0 and view.scope_fraction() <= 0.0:
+		mode = view.scope_mode if "scope_mode" in view else mode
+		return
+	_down_view = view.get_instance_id()
+	_down_style = style
 	var style_hash := style.hash()
 	if style_hash != _own_style_hash:
 		_own_style_hash = style_hash
