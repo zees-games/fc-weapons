@@ -35,6 +35,12 @@ const ISLAND_STEP := 0.05
 const ISLAND_HALF := 120
 ## Guns whose sight picture must be all one piece with the gun: a stub the cut leaves hanging in the air fails.
 const WHOLE_IRONS: Array[String] = ["battle_rifle", "carbine", "lmg", "rifle"]
+## The least of the screen an unscoped gun's hands and arms cover when aimed, behind the gun, at the narrowest view
+## drawn here (the plasma beamer's body hid both at a 0.32 m eye relief: 0.0046).
+const HANDS_SHARE := 0.008
+const HANDS_FOV := 60.0
+const RASTER_W := 192
+const RASTER_H := 108
 
 var _checks := 0
 var _failures := 0
@@ -110,6 +116,8 @@ func _ready() -> void:
 	_check("every window and dot is big enough to read (%d bad)" % small.size(), small.is_empty(), small)
 	_check("every window's face is flat, so no light glints off it in spots (%d bad)" % bent.size(), bent.is_empty(), bent)
 	_check_held(irons, loose)
+	var handless := await _handless(rows, camera)
+	_check("an aimed gun without a scope shows its hands (%d bad)" % handless.size(), handless.is_empty(), handless)
 	_check("no gun with nothing fitted shows a dot when aimed (%d bad)" % dotted.size(), dotted.is_empty(), dotted)
 	print("")
 	print("%d checks, %d failed" % [_checks, _failures])
@@ -123,6 +131,85 @@ func _check_held(irons: PackedStringArray, loose: PackedStringArray) -> void:
 	_check("no piece of a gun hangs free in the sight picture (%d bad)" % loose.size(), loose.is_empty(), loose)
 	var grip := _grip_faults()
 	_check("the angled grip is a wedge along the rail, not a tilted box (%d bad)" % grip.size(), grip.is_empty(), grip)
+
+
+## Every unscoped weapon aimed with its arms: those whose hands cover less than [constant HANDS_SHARE] of the screen.
+func _handless(rows: Dictionary, camera: Camera3D) -> PackedStringArray:
+	var bad := PackedStringArray()
+	var measured := 0
+	for def in AwSpawnProvider.weapon_defs():
+		if not rows.has(def.id):
+			continue
+		var art := AwWeaponVisual.make(def.id)
+		AwArtDress.apply(art, rows[def.id])
+		var view := AwViewModel.new()
+		view.show_arms = true
+		camera.add_child(view)
+		view.equip(art)
+		view.aim(true)
+		for _i in SETTLE:
+			view.advance(STEP)
+		await get_tree().process_frame
+		if not view.has_scope() and view.can_aim():
+			measured += 1
+			var share := hands_share(view, camera)
+			if share < HANDS_SHARE:
+				bad.append("%s: %.4f" % [String(def.id).trim_prefix(AwSpawnProvider.id_prefix), share])
+		view.free()
+	if measured == 0:
+		bad.append("no weapon measured")
+	return bad
+
+
+## The share of the screen the view model's arms show at, drawn in software with a depth buffer so the gun hides them.
+static func hands_share(view: AwViewModel, camera: Camera3D) -> float:
+	var depth := PackedFloat32Array()
+	depth.resize(RASTER_W * RASTER_H)
+	var arm := PackedByteArray()
+	arm.resize(RASTER_W * RASTER_H)
+	var tangent := tan(deg_to_rad(HANDS_FOV * 0.5)) * view.aim_fov_scale()
+	var inverse := camera.global_transform.affine_inverse()
+	for node: MeshInstance3D in view.find_children("*", "MeshInstance3D", true, false):
+		if node.mesh == null or not node.is_visible_in_tree():
+			continue
+		var id := 1 if view._arms != null and view._arms.is_ancestor_of(node) else 2
+		var placed := inverse * node.global_transform
+		var faces := node.mesh.get_faces()
+		for i in range(0, faces.size(), 3):
+			_raster(placed * faces[i], placed * faces[i + 1], placed * faces[i + 2], id, tangent, depth, arm)
+	return float(arm.count(1)) / float(RASTER_W * RASTER_H)
+
+
+## One camera-space triangle into the depth buffer; one reaching behind the near plane is left out.
+static func _raster(a: Vector3, b: Vector3, c: Vector3, id: int, tangent: float, depth: PackedFloat32Array,
+		who: PackedByteArray) -> void:
+	if a.z > -NEAR or b.z > -NEAR or c.z > -NEAR:
+		return
+	var p := _pixel(a, tangent)
+	var q := _pixel(b, tangent)
+	var r := _pixel(c, tangent)
+	var area := (q - p).cross(r - p)
+	if absf(area) < 1e-9:
+		return
+	for y in range(maxi(floori(minf(p.y, minf(q.y, r.y))), 0), mini(ceili(maxf(p.y, maxf(q.y, r.y))), RASTER_H - 1) + 1):
+		for x in range(maxi(floori(minf(p.x, minf(q.x, r.x))), 0), mini(ceili(maxf(p.x, maxf(q.x, r.x))), RASTER_W - 1) + 1):
+			var at := Vector2(x + 0.5, y + 0.5)
+			var u := (r - q).cross(at - q) / area
+			var v := (p - r).cross(at - r) / area
+			var w := 1.0 - u - v
+			if u < 0.0 or v < 0.0 or w < 0.0:
+				continue
+			var near_first := u / -a.z + v / -b.z + w / -c.z
+			var k := y * RASTER_W + x
+			if near_first > depth[k]:
+				depth[k] = near_first
+				who[k] = id
+
+
+static func _pixel(v: Vector3, tangent: float) -> Vector2:
+	var tall := v.y / -v.z / tangent
+	var wide := v.x / -v.z / (tangent * float(RASTER_W) / RASTER_H)
+	return Vector2((wide * 0.5 + 0.5) * RASTER_W, (0.5 - tall * 0.5) * RASTER_H)
 
 
 ## A gun aimed with nothing fitted: adds its faults to the lists.
