@@ -95,6 +95,9 @@ func _pose_frame(view: AwViewModel, rng: RandomNumberGenerator, i: int) -> void:
 	view._reload_fraction = 0.0
 	match i % 5:
 		1, 2:
+			# A shot sets these before a cycle runs: at zero both sides divide by nothing.
+			view._cycle_wait = rng.randf_range(0.0, 0.1)
+			view._cycle_len = rng.randf_range(0.05, 0.8)
 			view._cycle_t = rng.randf() * (view._cycle_wait + view._cycle_len)
 			view._cycle_lift = rng.randf()
 			view._cycle_shift = Vector3(0.0, 0.0, rng.randf() * 0.08)
@@ -124,7 +127,7 @@ func _difference(view: AwViewModel) -> float:
 	for i in by_script.size():
 		var a: Vector3 = by_script[i]
 		var b: Vector3 = by_native[i]
-		if a.is_finite() != b.is_finite():
+		if a.is_finite() != b.is_finite() or is_nan(a.x + a.y + a.z) or is_nan(b.x + b.y + b.z):
 			return INF
 		if a.is_finite():
 			worst = maxf(worst, a.distance_to(b))
