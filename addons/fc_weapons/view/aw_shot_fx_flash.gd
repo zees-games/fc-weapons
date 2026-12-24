@@ -5,6 +5,8 @@ extends "aw_shot_fx_native.gd"
 
 ## Most effects alive at once, per carrier.
 const MAX_LIVE := 48
+## Every render layer: a light's default cull mask, given back to a pooled light the view used last.
+const ALL_LAYERS := 0xFFFFFFFF
 
 ## Each class's flash and case ([AwWeaponSound] class; unlisted = rifle's, no `case` ejects nothing): `size` (1 = 12 cm), `light`, `petals`, `length`, `case`/`dia` (true cartridge metres), `hull` (shotgun red). `fan`/`fan_out` splay petals off the bore
 ## (crossed petals alone are seen end-on at the hip), `fp_across`/`fp_length`/`petal_life`/`petal_hold` keep the star, `fp_up` is the case's upward share, `delay` is when it leaves:
@@ -318,8 +320,11 @@ func _flash_light(muzzle: Transform3D, size: float, profile: Dictionary, _parent
 		at = seen
 	var light: OmniLight3D = _lights.flash(at, Color(1.0, 0.72, 0.38), energy, reach, 0.06)
 	# A first-person flash lights the view's own layer only: the world is lit by the gun's flash at the gun, and a second one at the eye washed the other cameras' views orange.
-	if light != null and first_person and first_person_layer > 0:
-		light.light_cull_mask = 1 << (first_person_layer - 1)
+	# The light sits on that layer too: a camera skips a light whose own layer it cannot see, and the wall-free pass sees only this one.
+	if light != null:
+		var own := first_person and first_person_layer > 0
+		light.light_cull_mask = 1 << (first_person_layer - 1) if own else ALL_LAYERS
+		light.layers = 1 << (first_person_layer - 1) if own else 1
 	return light
 
 

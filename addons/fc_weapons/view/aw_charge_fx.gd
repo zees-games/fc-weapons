@@ -241,6 +241,7 @@ func _build() -> void:
 	# On the view model it lights the gun and hands only: with no mask it lit the floor under the barrel (judge round 3).
 	if view_layer > 0:
 		_light.light_cull_mask = 1 << (view_layer - 1)
+		_light.layers = _light.light_cull_mask  # also lit in the wall-free pass, whose camera sees this layer alone
 	add_child(_light)
 
 

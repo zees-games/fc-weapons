@@ -37,6 +37,15 @@ func run() -> void:
 		view.advance(0.02)
 	var on := view._overlay != null and view._overlay.is_active()
 	suite._check("against a wall the shown gun's wall-free pass is on", on)
+	# A camera skips a light on a layer outside its own cull mask: with the view lights on layer 1 this pass drew the gun
+	# near black, so it flipped dark and bright whenever something came near the muzzle (footage-2327).
+	var seen := 0
+	var lights := 0
+	for n: Node in view.find_children("*", "Light3D", true, false):
+		if n.is_in_group(AwViewModel.VIEW_LIGHT_GROUP):
+			lights += 1
+			seen += int(on and ((n as Light3D).layers & view._overlay._camera.cull_mask) != 0)
+	suite._check("the wall-free pass sees every view light (%d of %d)" % [seen, lights], lights >= 2 and seen == lights)
 	view.visible = false
 	var off := true
 	# Still processed while hidden (a dead player's rig is): every frame must leave the pass off, not only the one it hid on.
