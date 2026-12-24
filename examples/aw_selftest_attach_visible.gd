@@ -13,6 +13,37 @@ const STEP := 1.0 / 60.0
 const MIN_SIZE := 0.008
 ## Optics whose reticle must be lit and on the sight line.
 const DOT_OPTICS: Array[StringName] = [&"red_dot", &"holo", &"prism_3x"]
+## Model name -> the mounts to be seen on it (rail, slide or receiver top, threaded barrel, fore-end), by eye from its render: each must
+## offer an attachment. A new gun is added here when its model lands. A scope or foregrip built into the body takes its mount.
+const SEEN_MOUNTS := {
+	&"pistol_ph": [&"optic", &"muzzle", &"side", &"magazine"],
+	&"revolver": [&"optic", &"side"],
+	&"derringer": [&"optic", &"side"],
+	&"machine_pistol": [&"optic", &"muzzle", &"side"],
+	&"smg": [&"optic", &"muzzle", &"underbarrel", &"side", &"magazine"],
+	&"carbine": [&"optic", &"muzzle", &"underbarrel", &"side", &"magazine"],
+	&"rifle": [&"optic", &"muzzle", &"underbarrel", &"side", &"magazine"],
+	&"bullpup": [&"optic", &"muzzle", &"underbarrel", &"side"],
+	&"battle_rifle": [&"optic", &"muzzle", &"underbarrel", &"side", &"magazine"],
+	&"burst_rifle": [&"optic", &"muzzle", &"underbarrel", &"side", &"magazine"],
+	&"pump_shotgun": [&"optic", &"muzzle", &"side"],
+	&"drum_shotgun": [&"optic", &"muzzle", &"underbarrel", &"side"],
+	&"marksman": [&"muzzle", &"underbarrel", &"side"],
+	&"lmg": [&"optic", &"muzzle", &"underbarrel", &"side"],
+	&"sniper_ph": [&"optic", &"muzzle", &"underbarrel", &"side"],
+	&"grenade_launcher": [&"optic", &"side"],
+	&"plasma_rifle": [&"optic", &"underbarrel", &"side"],
+	&"energy_rifle": [&"underbarrel", &"side"],
+	&"rocket_launcher": [&"warhead"],
+	&"quad_rocket_launcher": [],
+	&"minigun": [],
+	&"combat_knife": [],
+	&"frag_grenade": [],
+	&"frag_grenade_alt": [],
+	&"flash_grenade": [],
+	&"smoke_grenade": [],
+	&"incendiary_grenade": [],
+}
 
 var _checks := 0
 var _failures := 0
@@ -73,6 +104,8 @@ func _ready() -> void:
 					if dot2 != "":
 						(fails.dot as PackedStringArray).append("%s (tp): %s" % [tag, dot2])
 				held.queue_free()
+	var bare := _unoffered(cat, rows)
+	_check("every mount seen on a gun's model offers an attachment (%d bad: %s)" % [bare.size(), "; ".join(bare)], bare.is_empty())
 	var off := PackedStringArray()
 	var guns := 0
 	for key: StringName in AwAttachmentSockets.SOCKETS:
@@ -97,6 +130,22 @@ func _check(label: String, ok: bool) -> void:
 	if not ok:
 		_failures += 1
 	print("  %s %s" % ["ok  " if ok else "FAIL", label])
+
+
+## The weapons whose model has a mount that offers nothing, and those whose model [constant SEEN_MOUNTS] does not list.
+func _unoffered(cat: GSWeaponAttachments, rows: Dictionary) -> PackedStringArray:
+	var bad := PackedStringArray()
+	for def in AwSpawnProvider.weapon_defs():
+		var row: Dictionary = rows.get(def.id, {})
+		var key := AwAttachmentSockets.model_key(str(row.get("model", "")))
+		if not SEEN_MOUNTS.has(key):
+			bad.append("%s: model '%s' is not in SEEN_MOUNTS" % [def.id, key])
+			continue
+		var choices := cat.choices_for(def)
+		for mount: StringName in SEEN_MOUNTS[key]:
+			if (choices.get(mount, []) as Array).is_empty():
+				bad.append("%s: %s" % [def.id, mount])
+	return bad
 
 
 func _seated(out: PackedStringArray, tag: String, weapon: Node3D, dressed: Dictionary) -> void:

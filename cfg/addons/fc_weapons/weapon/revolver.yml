@@ -27,7 +27,6 @@ reload_start_ticks: 22
 auto_reload: true
 weight: 1.2
 crosshair_scale: 0.0
-mounts: ["optic", "side"]
 extra:
   tuning:
     damage: 45.0

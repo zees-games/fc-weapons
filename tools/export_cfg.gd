@@ -14,7 +14,9 @@ func _initialize() -> void:
 			printerr("cannot write %s" % def.id)
 			quit(1)
 			return
-		f.store_string(GSWeaponProfiles.to_yaml(def, "FC Weapons"))
+		# No `mounts`: the gun's model decides them (AwAttachmentSockets), and an exported list went stale and hid new ones.
+		var lines := GSWeaponProfiles.to_yaml(def, "FC Weapons").split("\n")
+		f.store_string("\n".join(Array(lines).filter(func(line: String) -> bool: return not line.begins_with("mounts:"))))
 		n += 1
 
 	print("wrote %d weapon profiles" % n)

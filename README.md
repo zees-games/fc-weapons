@@ -111,13 +111,13 @@ The host binds `GSWeaponCommand.BUTTON_FIRE_MODE` to switch modes.
 | `examples/aw_selftest.tscn` | The headless test suite |
 | `examples/aw_selftest_ads.tscn` | Checks motion down the sights and through a scope |
 | `examples/aw_selftest_flash_light.tscn` | Checks the first-person flash light sits in the fire, off a pistol's slide |
-| `examples/aw_selftest_attach_visible.tscn` | Checks every gun x attachment is drawn in first and third person, seated on the gun with no piece adrift, every socket on the gun's surface, and red dots show a lit dot |
+| `examples/aw_selftest_attach_visible.tscn` | Checks every gun x attachment is drawn in first and third person, seated on the gun with no piece adrift, every socket on the gun's surface, red dots show a lit dot, and every mount seen on a gun's model offers a part |
 | `examples/aw_selftest_attach_reload.tscn` | Steps every gun x attachment through its reload and measures the gap under each fitted part in every phase (at most 4 mm), also when a feed cover opens |
 
 ## Features for a host game
 
 - **Grenades and utility zones.** `GSUtilityZones` runs flash, smoke and incendiary grenades. The game calls `detonate(grenade, def)` when one goes off and `tick(delta)` once per game tick, and supplies its combat rules (`victims`, `los`, `damage`) so friendly fire and armour stay its own. On the client `AwGrenadeFx` plays the effects. Needs gs-fx.
-- **Attachments.** Ten attachments (`att_<id>`): red dot, holographic, 3x prism, 6x scope, suppressor, compensator, vertical and angled grips, laser, extended magazine. Each gun lists the mounts its model has. The server checks a fitting with `validate_fitting`.
+- **Attachments.** Ten attachments (`att_<id>`): red dot, holographic, 3x prism, 6x scope, suppressor, compensator, vertical and angled grips, laser, extended magazine. Each gun offers the parts that fit the mounts its model has (`AwAttachmentSockets`); a `mounts:` list in a gun's cfg file overrides them. The server checks a fitting with `validate_fitting`.
 - **Sounds.** Each gun has its own layered shot sound in `assets/sounds/`. Other sounds (reload, dry click, equip) come from gs-audio's stock by sound class (`AwSpawnProvider.sound_classes()`).
 - **Inspect and holster.** `AwViewModel.inspect()` plays a look-over of the gun. It moves only the view, never the shot or the net.
 - **Knife throw and sprint.** Each frame the game passes the throw meter to `AwViewModel.on_windup(charge)` (gs-weapon's `charge_of`: 0 to 1 while winding up, below 0 when not); the hand draws back past the ear and the throw releases from there. A blade pumps with the stride on a sprint; arms that show the free hand read `AwViewModel.run_amount()` and `run_phase()` to pump it.
