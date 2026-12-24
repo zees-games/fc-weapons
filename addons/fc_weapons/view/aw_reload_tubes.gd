@@ -13,6 +13,8 @@ const CLEAR_ROCKET := 0.155
 const CLEAR_GRENADE := 0.02
 ## Where a round is held up before it lines up, from there (metres): to the support side and under.
 const PRESENT := Vector3(-0.09, -0.08, 0.03)
+## A grenade is shown above the hand that brings it: below the line-up, the forearm stands between it and the eye.
+const PRESENT_GRENADE := Vector3(-0.09, 0.07, 0.0)
 ## The parts of one round's share: fetched, shown, lined up, still, slid in, let go.
 const SHARES: Array[float] = [0.34, 0.20, 0.10, 0.05, 0.21, 0.10]
 const NOSE_FIRST := Vector3(-90.0, 0.0, 0.0)
@@ -66,8 +68,8 @@ static func _round(seq: RefCounted, i: int, share: float, pose: StringName, mout
 	var clear := mouth + Vector3(0.0, 0.0, (ROCKET_LONG if rocket else GRENADE_LONG) * size + (CLEAR_ROCKET if rocket else CLEAR_GRENADE))
 	var lined: Vector3 = aim * clear - seq.CARRY - held
 	var home: Vector3 = aim * mouth - seq.CARRY - pushed
-	seq._add(StringName("fetch_%d" % i), share * SHARES[0], pose, &"pouch")  # perf-lint: allow all once per reload compose
-	_at(seq, StringName("present_%d" % i), share * SHARES[1], pose, lined + aim.basis * PRESENT)  # perf-lint: allow all once per reload compose
+	seq._add(StringName("fetch_%d" % i), share * SHARES[0], pose, &"pouch" if rocket else &"pouch_low")  # perf-lint: allow all once per reload compose
+	_at(seq, StringName("present_%d" % i), share * SHARES[1], pose, lined + aim.basis * (PRESENT if rocket else PRESENT_GRENADE))  # perf-lint: allow all once per reload compose
 	_at(seq, StringName("align_%d" % i), share * SHARES[2], pose, lined)  # perf-lint: allow all once per reload compose
 	_at(seq, StringName("bore_%d" % i), share * SHARES[3], pose, lined)  # perf-lint: allow all once per reload compose
 	_at(seq, StringName("load_%d" % i), share * SHARES[4], pose, home)  # perf-lint: allow all once per reload compose

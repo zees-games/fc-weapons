@@ -34,7 +34,7 @@ const GUN := {
 	# A multi-tube launcher eases about its grip so its rear meets the support hand, bores level (30 degrees of sideways swing at
 	# most: headless_viewarms), and is held out, because a rocket lined up behind the tubes would else be in the eye.
 	&"rear": [Vector3(-0.03, 0.04, -0.12), Vector3(0.0, -16.0, -8.0)],
-	&"swing": [Vector3(-0.06, 0.05, 0.02), Vector3(-6.0, 14.0, -34.0)],
+	&"swing": [Vector3(-0.02, 0.07, -0.02), Vector3(-4.0, -55.0, -20.0)],
 	&"break": [Vector3(-0.09, 0.09, 0.02), Vector3(-26.0, 28.0, -18.0)],
 	&"settle": [Vector3(0.0, -0.004, 0.02), Vector3(-2.0, 2.0, 0.0)],
 }
@@ -139,6 +139,8 @@ static func anchors_for(grip: Vector3, fore: Vector3, muzzle: Vector3, well: Var
 	out[&"below"] = (out[&"well"] as Vector3) + Vector3(0.0, -0.22, 0.08)
 	out[&"rear"] = grip + dir * -0.05 * length + up * rise * 0.6
 	out[&"pouch"] = fore + Vector3(-0.12, -0.34, 0.14)
+	# A drum gun is turned side on to be loaded, which swings the pouch forward into the picture: reach lower and further back.
+	out[&"pouch_low"] = fore + Vector3(-0.12, -0.49, 0.29)
 	out[&"near"] = (out[&"well"] as Vector3) + Vector3(-0.07, -0.13, 0.07)
 	# Where a fresh magazine is held up for a beat before it goes in: on the support side of the well, a little low and forward,
 	# so it is drawn beside the receiver instead of behind the gun or inside the glove under it.

@@ -12,6 +12,8 @@ const OFF_BORE := 0.006
 const OFF_ANGLE := 3.0
 ## A round's tail stops this near the plane of the mouth it went in by (metres); a muzzle rocket stands out by its warhead.
 const AT_HOME := 0.02
+## How far to the right a drum launcher's muzzle points while rounds go in (the sine of its turn across the view).
+const SIDE_ON := 0.5
 ## The seen half-angle of a wide 75 degree lens: a round first drawn inside it pops into view.
 const SEEN := Vector2(1.36, 0.767)
 
@@ -95,6 +97,16 @@ func _first_person(id: StringName, gun: Dictionary) -> void:
 		worst = Vector4(maxf(worst.x, off), maxf(worst.y, tilt), maxf(worst.z, home), maxf(worst.w, at.basis.get_scale().x * float(gun.round)))
 		used[bore] = int(used.get(bore, 0)) + 1
 	var turns := _drum_steps(view, drum, gun) if drum != null else 0
+	if drum != null:
+		# The hand comes from the left and behind: with the bores along the view it stands over the round it brings.
+		var aside := 1.0
+		for i in int(gun.mag):
+			var span: Vector2 = seq._span(StringName("load_%d" % i))
+			view.on_reload((span.x + span.y) * 0.5)
+			view._process(0.0)
+			var muzzle := camera.global_transform.basis.inverse() * view._weapon.global_transform.basis * Vector3.FORWARD
+			aside = minf(aside, muzzle.normalized().x)
+		suite._check("the %s is turned side on while it is loaded (muzzle %.2f to the right)" % [id, aside], aside >= SIDE_ON)
 	var spread: int = turns if drum != null else used.size()
 	suite._check("the %s's %d rounds are each drawn (%d)" % [id, gun.mag, ends.size()], ends.size() == int(gun.mag))
 	suite._check("the %s's rounds move only in the hand (palm %.3f m off at worst)" % [id, loose], loose <= IN_HAND)
