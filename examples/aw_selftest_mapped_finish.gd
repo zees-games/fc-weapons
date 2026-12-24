@@ -10,6 +10,9 @@ const MODELS := ["revolver", "pistol_ph", "grenade_launcher"]
 const METAL := 0.4
 ## The brightest the revolver's first-person base colour averages (texture times colour, sRGB luminance).
 const VIEW_TONE_MAX := 0.42
+## The derringer's own ceiling: its source is one even mid-grey, which under [constant VIEW_TONE_MAX] still drew as a pale
+## untextured block beside the other sidearms' gunmetal.
+const DERRINGER_TONE_MAX := 0.3
 ## The glossiest a mapped material may be drawn (roughness, see [method _mapped_roughness]); AwWeaponFinish.MAPPED_ROUGH.
 const MAPPED_ROUGH_MIN := 0.5
 ## The revolver's grip panels are drawn at most this share of its frame's tone (see [method _revolver_grip]).
@@ -64,6 +67,7 @@ func run() -> void:
 	_mapped_roughness()
 	_view_tone(&"revolver", "revolver")
 	_view_tone(&"pistol", "pistol_ph")
+	_view_tone(&"derringer", "derringer", DERRINGER_TONE_MAX)
 	_revolver_grip()
 	_world_view_same_finish()
 	_world_view_same_housing()
@@ -78,10 +82,10 @@ func run() -> void:
 	suite._end()
 
 
-## A sidearm's metal in first person (`view_tints` times texture) averages at most [constant VIEW_TONE_MAX] (sRGB
+## A sidearm's metal in first person (`view_tints` times texture) averages at most [param ceiling] (sRGB
 ## luminance), and its third-person copy is matte and tinted: else it clips to chalk white, outshines a dark room or
 ## mirrors the sky as pale cyan.
-func _view_tone(role: StringName, model: String) -> void:
+func _view_tone(role: StringName, model: String, ceiling: float = VIEW_TONE_MAX) -> void:
 	var row := AwWeaponArt.row_of(role)
 	var art := AwWeaponVisual.make(role)
 	AwArtDress.apply(art, row)
@@ -106,8 +110,8 @@ func _view_tone(role: StringName, model: String) -> void:
 					tone = lum
 					named = source.resource_name
 		root.free()
-	suite._check("the %s's first-person base colour averages at most %.2f (drawn %.3f, %s)" % [role, VIEW_TONE_MAX, tone, named],
-			tone >= 0.0 and tone <= VIEW_TONE_MAX)
+	suite._check("the %s's first-person base colour averages at most %.2f (drawn %.3f, %s)" % [role, ceiling, tone, named],
+			tone >= 0.0 and tone <= ceiling)
 	var tinted := art.world_tints.has(named)
 	suite._check("the %s's third-person copy is matte (world_matte %.2f, at most %.2f) and tinted by name (%s)" % [role, art.world_matte, METAL, tinted],
 			art.world_matte >= 0.0 and art.world_matte <= METAL and tinted)
