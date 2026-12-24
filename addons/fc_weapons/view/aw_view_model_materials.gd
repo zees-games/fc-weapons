@@ -1,5 +1,5 @@
 @tool
-extends "aw_view_model_wall.gd"
+extends "aw_view_model_wall_native.gd"
 
 ## View-layer materials of AwViewModel, split out for file size.
 

@@ -34,18 +34,19 @@ var _hand_points := PackedVector3Array()
 func hands_native() -> bool:
 	if not _hands_asked:
 		_hands_asked = true
-		_hands_scripted = _hands_overridden()
+		_hands_scripted = _own_version_of(HANDS_HOOKS, "view model hands")
 	return not _hands_scripted and Stow.twin() != null
 
 
-# hot-script: asked once per view model
-func _hands_overridden() -> bool:
+## Whether a subclass has its own version of any of [param hooks], so its script must run ([param what] names the pass in the log).
+# hot-script: asked once per view model and pass
+func _own_version_of(hooks: PackedStringArray, what: String) -> bool:
 	var base: Script = load(_BasePath)
 	if get_script() == base:
 		return false
 	if not ResourceLoader.exists(_HooksPath):
 		return true
-	return load(_HooksPath).overridden(self, base, HANDS_HOOKS, "view model hands")
+	return load(_HooksPath).overridden(self, base, hooks, what)
 
 
 # native-twin: GSSimViewHands.place

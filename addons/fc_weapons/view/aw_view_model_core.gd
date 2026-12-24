@@ -1,5 +1,5 @@
 @tool
-extends "aw_view_model_cycle.gd"
+extends "aw_view_model_cycle_native.gd"
 
 ## Build, hands, belt and teardown half of AwViewModel, split out for file size.
 

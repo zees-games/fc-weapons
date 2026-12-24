@@ -34,6 +34,7 @@ var _ring_aim_last := 0.0
 
 ## Weapons put away, built and ready ([code]aw_equip_cache.gd[/code]); [member cache_equips] says whether switching keeps them.
 const EquipCache := preload("aw_equip_cache.gd")
+const AwFeedKeys := preload("aw_feed_keys.gd")
 var _equip_cache := EquipCache.new()
 ## The key the weapon in hand was built under, and what a fresh build of it looked like: set once [method equip] has built it all, "" otherwise (a prewarm, a half-built weapon).
 var _build_key := ""
@@ -118,7 +119,11 @@ var _entry := Vector3.ZERO
 var _bolted := false
 var _bolt := Vector3.ZERO
 var _bolt_back := Vector3.ZERO
-var _feed_keys: Array = []
+var _feed_keys: Array = []:
+	set(keys):
+		_feed_keys = keys
+		_feed_rows = AwFeedKeys.rows(keys)
+var _feed_rows := PackedFloat64Array()
 
 ## The share of a reload the rounds are fed in, and where in each round's share the hand has it
 ## at the start of its push and home. Matched by the fed weapons' keys (AwWeaponPose
@@ -243,6 +248,7 @@ signal cycle_cue(cue: StringName, db: float)
 
 
 ## How far back the part is [param f] (0 to 1) through the cycle: drawn back by 40%, held to 50%, closed by the end.
+# native-twin: GSSimWeaponCycle.stroke
 static func cycle_back(f: float) -> float:
 	if f <= 0.0 or f >= 1.0:
 		return 0.0
@@ -257,6 +263,7 @@ static func cycle_back(f: float) -> float:
 ## quarter-second frames catch the fore-end back at most once and it reads as no pump; held to 90% of 0.68 s it is back
 ## about half a second, so two frames in a row show it racked.
 const PUMP_SPLIT: Array[float] = [0.15, 0.85, 1.0]  # back, held long enough for two 3 fps frames (_check_pump_legible)
+# native-twin: GSSimWeaponCycle.stroke
 static func pump_back(f: float) -> float:
 	if f <= 0.0 or f >= 1.0:
 		return 0.0
@@ -270,6 +277,7 @@ static func pump_back(f: float) -> float:
 ## A self-loader's slide ([member AwWeaponVisual.cycle_style] `&"slide"`): the recoil throws it back at once (fully back by
 ## [constant SLIDE_SPLIT]) and the spring returns it over the rest. No wait, no hand on it.
 const SLIDE_SPLIT := 0.25
+# native-twin: GSSimWeaponCycle.stroke
 static func slide_back(f: float) -> float:
 	if f <= 0.0 or f >= 1.0:
 		return 0.0
@@ -281,6 +289,7 @@ static func slide_back(f: float) -> float:
 ## A bolt with a lift ([member AwWeaponVisual.bolt_lift]): its handle turns up over the first [constant LIFT_SPLIT][0], slides back
 ## and home between, and turns down over the last stretch. [code]x[/code] is the lift (0 to 1), [code]y[/code] how far back it is.
 const LIFT_SPLIT: Array[float] = [0.15, 0.85]
+# native-twin: GSSimWeaponCycle.stroke
 static func lifted_stroke(f: float) -> Vector2:
 	if f <= 0.0 or f >= 1.0:
 		return Vector2.ZERO
@@ -300,6 +309,7 @@ func _grip_works_bolt() -> bool:
 ## and is back for the next shot. Its way out and back takes about 0.25 s each; 0.17 s reads at 4 fps as a popped hand.
 const _BOLT_ON := 0.2
 const _BOLT_DOWN_BY := 0.7
+# native-twin: GSSimWeaponCycle.stroke
 func _stroke_f(f: float) -> float:
 	return clampf((f - _BOLT_ON) / (_BOLT_DOWN_BY - _BOLT_ON), 0.0, 1.0) if _grip_works_bolt() and f > 0.0 and f < 1.0 else f
 

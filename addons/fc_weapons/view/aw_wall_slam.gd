@@ -47,6 +47,7 @@ static func reach_of(muzzle_distance: float, view_scale: float, reach_share: flo
 
 
 ## Spring toward [param target] (damped, frame-rate independent via sub-steps).
+# native-twin: GSSimGunSpring.settle
 func step(target: float, delta: float, stiffness: float = 160.0, damping: float = 20.0, lean_rate: float = 10.0) -> void:
 	lean = lean.lerp(_lean_target, 1.0 - exp(-maxf(lean_rate, 0.0) * clampf(delta, 0.0, 0.25)))
 	var follow := 1.0 - exp(-CLOSING_RATE * clampf(delta, 0.0, 0.25))
@@ -67,8 +68,8 @@ func step(target: float, delta: float, stiffness: float = 160.0, damping: float 
 
 
 ## Which way the gun is shoved, from four probe depths ([param sides]: up, down, left, right) and the muzzle against
-## the crosshair ([param gun]). Low contact tips the barrel up, high dips it; even contact aims at the crosshair.
-## [param gain] scales it (0 = no lean).
+## the crosshair ([param gun]). Low contact tips the barrel up, high dips it; even contact aims at the crosshair. [param gain] 0: no lean.
+# native-twin: GSSimGunSpring.settle
 func set_lean(sides: Dictionary, gun: Vector2, gain: float = 1.0) -> void:
 	var up: float = sides.get("up", 0.0)
 	var down: float = sides.get("down", 0.0)
@@ -101,6 +102,65 @@ static var _prober: RefCounted = null
 static var _prober_asked := false
 ## [method barrel_turn]'s numbers for the native call, reused.
 static var _barrel_pose := PackedFloat64Array([1.0, 1.0, 1.0, 0.0, 0.0])
+
+
+## Off, the script works the spring (a check compares the two).
+static var native_spring := true
+static var _spring: Object = null
+static var _spring_asked := false
+## The probe's row for open air: depth, normal, and the four sides' depths.
+const NO_HIT: PackedFloat64Array = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+var _row := PackedFloat64Array()
+
+
+## The native spring, looked for once; null when off or not there.
+# hot-script: looks the native class up once, then returns the kept object
+static func spring() -> Object:
+	if not _spring_asked:
+		_spring_asked = true
+		_spring = ClassDB.instantiate(&"GSSimGunSpring") if ClassDB.class_exists(&"GSSimGunSpring") else null
+	return _spring if native_spring else null
+
+
+## The spring's state as the row GSSimGunSpring reads; [method unpack] is its inverse.
+# hot-script: packs the fields the native spring reads
+func packed() -> PackedFloat64Array:
+	if _row.size() != 15:
+		_row.resize(15)
+	_row[0] = lateral
+	_row[1] = amount
+	_row[2] = velocity
+	_row[3] = normal_local.x
+	_row[4] = normal_local.y
+	_row[5] = normal_local.z
+	_row[6] = facing
+	_row[7] = closing
+	_row[8] = _closing_target
+	_row[9] = _lateral_target
+	_row[10] = lean.x
+	_row[11] = lean.y
+	_row[12] = _lean_target.x
+	_row[13] = _lean_target.y
+	_row[14] = _lean_gain
+	return _row
+
+
+# hot-script: stores the native spring's answer in the script's fields
+func unpack(row: PackedFloat64Array) -> void:
+	if row.size() != 15:
+		return
+	lateral = row[0]
+	amount = row[1]
+	velocity = row[2]
+	normal_local = Vector3(row[3], row[4], row[5])
+	facing = row[6]
+	closing = row[7]
+	_closing_target = row[8]
+	_lateral_target = row[9]
+	lean = Vector2(row[10], row[11])
+	_lean_target = Vector2(row[12], row[13])
+	_lean_gain = row[14]
 
 
 ## The native prober, looked for once; null when off or not there.
@@ -271,6 +331,7 @@ static func _sweep(space: PhysicsDirectSpaceState3D, from: Vector3, dir: Vector3
 
 
 ## Fills [member facing] and the response from the probe's normal, the approach [param speed] and the look direction.
+# native-twin: GSSimGunSpring.settle
 func aim_at(normal: Vector3, speed: float, strafe: float = 0.0) -> void:
 	_lateral_target = strafe
 	normal_local = normal
@@ -280,6 +341,7 @@ func aim_at(normal: Vector3, speed: float, strafe: float = 0.0) -> void:
 
 ## The pose offset: back by the depth (more when approaching fast), nudged up and sideways when slow or angled, pitched up.
 ## [param guard] (0 to 1) fades everything out while aiming down sights so the gun stays on the sight line.
+# native-twin: GSSimGunSpring.carry
 func offset(retract_scale: float, tilt_scale: float, push: float = 1.0, nudge: float = 0.6, guard: float = 0.0, impulse: float = 1.0, lens_share: float = 1.0) -> Transform3D:
 	var keep := 1.0 - clampf(guard, 0.0, 1.0)
 	var fast := clampf(closing / FAST_SPEED, 0.0, 1.0)

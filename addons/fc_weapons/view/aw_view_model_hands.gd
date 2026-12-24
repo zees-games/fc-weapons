@@ -250,7 +250,7 @@ func _support_hand() -> Vector3:
 	if not _has_well or f <= 0.0 or f >= 1.0:
 		return rest
 	if _feeds:
-		return AwWeaponPose.sample_keys(_feed_keys, f)[0]
+		return AwFeedKeys.hand(_feed_keys, _feed_rows, f)
 	# gs-player-char's magazine change on this pack's timings (_animate_magazine); the hand holds the
 	# magazine GENERIC_GRAB below the well, where the fresh one is drawn from the hand to its seat.
 	_generic_reload.well = _well + Vector3.UP * (_generic_reload.length * 0.55 - GENERIC_GRAB)

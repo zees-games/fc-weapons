@@ -500,6 +500,7 @@ func _world_near(space: PhysicsDirectSpaceState3D, eye: Vector3, radius: float) 
 
 
 ## Pulls the weapon back and up when its muzzle would be inside a wall. The probe is cast against the un-retracted pose, so the answer does not feed back into itself.
+# native-twin: GSSimGunSpring.settle
 func _advance_wall(delta: float) -> void:
 	# A scope body is grown metres long about the eye: its muzzle is not where the held gun's is, and pulling it back would move the lens.
 	var on: bool = feel_rules.wall_retract > 0.0 and _weapon != null and is_inside_tree() \
@@ -632,6 +633,7 @@ static func _section_meets(corners: Array[Vector3], depth: float, view_rect: Pac
 	return hull.size() >= 3 and not Geometry2D.intersect_polygons(hull, view_rect).is_empty()
 
 ## Where the muzzle sits on the screen relative to the crosshair, as a view-space slope (x right, y up).
+# native-twin: GSSimGunSpring.settle
 func _screen_offset(to_muzzle: Vector3, cam: Node3D) -> Vector2:
 	var local := cam.global_basis.inverse() * to_muzzle
 	var depth := maxf(-local.z, 0.05)

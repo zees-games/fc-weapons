@@ -37,6 +37,7 @@ func _start_cycle(interval: float) -> void:
 	_cycle_heard = 0
 
 
+# native-twin: GSSimWeaponCycle.stroke
 func _advance_cycle(delta: float) -> void:
 	if _cycle_t < 0.0:
 		return
@@ -79,8 +80,8 @@ func _end_cycle() -> void:
 
 
 ## Draws [member AwWeaponVisual.bolt_node] [param back] (0..1) of [member AwWeaponVisual.bolt_travel] toward the stock, turned
-## [param lift] (0..1; below 0: up whenever back) of [member AwWeaponVisual.bolt_lift] about [member AwWeaponVisual.bolt_pivot].
-## The rest transform is kept on first move, so a cut-short sequence restores it. The handle's motion goes to [member _cycle_shift].
+## [param lift] (0..1; below 0: up whenever back) about [member AwWeaponVisual.bolt_pivot]; the handle's motion goes to [member _cycle_shift].
+# native-twin: GSSimWeaponCycle.draw_part
 func _set_bolt(back: float, lift: float = -1.0) -> void:
 	if _art == null or _art.bolt_node == &"" or _art.bolt_travel <= 0.0 or not is_instance_valid(_weapon):
 		return
@@ -104,6 +105,7 @@ func _set_bolt(back: float, lift: float = -1.0) -> void:
 
 
 ## [method _set_bolt]'s [param moved] (the handle's move in the bolt's parent's space) taken through the parents up to the holder.
+# native-twin: GSSimWeaponCycle.draw_part
 func _shift_of(bolt: Node3D, moved: Vector3) -> Vector3:
 	var parent := bolt.get_parent() as Node3D
 	var world := parent.global_transform.basis * moved
@@ -112,6 +114,7 @@ func _shift_of(bolt: Node3D, moved: Vector3) -> Vector3:
 
 ## While a lifted bolt is worked the gun is rolled toward the eye about its grip (CYCLE_CANT_DEGREES at the stroke's middle), so the
 ## handle, the port and the case read in the frame instead of a gun that only shakes.
+# native-twin: GSSimWeaponCycle.cant
 func _apply_cycle_cant() -> void:
 	if _aim_node == null or _cycle_cant <= 0.001 or _art == null or _aim_fraction > 0.0:
 		return
