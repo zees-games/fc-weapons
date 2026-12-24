@@ -31,6 +31,9 @@ const END_DEPTH_MAX := 0.002
 const END_DARKEST := 0.15
 ## The cut end is gunmetal: lighter than this it read as a flat grey plate stuck on the back of the gun.
 const END_BRIGHTEST := 0.28
+## The least share of a cut plate shaded as leaning more than [constant END_LEAN] degrees off the eye: under it the end is one blank panel.
+const END_SHADED := 0.25
+const END_LEAN := 20.0
 ## The long guns that filled the lower view with their back ends: the most of it each may cover, square degrees.
 const AREA_MAX := {&"bullpup": 180.0, &"smg": 115.0, &"carbine": 95.0, &"rifle": 85.0, &"burst_rifle": 72.0}
 const AREA_ROWS := 25
@@ -160,6 +163,8 @@ func _check_cut_end(id: StringName, view: AwViewModel, cut_z: float) -> void:
 	var darkest := INF
 	var brightest := 0.0
 	var ends := 0
+	var area := 0.0
+	var leaning := 0.0
 	for mi: MeshInstance3D in view._weapon.find_children("*", "MeshInstance3D", true, false):
 		for s in (mi.mesh.get_surface_count() if mi.mesh != null else 0):
 			var mat := mi.mesh.surface_get_material(s)
@@ -170,7 +175,19 @@ func _check_cut_end(id: StringName, view: AwViewModel, cut_z: float) -> void:
 			# A part the sight hole made keeps an empty placeholder surface, with no colours.
 			if arrays[Mesh.ARRAY_COLOR] == null:
 				continue
-			for p: Vector3 in arrays[Mesh.ARRAY_VERTEX]:
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+			var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			for t in range(0, index.size() - 2, 3):
+				var a := index[t]
+				var b := index[t + 1]
+				var c := index[t + 2]
+				var size := (points[b] - points[a]).cross(points[c] - points[a]).length()
+				area += size
+				# The mean of three leaning corners stands nearer the axis than each of them, so take the corners' own lean.
+				var lean := (normals[a].angle_to(Vector3.BACK) + normals[b].angle_to(Vector3.BACK) + normals[c].angle_to(Vector3.BACK)) / 3.0
+				leaning += size if rad_to_deg(lean) > END_LEAN else 0.0
+			for p: Vector3 in points:
 				deep = maxf(deep, cut_z - p.z)
 			for c: Color in arrays[Mesh.ARRAY_COLOR]:
 				darkest = minf(darkest, c.get_luminance())
@@ -178,6 +195,8 @@ func _check_cut_end(id: StringName, view: AwViewModel, cut_z: float) -> void:
 	_check("%s: the cut end is flat, not a hole into the gun (%.3f m deep, %.3f allowed)" % [id, deep, END_DEPTH_MAX], ends > 0 and deep <= END_DEPTH_MAX)
 	_check("%s: no part of the cut end is near black (darkest %.2f, at least %.2f)" % [id, darkest, END_DARKEST], ends > 0 and darkest >= END_DARKEST)
 	_check("%s: the cut end is no light panel (brightest %.2f, at most %.2f)" % [id, brightest, END_BRIGHTEST], ends > 0 and brightest <= END_BRIGHTEST)
+	var shaded := leaning / area if area > 0.0 else 0.0
+	_check("%s: the cut end is shaded, not one blank plate (%.2f of it leans, at least %.2f)" % [id, shaded, END_SHADED], shaded >= END_SHADED)
 
 
 static func _angles(p: Vector3) -> Vector2:

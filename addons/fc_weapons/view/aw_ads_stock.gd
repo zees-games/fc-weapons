@@ -4,10 +4,16 @@ extends RefCounted
 ## `past` lets the aimed eye stand where the stock was; `also` cuts further meshes there; `grip` [y, z] keeps what lies below y and ahead of z whole in the hand.
 
 const NODE_NAME := "ads_stock"
-## A cut gun's closed end, rings from the outline inward: share of the outline's radius, depth (share of [constant BORE]), colour. All in the plane.
+## A cut gun's closed end, rings from the outline inward: share of the outline's radius, depth (share of [constant BORE]), colour and how far
+## the normal leans outward (degrees; inward below zero). All in the plane: the chamfer, groove and pin boss are shading only, so the end reads as a
+## part of the gun instead of one blank plate. A radius listed twice is a hard edge.
 const PLATE_RINGS: Array[Array] = [
-	[1.0, 0.0, Color(0.23, 0.23, 0.24)], [0.86, 0.0, Color(0.23, 0.23, 0.24)],
-	[0.83, 0.0, Color(0.16, 0.16, 0.17)], [0.77, 0.0, Color(0.19, 0.19, 0.2)],
+	[1.0, 0.0, Color(0.25, 0.25, 0.26), 60.0], [0.8, 0.0, Color(0.23, 0.23, 0.24), 45.0],
+	[0.8, 0.0, Color(0.19, 0.19, 0.2), 0.0], [0.62, 0.0, Color(0.19, 0.19, 0.2), 0.0],
+	[0.62, 0.0, Color(0.16, 0.16, 0.17), -50.0], [0.54, 0.0, Color(0.16, 0.16, 0.17), -50.0],
+	[0.54, 0.0, Color(0.21, 0.21, 0.22), 0.0], [0.27, 0.0, Color(0.21, 0.21, 0.22), 0.0],
+	[0.27, 0.0, Color(0.27, 0.27, 0.275), 55.0], [0.14, 0.0, Color(0.25, 0.25, 0.26), 20.0],
+	[0.14, 0.0, Color(0.23, 0.23, 0.24), 0.0],
 ]
 
 ## A tube's end, the same way.
@@ -205,7 +211,9 @@ static func _add_cap(front: ArrayMesh, rim: PackedVector2Array, z: float, tube: 
 			var depth := float(ring[1]) * BORE
 			var x := clampf(p.x, -half * float(ring[0]), half * float(ring[0])) if depth > 0.0 else p.x
 			points.append(Vector3(x, p.y, z - depth))
-			normals.append(Vector3.BACK)
+			var lean := deg_to_rad(float(ring[3])) if ring.size() > 3 else 0.0
+			var out := (hull[k] - middle).normalized() * sin(lean)
+			normals.append(Vector3(out.x, out.y, cos(lean)))
 			colours.append(ring[2])
 	var index := PackedInt32Array()
 	for r in rings.size() - 1:
