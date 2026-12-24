@@ -1,7 +1,7 @@
 extends SceneTree
 ## Scope clips for the visual judge: a scoped gun at the hip, aimed, and zoomed through both levels, with landmarks (pillars at 8, 25 and 80 m, a fence, ground) so the lens shows what is behind it.
 ## One PNG per frame under <out>/<gun>/<clip>/, which tools/render_scope_clip.sh turns into <out>/<gun>/<clip>.mp4. Args: out dir under the project; gun id or comma-separated ids (default sniper); clip names (default all).
-## Clips: hip_idle (lens see-through with sway), aim_in, zoom_cycle (both levels, back to the widest), lower.
+## Clips: hip_idle (lens see-through with sway), aim_in, zoom_cycle (both levels, back to the widest), lower. By name only: reload, and flash (aimed, without and with the shot's own muzzle light, the eyepiece ring measured).
 const W := 960
 const H := 540
 const FPS := 30
@@ -15,6 +15,9 @@ var _failed := 0
 const GUN_SHARE_MIN := 0.02
 ## The most the lens may sit off the screen's centre at full aim, in pixels: the ocular is on the sight line.
 const LENS_OFF_MAX := 12.0
+## The most the shot's own light may brighten the eyepiece ring (a colour channel's mean, 0 to 1): image noise only.
+## With the housing wound inside out the sniper measured 0.026 and the rail rifle 0.048.
+const FLASH_RISE_MAX := 0.01
 
 
 func _initialize() -> void:
@@ -70,6 +73,8 @@ func _gun(out: String, id: StringName, only: String) -> void:
 				_view.cycle_zoom())
 	if only.is_empty() or only.contains("lower"):
 		await _clip(out, id, "lower", 60, func(_f: int) -> void: _view.aim(false))
+	if only.contains("flash"):
+		await _flash_check(out, id)
 	print("RESULT scope clips %s zoom_levels=%s" % [id, str(_view.zoom_scales())])
 	_view.queue_free()
 	hud.queue_free()
@@ -130,6 +135,60 @@ func _gun_check(id: StringName) -> void:
 	print("RESULT scope gun %s %s body=%s drawn=%s gun_share_outside_lens=%.3f (min %.2f)" % [id, "ok" if ok else "FAIL", body, was, share, GUN_SHARE_MIN])
 	if not ok:
 		_failed = 1
+
+
+## The eyepiece ring faces the eye and the flash is in front of the muzzle, so the shot's light must not brighten it:
+## a ring that turns orange on every shot has its faces lit from behind.
+func _flash_check(out: String, id: StringName) -> void:
+	_dir = "%s/%s/flash" % [out, id]
+	DirAccess.make_dir_recursive_absolute(_dir)
+	_view.aim(true)
+	for _i in 75:
+		await _step(false)
+	_view.set_process(false)
+	var before := await _ring_colour("dark")
+	var fx := AwShotFx.new()
+	fx.first_person = true
+	fx.first_person_layer = _view.view_layer
+	root.add_child(fx)
+	fx.set_process(false)  # the light stays at its peak
+	GSFxLightBudget.reset()
+	var drawn := Node3D.new()
+	fx._pack_flash_light(_view.muzzle_transform(), 1.0, AwWeaponSound.class_for(id, GSWeaponOutcome.KIND_SHOT), drawn)
+	drawn.free()
+	var lights := 0
+	for live: Dictionary in fx._live:
+		lights += 1 if live.get("light") is OmniLight3D else 0
+	var lit := await _ring_colour("lit")
+	var rise := maxf(lit.r - before.r, maxf(lit.g - before.g, lit.b - before.b))
+	var ok := lights > 0 and rise <= FLASH_RISE_MAX
+	print("RESULT scope flash %s %s lights=%d ring dark=%s lit=%s rise=%.3f (max %.2f)" % [id, "ok" if ok else "FAIL", lights, before, lit, rise, FLASH_RISE_MAX])
+	if not ok:
+		_failed = 1
+	fx.queue_free()
+	_view.set_process(true)
+
+
+## Saves the frame as [param name] and returns the mean colour of the eyepiece's back face, just outside the lens.
+func _ring_colour(name: String) -> Color:
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var img := root.get_texture().get_image()
+	img.convert(Image.FORMAT_RGB8)
+	img.save_png("%s/%s.png" % [_dir, name])
+	var lens := _overlay._body_lens()
+	var to_image := float(H) / _overlay.size.y
+	var centre: Vector2 = lens["centre"] * to_image if not lens.is_empty() else Vector2(W, H) * 0.5
+	var radius: float = lens["radius"] * to_image if not lens.is_empty() else float(H) * 0.25
+	var sum := Color(0, 0, 0)
+	var count := 0
+	for i in 360:
+		for share: float in [1.10, 1.12, 1.14]:
+			var at := Vector2i(centre + Vector2.from_angle(TAU * float(i) / 360.0) * radius * share)
+			if at.x >= 0 and at.y >= 0 and at.x < W and at.y < H:
+				sum += img.get_pixelv(at)
+				count += 1
+	return sum / float(maxi(count, 1))
 
 
 func _step(_save: bool) -> void:

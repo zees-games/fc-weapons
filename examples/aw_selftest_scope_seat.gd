@@ -32,7 +32,38 @@ func run() -> void:
 		seen += 1
 		_one(roleid, row)
 	suite._check("scoped guns with an ocular found (%d)" % seen, seen >= 2)
+	var housed := 0
+	var inside_out := PackedStringArray()
+	for roleid: StringName in rows:
+		var built := Housing.build(((rows[roleid] as Dictionary).get("view", {}) as Dictionary).get("scope", {}))
+		if built == null:
+			continue
+		housed += 1
+		var wrong := _faces_inside_out(built.get_node("Body") as MeshInstance3D)
+		if wrong != 0:
+			inside_out.append("%s %d" % [roleid, wrong])
+		built.free()
+	suite._check("scope housings: every face's front is the side its normal points to (%d housings, inside out: %s)" % [housed, inside_out],
+		housed > 0 and inside_out.is_empty())
 	suite._end()
+
+
+## Triangles of [param body] whose front (clockwise in Godot) is not the side their normals point to. A housing draws both
+## sides, so an inside-out face still shows, but the renderer turns its normal away from the eye: the ring facing the
+## player took the light of the muzzle flash in front of it and went orange on every shot.
+func _faces_inside_out(body: MeshInstance3D) -> int:
+	var wrong := 0
+	for s in body.mesh.get_surface_count():
+		var arrays := body.mesh.surface_get_arrays(s)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		for i in range(0, index.size(), 3):
+			var a := verts[index[i]]
+			var front := (verts[index[i + 2]] - a).cross(verts[index[i + 1]] - a)
+			if front.dot(normals[index[i]] + normals[index[i + 1]] + normals[index[i + 2]]) <= 0.0:
+				wrong += 1
+	return wrong
 
 
 func _one(roleid: StringName, row: Dictionary) -> void:

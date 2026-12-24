@@ -192,7 +192,9 @@ static func _band_arrays(bands: Array, sides: int) -> Array:
 		for s in sides:
 			var i0 := base + s * 2
 			var i1 := i0 + 2
-			indices.append_array([i0, i0 + 1, i1, i1, i0 + 1, i1 + 1])
+			# Clockwise seen from the side the normals point to (Godot's front). The other way round, the unculled material
+			# flips the normals and the muzzle flash lights the ring that faces the eye.
+			indices.append_array([i0, i1, i0 + 1, i1, i1 + 1, i0 + 1])
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = points
