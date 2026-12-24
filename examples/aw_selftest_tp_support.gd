@@ -11,9 +11,12 @@ const FRAMES := 60
 ## The support palm is this near the drawn mesh itself: REACH only holds the hand to the point it was
 ## sent, and a written point in the hollow of a frame passes it with the hand in mid-air (the minigun, 7 cm).
 const ON_GUN := 0.04
-## The guns whose third-person pistol grip is held to the right palm (`world_offset` rows). Thrown items and the knife are
-## not in it yet: their grip palm still reads 4.4-5.2 cm off.
+## The guns whose third-person pistol grip is held to the right palm (`world_offset` rows).
 const GRIPPED: Array[StringName] = [&"shotgun", &"sniper", &"lmg", &"pistol", &"revolver", &"derringer"]
+## The knife and the thrown items sit in one hand, so the right palm is on them this closely: off the handle or the
+## body by more and the item reads as floating beside the fingers.
+const IN_HAND := 0.015
+const LOOSE: Array[StringName] = [&"knife", &"frag", &"sticky", &"flash", &"smoke", &"incendiary"]
 ## Sidearms are held two-handed in third person: a one-handed pistol reads as a stray hand off the gun.
 const TWO_HANDED := [&"pistol", &"machine_pistol"]
 
@@ -57,6 +60,11 @@ func _ready() -> void:
 		held_seen > 10 and off_gun.is_empty())
 	_check("the grip palm on the long guns and sidearms %s is within %.0f cm of the gun's mesh (off: %s)" % [GRIPPED, ON_GUN * 100.0, off_grip],
 		off_grip.is_empty())
+	for id: StringName in LOOSE:
+		var got: Vector2 = await _measure_loose(id)
+		_check("%s: the right palm is within %.1f cm of its mesh (%.1f cm)" % [id, IN_HAND * 100.0, got.x * 100.0], got.x <= IN_HAND)
+		if got.y >= 0.0:
+			_check("%s: its grip point is within %.1f cm of the right palm (%.1f cm)" % [id, IN_HAND * 100.0, got.y * 100.0], got.y <= IN_HAND)
 	_check("some weapons were measured (%d)" % seen, seen > 10)
 	print("")
 	print("%d checks, %d failed" % [_checks, _failures])
@@ -102,6 +110,35 @@ func _measure(id: StringName) -> Vector2:
 			var tris := _triangles(held._weapon)
 			_palm_gap = _gap(tris, at)
 			_grip_gap = _gap(tris, _palm(sk, "Middle1.R"))
+	fig.free()
+	return result
+
+
+## A knife or thrown item dressed and held as the game does it (AwPackSource's knife or frag base, the melee or empty
+## figure hold): x is the right palm to the drawn mesh, y the right palm to its grip point, -1 when its row has none.
+func _measure_loose(id: StringName) -> Vector2:
+	var melee := id == &"knife"
+	var art: AwWeaponVisual = AwWeaponArtTable.knife() if melee else AwWeaponArtTable.frag()
+	art.id = id
+	AwArtDress.apply(art, AwWeaponArt.row_of(id))
+	var fig := GSHumanoidFigure.new()
+	add_child(fig)
+	fig.build(GSHumanoidLook.stock(1), 1.8)
+	fig.set_hold(GSHumanoidFigure.Hold.MELEE if melee else GSHumanoidFigure.Hold.NONE)
+	var held := AwWorldModel.new()
+	held._own_tick = true
+	held.attach_to(fig)
+	held.equip(art)
+	held.set_ticking(false)
+	held.set_process(false)
+	for _i in FRAMES:
+		held.advance(STEP)
+		fig.animate(0.0, STEP)
+		await get_tree().process_frame
+	var palm := _palm(fig.skeleton(), "Middle1.R")
+	var weapon: Node3D = held._weapon
+	var grip := palm.distance_to(weapon.global_transform * art.grip_socket) if art.grip_socket.is_finite() else -1.0
+	var result := Vector2(_gap(_triangles(weapon), palm), grip)
 	fig.free()
 	return result
 
