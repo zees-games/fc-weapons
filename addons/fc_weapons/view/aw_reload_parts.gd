@@ -132,20 +132,30 @@ static func _grenade(live: bool) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Grenade" if live else "GrenadeCase"
 	_cylinder(root, 0.021, 0.045, Vector3(0.0, 0.0225, 0.0), _brass() if live else _material(Color(0.42, 0.33, 0.18), 0.3, 0.6))
+	_primer(root)
+	if live:
+		_ogive(root)
+	return root
+
+
+# hot-script: builds a prop's meshes once through build(), never per frame
+static func _primer(root: Node3D) -> void:
 	_cylinder(root, 0.015, 0.002, Vector3(0.0, -0.001, 0.0), _material(Color(0.20, 0.16, 0.10), 0.3, 0.6))
 	_cylinder(root, 0.006, 0.002, Vector3(0.0, -0.002, 0.0), _material(Color(0.55, 0.56, 0.58), 0.3, 0.6))
-	if live:
-		_cylinder(root, 0.020, 0.040, Vector3(0.0, 0.065, 0.0), _material(Color(0.30, 0.34, 0.20), 0.1, 0.7))
-		_cylinder(root, 0.0205, 0.006, Vector3(0.0, 0.050, 0.0), _material(Color(0.95, 0.80, 0.15), 0.0, 0.5))
-		var tip := SphereMesh.new()
-		tip.radius = 0.019
-		tip.height = 0.026
-		tip.material = _material(Color(0.30, 0.34, 0.20), 0.1, 0.7)
-		var node := MeshInstance3D.new()
-		node.mesh = tip
-		node.position = Vector3(0.0, 0.086, 0.0)
-		root.add_child(node)
-	return root
+
+
+# hot-script: builds a prop's meshes once through build(), never per frame
+static func _ogive(root: Node3D) -> void:
+	_cylinder(root, 0.020, 0.040, Vector3(0.0, 0.065, 0.0), _material(Color(0.30, 0.34, 0.20), 0.1, 0.7))
+	_cylinder(root, 0.0205, 0.006, Vector3(0.0, 0.050, 0.0), _material(Color(0.95, 0.80, 0.15), 0.0, 0.5))
+	var tip := SphereMesh.new()
+	tip.radius = 0.019
+	tip.height = 0.026
+	tip.material = _material(Color(0.30, 0.34, 0.20), 0.1, 0.7)
+	var node := MeshInstance3D.new()
+	node.mesh = tip
+	node.position = Vector3(0.0, 0.086, 0.0)
+	root.add_child(node)
 
 
 ## The 40 mm grenade as it flies, along its own +Y: only the projectile leaves the case, and it reads round from any side
@@ -179,13 +189,18 @@ static func _rocket() -> Node3D:
 	if ResourceLoader.exists(ROCKET_MODEL):
 		var model := AwModelCache.instantiate_merged(ROCKET_MODEL)
 		if model != null:
-			var root := Node3D.new()
-			root.name = "Rocket"
-			root.add_child(model)
-			make_matte(root)
-			_paint(root)
-			return root
+			return _baked(model)
 	return _rocket_primitives()
+
+
+# hot-script: builds a prop's meshes once through build(), never per frame
+static func _baked(model: Node) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Rocket"
+	root.add_child(model)
+	make_matte(root)
+	_paint(root)
+	return root
 
 
 ## A launcher's round as it sits in the gun: the warhead alone, opaque and matte. The booster is inside the tube, where its
