@@ -38,6 +38,8 @@ static func wave(time: float) -> Vector2:
 ## [param active] false (dead, spectating, in a menu) stops the sway without moving the view.
 func step(delta: float, def: Object, ids: Array, aimed: bool, key_held: bool, active: bool = true) -> Vector2:
 	var kind := AwSwayRules.kind_of(def) if active else AwSwayRules.KIND_NONE
+	if not active:
+		holding = false # silently: a death or a menu is nobody breathing out
 	_breathe(delta, active and key_held and aimed and kind == AwSwayRules.KIND_SNIPER and rules.scale > 0.0, key_held)
 	if not active:
 		_degrees = 0.0
@@ -54,13 +56,12 @@ func step(delta: float, def: Object, ids: Array, aimed: bool, key_held: bool, ac
 	return moved
 
 
-## True while the breath key belongs to the scope, so what else it does (a dash) must wait. It stays true until
-## the key comes up, so lowering the scope with it held does nothing either.
-func takes_key(def: Object, aimed: bool, key_held: bool) -> bool:
-	if not key_held:
-		_blocking = false
-	elif aimed and rules.scale > 0.0 and AwSwayRules.kind_of(def) == AwSwayRules.KIND_SNIPER:
-		_blocking = true
+## True while the breath key belongs to the scope, so what else it does (a dash) must wait. With [param latch] it
+## stays true until the key comes up, so lowering the scope with it held does nothing either; without it the key
+## is free as soon as the scope is down (it is also the sprint key).
+func takes_key(def: Object, aimed: bool, key_held: bool, latch: bool = true) -> bool:
+	var scoped := key_held and aimed and rules.scale > 0.0 and AwSwayRules.kind_of(def) == AwSwayRules.KIND_SNIPER
+	_blocking = scoped or (_blocking and key_held and latch)
 	return _blocking
 
 
