@@ -79,7 +79,7 @@ func _ready() -> void:
 	_check("every unscoped gun's front sight is seen from the eye aimed (%d bad)" % unseen.size(), unseen.is_empty(), unseen)
 	print("")
 	var deep := _deep_windows()
-	_check("a holo's and a red dot's window and reticle sit at the eye end, so the hip shows them (%d bad)" % deep.size(), deep.is_empty(), deep)
+	_check("every see-through optic's window and reticle sit at the eye end, so the hip shows them (%d bad)" % deep.size(), deep.is_empty(), deep)
 	print("%d checks, %d failed" % [_checks, _failures])
 	print("RESULT: %s" % ("PASS" if _failures == 0 else "FAIL"))
 	get_tree().quit(0 if _failures == 0 else 1)
@@ -138,7 +138,7 @@ static func _optic_shown(view: AwViewModel) -> PackedStringArray:
 ## Windows and reticles further than [constant WINDOW_DEPTH] ahead of their optic's eye end: from the hip the housing hides them.
 static func _deep_windows() -> PackedStringArray:
 	var bad := PackedStringArray()
-	for id: StringName in [&"holo", &"red_dot"]:
+	for id: StringName in [&"holo", &"red_dot", &"prism_3x"]:
 		var part := AwModelCache.instantiate_merged(str(AwAttachmentArt.of(id).get("path", "")))
 		if part == null:
 			bad.append("%s: no model" % id)
