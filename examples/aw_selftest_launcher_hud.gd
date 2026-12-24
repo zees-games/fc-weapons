@@ -18,6 +18,8 @@ const ARM_OVER := 0.25
 const SPOTS := 300
 ## The drum against the frame round it: the darker by at least this many times, as drawn.
 const DRUM_APART := 2.0
+## The least linear albedo the flat grip and stock draw at: below it they are a black slab with no shape in shade.
+const FURNITURE_MIN := 0.035
 ## Cells across and down the HUD column.
 const CELLS := Vector2i(16, 40)
 const NEAR := 0.05
@@ -119,6 +121,7 @@ func _drum_reads() -> void:
 	var view := held(suite, suite._dressed(&"grenade_launcher"))
 	var drum := 1.0
 	var frame := 0.0
+	var furniture := 1.0
 	var solid := true
 	for mi: MeshInstance3D in meshes(view._weapon):
 		for surface in mi.mesh.get_surface_count():
@@ -131,8 +134,12 @@ func _drum_reads() -> void:
 				solid = solid and material.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED
 			elif mi.name == &"body" or mi.name == &"frame":
 				frame = maxf(frame, light)
+			elif mi.name == &"grip" or mi.name == &"stock":
+				furniture = minf(furniture, light)
 	suite._check("the grenade launcher's drum reads dark against its frame (%.3f to %.3f) and is solid" % [drum, frame],
 		solid and drum * DRUM_APART <= frame)
+	suite._check("the grenade launcher's grip and stock are dark, not a black slab (%.3f, frame %.3f)" % [furniture, frame],
+		furniture >= FURNITURE_MIN and furniture < frame)
 	view.get_parent().free()
 
 
