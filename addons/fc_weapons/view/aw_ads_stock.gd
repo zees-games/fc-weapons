@@ -6,8 +6,8 @@ extends RefCounted
 const NODE_NAME := "ads_stock"
 ## A cut gun's closed end, rings from the outline inward: share of the outline's radius, depth (share of [constant BORE]), colour. All in the plane.
 const PLATE_RINGS: Array[Array] = [
-	[1.0, 0.0, Color(0.34, 0.34, 0.35)], [0.86, 0.0, Color(0.34, 0.34, 0.35)],
-	[0.83, 0.0, Color(0.2, 0.2, 0.21)], [0.77, 0.0, Color(0.27, 0.27, 0.28)],
+	[1.0, 0.0, Color(0.23, 0.23, 0.24)], [0.86, 0.0, Color(0.23, 0.23, 0.24)],
+	[0.83, 0.0, Color(0.16, 0.16, 0.17)], [0.77, 0.0, Color(0.19, 0.19, 0.2)],
 ]
 
 ## A tube's end, the same way.

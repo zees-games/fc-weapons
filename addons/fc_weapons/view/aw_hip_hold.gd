@@ -23,6 +23,10 @@ static func sized(art: AwWeaponVisual, rules: AwAdsRules, depth: float, fov: flo
 		lean = rules.hip_lean_for(art.id)
 		cant = rules.hip_cant_for(art.id)
 		zero = rules.hip_zero_for(art.id)
+		var back := float(rules.value_for(art.id, "aim_relief")) - art.aim_eye_relief
+		if back > 0.0:  # the offset moves with it: the sight fit reads the authored line from the two together
+			out.aim_eye_relief += back
+			out.aim_offset.z -= back
 	var roll := art.view_rotation.z * cant
 	out.view_rotation = turned(out, roll, zero, lean, depth)
 	# Null rules still fit, by the SPECS defaults: every caller (the game, the lab, a kill view) draws the same hip place.

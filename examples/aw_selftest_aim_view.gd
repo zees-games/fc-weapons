@@ -8,7 +8,7 @@ const Optics := preload("res://examples/aw_selftest_ads_optics.gd")
 const Centre := preload("res://examples/aw_selftest_centre.gd")
 
 ## The guns players aimed into their own stock, hands or flash.
-const GUNS: Array[StringName] = [&"rifle", &"carbine", &"burst_rifle", &"lmg", &"smg", &"shotgun", &"revolver", &"derringer", &"launcher", &"machine_pistol", &"quad_launcher", &"grenade_launcher"]
+const GUNS: Array[StringName] = [&"bullpup", &"rifle", &"carbine", &"burst_rifle", &"lmg", &"smg", &"shotgun", &"revolver", &"derringer", &"launcher", &"machine_pistol", &"quad_launcher", &"grenade_launcher"]
 ## No part of an aimed gun is nearer the eye than this, metres: what is nearer is stock, a blur across the lower view.
 const NEAREST := 0.2
 ## The widest the gun may be from the row below the sights to the bottom of the view, degrees (the view is 80 wide).
@@ -29,6 +29,11 @@ const SHOTS := 8
 const CUT_ENDS: Array[StringName] = [&"smg", &"carbine", &"rifle", &"burst_rifle"]
 const END_DEPTH_MAX := 0.002
 const END_DARKEST := 0.15
+## The cut end is gunmetal: lighter than this it read as a flat grey plate stuck on the back of the gun.
+const END_BRIGHTEST := 0.28
+## The long guns that filled the lower view with their back ends: the most of it each may cover, square degrees.
+const AREA_MAX := {&"bullpup": 180.0, &"smg": 115.0, &"carbine": 95.0, &"rifle": 85.0, &"burst_rifle": 72.0}
+const AREA_ROWS := 25
 ## Ray spacing and half width of a row, degrees.
 const STEP := 0.25
 const HALF := 25.0
@@ -67,6 +72,12 @@ func _ready() -> void:
 		_gather(view)
 		_check_gun(id)
 		_check_flash(id, view)
+		if AREA_MAX.has(id):
+			var area := _area()
+			_check("%s: the gun leaves the lower view open (%.0f square degrees, at most %.0f)" % [id, area, AREA_MAX[id]], area <= AREA_MAX[id])
+			if id != &"bullpup":  # its body already sat a degree under the sights before the eye moved
+				var hits := Centre.centre_hits(view)
+				_check("%s: only the sights sit at the centre (%s)" % [id, " ".join(hits)], hits.is_empty())
 		if id in CUT_ENDS:
 			_check_cut_end(id, view, float(art.ads_cut["z"]))
 		view.free()
@@ -105,6 +116,14 @@ func _check_gun(id: StringName) -> void:
 	_check("%s: the hands stay off the sights (%.2f degrees, %.1f allowed)" % [id, hands, HANDS_MAX], hands <= HANDS_MAX)
 
 
+## The square degrees of the lower view where the gun is what the eye meets first, one row a degree.
+func _area() -> float:
+	var sum := 0.0
+	for k in AREA_ROWS:
+		sum += _row(-0.5 - k, HALF).x
+	return sum
+
+
 ## Fires at full aim and measures the flash core and petals from the eye; the pack flash is drawn at the same scale.
 func _check_flash(id: StringName, view: AwViewModel) -> void:
 	var fx := AwShotFx.new()
@@ -139,6 +158,7 @@ func _check_flash(id: StringName, view: AwViewModel) -> void:
 func _check_cut_end(id: StringName, view: AwViewModel, cut_z: float) -> void:
 	var deep := 0.0
 	var darkest := INF
+	var brightest := 0.0
 	var ends := 0
 	for mi: MeshInstance3D in view._weapon.find_children("*", "MeshInstance3D", true, false):
 		for s in (mi.mesh.get_surface_count() if mi.mesh != null else 0):
@@ -154,8 +174,10 @@ func _check_cut_end(id: StringName, view: AwViewModel, cut_z: float) -> void:
 				deep = maxf(deep, cut_z - p.z)
 			for c: Color in arrays[Mesh.ARRAY_COLOR]:
 				darkest = minf(darkest, c.get_luminance())
+				brightest = maxf(brightest, c.get_luminance())
 	_check("%s: the cut end is flat, not a hole into the gun (%.3f m deep, %.3f allowed)" % [id, deep, END_DEPTH_MAX], ends > 0 and deep <= END_DEPTH_MAX)
 	_check("%s: no part of the cut end is near black (darkest %.2f, at least %.2f)" % [id, darkest, END_DARKEST], ends > 0 and darkest >= END_DARKEST)
+	_check("%s: the cut end is no light panel (brightest %.2f, at most %.2f)" % [id, brightest, END_BRIGHTEST], ends > 0 and brightest <= END_BRIGHTEST)
 
 
 static func _angles(p: Vector3) -> Vector2:

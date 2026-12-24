@@ -81,6 +81,9 @@ const SPECS := {
 	"iron_cut": {"default": -1.0, "min": -1.0, "max": 15.0},
 	# Metres of the model past the rear mark where an iron sight's hole begins (-1: at the eye): keeps the rear sight's stem.
 	"iron_cut_past": {"default": -1.0, "min": -1.0, "max": 1.0},
+	# Metres from the eye to the rear sight when aimed at this size, where the art's own relief lets the back end fill
+	# the lower view (0: the art's own). Never brings the gun nearer.
+	"aim_relief": {"default": 0.0, "min": 0.0, "max": 2.0},
 	"strafe_tilt": {"default": -1.0, "min": -1.0, "max": 3.0},
 	"strafe_yaw": {"default": -1.0, "min": -1.0, "max": 3.0},
 	"strafe_aimed": {"default": -1.0, "min": -1.0, "max": 1.0},
