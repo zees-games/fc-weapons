@@ -10,6 +10,8 @@ extends "aw_world_model_round.gd"
 # AwModelCache and handed back as a GSResult; "nowhere to attach" is headless, not wrong.
 
 const _WorldScope := preload("aw_scope_housing.gd")
+const _ReloadHeard := preload("aw_reload_heard.gd")
+var _heard: _ReloadHeard = null
 
 
 func _notification(what: int) -> void:
@@ -405,6 +407,8 @@ func on_reloading(reloading: bool) -> void:
 		_reload_time = 0.0
 		_reload_period = _cycle_seconds()
 		_detach_magazine()
+		if reload_heard:
+			_hear_reload()
 	if reloading != _reloading:
 		if _awake_by != null and not _carries_round():
 			_awake_by.awake.call(&"set_reloading", _awake_slot, reloading, _reload_period)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); as a reload starts or ends
@@ -414,6 +418,13 @@ func on_reloading(reloading: bool) -> void:
 	if _awake_by != null:
 		_tell_parts()
 	_tell_carry()
+
+
+func _hear_reload() -> void:
+	if _heard == null:
+		_heard = _ReloadHeard.new()
+		add_child(_heard)
+	_heard.begin(self, _id, _art)
 
 
 ## One cycle of the support hand: the weapon's whole reload, or one round of a reload by the round.

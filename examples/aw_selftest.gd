@@ -1,13 +1,12 @@
 extends "aw_selftest_sight.gd"
 
-## Headless suite: models load with the muzzle where the table says and the stock clear of the eye at the sights,
-## the provider's contract, the pack's own weapon definitions, and a base art dressed by role.
-## What it cannot see is how they look: tools/screenshot.sh in game-fatal-contact renders the hands.
+## Headless suite: models load with the muzzle and stock where the table says, the provider's contract, the pack's
+## weapon definitions and a base art dressed by role. Looks: game-fatal-contact tools/screenshot.sh.
 
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
 const Highest := preload("aw_selftest_highest.gd")
-const CHECKS := 1505
+const CHECKS := 1510
 ## On top of CHECKS, the ones that need gs-sim's GSSimWorldSettled (a held gun at rest); CI has no gs-sim.
 const SETTLED_CHECKS := 3
 ## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
@@ -50,6 +49,7 @@ func _sound_checks() -> void:
 	preload("aw_selftest_fire_sounds.gd").new(self).run()
 	preload("aw_selftest_handling_sounds.gd").new(self).run()
 	preload("aw_selftest_playback.gd").new(self).run()
+	preload("aw_selftest_reload_heard.gd").new(self).run()
 	await _sound_hooks()
 	_defs()
 	_fire_feel()

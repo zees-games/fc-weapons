@@ -191,6 +191,7 @@ static func apply(
 	var fired := uses_between(previous_seq, seq)
 
 	if world_model != null:
+		world_model.set(&"reload_heard", true)
 		world_model.on_switching(bool(source.get(&"net_switching")))
 		world_model.on_reloading(source.get(&"net_reloading") == true)
 

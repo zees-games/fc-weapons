@@ -26,6 +26,10 @@ const RECOIL_SHARE := 0.35
 ## because a shell built before this property existed fails to parse a pack that names it.
 @export var sounds: bool = true
 
+## Whether this gun's reload is heard from the gun (API 90): on for somebody else's, off for the player's own, whose
+## view model already voices it. [method AwWeaponNet.apply] turns it on; a game presenting its own remotes sets it.
+@export var reload_heard: bool = false
+
 ## Pulls the weapon back and holds it low when a wall is within the gun's length, so a watcher does not see it through the wall. Off switch for a game with its own.
 @export var wall_response: bool = true:
 	set(v):

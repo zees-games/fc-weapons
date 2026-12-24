@@ -179,7 +179,8 @@ extends RefCounted
 #     give it: a case leaves the gun where it is now, after a bolt or pump's wait too. Additive.
 # 86: Aim sway and the sniper's held breath: AwSwayRules (fc_sway* / fc_breath* cvars), AwAimSway, `sway` on attachment
 #     rows and assets/sounds/breath/. Additive.
-const LEVEL := 86
+# 90: AwWorldModel.reload_heard: a gun somebody else holds voices its reload from the gun (AwWeaponNet.apply turns it on). Additive.
+const LEVEL := 90
 const OLDEST := 56
 
 ## Oldest addons this pack runs on: gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (older than GS_SIM_MIN keeps the spread tick in GDScript).
