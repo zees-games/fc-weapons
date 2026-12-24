@@ -9,8 +9,8 @@ const Highest := preload("aw_selftest_highest.gd")
 const CHECKS := 1629
 ## On top of CHECKS, the ones that need gs-sim's GSSimWorldSettled (a held gun at rest); CI has no gs-sim.
 const SETTLED_CHECKS := 3
-## How far a written support point may sit from its model's nearest vertex (a fist is about 4 cm thick to the bone).
-const SUPPORT_ON_MESH := 0.05
+## And the ones that need its GSSimGunWall.
+const GUN_WALL_CHECKS := 3
 
 ## The knife's hold and the sleeve's cloth: how the arm looks, not where it points.
 func _arm_look() -> void:
@@ -718,7 +718,8 @@ func _equip_budget() -> void:
 func _finish() -> void:
 	print("")
 	print("%d sections entered, %d finished, %d checks, %d failed" % [_entered, _finished, _checks, _failures])
-	var expected := CHECKS + (SETTLED_CHECKS if ClassDB.class_exists(&"GSSimWorldSettled") else 0)
+	var expected := CHECKS + (SETTLED_CHECKS if ClassDB.class_exists(&"GSSimWorldSettled") else 0) \
+		+ (GUN_WALL_CHECKS if ClassDB.class_exists(&"GSSimGunWall") else 0)
 	var passed := _failures == 0 and _entered == _finished and _checks == expected
 	if _checks != expected:
 		print("!! %d checks ran, %d expected. A section aborted part-way." % [_checks, expected])
@@ -762,39 +763,4 @@ func _heavy_support() -> void:
 		if off.length() > 0.3:
 			bad.append("%s: world_offset %s floats the model" % [id, off])
 	_check("heavy guns put the support hand ahead of the grip within reach, the model near the hand (%s)" % [bad], bad.is_empty())
-	_support_on_mesh()
-
-
-## A written support point touches its own model: the quad launcher's sat 10 cm left of its fore-grip post, so the fist
-## held air beside the grip. Measured to the nearest vertex of the model, in the model's own space.
-func _support_on_mesh() -> void:
-	var far: Array = []
-	for id: StringName in AwWeaponArt.WEAPONS.keys():
-		var row := AwWeaponArt.row_of(id)
-		var fore: Vector3 = row.get("support_grip", Vector3(INF, INF, INF))
-		if not fore.is_finite():
-			continue
-		var art := AwWeaponVisual.new()
-		AwArtDress.apply(art, row)
-		var gun := AwModelCache.instantiate(art.model_path)
-		if gun == null:
-			far.append("%s: no model" % id)
-			continue
-		var nearest := INF
-		for mi: MeshInstance3D in AwViewModel.HandReach.meshes(gun):
-			if mi.mesh == null:
-				continue
-			var to_gun := Transform3D.IDENTITY
-			var walk: Node = mi
-			while walk != null and walk != gun:
-				if walk is Node3D:
-					to_gun = (walk as Node3D).transform * to_gun
-				walk = walk.get_parent()
-			var local := to_gun.affine_inverse() * fore
-			for s in mi.mesh.get_surface_count():
-				for v: Vector3 in mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
-					nearest = minf(nearest, (to_gun.basis * (v - local)).length())
-		gun.free()
-		if nearest > SUPPORT_ON_MESH:
-			far.append("%s: %.3f m" % [id, nearest])
-	_check("every written support point is on its model's mesh (%s)" % [far], far.is_empty())
+	preload("aw_selftest_support_mesh.gd").new(self).run()

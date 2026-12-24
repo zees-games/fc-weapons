@@ -94,6 +94,41 @@ static func probe(host: Node3D, reach: float, mask: int, ignore_characters: bool
 	return probe_from(space, cam.global_transform, reach, mask, ignore_characters, exclude, muzzle_dir, margin, cap, floor_look, spread, cast_radius)
 
 
+## gs-sim's [code]GSSimGunWall[/code] where the library has it, for [method probe_row], [method barrel_turn] and the view model's
+## world share; off, or without it, the script probes do.
+static var native_probe := true
+static var _prober: RefCounted = null
+static var _prober_asked := false
+## [method barrel_turn]'s numbers for the native call, reused.
+static var _barrel_pose := PackedFloat64Array([1.0, 1.0, 1.0, 0.0, 0.0])
+
+
+## The native prober, looked for once; null when off or not there.
+# hot-script: looks the native class up once, then returns the kept object
+static func prober() -> RefCounted:
+	if not _prober_asked:
+		_prober_asked = true
+		if ClassDB.class_exists(&"GSSimGunWall"):
+			_prober = ClassDB.instantiate(&"GSSimGunWall")
+	return _prober if native_probe else null
+
+
+## [method probe] with the gun's `wall_*` numbers in [param w], in one native call where it can.
+# native-twin: GSSimGunWall.probe
+static func probe_row(host: Node3D, reach: float, mask: int, ignore_characters: bool, exclude: Array[RID],  # perf-lint: allow untyped_array probe()'s own shape, mixed values
+		muzzle_dir: Vector3, w: Dictionary, spread: float) -> Dictionary:
+	var native := prober()
+	var world := host.get_world_3d()  # perf-lint: allow singleton_lookup once a frame, as probe() does; the host may change world
+	if native == null or world == null:
+		return probe(host, reach, mask, ignore_characters, exclude, muzzle_dir, w["margin"], w["max"], w["floor_look"], spread, w["cast"])
+	var camera := host.get_parent() as Node3D
+	var cam: Node3D = camera if camera != null else host
+	var space := world.direct_space_state  # perf-lint: allow singleton_lookup only valid this frame
+	var n: PackedFloat64Array = native.probe(space, cam.global_transform, reach, mask, ignore_characters, exclude,
+		muzzle_dir, w, spread, bound_first)
+	return {"depth": n[0], "normal": Vector3(n[1], n[2], n[3]), "sides": {"up": n[4], "down": n[5], "left": n[6], "right": n[7]}}  # perf-lint: allow alloc the answer probe() gives, once a frame
+
+
 ## [method probe] from an eye transform and a physics space, so a server with no view model asks the same question.
 static func probe_from(space: PhysicsDirectSpaceState3D, eye: Transform3D, reach: float, mask: int, ignore_characters: bool, exclude: Array[RID],
 		muzzle_dir: Vector3, margin: float, cap: float, floor_look: float, spread: float = 0.0, cast_radius: float = 0.0) -> Dictionary:
@@ -315,11 +350,20 @@ static func _open_air(space: PhysicsDirectSpaceState3D, from: Vector3, radius: f
 ## Where the barrel points against a wall, as a pure function of the carrier's own state: the rotation (view space, applied to the forward axis) the settled spring would hold.
 ## The shot and the picture share [method probe_from], [method set_lean] and [method offset], so a server with no view model gets the answer the client draws.
 ## [param muzzle] is the muzzle at hip in view space, [param aim] the fraction aimed (the push fades with it), [param w] the gun's `wall_*` numbers.
+# native-twin: GSSimGunWall.barrel_turn
 static func barrel_turn(space: PhysicsDirectSpaceState3D, eye: Transform3D, muzzle: Vector3, view_scale: float, w: Dictionary,
 		retract_scale: float, tilt_scale: float, speed: float, aim: float, mask: int, ignore_characters: bool, exclude: Array[RID], strafe: float = 0.0) -> Basis:
 	var dist := muzzle.length()
 	if space == null or dist < 0.01 or retract_scale <= 0.0:
 		return Basis.IDENTITY
+	var native := prober()
+	if native != null:
+		_barrel_pose[0] = view_scale
+		_barrel_pose[1] = retract_scale
+		_barrel_pose[2] = tilt_scale
+		_barrel_pose[3] = speed
+		_barrel_pose[4] = aim
+		return native.barrel_turn(space, eye, muzzle, w, _barrel_pose, mask, ignore_characters, exclude, bound_first)
 	var to_muzzle: Vector3 = eye.basis * muzzle
 	var reach := reach_of(dist, view_scale, w["reach"])
 	# Rays run reach + margin from the eye; the sweep's sphere ends no further than that or its own radius.

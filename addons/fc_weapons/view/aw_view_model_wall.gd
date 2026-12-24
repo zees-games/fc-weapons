@@ -280,6 +280,7 @@ static func _nine_points() -> PackedVector3Array:
 
 ## A ray from the eye to each corner of the box round the drawn gun's meshes, and to the muzzle, stopped short of the point: the nearest
 ## hit as a share of its ray's length (1 = the world is in front of no part of the gun). Scaled about the eye by less than this, the gun is clear.
+# native-twin: GSSimGunWall.world_share
 func _drawn_gun_world_share() -> float:
 	var camera := get_parent() as Node3D
 	if camera == null:
@@ -292,6 +293,9 @@ func _drawn_gun_world_share() -> float:
 	_share_points[0] = muzzle_transform().origin
 	for corner in 8:
 		_share_points[corner + 1] = box.get_endpoint(corner)
+	var native := AwWallSlam.prober()
+	if native != null and not _near_overridden():
+		return native.world_share(space, eye, _share_points, wall_mask, wall_ignore_characters, _wall_exclude())
 	var reach := 0.0
 	for point in _share_points:
 		reach = maxf(reach, eye.distance_to(point))
@@ -373,6 +377,21 @@ func _box_overridden() -> bool:
 				or load(HOOKS_PATH).overridden(self, load(WALL_PATH), BOX_HOOKS, "drawn gun box")
 		_box_own = 1 if own else 0
 	return _box_own == 1
+
+
+## This rig's answer to [method _near_overridden]: -1 not asked yet, else 0 or 1.
+var _near_own := -1
+const NEAR_HOOKS: PackedStringArray = ["_world_near"]
+
+
+## Whether this rig's script answers [method _world_near] itself, which the native world share would not ask. Looked up once.
+# hot-script: asks the script's own overrides once, then returns the kept answer
+func _near_overridden() -> bool:
+	if _near_own < 0:
+		var own: bool = not ResourceLoader.exists(HOOKS_PATH) \
+				or load(HOOKS_PATH).overridden(self, load(WALL_PATH), NEAR_HOOKS, "gun world share")
+		_near_own = 1 if own else 0
+	return _near_own == 1
 
 
 ## Whether the native boxer takes the three near-eye loops for this rig.
@@ -495,8 +514,8 @@ func _advance_wall(delta: float) -> void:
 		if dist > 0.01:
 			var scale_now: float = ads_rules.view_scale_for(_art.id) if ads_rules != null and _art != null else 2.0
 			var reach := AwWallSlam.reach_of(dist, scale_now, w["reach"])
-			var hit := AwWallSlam.probe(self, reach, wall_mask, wall_ignore_characters, _wall_exclude(), to_muzzle / dist,
-				w["margin"], w["max"], w["floor_look"], w["spread"] / maxf(scale_now, 0.1), w["cast"])
+			var hit := AwWallSlam.probe_row(self, reach, wall_mask, wall_ignore_characters, _wall_exclude(), to_muzzle / dist,
+				w, w["spread"] / maxf(scale_now, 0.1))
 			target = hit["depth"]
 			if target > 0.0:
 				# Walking into the wall pushes the spring's rest point deeper: force decides how far the gun gives.

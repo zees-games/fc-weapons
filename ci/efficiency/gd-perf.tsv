@@ -93,7 +93,6 @@ addons/fc_weapons/view/aw_scope_overlay.gd::_body_lens::alloc	3
 addons/fc_weapons/view/aw_scope_overlay.gd::_body_lens::untyped_array	2
 addons/fc_weapons/view/aw_scope_overlay.gd::follow::dynamic_call	2
 addons/fc_weapons/view/aw_scope_overlay.gd::follow::untyped_array	1
-addons/fc_weapons/view/aw_shot_fx.gd::_advance_shells::untyped_array	1
 addons/fc_weapons/view/aw_shot_fx.gd::_animate::untyped_array	1
 addons/fc_weapons/view/aw_shot_fx.gd::_bind_pools::untyped_array	1
 addons/fc_weapons/view/aw_shot_fx.gd::_follow::untyped_array	1
@@ -102,7 +101,7 @@ addons/fc_weapons/view/aw_shot_fx.gd::_mark::untyped_array	1
 addons/fc_weapons/view/aw_shot_fx.gd::advance::singleton_lookup	1
 addons/fc_weapons/view/aw_shot_fx.gd::advance::untyped_array	1
 addons/fc_weapons/view/aw_shot_fx.gd::describe::untyped_array	1
-addons/fc_weapons/view/aw_shot_fx.gd::play_eject::untyped_array	2
+addons/fc_weapons/view/aw_shot_fx.gd::play_eject::untyped_array	1
 addons/fc_weapons/view/aw_shot_fx_audio.gd::_play::untyped_array	1
 addons/fc_weapons/view/aw_shot_fx_flash.gd::<members>::untyped_array	2
 addons/fc_weapons/view/aw_shot_fx_flash.gd::_add::untyped_array	2
@@ -149,7 +148,7 @@ addons/fc_weapons/view/aw_view_feel.gd::bind_cvars::untyped_array	2
 addons/fc_weapons/view/aw_view_feel.gd::describe::untyped_array	1
 addons/fc_weapons/view/aw_view_feel.gd::follow_cvars::dynamic_call	2
 addons/fc_weapons/view/aw_view_model.gd::<members>::untyped_array	1
-addons/fc_weapons/view/aw_view_model.gd::_cut_roots::untyped_array	2
+addons/fc_weapons/view/aw_view_model.gd::_cut_roots::untyped_array	1
 addons/fc_weapons/view/aw_view_model.gd::describe::untyped_array	1
 addons/fc_weapons/view/aw_view_model.gd::set_kick_params::untyped_array	1
 addons/fc_weapons/view/aw_view_model.gd::sight_points::alloc	2
@@ -173,7 +172,7 @@ addons/fc_weapons/view/aw_view_model_scope.gd::scope_style::untyped_array	2
 addons/fc_weapons/view/aw_view_model_scope.gd::zoom_scales::untyped_array	1
 addons/fc_weapons/view/aw_view_model_state.gd::<members>::untyped_array	3
 addons/fc_weapons/view/aw_view_model_wall.gd::<members>::untyped_array	1
-addons/fc_weapons/view/aw_view_model_wall.gd::_drawn_gun_world_share::alloc	2
+addons/fc_weapons/view/aw_view_model_wall.gd::_drawn_gun_world_share::alloc	1
 addons/fc_weapons/view/aw_view_model_wall.gd::_drawn_gun_world_share::singleton_lookup	1
 addons/fc_weapons/view/aw_view_model_wall.gd::_drawn_meshes::untyped_array	1
 addons/fc_weapons/view/aw_view_model_wall.gd::_pull_out_of_world::singleton_lookup	1
@@ -199,6 +198,5 @@ addons/fc_weapons/view/aw_weapon_sound.gd::_feel::alloc	1
 addons/fc_weapons/view/aw_weapon_sound.gd::_feel::string_build	1
 addons/fc_weapons/view/aw_weapon_sound.gd::bake::untyped_array	1
 addons/fc_weapons/view/aw_world_model.gd::_start_action::untyped_array	1
-addons/fc_weapons/view/aw_world_model.gd::describe::untyped_array	1
 addons/fc_weapons/view/aw_world_model_fit.gd::<members>::untyped_array	1
 addons/fc_weapons/view/aw_world_model_ticking.gd::_world_ticks::dynamic_call	1

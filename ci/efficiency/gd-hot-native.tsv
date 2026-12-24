@@ -222,11 +222,11 @@ addons/fc_weapons/view/aw_reload_parts.gd::_cartridge_lying::hot_gdscript	4
 addons/fc_weapons/view/aw_reload_parts.gd::_clip::hot_gdscript	15
 addons/fc_weapons/view/aw_reload_parts.gd::_cone::hot_gdscript	11
 addons/fc_weapons/view/aw_reload_parts.gd::_cylinder::hot_gdscript	11
-addons/fc_weapons/view/aw_reload_parts.gd::_grenade::hot_gdscript	15
+addons/fc_weapons/view/aw_reload_parts.gd::_grenade::hot_gdscript	7
 addons/fc_weapons/view/aw_reload_parts.gd::_grenade_shot::hot_gdscript	7
 addons/fc_weapons/view/aw_reload_parts.gd::_lying_round::hot_gdscript	10
 addons/fc_weapons/view/aw_reload_parts.gd::_material::hot_gdscript	9
-addons/fc_weapons/view/aw_reload_parts.gd::_rocket::hot_gdscript	8
+addons/fc_weapons/view/aw_reload_parts.gd::_rocket::hot_gdscript	5
 addons/fc_weapons/view/aw_reload_parts.gd::_rocket_primitives::hot_gdscript	19
 addons/fc_weapons/view/aw_reload_parts.gd::_shell::hot_gdscript	5
 addons/fc_weapons/view/aw_reload_parts.gd::_speedloader::hot_gdscript	7
@@ -278,9 +278,8 @@ addons/fc_weapons/view/aw_scope_glass.gd::_lens_pixels::hot_gdscript	6
 addons/fc_weapons/view/aw_scope_glass.gd::live_at::hot_gdscript	1
 addons/fc_weapons/view/aw_scope_glass.gd::shown_with::hot_gdscript	1
 addons/fc_weapons/view/aw_scope_glass.gd::side_for::hot_gdscript	1
-addons/fc_weapons/view/aw_scope_glass.gd::update::hot_gdscript	25
+addons/fc_weapons/view/aw_scope_glass.gd::update::hot_gdscript	23
 addons/fc_weapons/view/aw_scope_housing.gd::_material::hot_gdscript	14
-addons/fc_weapons/view/aw_scope_housing.gd::_matte::hot_gdscript	10
 addons/fc_weapons/view/aw_scope_housing.gd::_rings::hot_gdscript	11
 addons/fc_weapons/view/aw_scope_housing.gd::hide_baked_body::hot_gdscript	14
 addons/fc_weapons/view/aw_scope_housing.gd::origin::hot_gdscript	4
@@ -455,7 +454,6 @@ addons/fc_weapons/view/aw_view_model.gd::cancel_inspect::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model.gd::charge_fx::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model.gd::equip::hot_gdscript	14
 addons/fc_weapons/view/aw_view_model.gd::equipped::hot_gdscript	1
-addons/fc_weapons/view/aw_view_model.gd::flash_scale::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model.gd::inspect::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model.gd::inspect_fraction::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model.gd::is_aim_held::hot_gdscript	1
@@ -479,7 +477,7 @@ addons/fc_weapons/view/aw_view_model_core.gd::_carve_at::hot_gdscript	3
 addons/fc_weapons/view/aw_view_model_core.gd::_ease::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_core.gd::_eject_port_of::hot_gdscript	3
 addons/fc_weapons/view/aw_view_model_core.gd::_keep_prewarm::hot_gdscript	8
-addons/fc_weapons/view/aw_view_model_core.gd::_keep_world_lights_off_view::hot_gdscript	9
+addons/fc_weapons/view/aw_view_model_core.gd::_keep_world_lights_off_view::hot_gdscript	6
 addons/fc_weapons/view/aw_view_model_core.gd::_note_built::hot_gdscript	5
 addons/fc_weapons/view/aw_view_model_core.gd::_reach_for::hot_gdscript	32
 addons/fc_weapons/view/aw_view_model_core.gd::_reach_state::hot_gdscript	2
@@ -540,7 +538,6 @@ addons/fc_weapons/view/aw_view_model_reload.gd::_apply_reload::hot_gdscript	13
 addons/fc_weapons/view/aw_view_model_reload.gd::_default_reload_keys::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_reload.gd::_in_holder::hot_gdscript	7
 addons/fc_weapons/view/aw_view_model_reload.gd::_own_magazine::hot_gdscript	5
-addons/fc_weapons/view/aw_view_model_reload.gd::_show_loaded_round::hot_gdscript	7
 addons/fc_weapons/view/aw_view_model_reload.gd::_swing_cover::hot_gdscript	5
 addons/fc_weapons/view/aw_view_model_reload.gd::_turn_drum::hot_gdscript	2
 addons/fc_weapons/view/aw_view_model_reload.gd::has_reload_cues::hot_gdscript	1
@@ -597,7 +594,6 @@ addons/fc_weapons/view/aw_view_model_wall.gd::_boxes_near::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_wall.gd::_drawn_box::hot_gdscript	11
 addons/fc_weapons/view/aw_view_model_wall.gd::_drawn_gun_in_world::hot_gdscript	5
 addons/fc_weapons/view/aw_view_model_wall.gd::_drawn_gun_touches_world::hot_gdscript	1
-addons/fc_weapons/view/aw_view_model_wall.gd::_drawn_gun_world_share::hot_gdscript	47
 addons/fc_weapons/view/aw_view_model_wall.gd::_drawn_live::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_wall.gd::_forget_mesh_walks::hot_gdscript	2
 addons/fc_weapons/view/aw_view_model_wall.gd::_hip_unsettled::hot_gdscript	7
@@ -635,7 +631,6 @@ addons/fc_weapons/view/aw_wall_slam.gd::_ignored_surface::hot_gdscript	3
 addons/fc_weapons/view/aw_wall_slam.gd::_open_air::hot_gdscript	20
 addons/fc_weapons/view/aw_wall_slam.gd::_sweep::hot_gdscript	39
 addons/fc_weapons/view/aw_wall_slam.gd::aim_at::hot_gdscript	4
-addons/fc_weapons/view/aw_wall_slam.gd::barrel_turn::hot_gdscript	22
 addons/fc_weapons/view/aw_wall_slam.gd::obstruction::hot_gdscript	3
 addons/fc_weapons/view/aw_wall_slam.gd::offset::hot_gdscript	14
 addons/fc_weapons/view/aw_wall_slam.gd::reach_of::hot_gdscript	1
@@ -769,16 +764,14 @@ addons/fc_weapons/view/aw_world_model_inspect.gd::inspect_fraction::hot_gdscript
 addons/fc_weapons/view/aw_world_model_keys.gd::_ask_release::hot_gdscript	6
 addons/fc_weapons/view/aw_world_model_keys.gd::_regrown::hot_gdscript	3
 addons/fc_weapons/view/aw_world_model_ticking.gd::_can_awake::hot_gdscript	1
-addons/fc_weapons/view/aw_world_model_ticking.gd::_central_step::hot_gdscript	29
 addons/fc_weapons/view/aw_world_model_ticking.gd::_go_idle::hot_gdscript	6
 addons/fc_weapons/view/aw_world_model_ticking.gd::_join_central::hot_gdscript	8
-addons/fc_weapons/view/aw_world_model_ticking.gd::_process::hot_gdscript	4
 addons/fc_weapons/view/aw_world_model_ticking.gd::_settle_allowed::hot_gdscript	1
 addons/fc_weapons/view/aw_world_model_ticking.gd::_waits_late::hot_gdscript	1
 addons/fc_weapons/view/aw_world_model_ticking.gd::_wants_central::hot_gdscript	1
 addons/fc_weapons/view/aw_world_model_ticking.gd::_world_ticks::hot_gdscript	13
 addons/fc_weapons/view/aw_world_model_ticking.gd::is_ticking::hot_gdscript	1
-addons/fc_weapons/view/aw_world_model_ticking.gd::set_ticking::hot_gdscript	14
+addons/fc_weapons/view/aw_world_model_ticking.gd::set_ticking::hot_gdscript	11
 addons/fc_weapons/view/aw_world_model_ticking.gd::world_ticks::hot_gdscript	5
 addons/fc_weapons/view/aw_world_ticks.gd::_drop_awake::hot_gdscript	4
 addons/fc_weapons/view/aw_world_ticks.gd::_flush::hot_gdscript	7
