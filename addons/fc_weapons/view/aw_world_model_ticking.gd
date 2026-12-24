@@ -35,7 +35,7 @@ var _batch_via: Node = null
 
 ## Starts or stops this gun's frame: `set_process` when it ticks itself, the ticker's skip when it is
 ## central. A game thinning far bodies calls this rather than `set_process`, which the central
-## ticker cannot see. A stopped gun still runs a shown reload to its end (see [method _runs_stopped]).
+## ticker cannot see. A stopped gun still builds a deferred model and runs a shown reload to its end (see [method _runs_stopped]).
 func set_ticking(on: bool) -> void:
 	_tick_wanted = on
 	if not on:

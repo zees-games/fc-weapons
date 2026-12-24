@@ -146,6 +146,7 @@ func run() -> void:
 	await _run_awake(&"quad_launcher")
 	await _run_idle()
 	await preload("aw_selftest_thinned_reload.gd").new(suite).run()
+	await preload("aw_selftest_thinned_build.gd").new(suite).run()
 
 
 ## A stopped gun told of a reload runs its frame until it is back at the carry, and runs none before that.

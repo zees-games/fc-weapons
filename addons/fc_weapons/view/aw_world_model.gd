@@ -21,6 +21,8 @@ func _notification(what: int) -> void:
 		_wall_carrier_known = false
 		_wall_from = Vector3.INF
 		_wake()
+		if what == NOTIFICATION_ENTER_TREE:
+			_run_stopped()  # a build deferred while the gun was out of the tree
 	elif what == NOTIFICATION_PREDELETE:
 		if is_instance_valid(_idle_by):
 			_idle_by.forget(get_instance_id())
@@ -94,8 +96,8 @@ func equip(art: AwWeaponVisual) -> GSResult:
 		art.changed.connect(_on_art_changed)
 		_late_wait = AwModelCache.late_pending()
 		_late_failed = false
-		_deferred = true
 		_replace_kept = true
+		_defer_build()
 		return GSResult.success(null)
 	_replace_kept = false
 	_clear_models()
@@ -128,12 +130,19 @@ func equip(art: AwWeaponVisual) -> GSResult:
 	_late_failed = false
 	# A waiting spare costs nothing, so it is not held to the frame's budget.
 	if not AwModelSpares.has(art.model_path) and not _budget_left():
-		_deferred = true
+		_defer_build()
 		return GSResult.success(null)
 
 	var built := _build_model(art)
 	_late_failed = not built.ok
 	return built
+
+
+## Leaves the model for a later frame, starting a stopped gun's frame to build it.
+# hot-script: runs once as a build is put off, only a flag and a list membership
+func _defer_build() -> void:
+	_deferred = true
+	_run_stopped()
 
 
 ## Whether this frame still has [member equip_budget_usec] to spend on a model; always true for the first, or with no budget.
