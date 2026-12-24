@@ -495,6 +495,27 @@ static func _node_of(entry: Dictionary) -> Node3D:
 	return held as Node3D if is_instance_valid(held) else null
 
 
+var _reseat_queued: bool = false
+
+
+## A carried gun is posed and kicked by its skeleton, whose update is deferred: it lands after every [method _process], so a
+## piece placed there is drawn a kick behind the barrel. Queues one more placing behind that update.
+func _queue_reseat() -> void:
+	if not _reseat_queued:
+		_reseat_queued = true
+		_reseat_later.call_deferred()  # perf-lint: allow dynamic_call deferred on purpose, once a frame a shooter
+
+
+## Deferred twice: a shot fired between frames queues this before the skeleton is marked for its update.
+func _reseat_later() -> void:
+	_reseat.call_deferred()  # perf-lint: allow dynamic_call deferred on purpose, once a frame a shooter
+
+
+## [AwShotFx] places them.
+func _reseat() -> void:
+	pass
+
+
 func _add(node: Node3D, fx: Dictionary) -> void:
 	_pick_native_fx()
 	if _live.size() >= _live_cap():
@@ -509,6 +530,8 @@ func _add(node: Node3D, fx: Dictionary) -> void:
 	_live.append(fx)
 	_push_native_fx(node, fx)
 	set_process(true)
+	if fx.has("follow"):
+		_queue_reseat()
 
 
 func _mesh(mesh: Mesh, material: Material) -> MeshInstance3D:

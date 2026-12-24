@@ -457,6 +457,9 @@ func _advance_native(delta: float) -> void:
 
 
 func _animate(fx: Dictionary, node: Node3D, through: float) -> void:
+	if fx.has("follow"):
+		fx["through"] = through
+		_queue_reseat()
 	match fx["kind"]:
 		&"tracer":
 			# A streak that travels, rather than a line that appears: a line from the gun
@@ -516,6 +519,17 @@ func _animate(fx: Dictionary, node: Node3D, through: float) -> void:
 			node.global_position = (fx["origin"] as Vector3) + (fx["drift"] as Vector3) * float(fx["age"])
 			node.scale = Vector3.ONE * float(fx["size"]) * far * (0.5 + through * 1.2)
 			node.transparency = 0.3 + through * 0.7
+
+
+## [method _queue_reseat]'s placing: every live piece on a moving muzzle, again.
+func _reseat() -> void:
+	for fx: Dictionary in _live:
+		if fx.has("follow"):
+			var node := _node_of(fx)
+			if is_instance_valid(node):
+				_animate(fx, node, float(fx.get("through", 0.0)))
+	# Cleared last, so the placing above does not queue another.
+	_reseat_queued = false
 
 
 ## Re-seats a first-person flash piece on the muzzle's current transform.

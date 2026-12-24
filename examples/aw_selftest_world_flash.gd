@@ -4,7 +4,7 @@ extends RefCounted
 ## (an LMG at the hip, 1.9 m from a far eye, had them sent ahead of the head), a launcher reloaded in a watcher's view shows its
 ## rocket at the support hand, and a rifle pressed to a wall is pulled back off it.
 
-const CHECKS := 17
+const CHECKS := 18
 const NEAR := 0.03
 ## The guns that leave no case behind: cylinders and break barrels keep theirs, launchers and energy guns have none.
 const NO_CASE: Array[StringName] = [&"revolver", &"derringer", &"launcher", &"quad_launcher", &"grenade_launcher", &"beamer", &"charge_rifle"]
@@ -32,6 +32,18 @@ class Person extends Node3D:
 
 	func set_support_grip(_at: Vector3) -> void:
 		pass
+
+## Stands in for the skeleton update: after every other _process, it queues the move that poses the gun.
+class LatePose extends Node:
+	var person: Node3D = null
+
+	func _init() -> void:
+		process_priority = 200
+
+	func _process(_delta: float) -> void:
+		person.set_deferred("global_position", person.global_position + Vector3(0.0, 0.15, -0.1))
+		set_process(false)
+
 
 var suite: Node
 
@@ -102,6 +114,7 @@ func run() -> void:
 	person.free()
 	_carried_reload()
 	_every_weapon()
+	await _posed_after_process()
 	# A rifle with a wall 0.35 m in front of the grip.
 	made = _model(&"rifle")
 	person = made[0]
@@ -169,6 +182,33 @@ func _every_weapon() -> void:
 	suite._check("every weapon's watched flash rides its muzzle as the gun rises (off: %s)" % ", ".join(adrift), adrift.is_empty())
 	suite._check("only guns that eject throw a case, one a shot (wrong: %s)" % ", ".join(cases), cases.is_empty())
 	suite._check("every reloading gun has its class's reload set, not the generic one (generic: %s)" % ", ".join(generic), generic.is_empty())
+
+
+## A skeleton poses and kicks the carried gun in a deferred call, after every _process: the flash is drawn on the muzzle that
+## call leaves, not the one the effects' own _process saw.
+func _posed_after_process() -> void:
+	var made := _model(&"rifle")
+	var person: Node3D = made[0]
+	var held: AwWorldModel = made[1]
+	held.effects = true
+	var fx := held._shot_fx()
+	fx.binbun_flash = false
+	# Two frames, so the sections before do not age the flash out with one long delta.
+	await suite.get_tree().process_frame
+	await suite.get_tree().process_frame
+	held.on_fired(Vector2(0.5, 0.1))
+	var pose := LatePose.new()
+	pose.person = person
+	person.add_child(pose)
+	# A timer fires after the frame's deferred calls, before it is drawn.
+	await suite.get_tree().create_timer(0.0).timeout
+	var muzzle := held.muzzle_transform().origin
+	var off := INF
+	for row: Dictionary in fx._live:
+		if row["kind"] == &"flash":
+			off = (row["node"] as Node3D).global_position.distance_to(muzzle)
+	suite._check("a flash is drawn on the muzzle a deferred skeleton update leaves (off %.3f m)" % off, off < NEAR)
+	person.free()
 
 
 ## A carried launcher's reload keeps its rear end off the head: it is never higher than at rest, and moves little a frame.
