@@ -9,6 +9,9 @@ const RoundStyle := preload("aw_reload_sequence.gd")
 
 ## Reload styles whose round is carried to the gun in the support hand and shown to a watcher.
 const ROUND_STYLES: Array[StringName] = [&"rocket_muzzle", &"rear_tube", &"cylinder"]
+## A launcher's dip in the reload with a person's carry. The trigger hand stays with the carry, so a gun that moves further
+## leaves its grip out of the fist (FC judge: "grip unheld in the third-person reload").
+const ROUND_RELOAD_DIP := Vector3(0.0, -0.015, 0.005)
 
 ## The model was missing at equip while a late addon group was on its way: built again once the group is mounted.
 var _late_wait := false
@@ -33,9 +36,15 @@ func _waits_late() -> bool:
 func _can_awake() -> bool:
 	if _awake_known < 0:
 		_awake_known = int(ClassDB.class_exists(&"GSSimWorldAwake"))
-	if (_reloading or _reload_blend > 0.0) and _carries_round():
-		return false  # the library knows neither the round's own path nor its smaller dip
+		_awake_dips = _awake_known == 1 and ClassDB.class_has_method(&"GSSimWorldAwake", &"set_reload_dip")
+	if (_reloading or _reload_blend > 0.0) and not _awake_reloads():
+		return false
 	return _awake_known == 1 and _art != null and not _late_wait and _wall_amount == 0.0 and not _wall_was and _can_hand_over()
+
+
+## Whether the library may run this gun's reload: a launcher's needs its own dip there (its round stays the script's).
+func _awake_reloads() -> bool:
+	return _awake_dips or not _carries_round()
 
 
 ## Whether this gun is reloaded with a round the support hand carries to it (the launchers).
@@ -55,6 +64,8 @@ func _open_awake(native: Object) -> int:
 	_open_arm(native, slot, person, two)
 	var sprint := _sprint_world()
 	native.call(&"set_art", slot, _rest(), sprint[0], sprint[1])  # perf-lint: allow dynamic_call once as a gun starts to animate
+	if _awake_dips and _carries_round():
+		native.call(&"set_reload_dip", slot, ROUND_RELOAD_DIP)  # perf-lint: allow dynamic_call once as a launcher starts to animate
 	var state := PackedFloat64Array([_action, _action_seconds, float(_action_hides), _kick, float(_reloading), _reload_blend,
 		_reload_time, _reload_period, _inspect, _inspect_shown, float(_inspect_told), float(_inspect_was_on), _sprint,
 		float(_sprint_was_on), float(wall_response), wall_rate, _wall_clock, _wall_target, _carry_wall, _action_release,
@@ -93,9 +104,9 @@ func _awake_probe(clock: float, pull: float) -> float:
 	return _wall_target
 
 
-## Tells the library whether this gun has a magazine out, which the script moves after each pose.
+## Tells the library whether this gun has a magazine out or a round on its way, which the script moves after each pose.
 func _tell_parts() -> void:
-	var on := _mag != null
+	var on := _mag != null or ((_reloading or _reload_blend > 0.0) and _carries_round())
 	if on != _parts_told:
 		_parts_told = on
 		_awake_by.awake.call(&"set_parts", _awake_slot, on)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); as a reload starts or ends

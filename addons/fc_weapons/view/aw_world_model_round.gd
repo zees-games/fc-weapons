@@ -25,9 +25,6 @@ const ROUND_CLEAR := 0.03
 const ROUND_CLEAR_REAR := 0.155
 ## The hand comes to the mouth from this far under it (metres), so a round never crosses the gun.
 const ROUND_UNDER := 0.12
-## A launcher's dip in the reload with a person's carry. The trigger hand stays with the carry, so a gun that moves further
-## leaves its grip out of the fist (FC judge: "grip unheld in the third-person reload").
-const ROUND_RELOAD_DIP := Vector3(0.0, -0.015, 0.005)
 ## Where each part is held, metres up its own +Y from its base: its middle.
 const ROUND_HELD_ROCKET := 0.2
 const ROUND_HELD_GRENADE := 0.045

@@ -23,6 +23,8 @@ var _idle_by: Object = null
 static var native_awake := true
 ## Whether `GSSimWorldAwake` exists, looked up once.
 static var _awake_known := -1
+## Whether it takes a gun's own reload dip (gs-sim API 36), looked up with it: without, a launcher's reload is the script's.
+static var _awake_dips := false
 ## The ticker holding this gun's animation state in the library (null while the script does), and the slot there.
 var _awake_by: Object = null
 var _awake_slot := -1
