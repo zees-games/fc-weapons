@@ -440,19 +440,6 @@ func is_aim_held() -> bool:
 	return _aim_held
 
 
-## The flash's size at full aim over bare sights: the muzzle is a few degrees under the sight line, and a hip flash there hides the target.
-const AIMED_FLASH := 0.3
-
-
-## How big a muzzle flash is drawn: 1 at the hip, [constant AIMED_FLASH] over the sights, the scope's own zoom through a scope,
-## which cancels the magnification.
-# hot-script: a scalar lerp read once per shot when its flash is drawn, never per frame
-func flash_scale() -> float:
-	if is_scoped():
-		return clampf(aim_fov_scale(), 0.1, 1.0)
-	return lerpf(1.0, AIMED_FLASH, _ease(clampf(_aim_fraction, 0.0, 1.0)))
-
-
 func _advance_aim(delta: float) -> void:
 	# A reload lowers the aim: the keys turn the gun about the rear sight, centimetres from the eye, and swing it out of view.
 	var reloading := _reload_fraction > 0.0 and _reload_fraction < 1.0

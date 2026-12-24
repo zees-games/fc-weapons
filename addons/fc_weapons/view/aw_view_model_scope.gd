@@ -274,6 +274,19 @@ const ADS_STOCK_FADE_FROM := 0.1
 const ADS_STOCK_GONE_AT := 0.5
 
 
+## The flash's size at full aim over bare sights: the muzzle is a few degrees under the sight line, and a hip flash there hides the target.
+const AIMED_FLASH := 0.3
+
+
+## How big a muzzle flash is drawn: 1 at the hip, [constant AIMED_FLASH] over the sights, the scope's own zoom through a scope,
+## which cancels the magnification.
+# hot-script: a scalar lerp read once per shot when its flash is drawn, never per frame
+func flash_scale() -> float:
+	if is_scoped():
+		return clampf(aim_fov_scale(), 0.1, 1.0)
+	return lerpf(1.0, AIMED_FLASH, _ease(clampf(_aim_fraction, 0.0, 1.0)))
+
+
 ## Fades out as the aim comes in what only the hip draws: the stock split off the gun (aw_ads_stock.gd), so the butt does not fill the
 ## view at the sights, and what the see-through sight hole took out of it.
 func _fade_ads_stock(f: float) -> void:
