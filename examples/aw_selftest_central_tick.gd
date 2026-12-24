@@ -145,11 +145,12 @@ func run() -> void:
 	await _run_awake(&"rifle")
 	await _run_awake(&"quad_launcher")
 	await _run_idle()
+	await preload("aw_selftest_thinned_reload.gd").new(suite).run()
 
 
-## A stopped launcher told of a reload runs its frame until the gun is back at the carry; a stopped rifle stays stopped.
+## A stopped gun told of a reload runs its frame until it is back at the carry, and runs none before that.
 func _run_stopped_reload() -> void:
-	suite._begin("a stopped launcher still runs its reload")
+	suite._begin("a stopped gun still runs its reload")
 	for own: bool in [true, false]:
 		var pair := _held(own)
 		var gun: AwWorldModel = pair[1]
@@ -160,11 +161,11 @@ func _run_stopped_reload() -> void:
 			await _frames(5)
 			gun.set_ticking(false)
 			await _frames(3)
+			var idle := not gun.is_ticking()
 			gun.on_reloading(true)
 			await _frames(5)
-			var moves := id != &"rifle"
-			suite._check("%s, %s: %s (blend %.2f)" % [way, id, "reloads while stopped" if moves else "stays stopped", gun._reload_blend],
-				gun.is_ticking() == moves and (gun._reload_blend > 0.0) == moves)
+			suite._check("%s, %s: reloads while stopped, stopped until then (blend %.2f)" % [way, id, gun._reload_blend],
+				idle and gun.is_ticking() and gun._reload_blend > 0.0)
 			gun.on_reloading(false)
 			var ends := Time.get_ticks_msec() + 2000
 			while gun.is_ticking() and Time.get_ticks_msec() < ends:

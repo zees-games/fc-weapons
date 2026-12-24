@@ -35,7 +35,7 @@ var _batch_via: Node = null
 
 ## Starts or stops this gun's frame: `set_process` when it ticks itself, the ticker's skip when it is
 ## central. A game thinning far bodies calls this rather than `set_process`, which the central
-## ticker cannot see. A stopped gun still runs a launcher's reload to its end (see [method _runs_stopped]).
+## ticker cannot see. A stopped gun still runs a shown reload to its end (see [method _runs_stopped]).
 func set_ticking(on: bool) -> void:
 	_tick_wanted = on
 	if not on:
@@ -199,7 +199,14 @@ static func world_ticks() -> Node:
 
 ## A stopped gun shown again (a respawn, a switch) hands its foregrip over once: no frame of its own does it.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_VISIBILITY_CHANGED and visible and not is_ticking() and not Engine.is_editor_hint():
+	if what != NOTIFICATION_VISIBILITY_CHANGED or Engine.is_editor_hint():
+		return
+	if not _tick_wanted:
+		if _central:
+			_run_stopped()
+		else:
+			set_process(_runs_stopped())
+	if visible and not is_ticking():
 		_rest_support()
 
 

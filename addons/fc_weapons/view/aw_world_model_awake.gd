@@ -52,15 +52,16 @@ func _round_moves() -> bool:
 	return (_reloading or _reload_blend > 0.0) and _carries_round()
 
 
-## A watcher sees a far launcher's reload: the gun dips and the round is in the hand, which only the gun's frame does.
+## A watcher sees a far gun's reload: the gun dips and its magazine or round is in the hand, which only the gun's frame
+## does. A thinned body's magazine would else hang in mid-air; a hidden gun waits until it is shown.
 func _runs_stopped() -> bool:
-	return _round_moves()
+	return (_reloading or _reload_blend > 0.0 or _mag != null) and is_visible_in_tree()
 
 
-## A launcher being stopped takes its state back from the library: a slot switched off would freeze a reload half way, or
+## A gun being stopped takes its state back from the library: a slot switched off would freeze a reload half way, or
 ## one told of later, and [method _runs_stopped] needs the blend as it is now.
 func set_ticking(on: bool) -> void:
-	if not on and _awake_by != null and _carries_round():
+	if not on and _awake_by != null:
 		_leave_awake()
 	super(on)
 
