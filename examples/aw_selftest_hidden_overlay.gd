@@ -81,6 +81,7 @@ func run() -> void:
 	suite._end()
 	await _parked_fit()
 	await _ports()
+	_first_frame()
 
 
 ## A rig equipped under no camera (the kill view's parked spares) holds its gun where a camera's rig does: the parked one
@@ -192,3 +193,48 @@ func _ports() -> void:
 	camera.queue_free()
 	host.queue_free()
 	suite._end()
+
+
+## The first live frame draws its own picture, not what the memory of an undrawn target held, and the pass samples textures as the
+## player's viewport does. game-fatal-contact's tools/gun_look_probe.gd (first:1) measures the same on a GPU.
+func _first_frame() -> void:
+	suite._begin("overlay port: drawn on its first live frame, as sharp as the screen")
+	var host := SubViewport.new()
+	host.size = Vector2i(320, 200)
+	host.texture_mipmap_bias = 0.75
+	host.anisotropic_filtering_level = Viewport.ANISOTROPY_8X
+	suite.add_child(host)
+	var camera := Camera3D.new()
+	host.add_child(camera)
+	camera.current = true
+	var port := AwViewOverlay.new()
+	suite.add_child(port)
+	port.setup(suite, 2)
+	port.update(true, camera)
+	suite._check("the first live frame is drawn whether or not the last one used it", _mode(port) == SubViewport.UPDATE_ALWAYS)
+	port.update(true, camera)
+	suite._check("a second update before that frame is drawn keeps it so", _mode(port) == SubViewport.UPDATE_ALWAYS)
+	# A headless run draws no frames, so the count of drawn frames is moved by hand.
+	port._fresh_from -= 1
+	port.update(true, camera)
+	suite._check("once drawn, the port stops with the viewport that shows it", _mode(port) == SubViewport.UPDATE_WHEN_VISIBLE)
+	port.update(false, null)
+	port.update(true, camera)
+	suite._check("live again, its first frame is drawn too", _mode(port) == SubViewport.UPDATE_ALWAYS)
+	port._fresh_from -= 1
+	port.update(true, camera)
+	host.size = Vector2i(400, 250)
+	port.update(true, camera)
+	suite._check("a resized port is drawn at once", port._viewport.size == host.size and _mode(port) == SubViewport.UPDATE_ALWAYS)
+	suite._check("it takes the screen's mip bias (%.2f)" % port._viewport.texture_mipmap_bias, is_equal_approx(port._viewport.texture_mipmap_bias, 0.75))
+	suite._check("and its anisotropic filtering", port._viewport.anisotropic_filtering_level == Viewport.ANISOTROPY_8X)
+	host.scaling_3d_scale = 0.5
+	port.update(true, camera)
+	suite._check("at half 3D scale it adds the bias the screen adds (%.2f)" % port._viewport.texture_mipmap_bias, is_equal_approx(port._viewport.texture_mipmap_bias, -0.25))
+	port.queue_free()
+	host.queue_free()
+	suite._end()
+
+
+func _mode(port: AwViewOverlay) -> SubViewport.UpdateMode:
+	return port._viewport.render_target_update_mode

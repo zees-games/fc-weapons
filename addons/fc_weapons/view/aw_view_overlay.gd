@@ -14,6 +14,10 @@ var _idle_since_ms: int = -1
 var _env_source: Environment = null
 var _env_copy: Environment = null
 var _was_live := false
+## [method Engine.get_frames_drawn] when the port last went live or was resized, and its size then: until a frame is drawn after that, the
+## target holds no picture of now.
+var _fresh_from: int = -1
+var _fresh_size := Vector2i.ZERO
 
 ## Multiplies the port's size (0.25 to 1): a host that draws the view model into a picture smaller than the window (or accepts a softer
 ## gun for the memory) sets it. 1 is the window's 3D picture.
@@ -103,7 +107,7 @@ func update(active: bool, source: Camera3D) -> void:
 			_set_mode(SubViewport.UPDATE_DISABLED)
 			return
 		_viewport.size = size
-	_viewport.msaa_3d = vp.msaa_3d
+	_follow_sharpness(vp)
 	_camera.projection = source.projection
 	_camera.fov = source.fov
 	_camera.size = source.size
@@ -120,8 +124,29 @@ func update(active: bool, source: Camera3D) -> void:
 	_camera.global_transform = source.global_transform
 	_camera.current = true
 	_canvas.visible = true
-	# WHEN_VISIBLE, not ALWAYS: it also stops while the viewport this canvas draws into does (a kill view's picture that is off).
-	_set_mode(SubViewport.UPDATE_WHEN_VISIBLE)
+	_go_live()
+
+## WHEN_VISIBLE also stops with the viewport this canvas draws into, but it leaves a port no canvas has used yet undrawn for its first live
+## frame, which then shows whatever that memory held (measured: another gun over this one). So that frame is ALWAYS.
+# hot-script: two engine getters and a compare a frame, nothing to compute natively
+func _go_live() -> void:
+	if _viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED or _viewport.size != _fresh_size:
+		_fresh_from = Engine.get_frames_drawn()
+		_fresh_size = _viewport.size
+	_set_mode(SubViewport.UPDATE_ALWAYS if Engine.get_frames_drawn() == _fresh_from else SubViewport.UPDATE_WHEN_VISIBLE)
+
+## Samples the gun's textures as [param vp] does, or a gun that touches a wall turns sharper or softer. A viewport with a 3D scale under 1
+## biases its mips by log2 of it; this port is that small itself, so it is told.
+# hot-script: engine getters copied to engine setters, nothing to compute natively
+func _follow_sharpness(vp: Viewport) -> void:
+	_viewport.msaa_3d = vp.msaa_3d
+	var bias := vp.texture_mipmap_bias
+	if size_to_picture and vp.scaling_3d_scale < 1.0:
+		bias += log(clampf(vp.scaling_3d_scale, 0.25, 1.0)) / log(2.0)
+	if not is_equal_approx(_viewport.texture_mipmap_bias, bias):
+		_viewport.texture_mipmap_bias = bias
+	if _viewport.anisotropic_filtering_level != vp.anisotropic_filtering_level:
+		_viewport.anisotropic_filtering_level = vp.anisotropic_filtering_level
 
 ## Sets the port's update mode only when it changes (the setter calls the rendering server every time).
 func _set_mode(mode: SubViewport.UpdateMode) -> void:
