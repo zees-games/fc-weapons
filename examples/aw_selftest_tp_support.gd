@@ -8,11 +8,16 @@ const STEP := 1.0 / 60.0
 const REACH := 0.06
 const CHOKE := 0.25
 const FRAMES := 60
+## The support palm is this near the drawn mesh itself: REACH only holds the hand to the point it was
+## sent, and a written point in the hollow of a frame passes it with the hand in mid-air (the minigun, 7 cm).
+const ON_GUN := 0.04
 ## Sidearms are held two-handed in third person: a one-handed pistol reads as a stray hand off the gun.
 const TWO_HANDED := [&"pistol", &"machine_pistol"]
 
 var _checks := 0
 var _failures := 0
+## The last measure's left palm to the nearest drawn triangle of the gun.
+var _palm_gap := 0.0
 
 
 func _ready() -> void:
@@ -21,8 +26,14 @@ func _ready() -> void:
 	var ids: Array = AwWeaponArt.WEAPONS.keys()
 	ids.sort()
 	var seen := 0
+	var held_seen := 0
+	var off_gun := {}
 	for id: StringName in ids:
 		var got: Vector2 = await _measure(id)
+		if got.x >= 0.0:
+			held_seen += 1
+			if _palm_gap > ON_GUN:
+				off_gun[id] = snappedf(_palm_gap, 0.001)
 		if TWO_HANDED.has(id):
 			# Dressed as the game dresses a sidearm (AwPackSource: the pistol base, then the row), not the rifle base _measure uses.
 			var real := AwWeaponArtTable.pistol()
@@ -34,6 +45,8 @@ func _ready() -> void:
 		seen += 1
 		_check("%s: left palm within %.0f cm of the grip point it was sent (%.1f cm)" % [id, REACH * 100.0, got.x * 100.0], got.x <= REACH)
 		_check("%s: the hand is within %.0f cm of the written fore-end (%.0f cm back)" % [id, CHOKE * 100.0, got.y * 100.0], got.y <= CHOKE)
+	_check("the support palm on each of the %d guns is within %.0f cm of the gun's mesh (off: %s)" % [held_seen, ON_GUN * 100.0, off_gun],
+		held_seen > 10 and off_gun.is_empty())
 	_check("some weapons were measured (%d)" % seen, seen > 10)
 	print("")
 	print("%d checks, %d failed" % [_checks, _failures])
@@ -74,10 +87,45 @@ func _measure(id: StringName) -> Vector2:
 		var sk := fig.skeleton()
 		var wrist := sk.find_bone("Middle1.L")
 		if wrist >= 0:
-			# The figure seats the palm, not the wrist, on the grip point (gs-player-char API 108: PALM_SEAT of the way from the wrist to the middle knuckle).
-			var knuckle := sk.get_bone_children(wrist)[0]
-			var at := (sk.global_transform * sk.get_bone_global_pose(wrist).origin).lerp(
-				sk.global_transform * sk.get_bone_global_pose(knuckle).origin, GSHumanoidFigure.PALM_SEAT)
+			var at := _palm(sk, "Middle1.L")
 			result = Vector2(at.distance_to(fig.support_point), fig.support_point.distance_to(held._support_world()))
+			var tris := _triangles(held._weapon)
+			_palm_gap = _gap(tris, at)
 	fig.free()
 	return result
+
+
+## Where [param bone]'s hand holds: the figure seats the palm, not the wrist, on a grip point (gs-player-char API 108:
+## PALM_SEAT of the way from the wrist to the middle knuckle).
+static func _palm(sk: Skeleton3D, bone: String) -> Vector3:
+	var wrist := sk.find_bone(bone)
+	var knuckle := sk.get_bone_children(wrist)[0]
+	return (sk.global_transform * sk.get_bone_global_pose(wrist).origin).lerp(
+		sk.global_transform * sk.get_bone_global_pose(knuckle).origin, GSHumanoidFigure.PALM_SEAT)
+
+
+static func _triangles(weapon: Node3D) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for mi: MeshInstance3D in weapon.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		for p: Vector3 in mi.mesh.get_faces():
+			out.append(mi.global_transform * p)
+	return out
+
+
+static func _gap(tris: PackedVector3Array, p: Vector3) -> float:
+	var best := INF
+	for i in range(0, tris.size(), 3):
+		var a := tris[i]
+		var b := tris[i + 1]
+		var c := tris[i + 2]
+		var n := (b - a).cross(c - a).normalized()
+		var q := p - n * n.dot(p - a)
+		var side := signf((b - a).cross(q - a).dot(n))
+		if side != 0.0 and side == signf((c - b).cross(q - b).dot(n)) and side == signf((a - c).cross(q - c).dot(n)):
+			best = minf(best, p.distance_to(q))
+		else:
+			for e: Array in [[a, b], [b, c], [c, a]]:
+				best = minf(best, p.distance_to(Geometry3D.get_closest_point_to_segment(p, e[0], e[1])))
+	return best
