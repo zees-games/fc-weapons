@@ -12,6 +12,10 @@ const OFF_BORE := 0.006
 const OFF_ANGLE := 3.0
 ## A round's tail stops this near the plane of the mouth it went in by (metres); a muzzle rocket stands out by its warhead.
 const AT_HOME := 0.02
+## A short round is held by its base: the palm no further up it than this, or the fingers cover it.
+const PALM_UP := 0.01
+## How much of a carried short round's length must rise: end on, the hand hides it.
+const STANDS_UP := 0.6
 ## How far to the right a drum launcher's muzzle points while rounds go in (the sine of its turn across the view).
 const SIDE_ON := 0.5
 ## The seen half-angle of a wide 75 degree lens: a round first drawn inside it pops into view.
@@ -61,6 +65,8 @@ func _first_person(id: StringName, gun: Dictionary) -> void:
 	var through := 0
 	var popped := 0
 	var bores_open := 0
+	var up_the_round := 0.0
+	var look := Vector2.ZERO  # gloss, steepness
 	for k in range(1, STEPS):
 		var f := float(k) / STEPS
 		view.on_reload(f)
@@ -82,6 +88,10 @@ func _first_person(id: StringName, gun: Dictionary) -> void:
 				popped += 1 if seen else 0
 			elif (tracks[index] as Transform3D).origin.distance_to(at.origin) > 0.0005:
 				loose = maxf(loose, Geometry3D.get_closest_point_to_segment(palm, at.origin, tip).distance_to(palm))
+				up_the_round = maxf(up_the_round, (palm - at.origin).dot(at.basis.y.normalized()))
+				look.y = maxf(look.y, at.basis.y.normalized().y)
+			else:
+				look.x = maxf(look.x, _gloss(node))
 			tracks[index] = at
 			through += 1 if _crosses(at.origin, tip, gun) else 0
 	var used: Dictionary = {}
@@ -107,6 +117,7 @@ func _first_person(id: StringName, gun: Dictionary) -> void:
 			var muzzle := camera.global_transform.basis.inverse() * view._weapon.global_transform.basis * Vector3.FORWARD
 			aside = minf(aside, muzzle.normalized().x)
 		suite._check("the %s is turned side on while it is loaded (muzzle %.2f to the right)" % [id, aside], aside >= SIDE_ON)
+	_held(suite, id, gun, up_the_round, look.y if gun.part == &"grenade" else look.x)
 	var spread: int = turns if drum != null else used.size()
 	suite._check("the %s's %d rounds are each drawn (%d)" % [id, gun.mag, ends.size()], ends.size() == int(gun.mag))
 	suite._check("the %s's rounds move only in the hand (palm %.3f m off at worst)" % [id, loose], loose <= IN_HAND)
@@ -161,6 +172,18 @@ func _third_person(id: StringName, gun: Dictionary) -> void:
 		id, filled.size(), gun.mag, worst.x, worst.y, worst.z],
 		filled.size() == int(gun.mag) and worst.x <= OFF_BORE and worst.y <= AT_HOME and worst.z <= float(gun.radius))
 	person.queue_free()
+
+
+## The shine left on [param node]'s meshes, as drawn: its most metallic surface, plus one for any glossy patch map.
+func _gloss(node: Node3D) -> float:
+	var most := 0.0
+	for child: Node in node.find_children("*", "MeshInstance3D", true, false):
+		var mi := child as MeshInstance3D
+		for surface in mi.mesh.get_surface_count():
+			var material := mi.get_active_material(surface) as BaseMaterial3D
+			if material != null:
+				most = maxf(most, material.metallic + (1.0 if material.roughness_texture != null else 0.0))
+	return most
 
 
 ## Whether any of the round's middle line is in the gun's metal and not in line with a bore.

@@ -5,7 +5,8 @@ extends RefCounted
 
 ## A palm's place up the round (metres of the part) while it is carried, and at the end of the push, when only its tail is outside.
 const HOLD_ROCKET := Vector2(0.10, -0.01)
-const HOLD_GRENADE := Vector2(0.03, 0.0)
+## A grenade is held by its base: a palm further up it covered all but a sliver of it.
+const HOLD_GRENADE := Vector2.ZERO
 const ROCKET_LONG := 0.433
 const GRENADE_LONG := 0.10
 ## A round lines up with its bore this far behind it (metres): the cluster has a frame behind its tubes the nose must be clear of.
@@ -17,6 +18,9 @@ const PRESENT := Vector3(-0.09, -0.08, 0.03)
 const PRESENT_GRENADE := Vector3(-0.09, 0.07, 0.0)
 ## The parts of one round's share: fetched, shown, lined up, still, slid in, let go.
 const SHARES: Array[float] = [0.34, 0.20, 0.10, 0.05, 0.21, 0.10]
+## A carried grenade stands nose up out of the fingers, leaning in, and turns to the bore as it arrives: end on, the hand
+## covered the whole of it.
+const CARRIED := Vector3(-20.0, 0.0, -35.0)
 const NOSE_FIRST := Vector3(-90.0, 0.0, 0.0)
 const STEP := 60.0
 
@@ -78,8 +82,11 @@ static func _round(seq: RefCounted, i: int, share: float, pose: StringName, mout
 	var still: float = seq._t1(StringName("bore_%d" % i))  # perf-lint: allow all once per reload compose
 	var loaded: float = seq._t1(StringName("load_%d" % i))  # perf-lint: allow all once per reload compose
 	var let_go: float = seq._t1(StringName("push_%d" % i))  # perf-lint: allow all once per reload compose
+	var carried: Vector3 = NOSE_FIRST if rocket else CARRIED
+	var lined_at: float = seq._t1(StringName("align_%d" % i))  # perf-lint: allow all once per reload compose
 	seq.props.append({"part": StringName(str(seq._spec.get("round", "rocket" if rocket else "grenade"))), "segments": [
-		[fetched, still, "hand", held, 0, NOSE_FIRST, NOSE_FIRST],
+		[fetched, lined_at, "hand", held, 0, carried, carried],
+		[lined_at, still, "hand", held, 0, carried, NOSE_FIRST],
 		[still, loaded, "hand", held, 0, NOSE_FIRST, NOSE_FIRST, pushed],
 		[loaded, let_go, "at", aim * mouth, 0, NOSE_FIRST, NOSE_FIRST]]})
 	# The empty bore, dark, just inside its mouth: the model's own face there is a loaded one.

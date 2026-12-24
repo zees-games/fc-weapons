@@ -21,6 +21,8 @@ const BOX_MAGAZINE := &"box_magazine"
 const DRUM_MAGAZINE := &"drum_magazine"
 ## The reload sequence's loose pieces (aw_reload_sequence.gd): cases thrown out, rounds carried in.
 ## The rocket's baked model; [method _rocket] falls back to primitives without it.
+const ROCKET_PAINT := Color(0.5, 0.52, 0.45)
+const ROCKET_ROUGHNESS := 0.8
 const ROCKET_MODEL := "res://addons/fc_weapons/assets/models/rocket_round.glb"
 const LOOSE := [&"casing", &"round", &"shell", &"grenade", &"grenade_case", &"rocket", &"speedloader", &"clip", &"cartridge", &"belt", &"open_bore"]
 ## The radius `open_bore` is built at; the sequence sizes it to the bore.
@@ -124,11 +126,14 @@ static func _shell() -> Node3D:
 	return root
 
 
-## A 40 mm grenade round, 10 cm: a brass case and, live, a dark olive ogive with a yellow band.
+## A 40 mm grenade round, 10 cm: a brass case and, live, a dark olive ogive with a yellow band. A spent case is tarnished:
+## bright brass seen end on read as a flat yellow coin. Both show the primer in the base, the end the eye gets.
 static func _grenade(live: bool) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Grenade" if live else "GrenadeCase"
-	_cylinder(root, 0.021, 0.045, Vector3(0.0, 0.0225, 0.0), _brass())
+	_cylinder(root, 0.021, 0.045, Vector3(0.0, 0.0225, 0.0), _brass() if live else _material(Color(0.42, 0.33, 0.18), 0.3, 0.6))
+	_cylinder(root, 0.015, 0.002, Vector3(0.0, -0.001, 0.0), _material(Color(0.20, 0.16, 0.10), 0.3, 0.6))
+	_cylinder(root, 0.006, 0.002, Vector3(0.0, -0.002, 0.0), _material(Color(0.55, 0.56, 0.58), 0.3, 0.6))
 	if live:
 		_cylinder(root, 0.020, 0.040, Vector3(0.0, 0.065, 0.0), _material(Color(0.30, 0.34, 0.20), 0.1, 0.7))
 		_cylinder(root, 0.0205, 0.006, Vector3(0.0, 0.050, 0.0), _material(Color(0.95, 0.80, 0.15), 0.0, 0.5))
@@ -177,6 +182,8 @@ static func _rocket() -> Node3D:
 			var root := Node3D.new()
 			root.name = "Rocket"
 			root.add_child(model)
+			make_matte(root)
+			_paint(root)
 			return root
 	return _rocket_primitives()
 
@@ -197,6 +204,8 @@ static func loaded_round(part: StringName) -> Node3D:
 			motor.free()
 	root.name = "LoadedRound"
 	make_matte(root)
+	if model != null:
+		_paint(root)
 	return root
 
 
@@ -222,6 +231,21 @@ static func make_matte(root: Node) -> void:
 			copy.roughness = maxf(copy.roughness, MATTE_ROUGHNESS_MIN)
 			copy.metallic_specular = minf(copy.metallic_specular, 0.4)
 			mi.set_surface_override_material(surface, copy)
+
+
+## The baked round's grey steel and its glossy patches wash out to white glass in the open this close to the eye: flat
+## paint over the same texture. After [method make_matte], whose copies it edits.
+static func _paint(root: Node) -> void:
+	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		for surface in mi.get_surface_override_material_count():
+			var paint := mi.get_surface_override_material(surface) as BaseMaterial3D
+			if paint == null:
+				continue
+			paint.albedo_color = ROCKET_PAINT
+			paint.metallic = 0.0
+			paint.roughness_texture = null
+			paint.roughness = ROCKET_ROUGHNESS
 
 
 ## The same rocket from primitives: a dark booster tube with a ring of four swept fins at its foot, a banded olive
