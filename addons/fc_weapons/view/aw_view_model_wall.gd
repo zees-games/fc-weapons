@@ -282,15 +282,8 @@ func _drawn_gun_world_share() -> float:
 	var camera := get_parent() as Node3D
 	if camera == null:
 		return 1.0
-	var box := AABB()
-	var first := true
-	for mesh in _drawn_meshes(_animated):
-		if mesh.mesh == null or not mesh.is_visible_in_tree():
-			continue
-		var bounds := posed_bounds(mesh, _posed_skeleton(mesh))
-		box = bounds if first else box.merge(bounds)
-		first = false
-	if first:
+	var box := _drawn_box(_drawn_meshes(_animated))
+	if box.size.x < 0.0:
 		return 1.0
 	var space := get_world_3d().direct_space_state
 	var eye := camera.global_position
@@ -336,6 +329,22 @@ func _drawn_gun_world_share() -> float:
 			break
 	return share
 
+
+## The world box round the drawn ones of [param meshes] as posed ([method posed_bounds] of each); a size of -1 when none is drawn.
+func _drawn_box(meshes: Array[MeshInstance3D]) -> AABB:
+	if native_posed_box and _ask_boxer() and _boxes_lists and not _box_overridden():
+		return _boxer.drawn_box(meshes, SKIN_PAD)
+	var box := AABB(Vector3.ZERO, -Vector3.ONE)
+	var first := true
+	for mesh in meshes:
+		if mesh.mesh == null or not mesh.is_visible_in_tree():
+			continue
+		var bounds := posed_bounds(mesh, _posed_skeleton(mesh) if mesh.skin != null else null)
+		box = bounds if first else box.merge(bounds)
+		first = false
+	return box
+
+
 ## How far a skinned mesh's skin reaches past its bones, metres (a forearm is about 4 cm to the bone).
 const SKIN_PAD := 0.04
 
@@ -343,6 +352,33 @@ const SKIN_PAD := 0.04
 static var native_posed_box := true
 static var _boxer: RefCounted = null
 static var _boxer_asked := false
+## Whether the library's boxer takes a whole mesh list (newer than the class itself).
+static var _boxes_lists := false
+## What [method _drawn_box]'s native call stands in for: a rig whose own script defines one again keeps the script loop.
+const BOX_HOOKS: PackedStringArray = ["_drawn_box", "_posed_skeleton", "posed_bounds"]
+const HOOKS_PATH := "res://addons/gs_core/core/gs_native_hooks.gd"
+const WALL_PATH := "res://addons/fc_weapons/view/aw_view_model_wall.gd"
+## This rig's answer to [method _box_overridden]: -1 not asked yet, else 0 or 1.
+var _box_own := -1
+
+
+## Whether this rig's script overrides one of [constant BOX_HOOKS], looked up once. Without gs-core's lookup it counts as one that does.
+func _box_overridden() -> bool:
+	if _box_own < 0:
+		var own: bool = not ResourceLoader.exists(HOOKS_PATH) \
+				or load(HOOKS_PATH).overridden(self, load(WALL_PATH), BOX_HOOKS, "drawn gun box")
+		_box_own = 1 if own else 0
+	return _box_own == 1
+
+
+## Whether the native boxer is there, looked for once.
+static func _ask_boxer() -> bool:
+	if not _boxer_asked:
+		_boxer_asked = true
+		if ClassDB.class_exists(&"GSSimPosedBox"):
+			_boxer = ClassDB.instantiate(&"GSSimPosedBox")
+			_boxes_lists = ClassDB.class_has_method(&"GSSimPosedBox", &"drawn_box")
+	return _boxer != null
 
 
 ## A drawn mesh's box in world space, as posed. A skinned mesh's own box is its bind pose's, so the probe would miss a reaching
@@ -353,11 +389,7 @@ static func posed_bounds(mesh: MeshInstance3D, skeleton: Skeleton3D = null) -> A
 		skeleton = skeleton_of(mesh)
 	if mesh.skin == null or skeleton == null or skeleton.get_bone_count() == 0:
 		return mesh.global_transform * mesh.get_aabb()
-	if not _boxer_asked:
-		_boxer_asked = true
-		if ClassDB.class_exists(&"GSSimPosedBox"):
-			_boxer = ClassDB.instantiate(&"GSSimPosedBox")
-	if native_posed_box and _boxer != null:
+	if native_posed_box and _ask_boxer():
 		return _boxer.world_box(skeleton, SKIN_PAD)
 	var to_world := skeleton.global_transform
 	var box := AABB(to_world * skeleton.get_bone_global_pose(0).origin, Vector3.ZERO)
