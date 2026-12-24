@@ -210,11 +210,6 @@ func _sound_coverage() -> void:
 	_check("no gun folder holds a cue file the manifest does not list (%d)" % unlisted, unlisted == 0)
 	_check("the minigun's spin up, loop and down exist", AwGunCues.SPIN.all(func(part: StringName) -> bool: return AwGunCues.spin_stream(part) != null))
 	_check("a gun with no cues of its own falls back to stock", AwGunCues.stream(&"aw_rifle", &"bolt_back", 0) == null and AwGunCues.stream(&"aw_sniper", &"mag_out", 0) == null)
-	var mute := PackedStringArray()
-	for folder in DirAccess.get_directories_at(AwShotLayers.GUN_SOUNDS):
-		if folder != "handling" and folder != "breath" and AwGunCues.stream(StringName(folder), &"draw", 0) == null:
-			mute.append(folder)
-	_check("every gun is heard coming out with its own draw: %s" % ", ".join(mute), mute.is_empty())
 	_end()
 
 

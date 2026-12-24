@@ -46,5 +46,10 @@ func run() -> void:
 			if AwGunCues.stream(StringName("aw_" + String(gun)), cue, 1) == null:
 				missing.append(String(cue))
 		suite._check("%s plays recorded handling cues (missing: %s)" % [gun, ", ".join(missing)], missing.is_empty())
+	var mute := PackedStringArray()
+	for folder in DirAccess.get_directories_at(AwShotLayers.GUN_SOUNDS):
+		if folder != "handling" and folder != "breath" and AwGunCues.stream(StringName(folder), &"draw", 0) == null:
+			mute.append(folder)
+	suite._check("every gun is heard coming out with its own draw: %s" % ", ".join(mute), mute.is_empty())
 	suite._check("the launchers and energy guns play their own reload cues", AwGunCues.stream(&"aw_launcher", &"shell_load", 1) != null and AwGunCues.stream(&"aw_beamer", &"cell_out", 1) != null)
 	suite._end()
