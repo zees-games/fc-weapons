@@ -23,6 +23,9 @@ const SHARES: Array[float] = [0.34, 0.20, 0.10, 0.05, 0.21, 0.10]
 const CARRIED := Vector3(-20.0, 0.0, -35.0)
 const NOSE_FIRST := Vector3(-90.0, 0.0, 0.0)
 const STEP := 60.0
+## A cluster tube's bore radius, and how far past its mouth the dark disc of an empty one lies (metres; negative is inside).
+const TUBE_BORE := 0.0305
+const BORE_LIFT := -0.0015
 
 
 static func rear_tube(seq: RefCounted, count: int, left: int) -> void:
@@ -30,7 +33,7 @@ static func rear_tube(seq: RefCounted, count: int, left: int) -> void:
 	seq._add(&"turn", 0.08, &"rear", &"fore")
 	for i in count:
 		var mouth := _mouth(seq, row, left + i, &"rear")
-		_round(seq, i, 0.76 / count, &"rear", mouth, 0.0305, Vector2.ZERO)
+		_round(seq, i, 0.76 / count, &"rear", mouth, TUBE_BORE, Vector2.ZERO)
 	seq._add(&"seat", 0.03, &"rear", &"rear")
 	# The hand stays on the last tail through the seat, so the round does not swing as the hand turns for home.
 	seq.phases.back().left = seq.phases[-2].left
@@ -95,7 +98,7 @@ static func _round(seq: RefCounted, i: int, share: float, pose: StringName, mout
 	# The empty bore, dark, just inside its mouth: the model's own face there is a loaded one.
 	var opened: float = 0.0 if rocket else _case_out(seq, int(chamber.x), int(chamber.y))
 	seq.props.append({"part": &"open_bore", "size": bore / seq.ReloadParts.OPEN_BORE / size, "segments": [
-		[opened, let_go, "drum", mouth + Vector3(0.0, 0.0, -0.0015 if rocket else -0.0045), int(chamber.x), NOSE_FIRST, NOSE_FIRST]]})
+		[opened, let_go, "drum", mouth + Vector3(0.0, 0.0, BORE_LIFT if rocket else -0.0045), int(chamber.x), NOSE_FIRST, NOSE_FIRST]]})
 
 
 ## The spent cases: the drum brings each to the gate, and it slides out along its chamber and falls.

@@ -84,7 +84,13 @@ func loaded_round() -> Node3D:
 
 func _build_loaded_round(art: AwWeaponVisual) -> void:
 	_loaded_round = null
-	if art == null or _weapon == null or ReloadSequence.style_of(art) != &"rocket_muzzle":
+	_empty_bores = null
+	if art == null or _weapon == null:
+		return
+	if ReloadSequence.style_of(art) == &"rear_tube":
+		_build_empty_bores(art)
+		return
+	if ReloadSequence.style_of(art) != &"rocket_muzzle":
 		return
 	var rocket := preload("aw_reload_parts.gd").loaded_round(StringName(str(art.reload.get("round", "rocket"))))
 	if rocket == null:
@@ -101,8 +107,49 @@ func _build_loaded_round(art: AwWeaponVisual) -> void:
 	_show_loaded_round()
 
 
+## The dark mouths of a tube cluster's spent tubes, one per bore of its row (`rear_tube`): the model's own tubes are capped
+## with loaded rockets, so without them the launcher looked full at 0. Null for any other gun; kept with the gun over a switch.
+var _empty_bores: Node3D = null
+
+
+# hot-script: hands back one kept node; the lookup runs only when the gun in hand changed
+func empty_bores() -> Node3D:
+	if _empty_bores == null or not is_instance_valid(_empty_bores) or _empty_bores.get_parent() != _weapon:
+		_empty_bores = _weapon.get_node_or_null(^"EmptyBores") as Node3D if _weapon != null else null  # perf-lint: allow node_lookup once per gun switched to
+	return _empty_bores
+
+
+func _build_empty_bores(art: AwWeaponVisual) -> void:
+	var root := Node3D.new()
+	root.name = "EmptyBores"
+	for at: Array in art.reload.get("bores", []):  # perf-lint: allow untyped_array a row of the art table
+		var bore := ReloadSequence.ReloadParts.build(&"open_bore")
+		var mouth := Vector3(float(at[0]), float(at[1]), float(at[2]) + Tubes.BORE_LIFT)
+		bore.transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5).scaled(Vector3.ONE * Tubes.TUBE_BORE / ReloadSequence.ReloadParts.OPEN_BORE), mouth)
+		root.add_child(bore)
+	_weapon.add_child(root)
+	if view_layer > 0:
+		for node in root.find_children("*", "VisualInstance3D", true, false):
+			(node as VisualInstance3D).layers = 1 << (view_layer - 1)
+	_empty_bores = root
+	_show_empty_bores()
+
+
+## Tubes fire from the last to the first, as the reload fills them from the first up. A reload draws its own as it goes.
+# hot-script: sets up to five visible flags on scene nodes, no computing to move
+func _show_empty_bores() -> void:
+	var bores := empty_bores()
+	if bores == null:
+		return
+	bores.visible = _rounds_in >= 0 and (_seq == null or _reload_fraction <= 0.0 or _reload_fraction >= 1.0)
+	for i in bores.get_child_count():
+		(bores.get_child(i) as Node3D).visible = i >= _rounds_in
+
+
 ## Drawn while the gun holds a round and no reload is carrying one: in a reload, from the moment the hand has seated it.
+# hot-script: sets visible flags on scene nodes, no computing to move
 func _show_loaded_round() -> void:
+	_show_empty_bores()
 	var drawn := loaded_round()
 	if drawn == null:
 		return

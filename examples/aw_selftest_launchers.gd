@@ -57,6 +57,7 @@ func run() -> void:
 		_reload(id)
 	suite._end()
 	load("res://examples/aw_selftest_launcher_loads.gd").new(suite).run()
+	load("res://examples/aw_selftest_launcher_hud.gd").new(suite).run()
 
 
 func _kick(id: StringName) -> void:

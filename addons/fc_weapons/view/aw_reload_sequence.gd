@@ -488,13 +488,15 @@ func _finish() -> void:
 	left_keys = [[0.0, fore, Vector3.ZERO]]
 	right_keys = [[0.0, Vector3.ZERO, Vector3.ZERO]]
 	gun_keys = [[0.0, Vector3.ZERO, Vector3.ZERO]]
+	# A row's `poses` moves the gun its own way in a phase the style shares: `{level: [[x, y, z], [pitch, yaw, roll]]}`.
+	var own: Dictionary = _spec.get("poses", {})
 	for p: Dictionary in phases:
 		p.t0 = t / total
 		t += float(p.w)
 		p.t1 = t / total
 		if p.t1 - float(left_keys.back()[0]) < 0.004:
 			continue
-		var g: Array = GUN.get(p.gun, GUN[&"rest"])
+		var g: Array = _pose_of(own[String(p.gun)]) if own.has(String(p.gun)) else GUN.get(p.gun, GUN[&"rest"])  # perf-lint: allow untyped_array a row of the pose table
 		var gs := float(_spec.get("gun_scale", 1.0))
 		left_keys.append([p.t1, p.left, Vector3.ZERO])
 		right_keys.append([p.t1, p.right, Vector3.ZERO])
@@ -513,6 +515,14 @@ func _finish() -> void:
 		k[0] = float(k[0]) / total
 	if own_out.size() == 2:
 		own_out = [float(own_out[0]) / total, float(own_out[1]) / total]
+
+
+## A row's pose (plain numbers) as a [constant GUN] one.
+# hot-script: runs when a reload's curves are built, once per reload, never per frame
+static func _pose_of(row: Array) -> Array:  # perf-lint: allow untyped_array a row of the art table
+	var at: Array = row[0]  # perf-lint: allow untyped_array a row of the art table
+	var turn: Array = row[1]  # perf-lint: allow untyped_array a row of the art table
+	return [Vector3(float(at[0]), float(at[1]), float(at[2])), Vector3(float(turn[0]), float(turn[1]), float(turn[2]))]  # perf-lint: allow alloc once per reload, as its curves are built
 
 
 ## A run of phases that hold one gun pose writes one key per phase, and the curve through those equal keys slows to nothing at each
