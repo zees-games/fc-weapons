@@ -2,7 +2,7 @@ extends RefCounted
 
 ## A clean scope tube built in code around a model's baked one: a smooth dark anodised body turned from a profile, with a bright lip round the glass and fine machining rings on the eyecup.
 ## The baked scopes are low-poly (twelve sides) with mottled texture, and the scope body view (aw_view_model.gd) brings the eyepiece up to fill the screen, so their facets and blotches were the whole picture round the lens. A scope style opts in with `housing`:
-## `true` for [constant PROFILE], or an array of `[along, radius]` (or `[along, radius, 1]` for the bright lip) in the ocular's radii. `along` runs from the ocular toward the eye (+Z in the model's space, the muzzle is -Z), from the glass's lip round the eyecup and forward to the objective's face. `housing_sides` sets the sides (default [constant SIDES]). The ocular comes from the style's `ocular` ([x, y, z, radius]). Preloaded by path (no `class_name`), as aw_reload_parts.gd is.
+## `true` for [constant PROFILE], or an array of `[along, radius]` (or `[along, radius, 1]` for the bright lip) in the ocular's radii. `along` runs from the ocular toward the eye (+Z in the model's space, the muzzle is -Z), from the glass's lip round the eyecup and forward to the objective's face. `housing_sides` sets the sides (default [constant SIDES]). The ocular comes from the style's `ocular` ([x, y, z, radius]). Preloaded by path (no `class_name`), as aw_reload_parts.gd is. `mounts` (`[along, drop]` rows, ocular radii) clamps a ring round the tube there on a foot reaching `drop` below the axis, and `turrets` (an `along`) adds the elevation and two side knobs: a bare turned tube reads as a black capsule floating over the gun.
 
 ## The meta every built housing carries: a second housing built in the frame the first is freed in is renamed, so its name does not find it.
 const TAG := &"aw_scope_housing"
@@ -23,6 +23,8 @@ const BODY_COLOR := Color(0.05, 0.052, 0.058)
 const LIP_COLOR := Color(0.32, 0.33, 0.35)
 ## The matte third-person body (`housing_matte`): a dark grey a shade lighter than [constant BODY_COLOR], so it still reads at range.
 const MATTE_COLOR := Color(0.085, 0.085, 0.08)
+## A matte housing's lip bands, mounts and turrets: matte too, lighter so their shape reads against the tube.
+const MATTE_TRIM_COLOR := Color(0.17, 0.17, 0.165)
 
 ## The baked glass materials a housing hides when the style names none (`baked_glass`).
 const BAKED_GLASS: Array[String] = ["Glass"]
@@ -84,10 +86,51 @@ static func build(style: Dictionary) -> Node3D:
 	var mesh_node := MeshInstance3D.new()
 	mesh_node.name = "Body"
 	mesh_node.mesh = turn(profile, float(ocular[3]), sides)
-	if bool(style.get("housing_matte", false)):
-		mesh_node.material_override = _matte()
+	var matte := bool(style.get("housing_matte", false))
+	if matte:
+		for i in mesh_node.mesh.get_surface_count():
+			var lip := mesh_node.mesh.surface_get_material(i) == _material(true)
+			mesh_node.set_surface_override_material(i, _matte(lip))
 	root.add_child(mesh_node)
+	_add_fittings(root, style, float(ocular[3]), sides, matte)
 	return root
+
+
+## The style's `mounts` and `turrets` (see the script's notes), as children of [param root]; [param radius] is the ocular's.
+# hot-script: built once per equip, never per frame
+static func _add_fittings(root: Node3D, style: Dictionary, radius: float, sides: int, matte: bool) -> void:  # perf-lint: allow untyped_array the scope style row is a mixed art dictionary
+	var trim: Material = _matte(true) if matte else _material(true)
+	for mount: Array in style.get("mounts", []):  # perf-lint: allow all once per equip (Dictionary.get on the scope style row)
+		var along := float(mount[0])
+		var drop := float(mount[1])
+		var ring := turn([[along - 0.3, 1.1], [along - 0.3, 1.36], [along + 0.3, 1.36], [along + 0.3, 1.1]], radius, sides)  # perf-lint: allow alloc once per equip
+		_part(root, "Ring", ring, trim, Transform3D.IDENTITY)
+		var foot := BoxMesh.new()
+		foot.size = Vector3(1.1, drop - 0.9, 0.7) * radius
+		_part(root, "Foot", foot, trim, Transform3D(Basis.IDENTITY, Vector3(0.0, -(drop + 0.9) * 0.5, along) * radius))
+	if not style.has("turrets"):
+		return
+	var at := float(style["turrets"])
+	var knob := CylinderMesh.new()
+	knob.top_radius = 0.5 * radius
+	knob.bottom_radius = 0.5 * radius
+	knob.height = 0.8 * radius
+	knob.radial_segments = 24
+	knob.rings = 1
+	for spoke: Vector3 in [Vector3.UP, Vector3.RIGHT, Vector3.LEFT]:  # perf-lint: allow alloc once per equip
+		var basis := Basis.IDENTITY if spoke == Vector3.UP else Basis(Vector3.BACK, PI * 0.5)
+		_part(root, "Turret", knob, trim, Transform3D(basis, (spoke * 1.45 + Vector3(0.0, 0.0, at)) * radius))
+
+
+# hot-script: built once per equip, never per frame
+static func _part(root: Node3D, part_name: String, mesh: Mesh, material: Material, at: Transform3D) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.name = part_name
+	node.mesh = mesh
+	node.material_override = material
+	node.transform = at
+	root.add_child(node, true)
+	return node
 
 
 ## Where the housing's origin sits in the model's space: the style's ocular centre.
@@ -177,18 +220,20 @@ static func _material(lip: bool) -> StandardMaterial3D:
 	return material
 
 
-## A third-person housing's finish (`housing_matte`): dark matte paint, no metal. Anodised sheen under an open sky reads as a
-## saturated blue tube; matte stays the gun's dark grey.
-static func _matte() -> StandardMaterial3D:
-	if _materials.has("matte"):
-		return _materials["matte"]
+## A matte housing's finish (`housing_matte`): dark paint, no metal; [param trim] is its lighter lip and fittings. Anodised
+## sheen under an open sky reads as a saturated blue tube; matte stays the gun's dark grey.
+# hot-script: the material is made once and cached
+static func _matte(trim: bool = false) -> StandardMaterial3D:
+	var key := "matte_trim" if trim else "matte"
+	if _materials.has(key):
+		return _materials[key]
 	var material := StandardMaterial3D.new()
-	material.albedo_color = MATTE_COLOR
+	material.albedo_color = MATTE_TRIM_COLOR if trim else MATTE_COLOR
 	material.metallic = 0.0
 	material.metallic_specular = 0.2
 	material.roughness = 0.9
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_materials["matte"] = material
+	_materials[key] = material
 	return material
 
 

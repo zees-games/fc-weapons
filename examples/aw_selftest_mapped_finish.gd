@@ -4,6 +4,7 @@ extends RefCounted
 ## grenade launcher body) is drawn in first person with metallic no higher than the finish's bare metal; at the import's
 ## 1.0 a bright map clips to white chrome in the sun and a dark one mirrors the sky as flat navy.
 
+const ScopeHousing := preload("res://addons/fc_weapons/view/aw_scope_housing.gd")
 const MODELS := ["revolver", "pistol_ph", "grenade_launcher"]
 ## The view model's default bare-metal factor (aw_view_model_materials.gd, finish_metal).
 const METAL := 0.4
@@ -66,6 +67,7 @@ func run() -> void:
 	_revolver_grip()
 	_world_view_same_finish()
 	_world_view_same_housing()
+	_sniper_scope_is_mounted()
 	_view_tone_floor()
 	_grain()
 	_judged_detail()
@@ -281,6 +283,34 @@ func _world_view_same_housing() -> void:
 		if view.get("housing", false) is Array and not view.get("housing_matte", false):
 			glossy += " %s" % id
 	suite._check("every first-person scope housing is matte (glossy:%s)" % glossy, glossy == "")
+
+
+## The sniper's code-built scope reads as a scope on the rifle, not a black capsule floating over it: two rings whose feet
+## reach into the receiver (top 0.0915 in sniper_ph), three turrets, and fittings lighter than the matte tube.
+func _sniper_scope_is_mounted() -> void:
+	var style := (AwWeaponArt.row_of(&"sniper").get("view", {}) as Dictionary).get("scope", {}) as Dictionary
+	var housing := ScopeHousing.build(style)
+	var rings := 0
+	var seated := 0
+	var turrets := 0
+	var tube := 0.0
+	var trim := 1.0
+	for node: Node in housing.get_children():
+		var mi := node as MeshInstance3D
+		var material := (mi.material_override if mi.material_override != null else mi.get_surface_override_material(0)) as StandardMaterial3D
+		if mi.name == &"Body":
+			tube = material.albedo_color.get_luminance()
+			continue
+		trim = minf(trim, material.albedo_color.get_luminance())
+		if mi.name.begins_with("Ring"):
+			rings += 1
+		elif mi.name.begins_with("Turret"):
+			turrets += 1
+		elif mi.name.begins_with("Foot") and housing.position.y + (mi.transform * mi.mesh.get_aabb()).position.y < 0.0915:
+			seated += 1
+	housing.free()
+	suite._check("the sniper scope has two rings seated on the receiver (rings %d, seated %d)" % [rings, seated], rings == 2 and seated == 2)
+	suite._check("the sniper scope has turrets (%d) and fittings lighter than its tube (%.3f over %.3f)" % [turrets, trim, tube], turrets == 3 and trim > tube + 0.05)
 
 
 ## A row's `view_tints` never darken a textured first-person material below [constant VIEW_TONE_MIN] (texture times tinted
