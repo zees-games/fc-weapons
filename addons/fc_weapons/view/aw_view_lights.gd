@@ -1,9 +1,7 @@
 extends Node
-## One view model's watch over the world's lights. The world's suns light every layer by default, so the gun went silver or
-## near-black as the camera turned: the view layer comes out of their cull masks (not of a view model's own lights: that left
-## those guns on ambient). World lamps do light the gun, so they go on the view layer, which is all the wall-free pass sees.
-## Lights built later get the same (a match's sun is built after the view model): one left out lit the gun in the player's
-## camera only, so the gun darkened as it touched a wall.
+## One view model's watch over the world's lights. Suns light every layer by default, so the gun went silver or near-black as the camera turned: the view layer
+## leaves their cull masks (not a view model's own lights: that left those guns on ambient). World lamps do light the gun, so they go on the view layer, all the
+## wall-free pass sees. Lights built later get the same: a match's sun comes after the view model and, left out, darkened a gun touching a wall.
 
 var view_group: StringName
 var _bit := 0

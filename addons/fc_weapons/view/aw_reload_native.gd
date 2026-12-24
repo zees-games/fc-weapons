@@ -1,9 +1,8 @@
 extends RefCounted
 
-## A composed reload's data and its way into gs-sim's [code]GSSimReloadSequence[/code]: the tables are handed over once,
-## at the first frame that asks, then [method answer] and [method placed] sample them. Off, without the library, while a
-## reload is being composed, or for a script that overrides one of [constant HOOKS], both answer empty and the samplers
-## of aw_reload_sequence.gd run in script with the same result. Assign a table again rather than editing it in place.
+## A composed reload's data and its way into gs-sim's [code]GSSimReloadSequence[/code]: the tables are handed over once, at the first frame that asks, then
+## [method answer] and [method placed] sample them. Off, without the library, while a reload is being composed, or for a script overriding one of [constant HOOKS],
+## both answer empty and the samplers of aw_reload_sequence.gd run in script with the same result. Assign a table again rather than editing it in place.
 
 const NATIVE_CLASS := &"GSSimReloadSequence"
 const HOOKS_PATH := "res://addons/gs_core/core/gs_native_hooks.gd"

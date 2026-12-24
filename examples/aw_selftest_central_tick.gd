@@ -152,6 +152,8 @@ func run() -> void:
 ## A stopped gun told of a reload runs its frame until it is back at the carry, and runs none before that.
 func _run_stopped_reload() -> void:
 	suite._begin("a stopped gun still runs its reload")
+	var was := AwWorldModel.central_tick
+	AwWorldModel.central_tick = true  # the ticker pass is on the ticker with or without the library
 	for own: bool in [true, false]:
 		var pair := _held(own)
 		var gun: AwWorldModel = pair[1]
@@ -175,6 +177,7 @@ func _run_stopped_reload() -> void:
 			suite._check("%s, %s: stopped again at the carry (blend %.2f)" % [way, id, gun._reload_blend],
 				not gun.is_ticking() and gun._reload_blend == 0.0 and (own or gun._parked))
 		pair[0].queue_free()
+	AwWorldModel.central_tick = was
 	suite._end()
 
 

@@ -722,9 +722,8 @@ func handle_reach(f: float) -> float:
 	return smoothstep(0.0, _span(&"bolt_up").x, f) * (1.0 - smoothstep(_span(&"bolt_down").y, _span(&"return").y, f))
 
 
-## A bolt-action's handle at [param f] as (lift, back), each 0 to 1: turned up through `bolt_up`, drawn back through
-## `bolt_back`, held open while the rounds go in, run home through `bolt_fwd` and turned down through `bolt_down`.
-## (-1, [method bolt_back]) for any other style, so the caller's own lift rule applies.
+## A bolt-action's handle at [param f] as (lift, back), each 0 to 1: up through `bolt_up`, back through `bolt_back`, held open while the rounds go in, home
+## through `bolt_fwd`, down through `bolt_down`. (-1, [method bolt_back]) for any other style, so the caller's own lift rule applies.
 # native-twin: GSSimReloadSequence.frame
 func bolt_stroke(f: float) -> Vector2:
 	var known := answer(f)

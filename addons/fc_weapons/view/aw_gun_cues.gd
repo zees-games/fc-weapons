@@ -1,9 +1,8 @@
 class_name AwGunCues
 extends RefCounted
-## Handling sounds a gun ships of its own (cue_NAME_N.ogg): reload and cycle cues of AwReloadCues and the aim-down cycle.
-## Every gun has its own draw and, where no shared set voices its action (shells, belt, launchers, cells), its own reload cues,
-## layered by tools/make_gun_cues.py. The rest play the shared sets below, cut by tools/make_handling_sounds.py. Both come from
-## CC0 recordings (CREDITS.md). A cue neither has (pouch) plays gs-audio's stock one.
+## Handling sounds a gun ships of its own (cue_NAME_N.ogg): reload and cycle cues of AwReloadCues and the aim-down cycle. Every gun has its own draw and, where no
+## shared set voices its action (shells, belt, launchers, cells), its own reload cues (tools/make_gun_cues.py). The rest play the shared sets below
+## (tools/make_handling_sounds.py). Both come from CC0 recordings (CREDITS.md). A cue neither has (pouch) plays gs-audio's stock one.
 
 ## gun -> cue -> how many variants cue_NAME_0 .. cue_NAME_(n-1) exist. The selftest checks this against the folder.
 const CUES := {

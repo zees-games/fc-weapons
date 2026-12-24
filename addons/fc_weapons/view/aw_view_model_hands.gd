@@ -83,9 +83,8 @@ const SUPPORT_LIFT_MAX := 0.12
 const SUPPORT_WRAP := 0.025
 
 
-## [param fore] (animated node space) moved to the camera-facing flank of a wide fore-end along [param right] and lifted along
-## [param up] (to its middle at most) until drawn [member support_screen_margin] above the bottom, both eased out down the
-## sights. Unchanged with no camera parent, or on a sidearm.
+## [param fore] (animated node space) moved to the camera-facing flank of a wide fore-end along [param right] and lifted along [param up] (to its middle at most)
+## until drawn [member support_screen_margin] above the bottom, both eased out down the sights. Unchanged with no camera parent, or on a sidearm.
 # native-twin: GSSimViewHands.place
 func _fore_in_view(fore: Vector3, up: Vector3, right: Vector3) -> Vector3:
 	var camera := get_parent() as Camera3D
@@ -195,9 +194,8 @@ func _place_hands() -> void:
 	_arms.reach(grip, fore, pose, grip_axis, fore_axis, _grip_radius, _fore_radius)
 
 
-## [param raw], shrunk toward [param kept] over time: the support hand's distance to the eye jumps as the bolt cycles and the recoil
-## kicks, and the glove changed size between frames. A hand [param drawn] metres off never waits for it nearer than [constant KEEP_HARD]
-## of the limit: a pose that moved to the eye in one frame (a wall, a swap) drew the hand over half the picture until the easing caught up.
+## [param raw], shrunk toward [param kept] over time: the support hand's distance to the eye jumps as the bolt cycles and the recoil kicks, and the glove changed size
+## between frames. A hand [param drawn] metres off never waits nearer than [constant KEEP_HARD] of the limit: a one-frame move to the eye (a wall, a swap) filled half the picture.
 # native-twin: GSSimViewHands.place
 func _eased_keep(raw: float, kept: float, drawn: float) -> float:
 	var keep := kept / maxf(raw, 0.0001)
@@ -236,9 +234,8 @@ var _arms_cycle_grip: bool:
 var _arms_cycle_of: Object = null
 var _arms_cycle_known := false
 
-## Where the support hand is this frame: on the fore-end, or, through a reload of a weapon with
-## a magazine, to the well, down with the old magazine and out of sight, back up with the next
-## one, and back to the fore-end. Keys in the same shape as the gun's, so the two agree.
+## Where the support hand is this frame: on the fore-end, or, through a reload of a weapon with a magazine, to the well, down with the old magazine and out of
+## sight, back up with the next one, and back to the fore-end. Keys in the same shape as the gun's, so the two agree.
 # native-twin: GSSimViewHands.place
 func _support_hand() -> Vector3:
 	var f := _reload_fraction
@@ -308,9 +305,8 @@ const _BOLT_ARC := Vector3(0.06, -0.02, 0.0)
 ## else it tips over the eyepiece or lies palm up; near the stock-wrist pose it closes on the knob, palm to the gun.
 const _BOLT_GRASP := Vector3(0.03, -0.03, 0.0)
 
-## The firing hand through a turn-bolt's cycle or reload ([method _grip_works_bolt]): off the grip over the recoil's beat, out round the
-## stock to the handle, lifting it, drawing it back and pushing it home, turning it down, and back onto the grip by the next shot.
-## It is on the gun the whole way: at the grip, on the handle, or travelling between the two.
+## The firing hand through a turn-bolt's cycle or reload ([method _grip_works_bolt]): off the grip over the recoil's beat, out round the stock to the handle,
+## lifting, drawing back, pushing home, turning down, and back by the next shot. It is on the gun the whole way: at the grip, on the handle, or between.
 # native-twin: GSSimViewHands.place
 func _bolt_hand() -> Vector3:
 	var handle := _holder.transform * _art.cycle_at + _cycle_shift
@@ -325,9 +321,8 @@ func _bolt_hand() -> Vector3:
 	return _grip_at.lerp(handle + _BOLT_GRASP, e) + _BOLT_ARC * sin(PI * w)
 
 
-## The firing hand's axes while it works a turn-bolt's handle, in world space ([member _bolt_fwd], [member _bolt_up]): the grip's
-## own axes turned with the handle's lift about [member AwWeaponVisual.bolt_axis] and the art's [member AwWeaponVisual.bolt_hand_turn],
-## eased in as the hand reaches the handle. Kept as the grip's ([code]Vector3.INF[/code]) while [param on_bolt] is false.
+## The firing hand's world axes while it works a turn-bolt's handle ([member _bolt_fwd], [member _bolt_up]): the grip's own, turned with the handle's lift about
+## [member AwWeaponVisual.bolt_axis] and the art's [member AwWeaponVisual.bolt_hand_turn], eased in on the reach ([code]Vector3.INF[/code] while [param on_bolt] is false).
 # native-twin: GSSimViewHands.place
 func _turn_bolt_hand(on_bolt: bool) -> void:
 	if not on_bolt or _bolt_w <= 0.0 or _weapon == null:

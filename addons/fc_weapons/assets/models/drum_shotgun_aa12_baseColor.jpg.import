@@ -2,13 +2,14 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://dr8dn0vhrwx4x"
 path.s3tc="res://.godot/imported/drum_shotgun_aa12_baseColor.jpg-c97ae952bb7fe6b87f3c521bcbca92ca.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "542f6d77e104f58f6fb25f796941ae7b"
+"md5": "8cab906805da246d7edb6c3e9ca05ec4"
 }
 
 [deps]

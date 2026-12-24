@@ -232,9 +232,8 @@ static func reach_of_part(art: AwWeaponVisual, path: String) -> float:
 	return _measure_reach(art, path, key, shipped_socket(art.model_path))
 
 
-## True when [param model_path] is one of this addon's own models. None ships its own `socket_muzzle`
-## (examples/aw_selftest_attach.gd), so [constant AwAttachmentSockets.SOCKETS] alone says where the part sits, or that the gun
-## takes none. Any other model may bring its own socket and is loaded and asked.
+## True when [param model_path] is one of this addon's own models. None ships its own `socket_muzzle` (examples/aw_selftest_attach.gd),
+## so [constant AwAttachmentSockets.SOCKETS] alone says where the part sits, or that the gun takes none; other models are loaded and asked.
 # hot-script: one prefix compare, once a pair
 static func shipped_socket(model_path: String) -> bool:
 	return model_path.begins_with(AwModelCache.ASSETS_BASE)
