@@ -221,6 +221,8 @@ func _keep_body_off_eye() -> float:
 ## depth z and off the axis by r is sqrt((z + s)^2 + r^2) away after a slide s, so s = sqrt(keep^2 - r^2) - z. 0 when nothing is nearer.
 func _body_slide(camera: Camera3D, keep: float) -> float:
 	var eye := camera.global_transform
+	if _boxes_near():
+		return _boxer.body_slide(_drawn_meshes(_animated), eye, keep, _arms, &"pin_rest")
 	var inverse := eye.affine_inverse()
 	var slide := 0.0
 	for mesh in _drawn_meshes(_animated):
@@ -354,8 +356,10 @@ static var _boxer: RefCounted = null
 static var _boxer_asked := false
 ## Whether the library's boxer takes a whole mesh list (newer than the class itself).
 static var _boxes_lists := false
-## What [method _drawn_box]'s native call stands in for: a rig whose own script defines one again keeps the script loop.
-const BOX_HOOKS: PackedStringArray = ["_drawn_box", "_posed_skeleton", "posed_bounds"]
+## Whether it also measures how near a mesh list comes to the eye (gs-sim API 38).
+static var _boxes_slides := false
+## What the native calls stand in for: a rig whose own script defines one again keeps the script loops.
+const BOX_HOOKS: PackedStringArray = ["_drawn_box", "_posed_skeleton", "posed_bounds", "_way_out", "_section_meets"]
 const HOOKS_PATH := "res://addons/gs_core/core/gs_native_hooks.gd"
 const WALL_PATH := "res://addons/fc_weapons/view/aw_view_model_wall.gd"
 ## This rig's answer to [method _box_overridden]: -1 not asked yet, else 0 or 1.
@@ -371,6 +375,11 @@ func _box_overridden() -> bool:
 	return _box_own == 1
 
 
+## Whether the native boxer takes the three near-eye loops for this rig.
+func _boxes_near() -> bool:
+	return native_posed_box and _ask_boxer() and _boxes_slides and not _box_overridden()
+
+
 ## Whether the native boxer is there, looked for once.
 static func _ask_boxer() -> bool:
 	if not _boxer_asked:
@@ -378,6 +387,7 @@ static func _ask_boxer() -> bool:
 		if ClassDB.class_exists(&"GSSimPosedBox"):
 			_boxer = ClassDB.instantiate(&"GSSimPosedBox")
 			_boxes_lists = ClassDB.class_has_method(&"GSSimPosedBox", &"drawn_box")
+			_boxes_slides = ClassDB.class_has_method(&"GSSimPosedBox", &"cut_depth")
 	return _boxer != null
 
 
@@ -532,6 +542,12 @@ func _clear_pulled_gun_of_near_plane(pull: float) -> void:
 		return
 	var clear := camera.near + NEAR_CLEAR
 	var inverse := camera.global_transform.affine_inverse()
+	var fade := smoothstep(0.0, PULL_CLEAR_RAMP, 1.0 - pull)
+	if _boxes_near():
+		var native: float = _boxer.pulled_cut(_drawn_meshes(_holder), inverse, clear, pull, fade)
+		if native > 0.0:
+			_animated.global_position -= camera.global_basis.z * native
+		return
 	var share := 0.0
 	var whole := 0.0
 	for mesh in _drawn_meshes(_holder):
@@ -545,7 +561,7 @@ func _clear_pulled_gun_of_near_plane(pull: float) -> void:
 		whole = maxf(whole, clear - nearest)
 		# The pull scaled every depth about the eye, so this mesh sat at nearest / pull before it.
 		share = maxf(share, maxf(clear - nearest, 0.0) - maxf(clear - nearest / pull, 0.0))
-	var cut := maxf(share, whole * smoothstep(0.0, PULL_CLEAR_RAMP, 1.0 - pull))
+	var cut := maxf(share, whole * fade)
 	if cut > 0.0:
 		_animated.global_position -= camera.global_basis.z * cut
 
@@ -559,6 +575,8 @@ func weapon_cut_depth(camera: Camera3D, clear: float, in_view_only: bool = true)
 	var half := Vector2(half_h * size.x / maxf(size.y, 1.0), half_h)
 	var view_rect := PackedVector2Array([-half, Vector2(half.x, -half.y), half, Vector2(-half.x, half.y)])
 	var inverse := camera.global_transform.affine_inverse()
+	if _boxes_near():
+		return _boxer.cut_depth(_drawn_meshes(_holder), inverse, clear, view_rect if in_view_only else PackedVector2Array())
 	var worst := 0.0
 	for mesh in _drawn_meshes(_holder):
 		if mesh.mesh == null or not mesh.is_visible_in_tree():
