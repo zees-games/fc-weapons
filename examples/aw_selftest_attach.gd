@@ -101,6 +101,7 @@ func _attachments() -> void:
 	var socket_z := absf((gun.find_child("socket_muzzle", true, false) as Node3D).position.z)
 	_check("the suppressor moves the muzzle out (%.3f past %.3f)" % [dressed.reach, socket_z], dressed.reach > socket_z + 0.1)
 	_check("the server measures the same reach", is_equal_approx(Dress.muzzle_reach(art, full), dressed.reach))
+	_reach_by_row()
 	var dot := GSWeaponFitting.make(rifle.id)
 	dot.fit(GSWeaponAttachment.MOUNT_OPTIC, &"red_dot")
 	dressed = Dress.apply(gun, dot, art.model_forward, dressed)
@@ -112,6 +113,28 @@ func _attachments() -> void:
 	_sniper_optic(_def(defs, &"aw_sniper"))
 	_mounts_valid(defs, cat)
 	_end()
+
+
+## The reach a server reads from a gun's socket row is the one its loaded model gives, bit for bit, for every shipped gun.
+func _reach_by_row() -> void:
+	var path := str(AwAttachmentPack.art_of(&"suppressor")["path"])
+	var wrong := PackedStringArray()
+	var asked := 0
+	for id: StringName in AwWeaponArt.WEAPONS:
+		var art := AwWeaponVisual.make(id, "")
+		AwArtDress.apply(art, AwWeaponArt.row_of(id))
+		if not Dress.shipped_socket(art.model_path):
+			continue
+		asked += 1
+		var model := AwModelCache.instantiate(art.model_path)
+		if model == null or model.find_child("socket_muzzle", true, false) != null:
+			wrong.append("%s (own socket or no model)" % art.id)
+		elif Dress._measure_reach(art, path, "test", true) != Dress._measure_reach(art, path, "test", false):
+			wrong.append(String(art.id))
+		if model != null:
+			model.free()
+	Dress._reach_cache.erase("test")
+	_check("a gun's socket row gives the reach its model gives, on %d guns (%s)" % [asked, ", ".join(wrong)], asked > 5 and wrong.is_empty())
 
 
 ## Every optic's sight line on [param gun] runs along the bore.
