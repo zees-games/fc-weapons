@@ -16,6 +16,15 @@ const AT_HOME := 0.02
 const PALM_UP := 0.01
 ## How much of a carried short round's length must rise: end on, the hand hides it.
 const STANDS_UP := 0.6
+## How the round is carried: a short one up out of the fingers, a rocket matte.
+func _held(suite: Node, id: StringName, gun: Dictionary, up_the_round: float, seen: float) -> void:
+	if gun.part == &"grenade":
+		suite._check("the %s's round stands out ahead of the fingers (palm %.3f m up it)" % [id, up_the_round], up_the_round <= PALM_UP)
+		suite._check("the %s's carried round stands up out of the hand (%.2f up)" % [id, seen], seen >= STANDS_UP)
+	else:
+		suite._check("the %s's carried rocket is flat paint, not sky-bright steel (%.2f)" % [id, seen], seen == 0.0)
+
+
 ## How far to the right a drum launcher's muzzle points while rounds go in (the sine of its turn across the view).
 const SIDE_ON := 0.5
 ## The seen half-angle of a wide 75 degree lens: a round first drawn inside it pops into view.

@@ -83,10 +83,13 @@ static func _round(seq: RefCounted, i: int, share: float, pose: StringName, mout
 	var loaded: float = seq._t1(StringName("load_%d" % i))  # perf-lint: allow all once per reload compose
 	var let_go: float = seq._t1(StringName("push_%d" % i))  # perf-lint: allow all once per reload compose
 	var carried: Vector3 = NOSE_FIRST if rocket else CARRIED
-	var lined_at: float = seq._t1(StringName("align_%d" % i))  # perf-lint: allow all once per reload compose
+	var presented: float = seq._t1(StringName("present_%d" % i))  # perf-lint: allow all once per reload compose
+	# Nose first before it nears the gun: turned on the way in, a tilted round's tail goes through the metal.
+	var turning := lerpf(fetched, presented, 0.5)
 	seq.props.append({"part": StringName(str(seq._spec.get("round", "rocket" if rocket else "grenade"))), "segments": [
-		[fetched, lined_at, "hand", held, 0, carried, carried],
-		[lined_at, still, "hand", held, 0, carried, NOSE_FIRST],
+		[fetched, turning, "hand", held, 0, carried, carried],
+		[turning, presented, "hand", held, 0, carried, NOSE_FIRST],
+		[presented, still, "hand", held, 0, NOSE_FIRST, NOSE_FIRST],
 		[still, loaded, "hand", held, 0, NOSE_FIRST, NOSE_FIRST, pushed],
 		[loaded, let_go, "at", aim * mouth, 0, NOSE_FIRST, NOSE_FIRST]]})
 	# The empty bore, dark, just inside its mouth: the model's own face there is a loaded one.
