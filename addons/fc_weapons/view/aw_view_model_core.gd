@@ -16,6 +16,8 @@ const CHANNEL := "aw.view"
 
 const BeltFeed := preload("aw_belt_feed.gd")
 const ArmsColour := preload("aw_view_arms_colour.gd")
+const ViewLights := preload("aw_view_lights.gd")
+var _world_lights: ViewLights
 
 var _belt: Node3D = null
 
@@ -216,18 +218,14 @@ func _build_light() -> void:
 	_keep_world_lights_off_view.call_deferred()
 
 
-## The world's suns light every layer by default, so the gun went silver or near-black as the camera turned.
-## Takes the view layer out of their cull masks (not of another view model's lights: that left those guns on ambient). World
-## lamps do light the gun, so they go on the view layer too: the wall-free pass sees only it and skips a light not on it.
+## See aw_view_lights.gd.
 func _keep_world_lights_off_view() -> void:
 	if not is_inside_tree():
 		return
-	var bit := 1 << (view_layer - 1)
-	for n: Node in get_tree().root.find_children("*", "Light3D", true, false):  # perf-lint: allow all a once-per-viewmodel walk of the tree
-		if n is DirectionalLight3D and not n.is_in_group(VIEW_LIGHT_GROUP) and (n.light_cull_mask & bit) != 0:
-			n.light_cull_mask &= ~bit
-		elif n is Light3D and (n.light_cull_mask & bit) != 0:
-			n.layers |= bit
+	if _world_lights == null:
+		_world_lights = ViewLights.new()
+		add_child(_world_lights)
+	_world_lights.sweep(view_layer, VIEW_LIGHT_GROUP)
 
 
 # Weapons:

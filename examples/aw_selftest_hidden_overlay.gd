@@ -49,6 +49,21 @@ func run() -> void:
 			seen += int(on and ((n as Light3D).layers & view._overlay._camera.cull_mask) != 0)
 	suite._check("the wall-free pass sees every view light (%d of %d)" % [seen, lights], lights >= 2 and seen == lights)
 	suite._check("the wall-free pass sees a world lamp", on and (lamp.layers & view._overlay._camera.cull_mask) != 0)
+	# A map's lights built after the view model (a match's sun is): a sun left on the gun's layer lights it in the player's
+	# camera and not in the wall-free pass, so the gun darkened as it touched a wall (dm_pit: 120 to 80 of 255).
+	var late_sun := DirectionalLight3D.new()
+	suite.add_child(late_sun)
+	var late_lamp := OmniLight3D.new()
+	suite.add_child(late_lamp)
+	await suite.get_tree().process_frame
+	await suite.get_tree().process_frame
+	var bit := 1 << (view.view_layer - 1)
+	suite._check("a sun added after the view model is off the gun's layer in both passes (mask %d)" % late_sun.light_cull_mask,
+		(late_sun.light_cull_mask & bit) == 0)
+	suite._check("a lamp added after the view model is seen by the wall-free pass (layers %d)" % late_lamp.layers,
+		on and (late_lamp.layers & view._overlay._camera.cull_mask) != 0)
+	late_sun.free()
+	late_lamp.free()
 	view.visible = false
 	var off := true
 	# Still processed while hidden (a dead player's rig is): every frame must leave the pass off, not only the one it hid on.
