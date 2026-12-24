@@ -1,5 +1,5 @@
 @tool
-extends "aw_view_model_hands.gd"
+extends "aw_view_model_hands_native.gd"
 
 ## Wall-retract layer of AwViewModel, split out for file size.
 

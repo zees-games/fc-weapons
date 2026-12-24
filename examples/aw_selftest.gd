@@ -14,6 +14,7 @@ const GUN_WALL_CHECKS := 3
 ## And the ones that need its GSSimWeaponPose.
 const POSE_CHECKS := 5
 const RELOAD_CHECKS := 4
+const HANDS_CHECKS := 5
 
 ## The knife's hold and the sleeve's cloth: how the arm looks, not where it points.
 func _arm_look() -> void:
@@ -139,6 +140,7 @@ func _state_checks() -> void:
 	preload("aw_selftest_fx_native.gd").new(self).run()
 	preload("aw_selftest_pose_native.gd").new(self).run()
 	preload("aw_selftest_reload_native.gd").new(self).run()
+	preload("aw_selftest_hands_native.gd").new(self).run()
 	await preload("aw_selftest_frame_cache.gd").new(self).run()
 	await preload("aw_selftest_world_hold.gd").new(self).run()
 	await preload("aw_selftest_tp_hold.gd").new(self).run()
@@ -726,7 +728,8 @@ func _finish() -> void:
 	var expected := CHECKS + (SETTLED_CHECKS if ClassDB.class_exists(&"GSSimWorldSettled") else 0) \
 		+ (GUN_WALL_CHECKS if ClassDB.class_exists(&"GSSimGunWall") else 0) \
 		+ (POSE_CHECKS if ClassDB.class_exists(&"GSSimWeaponPose") else 0) \
-		+ (RELOAD_CHECKS if ClassDB.class_exists(&"GSSimReloadSequence") else 0)
+		+ (RELOAD_CHECKS if ClassDB.class_exists(&"GSSimReloadSequence") else 0) \
+		+ (HANDS_CHECKS if ClassDB.class_exists(&"GSSimViewHands") else 0)
 	var passed := _failures == 0 and _entered == _finished and _checks == expected
 	if _checks != expected:
 		print("!! %d checks ran, %d expected. A section aborted part-way." % [_checks, expected])

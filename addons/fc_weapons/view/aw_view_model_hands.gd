@@ -86,6 +86,7 @@ const SUPPORT_WRAP := 0.025
 ## [param fore] (animated node space) moved to the camera-facing flank of a wide fore-end along [param right] and lifted along
 ## [param up] (to its middle at most) until drawn [member support_screen_margin] above the bottom, both eased out down the
 ## sights. Unchanged with no camera parent, or on a sidearm.
+# native-twin: GSSimViewHands.place
 func _fore_in_view(fore: Vector3, up: Vector3, right: Vector3) -> Vector3:
 	var camera := get_parent() as Camera3D
 	var hip := 1.0 - (smoothstep(0.0, 1.0, clampf(_aim_fraction, 0.0, 1.0)) if is_finite(_aim_fraction) else 0.0)
@@ -121,6 +122,7 @@ func _fore_in_view(fore: Vector3, up: Vector3, right: Vector3) -> Vector3:
 
 ## Every frame, the arms onto the hands: the hands follow the gun while the built arms' shoulders stay
 ## put in the view, so neither a wall's pull-back nor a reload swings them up into view or past the near plane.
+# native-twin: GSSimViewHands.place
 func _place_hands() -> void:
 	if _art == null or _aim_node == null:
 		return
@@ -196,6 +198,7 @@ func _place_hands() -> void:
 ## [param raw], shrunk toward [param kept] over time: the support hand's distance to the eye jumps as the bolt cycles and the recoil
 ## kicks, and the glove changed size between frames. A hand [param drawn] metres off never waits for it nearer than [constant KEEP_HARD]
 ## of the limit: a pose that moved to the eye in one frame (a wall, a swap) drew the hand over half the picture until the easing caught up.
+# native-twin: GSSimViewHands.place
 func _eased_keep(raw: float, kept: float, drawn: float) -> float:
 	var keep := kept / maxf(raw, 0.0001)
 	_keep_eased = keep if _keep_eased <= 0.0 else lerpf(_keep_eased, keep, 1.0 - exp(-14.0 * get_process_delta_time()))
@@ -207,6 +210,7 @@ const KEEP_HARD := 0.7
 
 
 ## How much of the idle in-view shift of the support hand a reload still carries: all of it at either end, none in the middle.
+# native-twin: GSSimViewHands.place
 static func seq_edge_weight(f: float) -> float:
 	return maxf(1.0 - smoothstep(0.0, SEQ_EDGE, f), smoothstep(1.0 - SEQ_EDGE, 1.0, f))
 
@@ -235,6 +239,7 @@ var _arms_cycle_known := false
 ## Where the support hand is this frame: on the fore-end, or, through a reload of a weapon with
 ## a magazine, to the well, down with the old magazine and out of sight, back up with the next
 ## one, and back to the fore-end. Keys in the same shape as the gun's, so the two agree.
+# native-twin: GSSimViewHands.place
 func _support_hand() -> Vector3:
 	var f := _reload_fraction
 	if _seq != null and f > 0.0 and f < 1.0:
@@ -281,6 +286,7 @@ static func _make_generic_reload() -> GSViewReload:
 
 ## The support hand through a bolt's or pump's cycle: from the fore-end to the handle, riding it back and home, and away again. A pump's
 ## handle is the fore-end itself ([member AwWeaponVisual.cycle_at] empty), so the hand stays and travels with it.
+# native-twin: GSSimViewHands.place
 func _cycle_hand() -> Vector3:
 	var rest := _fore_at.lerp(_fore_aimed_at, clampf(_aim_fraction, 0.0, 1.0)) if is_finite(_aim_fraction) else _fore_at
 	var handle := rest
@@ -305,6 +311,7 @@ const _BOLT_GRASP := Vector3(0.03, -0.03, 0.0)
 ## The firing hand through a turn-bolt's cycle or reload ([method _grip_works_bolt]): off the grip over the recoil's beat, out round the
 ## stock to the handle, lifting it, drawing it back and pushing it home, turning it down, and back onto the grip by the next shot.
 ## It is on the gun the whole way: at the grip, on the handle, or travelling between the two.
+# native-twin: GSSimViewHands.place
 func _bolt_hand() -> Vector3:
 	var handle := _holder.transform * _art.cycle_at + _cycle_shift
 	var w := 0.0
@@ -321,6 +328,7 @@ func _bolt_hand() -> Vector3:
 ## The firing hand's axes while it works a turn-bolt's handle, in world space ([member _bolt_fwd], [member _bolt_up]): the grip's
 ## own axes turned with the handle's lift about [member AwWeaponVisual.bolt_axis] and the art's [member AwWeaponVisual.bolt_hand_turn],
 ## eased in as the hand reaches the handle. Kept as the grip's ([code]Vector3.INF[/code]) while [param on_bolt] is false.
+# native-twin: GSSimViewHands.place
 func _turn_bolt_hand(on_bolt: bool) -> void:
 	if not on_bolt or _bolt_w <= 0.0 or _weapon == null:
 		_bolt_w = 0.0

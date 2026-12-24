@@ -13,6 +13,21 @@ const DEGREES := Vector3(-35.0, -12.0, 50.0)
 const FORE := Vector3(0.0, 0.03, -0.2)
 const GRIP_AXIS := Vector3(0.0, 1.0, 0.25)
 const FORE_AXIS := Vector3(0.0, 1.0, -0.1)
+## gs-sim's class for the stow and the hands' placement; it keeps nothing, so every view model shares one.
+const NATIVE_CLASS := &"GSSimViewHands"
+
+## Off, the scripts place the hands and the stow (a check compares the two).
+static var native_enabled := true
+static var _twin: Object = null
+static var _twin_asked := false
+
+
+## The shared native object, or null: gs-sim is absent, too old, or [member native_enabled] is off.
+static func twin() -> Object:
+	if not _twin_asked:
+		_twin_asked = true
+		_twin = ClassDB.instantiate(NATIVE_CLASS) if ClassDB.class_exists(NATIVE_CLASS) else null
+	return _twin if native_enabled else null
 
 
 ## How much of the stow at [param deploy]: 1 at 0, easing to 0 at [constant BAND].
@@ -42,9 +57,13 @@ static func rigid(t: Transform3D) -> Transform3D:
 
 ## The Animated node's transform that carries the gun ([param animated] * [param below], below being the aim, holder and
 ## model) [param w] of the way to [method pose], keeping its scale.
+# native-twin: GSSimViewHands.stowed
 static func animated(animated_now: Transform3D, below: Transform3D, w: float) -> Transform3D:
 	if w <= 0.0:
 		return animated_now
+	var native := twin()
+	if native != null:
+		return native.stowed(animated_now, below, w)  # perf-lint: allow dynamic_call the optional library has no script type
 	var gun := animated_now * below
 	var scale := gun.basis.get_scale()
 	var to := rigid(gun).interpolate_with(pose(), clampf(w, 0.0, 1.0))

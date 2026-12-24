@@ -505,16 +505,9 @@ addons/fc_weapons/view/aw_view_model_cycle.gd::_end_cycle::hot_gdscript	6
 addons/fc_weapons/view/aw_view_model_cycle.gd::_set_bolt::hot_gdscript	19
 addons/fc_weapons/view/aw_view_model_cycle.gd::_shift_of::hot_gdscript	3
 addons/fc_weapons/view/aw_view_model_cycle.gd::_start_cycle::hot_gdscript	11
-addons/fc_weapons/view/aw_view_model_hands.gd::_bolt_hand::hot_gdscript	10
-addons/fc_weapons/view/aw_view_model_hands.gd::_cycle_hand::hot_gdscript	8
-addons/fc_weapons/view/aw_view_model_hands.gd::_eased_keep::hot_gdscript	5
 addons/fc_weapons/view/aw_view_model_hands.gd::_fed_round::hot_gdscript	11
-addons/fc_weapons/view/aw_view_model_hands.gd::_fore_in_view::hot_gdscript	28
 addons/fc_weapons/view/aw_view_model_hands.gd::_look_delta::hot_gdscript	9
-addons/fc_weapons/view/aw_view_model_hands.gd::_place_hands::hot_gdscript	59
 addons/fc_weapons/view/aw_view_model_hands.gd::_strafe_speed::hot_gdscript	13
-addons/fc_weapons/view/aw_view_model_hands.gd::_support_hand::hot_gdscript	13
-addons/fc_weapons/view/aw_view_model_hands.gd::_turn_bolt_hand::hot_gdscript	12
 addons/fc_weapons/view/aw_view_model_hands.gd::aim_fraction::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_hands.gd::bolt_grip_amount::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_hands.gd::bolt_hand_forward::hot_gdscript	1
@@ -522,7 +515,6 @@ addons/fc_weapons/view/aw_view_model_hands.gd::bolt_hand_up::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_hands.gd::cycle_grip_amount::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_hands.gd::hands_kick::hot_gdscript	4
 addons/fc_weapons/view/aw_view_model_hands.gd::muzzle_transform::hot_gdscript	3
-addons/fc_weapons/view/aw_view_model_hands.gd::seq_edge_weight::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_hands.gd::support_holds_magazine::hot_gdscript	9
 addons/fc_weapons/view/aw_view_model_materials.gd::_set_on_top::hot_gdscript	13
 addons/fc_weapons/view/aw_view_model_materials.gd::_set_reveal::hot_gdscript	5
