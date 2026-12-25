@@ -269,6 +269,7 @@ static func set_stage_stream(id: StringName, stage: StringName, audio: AudioStre
 ## What a host set for [param id]'s [param stage] ([method set_stage_stream]), or null. Besides the stages above, the
 ## stages heard per gun are: every AwReloadCues cue name, "pin_pull", "shell_load", "suppressed" and "hit" (a landed
 ## melee swing). For several takes pass an AudioStreamRandomizer.
+# hot-script: one registry lookup per sound event, never per tick
 static func override_for(id: StringName, stage: StringName) -> AudioStream:
 	if id == &"" or _overrides.is_empty():
 		return null
