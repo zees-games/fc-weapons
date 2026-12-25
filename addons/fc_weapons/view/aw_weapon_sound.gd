@@ -266,6 +266,15 @@ static func set_stage_stream(id: StringName, stage: StringName, audio: AudioStre
 	set_stream(StringName("%s/%s" % [id, stage]), audio)
 
 
+## What a host set for [param id]'s [param stage] ([method set_stage_stream]), or null. Besides the stages above, the
+## stages heard per gun are: every AwReloadCues cue name, "pin_pull", "shell_load", "suppressed" and "hit" (a landed
+## melee swing). For several takes pass an AudioStreamRandomizer.
+static func override_for(id: StringName, stage: StringName) -> AudioStream:
+	if id == &"" or _overrides.is_empty():
+		return null
+	return _overrides.get(StringName("%s/%s" % [id, stage])) as AudioStream
+
+
 ## A report heard from far away (another recording with more air), or null when the class has
 ## none or gs-audio is not linked.
 static func far_stream(sound_class: StringName) -> AudioStream:

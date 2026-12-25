@@ -84,6 +84,9 @@ var _last_casing_msec: int = -100000
 ## Play guns as gs-audio's layered, room-aware shot when it is linked and the class has a stock shot; off, or missing, plays the single sound.
 @export var layered_shots: bool = true
 
+## The weapon of the last use when it was a swing, else empty.
+var _swing_id: StringName = &""
+
 ## Decibels added to every report. A game's mixer is the better place for this; this is
 ## for the game that has none.
 @export_range(-40.0, 12.0, 0.5) var volume_db: float = 0.0
@@ -102,7 +105,9 @@ func play_cue(cue: StringName, at: Vector3, db: float = 0.0, weapon_id: StringNa
 	if not sounds or not is_inside_tree():
 		return
 	var roll := randi()
-	var own := AwGunCues.stream(weapon_id, cue, roll) if weapon_id != &"" else null
+	var own := AwWeaponSound.override_for(weapon_id, cue)
+	if own == null and weapon_id != &"":
+		own = AwGunCues.stream(weapon_id, cue, roll)
 	_play(own if own != null else GSWeaponSound.pick(StringName("cue_%s" % cue), roll), at, db - 4.0, &"handling")
 
 
@@ -119,7 +124,9 @@ func play_dry(at: Vector3, weapon_id: StringName = &"") -> void:
 	if not sounds or not is_inside_tree() or now - _last_dry_msec < DRY_GAP_MSEC:
 		return
 	_last_dry_msec = now
-	var own := AwGunCues.stream(weapon_id, &"dry", randi()) if weapon_id != &"" else null
+	var own := AwWeaponSound.override_for(weapon_id, &"dry")
+	if own == null and weapon_id != &"":
+		own = AwGunCues.stream(weapon_id, &"dry", randi())
 	_play(own if own != null else AwWeaponSound.dry_stream(weapon_id), at, -4.0, &"handling")
 
 
@@ -127,8 +134,14 @@ func play_dry(at: Vector3, weapon_id: StringName = &"") -> void:
 func play_equip(at: Vector3, thrown: bool = false, weapon_id: StringName = &"") -> void:
 	if not is_inside_tree():
 		return
-	var pin := GSWeaponSound.pick(&"pin_pull", randi()) if thrown else null
-	var own := AwGunCues.stream(weapon_id, &"draw", randi()) if weapon_id != &"" and not thrown else null
+	var pin: AudioStream = null
+	if thrown:
+		pin = AwWeaponSound.override_for(weapon_id, &"pin_pull")
+		if pin == null:
+			pin = GSWeaponSound.pick(&"pin_pull", randi())
+	var own := AwWeaponSound.override_for(weapon_id, &"equip") if not thrown else null
+	if own == null and weapon_id != &"" and not thrown:
+		own = AwGunCues.stream(weapon_id, &"draw", randi())
 	_play(pin if pin != null else own if own != null else AwWeaponSound.equip_stream(weapon_id), at, -6.0, &"handling")
 
 
@@ -137,7 +150,9 @@ func play_equip(at: Vector3, thrown: bool = false, weapon_id: StringName = &"") 
 func play_reload_shell(at: Vector3, weapon_id: StringName = &"") -> void:
 	if not is_inside_tree():
 		return
-	var own := AwGunCues.stream(weapon_id, &"shell_load", randi()) if weapon_id != &"" else null
+	var own := AwWeaponSound.override_for(weapon_id, &"shell_load")
+	if own == null and weapon_id != &"":
+		own = AwGunCues.stream(weapon_id, &"shell_load", randi())
 	_play(own if own != null else AwWeaponSound.stream(AwWeaponSound.RELOAD_SHELL), at, -4.0, &"handling")
 
 
@@ -191,6 +206,14 @@ func _play_casing(at: Vector3) -> void:
 func _report(id: StringName, kind: StringName, at: Vector3) -> void:
 	if not sounds or kind == GSWeaponOutcome.KIND_NONE or _too_far(at, rules.voice_distance):
 		return
+	# A landed hit of this swing has its own sound (play_body_hit).
+	_swing_id = id if kind == GSWeaponOutcome.KIND_SWING else &""
+	# A suppressed gun's own report wins over the host's and the class's.
+	if kind == GSWeaponOutcome.KIND_SHOT:
+		var quiet := AwWeaponSound.override_for(id, AwWeaponSound.SUPPRESSED)
+		if quiet != null and (bool(get(&"suppressed")) or AwWeaponSound.class_for(id, kind) == AwWeaponSound.SUPPRESSED):
+			_play(quiet, at, 0.0)
+			return
 	if shot_sound.is_valid() and bool(shot_sound.call(id, kind, at, roof != null and bool(roof.get(&"roofed")))):
 		return
 	if _layered(id, kind, at):

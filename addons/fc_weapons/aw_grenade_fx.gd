@@ -120,9 +120,31 @@ static func show(fx: GSFxManager, tree: SceneTree, info: Dictionary, own_id: int
 				# timer frees it, and the manager's own lifetime is only the backstop.
 				def.lifetime_ms = maxi(0, int(seconds * 1000.0)) if pooled else CLOUD_LIFETIME_MS
 			var cloud := fx.spawn(id, Transform3D(Basis.IDENTITY.scaled(scale), info["position"]))
+			if cloud != null and id == FIRE_ID:
+				_burn(cloud.get_parent(), tree, StringName(info.get("weapon", &"")), info["position"], seconds)
 			if cloud != null and tree != null and not pooled:
 				tree.create_timer(seconds).timeout.connect(func() -> void:
 					if is_instance_valid(cloud):
 						cloud.queue_free())
 			return cloud
 	return null
+
+
+## [param weapon]'s burning loop at [param at] for [param seconds]; nothing without one (AwGrenadeSound.set_fire_loop).
+static func _burn(parent: Node, tree: SceneTree, weapon: StringName, at: Vector3, seconds: float) -> AudioStreamPlayer3D:
+	var loop := AwGrenadeSound.fire_loop(weapon)
+	if loop == null or parent == null or tree == null:
+		return null
+	var voice := AudioStreamPlayer3D.new()
+	voice.stream = loop
+	voice.bus = &"SFX"
+	voice.unit_size = 8.0
+	voice.max_distance = 60.0
+	voice.finished.connect(voice.play)
+	parent.add_child(voice)
+	voice.global_position = at
+	voice.play()
+	tree.create_timer(seconds).timeout.connect(func() -> void:
+		if is_instance_valid(voice):
+			voice.queue_free())
+	return voice

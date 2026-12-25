@@ -361,9 +361,13 @@ func play_body_hit(at: Vector3, direction: Vector3 = Vector3.ZERO) -> void:
 		return
 	if Time.get_ticks_msec() - _last_body_msec < 200 and _last_body_at.distance_to(at) < 0.5:
 		return
+	var hit := AwWeaponSound.override_for(_swing_id, &"hit")
 	var back := -direction.normalized() if direction.is_finite() and not direction.is_zero_approx() else Vector3.UP
 	_impact(at, back, IMPACT_BODY, false)
-	_play_impact_sound(at, IMPACT_BODY, null, -1)
+	if hit != null:
+		_play(hit, at, -6.0, &"impact")
+	else:
+		_play_impact_sound(at, IMPACT_BODY, null, -1)
 
 
 ## The effects of a shot landing at [param at] on [param collider], facing [param normal]: what a

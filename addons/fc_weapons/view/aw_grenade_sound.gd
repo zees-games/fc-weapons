@@ -17,10 +17,35 @@ const STEMS := {
 }
 
 static var _streams: Dictionary = {}
+## Grenade or launcher id -> another pack's detonation takes, and its burning loop.
+static var _takes: Dictionary = {}
+static var _fire: Dictionary = {}
+
+
+## Gives [param id] its own detonation takes (loaded resources, a host reads their paths); empty removes them.
+static func set_takes(id: StringName, takes: Array) -> void:
+	if takes.is_empty():
+		_takes.erase(id)
+	else:
+		_takes[id] = takes.duplicate()
+
+
+## The loop heard where [param id]'s fire burns (AwGrenadeFx); null removes it.
+static func set_fire_loop(id: StringName, audio: AudioStream) -> void:
+	if audio == null:
+		_fire.erase(id)
+	else:
+		_fire[id] = audio
+
+
+static func fire_loop(id: StringName) -> AudioStream:
+	return _fire.get(id) as AudioStream
 
 
 ## Number of takes grenade [param id] has; 0 means it uses the host's explosion.
 static func count(id: StringName) -> int:
+	if _takes.has(id):
+		return (_takes[id] as Array).size()
 	if not STEMS.has(id):
 		return 0
 	var n := 0
@@ -34,6 +59,8 @@ static func stream(id: StringName, roll: int = 0) -> AudioStream:
 	var n := count(id)
 	if n == 0:
 		return null
+	if _takes.has(id):
+		return _takes[id][absi(roll) % n] as AudioStream
 	var path := "%s%s_%d.ogg" % [DIR, STEMS[id], absi(roll) % n]
 	if not _streams.has(path):
 		_streams[path] = load(path) as AudioStream
