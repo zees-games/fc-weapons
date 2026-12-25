@@ -61,7 +61,17 @@ func _other_pack() -> void:
 	gun.tags.assign([AwAttachmentPack.TAG_OWN_PARTS])
 	suite._check("with it, none", AwAttachmentPack.catalogue().choices_for(gun).values().all(func(ids: Array) -> bool: return ids.is_empty()))
 	AwShotLayers.PackGuns.remove(&"suite_other_gun")
+	var fitting := GSWeaponFitting.new()
+	fitting.fit(&"muzzle", &"suite_other_can")
+	suite._check("an unknown part suppresses nothing", not AwAttachmentPack.suppresses(fitting))
+	AwAttachmentArt.add_source(&"suite_other_pack", Callable(get_script(), &"_other_can"))
+	suite._check("another pack's suppressor draws the suppressed flash", AwAttachmentPack.suppresses(fitting))
+	AwAttachmentArt.remove_source(&"suite_other_pack")
 	suite._end()
+
+
+static func _other_can(id: StringName) -> Dictionary:
+	return {"path": "", "suppressed": true} if id == &"suite_other_can" else {}
 
 
 ## What a player hears and feels from every gun, resolved through the runtime rather than the files: its layered

@@ -4,6 +4,7 @@ extends RefCounted
 ## How a pack draws its attachments: a lookup each pack fills, as [AwWeaponArtTable.add_source] does for guns.
 ## An entry is `{path, hides, aim, zoom}`: the model put on the gun's `socket_<mount>` node with no offset, the gun's nodes it replaces,
 ## and for an optic `aim` of `&"glass"` (look through its `*_glass` mesh) or `&"scoped"` (the same, with the scope overlay) and the `zoom` it gives.
+## `suppressed: true` on a muzzle part gives its gun the small suppressed flash.
 
 ## name -> Callable(id: StringName) -> Dictionary. A static method's Callable, never a lambda, or the process aborts at exit.
 static var _sources: Dictionary = {}

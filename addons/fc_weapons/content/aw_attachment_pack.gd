@@ -82,12 +82,12 @@ static func register_art() -> void:
 	AwAttachmentArt.add_source(SOURCE, Callable(AwAttachmentPack, &"art_of"))
 
 
-## Whether [param fitting] has one of the pack's suppressing parts on: the shot's effects then draw the small suppressed flash.
+## Whether [param fitting] has a suppressing part on, this pack's or another's (its art entry says `suppressed`): the shot's effects then draw the small suppressed flash.
 static func suppresses(fitting: GSWeaponFitting) -> bool:
 	if fitting == null:
 		return false
 	for part: StringName in fitting.ids():
-		if bool((ROWS.get(part, {}) as Dictionary).get("params", {}).get(GSWeaponAttachment.PARAM_SUPPRESSED, false)):
+		if bool((ROWS.get(part, {}) as Dictionary).get("params", {}).get(GSWeaponAttachment.PARAM_SUPPRESSED, false)) or bool(AwAttachmentArt.of(part).get("suppressed", false)):
 			return true
 	return false
 
