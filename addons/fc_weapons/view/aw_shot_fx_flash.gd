@@ -554,6 +554,16 @@ func _mesh(mesh: Mesh, material: Material) -> MeshInstance3D:
 	return node
 
 
+## The oldest [param count] marks are done: [member _native_fx] has dropped them.
+# hot-script: runs only on a frame a mark ends, to hand its quad back to the pool
+func _marks_over(count: int) -> void:
+	for i in count:
+		_dispose(_node_of(_marks[i]))
+	_marks = _marks.slice(count)
+	if _marks.is_empty():
+		_leave_marks()
+
+
 ## Gives a finished effect node back: a pooled quad or light is reused, anything else is freed.
 func _dispose(node: Node) -> void:
 	if not is_instance_valid(node):

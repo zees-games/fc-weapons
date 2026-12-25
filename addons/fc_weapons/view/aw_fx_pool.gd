@@ -7,6 +7,7 @@ extends Node
 ## them in the tick. An empty pool is not an error: the world model builds its own as before.
 
 const ChargeFx := preload("aw_charge_fx.gd")
+const MarkCrowd := preload("aw_mark_crowd.gd")
 
 ## Quads a parked [AwShotFx] holds: a flash, its petals, a tracer and an impact or two.
 @export_range(6, 32) var shot_meshes: int = 12
@@ -57,6 +58,7 @@ var _layers: Dictionary = {}
 ## world-space, so a shooter owns nothing but its report voices: 63 remote players held 14 nodes each before this.
 var _shared_mesh_pool: AwSharedMeshPool = null
 var _shared_light_pool: GSFxLightPool = null
+var _mark_crowd: MarkCrowd = null
 
 
 func _enter_tree() -> void:
@@ -114,6 +116,20 @@ static func shared_pools(fx: AwShotFx) -> Array:
 	if pool == null or fx == null or not fx.is_inside_tree() or fx.get_viewport() != pool.get_viewport():
 		return []
 	return pool._shared_fx_pools(fx)
+
+
+## The node stepping the marks of remote and own shooters in [param fx]'s viewport, or null: no pool, another viewport, a
+## pool that may not process, or a library without GSSimMarkCrowd. Built on the first ask.
+# hot-script: asked once by a shooter joining, not per frame
+static func mark_crowd(fx: Node) -> MarkCrowd:
+	var pool := current()
+	if pool == null or not pool.can_process() or fx.get_viewport() != pool.get_viewport():
+		return null
+	if pool._mark_crowd == null and ClassDB.class_exists(&"GSSimMarkCrowd"):
+		pool._mark_crowd = MarkCrowd.new()
+		pool._mark_crowd.name = "MarkCrowd"
+		pool.add_child(pool._mark_crowd)
+	return pool._mark_crowd
 
 
 func _shared_fx_pools(fx: AwShotFx) -> Array:

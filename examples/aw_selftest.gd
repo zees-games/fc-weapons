@@ -5,7 +5,7 @@ extends "aw_selftest_sight.gd"
 
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
-const CHECKS := 1743
+const CHECKS := 1747
 ## On top of CHECKS, the ones that need gs-sim's GSSimWorldSettled (a held gun at rest); CI has no gs-sim.
 const SETTLED_CHECKS := 3
 ## And the ones that need its GSSimGunWall.

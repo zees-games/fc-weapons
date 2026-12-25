@@ -145,6 +145,7 @@ func _notification(what: int) -> void:
 
 
 func _exit_tree() -> void:
+	_leave_marks()
 	stop_flashes()
 	stop_spin()
 	for voice in _voices:
@@ -407,11 +408,17 @@ func _play_impact_sound(at: Vector3, kind: StringName, collider: Object, shape: 
 
 # --- The frame --------------------------------------------------------------
 
+# native-twin: GSSimShotEffects.advance
 func _process(delta: float) -> void:
+	_in_process = true
 	advance(delta)
+	_in_process = false
+	if _crowd == null and not _marks.is_empty():
+		_join_marks()
 	# A shooter with nothing showing sleeps until its next effect: 31 idle bots each ran this every
-	# frame. Its own layered player keeps it awake, since that probe follows the camera.
-	if (_layers == null or _layers_shared) and is_idle():
+	# frame. Its own layered player keeps it awake, since that probe follows the camera; marks the crowd steps do not.
+	if (_layers == null or _layers_shared) and (_marks.is_empty() or _crowd != null) \
+			and _live.is_empty() and _shells.is_empty() and _waiting.is_empty():
 		set_process(false)
 
 
@@ -422,12 +429,15 @@ func is_idle() -> bool:
 
 ## Moves every effect on by [param delta] seconds. [method _process] calls it; a capture that
 ## steps time by hand (the range's contact sheet) calls it instead.
+# native-twin: GSSimShotEffects.advance
 func advance(delta: float) -> void:
 	if _layers != null and not _layers_shared and is_instance_valid(_layers):
 		var camera := get_viewport().get_camera_3d() if get_viewport() != null else null
 		if camera != null:
 			_layers.probe(delta, camera.global_position, get_world_3d().direct_space_state)
-	if not _marks.is_empty():
+	if _crowd != null and not _in_process:
+		_leave_marks()
+	if _crowd == null and not _marks.is_empty():
 		_advance_marks(delta)
 
 	if not _shells.is_empty():
@@ -573,10 +583,8 @@ func _follow(fx: Dictionary, node: Node3D) -> void:
 func _advance_marks(delta: float) -> void:
 	if _native_fx != null:
 		var over: int = _native_fx.call(&"advance_marks", delta, MARK_LIFE)  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
-		for i in over:
-			_dispose(_node_of(_marks[i]))
 		if over > 0:
-			_marks = _marks.slice(over)
+			_marks_over(over)
 		return
 	_mark_clock += delta
 	# Marks are kept oldest first and all age together, so only a head of the list can be fading
@@ -719,6 +727,16 @@ func _impact(
 
 	if mark:
 		_mark(at, facing, hit_scale)
+
+
+## Hands the marks to the pool's crowd, which steps every shooter's in one call. Without the library or a pool, or for a
+## script extending this one (it may step marks its own way), they stay here.
+func _join_marks() -> void:  # native-twin: GSSimMarkCrowd.advance
+	if _native_fx == null or get_script() != AwShotFx:
+		return
+	_crowd = _fx_pool().mark_crowd(self)
+	if _crowd != null:
+		_crowd.call(&"join", self, _native_fx)  # perf-lint: allow dynamic_call aw_mark_crowd.gd has no class_name
 
 
 ## A dark scorch flat on the wall where a shot landed, held for [constant MARK_LIFE]: the one effect that lasts long enough

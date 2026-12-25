@@ -23,6 +23,11 @@ var _mark_clock := 0.0
 ## The GSSimShotEffects holding both lists' rows, or null.
 var _native_fx: RefCounted
 
+## The [AwFxPool]'s mark crowd while it steps [member _marks] and this shooter sleeps, or null.
+var _crowd: Node
+## Set while [method Node._process] runs: a step asked for by hand takes the marks back first.
+var _in_process := false
+
 
 ## Picks who steps the lists. Called before a row is added; only empty lists change hands.
 func _pick_native_fx() -> void:
@@ -69,3 +74,13 @@ static func _calls(held: Variant) -> bool:
 func _tell_native_fx(what: StringName) -> void:
 	if _native_fx != null:
 		_native_fx.call(what)  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
+
+
+## Takes the marks back, awake to step them.
+func _leave_marks() -> void:
+	if _crowd == null:
+		return
+	_crowd.call(&"leave", self)  # perf-lint: allow dynamic_call aw_mark_crowd.gd has no class_name
+	_crowd = null
+	if not _marks.is_empty():
+		set_process(true)

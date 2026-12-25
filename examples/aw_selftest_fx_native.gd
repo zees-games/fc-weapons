@@ -62,6 +62,59 @@ func run() -> void:
 	suite._check("a flash petal is a tongue: narrow at the muzzle, full a third out, drawn to a tip (%d, %d and %d px)" % [foot, belly, tip],
 		foot > 2 and belly > foot and tip < foot)
 	suite._end()
+	_crowd()
+
+
+## A shooter that joins the pool's mark crowd sleeps, and its marks look as they do on one that steps its own.
+func _crowd() -> void:
+	suite._begin("marks stepped by the pool's crowd match the shooter's own")
+	var there := ClassDB.class_exists(&"GSSimMarkCrowd")
+	var pool := AwFxPool.new()
+	suite.add_child(pool)
+	var own := OwnWay.new()
+	var joined := AwShotFx.new()
+	var pair: Array[AwShotFx] = [own, joined]
+	for shots in pair:
+		shots.sounds = false
+		suite.add_child(shots)
+		seed(78)
+		for i in 3:
+			shots._mark(Vector3(i, 1.0, -8.0), Vector3.BACK)
+		shots._process(0.013)
+	suite._check("one sleeps exactly when the library steps its marks (%s), a script extending it never does" % there,
+		joined.is_processing() != there and own.is_processing())
+	var differ := ""
+	for frame in FRAMES:
+		var delta := 0.013 if frame < 50 else 0.7
+		if frame == 20:
+			for shots in pair:
+				seed(79)
+				shots._mark(Vector3(0.0, 2.0, -8.0), Vector3.BACK)
+		if there:
+			pool._mark_crowd._process(delta)
+		for shots in pair:
+			if shots.is_processing():
+				shots._process(delta)
+		if differ.is_empty():
+			differ = _differs(own, joined, frame)
+	suite._check("the same marks on every frame (%s), all gone at the end" % differ,
+		differ.is_empty() and joined.is_idle() and own.is_idle())
+	for shots in pair:
+		shots._mark(Vector3.ZERO, Vector3.BACK)
+		shots._process(0.013)
+		shots.advance(AwShotFx.MARK_LIFE)
+	suite._check("a step by hand moves marks the crowd has", joined.is_idle() and own.is_idle())
+	joined._mark(Vector3.ZERO, Vector3.BACK)
+	joined._process(0.013)
+	pool.free()
+	suite._check("without its pool it steps its own again", joined.is_processing() and joined.mark_count() == 1)
+	for shots in pair:
+		shots.queue_free()
+	suite._end()
+
+
+class OwnWay extends AwShotFx:
+	pass
 
 
 func _lit_across(image: Image, row: int) -> int:
