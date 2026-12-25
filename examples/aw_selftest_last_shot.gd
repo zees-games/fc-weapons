@@ -56,7 +56,7 @@ func _run_gun(native: bool) -> void:
 	view.equip(art)
 	var mag := view.weapon_node().find_child(String(art.hide_during_reload), true, false) as Node3D
 	var bolt := view.weapon_node().find_child(String(art.bolt_node), true, false) as Node3D
-	suite._check(mag != null and bolt != null, "%s: the gun has its own magazine and bolt" % how)
+	suite._check("%s: the gun has its own magazine and bolt" % how, mag != null and bolt != null)
 	if mag == null or bolt == null:
 		view.free()
 		AwViewModel.cycle_native_enabled = was
@@ -64,32 +64,32 @@ func _run_gun(native: bool) -> void:
 	var home := bolt.position
 	view.on_reload(0.0, 0.0, 2)
 	view.on_reload(0.0, 0.0, 1)
-	suite._check(mag.visible and _thrown == 0 and bolt.position.is_equal_approx(home), "%s: with a round left nothing leaves" % how)
+	suite._check("%s: with a round left nothing leaves" % how, mag.visible and _thrown == 0 and bolt.position.is_equal_approx(home))
 	view.on_reload(0.0, 0.0, 0)
 	_step(view, 60)
 	var open := bolt.position.distance_to(home)
-	suite._check(_thrown == 1 and not mag.visible and _heard.count(&"last_shot") == 1, "%s: the last round throws the magazine once, with its cue" % how)
-	suite._check(is_equal_approx(open, art.bolt_travel), "%s: the bolt stays open (%.3f of %.3f m)" % [how, open, art.bolt_travel])
+	suite._check("%s: the last round throws the magazine once, with its cue" % how, _thrown == 1 and not mag.visible and _heard.count(&"last_shot") == 1)
+	suite._check("%s: the bolt stays open (%.3f of %.3f m)" % [how, open, art.bolt_travel], is_equal_approx(open, art.bolt_travel))
 	view.on_reload_begin(0, 8, 0.0, 2.0)
 	var shut_early := false
 	var seated := view._seq.seated_at()
-	suite._check(view._seq.mag_gone and not view._seq.dropped and not view._seq.charged, "%s: the reload brings a clip and takes none out" % how)
+	suite._check("%s: the reload brings a clip and takes none out" % how, view._seq.mag_gone and not view._seq.dropped and not view._seq.charged)
 	for i in 100:
 		var f := float(i + 1) / 101.0
 		view.on_reload(f, 0.0, 0)
 		view.advance(1.0 / 60.0)
 		shut_early = shut_early or (f < seated - 0.02 and bolt.position.distance_to(home) < open * 0.98)
-	suite._check(not shut_early and bolt.position.distance_to(home) < 0.002, "%s: the bolt runs home only once the clip is seated" % how)
+	suite._check("%s: the bolt runs home only once the clip is seated" % how, not shut_early and bolt.position.distance_to(home) < 0.002)
 	view.on_reload(0.0, 0.0, 8)
 	_step(view, 5)
-	suite._check(mag.visible and _thrown == 1 and bolt.position.distance_to(home) < 0.002, "%s: reloaded, the gun is whole" % how)
+	suite._check("%s: reloaded, the gun is whole" % how, mag.visible and _thrown == 1 and bolt.position.distance_to(home) < 0.002)
 	# Cancelled: still empty, still open.
 	view.on_reload(0.0, 0.0, 0)
 	view.on_reload_begin(0, 8, 0.0, 2.0)
 	view.on_reload(0.3, 0.0, 0)
 	view.on_reload(0.0, 0.0, 0)
 	_step(view, 5)
-	suite._check(not mag.visible and is_equal_approx(bolt.position.distance_to(home), open), "%s: a cancelled reload leaves it open and empty" % how)
+	suite._check("%s: a cancelled reload leaves it open and empty" % how, not mag.visible and is_equal_approx(bolt.position.distance_to(home), open))
 	# Put away empty, drawn empty: open, and nothing flies.
 	_thrown = 0
 	view.equip(_art({}))
@@ -98,7 +98,7 @@ func _run_gun(native: bool) -> void:
 	bolt = view.weapon_node().find_child(String(art.bolt_node), true, false) as Node3D
 	var whole := mag.visible and bolt.position.distance_to(home) < 0.002
 	view.on_reload(0.0, 0.0, 0)
-	suite._check(whole and _thrown == 0 and not mag.visible, "%s: drawn empty it stands open without throwing" % how)
+	suite._check("%s: drawn empty it stands open without throwing" % how, whole and _thrown == 0 and not mag.visible)
 	view.free()
 	AwViewModel.cycle_native_enabled = was
 
@@ -117,12 +117,12 @@ func _throws_a_part() -> void:
 	suite.add_child(part)
 	fx.play_part(part, Transform3D.IDENTITY, Vector3(0.0, 2.0, 0.0), Vector3(9.0, 0.0, 0.0))
 	var flying: Array[Node] = fx.get_children().filter(func(n: Node) -> bool: return n.has_meta(fx.PART))
-	suite._check(flying.size() == 1, "a thrown part is drawn")
+	suite._check("a thrown part is drawn", flying.size() == 1)
 	if flying.size() == 1:
 		fx._process(0.1)
-		suite._check((flying[0] as Node3D).global_position.y > 0.05, "a thrown part flies up")
+		suite._check("a thrown part flies up", (flying[0] as Node3D).global_position.y > 0.05)
 		for _i in 200:
 			fx._process(0.1)
-		suite._check(flying[0].is_queued_for_deletion(), "a thrown part is freed when it is done")
+		suite._check("a thrown part is freed when it is done", flying[0].is_queued_for_deletion())
 	part.free()
 	fx.free()
