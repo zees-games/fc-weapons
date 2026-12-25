@@ -52,13 +52,14 @@ SPECS = {
         ('front_post', taper((-0.0006, 0.0034, -0.2480, -0.2420, 0.0425), (-0.0005, 0.0033, -0.2480, -0.2420, 0.0469))),
         ('front_bead', taper((-0.0004, 0.0032, -0.2478, -0.2422, 0.0466), (-0.0003, 0.0031, -0.2478, -0.2422, 0.0476)))]),
     # Own rear drum (aperture ring 0.0997-0.1259 at z 0) and own hooded front post (tip 0.1245 at z -0.342). Both read as pale
-    # slivers aimed: dark shoulders on the drum's block, a dark sleeve on the hood, and a wider post with a brass tip.
-    'smg': (0.1245, 0.012, -0.342, [
-        ('rear_notch-1', box(-0.0085, -0.0026, 0.1140, 0.1262, 0.009, 0.015)),
-        ('rear_notch1', box(0.0026, 0.0085, 0.1140, 0.1262, 0.009, 0.015)),
-        ('front_hood', ring(0.1246, -0.3405, 0.0110, 0.0080, 0.0156)),
-        ('front_post', taper((-0.0016, 0.0016, -0.345, -0.339, 0.1150), (-0.0014, 0.0014, -0.3445, -0.339, 0.1230))),
-        ('front_bead', taper((-0.0014, 0.0014, -0.3445, -0.339, 0.1228), (-0.0013, 0.0013, -0.3445, -0.339, 0.1245)))]),
+    # slivers aimed, a few pixels across: a ghost ring on the drum and a taller dark hood and post, brass tipped, over them.
+    'smg': (0.1380, 0.012, -0.342, [
+        ('rear_base', taper((-0.0085, 0.0085, 0.006, 0.018, 0.1140), (-0.0060, 0.0060, 0.008, 0.016, 0.1262))),
+        ('rear_ring', ring(0.1380, 0.012, 0.0145, 0.0118, 0.006)),
+        ('front_tower', taper((-0.0060, 0.0060, -0.346, -0.336, 0.1140), (-0.0045, 0.0045, -0.345, -0.337, 0.1290))),
+        ('front_hood', ring(0.1380, -0.3405, 0.0110, 0.0090, 0.0080)),
+        ('front_post', taper((-0.0032, 0.0032, -0.345, -0.339, 0.1285), (-0.0028, 0.0028, -0.3445, -0.339, 0.1355))),
+        ('front_bead', taper((-0.0028, 0.0028, -0.3445, -0.339, 0.1353), (-0.0026, 0.0026, -0.3445, -0.339, 0.1380)))]),
     # Own U-notch leaf (bottom 0.075, ears to 0.093 at z -0.098) and own front post (tip 0.0822 at z -0.140), both at x 0.0063
     # (SIGHT_X): marks only. Marked at x 0 the aim looked past the post's left side.
     'machine_pistol': (0.0822, -0.098, -0.140, []),
@@ -115,9 +116,13 @@ SPECS = {
     # Plasma rifle (Manny Ruiz): own rear scope block (top 0.127 at z 0.16) and front fin (0.098 at z -0.32): marks only.
     'plasma_rifle': (0.3320, -0.050, -0.545, []),
     # Remington 870 (8sianDude): receiver top 0.0721 (strip 7 mm wide, z -0.152 to -0.007), own front blade (tip 0.0751 at z -0.626).
-    # Two shoulders on the receiver lift the rear to a brass bead on the blade.
-    'pump_shotgun': (0.0795, -0.100, -0.626, notch(-0.100, 0.0670, 0.0795, 0.0024, 0.0070, 0.010) + [
-        ('front_bead', taper((-0.0018, 0.0018, -0.6275, -0.6205, 0.0730), (-0.0016, 0.0016, -0.6270, -0.6205, 0.0795)))]),
+    # A ghost ring at the back of the receiver: a notch 0.5 mm wide out at z -0.100 was a sight picture of a few pixels, while a
+    # ring here stands close to the eye without the gun coming nearer. The line is high so the gun and gloves drop away under it.
+    'pump_shotgun': (0.0880, -0.012, -0.626, [
+        ('rear_base', taper((-0.0080, 0.0080, -0.020, -0.004, 0.0690), (-0.0060, 0.0060, -0.017, -0.007, 0.0732))),
+        ('rear_ring', ring(0.0880, -0.012, 0.0172, 0.0140, 0.006)),
+        ('front_post', taper((-0.0045, 0.0045, -0.6275, -0.6205, 0.0640), (-0.0035, 0.0035, -0.6270, -0.6205, 0.0850))),
+        ('front_bead', taper((-0.0035, 0.0035, -0.6270, -0.6205, 0.0848), (-0.0032, 0.0032, -0.6270, -0.6205, 0.0880)))]),
 }
 
 # A model whose own sights stand beside its centre plane: the x its line, its samples and its marks take.

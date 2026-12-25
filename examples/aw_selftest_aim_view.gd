@@ -8,7 +8,7 @@ const Optics := preload("res://examples/aw_selftest_ads_optics.gd")
 const Centre := preload("res://examples/aw_selftest_centre.gd")
 
 ## The guns players aimed into their own stock, hands or flash.
-const GUNS: Array[StringName] = [&"bullpup", &"rifle", &"carbine", &"burst_rifle", &"lmg", &"smg", &"shotgun", &"revolver", &"derringer", &"launcher", &"machine_pistol", &"quad_launcher", &"grenade_launcher"]
+const GUNS: Array[StringName] = [&"bullpup", &"rifle", &"carbine", &"burst_rifle", &"lmg", &"smg", &"shotgun", &"revolver", &"derringer", &"launcher", &"machine_pistol", &"quad_launcher", &"grenade_launcher", &"beamer"]
 ## No part of an aimed gun is nearer the eye than this, metres: what is nearer is stock, a blur across the lower view.
 const NEAREST := 0.2
 ## The widest the gun may be from the row below the sights to the bottom of the view, degrees (the view is 80 wide).
@@ -41,6 +41,15 @@ const END_OFF_CENTRE := 0.001
 ## The long guns that filled the lower view with their back ends: the most of it each may cover, square degrees.
 const AREA_MAX := {&"bullpup": 180.0, &"smg": 115.0, &"carbine": 95.0, &"rifle": 85.0, &"burst_rifle": 72.0}
 const AREA_ROWS := 25
+## The least the rear sight leaves open just over the line, side to side in degrees. The shotgun's notch and the smg's ears left 1.2 and 2.4:
+## some 16 pixels of a 1280 wide picture, under a gun ten times as wide.
+const WINDOW_MIN := {&"shotgun": 2.6, &"smg": 2.6}
+const WINDOW_MAX := 6.0
+const WINDOW_ROW := 0.3
+const WINDOW_STEP := 0.05
+const WINDOW_HALF := 5.0
+## The guns whose body stood in front of both hands: the least of the lower view where a hand is what the eye meets, square degrees.
+const HANDS_SHOW := {&"beamer": 40.0}
 ## Ray spacing and half width of a row, degrees.
 const STEP := 0.25
 const HALF := 25.0
@@ -85,6 +94,12 @@ func _ready() -> void:
 			if id != &"bullpup":  # its body already sat a degree under the sights before the eye moved
 				var hits := Centre.centre_hits(view)
 				_check("%s: only the sights sit at the centre (%s)" % [id, " ".join(hits)], hits.is_empty())
+		if WINDOW_MIN.has(id):
+			var open := _window(view)
+			_check("%s: a rear sight is drawn, open enough to aim through (%.2f degrees, %.1f to %.1f)" % [id, open, WINDOW_MIN[id], WINDOW_MAX], open >= WINDOW_MIN[id] and open <= WINDOW_MAX)
+		if HANDS_SHOW.has(id):
+			var shown := _hands_area()
+			_check("%s: the gun leaves the hands in view (%.0f square degrees, at least %.0f)" % [id, shown, HANDS_SHOW[id]], shown >= HANDS_SHOW[id])
 		if id in CUT_ENDS:
 			_check_cut_end(id, view, float(art.ads_cut["z"]))
 		view.free()
@@ -129,6 +144,34 @@ func _area() -> float:
 	for k in AREA_ROWS:
 		sum += _row(-0.5 - k, HALF).x
 	return sum
+
+
+## The square degrees of the lower view where a hand is what the eye meets first, one row a degree.
+func _hands_area() -> float:
+	var sum := 0.0
+	for k in AREA_ROWS:
+		sum += _row(-0.5 - k, HALF).y
+	return sum
+
+
+## The degrees open around the centre inside the rear sight, up to [constant WINDOW_HALF] a side: all of it when no rear sight is drawn.
+func _window(view: AwViewModel) -> float:
+	var faces := PackedVector3Array()
+	for mi: MeshInstance3D in view._holder.find_children("rear_*", "MeshInstance3D", true, false):
+		if mi.is_visible_in_tree() and mi.transparency < 0.5:
+			# Scaled up: a ray misses a triangle of a few square millimetres, which is all a ring is made of.
+			faces.append_array(Transform3D(Basis.from_scale(Vector3.ONE * 100.0)) * Optics._to_view(view, mi) * mi.mesh.get_faces())
+	var sight := TriangleMesh.new()
+	if faces.is_empty() or not sight.create_from_faces(faces):
+		return WINDOW_HALF * 2.0
+	var open := 0.0
+	for side: float in [-1.0, 1.0]:
+		for k in int(WINDOW_HALF / WINDOW_STEP):
+			var dir := Vector3(tan(deg_to_rad(side * k * WINDOW_STEP)), tan(deg_to_rad(WINDOW_ROW)), -1.0)
+			if not sight.intersect_ray(Vector3.ZERO, dir.normalized()).is_empty():
+				break
+			open += WINDOW_STEP
+	return open
 
 
 ## Fires at full aim and measures the flash core and petals from the eye; the pack flash is drawn at the same scale.
