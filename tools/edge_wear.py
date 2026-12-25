@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Paints wear into a gun's own base colour where its shape says it goes, so an evenly grey receiver reads as worn steel.
-  python3 -I tools/edge_wear.py <glb> [--wear 0..1] [--relief 0..1] [--floor L] [--metal L] [--edge L]
-    [--part node:r,g,b] [--mats a,b]
+  python3 -I tools/edge_wear.py <glb> [--wear 0..1] [--relief 0..1] [--floor L] [--metal L] [--ceil L]
+    [--edge L] [--part node:r,g,b] [--mats a,b]
 Convex mesh edges (a dihedral over CREASE degrees, drawn into the texture through the UVs) and the raised rims of the normal map
 go to bare steel on metal and to a paler rub on polymer, broken up by seeded noise; the normal map's recesses go darker.
 --floor lifts near-black texels: the darkest part (stock, grip) keeps its detail but its typical luminance is at least L (0..255).
+--ceil brings metal whose broad tone is lighter than L down to it (a receiver baked in chalky patches), its detail and the wood kept.
 --metal scales the metal so its typical luminance is L; --edge is a worn edge's luminance (keep it under 255 / the view tint).
 --part gives one mesh node with texels of its own (a wooden pump) that colour, in both views, its detail kept.
 Only for a gun whose UVs do not tile. The normal map and the mesh are untouched. Rewrites the images in the GLB and the extracted
 `<glb stem>_<image name>.jpg` files Godot renders. The material's extras.aw_edge_wear marks it done: a rerun changes nothing.
+A gun already worn takes one more pass of --ceil and --floor alone with --wear 0 --relief 0.
 Needs numpy and PIL."""
 import argparse
 import io
@@ -24,6 +26,7 @@ from deblotch_glb import accessor, gaussian_filter, read_glb, write_glb  # noqa:
 CREASE = 28.0
 LUM = np.array([0.299, 0.587, 0.114], np.float32)
 STEEL = np.array([150.0, 149.0, 146.0], np.float32)  # the worn edge of a parkerized part, under the view's own tint
+CEIL_KEPT = 0.2  # how much of a pale patch's excess over --ceil stays
 RUB = 26.0  # how much paler a rubbed polymer edge is
 
 
@@ -136,7 +139,7 @@ def cloud(size, seed):
     return np.clip((out - low) / (high - low), 0.0, 1.0)
 
 
-def paint(base, mr, normal, crease, wear, amount, floor, metal_level=0.0, edge_level=0.0):
+def paint(base, mr, normal, crease, wear, amount, floor, metal_level=0.0, edge_level=0.0, ceil=0.0):
     """The worn base colour and metallic-roughness images."""
     rgb = np.asarray(base.convert("RGB"), np.float32)
     orm = np.asarray(mr.convert("RGB").resize(base.size, Image.BILINEAR), np.float32)
@@ -147,6 +150,12 @@ def paint(base, mr, normal, crease, wear, amount, floor, metal_level=0.0, edge_l
         steel, rub = STEEL * edge_level / 150.0, RUB * edge_level / 150.0
     if metal_level > 0.0 and (metal > 0.5).any():
         gain = metal_level / max(float(np.median(lum[metal > 0.5])), 1.0)
+        rgb = rgb * (1.0 + metal * (gain - 1.0))[..., None]
+        lum = rgb @ LUM
+    if ceil > 0.0:
+        weight = gaussian_filter(metal, 6.0) + 1e-3
+        local = gaussian_filter(lum * metal, 6.0) / weight  # the metal's own tone, not the wood beside it
+        gain = np.minimum((ceil + (local - ceil) * CEIL_KEPT) / np.maximum(local, 1.0), 1.0)
         rgb = rgb * (1.0 + metal * (gain - 1.0))[..., None]
         lum = rgb @ LUM
     if floor > 0.0:
@@ -208,6 +217,7 @@ def main():
     ap.add_argument("--floor", type=float, default=0.0)
     ap.add_argument("--metal", type=float, default=0.0)
     ap.add_argument("--edge", type=float, default=0.0)
+    ap.add_argument("--ceil", type=float, default=0.0)
     ap.add_argument("--part", default="", help="node:r,g,b (0..255)")
     ap.add_argument("--mats", default="")
     a = ap.parse_args()
@@ -220,7 +230,8 @@ def main():
             continue
         if not {"baseColorTexture", "metallicRoughnessTexture"} <= pbr.keys() or "normalTexture" not in mat:
             continue
-        if mat.get("extras", {}).get("aw_edge_wear"):
+        done = mat.get("extras", {}).get("aw_edge_wear")
+        if done and (a.wear or a.relief or not a.ceil or len(done) > 5):
             print("already done", mat["name"])
             continue
         shared.setdefault(gltf["textures"][pbr["baseColorTexture"]["index"]]["source"], []).append(mi)
@@ -232,12 +243,16 @@ def main():
         _, normal = image_of(gltf, binc, mat["normalTexture"])
         crease = np.maximum.reduce([crease_mask(gltf, binc, mi, base.size) for mi in group])
         before = float((np.asarray(base.convert("RGB"), np.float32) @ LUM).mean())
-        new[bi], new[ri] = paint(base, mr, normal, crease, a.wear, a.relief, a.floor, a.metal, a.edge)
+        new[bi], rough = paint(base, mr, normal, crease, a.wear, a.relief, a.floor, a.metal, a.edge, a.ceil)
+        if a.wear or a.relief:
+            new[ri] = rough
         if a.part:
             node, colour = a.part.split(":")
             new[bi] = paint_part(new[bi], part_mask(gltf, binc, node, base.size), [float(c) for c in colour.split(",")])
         for mi in group:
-            gltf["materials"][mi].setdefault("extras", {})["aw_edge_wear"] = [a.wear, a.relief, a.floor, a.metal, a.edge]
+            marks = gltf["materials"][mi].setdefault("extras", {})
+            first = (marks.get("aw_edge_wear", []) + [0.0] * 5)[:5] if not (a.wear or a.relief) else [a.wear, a.relief, a.floor, a.metal, a.edge]
+            marks["aw_edge_wear"] = first + ([a.ceil, a.floor] if a.ceil else [])
         after = float((np.asarray(new[bi], np.float32) @ LUM).mean())
         print("%s %s: edges on %.1f%% of the texture, mean luminance %.0f -> %.0f" % (
             os.path.basename(a.glb), "+".join(gltf["materials"][mi]["name"] for mi in group), 100.0 * float((crease > 0).mean()), before, after))

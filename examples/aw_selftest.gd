@@ -6,7 +6,7 @@ extends "aw_selftest_sight.gd"
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
 const Highest := preload("aw_selftest_highest.gd")
-const CHECKS := 1662
+const CHECKS := 1671
 ## On top of CHECKS, the ones that need gs-sim's GSSimWorldSettled (a held gun at rest); CI has no gs-sim.
 const SETTLED_CHECKS := 3
 ## And the ones that need its GSSimGunWall.
@@ -108,6 +108,7 @@ func _art_checks() -> void:
 	preload("aw_selftest_hip_band.gd").new(self).run()
 	preload("aw_selftest_hip_cover.gd").new(self).run()
 	preload("aw_selftest_mapped_finish.gd").new(self).run()
+	preload("aw_selftest_steel.gd").new(self).run()
 	_arm_look()
 
 

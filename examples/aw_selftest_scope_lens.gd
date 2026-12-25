@@ -59,15 +59,19 @@ func _run_glass() -> void:
 	root.set_meta(&"baked", [baked])
 	main.add_child(root)
 
+	# The target keeps its picture from one raise to the next; only a new size or a release takes it away.
+	var last := Vector2i.ZERO
+	var drawn := false
 	for raise in 3:
 		if raise == 2:
 			Glass.release(root)
+			last = port.size
+			drawn = false
 		var early := 0
 		var shown := 0
 		var both := 0
+		var opaque := 0
 		var sizes := {}
-		var last := Vector2i.ZERO
-		var drawn := false
 		# Up from the hip and down again; the ocular comes to the eye, so the lens grows on screen.
 		for step in 41:
 			var aim := 1.0 - absf(step - 20.0) / 20.0
@@ -80,12 +84,24 @@ func _run_glass() -> void:
 				shown += 1
 				early += 0 if drawn else 1
 			both += 1 if disc.visible == baked.visible else 0
-			drawn = Glass.live_at(aim)
-			if drawn:
+			opaque += 1 if Glass.live_at(aim) and baked.visible else 0
+			drawn = drawn or port.render_target_update_mode == SubViewport.UPDATE_ONCE
+			if Glass.live_at(aim):
 				sizes[port.size.x] = true
 			_step()
 		suite._check("raise %d: no frame shows an undrawn picture (%d of %d shown)" % [raise + 1, early, shown], early == 0 and shown >= 20)
 		suite._check("raise %d: the picture keeps one size %s, and the baked lens stands in for it" % [raise + 1, sizes.keys()], sizes.size() == 1 and both == 0)
+		suite._check("raise %d: no raised frame looks at the opaque baked lens (%d)" % [raise + 1, opaque], opaque == 0)
+	# A slow frame takes the aim from the hip to full in one step, and a window grown since the last aim needs a larger picture.
+	Glass.update(root, main, 0.25, true, 0.0)
+	_step()
+	root.position = Vector3(0.0, 0.0, -0.08)
+	Glass.update(root, main, 0.25, true, 1.0)
+	suite._check("hip to full aim in one frame: the glass is live, not the baked lens", disc.visible and not baked.visible)
+	_step()
+	root.position = Vector3(0.0, 0.0, -0.03)
+	Glass.update(root, main, 0.25, true, 1.0)
+	suite._check("a lens grown while aimed keeps its picture", disc.visible and not baked.visible)
 	var held := 0
 	Glass.shown_through(root, true, true, 0.9)
 	for step in 6:
@@ -118,6 +134,7 @@ func _run_overlay() -> void:
 	var sizes := {}
 	var last := Vector2i.ZERO
 	var drawn := false
+	var blank := 0
 	for step in 42:
 		var up := maxf(0.0, 1.0 - absf(step % 21 - 10.0) / 10.0)
 		overlay.fraction = up
@@ -130,9 +147,12 @@ func _run_overlay() -> void:
 			if overlay.lens_picture() != null:
 				shown += 1
 				early += 0 if drawn else 1
-		drawn = up > 0.0
+			else:
+				blank += 1
+		drawn = drawn or up > 0.0
 		_step()
 	suite._check("no frame shows an undrawn picture (%d of %d shown)" % [early, shown], early == 0 and shown >= 30)
+	suite._check("only the first raise ever waits for its picture, one frame (%d)" % blank, blank == 1)
 	suite._check("the picture keeps one size through two raises %s" % [sizes.keys()], sizes.size() == 1 and sizes.has(int(1080 * overlay.lens_circle)))
 	screen.free()
 	suite._end()

@@ -108,9 +108,8 @@ func _sync_full_size() -> void:
 		fraction = 1.0
 	super._sync_lens()
 	fraction = raised
-	if not live:
-		_lens_armed = -1
-	elif _lens_armed < 0 or _port.size != before:
+	# Kept while the scope is down: the target keeps its last picture, so the next raise has one on its first frame.
+	if live and (_lens_armed < 0 or _port.size != before):
 		_lens_armed = _Glass.drawn_frame()
 
 

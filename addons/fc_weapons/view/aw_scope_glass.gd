@@ -63,7 +63,7 @@ void fragment() {
 ## Frames drawn so far. A lens picture is shown only once this has moved on from the frame that sized it: a viewport's new
 ## target holds whatever the video memory held until it is rendered. A test puts its own count here (below 0: the engine's).
 static var test_frame := -1
-## Root metas: the drawn-frame count when the picture was last allocated (absent while not live), and the side the last full aim needed.
+## Root metas: the drawn-frame count when the picture was last allocated (absent until then and once released), and the side the last full aim needed.
 const _ARMED := &"lens_armed"
 const _FULL_SIDE := &"lens_full_side"
 ## Root meta: the last drawn-frame count at which the HUD's lens was not fully in, and the frames the glass stays after it.
@@ -165,7 +165,7 @@ static func side_for(pixels: float) -> int:
 
 ## Points the lens camera once a frame: [param main] the view model's camera, [param fov_scale] the zoom (0 or less: main's),
 ## [param shown] glass seen, [param aim] scope raise (0..1). Renders only while shown, past [member live_from], under a current
-## camera, one frame at a time (UPDATE_ONCE). The disc takes over from the baked lens a drawn frame after it goes live.
+## camera, one frame at a time (UPDATE_ONCE), and once at the hip, so the disc has a picture from the first live frame.
 static func update(root: Node3D, main: Camera3D, fov_scale: float, shown: bool, aim: float = 1.0) -> void:
 	if not is_instance_valid(root):
 		return
@@ -173,17 +173,13 @@ static func update(root: Node3D, main: Camera3D, fov_scale: float, shown: bool, 
 	var port := root.get_node_or_null(^"Port") as SubViewport
 	if port == null:
 		return
-	var live := shown and live_at(aim) and main != null and main.current and root.is_visible_in_tree()
-	var ready := _picture_ready(root, port, main, aim, live)
-	var disc := root.get_node_or_null(^"Disc") as Node3D
-	if disc != null:
-		disc.visible = ready
-	for baked: Variant in (root.get_meta(&"baked") if root.has_meta(&"baked") else _NO_BAKED):
-		if is_instance_valid(baked):
-			(baked as Node3D).visible = not ready
-	port.render_target_update_mode = SubViewport.UPDATE_ONCE if live else SubViewport.UPDATE_DISABLED
+	var seen := shown and main != null and main.current and root.is_visible_in_tree()
+	var live := seen and live_at(aim)
+	var sized := seen and _size_port(root, port, main, aim, live)
+	_show_picture(root, root.get_node_or_null(^"Disc") as Node3D, live and drawn_frame() > int(root.get_meta(_ARMED)))
+	port.render_target_update_mode = SubViewport.UPDATE_ONCE if live or sized else SubViewport.UPDATE_DISABLED
 	var camera := port.get_node_or_null(^"Lens") as Camera3D
-	if camera == null or not live:
+	if camera == null or not (live or sized):
 		return
 	# The camera looks down the tube from the ocular: the disc's own transform without its scale.
 	camera.global_transform = Transform3D(root.global_transform.basis.orthonormalized(), root.global_transform.origin)
@@ -193,31 +189,28 @@ static func update(root: Node3D, main: Camera3D, fov_scale: float, shown: bool, 
 		camera.environment = _lens_environment(main)
 
 
-## Whether [param root]'s lens picture may be shown: it is live, and a frame has been drawn since its target was allocated.
-# hot-script: metas and one viewport resize, engine calls with nothing to compute natively
-static func _picture_ready(root: Node3D, port: SubViewport, main: Camera3D, aim: float, live: bool) -> bool:
-	if live:
-		_size_port(root, port, main, aim)
-	elif root.has_meta(_ARMED):
-		root.remove_meta(_ARMED)
-	return live and drawn_frame() > int(root.get_meta(_ARMED))
+## Shows [param disc] in place of the baked lens, or the other way round.
+# hot-script: visibility flags on engine nodes, nothing to compute natively
+static func _show_picture(root: Node3D, disc: Node3D, ready: bool) -> void:
+	if disc != null:
+		disc.visible = ready
+	for baked: Variant in (root.get_meta(&"baked") if root.has_meta(&"baked") else _NO_BAKED):
+		if is_instance_valid(baked):
+			(baked as Node3D).visible = not ready
 
 
-## Sizes [param port] as it goes live, to what the last full aim needed ([constant RESOLUTION] before there was one), and marks
-## the frame. While live it only ever grows, and in one step: every new size is a new target, blank or worse for a frame.
+## Sizes [param port] to what the last full aim needed ([constant RESOLUTION] before there was one) and marks the frame; true when it
+## did. Only at the hip or with no picture yet: a new size is an undrawn target, so mid-raise the opaque baked lens would show.
 # hot-script: metas and one viewport resize, engine calls with nothing to compute natively
-static func _size_port(root: Node3D, port: SubViewport, main: Camera3D, aim: float) -> void:
-	var needed := side_for(_lens_pixels(root, main))
+static func _size_port(root: Node3D, port: SubViewport, main: Camera3D, aim: float, live: bool) -> bool:
 	if aim >= 0.999:
-		root.set_meta(_FULL_SIDE, needed)
-	var side := port.size.x
-	if not root.has_meta(_ARMED):
-		side = maxi(needed, int(root.get_meta(_FULL_SIDE, RESOLUTION)))
-	elif side < needed:
-		side = RESOLUTION
-	if port.size.x != side or not root.has_meta(_ARMED):
-		port.size = Vector2i(side, side)
-		root.set_meta(_ARMED, drawn_frame())
+		root.set_meta(_FULL_SIDE, side_for(_lens_pixels(root, main)))
+	var side := int(root.get_meta(_FULL_SIDE, RESOLUTION))
+	if root.has_meta(_ARMED) and (live or port.size.x == side):
+		return false
+	port.size = Vector2i(side, side)
+	root.set_meta(_ARMED, drawn_frame())
+	return true
 
 
 ## Lets [param root]'s port give back its picture while the glass is put away (see [member release_stowed]): one pixel and no render.
