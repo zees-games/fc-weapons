@@ -118,6 +118,7 @@ func _attachments() -> void:
 	_own_scope_optic(&"charge_rifle", _def(defs, &"aw_charge_rifle"))
 	_side_sizes()
 	_housing_tone(atts)
+	_plain_tone()
 	_mounts_valid(defs, cat)
 	_end()
 
@@ -219,6 +220,39 @@ func _housing_tone(atts: Array[GSWeaponAttachment]) -> void:
 					pale.append("%s %.3f" % [a.id, drawn])
 		part.free()
 	_check("a seated attachment's metal is as dark as a gun, not a pale block (%d housings; %s)" % [seen, ", ".join(pale)], seen >= 6 and pale.is_empty())
+
+
+## A pack's part in a material the finish does not know, as an importer brings it (metallic and roughness factors, no maps): blued
+## steel painted as dark as a gun keeps its paint and loses the bare metal that drew it black; a pale one is still toned down.
+func _plain_tone() -> void:
+	var blued := _seated(&"blued", Color(0.25, 0.25, 0.26))
+	_check("a part painted like its gun is not darkened again (%.3f)" % blued.albedo_color.get_luminance(), blued.albedo_color.is_equal_approx(Color(0.25, 0.25, 0.26)))
+	_check("bare metal without a metal map has a body in first person (metallic %.2f, roughness %.2f)" % [blued.metallic, blued.roughness],
+			blued.metallic < 0.11 and blued.roughness > 0.5)
+	var pale := _seated(&"parkerised", Color(0.8, 0.8, 0.8))
+	_check("a pale part is still toned down to the gun (%.3f)" % pale.albedo_color.get_luminance(), pale.albedo_color.get_luminance() < 0.45)
+	var third := Dress.full_tone(blued)
+	_check("third person still darkens a part that kept its paint (%.3f), and no other twice" % third.get_luminance(),
+			third.is_equal_approx(Color(0.125, 0.125, 0.13)) and Dress.full_tone(pale).is_equal_approx(pale.albedo_color))
+
+
+## The material a one-surface part named [param label] wears in the view model: toned to the gun, then finished.
+func _seated(label: StringName, colour: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.resource_name = label
+	mat.albedo_color = colour
+	mat.metallic = 0.85
+	mat.roughness = 0.45
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = BoxMesh.new()
+	(mesh.mesh as BoxMesh).material = mat
+	var part := Node3D.new()
+	part.add_child(mesh)
+	Dress.tone_to_gun(part)
+	var out := mesh.get_active_material(0) as StandardMaterial3D
+	AwWeaponFinish.apply(out, 0.3, 0.38, 0.6, 0.85, 1.4)
+	part.free()
+	return out
 
 
 ## The mean luminance of [param texture].

@@ -5,6 +5,10 @@ extends "aw_view_model_wall_native.gd"
 
 ## How far past the usual distance a view model keeps its full mesh (GeometryInstance3D.lod_bias, 1 = the engine's choice).
 const VIEW_LOD_BIAS := 128.0
+const DressUndo := preload("aw_attachment_dress.gd")
+
+## The magazine split out of a one-mesh model (MagCarve), a node of the weapon; null when the model has its own or none.
+var _carved: Node3D = null
 
 ## The render layer (1 to 20) every mesh of the view model and its arms is drawn on, and the
 ## only one [member view_light_energy]'s light reaches. 0 leaves the meshes on the default
@@ -217,3 +221,13 @@ static func _set_reveal(on: bool) -> void:
 	_reveal_on = on
 	for base: BaseMaterial3D in _reveal_passes:
 		base.next_pass = _reveal_passes[base] if on else null
+
+
+## The magazine the reload carries out and back in, or null: the gun's own (carved, or the row's `mag_node`), or the fitted one
+## that replaces it.
+# hot-script: once per reload or fitting change; per frame only on a gun without reload props, as before
+func _own_magazine() -> Node3D:
+	var own: Node3D = _carved if _carved != null and is_instance_valid(_carved) else null
+	if own == null and _art.hide_during_reload != &"" and _weapon != null:
+		own = _weapon.find_child(String(_art.hide_during_reload), true, false) as Node3D
+	return DressUndo.carried_magazine(own, _dressed)

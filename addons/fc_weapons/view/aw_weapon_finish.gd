@@ -345,6 +345,27 @@ static func _remapped_copy(source: Texture2D, channel: int) -> Texture2D:
 	return ImageTexture.create_from_image(stretched)
 
 
+## The mean luminance (sRGB, 0 to 1) [param material]'s base colour is painted at, its texture included; the colour alone when
+## that cannot be read back. Reads the texture, so ask once per material.
+# hot-script: once per source material, when an attachment is first fitted
+static func mean_paint(material: BaseMaterial3D) -> float:
+	var flat := material.albedo_color.get_luminance()
+	var read := material.albedo_texture.get_image() if material.albedo_texture != null else null
+	if read == null or read.is_empty():
+		return flat
+	var image := read.duplicate() as Image  # perf-lint: allow alloc once per material, when an attachment is first fitted
+	if image.is_compressed() and image.decompress() != OK:
+		return flat
+	image.clear_mipmaps()
+	image.convert(Image.FORMAT_RGB8)
+	image.resize(PAINT_MEAN_SIZE, PAINT_MEAN_SIZE, Image.INTERPOLATE_LANCZOS)
+	var sum := 0
+	var data := image.get_data()
+	for value in data:
+		sum += value
+	return flat * sum / (255.0 * data.size())
+
+
 ## The byte value below which [param below] of the counted texels lie.
 static func _percentile(counts: PackedInt32Array, below: int) -> int:
 	var seen := 0
@@ -366,6 +387,9 @@ static func tint(material: BaseMaterial3D, by: Color) -> void:
 
 ## The painted copies [method paint_regions] made, by source texture and regions; kept for good, as the view materials are.
 static var _painted: Dictionary[String, Texture2D] = {}
+
+## The side [method mean_paint] reads a texture at.
+const PAINT_MEAN_SIZE := 16
 
 ## The largest side a painted copy keeps: it is an uncompressed texture, so a 2K source is drawn from a 1K copy.
 const PAINT_SIZE_MAX := 1024

@@ -250,7 +250,7 @@ func _lift_attachments() -> void:
 				var toned := mi.get_surface_override_material(surface) as BaseMaterial3D
 				if toned == null or not toned.has_meta(&"src"):
 					continue
-				var lifted := _matte_of(toned, 0.2, 0.6, 0.3, Color(0, 0, 0, 0), ATTACHMENT_LIFT)
+				var lifted := _matte_of(toned, 0.2, 0.6, 0.3, Dress.full_tone(toned), ATTACHMENT_LIFT)
 				if lifted != null:
 					mi.set_surface_override_material(surface, lifted)
 

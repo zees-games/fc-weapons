@@ -178,8 +178,15 @@ func _fitting_key() -> String:
 	return "" if _fitting == null else _fitting.key()
 
 
+# hot-script: once per equip or fitting change
 func _dress() -> void:
+	# A fitting changed in mid-reload: the magazine being carried is put back first, and the one now in its place carried on.
+	if _props != null:
+		_props.restore_own()
 	_dressed = Dress.apply(_weapon, _fitting, _art.model_forward, _dressed)
+	if _props != null:
+		var own := _own_magazine()
+		_props.use_own(own, _in_holder(own) if own != null else Transform3D.IDENTITY)
 	_worn_key = _fitting_key()
 	_forget_mesh_walks()
 	for part: Node3D in _dressed.parts:

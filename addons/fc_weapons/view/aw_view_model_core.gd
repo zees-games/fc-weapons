@@ -358,9 +358,6 @@ func _eject_port_of(gun: int) -> Transform3D:
 
 var _props: ReloadProps = null
 
-## The magazine split out of a one-mesh model (MagCarve), a node of the weapon; null when the model has its own or none.
-var _carved: Node3D = null
-
 
 ## The magazine's box in holder space (empty AABB: none), split out unless [param box_only] (a stepped prewarm splits later).
 func _carve_magazine(art: AwWeaponVisual, box_only := false) -> AABB:
@@ -411,7 +408,7 @@ func _animate_sequence(f: float) -> void:
 		_magazine.visible = not _art.magazine_loose and not out
 		_magazine.transform = _art.magazine_transform()
 	if _props == null and _art.hide_during_reload != &"" and _weapon != null:
-		var own := _weapon.find_child(String(_art.hide_during_reload), true, false) as Node3D
+		var own := _own_magazine()
 		if own != null:
 			own.visible = not out
 	if _props != null:
@@ -476,7 +473,7 @@ func _animate_magazine(fraction: float) -> void:
 
 	# The gun's own magazine node is out of the gun from when the hand pulls it (0.20) to the seat.
 	if _art.hide_during_reload != &"" and _weapon != null:
-		var own := _weapon.find_child(String(_art.hide_during_reload), true, false) as Node3D
+		var own := _own_magazine()
 		if own != null:
 			own.visible = not (f >= 0.20 and f < 0.58)
 
@@ -620,7 +617,6 @@ func _clear_models() -> void:
 # Keeping built weapons:
 
 
-const DressUndo := preload("aw_attachment_dress.gd")
 const _StowGlass := preload("aw_scope_glass.gd")
 
 ## How many put-away weapons are held for a quick switch back.

@@ -109,7 +109,7 @@ func _detach_magazine() -> void:
 	if _mag != null or _weapon == null or _art == null or not _support_local.is_finite():
 		return
 	if _art.hide_during_reload != &"":
-		_mag = _weapon.find_child(String(_art.hide_during_reload), true, false) as Node3D
+		_mag = Dress.carried_magazine(_weapon.find_child(String(_art.hide_during_reload), true, false) as Node3D, _dressed)
 		_mag_own = _mag != null
 		if _mag != null:
 			_mag_local = _mag.transform

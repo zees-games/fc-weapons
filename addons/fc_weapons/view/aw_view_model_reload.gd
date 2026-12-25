@@ -241,15 +241,6 @@ func on_reload_begin(left: int, magazine: int, start_share: float = 0.0, seconds
 	_props = props
 
 
-## The gun's own magazine node (the row's `mag_node`), which the reload carries out and back in, or null.
-func _own_magazine() -> Node3D:
-	if _carved != null and is_instance_valid(_carved):
-		return _carved
-	if _art.hide_during_reload == &"" or _weapon == null:
-		return null
-	return _weapon.find_child(String(_art.hide_during_reload), true, false) as Node3D
-
-
 ## [param node]'s transform in the holder's space.
 func _in_holder(node: Node3D) -> Transform3D:
 	var t := Transform3D.IDENTITY
@@ -312,7 +303,7 @@ func _end_sequence() -> void:
 	if _art != null:
 		_pose.tunables.reload_keys = _default_reload_keys()
 		if _carved != null and is_instance_valid(_carved):
-			_carved.visible = true
+			_carved.visible = not (_dressed.get("hidden", []) as Array).has(_carved)
 		if _magazine != null:
 			_magazine.visible = true
 			_magazine.transform = _art.magazine_transform()

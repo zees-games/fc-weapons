@@ -18,9 +18,12 @@ var _own_seat := Transform3D.IDENTITY
 
 
 ## Carries the gun's own magazine [param node] (at [param rest] in the holder) for the magazine tracks: the node itself, which
-## is a part of the weapon, pulled out of it and put back, not a copy beside it.
+## is a part of the weapon, pulled out of it and put back, not a copy beside it. Null: there is none to carry.
+# hot-script: once per reload or fitting change
 func use_own(node: Node3D, rest: Transform3D) -> void:
 	_own = node
+	if node == null:
+		return
 	_own_local = node.transform
 	# Centred on its middle so the hand carries it by its body.
 	_own_centre = HandReach.bounds_in(node, node).get_center()

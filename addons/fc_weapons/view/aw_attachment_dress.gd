@@ -1,7 +1,7 @@
 extends RefCounted
 
 ## Puts a fitting's models on a gun's sockets, in the view model and the world model alike. No `class_name`: both preload it by path.
-## The state it returns is a Dictionary: `parts` and `hidden` (nodes to undo), `reach` (the muzzle's end along the gun's forward),
+## The state it returns is a Dictionary: `parts` and `hidden` (nodes to undo), `magazine` (the fitted part that stands in for the gun's own magazine, or null), `reach` (the muzzle's end along the gun's forward),
 ## `scoped` and `zoom` (an optic's), `ocular` ([x, y, z, radius] of a scoped optic's eye end in the gun's space, for the scope body view), and `line` (`rear` and `front` through an optic's glass in the gun's space, and `scoped`).
 
 const Laser := preload("res://addons/fc_weapons/view/aw_laser_sight.gd")
@@ -29,7 +29,7 @@ const OCULAR_RADIUS := 0.006
 ## Replaces [param before] with [param fitting]'s models on [param weapon]'s sockets; a mount with no socket or no art draws nothing.
 static func apply(weapon: Node3D, fitting: GSWeaponFitting, forward: Vector3, before: Dictionary) -> Dictionary:
 	clear(before)
-	var out := {"parts": [], "hidden": [], "reach": 0.0, "scoped": false, "zoom": 0.0, "line": {}, "replaced": false, "ocular": []}
+	var out := {"parts": [], "hidden": [], "magazine": null, "reach": 0.0, "scoped": false, "zoom": 0.0, "line": {}, "replaced": false, "ocular": []}
 	if weapon == null or fitting == null:
 		return out
 	AwAttachmentSockets.ensure(weapon)
@@ -59,6 +59,8 @@ static func apply(weapon: Node3D, fitting: GSWeaponFitting, forward: Vector3, be
 			if node != null:
 				node.visible = false
 				out.hidden.append(node)
+				if mount == GSWeaponAttachment.MOUNT_MAGAZINE:
+					out.magazine = part
 		if mount == GSWeaponAttachment.MOUNT_OPTIC:
 			for built in AwAttachmentSockets.replaced_by_optic(weapon.scene_file_path):
 				var old := weapon.find_child(String(built), true, false) as Node3D
@@ -82,6 +84,17 @@ static func apply(weapon: Node3D, fitting: GSWeaponFitting, forward: Vector3, be
 				out.ocular = [rear.x, rear.y, rear.z, ocular_radius(box, f)]
 			out.zoom = float(entry.get("zoom", 0.0))
 	return out
+
+
+## The magazine a reload carries on a gun dressed as [param state]: [param own], or when the fitting hid that one the fitted
+## magazine in its place (null when nothing stands in for it).
+# hot-script: asked when a reload starts or a part is fitted, not per frame while a reload has its props
+static func carried_magazine(own: Node3D, state: Dictionary) -> Node3D:  # perf-lint: allow untyped_array the state mixes nodes, numbers and lists
+	var hidden: Variant = state.get("hidden")
+	if own == null or hidden == null or not own in hidden:
+		return own
+	var fitted: Variant = state.get("magazine")
+	return fitted as Node3D if is_instance_valid(fitted) else null
 
 
 ## The radius of a scope glass [param box] across [param f]: half its narrower width, the eye end the lens circle is filled with.
@@ -174,13 +187,27 @@ const SEAT_TONE := 0.5
 ## a pale block, brighter than any gun's receiver.
 const SEAT_TONE_METAL := 0.35
 
+## The mean base colour (sRGB, 0 to 1) a gun is painted at. A material the finish does not know is not lifted, so it is only darkened
+## down to this: a pack's part painted like its gun (blued steel at 0.25) was halved again and drew near-black.
+const GUN_PAINT := 0.325
+## The most metallic, least rough and most specular such a material is seated with when it has no metal map: a bare factor of 0.85 mirrors a
+## surrounding the view model does not have and drew black. These are the finish's own limits for a mapped gun.
+const PLAIN_METAL := 0.1
+const PLAIN_ROUGH := AwWeaponFinish.MAPPED_ROUGH
+const PLAIN_SPECULAR := 0.25
+
 static var _toned: Dictionary[int, StandardMaterial3D] = {}
 
 
 ## A darker copy of [param mat]; the copy holds [param mat] so its instance id (the cache key) is never reused.
 static func _toned_copy(mat: StandardMaterial3D) -> StandardMaterial3D:
 	var copy := mat.duplicate() as StandardMaterial3D
-	var metal := AwWeaponFinish.kind_of(copy.resource_name) == AwWeaponFinish.METAL
+	var kind := AwWeaponFinish.kind_of(copy.resource_name)
+	if kind == &"":
+		_seat_plain(copy)
+		copy.set_meta(&"src", mat)
+		return copy
+	var metal := kind == AwWeaponFinish.METAL
 	copy.albedo_color = copy.albedo_color.darkened(1.0 - (SEAT_TONE_METAL if metal and copy.albedo_texture != null else SEAT_TONE))
 	# The view finish reads the name: bare "metal" gets a metallic factor that mirrors the sky, so a red dot housing or a scope tube
 	# showed as a pale glossy ice block beside the gun's blued steel. A seated attachment is finished as satin polymer instead.
@@ -188,6 +215,26 @@ static func _toned_copy(mat: StandardMaterial3D) -> StandardMaterial3D:
 		copy.resource_name = "polymer"
 	copy.set_meta(&"src", mat)
 	return copy
+
+
+## Seats [param copy], a material whose name the finish does not know: no lighter than the guns, never darkened below them, and no bare metal.
+# hot-script: once per source material, then cached
+static func _seat_plain(copy: StandardMaterial3D) -> void:
+	var paint := AwWeaponFinish.mean_paint(copy)
+	var kept := clampf(GUN_PAINT / maxf(paint, 0.001), SEAT_TONE, 1.0)
+	copy.albedo_color = copy.albedo_color.darkened(1.0 - kept)
+	copy.set_meta(&"kept", kept)
+	if copy.metallic_texture == null:
+		copy.metallic = minf(copy.metallic, PLAIN_METAL)
+		copy.roughness = maxf(copy.roughness, PLAIN_ROUGH)
+		copy.metallic_specular = minf(copy.metallic_specular, PLAIN_SPECULAR)
+
+
+## The paint of [param toned] at the full [constant SEAT_TONE]: third person draws its guns darker than first person does, so a
+## part that kept its own paint in [method _seat_plain] stood out pale beside them.
+# hot-script: one multiply, once per surface when a third-person gun is dressed
+static func full_tone(toned: BaseMaterial3D) -> Color:
+	return toned.albedo_color.darkened(1.0 - SEAT_TONE / float(toned.get_meta(&"kept", SEAT_TONE)))
 
 
 ## Darkens the opaque surfaces of [param part] to sit with the gun (glass and reticles are left); one copy per source material.
