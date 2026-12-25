@@ -192,7 +192,9 @@ extends RefCounted
 #     Behaviour only.
 # 96: a pack's own sounds per weapon: AwWeaponSound.override_for and its stages (reload cues, "pin_pull", "shell_load",
 #     "suppressed", "hit" for a landed swing), AwGrenadeSound.set_takes and set_fire_loop. Nothing changes without one.
-const LEVEL := 96
+# 97: AwWeaponVisual.last_shot (row key), AwViewModel.part_thrown, AwShotFx.play_part: a clip thrown and
+#     the bolt held open on the last round. Additive.
+const LEVEL := 97
 const OLDEST := 56
 
 ## Oldest addons this pack runs on: gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (older than GS_SIM_MIN keeps the spread tick in GDScript).

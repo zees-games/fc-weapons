@@ -137,6 +137,14 @@ func _reload_sound(stage: StringName, weapon_id: StringName = &"") -> void:
 		_fx.play_reload(stage, at, weapon_id)
 
 
+## The gun in the hands threw its own magazine (an emptied clip): it flies while this rig draws its shots.
+func _on_part_thrown(part: Node3D, velocity: Vector3, spin: Vector3) -> void:
+	if _replaying or _fx == null or not draws_shots():
+		return
+	_fx.first_person_layer = _view.view_layer
+	_fx.play_part(part, _view.eject_transform(), velocity, spin, _view.eject_scale())
+
+
 ## Whether an empty hand shows bare hands: [member empty_hand_view] and weapons still carried (a thrown boomerang out).
 ## A carrier with nothing at all (dead, stripped) still shows nothing.
 func _empty_hand_shown() -> bool:

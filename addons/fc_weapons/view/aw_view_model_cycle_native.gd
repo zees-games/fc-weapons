@@ -88,6 +88,7 @@ func _set_bolt(back: float, lift: float = -1.0) -> void:
 	if not cycle_native():
 		super(back, lift)
 		return
+	back = maxf(back, _bolt_hold)
 	if _art == null or _art.bolt_node == &"" or _art.bolt_travel <= 0.0 or not is_instance_valid(_weapon):
 		return
 	var part := _worked_part()

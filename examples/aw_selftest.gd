@@ -82,6 +82,7 @@ func _scope_checks() -> void:
 	preload("aw_selftest_reload.gd").new(self).cues()
 	preload("aw_selftest_reload.gd").new(self).case_sizes()
 	preload("aw_selftest_reload.gd").new(self).drop_charge()
+	preload("aw_selftest_last_shot.gd").new(self).run()
 
 
 ## Floor, near-plane, eye and effect-pool clips, then the previews.

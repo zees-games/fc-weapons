@@ -64,6 +64,10 @@ var prop_scale := 1.0
 var drop_always := true
 ## Set before [method compose]: work the charging handle or slide on every reload (default: only after the last round).
 var charge_always := false
+## Set before [method compose]: the old magazine already left the gun by itself, so the reload only brings the fresh one.
+var mag_gone := false
+## Set before [method compose]: the bolt stands open and runs home once the magazine is seated; no hand works it.
+var held_open := false
 ## What the composed magazine reload does: the old magazine dropped, the action worked.
 var dropped := false
 var charged := false
@@ -207,12 +211,13 @@ func compose(art: AwWeaponVisual, anchors: Dictionary, magazine: int, left: int,
 func _magazine(part: StringName, pistol: bool) -> void:
 	var gun := &"lift" if pistol else &"tilt"
 	# The old magazine leaves on its own when dropped (any reload under `drop_always`, else only an empty one), or goes to the pouch.
-	dropped = empty or drop_always
+	dropped = (empty or drop_always) and not mag_gone
 	# How far the magazine rocks about its front lug on the way out and in (degrees, bottom forward); 0 for a straight well.
 	var rock := Vector3(float(_spec.get("rock", 0.0)), 0.0, 0.0)
 	_add(&"tilt", 0.09, gun, &"fore")
-	_add(&"grab", 0.07, gun, &"well", Vector3(0.0, -0.03, 0.0))
-	_add(&"mag_out", 0.11, gun, &"below")
+	if not mag_gone:
+		_add(&"grab", 0.07, gun, &"well", Vector3(0.0, -0.03, 0.0))
+		_add(&"mag_out", 0.11, gun, &"below")
 	if dropped:
 		# The hand lets go and flicks clear: the magazine falls from where the hand was.
 		_add(&"drop", 0.06, gun, &"below", Vector3(0.0, -0.05, 0.06))
@@ -225,7 +230,7 @@ func _magazine(part: StringName, pistol: bool) -> void:
 	_add(&"show", 0.08, back, &"show")
 	_add(&"mag_in", 0.09, back, &"well", Vector3(0.0, -0.035, 0.0))
 	_add(&"seat", 0.05, back, &"well", Vector3(0.0, -0.025, 0.0))
-	charged = style != &"cell" and (empty or charge_always)
+	charged = style != &"cell" and (empty or charge_always) and not held_open
 	if charged:
 		if pistol:
 			_add(&"slide", 0.08, &"cant", &"slide", Vector3(0.0, 0.02, 0.0))
@@ -241,14 +246,15 @@ func _magazine(part: StringName, pistol: bool) -> void:
 	_add(&"return", 0.06, &"settle", &"fore")
 	_add(&"rest", 0.03, &"rest", &"fore")
 	var well: Vector3 = _anchors[&"well"]
-	own_out = [_t0(&"mag_out"), _t1(&"seat")]
-	# Out: rocked about its lug while the hand draws it down, then dropped from the hand or carried to the pouch.
-	var old_track: Array = [[_t0(&"mag_out"), _t1(&"mag_out"), "from", well, 0, Vector3.ZERO, rock]]  # perf-lint: allow untyped_array key rows mix time, position and rotation
-	if dropped:
-		old_track.append([_t0(&"drop"), minf(_t0(&"drop") + 0.12, _mid(&"pouch")), "drop", Vector3.ZERO, 0, rock, rock])
-	else:
-		old_track.append([_t1(&"mag_out"), _mid(&"pouch"), "hand", Vector3.ZERO, 0, rock, rock])
-	props.append({"part": part, "own": true, "segments": old_track})
+	own_out = [0.0 if mag_gone else _t0(&"mag_out"), _t1(&"seat")]
+	if not mag_gone:
+		# Out: rocked about its lug while the hand draws it down, then dropped from the hand or carried to the pouch.
+		var old_track: Array = [[_t0(&"mag_out"), _t1(&"mag_out"), "from", well, 0, Vector3.ZERO, rock]]  # perf-lint: allow untyped_array key rows mix time, position and rotation
+		if dropped:
+			old_track.append([_t0(&"drop"), minf(_t0(&"drop") + 0.12, _mid(&"pouch")), "drop", Vector3.ZERO, 0, rock, rock])
+		else:
+			old_track.append([_t1(&"mag_out"), _mid(&"pouch"), "hand", Vector3.ZERO, 0, rock, rock])
+		props.append({"part": part, "own": true, "segments": old_track})
 	# In: fetched, raised nose first, hooked into the well and rocked home so it ends where it sits. A thin magazine seen from
 	# behind is only its back edge (a sliver in the hand): `show_turn` holds it turned and unwinds it before the well.
 	var st: Array = _spec.get("show_turn", [0.0, 0.0, 0.0])  # perf-lint: allow untyped_array key rows mix time, position and rotation
@@ -746,6 +752,12 @@ func bolt_stroke(f: float) -> Vector2:
 	if f < fwd.y:
 		return Vector2(1.0, 1.0 - smoothstep(fwd.x, fwd.y, f))
 	return Vector2(1.0 - smoothstep(down.x, down.y, f), 0.0)
+
+
+## The share of the reload at which the fresh magazine is home.
+# hot-script: one table read, once per reload
+func seated_at() -> float:
+	return _t1(&"seat")
 
 
 ## The (t0, t1) of the phase named [param phase_name], (-1, -1) when the sequence has none.

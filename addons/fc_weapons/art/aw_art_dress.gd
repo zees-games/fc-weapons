@@ -24,6 +24,7 @@ static func _bolt(art: AwWeaponVisual, row: Dictionary) -> void:
 	art.bolt_pivot = row.get("bolt_pivot", Vector3.ZERO)
 	art.cycle_at = row.get("cycle_at", Vector3.ZERO)
 	art.bolt_hand_turn = row.get("bolt_hand_turn", Vector3.ZERO)
+	art.last_shot = (row.get("last_shot", {}) as Dictionary).duplicate(true)
 
 
 ## Applies [param row] to [param art]; a row with no readable model changes nothing.

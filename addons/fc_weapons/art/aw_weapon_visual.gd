@@ -274,6 +274,12 @@ static var _dress_script: Script = null
 ## fit inside the fire interval, so the action is closed before the next shot can leave.
 @export var cycle_time: float = 0.0
 
+## What the gun does as its last round leaves (the row's `last_shot`), empty for nothing: `eject` throws the gun's own magazine
+## node (`mag_node`) clear, `hold_open` keeps [member bolt_node] back until the reload has seated, `cue` (level `cue_db`) is a
+## handling sound the gun's pack registered ([method AwWeaponSound.set_stage_stream]), `velocity` the thrown part's metres a
+## second out of the gun (right, up, back) and `spin` its turn in radians a second.
+@export var last_shot: Dictionary = {}
+
 ## Which way [member bolt_node] slides, in its parent's space: toward the stock for a bolt (+Z in a model made muzzle -Z).
 @export var bolt_axis: Vector3 = Vector3(0.0, 0.0, 1.0)
 

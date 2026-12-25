@@ -2,6 +2,10 @@ extends "aw_shot_fx_rail.gd"
 
 ## The spent cases in the air, split out of [AwShotFx] for file size. [AwShotFx] throws them; this keeps and flies them.
 
+const PartBounds := preload("aw_hand_reach.gd")
+## Marks a node of [method play_part]: its own mesh, so never kept for the next case.
+const PART := &"aw_thrown_part"
+
 ## True when [member _lights] and [member _meshes] are the [AwFxPool]'s, shared by every other shooter.
 var _pools_shared := false
 
@@ -76,12 +80,45 @@ func _add_shell(shell: Dictionary) -> void:
 		_native_shells.call(&"push", shell["node"], shell["pos"], shell["vel"], shell["gravity"], shell["spin"], shell["basis"], shell["delay"], shell["drawn"], shell["life_size"])  # perf-lint: allow dynamic_call GSSimShells is made through ClassDB (optional library)
 
 
+## A part thrown off a gun (an emptied clip) flies as a case does and is freed at the end of its life. [param part] is copied
+## where it stands; [param port] is the gun's case port (+X out, +Y up), which [param velocity] (metres a second) and the
+## turn [param spin] (radians a second) are given in; [param size_scale] is the gun's draw scale, as in [method AwShotFx.play_eject].
+func play_part(part: Node3D, port: Transform3D, velocity: Vector3, spin: Vector3, size_scale: float = 1.0) -> void:
+	if not visuals or not eject_shells or max_shells <= 0 or not is_inside_tree() or not is_instance_valid(part) \
+			or not part.is_inside_tree() or _too_far(part.global_position, rules.light_distance):
+		return
+	var middle := PartBounds.bounds_in(part, part).get_center()
+	var at := part.global_transform
+	var holder := MeshInstance3D.new()
+	holder.set_meta(PART, true)
+	holder.top_level = true
+	var copy := part.duplicate(0) as Node3D
+	copy.transform = Transform3D(Basis.IDENTITY, -middle)
+	copy.visible = true
+	holder.add_child(copy)
+	holder.visible = false
+	add_child(holder)
+	if first_person:
+		_on_view_layer(holder)
+	set_process(true)
+	var drawn := clampf(size_scale, 0.25, 2.0)
+	_add_shell({
+		"node": holder, "pos": at * middle, "gravity": 9.8 * drawn, "vel": port.basis.orthonormalized() * velocity * drawn,
+		"spin": spin, "age": 0.0, "delay": 0.0, "basis": at.basis.orthonormalized(), "drawn": drawn,
+		"life_size": at.basis.get_scale() / drawn,
+	})
+
+
 ## Takes the oldest case's node for the next one.
 func _pop_oldest_shell() -> MeshInstance3D:
 	if _native_shells != null:
 		_native_shells.call(&"pop_front")  # perf-lint: allow dynamic_call GSSimShells is made through ClassDB (optional library)
 	var oldest: Dictionary = _shells.pop_front()
-	return _node_of(oldest) as MeshInstance3D
+	var node := _node_of(oldest) as MeshInstance3D
+	if is_instance_valid(node) and node.has_meta(PART):
+		node.queue_free()
+		return _mesh(_shell_mesh_unit(), _brass_mat())
+	return node
 
 
 func _clear_native_shells() -> void:
@@ -93,7 +130,9 @@ func _clear_native_shells() -> void:
 ## 63 shooters held ten each).
 func _retire_shell(node: MeshInstance3D) -> void:
 	node.visible = false
-	if _pools_shared:
+	if node.has_meta(PART):
+		node.queue_free()
+	elif _pools_shared:
 		_dispose(node)
 	else:
 		_shell_pool.append(node)

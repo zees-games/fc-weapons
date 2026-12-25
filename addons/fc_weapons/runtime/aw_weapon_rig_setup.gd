@@ -89,6 +89,7 @@ func _resolve_carrier() -> void:
 	})
 
 
+# hot-script: once per setup, connects nodes and signals
 func _resolve_presentation() -> void:
 	if role == Role.SERVER:
 		return
@@ -101,6 +102,8 @@ func _resolve_presentation() -> void:
 			# The bolt's and the pump's own sounds, after a shot.
 			if not _view.cycle_cue.is_connected(_on_reload_cue):
 				_view.cycle_cue.connect(_on_reload_cue)
+			if not _view.part_thrown.is_connected(_on_part_thrown):
+				_view.part_thrown.connect(_on_part_thrown)
 			# Cvars bound before the view model existed keep their object.
 			if _standalone_feel != null:
 				_view.feel_rules = _standalone_feel

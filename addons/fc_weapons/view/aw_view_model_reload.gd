@@ -221,6 +221,8 @@ func on_reload_begin(left: int, magazine: int, start_share: float = 0.0, seconds
 	var seq := ReloadSequence.new()
 	seq.drop_always = feel_rules.reload_drop >= 0.5
 	seq.charge_always = feel_rules.reload_charge >= 0.5
+	seq.mag_gone = _mag_gone
+	seq.held_open = _bolt_hold > 0.0
 	seq.compose(_art, anchors, magazine, left, start_share, seconds)
 	if seq.phases.is_empty():
 		return
@@ -239,6 +241,10 @@ func on_reload_begin(left: int, magazine: int, start_share: float = 0.0, seconds
 		props.use_own(own, _in_holder(own))
 	_holder.add_child(props)
 	_props = props
+
+
+## Whether the gun threw its own magazine as its last round left: the reload only brings the fresh one.
+var _mag_gone := false
 
 
 ## [param node]'s transform in the holder's space.

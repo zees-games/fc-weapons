@@ -99,7 +99,7 @@ func play_reload(stage: StringName, at: Vector3, weapon_id: StringName = &"") ->
 
 
 ## One handling sound of a reload ([param cue] is a name from AwReloadCues, stock cue_NAME_N) at [param at]; [param db] is its
-## level in the plan. [param weapon_id]'s own cue (AwGunCues) is played where it has one, else the stock one; a cue with
+## level in the plan. [param weapon_id]'s own cue (one its pack registered, else AwGunCues) is played where it has one, else the stock one; a cue with
 ## neither is silent.
 func play_cue(cue: StringName, at: Vector3, db: float = 0.0, weapon_id: StringName = &"") -> void:
 	if not sounds or not is_inside_tree():

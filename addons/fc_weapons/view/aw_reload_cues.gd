@@ -92,6 +92,10 @@ const NUMBERED := {
 const DROP := [0.8, &"mag_drop", -3.0]
 
 
+## The cue of a held-open bolt running home, per style.
+const BOLT_HOME: Dictionary = {&"magazine": &"charge_fwd", &"pistol": &"rack_fwd"}
+
+
 ## Every cue name this module can ask for, so a test can check the stock has them all.
 static func all_cues() -> Array[StringName]:
 	var seen: Array[StringName] = []
@@ -134,6 +138,9 @@ static func plan(seq: RefCounted) -> Array:
 			var t0 := float(p.t0)
 			var t1 := float(p.t1)
 			out.append({"t": clampf(lerpf(t0, t1, float(e[0])), 0.0, 1.0), "cue": e[1], "db": float(e[2]), "phase": name})
+		if name == &"seat" and seq.get(&"held_open") and BOLT_HOME.has(style):
+			# A bolt standing open runs home by itself once the magazine is in.
+			out.append({"t": float(p.t1), "cue": BOLT_HOME[style], "db": -2.0, "phase": name})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.t) < float(b.t))
 	return out
 

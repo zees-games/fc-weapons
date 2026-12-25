@@ -79,10 +79,15 @@ func _end_cycle() -> void:
 	_bolt_w = 0.0
 
 
+## The least [method _set_bolt] draws the bolt back: 1 while a gun that locks open is empty (aw_view_model_last_shot.gd).
+var _bolt_hold := 0.0
+
+
 ## Draws [member AwWeaponVisual.bolt_node] [param back] (0..1) of [member AwWeaponVisual.bolt_travel] toward the stock, turned
 ## [param lift] (0..1; below 0: up whenever back) about [member AwWeaponVisual.bolt_pivot]; the handle's motion goes to [member _cycle_shift].
 # native-twin: GSSimWeaponCycle.draw_part
 func _set_bolt(back: float, lift: float = -1.0) -> void:
+	back = maxf(back, _bolt_hold)
 	if _art == null or _art.bolt_node == &"" or _art.bolt_travel <= 0.0 or not is_instance_valid(_weapon):
 		return
 	var bolt := _weapon.find_child(String(_art.bolt_node), true, false) as Node3D

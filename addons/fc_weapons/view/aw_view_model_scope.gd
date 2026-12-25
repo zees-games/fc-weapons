@@ -1,5 +1,5 @@
 @tool
-extends "aw_view_model_reload.gd"
+extends "aw_view_model_last_shot.gd"
 
 ## AwViewModel's scope: the lens and full-screen views, the zoom levels, the scope body and the fade of its surround.
 

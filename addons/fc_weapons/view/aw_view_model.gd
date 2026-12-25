@@ -70,6 +70,7 @@ func equip(art: AwWeaponVisual) -> GSResult:
 
 ## The part of [method equip] before its stages: the pose, the holder and the model load. Its value is the weapon node, or null for fists.
 ## With [param reuse], a weapon kept from an earlier equip of the same art is put back whole ([member _reused]), its stages already run.
+# hot-script: once per equip, engine nodes only
 func _equip_head(art: AwWeaponVisual, reuse: bool = false) -> GSResult:
 	_build_structure()
 
@@ -77,6 +78,7 @@ func _equip_head(art: AwWeaponVisual, reuse: bool = false) -> GSResult:
 		clear()
 		return GSResult.fail(GSError.CODE_INVALID, "No art to equip.")
 
+	_forget_last_shot()
 	_clear_models()
 
 	_end_sequence()
