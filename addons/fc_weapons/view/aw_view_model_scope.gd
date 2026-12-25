@@ -241,8 +241,8 @@ func scope_lens_scale() -> float:
 	return lerpf(least, 1.0, _ease(_aim_fraction))
 
 
-## The model's own rear aperture rings (mesh nodes named `rear_ring`) and a built sight's rear notch: drawn only once
-## the aim is this far in, since at the hip a ring a few centimetres from the eye is a hoop around the crosshair.
+## A built sight's rear notch and front ring: drawn only once the aim is this far in, since they float over the gun at
+## the hip. A sight that is part of the model (`rear_ring`, `rear_base`) is drawn at the hip and aimed alike.
 const REAR_RING_SHOW_AIM := 0.35
 ## The aim at which the rings start to fade in: from here to [constant REAR_RING_SHOW_AIM] they go from clear to solid,
 ## so the ring grows into the picture as the gun rises instead of popping in on one frame (and out on the way down).

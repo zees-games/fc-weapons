@@ -532,14 +532,8 @@ func _fit_sight(art: AwWeaponVisual) -> void:
 ## The first half of [method _fit_sight]: the sight line, the aim hold and the fitted sight. [method prewarm_step] runs the halves in separate frames.
 func _fit_sight_line(art: AwWeaponVisual) -> void:
 	_sight_line = {}
-	# Measured with the rings drawn, then hidden again by the aim.
-	for ring in _rear_rings:
-		if is_instance_valid(ring):
-			# Not one a fitted optic has just taken off the gun.
-			ring.visible = not (_dressed.has("hidden") and _dressed.hidden.has(ring))
-			_set_clear(ring, 0.0)
 	_ring_fade = -1.0
-	_rear_rings = Describe.find_rear_rings(_weapon)
+	_rear_rings.clear()
 	_ads_stock = AdsStock.split(_weapon, art.ads_cut)
 	if _reveal and _ads_stock != null:
 		_reveal_caps(_weapon)
@@ -553,6 +547,7 @@ func _fit_sight_line(art: AwWeaponVisual) -> void:
 		_sight = fitted.sight
 		# A built iron sight's rear notch and front ring float over the line, above a gun whose top is lower than its
 		# sight line (the quad's ring at the hip), so both show only from REAR_RING_SHOW_AIM.
+		# A model's own rear ring is part of the gun and always drawn.
 		_rear_rings.append_array(Describe.iron_sight_pieces(_sight))
 
 

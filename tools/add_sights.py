@@ -6,7 +6,7 @@ Every run first strips the nodes an earlier pass added (`rear_*`, `front_*`, `si
 bars), then builds the parts in SPECS. A spec names a horizontal sight line height `line` (the runtime puts the eye on the rear
 mark and does not tilt the gun, so both marks sit at that height) and parts that either reuse the model's own sight (no part) or
 add a small piece seated ON the surface below it (the model or an earlier part): each part's bottom must be at or under the model top across its footprint, or
-the run fails (a floating part is a defect). `rear_ring*` and `rear_base*` parts are hidden at the hip by the view runtime.
+the run fails (a floating part is a defect). `rear_ring*` and `rear_base*` parts are drawn at the hip and aimed alike.
 Stations are metres in the baked frame (origin at the grip, muzzle toward -Z, Y up). After a change, set each weapon's aim
 in `AwWeaponArt.WEAPONS` to `(0, -line, z)`; the selftest measures it against the rear mark.
 A `front_bead*` part is brass, the rest dark sight metal."""

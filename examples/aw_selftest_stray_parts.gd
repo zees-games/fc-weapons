@@ -35,12 +35,13 @@ func run() -> void:
 	suite._check("every shown view-model mesh sits within %.2f m of its weapon (%d weapons; apart: %s)" % [
 		GAP, measured, ", ".join(stray)], measured >= AwWeaponArt.WEAPONS.size() - 1 and stray.is_empty())
 	suite._end()
-	await _rear_sight(arts[&"carbine"])
+	for role: StringName in [&"carbine", &"smg", &"shotgun"]:
+		_rear_sight(arts[role])
 
 
-## The carbine's added rear sight is a base and a ring: both hide at the hip and both show aimed.
+## A rear sight that is part of the model is drawn solid at the hip and aimed alike: one that appears with the aim is a different gun.
 func _rear_sight(art: AwWeaponVisual) -> void:
-	suite._begin("the carbine's rear sight base hides at the hip with its ring")
+	suite._begin("the %s's own rear sight is drawn at the hip and aimed" % art.id)
 	var view := AwViewModel.new()
 	view.show_arms = false
 	suite.add_child(view)
@@ -50,14 +51,22 @@ func _rear_sight(art: AwWeaponVisual) -> void:
 	var parts: Array[Node] = view.find_children("rear_base*", "Node3D", true, false)
 	parts.append_array(view.find_children("rear_ring*", "Node3D", true, false))
 	var shown := func() -> int:
-		return parts.filter(func(n: Node) -> bool: return (n as Node3D).visible).size()
-	suite._check("hip: neither rear part is drawn (%d of %d)" % [shown.call(), parts.size()], parts.size() == 2 and shown.call() == 0)
+		return parts.filter(func(n: Node) -> bool: return (n as Node3D).is_visible_in_tree() and _solid(n)).size()
+	suite._check("hip: every rear part is drawn (%d of %d)" % [shown.call(), parts.size()],
+			not parts.is_empty() and shown.call() == parts.size())
 	view.aim(true)
 	for _i in SETTLE * 3:
 		view.advance(STEP)
-	suite._check("aimed: both are drawn (%d of %d)" % [shown.call(), parts.size()], shown.call() == 2)
+	suite._check("aimed: every rear part is drawn (%d of %d)" % [shown.call(), parts.size()], shown.call() == parts.size())
 	view.queue_free()
 	suite._end()
+
+
+## Whether [param part] itself is drawn solid with a mesh left. The sight plug under it is left out: that is the hole
+## the aimed eye looks through, and it fades by design.
+func _solid(part: Node) -> bool:
+	var mesh := part as MeshInstance3D
+	return mesh != null and mesh.mesh != null and mesh.mesh.get_surface_count() > 0 and mesh.transparency < 0.01
 
 
 ## Each shown mesh under the view of [param art] whose camera-space box is more than [constant GAP] from the weapon's.

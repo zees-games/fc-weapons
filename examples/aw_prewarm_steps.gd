@@ -61,9 +61,6 @@ func _probe_fit(view: AwViewModel, role: StringName) -> void:
 	var art := view._art
 	var fit := AwViewModel.SightFit
 	var t := Time.get_ticks_usec()
-	var _rings := AwViewModel.Describe.find_rear_rings(view._weapon)
-	var rings := (Time.get_ticks_usec() - t) / 1000.0
-	t = Time.get_ticks_usec()
 	var faces := fit.IronSight.faces_of(view._weapon, view._holder)
 	var gather := (Time.get_ticks_usec() - t) / 1000.0
 	t = Time.get_ticks_usec()
@@ -75,5 +72,5 @@ func _probe_fit(view: AwViewModel, role: StringName) -> void:
 	t = Time.get_ticks_usec()
 	var _iron := fit.IronSight.measure(view._weapon, view._holder, art.model_forward) if art.iron_sight else {}
 	var iron := (Time.get_ticks_usec() - t) / 1000.0
-	print("PREWARM_FIT %s faces %d aim %s own %s iron %s scoped %s | rings %.1f gather %.1f marked %.1f own %.1f iron %.1f" % [role, faces.size() / 3,
-		art.aim_enabled, art.sight_own, art.iron_sight, art.aim_scoped, rings, gather, marked, own, iron])
+	print("PREWARM_FIT %s faces %d aim %s own %s iron %s scoped %s | gather %.1f marked %.1f own %.1f iron %.1f" % [role, faces.size() / 3,
+		art.aim_enabled, art.sight_own, art.iron_sight, art.aim_scoped, gather, marked, own, iron])
