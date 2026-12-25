@@ -53,12 +53,11 @@ func _attachments() -> void:
 	_check("a part merged by material draws once per material, same triangles, glass and reticle kept by name", _merge_ok(&"holo"))
 
 	var rifle := _def(defs, &"aw_rifle")
-	var marksman := _def(defs, &"aw_marksman")
+	var minigun := _def(defs, &"aw_minigun")
 	var pistol := _def(defs, &"aw_pistol")
 	_check("a rifle has all five mounts", rifle.mounts.size() == 5)
 	_check("the single-missile launcher has only its warhead", _def(defs, &"aw_launcher").mounts == [AwAttachmentSockets.MOUNT_WARHEAD])
 	_check("the quad launcher, the minigun and the knife have none", [&"aw_quad_launcher", &"aw_minigun", &"aw_knife", &"aw_frag"].all(func(i: StringName) -> bool: return _def(defs, i).mounts.is_empty()))
-	_check("a scope baked into the gun's one mesh leaves no optic mount", not marksman.mounts.has(GSWeaponAttachment.MOUNT_OPTIC) and marksman.mounts.has(GSWeaponAttachment.MOUNT_MUZZLE))
 	var pistol_optics: Array = cat.choices_for(pistol).get(GSWeaponAttachment.MOUNT_OPTIC, [])
 	_check("a sidearm takes a red dot but no magnified optic", pistol_optics.has(&"red_dot") and not pistol_optics.has(&"prism_3x") and not pistol_optics.has(&"scope_6x"))
 
@@ -84,9 +83,9 @@ func _attachments() -> void:
 		and fitted.tuning.recoil_pitch < rifle.tuning.recoil_pitch and fitted.params.get(GSWeaponAttachment.PARAM_SUPPRESSED, false) == true)
 	_check("the suppressor picks the suppressed report", fitted != null and AwSpawnProvider.sound_class_for(fitted, &"rifle") == AwWeaponSound.SUPPRESSED and AwSpawnProvider.sound_class_for(rifle, &"rifle") == &"rifle")
 	_check("the base def is untouched", not rifle.params.has(GSWeaponAttachment.PARAM_SUPPRESSED))
-	var bad := GSWeaponFitting.make(marksman.id)
+	var bad := GSWeaponFitting.make(minigun.id)
 	bad.fit(GSWeaponAttachment.MOUNT_OPTIC, &"red_dot")
-	_check("the server refuses an optic on a gun with no optic mount", not cat.validate_fitting(marksman, bad).ok and cat.conform(marksman, bad).is_empty())
+	_check("the server refuses an optic on a gun with no optic mount", not cat.validate_fitting(minigun, bad).ok and cat.conform(minigun, bad).is_empty())
 	_check("a fitting survives the wire", cat.decode(rifle, cat.encode(rifle, full)).key() == full.key())
 	_check("art for an id the pack does not draw is empty", AwAttachmentArt.of(&"no_such").is_empty() and AwAttachmentArt.of(&"holo").get("zoom", 0.0) == 0.75)
 
@@ -115,6 +114,8 @@ func _attachments() -> void:
 	_sidearm_optic(_def(defs, &"aw_pistol"))
 	gun.free()
 	_sniper_optic(_def(defs, &"aw_sniper"))
+	_own_scope_optic(&"marksman", _def(defs, &"aw_marksman"))
+	_own_scope_optic(&"charge_rifle", _def(defs, &"aw_charge_rifle"))
 	_side_sizes()
 	_housing_tone(atts)
 	_mounts_valid(defs, cat)
@@ -248,6 +249,28 @@ func _sniper_optic(sniper: GSWeaponDef) -> void:
 	Dress.clear(sd)
 	_check("clearing the fitting brings the built-in scope back", own_scope.visible)
 	sniper_gun.free()
+
+
+## A gun with a built-in scope on a rail: bare it shows and uses that scope; every optic it takes stands in for it and gives the sight picture.
+func _own_scope_optic(role: StringName, def: GSWeaponDef) -> void:
+	var art := AwWeaponVisual.new()
+	AwArtDress.apply(art, AwWeaponArt.row_of(role))
+	var gun := AwModelCache.instantiate(art.model_path)
+	var scope := gun.find_child("own_scope", true, false) as Node3D
+	_check("%s: the bare gun shows its built-in scope and aims through it" % role, scope != null and scope.visible and art.aim_scoped)
+	var wrong := PackedStringArray()
+	for id: StringName in [&"red_dot", &"holo", &"prism_3x", &"scope_6x"]:
+		var fit := GSWeaponFitting.make(def.id)
+		fit.fit(GSWeaponAttachment.MOUNT_OPTIC, id)
+		var out := Dress.apply(gun, fit, art.model_forward, {})
+		var parts: Array = out.parts
+		var line: Dictionary = out.line
+		if parts.size() != 1 or not out.replaced or scope == null or scope.visible or not line.has("front") or bool(out.scoped) != (id == &"scope_6x"):
+			wrong.append(String(id))
+		Dress.clear(out)
+	_check("%s: each optic takes the rail in place of the built-in scope (wrong: %s)" % [role, wrong], def.mounts.has(GSWeaponAttachment.MOUNT_OPTIC) and wrong.is_empty())
+	_check("%s: clearing the optic brings the built-in scope back" % role, scope != null and scope.visible)
+	gun.free()
 
 
 ## Every weapon x offered attachment: the gun has the mount's socket, the socket sits on the gun, and the part drawn there touches the gun, is bore-centred (muzzle) and of sane size.

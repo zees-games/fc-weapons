@@ -40,7 +40,7 @@ static func off_surface(model_path: String) -> PackedStringArray:
 			&"muzzle":
 				why = _muzzle(body, at)
 			&"magazine":
-				why = _floorplate(mag, at, deg_to_rad(float(row.get("magazine_tilt", 0.0))))
+				why = _floorplate(mag, at, deg_to_rad(float(row.get("magazine_tilt", 0.0))), float(row.get("mag_loop", 0.0)))
 		if why != "":
 			out.append("%s/%s: %s" % [AwAttachmentSockets.model_key(model_path), mount, why])
 	return out
@@ -95,8 +95,9 @@ static func _muzzle(points: PackedVector3Array, at: Vector3) -> String:
 	return ""
 
 
-## The socket is on the magazine's lower face: a point of it there, and none far below along the floorplate's normal.
-static func _floorplate(points: PackedVector3Array, at: Vector3, tilt: float) -> String:
+## The socket is on the magazine's lower face: a point of it there, and none far below along the floorplate's normal
+## (past [param loop], the row's pull loop, which the extension encloses).
+static func _floorplate(points: PackedVector3Array, at: Vector3, tilt: float, loop: float) -> String:
 	var down := Basis(Vector3.RIGHT, tilt) * Vector3.DOWN
 	var nearest := INF
 	var below := -INF
@@ -104,6 +105,7 @@ static func _floorplate(points: PackedVector3Array, at: Vector3, tilt: float) ->
 		nearest = minf(nearest, p.distance_to(at))
 		if absf(p.z - at.z) < 0.02:
 			below = maxf(below, (p - at).dot(down))
+	below -= loop
 	if nearest > 0.015 or absf(below) > 0.012:
 		return "socket off the magazine's floorplate (nearest %.3f m, magazine %.3f m past it)" % [nearest, below]
 	return ""

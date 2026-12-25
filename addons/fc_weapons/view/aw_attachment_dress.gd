@@ -42,7 +42,7 @@ static func apply(weapon: Node3D, fitting: GSWeaponFitting, forward: Vector3, be
 			continue
 		socket.add_child(part)
 		if mount == GSWeaponAttachment.MOUNT_OPTIC:
-			part.scale = Vector3.ONE * AwAttachmentSockets.optic_scale(weapon.scene_file_path)
+			part.scale = Vector3.ONE * AwAttachmentSockets.optic_scale(weapon.scene_file_path, entry.get("aim", &"") == &"scoped")
 		elif mount == GSWeaponAttachment.MOUNT_MAGAZINE:
 			part.scale = AwAttachmentSockets.magazine_scale(weapon.scene_file_path)
 		elif mount == GSWeaponAttachment.MOUNT_SIDE:
