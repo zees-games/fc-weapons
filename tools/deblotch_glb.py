@@ -171,7 +171,6 @@ def process(path, strength, tone=None, islands=False, clouds=False):
     for i, im in enumerate(gltf["images"]):
         bv = gltf["bufferViews"][im["bufferView"]]
         chunks[i] = bytearray(binc[bv.get("byteOffset", 0):bv.get("byteOffset", 0) + bv["byteLength"]])
-    stem = os.path.splitext(path)[0]
     new = {}
     if islands:
         for mi, mat in enumerate(gltf["materials"]):
@@ -186,10 +185,17 @@ def process(path, strength, tone=None, islands=False, clouds=False):
         if i not in new:
             new[i] = Image.open(io.BytesIO(bytes(chunks[i])))
         new[i] = calm(new[i], strength, tone, clouds)
+    write_images(path, gltf, binc, new)
+
+
+def write_images(path, gltf, binc, new):
+    """Writes the GLB with the images in `new` (index -> PIL image) replaced, and each one's extracted file beside it."""
+    stem = os.path.splitext(path)[0]
+    chunks = {}
     for i, img in new.items():
         buf = io.BytesIO()
         img.save(buf, "JPEG", quality=92)
-        chunks[i] = bytearray(buf.getvalue())
+        chunks[i] = buf.getvalue()
         gltf["images"][i]["mimeType"] = "image/jpeg"
         # Godot extracts an embedded image as <stem>_<name>.jpg, or <stem>_<index>.jpg when it has no name.
         with open("%s_%s.jpg" % (stem, gltf["images"][i].get("name") or i), "wb") as f:
@@ -200,7 +206,7 @@ def process(path, strength, tone=None, islands=False, clouds=False):
     for vi, bv in enumerate(gltf["bufferViews"]):
         out += b"\0" * (-len(out) % 4)
         o = bv.get("byteOffset", 0)
-        raw = bytes(chunks[img_view[vi]]) if vi in img_view else binc[o:o + bv["byteLength"]]
+        raw = chunks[img_view[vi]] if img_view.get(vi) in chunks else binc[o:o + bv["byteLength"]]
         bv["byteOffset"] = len(out)
         bv["byteLength"] = len(raw)
         out += raw

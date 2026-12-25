@@ -13,6 +13,8 @@ const VIEW_TONE_MAX := 0.42
 ## The derringer's own ceiling: its source is one even mid-grey, which under [constant VIEW_TONE_MAX] still drew as a pale
 ## untextured block beside the other sidearms' gunmetal.
 const DERRINGER_TONE_MAX := 0.3
+## The revolver's steel was drawn at 0.35: washed-out pale metal in a sunlit frame.
+const REVOLVER_TONE_MAX := 0.29
 ## The glossiest a mapped material may be drawn (roughness, see [method _mapped_roughness]); AwWeaponFinish.MAPPED_ROUGH.
 const MAPPED_ROUGH_MIN := 0.5
 ## The revolver's grip panels are drawn at most this share of its frame's tone (see [method _revolver_grip]).
@@ -73,7 +75,7 @@ func run() -> void:
 	suite._check("each of the three models has a mapped material, and none is drawn above bare metal's %.2f (%d mapped, worst %.2f %s)"
 			% [METAL, mapped, worst, worst_at], mapped >= 3 and worst <= METAL + 0.001)
 	_mapped_roughness()
-	_view_tone(&"revolver", "revolver")
+	_view_tone(&"revolver", "revolver", REVOLVER_TONE_MAX)
 	_view_tone(&"pistol", "pistol_ph")
 	_view_tone(&"derringer", "derringer", DERRINGER_TONE_MAX)
 	_revolver_grip()
@@ -88,6 +90,7 @@ func run() -> void:
 	_world_tone()
 	_world_shade()
 	_atlas_owned()
+	preload("aw_selftest_painted.gd").new(suite).run()
 	_world_parts()
 	_lmg_butt()
 	suite._end()
@@ -544,14 +547,16 @@ func _judged_base_value() -> void:
 		root.free()
 		guns += 1
 		values += " %s %.3f" % [id, best]
-		if best < BASE_VALUE_MIN:
+		if best < (BASE_VALUE_REVOLVER if id == &"revolver" else BASE_VALUE_MIN):
 			low += " " + String(id)
-	suite._check("each judged gun's brightest first-person surface draws at least %.2f linear (%s; low:%s)" % [BASE_VALUE_MIN, values, low],
+	suite._check("each judged gun's brightest first-person surface draws at least %.2f linear, the revolver's %.3f (%s; low:%s)" % [BASE_VALUE_MIN, BASE_VALUE_REVOLVER, values, low],
 			guns == JUDGED.size() and low == "")
 
 
 ## The least linear mean a judged gun's brightest first-person surface may draw at (see [method _judged_base_value]).
 const BASE_VALUE_MIN := 0.13
+## The revolver's own: at 0.13 its bare steel, with no dark furniture beside it, reads as washed-out pale metal.
+const BASE_VALUE_REVOLVER := 0.065
 
 
 ## The average linear luminance of [param texture] (its sRGB texels decoded), read off a 32x32 copy.

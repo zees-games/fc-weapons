@@ -1,22 +1,11 @@
 extends RefCounted
 ## Splits a gun's stock off its body mesh so the aim can fade it out (at the sights it fills the lower view); vertices are shared, triangles dealt in two.
-## Cut keys: `clip` cuts on the plane and closes the end with a flat plate (`tube`: an open dark tube, only for a launcher's breech, on a gun it reads as a muzzle);
+## Cut keys: `clip` cuts on the plane and closes the end with a machined plate (`tube`: an open dark tube, only for a launcher's breech, on a gun it reads as a muzzle);
 ## `past` lets the aimed eye stand where the stock was; `also` cuts further meshes there; `grip` [y, z] keeps what lies below y and ahead of z whole in the hand.
 
+const CutEnd := preload("res://addons/fc_weapons/view/aw_cut_end.gd")
 const NODE_NAME := "ads_stock"
-## A cut gun's closed end, rings from the outline inward: share of the outline's radius, depth (share of [constant BORE]), colour and how far
-## the normal leans outward (degrees; inward below zero). All in the plane: the chamfer, groove and pin boss are shading only, so the end reads as a
-## part of the gun instead of one blank plate. A radius listed twice is a hard edge.
-const PLATE_RINGS: Array[Array] = [
-	[1.0, 0.0, Color(0.25, 0.25, 0.26), 60.0], [0.8, 0.0, Color(0.23, 0.23, 0.24), 45.0],
-	[0.8, 0.0, Color(0.19, 0.19, 0.2), 0.0], [0.62, 0.0, Color(0.19, 0.19, 0.2), 0.0],
-	[0.62, 0.0, Color(0.16, 0.16, 0.17), -50.0], [0.54, 0.0, Color(0.16, 0.16, 0.17), -50.0],
-	[0.54, 0.0, Color(0.21, 0.21, 0.22), 0.0], [0.27, 0.0, Color(0.21, 0.21, 0.22), 0.0],
-	[0.27, 0.0, Color(0.27, 0.27, 0.275), 55.0], [0.14, 0.0, Color(0.25, 0.25, 0.26), 20.0],
-	[0.14, 0.0, Color(0.23, 0.23, 0.24), 0.0],
-]
-
-## A tube's end, the same way.
+## A launcher tube's end, rings from the outline inward: share of the outline's radius, depth (share of [constant BORE]), colour.
 const CAP_RINGS: Array[Array] = [
 	[1.0, 0.0, Color(0.42, 0.42, 0.43)], [0.86, 0.0, Color(0.42, 0.42, 0.43)],
 	[0.84, 0.0333, Color(0.3, 0.3, 0.31)], [0.8, 1.0, Color(0.07, 0.07, 0.075)],
@@ -129,17 +118,15 @@ static func _deal(mesh: Mesh, z: float, clip: bool, grip_y: float, grip_z: float
 		any_back = any_back or not cut.is_empty()
 		_add_surface(front, mesh, s, arrays, keep)
 		_add_surface(back, mesh, s, arrays, cut)
-	var open := PackedVector2Array()
-	for p in rim:
-		if p.y >= grip_y:
-			open.append(p)
-	if any_back and open.size() > 2:
-		_add_cap(front, open, z, tube)
+	if any_back and tube and rim.size() > 2:
+		_add_tube(front, rim, z)
+	elif any_back and not rim.is_empty():
+		CutEnd.add(front, rim, z, grip_y)
 	return [front, back if any_back else null]
 
 
 ## [param index] with every triangle that crosses [param z] cut into pieces on either side of it; the new corners are appended to
-## [param arrays] and their places on the plane to [param rim].
+## [param arrays] and each triangle's edge on the plane, a pair of points, to [param rim].
 static func _clip(arrays: Array, index: PackedInt32Array, z: float, rim: PackedVector2Array) -> PackedInt32Array:
 	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var count := verts.size()
@@ -150,11 +137,16 @@ static func _clip(arrays: Array, index: PackedInt32Array, z: float, rim: PackedV
 	for t in range(0, index.size() - 2, 3):
 		var ahead := PackedInt32Array()
 		var behind := PackedInt32Array()
+		var edge := PackedVector2Array()
+		var before := false
 		for k in 3:
 			var a := index[t + k]
 			var b := index[t + (k + 1) % 3]
 			var da := verts[a].z - z
 			var db := verts[b].z - z
+			before = before or da < 0.0
+			if da == 0.0:
+				edge.append(Vector2(verts[a].x, verts[a].y))
 			if da <= 0.0:
 				ahead.append(a)
 			if da >= 0.0:
@@ -166,6 +158,11 @@ static func _clip(arrays: Array, index: PackedInt32Array, z: float, rim: PackedV
 				at.append(da / (da - db))
 				ahead.append(corner)
 				behind.append(corner)
+				var p := verts[a].lerp(verts[b], da / (da - db))
+				edge.append(Vector2(p.x, p.y))
+		# An edge lying in the plane belongs to the triangle ahead of it, so it is not counted twice.
+		if edge.size() == 2 and before:
+			rim.append_array(edge)
 		for part: PackedInt32Array in [ahead, behind]:
 			for k in range(1, part.size() - 1):
 				out.append_array(PackedInt32Array([part[0], part[k], part[k + 1]]))
@@ -181,16 +178,12 @@ static func _clip(arrays: Array, index: PackedInt32Array, z: float, rim: PackedV
 			for w in width:
 				channel.append(lerp(channel[from[i] * width + w], channel[to[i] * width + w], at[i]))
 		arrays[slot] = channel
-	verts = arrays[Mesh.ARRAY_VERTEX]
-	for i in range(count, verts.size()):
-		rim.append(Vector2(verts[i].x, verts[i].y))
 	return out
 
 
-## Closes the cut end over the outline of [param rim], as the front mesh's last surface: a plate, or for a [param tube] a rim and the bore inside
-## it. The bore is as wide on one side as on the other, so a knob on one side of the outline does not push the tube out through the wall ahead of it.
-static func _add_cap(front: ArrayMesh, rim: PackedVector2Array, z: float, tube: bool) -> void:
-	var rings := CAP_RINGS if tube else PLATE_RINGS
+## Closes a launcher tube over the outline of [param rim], as the front mesh's last surface: a rim and the bore inside it. The bore is as wide
+## on one side as on the other, so a knob on one side of the outline does not push the tube out through the wall ahead of it.
+static func _add_tube(front: ArrayMesh, rim: PackedVector2Array, z: float) -> void:
 	var hull := Geometry2D.convex_hull(rim)
 	var sides := hull.size() - 1
 	var middle := Vector2.ZERO
@@ -205,23 +198,21 @@ static func _add_cap(front: ArrayMesh, rim: PackedVector2Array, z: float, tube: 
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colours := PackedColorArray()
-	for ring: Array in rings:
+	for ring: Array in CAP_RINGS:
 		for k in sides:
 			var p := middle.lerp(hull[k], float(ring[0]))
 			var depth := float(ring[1]) * BORE
 			var x := clampf(p.x, -half * float(ring[0]), half * float(ring[0])) if depth > 0.0 else p.x
 			points.append(Vector3(x, p.y, z - depth))
-			var lean := deg_to_rad(float(ring[3])) if ring.size() > 3 else 0.0
-			var out := (hull[k] - middle).normalized() * sin(lean)
-			normals.append(Vector3(out.x, out.y, cos(lean)))
+			normals.append(Vector3.BACK)
 			colours.append(ring[2])
 	var index := PackedInt32Array()
-	for r in rings.size() - 1:
+	for r in CAP_RINGS.size() - 1:
 		for k in sides:
 			var a := r * sides + k
 			var b := r * sides + (k + 1) % sides
 			index.append_array(PackedInt32Array([a, a + sides, b, b, a + sides, b + sides]))
-	var floor_at := (rings.size() - 1) * sides
+	var floor_at := (CAP_RINGS.size() - 1) * sides
 	for k in range(1, sides - 1):
 		index.append_array(PackedInt32Array([floor_at, floor_at + k + 1, floor_at + k]))
 	var arrays := []

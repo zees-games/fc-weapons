@@ -26,7 +26,7 @@ const FLASH_REACH := 3.0
 const SHOTS := 8
 ## The guns whose stock is cut off square to the eye. A dark hollow there read as looking into a muzzle: the end is flat (metres behind
 ## the cut) and no part of it is near black.
-const CUT_ENDS: Array[StringName] = [&"smg", &"carbine", &"rifle", &"burst_rifle"]
+const CUT_ENDS: Array[StringName] = [&"smg", &"carbine", &"rifle", &"burst_rifle", &"shotgun", &"lmg"]
 const END_DEPTH_MAX := 0.002
 const END_DARKEST := 0.15
 ## The cut end is gunmetal: lighter than this it read as a flat grey plate stuck on the back of the gun.
@@ -34,6 +34,10 @@ const END_BRIGHTEST := 0.28
 ## The least share of a cut plate shaded as leaning more than [constant END_LEAN] degrees off the eye: under it the end is one blank panel.
 const END_SHADED := 0.25
 const END_LEAN := 20.0
+## The end's panel stands this proud of the cut at least (a flat one reads as a blank plate) and its middle this near the gun's own, metres:
+## the carbine's leaned to the side its charging knob is on.
+const END_RELIEF := 0.002
+const END_OFF_CENTRE := 0.001
 ## The long guns that filled the lower view with their back ends: the most of it each may cover, square degrees.
 const AREA_MAX := {&"bullpup": 180.0, &"smg": 115.0, &"carbine": 95.0, &"rifle": 85.0, &"burst_rifle": 72.0}
 const AREA_ROWS := 25
@@ -165,6 +169,9 @@ func _check_cut_end(id: StringName, view: AwViewModel, cut_z: float) -> void:
 	var ends := 0
 	var area := 0.0
 	var leaning := 0.0
+	var proud := 0.0
+	var panel := 0.0
+	var aside := 0.0
 	for mi: MeshInstance3D in view._weapon.find_children("*", "MeshInstance3D", true, false):
 		for s in (mi.mesh.get_surface_count() if mi.mesh != null else 0):
 			var mat := mi.mesh.surface_get_material(s)
@@ -187,8 +194,12 @@ func _check_cut_end(id: StringName, view: AwViewModel, cut_z: float) -> void:
 				# The mean of three leaning corners stands nearer the axis than each of them, so take the corners' own lean.
 				var lean := (normals[a].angle_to(Vector3.BACK) + normals[b].angle_to(Vector3.BACK) + normals[c].angle_to(Vector3.BACK)) / 3.0
 				leaning += size if rad_to_deg(lean) > END_LEAN else 0.0
+				if minf(points[a].z, minf(points[b].z, points[c].z)) - cut_z >= END_RELIEF:
+					panel += size
+					aside += size * (points[a].x + points[b].x + points[c].x) / 3.0
 			for p: Vector3 in points:
 				deep = maxf(deep, cut_z - p.z)
+				proud = maxf(proud, p.z - cut_z)
 			for c: Color in arrays[Mesh.ARRAY_COLOR]:
 				darkest = minf(darkest, c.get_luminance())
 				brightest = maxf(brightest, c.get_luminance())
@@ -197,6 +208,9 @@ func _check_cut_end(id: StringName, view: AwViewModel, cut_z: float) -> void:
 	_check("%s: the cut end is no light panel (brightest %.2f, at most %.2f)" % [id, brightest, END_BRIGHTEST], ends > 0 and brightest <= END_BRIGHTEST)
 	var shaded := leaning / area if area > 0.0 else 0.0
 	_check("%s: the cut end is shaded, not one blank plate (%.2f of it leans, at least %.2f)" % [id, shaded, END_SHADED], shaded >= END_SHADED)
+	_check("%s: the cut end has real relief (%.1f mm proud, at least %.1f)" % [id, proud * 1000.0, END_RELIEF * 1000.0], proud >= END_RELIEF)
+	var off := absf(aside / panel) if panel > 0.0 else INF
+	_check("%s: the cut end's panel sits on the gun's middle (%.2f mm off, at most %.1f)" % [id, off * 1000.0, END_OFF_CENTRE * 1000.0], off <= END_OFF_CENTRE)
 
 
 static func _angles(p: Vector3) -> Vector2:
