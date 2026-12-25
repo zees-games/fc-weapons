@@ -21,6 +21,11 @@ const GRIP_TONE_RATIO := 0.6
 const GRIP_TONE_FLOOR := 0.25
 ## The grip panels' mean occlusion is at least this: at 0 no ambient light reaches them and any wood draws black.
 const GRIP_OPEN_MIN := 0.6
+## The lmg's butt plate and rim (bare-metal texels in M60_plastic, lifted with the polymer by `view_tints`) draw at most this
+## tone (90th percentile, sRGB texture times colour): above it the rear of the gun was a blown-out white slab at the hip.
+const BUTT_TONE_MAX := 0.55
+## And at least this: painted out entirely the plate would read as a hole.
+const BUTT_TONE_MIN := 0.15
 ## The darkest a textured first-person material may average (texture times colour, sRGB luminance; see [method _view_tone_floor]).
 const VIEW_TONE_MIN := 0.15
 ## The brightest a firearm's third-person copy averages (texture times colour, sRGB luminance over the drawn faces): in the
@@ -84,7 +89,55 @@ func run() -> void:
 	_world_shade()
 	_atlas_owned()
 	_world_parts()
+	_lmg_butt()
 	suite._end()
+
+
+## The lmg's rear faces (`view_regions` then tint) stay under [constant BUTT_TONE_MAX]; sampled by texture coordinate, so
+## a misplaced region fails.
+func _lmg_butt() -> void:
+	var art := AwWeaponVisual.make(&"lmg")
+	AwArtDress.apply(art, AwWeaponArt.row_of(&"lmg"))
+	var scene := load("res://addons/fc_weapons/assets/models/lmg.glb") as PackedScene
+	var tones: PackedFloat32Array = []
+	if scene != null:
+		var root := scene.instantiate()
+		for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+			if mesh.mesh == null:
+				continue
+			for s in mesh.mesh.get_surface_count():
+				var source := mesh.mesh.surface_get_material(s) as BaseMaterial3D
+				if source == null or source.resource_name != "M60_plastic":
+					continue
+				var drawn := source.duplicate() as BaseMaterial3D
+				AwWeaponFinish.apply(drawn, METAL, 0.38, 0.6, 0.85, 1.4)
+				AwWeaponFinish.tint(drawn, art.view_tints.get("M60_plastic", Color(0, 0, 0, 0)))
+				AwWeaponFinish.paint_regions(drawn, art.view_regions.get("M60_plastic", []))
+				_rear_tones(mesh.mesh.surface_get_arrays(s), drawn, tones)
+		root.free()
+	tones.sort()
+	var high := tones[tones.size() * 9 / 10] if not tones.is_empty() else -1.0
+	suite._check("the lmg's butt plate is drawn at %.2f to %.2f (90th percentile %.3f over %d faces)"
+			% [BUTT_TONE_MIN, BUTT_TONE_MAX, high, tones.size()], high >= BUTT_TONE_MIN and high <= BUTT_TONE_MAX)
+
+
+## Appends to [param tones] the drawn tone at the middle of each triangle more than 0.29 m behind the origin.
+static func _rear_tones(arrays: Array, drawn: BaseMaterial3D, tones: PackedFloat32Array) -> void:
+	var image := drawn.albedo_texture.get_image().duplicate() as Image
+	if image.is_compressed():
+		var _err := image.decompress()
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var colour := drawn.albedo_color
+	var size := Vector2(image.get_width() - 1, image.get_height() - 1)
+	for t in range(0, index.size(), 3):
+		var centre := (points[index[t]] + points[index[t + 1]] + points[index[t + 2]]) / 3.0
+		if centre.z < 0.29:
+			continue
+		var uv := ((uvs[index[t]] + uvs[index[t + 1]] + uvs[index[t + 2]]) / 3.0).posmod(1.0)
+		var c := image.get_pixelv(Vector2i(uv * size))
+		var _added := tones.append(0.2126 * c.r * colour.r + 0.7152 * c.g * colour.g + 0.0722 * c.b * colour.b)
 
 
 ## A sidearm's metal in first person (`view_tints` times texture) averages at most [param ceiling] (sRGB
