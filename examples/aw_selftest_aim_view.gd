@@ -49,7 +49,9 @@ const WINDOW_ROW := 0.3
 const WINDOW_STEP := 0.05
 const WINDOW_HALF := 5.0
 ## The guns whose body stood in front of both hands: the least of the lower view where a hand is what the eye meets, square degrees.
-const HANDS_SHOW := {&"beamer": 40.0}
+const HANDS_SHOW := {&"beamer": 40.0, &"shotgun": 40.0}
+## The most of the gun the gloves may cover, square degrees: wrapped round the stock's comb they hid its whole rear.
+const HIDDEN_MAX := {&"shotgun": 5.0}
 ## Ray spacing and half width of a row, degrees.
 const STEP := 0.25
 const HALF := 25.0
@@ -60,6 +62,8 @@ var _failures := 0
 var _tris: Array[TriangleMesh] = []
 var _to_mesh: Array[Transform3D] = []
 var _is_arm: Array[bool] = []
+## Per mesh: 0 the gun or a sleeve, 1 the right glove, 2 the left.
+var _hand: Array[int] = []
 
 
 func _ready() -> void:
@@ -98,8 +102,10 @@ func _ready() -> void:
 			var open := _window(view)
 			_check("%s: a rear sight is drawn, open enough to aim through (%.2f degrees, %.1f to %.1f)" % [id, open, WINDOW_MIN[id], WINDOW_MAX], open >= WINDOW_MIN[id] and open <= WINDOW_MAX)
 		if HANDS_SHOW.has(id):
-			var shown := _hands_area()
-			_check("%s: the gun leaves the hands in view (%.0f square degrees, at least %.0f)" % [id, shown, HANDS_SHOW[id]], shown >= HANDS_SHOW[id])
+			var h := _hand_report()
+			_check("%s: the gun leaves the gloves in view (%.0f square degrees, at least %.0f)" % [id, h[0] + h[2], HANDS_SHOW[id]], h[0] + h[2] >= HANDS_SHOW[id])
+			if HIDDEN_MAX.has(id):
+				_check("%s: the gloves leave the gun in view (%.0f square degrees of it covered, %.0f allowed)" % [id, h[5], HIDDEN_MAX[id]], h[5] <= HIDDEN_MAX[id])
 		if id in CUT_ENDS:
 			_check_cut_end(id, view, float(art.ads_cut["z"]))
 		view.free()
@@ -143,14 +149,6 @@ func _area() -> float:
 	var sum := 0.0
 	for k in AREA_ROWS:
 		sum += _row(-0.5 - k, HALF).x
-	return sum
-
-
-## The square degrees of the lower view where a hand is what the eye meets first, one row a degree.
-func _hands_area() -> float:
-	var sum := 0.0
-	for k in AREA_ROWS:
-		sum += _row(-0.5 - k, HALF).y
 	return sum
 
 
@@ -265,6 +263,7 @@ func _gather(view: AwViewModel) -> void:
 	_tris.clear()
 	_to_mesh.clear()
 	_is_arm.clear()
+	_hand.clear()
 	for mi: MeshInstance3D in view._holder.find_children("*", "MeshInstance3D", true, false):
 		if mi.mesh == null or not mi.is_visible_in_tree() or (view._arms != null and view._arms.is_ancestor_of(mi)):
 			continue
@@ -281,14 +280,53 @@ func _gather(view: AwViewModel) -> void:
 			continue
 		var skeleton := mi.get_node_or_null(mi.skeleton) as Skeleton3D if mi.get_skin_reference() != null else null
 		var tm := Centre.skinned_triangles(mi, skeleton) if skeleton != null else mi.mesh.generate_triangle_mesh()
-		_keep(tm, inv_view * (skeleton.global_transform if skeleton != null else mi.global_transform), true)
+		var side := 0
+		if mi.name == &"Hand":
+			side = 2 if String(mi.get_parent().name) == "arm-left" else 1
+		_keep(tm, inv_view * (skeleton.global_transform if skeleton != null else mi.global_transform), true, side)
 
 
-func _keep(tm: TriangleMesh, xf: Transform3D, arm: bool) -> void:
+func _keep(tm: TriangleMesh, xf: Transform3D, arm: bool, side: int = 0) -> void:
 	if tm != null:
 		_tris.append(tm)
 		_to_mesh.append(xf.affine_inverse())
 		_is_arm.append(arm)
+		_hand.append(side)
+
+
+## The lower view, square degrees: each glove's shown and whole silhouette (right, then left), the gun's silhouette, and how much
+## of it a glove stands in front of.
+func _hand_report() -> PackedFloat32Array:
+	var sum := PackedFloat32Array([0, 0, 0, 0, 0, 0])
+	for k in AREA_ROWS:
+		for x in range(-int(HALF / STEP), int(HALF / STEP) + 1):
+			var dir := Vector3(tan(deg_to_rad(x * STEP)), tan(deg_to_rad(-0.5 - k)), -1.0)
+			var at: Array[float] = [INF, INF, INF]  # nearest right glove, left glove, gun
+			var best := INF
+			var who := -1
+			for j in _tris.size():
+				var from := _to_mesh[j] * (dir * 0.01)
+				var way := _to_mesh[j].basis * dir
+				var hit := _tris[j].intersect_ray(from, way.normalized())
+				if hit.is_empty():
+					continue
+				var depth := 0.01 + from.distance_to(hit["position"]) / way.length()
+				var slot := _hand[j] - 1 if _hand[j] > 0 else (-1 if _is_arm[j] else 2)
+				if slot >= 0:
+					at[slot] = minf(at[slot], depth)
+				if depth < best:
+					best = depth
+					who = j
+			for side in 2:
+				if at[side] < INF:
+					sum[side * 2 + 1] += STEP
+					if _hand[who] == side + 1:
+						sum[side * 2] += STEP
+			if at[2] < INF:
+				sum[4] += STEP
+				if _hand[who] > 0:
+					sum[5] += STEP
+	return sum
 
 
 ## One row of the view at [param y] degrees, [param half] to each side: the degrees where the gun is what the eye meets first, the same

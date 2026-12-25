@@ -270,7 +270,7 @@ func _reach_for(art: AwWeaponVisual) -> void:
 		_grip_axis = Vector3(-0.35, 1.0, -0.25).normalized()
 		_fore_axis = Vector3(0.35, 1.0, -0.25).normalized()
 	# In the view's metres: the holder's scale is the art's view_scale.
-	_grip_radius = radius * art.view_scale
+	_grip_radius = maxf(radius * art.view_scale, art.grip_girth)
 	_fore_radius = float(r.get("fore_radius", 0.0)) * art.view_scale  # perf-lint: allow dynamic_call Dictionary.get (the reach row)
 	_fore_flank = (r.get("fore_flank", Vector2.ZERO) as Vector2) * art.view_scale  # perf-lint: allow dynamic_call Dictionary.get (the reach row)
 	_fore_lift = float(r.get("fore_lift", INF)) * art.view_scale  # perf-lint: allow dynamic_call Dictionary.get (the reach row)

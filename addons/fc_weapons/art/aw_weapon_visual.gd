@@ -194,6 +194,8 @@ static var _dress_script: Script = null
 
 ## Size of the first-person hands on this weapon (a small gun wants smaller hands); 0 keeps the arms' own.
 @export var hand_scale: float = 0.0
+## The least radius the pack gloves close round, view metres: a slim grip under a heavy gun would draw them as small as a child's. 0 keeps the measured one.
+@export var grip_girth: float = 0.0
 ## How the first-person hands close on this weapon: `curl` and `support_curl` (finger bend, degrees), `support`
 ## (`under` the fore-end, palm up, or `side`, palm in, as on a pistol). Empty keeps the game's defaults.
 @export var hand_grip: Dictionary = {}

@@ -21,10 +21,14 @@ func _initialize() -> void:
 	if a.size() > 3 and a[3] != "":
 		_guns = Array(a[3].split(",")).map(func(g: String) -> StringName: return StringName(g))
 	var frames: Array = FX_FRAMES if mode in ["fx", "tp"] else ([0, 1] if mode == "hold" else FRAMES)
+	# Built before the tree runs, a view has had no _ready: it draws the sight ring high and sets no arms or aim rules.
+	await process_frame
 	root.size = Vector2i(W * 2, H * 2)
 	_lights()
 	_scenery()
-	var sheet := Image.create(W * frames.size(), H * _guns.size(), false, Image.FORMAT_RGB8)
+	# Hands are a few pixels in a quarter cell, so "hold" keeps the whole frame.
+	var cell := root.size if mode == "hold" else Vector2i(W, H)
+	var sheet := Image.create(cell.x * frames.size(), cell.y * _guns.size(), false, Image.FORMAT_RGB8)
 	var defs := {}
 	for d in AwWeaponPack.weapons({}, "", false):
 		defs[d.id] = d
@@ -43,6 +47,8 @@ func _initialize() -> void:
 		var view := AwViewModel.new()
 		view.hands_fov = 55.0
 		view.process_mode = Node.PROCESS_MODE_DISABLED
+		view.show_arms = true
+		view.ads_rules = AwAdsRules.new()
 		cam.add_child(view)
 		var art := AwWeaponVisual.make(id)
 		AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[id])
@@ -95,8 +101,7 @@ func _hold_row(view: AwViewModel, sheet: Image, row: int) -> void:
 		await RenderingServer.frame_post_draw
 		var img := root.get_texture().get_image()
 		img.convert(Image.FORMAT_RGB8)
-		img.resize(W, H)
-		sheet.blit_rect(img, Rect2i(0, 0, W, H), Vector2i(col * W, row * H))
+		sheet.blit_rect(img, Rect2i(Vector2i.ZERO, root.size), Vector2i(col, row) * root.size)
 
 
 ## Steps [param view] through [param frames] after the shot, turning [param cam] by its view punch, and blits each
