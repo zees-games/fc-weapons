@@ -85,7 +85,7 @@ func _run_gun(native: bool) -> void:
 		var f := float(i + 1) / 101.0
 		view.on_reload(f, 0.0, 0)
 		view.advance(1.0 / 60.0)
-		shut_early = shut_early or (f < seated - 0.02 and bolt.position.distance_to(home) < open * 0.98)
+		shut_early = shut_early or ((f < seated - 0.02 or view._seq.own_magazine_out(f)) and bolt.position.distance_to(home) < open * 0.98)
 	suite._check("%s: the bolt runs home only once the clip is seated" % how, not shut_early and bolt.position.distance_to(home) < 0.002)
 	view.on_reload(0.0, 0.0, 8)
 	_step(view, 5)

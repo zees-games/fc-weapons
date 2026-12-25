@@ -757,7 +757,7 @@ func bolt_stroke(f: float) -> Vector2:
 ## The share of the reload at which the fresh magazine is home.
 # hot-script: one table read, once per reload
 func seated_at() -> float:
-	return _t1(&"seat")
+	return _span(&"seat").y
 
 
 ## The (t0, t1) of the phase named [param phase_name], (-1, -1) when the sequence has none.
