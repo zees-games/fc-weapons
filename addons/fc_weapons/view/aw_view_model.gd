@@ -535,7 +535,8 @@ func _fit_sight_line(art: AwWeaponVisual) -> void:
 	# Measured with the rings drawn, then hidden again by the aim.
 	for ring in _rear_rings:
 		if is_instance_valid(ring):
-			ring.visible = true
+			# Not one a fitted optic has just taken off the gun.
+			ring.visible = not (_dressed.has("hidden") and _dressed.hidden.has(ring))
 			_set_clear(ring, 0.0)
 	_ring_fade = -1.0
 	_rear_rings = Describe.find_rear_rings(_weapon)

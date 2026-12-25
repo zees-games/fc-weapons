@@ -38,6 +38,11 @@ const WHOLE_IRONS: Array[String] = ["battle_rifle", "carbine", "lmg", "rifle"]
 ## The least of the screen an unscoped gun's hands and arms cover when aimed, behind the gun, at the narrowest view
 ## drawn here (the plasma beamer's body hid both at a 0.32 m eye relief: 0.0046).
 const HANDS_SHARE := 0.008
+## The added iron-sight parts of the guns that aim over them bare: a fitted optic takes every one of them off.
+const ADDED_IRONS: Dictionary[String, Array] = {
+	"smg": ["rear_base", "rear_ring", "front_tower", "front_hood", "front_post", "front_bead"],
+	"shotgun": ["rear_base", "rear_ring", "front_post", "front_bead"],
+}
 const HANDS_FOV := 60.0
 const RASTER_W := 192
 const RASTER_H := 108
@@ -119,10 +124,70 @@ func _ready() -> void:
 	var handless := await _handless(rows, camera)
 	_check("an aimed gun without a scope shows its hands (%d bad)" % handless.size(), handless.is_empty(), handless)
 	_check("no gun with nothing fitted shows a dot when aimed (%d bad)" % dotted.size(), dotted.is_empty(), dotted)
+	await _iron_rule(rows, cat, camera)
 	print("")
 	print("%d checks, %d failed" % [_checks, _failures])
 	print("RESULT: %s" % ("PASS" if _failures == 0 else "FAIL"))
 	get_tree().quit(0 if _failures == 0 else 1)
+
+
+## Iron sights unless an optic is fitted: each [constant ADDED_IRONS] gun refitted in hand, bare, then every optic, then bare.
+func _iron_rule(rows: Dictionary, cat: Variant, camera: Camera3D) -> void:
+	var bad := PackedStringArray()
+	var asked := 0
+	var covered := 0
+	for def in AwSpawnProvider.weapon_defs():
+		var short := String(def.id).trim_prefix(AwSpawnProvider.id_prefix)
+		if not ADDED_IRONS.has(short) or not rows.has(def.id):
+			continue
+		var art := AwWeaponVisual.make(def.id)
+		AwArtDress.apply(art, rows[def.id])
+		var view := AwViewModel.new()
+		camera.add_child(view)
+		view.equip(art)
+		var optics: Array = cat.choices_for(def).get(GSWeaponAttachment.MOUNT_OPTIC, [])
+		var steps: Array[StringName] = [&""]
+		for id: StringName in optics:
+			steps.append_array([id, &""])
+		covered += 1 if not optics.is_empty() else 0
+		for id in steps:
+			var fit := GSWeaponFitting.make(def.id)
+			if id != &"":
+				fit.fit(GSWeaponAttachment.MOUNT_OPTIC, id)
+				asked += 1
+			view.set_fitting(fit)
+			# The hip, part way up and fully aimed: the rear pieces fade in with the aim.
+			view.aim(false)
+			for _i in SETTLE:
+				view.advance(STEP)
+			_iron_faults(view, short, id, "hip", bad)
+			view.aim(true)
+			for _i in 5:
+				view.advance(STEP)
+			_iron_faults(view, short, id, "raising", bad)
+			for _i in SETTLE:
+				view.advance(STEP)
+			_iron_faults(view, short, id, "aimed", bad)
+			await get_tree().process_frame
+		view.free()
+	_check("iron sights aim unless an optic is fitted, then only the optic (%d guns, %d fittings, %d bad)" % [covered, asked, bad.size()], covered == ADDED_IRONS.size() and bad.is_empty(), bad)
+
+
+## With an optic no added sight part shows and the sight line is the optic's; bare, the line is the irons' and aimed every part shows.
+func _iron_faults(view: AwViewModel, short: String, optic: StringName, pose: String, bad: PackedStringArray) -> void:
+	var tag := "%s/%s %s" % [short, optic if optic != &"" else &"bare", pose]
+	# A long scope leaves the gun's own line alone: its picture takes the gun off the screen instead.
+	var fitted: bool = view._sight_line.get("fitted", false) or view._dressed.get("scoped", false)
+	if fitted != (optic != &""):
+		bad.append("%s: aims over the %s" % [tag, "optic" if fitted else "irons"])
+	for part: String in ADDED_IRONS[short]:
+		var node := view.weapon_node().find_child(part, true, false) as Node3D
+		if node == null:
+			bad.append("%s: no %s" % [tag, part])
+		elif optic != &"" and node.visible:
+			bad.append("%s: %s shows" % [tag, part])
+		elif optic == &"" and pose == "aimed" and not node.visible:
+			bad.append("%s: %s hidden" % [tag, part])
 
 
 ## The bare-iron checks over every gun held plain; `_held_faults` filled the lists.
