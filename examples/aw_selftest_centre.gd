@@ -11,6 +11,8 @@ const SIGHT_DEPTH := 0.03
 const SIGHT_WORDS: Array[String] = ["post", "tower", "sight", "lens", "reticle", "ring", "rear", "front", "scope", "reddot"]
 const SETTLE := 80
 const STEP := 0.02
+## The least half angle a rear sight that stands whole leaves open, degrees: the front post and a margin each side.
+const CLEAR := 0.25
 
 var suite: Node
 
@@ -32,6 +34,8 @@ func run() -> void:
 	var measured_scoped := 0
 	var armed := 0
 	var unpulled := 0
+	var standing := 0
+	var narrow: Array[String] = []
 	for role: StringName in AwWeaponArt.WEAPONS:
 		var row := AwWeaponArt.row_of(role)
 		if str(row.get("motion", "")) != "gun" or not arts.has(role):
@@ -49,6 +53,10 @@ func run() -> void:
 		measured_scoped += 1 if scoped else 0
 		armed += 1 if view._arms != null and not view._arms.find_children("*", "MeshInstance3D", true, false).is_empty() else 0
 		unpulled += 1 if view._arms != null and is_equal_approx(view._arms.world_pull_share(), 1.0) else 0
+		var walls := rear_hits(view)
+		standing += 1 if walls >= 0 else 0
+		if walls > 0:
+			narrow.append("%s on %d rays" % [role, walls])
 		if not bad.is_empty():
 			covered.append("%s: %s" % [role, " ".join(bad)])
 		view.free()
@@ -56,7 +64,35 @@ func run() -> void:
 	suite._check("the arms report no world pull of their own (%d of %d with arms)" % [unpulled, armed], armed > 0 and unpulled == armed)
 	suite._check("aimed, only sight parts or the sights' own depth lie within %.0f degrees of the centre (%d measured, %d scoped, %d with arms; covered: %s)" % [
 		WIDE, measured, measured_scoped, armed, "; ".join(covered)], measured >= 8 and measured_scoped >= 2 and armed >= 8 and covered.is_empty())
+	suite._check("a rear sight the hole leaves whole is open for %.2f degrees round the line, or for its hole if that is less (%d such guns; in the way: %s)" % [CLEAR, standing, ", ".join(narrow)],
+			standing >= 2 and narrow.is_empty())
 	suite._end()
+
+
+## How many rays along the rim of the clear middle and halfway in meet the gun before the hole begins (`iron_cut_past`: the
+## rear sight there is not cut), or -1 for a gun whose hole begins at the eye.
+static func rear_hits(view: AwViewModel) -> int:
+	var rules := AwAdsRules.new()
+	if view._sight_line.is_empty() or float(rules.value_for(view._art.id, "iron_cut_past")) < 0.0:
+		return -1
+	var cone: Dictionary = AwViewModel.SightFit.cone_for(view._art, rules, [view._weapon], view._holder, view._aim_target(), view._sight_line)
+	if cone.is_empty():
+		return -1
+	var axis: Vector3 = cone.axis
+	var eye: Vector3 = cone.eye
+	var side := axis.cross(Vector3.UP).normalized()
+	var hits := 0
+	for mi: MeshInstance3D in view._weapon.find_children("*", "MeshInstance3D", true, false):
+		var faces := mi.mesh.generate_triangle_mesh() if mi.mesh != null and mi.is_visible_in_tree() else null
+		if faces == null:
+			continue
+		var to_mesh := mi.global_transform.affine_inverse() * view._holder.global_transform
+		for k in 32:
+			var rim := side.rotated(axis, TAU * k / 32.0) * minf(float(cone.tan), tan(deg_to_rad(CLEAR))) * (1.0 if k % 2 == 0 else 0.5)
+			var end := eye + (axis + rim) * float(cone.start)
+			if not faces.intersect_segment(to_mesh * eye, to_mesh * end).is_empty():
+				hits += 1
+	return hits
 
 
 ## Every ray hit near the centre that is neither a sight part nor at a sight's depth, as "r<deg>/<angle>:<mesh>@<depth>".

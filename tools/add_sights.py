@@ -80,12 +80,12 @@ SPECS = {
         ('rear_ring', ring(0.1000, -0.030, 0.0060, 0.0026, 0.005)),
         ('front_tower', taper((-0.0035, 0.0035, -0.400, -0.384, 0.0560), (-0.0030, 0.0030, -0.398, -0.386, 0.0900))),
         ('front_post', taper((-0.0012, 0.0012, -0.394, -0.388, 0.0890), (-0.0008, 0.0008, -0.393, -0.388, 0.1000)))]),
-    # Own tangent rear leaf (top 0.0772 at z -0.174, with a 1.8 mm slot) and own hooded front post (tip 0.0721 at z -0.550,
-    # ears 0.0776). The slot is two pixels wide aimed: shoulders on the leaf make a 4.4 mm notch, and a cap seated down in the
-    # post takes its tip up to them. The hump at z -0.225 (top 0.0744) stays 1 degree under the line.
+    # Own tangent rear leaf (top 0.0772 at z -0.174, a slot two pixels wide) and own hooded front post (tip 0.0721 at z -0.550).
+    # Shoulders on the leaf make a 6.8 mm notch, just wider than the row's `iron_cut` at its eye relief, and a cap seated down
+    # in the post takes its tip up to them. The hump at z -0.225 (top 0.0744) stays 1 degree under the line.
     'rifle': (0.0825, -0.174, -0.550, [
-        ('rear_notch-1', box(-0.0115, -0.0022, 0.0725, 0.0825, -0.1752, -0.1732)),
-        ('rear_notch1', box(0.0022, 0.0115, 0.0725, 0.0825, -0.1752, -0.1732)),
+        ('rear_notch-1', box(-0.0115, -0.0034, 0.0725, 0.0825, -0.1752, -0.1732)),
+        ('rear_notch1', box(0.0034, 0.0115, 0.0725, 0.0825, -0.1752, -0.1732)),
         ('front_post', taper((-0.0020, 0.0020, -0.5520, -0.5485, 0.0660), (-0.0017, 0.0017, -0.5515, -0.5485, 0.0805))),
         ('front_bead', taper((-0.0017, 0.0017, -0.5515, -0.5485, 0.0803), (-0.0016, 0.0016, -0.5515, -0.5485, 0.0825)))]),
     # Own rear leaf (peep 0.160-0.176, centre 0.168 at z -0.151) and own front post (tip 0.162 at z -0.682, between ears at
