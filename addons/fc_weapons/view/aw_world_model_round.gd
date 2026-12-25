@@ -140,7 +140,7 @@ func _round_scale() -> float:
 ## Where on the round the palm is [param u] through its share, metres up the part from its base. It holds the middle, and slides
 ## to the tail as it pushes a round into a tube, or the hand would follow it in.
 func _round_held(u: float) -> float:
-	var held := ROUND_HELD_ROCKET if _round_part == &"rocket" else ROUND_HELD_GRENADE
+	var held := ROUND_HELD_ROCKET if AwMissileArt.is_rocket(_round_part) else ROUND_HELD_GRENADE
 	return held if _round_style == &"rocket_muzzle" else lerpf(held, 0.0, smoothstep(ROUND_LINED, ROUND_IN, u))
 
 
@@ -158,7 +158,7 @@ func _round_hand(f: float) -> Vector3:
 		var out := _round_out()
 		var size := _round_scale()
 		var mouth := round_mouth(int(share.x))
-		var long := Tubes.ROCKET_LONG if _round_part == &"rocket" else Tubes.GRENADE_LONG
+		var long := float(_art.reload.get("round_length", Tubes.ROCKET_LONG)) if AwMissileArt.is_rocket(_round_part) else Tubes.GRENADE_LONG
 		var home := mouth + out * ((_round_held(1.0) - RoundStyle.ROCKET_INSET) * size if _round_style == &"rocket_muzzle" else 0.0)
 		var clear := _weapon.global_basis.get_scale().x * (ROUND_CLEAR_REAR if _round_style == &"rear_tube" else ROUND_CLEAR)
 		var lined := mouth + out * (clear + (_round_held(0.0) if _round_style == &"rocket_muzzle" else long - _round_held(0.0)) * size)

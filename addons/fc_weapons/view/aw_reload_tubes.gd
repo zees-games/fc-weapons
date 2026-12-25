@@ -73,7 +73,7 @@ static func _round(seq: RefCounted, i: int, share: float, pose: StringName, mout
 	var lift: Vector3 = -seq.CARRY if rocket else Vector3.ZERO
 	var held: Vector3 = lift - ahead * hold.x * seq.prop_scale
 	var pushed: Vector3 = lift - ahead * hold.y * seq.prop_scale
-	var clear := mouth + Vector3(0.0, 0.0, (ROCKET_LONG if rocket else GRENADE_LONG) * size + (CLEAR_ROCKET if rocket else CLEAR_GRENADE))
+	var clear := mouth + Vector3(0.0, 0.0, (float(seq._spec.get("round_length", ROCKET_LONG)) if rocket else GRENADE_LONG) * size + (CLEAR_ROCKET if rocket else CLEAR_GRENADE))
 	var lined: Vector3 = aim * clear - seq.CARRY - held
 	var home: Vector3 = aim * mouth - seq.CARRY - pushed
 	seq._add(StringName("fetch_%d" % i), share * SHARES[0], pose, &"pouch" if rocket else &"pouch_low")  # perf-lint: allow all once per reload compose

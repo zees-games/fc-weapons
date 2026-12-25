@@ -14,17 +14,54 @@ const ROUNDS := {
 	&"grenade_launcher": [&"grenade_shot", 1.0],
 }
 
+## Rows another pack's art brought ([method register]); [constant ROUNDS] wins over them.
+static var _registered := {}
+
+
+## Registers [param reload]'s `round` when it names a model of its own.
+static func register_row(weapon_id, reload: Dictionary) -> void:
+	var fired := StringName(str(reload.get("round", "")))
+	if is_model(fired):
+		register(weapon_id, fired, float(reload.get("round_scale", 1.0)))
+
+
+## Gives another pack's launcher its own missile: [param part] is a model path (nose +Y, origin at the nozzle) or a part name
+## of [AwReloadParts]. An art row whose `reload.round` is a `res://` path is registered by [AwArtDress].
+static func register(weapon_id: StringName, part: StringName, scale := 1.0) -> void:
+	_registered[weapon_id] = [part, scale]
+
+
+## Whether a row's `reload.round` names a model of its own, another pack's rocket, instead of a part here.
+static func is_model(part: StringName) -> bool:
+	return String(part).begins_with("res://")
+
+
+## Whether [param part] is held, loaded and fired as a rocket.
+static func is_rocket(part: StringName) -> bool:
+	return part == &"rocket" or is_model(part)
+
+
+## Whether [param id] fires a rocket: this pack's, or a registered pack's own.
+static func fires_rocket(id: StringName) -> bool:
+	var row := round_of(id)
+	return not row.is_empty() and is_rocket(row[0])
+
+
+## [code][part, scale][/code] for [param weapon_id], or empty when it flies nothing of its own.
+static func round_of(weapon_id: StringName) -> Array:
+	return ROUNDS[weapon_id] if ROUNDS.has(weapon_id) else _registered.get(weapon_id, [])
+
 
 ## Whether [param weapon_id] has a missile of its own.
 static func has_missile(weapon_id: StringName) -> bool:
-	return ROUNDS.has(weapon_id)
+	return not round_of(weapon_id).is_empty()
 
 
 ## A new missile for [param weapon_id], or null when it has none, so the host draws its own. Its child `Body` holds the round.
 static func build(weapon_id: StringName) -> Node3D:
-	if not ROUNDS.has(weapon_id):
+	var row := round_of(weapon_id)
+	if row.is_empty():
 		return null
-	var row: Array = ROUNDS[weapon_id]
 	var part := ReloadParts.build(row[0])
 	if part == null:
 		return null

@@ -41,6 +41,7 @@ static func apply(art: AwWeaponVisual, row: Dictionary) -> void:
 	_bolt(art, row)
 	art.attachments = []
 	art.reload = (row.get("reload", {}) as Dictionary).duplicate(true)
+	AwMissileArt.register_row(art.id, art.reload)
 
 	# A melee model stands along +Y and a thrown one has no front: the stand-in's carry stays.
 	art.world_scale = float(row.get("world_scale", art.world_scale if motion != "gun" else 1.0))

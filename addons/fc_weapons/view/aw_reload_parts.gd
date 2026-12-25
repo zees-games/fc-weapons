@@ -82,6 +82,9 @@ static func build(part: StringName) -> Node3D:
 			node = _cartridge_lying()
 		&"belt":
 			node = _belt()
+		_:
+			if AwMissileArt.is_model(part):
+				node = _rocket(String(part))
 	if node != null:
 		node.set_meta(&"part", part)
 	return node
@@ -185,21 +188,23 @@ static func _sphere(root: Node3D, radius: float, height: float, at: Vector3, mat
 
 ## The launcher's round, 43 cm along its own +Y with the nozzle at the origin: the pack's baked, textured model
 ## (tools/build_launchers.py `rocket_round`), else [method _rocket_primitives] for a game whose assets lack it.
-static func _rocket() -> Node3D:
-	if ResourceLoader.exists(ROCKET_MODEL):
-		var model := AwModelCache.instantiate_merged(ROCKET_MODEL)
+static func _rocket(path := ROCKET_MODEL) -> Node3D:
+	if ResourceLoader.exists(path):
+		var model := AwModelCache.instantiate_merged(path)
 		if model != null:
-			return _baked(model)
+			return _baked(model, path == ROCKET_MODEL)
 	return _rocket_primitives()
 
 
 # hot-script: builds a prop's meshes once through build(), never per frame
-static func _baked(model: Node) -> Node3D:
+static func _baked(model: Node, paint := true) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Rocket"
 	root.add_child(model)
 	make_matte(root)
-	_paint(root)
+	# The baked FC rocket has no colours of its own; another pack's model keeps the ones it came with.
+	if paint:
+		_paint(root)
 	return root
 
 
@@ -207,8 +212,9 @@ static func _baked(model: Node) -> Node3D:
 ## fins (4.2 cm out) came through a wall 3.1 cm out, and the bare steel read as glass against the sky.
 static func loaded_round(part: StringName) -> Node3D:
 	var model: Node3D = null
-	if part == &"rocket" and ResourceLoader.exists(ROCKET_MODEL):
-		model = AwModelCache.instantiate(ROCKET_MODEL)
+	var path := ROCKET_MODEL if part == &"rocket" else String(part)
+	if AwMissileArt.is_rocket(part) and ResourceLoader.exists(path):
+		model = AwModelCache.instantiate(path)
 	var root := Node3D.new() if model != null else build(part)
 	if root == null:
 		return null
@@ -219,7 +225,7 @@ static func loaded_round(part: StringName) -> Node3D:
 			motor.free()
 	root.name = "LoadedRound"
 	make_matte(root)
-	if model != null:
+	if model != null and part == &"rocket":
 		_paint(root)
 	return root
 

@@ -435,6 +435,16 @@ func _rocket_art() -> void:
 			carry_turn.x >= 0.0 and absf(carry_turn.y) <= 25.0)
 		_check("the carried third-person rocket is opaque and matte, never glass-like metal (%s)" % seen, matte)
 		round_model.free()
+	# Another pack's rocket: a model path in the art row flies, loads and backblasts as the launcher's own does.
+	var theirs := StringName(AwMissileArt.ReloadParts.ROCKET_MODEL)
+	AwMissileArt.register(&"selftest_pack_tube", theirs, 0.5)
+	var pack_shot := AwMissileArt.build(&"selftest_pack_tube")
+	var pack_box: AABB = AwMissileArt._bounds(pack_shot, Transform3D.IDENTITY) if pack_shot != null else AABB()
+	_check("another pack's model flies as its launcher's missile, with a backblast (%s)" % pack_box.size,
+		is_equal_approx(pack_box.size.z, box.size.z * 0.5) and AwShotFx.fires_rocket(&"selftest_pack_tube") and not AwShotFx.fires_rocket(&"rifle"))
+	AwMissileArt._registered.erase(&"selftest_pack_tube")
+	if pack_shot != null:
+		pack_shot.free()
 	var gren := AwMissileArt.build(&"grenade_launcher")
 	_check("the quad's is smaller, the grenade launcher flies its round, a rifle has none", small != null and gren != null and AwMissileArt.build(&"rifle") == null)
 	var gren_box: AABB = AwMissileArt._bounds(gren, Transform3D.IDENTITY) if gren != null else AABB()
