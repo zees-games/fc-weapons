@@ -95,6 +95,7 @@ static func _pool_from_cmdline() -> bool:
 
 
 ## Shows an [signal GSUtilityZones.effect] on [param fx]; a blind only for [param own_id]. Returns the cloud, or null.
+# hot-script: one call per grenade effect, not per tick
 static func show(fx: GSFxManager, tree: SceneTree, info: Dictionary, own_id: int) -> Node:
 	if fx == null or fx.catalogue == null:
 		return null
@@ -121,7 +122,7 @@ static func show(fx: GSFxManager, tree: SceneTree, info: Dictionary, own_id: int
 				def.lifetime_ms = maxi(0, int(seconds * 1000.0)) if pooled else CLOUD_LIFETIME_MS
 			var cloud := fx.spawn(id, Transform3D(Basis.IDENTITY.scaled(scale), info["position"]))
 			if cloud != null and id == FIRE_ID:
-				_burn(cloud.get_parent(), tree, StringName(info.get("weapon", &"")), info["position"], seconds)
+				_burn(cloud.get_parent(), tree, StringName(info.get("weapon", &"")), info["position"], seconds)  # perf-lint: allow alloc one per fire cloud
 			if cloud != null and tree != null and not pooled:
 				tree.create_timer(seconds).timeout.connect(func() -> void:
 					if is_instance_valid(cloud):

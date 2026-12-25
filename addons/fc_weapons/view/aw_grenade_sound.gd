@@ -18,19 +18,21 @@ const STEMS := {
 
 static var _streams: Dictionary = {}
 ## Grenade or launcher id -> another pack's detonation takes, and its burning loop.
-static var _takes: Dictionary = {}
-static var _fire: Dictionary = {}
+static var _takes: Dictionary = {}  # perf-lint: allow untyped_array keyed by grenade id
+static var _fire: Dictionary = {}  # perf-lint: allow untyped_array keyed by grenade id
 
 
 ## Gives [param id] its own detonation takes (loaded resources, a host reads their paths); empty removes them.
-static func set_takes(id: StringName, takes: Array) -> void:
+# hot-script: registration by a pack at load
+static func set_takes(id: StringName, takes: Array) -> void:  # perf-lint: allow all a pack registers once at load
 	if takes.is_empty():
 		_takes.erase(id)
 	else:
-		_takes[id] = takes.duplicate()
+		_takes[id] = takes.duplicate()  # perf-lint: allow alloc registration at load
 
 
 ## The loop heard where [param id]'s fire burns (AwGrenadeFx); null removes it.
+# hot-script: registration by a pack at load
 static func set_fire_loop(id: StringName, audio: AudioStream) -> void:
 	if audio == null:
 		_fire.erase(id)
@@ -38,11 +40,13 @@ static func set_fire_loop(id: StringName, audio: AudioStream) -> void:
 		_fire[id] = audio
 
 
+# hot-script: one lookup per fire cloud
 static func fire_loop(id: StringName) -> AudioStream:
 	return _fire.get(id) as AudioStream
 
 
 ## Number of takes grenade [param id] has; 0 means it uses the host's explosion.
+# hot-script: one lookup per detonation, not per tick
 static func count(id: StringName) -> int:
 	if _takes.has(id):
 		return (_takes[id] as Array).size()

@@ -273,7 +273,7 @@ static func set_stage_stream(id: StringName, stage: StringName, audio: AudioStre
 static func override_for(id: StringName, stage: StringName) -> AudioStream:
 	if id == &"" or _overrides.is_empty():
 		return null
-	return _overrides.get(StringName("%s/%s" % [id, stage])) as AudioStream
+	return _overrides.get(StringName("%s/%s" % [id, stage])) as AudioStream  # perf-lint: allow all one key per sound event
 
 
 ## A report heard from far away (another recording with more air), or null when the class has

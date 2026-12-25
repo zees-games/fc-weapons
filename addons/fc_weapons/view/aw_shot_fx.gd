@@ -356,6 +356,7 @@ func _advance_shells(delta: float) -> void:
 ## A body the server says this machine's shot hit, at [param at], travelling along [param direction]: for targets with no
 ## client physics body (a horde of figures), which the ray draws only as a world hit behind. Called with the hit marker; a
 ## body the ray drew within 0.2 s and 0.5 m of [param at] is not drawn again.
+# hot-script: one call per landed hit, not per tick
 func play_body_hit(at: Vector3, direction: Vector3 = Vector3.ZERO) -> void:
 	if not visuals or not is_inside_tree() or not at.is_finite():
 		return

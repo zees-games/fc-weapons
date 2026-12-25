@@ -119,6 +119,7 @@ func play_mode_click(at: Vector3, weapon_id: StringName) -> void:
 
 
 ## The hammer falling on nothing. Throttled, because a held trigger asks every tick.
+# hot-script: one call per sound event, not per tick
 func play_dry(at: Vector3, weapon_id: StringName = &"") -> void:
 	var now := Time.get_ticks_msec()
 	if not sounds or not is_inside_tree() or now - _last_dry_msec < DRY_GAP_MSEC:
@@ -131,6 +132,7 @@ func play_dry(at: Vector3, weapon_id: StringName = &"") -> void:
 
 
 ## A weapon coming up in the hands; a grenade ([param thrown]) is heard as its pin coming out.
+# hot-script: one call per sound event, not per tick
 func play_equip(at: Vector3, thrown: bool = false, weapon_id: StringName = &"") -> void:
 	if not is_inside_tree():
 		return
@@ -147,6 +149,7 @@ func play_equip(at: Vector3, thrown: bool = false, weapon_id: StringName = &"") 
 
 ## One shell going into a tube magazine: a per-round reload plays this once per round. [param weapon_id]'s own shell
 ## recording (shotgun shell_load) when it has one.
+# hot-script: one call per sound event, not per tick
 func play_reload_shell(at: Vector3, weapon_id: StringName = &"") -> void:
 	if not is_inside_tree():
 		return
