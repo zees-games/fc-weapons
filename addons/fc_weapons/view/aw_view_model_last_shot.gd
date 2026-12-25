@@ -37,13 +37,23 @@ func _settle_last_shot(live: bool) -> void:
 		var own := _own_magazine()
 		if own != null:
 			if empty and live:
-				part_thrown.emit(own, row.get("velocity", THROW), row.get("spin", THROW_SPIN))
+				_throw_magazine(own, row)
 			own.visible = not empty
 			_mag_gone = empty
 	_bolt_hold = 1.0 if empty and row.get("hold_open", false) else 0.0
 	_set_bolt(_bolt_hold)
 	if empty and live and row.has("cue"):
 		cycle_cue.emit(StringName(str(row["cue"])), float(row.get("cue_db", 0.0)))
+
+
+## The listener copies [param own] as it is drawn now: without its rounds, which the gun has fired.
+func _throw_magazine(own: Node3D, row: Dictionary) -> void:
+	var rounds := own.find_child(str(row["rounds"]), true, false) as Node3D if row.has("rounds") else null
+	if rounds != null:
+		rounds.visible = false
+	part_thrown.emit(own, row.get("velocity", THROW), row.get("spin", THROW_SPIN))
+	if rounds != null:
+		rounds.visible = true
 
 
 ## Leaves the gun in hand whole before another is drawn: a kept gun comes back as it was put away.
@@ -55,6 +65,11 @@ func _forget_last_shot() -> void:
 	_shot_rounds = -1
 	_mag_gone = false
 	_bolt_hold = 0.0
+
+
+func _clear_models() -> void:
+	_forget_last_shot()
+	super()
 
 
 func on_reload_begin(left: int, magazine: int, start_share: float = 0.0, seconds: float = 0.0) -> void:

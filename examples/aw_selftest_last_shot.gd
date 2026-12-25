@@ -10,6 +10,7 @@ const Role := &"carbine"
 
 var suite: Node
 var _thrown := 0
+var _thrown_empty := false
 var _heard: Array[StringName] = []
 
 
@@ -25,8 +26,10 @@ func run() -> void:
 	suite._end()
 
 
-func _count_part(_part: Node3D, _velocity: Vector3, _spin: Vector3) -> void:
+func _count_part(part: Node3D, _velocity: Vector3, _spin: Vector3) -> void:
 	_thrown += 1
+	var rounds := part.find_child("rounds", true, false) as Node3D
+	_thrown_empty = rounds != null and not rounds.visible
 
 
 func _hear(cue: StringName, _db: float) -> void:
@@ -52,7 +55,7 @@ func _run_gun(native: bool) -> void:
 	suite.add_child(view)
 	view.part_thrown.connect(_count_part)
 	view.cycle_cue.connect(_hear)
-	var art := _art({"eject": true, "hold_open": true, "cue": "last_shot"})
+	var art := _art({"eject": true, "hold_open": true, "cue": "last_shot", "rounds": "rounds"})
 	view.equip(art)
 	var mag := view.weapon_node().find_child(String(art.hide_during_reload), true, false) as Node3D
 	var bolt := view.weapon_node().find_child(String(art.bolt_node), true, false) as Node3D
@@ -61,6 +64,9 @@ func _run_gun(native: bool) -> void:
 		view.free()
 		AwViewModel.cycle_native_enabled = was
 		return
+	var rounds := Node3D.new()
+	rounds.name = "rounds"
+	mag.add_child(rounds)
 	var home := bolt.position
 	view.on_reload(0.0, 0.0, 2)
 	view.on_reload(0.0, 0.0, 1)
@@ -69,6 +75,7 @@ func _run_gun(native: bool) -> void:
 	_step(view, 60)
 	var open := bolt.position.distance_to(home)
 	suite._check("%s: the last round throws the magazine once, with its cue" % how, _thrown == 1 and not mag.visible and _heard.count(&"last_shot") == 1)
+	suite._check("%s: it is thrown without its rounds, which the next one has" % how, _thrown_empty and rounds.visible)
 	suite._check("%s: the bolt stays open (%.3f of %.3f m)" % [how, open, art.bolt_travel], is_equal_approx(open, art.bolt_travel))
 	view.on_reload_begin(0, 8, 0.0, 2.0)
 	var shut_early := false

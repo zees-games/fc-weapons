@@ -5,8 +5,7 @@ extends "aw_selftest_sight.gd"
 
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
-const Highest := preload("aw_selftest_highest.gd")
-const CHECKS := 1741
+const CHECKS := 1743
 ## On top of CHECKS, the ones that need gs-sim's GSSimWorldSettled (a held gun at rest); CI has no gs-sim.
 const SETTLED_CHECKS := 3
 ## And the ones that need its GSSimGunWall.
@@ -308,7 +307,7 @@ func _models() -> void:
 		var rear_top := _rear_top(node, Transform3D.IDENTITY, float(row["muzzle"]), -INF, Vector3.ZERO)
 		# It has shipped baked back to front: its tallest point is the post over the barrel port.
 		if role == &"beamer":
-			var post := Highest.vertex(node)
+			var post := preload("aw_selftest_highest.gd").vertex(node)
 			_check("beamer: the front post stands ahead of the grip, not behind it (z %.3f)" % post.z, post.z < -0.3)
 		var mark := node.find_child("sight_rear", true, false) as Node3D
 		if mark != null:
