@@ -200,6 +200,61 @@ func _rest_support() -> void:
 		_follow_person()
 
 
+## How far a third-person attachment's seat tone is mixed back toward the guns' grey: the tone was made for the first
+## person's finish, and without that finish a fitted part read as a flat black hole beside the gun.
+const ATTACHMENT_LIFT := 0.5
+
+
+func set_fitting(fitting: GSWeaponFitting) -> void:
+	super(fitting)
+	if _weapon == null or _art == null:
+		return
+	_lift_attachments()
+	# A fitted foregrip takes the support hand; without one it goes back to the gun's own point.
+	var grip := _foregrip_point()
+	var at := grip if grip.is_finite() else _support_point_for(_art)
+	if at != _support_local:
+		_support_local = at
+		_place_fore_end()
+		_support_changed()
+
+
+## The middle of the fitted underbarrel grip in the holder's space; INF with none.
+func _foregrip_point() -> Vector3:
+	var socket := _weapon.find_child("socket_underbarrel", true, false)
+	if socket == null or _fitting == null or not _fitting.mounts().has(&"underbarrel"):
+		return Vector3.INF
+	var box := AABB()
+	var seeded := false
+	for mi: MeshInstance3D in socket.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or mi.is_queued_for_deletion():
+			continue
+		var to_holder := mi.transform
+		var walk := mi.get_parent()
+		while walk != null and walk != _holder:
+			if walk is Node3D:
+				to_holder = (walk as Node3D).transform * to_holder
+			walk = walk.get_parent()
+		var part := to_holder * mi.mesh.get_aabb()
+		box = part if not seeded else box.merge(part)
+		seeded = true
+	return box.get_center() if seeded else Vector3.INF
+
+
+func _lift_attachments() -> void:
+	for socket: Node in _weapon.find_children("socket_*", "Node3D", true, false):
+		for mi: MeshInstance3D in socket.find_children("*", "MeshInstance3D", true, false):
+			if mi.mesh == null:
+				continue
+			for surface in mi.mesh.get_surface_count():
+				var toned := mi.get_surface_override_material(surface) as BaseMaterial3D
+				if toned == null or not toned.has_meta(&"src"):
+					continue
+				var lifted := _matte_of(toned, 0.2, 0.6, 0.3, Color(0, 0, 0, 0), ATTACHMENT_LIFT)
+				if lifted != null:
+					mi.set_surface_override_material(surface, lifted)
+
+
 ## After a build: the art's support hand is looked up again, and told at once by a gun with no frame of its own.
 func _support_changed() -> void:
 	_two_known = false

@@ -4,6 +4,7 @@ extends Node3D
 ## (PALM_SEAT of the way from the wrist to the middle knuckle) ends within REACH of the gun's support grip point, the point the figure was told to reach.
 ## Run: godot --headless --path . res://examples/aw_selftest_tp_support.tscn
 
+const CarryClass := preload("res://addons/fc_weapons/view/aw_carry_class.gd")
 const STEP := 1.0 / 60.0
 const REACH := 0.06
 const CHOKE := 0.25
@@ -26,6 +27,11 @@ var _failures := 0
 var _palm_gap := 0.0
 ## The last measure's right (grip) palm to the nearest drawn triangle of the gun.
 var _grip_gap := 0.0
+## How far under the gun's highest point the last measure's left palm was.
+var _under_top := 0.0
+## The minigun's top handle is its highest point and the chibi hand stands well above its own palm: a palm nearer the
+## top than this (0.20 m did) puts the fingers over the handle.
+const UNDER_HANDLE := 0.22
 ## The share of the last measure's gun surface the drawn avatar leaves in sight, over its two sides and from above.
 var _shown := 0.0
 ## A sidearm must show this much of itself past the hand: the derringer at its model's size sat inside the fist,
@@ -37,6 +43,7 @@ const LOOK := 0.3
 
 func _ready() -> void:
 	print("fc-weapons third-person support-hand self-test")
+	AwAttachmentPack.register_art()
 	AwWeaponPose.breathing = false
 	var ids: Array = AwWeaponArt.WEAPONS.keys()
 	ids.sort()
@@ -52,6 +59,8 @@ func _ready() -> void:
 				off_gun[id] = snappedf(_palm_gap, 0.001)
 			if GRIPPED.has(id) and _grip_gap > ON_GUN:
 				off_grip[id] = snappedf(_grip_gap, 0.001)
+		if id == &"minigun":
+			_check("minigun: the left palm is under the top handle (%.3f m below the gun's top)" % _under_top, _under_top >= UNDER_HANDLE)
 		if id == &"derringer" or id == &"pistol" or id == &"revolver":
 			_check("%s: %.0f%% of the gun or more is in sight past the avatar (%.0f%%)" % [id, SHOWN * 100.0, _shown * 100.0], _shown >= SHOWN)
 		if TWO_HANDED.has(id):
@@ -74,8 +83,17 @@ func _ready() -> void:
 		_check("%s: the right palm is within %.1f cm of its mesh (%.1f cm)" % [id, IN_HAND * 100.0, got.x * 100.0], got.x <= IN_HAND)
 		if got.y >= 0.0:
 			_check("%s: its grip point is within %.1f cm of the right palm (%.1f cm)" % [id, IN_HAND * 100.0, got.y * 100.0], got.y <= IN_HAND)
+	for id: StringName in ids:
+		var art := AwWeaponVisual.make(id)
+		AwArtDress.apply(art, AwWeaponArt.row_of(id))
+		var kind: Variant = CarryClass.of(art)
+		if kind == &"sniper" or kind == &"launcher":
+			for optic: StringName in ([&"", &"scope_6x", &"prism_3x"] if kind == &"sniper" else [&""]):
+				var hits: int = await _face_hits(id, optic)
+				_check("%s %s: neither the gun nor its sight goes through the avatar's head (%d crossing edges)" % [id, optic, hits], hits == 0)
 	_check("some weapons were measured (%d)" % seen, seen > 10)
 	print("")
+	await _check_fittings()
 	print("%d checks, %d failed" % [_checks, _failures])
 	print("RESULT: %s" % ("PASS" if _failures == 0 else "FAIL"))
 	get_tree().quit(0 if _failures == 0 else 1)
@@ -118,6 +136,10 @@ func _measure(id: StringName) -> Vector2:
 			result = Vector2(at.distance_to(fig.support_point), fig.support_point.distance_to(held._support_world()))
 			var tris := _triangles(held._weapon)
 			_palm_gap = _gap(tris, at)
+			var top := -INF
+			for p: Vector3 in tris:
+				top = maxf(top, p.y)
+			_under_top = top - at.y
 			_grip_gap = _gap(tris, _palm(sk, "Middle1.R"))
 			_shown = _seen(tris, _drawn(fig, tris), held._weapon.global_transform.basis)
 	fig.free()
@@ -153,6 +175,118 @@ func _measure_loose(id: StringName) -> Vector2:
 	return result
 
 
+## How many edges of the gun go through the avatar's head, and of the head through the gun, after holding [param id] as
+## the game dresses it; [param style] stands in for the class's stock carry (to try numbers).
+func _face_hits(id: StringName, optic: StringName = &"", style: GSHumanoidCarry = null) -> int:
+	var art := AwWeaponVisual.make(id)
+	AwArtDress.apply(art, AwWeaponArt.row_of(id))
+	var fig := GSHumanoidFigure.new()
+	add_child(fig)
+	fig.build(GSHumanoidLook.stock(1), 1.8)
+	fig.set_hold(GSHumanoidFigure.Hold.GUN)
+	if style != null:
+		fig.carry.class_styles[style.id] = style
+	var held := AwWorldModel.new()
+	held._own_tick = true
+	held.attach_to(fig)
+	held.equip(art)
+	held.set_ticking(false)
+	held.set_process(false)
+	for _i in FRAMES:
+		held.advance(STEP)
+		fig.animate(0.0, STEP)
+		await get_tree().process_frame
+	if optic != &"":
+		var fit := GSWeaponFitting.make(id)
+		fit.fit(&"optic", optic)
+		held.set_fitting(fit)
+		for _i in 4:
+			held.advance(STEP)
+			fig.animate(0.0, STEP)
+			await get_tree().process_frame
+	var gun := _triangles(held._weapon)
+	var head := _head(fig)
+	assert(not head.is_empty(), "the avatar has no head triangles")
+	var hits := _crossings(gun, head) + _crossings(head, gun) if not head.is_empty() else -1
+	fig.free()
+	return hits
+
+
+## [param id] held with [param attachment] on [param mount].
+func _fitted(id: StringName, mount: StringName, attachment: StringName) -> Array:
+	var art := AwWeaponVisual.make(id)
+	AwArtDress.apply(art, AwWeaponArt.row_of(id))
+	var fig := GSHumanoidFigure.new()
+	add_child(fig)
+	fig.build(GSHumanoidLook.stock(1), 1.8)
+	fig.set_hold(GSHumanoidFigure.Hold.GUN)
+	var held := AwWorldModel.new()
+	held._own_tick = true
+	held.attach_to(fig)
+	held.equip(art)
+	held.set_ticking(false)
+	held.set_process(false)
+	var fit := GSWeaponFitting.make(id)
+	fit.fit(mount, attachment)
+	held.set_fitting(fit)
+	for _i in FRAMES:
+		held.advance(STEP)
+		fig.animate(0.0, STEP)
+		await get_tree().process_frame
+	return [fig, held]
+
+
+func _check_fittings() -> void:
+	var made: Array = await _fitted(&"rifle", &"underbarrel", &"vertical_grip")
+	var fig: GSHumanoidFigure = made[0]
+	var held: AwWorldModel = made[1]
+	var part := _triangles(held._weapon.find_child("socket_underbarrel", true, false))
+	var gap := _gap(part, _palm(fig.skeleton(), "Middle1.L"))
+	_check("rifle: the left hand is on the fitted foregrip (%.3f m off)" % gap, gap <= REACH)
+	var own := held._support_local
+	held.set_fitting(GSWeaponFitting.make(&"rifle"))
+	_check("rifle: without the foregrip the support point goes back to the gun's own", held._support_local != own)
+	var lifted := 0
+	var flat := 0
+	held.set_fitting(_fitting_of(&"rifle", &"optic", &"prism_3x"))
+	for mi: MeshInstance3D in held._weapon.find_child("socket_optic", true, false).find_children("*", "MeshInstance3D", true, false):
+		for surface in mi.mesh.get_surface_count():
+			var drawn := mi.get_surface_override_material(surface) as BaseMaterial3D
+			if drawn != null and drawn.has_meta(&"src"):
+				if drawn.detail_enabled:
+					lifted += 1
+				else:
+					flat += 1
+	_check("rifle: a fitted sight is lifted off the seat tone, not flat black (%d surfaces lifted, %d flat)" % [lifted, flat], lifted > 0 and flat == 0)
+	fig.free()
+
+
+static func _fitting_of(id: StringName, mount: StringName, attachment: StringName) -> GSWeaponFitting:
+	var fit := GSWeaponFitting.make(id)
+	fit.fit(mount, attachment)
+	return fit
+
+
+## The drawn triangles skinned wholly to the head bone and what hangs from it.
+static func _head(fig: GSHumanoidFigure) -> PackedVector3Array:
+	var sk := fig.skeleton()
+	var head := sk.find_bone("Head")
+	var all := _drawn(fig, PackedVector3Array([sk.global_transform * sk.get_bone_global_pose(head).origin]), head)
+	return all
+
+
+## How many edges of [param a]'s triangles pass through a triangle of [param b].
+static func _crossings(a: PackedVector3Array, b: PackedVector3Array) -> int:
+	var tree := TriangleMesh.new()
+	tree.create_from_faces(b)
+	var hits := 0
+	for i in range(0, a.size(), 3):
+		for k in 3:
+			if not tree.intersect_segment(a[i + k], a[i + (k + 1) % 3]).is_empty():
+				hits += 1
+	return hits
+
+
 ## Where [param bone]'s hand holds: the figure seats the palm, not the wrist, on a grip point (gs-player-char API 108:
 ## PALM_SEAT of the way from the wrist to the middle knuckle).
 static func _palm(sk: Skeleton3D, bone: String) -> Vector3:
@@ -173,12 +307,12 @@ static func _triangles(weapon: Node3D) -> PackedVector3Array:
 
 
 ## The avatar's skinned triangles, as posed, that come near enough [param gun] to stand in front of it.
-static func _drawn(fig: GSHumanoidFigure, gun: PackedVector3Array) -> PackedVector3Array:
+static func _drawn(fig: GSHumanoidFigure, gun: PackedVector3Array, under: int = -1) -> PackedVector3Array:
 	var sk := fig.skeleton()
 	var near := AABB(gun[0], Vector3.ZERO)
 	for p: Vector3 in gun:
 		near = near.expand(p)
-	near = near.grow(LOOK)
+	near = near.grow(LOOK if under < 0 else 10.0)
 	var out := PackedVector3Array()
 	for mi: MeshInstance3D in fig.find_children("*", "MeshInstance3D", true, false):
 		if mi.skin == null or not mi.is_visible_in_tree():
@@ -191,6 +325,9 @@ static func _drawn(fig: GSHumanoidFigure, gun: PackedVector3Array) -> PackedVect
 			var per := bones.size() / maxi(verts.size(), 1)
 			var posed := PackedVector3Array()
 			posed.resize(verts.size())
+			var inside := PackedByteArray()
+			inside.resize(verts.size())
+			inside.fill(1)
 			for v in verts.size():
 				var sum := Vector3.ZERO
 				for k in per:
@@ -201,6 +338,11 @@ static func _drawn(fig: GSHumanoidFigure, gun: PackedVector3Array) -> PackedVect
 					var bone := mi.skin.get_bind_bone(bind)
 					if bone < 0:
 						bone = sk.find_bone(mi.skin.get_bind_name(bind))
+					if under >= 0 and weight > 0.5:
+						var up := bone
+						while up >= 0 and up != under:
+							up = sk.get_bone_parent(up)
+						inside[v] = 2 if up == under else 1
 					sum += weight * (sk.get_bone_global_pose(bone) * mi.skin.get_bind_pose(bind) * verts[v])
 				posed[v] = sk.global_transform * sum
 			var order: PackedInt32Array = data[Mesh.ARRAY_INDEX] if data[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(verts.size()))
@@ -208,6 +350,8 @@ static func _drawn(fig: GSHumanoidFigure, gun: PackedVector3Array) -> PackedVect
 				var a := posed[order[i]]
 				var b := posed[order[i + 1]]
 				var c := posed[order[i + 2]]
+				if under >= 0 and (inside[order[i]] != 2 or inside[order[i + 1]] != 2 or inside[order[i + 2]] != 2):
+					continue
 				if near.intersects(AABB(a, Vector3.ZERO).expand(b).expand(c).grow(0.001)):
 					out.append_array([a, b, c])
 	return out
