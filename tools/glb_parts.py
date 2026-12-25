@@ -257,7 +257,7 @@ class Parts:
 # name: (linear base colour, metallic, roughness)
 MATERIALS = {
     'part_steel': ([0.30, 0.30, 0.31], 1.0, 0.38),
-    'part_blued': ([0.075, 0.08, 0.09], 1.0, 0.42),
+    'part_blued': ([0.05, 0.05, 0.05], 0.3, 0.6),     # untextured: neutral and barely metal, or it mirrors the sky as a flat blue slab
     'part_black': ([0.03, 0.03, 0.032], 0.0, 0.55),
     'part_brass': ([0.62, 0.40, 0.14], 1.0, 0.30),
     'part_olive': ([0.07, 0.085, 0.045], 0.0, 0.6),

@@ -6,7 +6,7 @@ extends "aw_selftest_sight.gd"
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
 const Highest := preload("aw_selftest_highest.gd")
-const CHECKS := 1660
+const CHECKS := 1661
 ## On top of CHECKS, the ones that need gs-sim's GSSimWorldSettled (a held gun at rest); CI has no gs-sim.
 const SETTLED_CHECKS := 3
 ## And the ones that need its GSSimGunWall.
@@ -286,6 +286,7 @@ func _models() -> void:
 	_begin("models")
 	var all := AwWeaponArt.weapon_rows("")
 	var long_tall: Dictionary[StringName, float] = {}
+	var mirrors: Array[String] = []
 
 	for role: StringName in all:
 		var row: Dictionary = all[role]
@@ -298,6 +299,7 @@ func _models() -> void:
 			continue
 
 		var node := scene.instantiate() as Node3D
+		_sky_mirrors(node, str(role), mirrors)
 		var box := _aabb(node, Transform3D.IDENTITY)
 		var rear_top := _rear_top(node, Transform3D.IDENTITY, float(row["muzzle"]), -INF, Vector3.ZERO)
 		# It has shipped baked back to front: its tallest point is the post over the barrel port.
@@ -324,7 +326,23 @@ func _models() -> void:
 	for verdict: Array in HipTall.verdicts(long_tall):
 		_check(verdict[0], verdict[1])
 
+	_check("no untextured added part is metal enough to show as a flat blue sky slab %s" % [mirrors], mirrors.is_empty())
 	_end()
+
+
+## An added part has no texture to break a reflection up: a cool, metallic one draws as flat sky blue.
+func _sky_mirrors(node: Node, role: String, out: Array[String]) -> void:
+	var instance := node as MeshInstance3D
+	if instance != null and instance.mesh != null:
+		for i in instance.mesh.get_surface_count():
+			var material := instance.mesh.surface_get_material(i) as BaseMaterial3D
+			if material == null or material.albedo_texture != null or not material.resource_name.begins_with("part_"):
+				continue
+			var colour := material.albedo_color
+			if material.metallic > 0.5 and colour.b >= colour.r:
+				out.append("%s %s" % [role, material.resource_name])
+	for child in node.get_children():
+		_sky_mirrors(child, role, out)
 
 
 ## groups.json: every non-core weapon's model sits in its own group and a core weapon's in none.
