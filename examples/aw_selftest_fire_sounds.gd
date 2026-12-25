@@ -41,7 +41,27 @@ func run() -> void:
 	suite._check("every layer loads and is not near-empty %s" % [short], short.is_empty())
 	suite._check("no two guns share a fire sample %s" % [shared], shared.is_empty())
 	suite._end()
+	_other_pack()
 	_audit()
+
+
+## A gun another pack registers plays its own layers, and takes none of this pack's attachments.
+func _other_pack() -> void:
+	suite._begin("a gun of another pack")
+	suite._check("an unknown gun has no shot of its own", not AwShotLayers.has_gun_sound(&"suite_other_gun"))
+	AwShotLayers.PackGuns.add(&"suite_other_gun", AwShotLayers.GUN_SOUNDS + "battle_rifle", &"battle")
+	suite._check("a registered gun has one", AwShotLayers.has_gun_sound(&"suite_other_gun"))
+	var shot := AwShotLayers.gun_shot(&"suite_other_gun")  # null without gs-audio
+	suite._check("its shot carries its own layers", not AwShotLayers.available() or (shot != null
+		and shot.get(&"id") == AwShotLayers.gun_shot_id(&"suite_other_gun") and (shot.get(&"attack") as PackedStringArray).size() == 2))
+	var gun := GSWeaponDef.new()
+	gun.id = &"suite_other_gun"
+	gun.mounts.assign([&"optic", &"muzzle"])
+	suite._check("without the own_parts tag it takes this pack's optics", not AwAttachmentPack.catalogue().choices_for(gun).get(&"optic", []).is_empty())
+	gun.tags.assign([AwAttachmentPack.TAG_OWN_PARTS])
+	suite._check("with it, none", AwAttachmentPack.catalogue().choices_for(gun).values().all(func(ids: Array) -> bool: return ids.is_empty()))
+	AwShotLayers.PackGuns.remove(&"suite_other_gun")
+	suite._end()
 
 
 ## What a player hears and feels from every gun, resolved through the runtime rather than the files: its layered

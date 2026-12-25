@@ -8,6 +8,8 @@ extends RefCounted
 const SOURCE := &"fc_weapons"
 const MODEL_DIR := "res://addons/fc_weapons/assets/attachments/"
 const ITEM_PREFIX := "att_"
+## A gun of another pack that carries this tag takes only the parts made for it, never these.
+const TAG_OWN_PARTS := &"own_parts"
 
 ## id -> {name, mount, scale (def or tuning field -> multiplier), params, excludes, aim, zoom}. `zoom` is the field-of-view
 ## multiplier at full aim (0.33 is a 3x sight); a sidearm takes no magnified optic.
@@ -49,6 +51,7 @@ static func attachments(rocket_rules: AwRocketRules = null) -> Array[GSWeaponAtt
 		if row.has("zoom"):
 			a.params_set[GSWeaponAttachment.PARAM_ZOOM] = row["zoom"]
 		a.excludes_tags.assign(row.get("excludes", []))
+		a.excludes_tags.append(TAG_OWN_PARTS)
 		if id == AwRocketJump.ID:
 			a.scale = {"damage": rules.jump_damage_scale, "splash_damage": rules.jump_damage_scale}
 		out.append(a)
