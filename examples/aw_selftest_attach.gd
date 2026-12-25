@@ -33,6 +33,8 @@ func _prewarm_lists_parts() -> void:
 	var parts := AwAttachmentPack.model_paths()
 	var listed := AwWeaponArtTable.model_paths()
 	_check("a prewarm list names every part a player can fit", not parts.is_empty() and parts.all(func(path: String) -> bool: return listed.has(path)))
+	var models := AwPackSource.attachment_models(AwSpawnProvider)
+	_check("a catalogue-shaped pack lists its attachment models (%d)" % models.size(), not models.is_empty())
 
 
 func _world_holds() -> void:

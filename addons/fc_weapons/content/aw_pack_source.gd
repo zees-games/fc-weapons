@@ -19,10 +19,14 @@ static func unregister(source: StringName) -> void:
 	AwAttachmentArt.remove_models(source)
 
 
-## The model of each of the pack's `attachment_defs()`.
+## The model of each of the pack's `attachment_defs()`: a list, or a [GSWeaponAttachments] catalogue.
 static func attachment_models(provider: Script) -> Array[String]:
 	var out: Array[String] = []
-	for part: GSWeaponAttachment in provider.call(&"attachment_defs"):
+	var defs: Variant = provider.call(&"attachment_defs")
+	if defs is GSWeaponAttachments:
+		var catalogue: GSWeaponAttachments = defs
+		defs = catalogue.ids().map(catalogue.get_attachment)
+	for part: GSWeaponAttachment in defs:
 		if part.model != "":
 			out.append(part.model)
 	return out
