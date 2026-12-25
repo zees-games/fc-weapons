@@ -29,6 +29,12 @@ const HOUSING_MAX := 0.18
 
 ## A row's third-person hold: a launcher level with its rear grip in the hand, a gun without one on the bare grip. The tube's lift
 ## is the game's shoulder carry's, not the row's: a row tipped up stands a launcher without a row nose down in that carry.
+func _prewarm_lists_parts() -> void:
+	var parts := AwAttachmentPack.model_paths()
+	var listed := AwWeaponArtTable.model_paths()
+	_check("a prewarm list names every part a player can fit", not parts.is_empty() and parts.all(func(path: String) -> bool: return listed.has(path)))
+
+
 func _world_holds() -> void:
 	for id: StringName in REAR_GRIPS:
 		var tube := AwWeaponVisual.new()
@@ -89,6 +95,7 @@ func _attachments() -> void:
 	_check("a fitting survives the wire", cat.decode(rifle, cat.encode(rifle, full)).key() == full.key())
 	_check("art for an id the pack does not draw is empty", AwAttachmentArt.of(&"no_such").is_empty() and AwAttachmentArt.of(&"holo").get("zoom", 0.0) == 0.75)
 
+	_prewarm_lists_parts()
 	_world_holds()
 	var art := AwWeaponVisual.new()
 	AwArtDress.apply(art, AwWeaponArt.row_of(&"rifle"))

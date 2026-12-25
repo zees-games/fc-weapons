@@ -10,6 +10,29 @@ extends RefCounted
 static var _sources: Dictionary = {}
 
 
+## name -> Callable() -> Array[String]: the models a pack's attachments draw with, so a prewarm that reads
+## [method AwWeaponArtTable.model_paths] has them cached before a player fits one.
+static var _models: Dictionary = {}
+
+
+static func add_models(name: StringName, paths: Callable) -> void:
+	_models[name] = paths
+
+
+static func remove_models(name: StringName) -> void:
+	_models.erase(name)
+
+
+## Every registered pack's attachment models.
+static func models() -> Array[String]:
+	var out: Array[String] = []
+	for name: StringName in _models:
+		var paths: Callable = _models[name]
+		if paths.is_valid():
+			out.append_array(paths.call())
+	return out
+
+
 static func add_source(name: StringName, source: Callable) -> void:
 	_sources[name] = source
 

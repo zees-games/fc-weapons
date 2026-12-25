@@ -9,11 +9,23 @@ extends RefCounted
 static func register(source: StringName, provider: Script, defs_source: Callable) -> void:
 	AwWeaponCatalogue.add_source(source, defs_source)
 	AwWeaponArtTable.add_source(source, Callable(AwPackSource, &"art_of").bind(provider, defs_source))
+	if provider.has_method(&"attachment_defs"):
+		AwAttachmentArt.add_models(source, Callable(AwPackSource, &"attachment_models").bind(provider))
 
 
 static func unregister(source: StringName) -> void:
 	AwWeaponCatalogue.remove_source(source)
 	AwWeaponArtTable.remove_source(source)
+	AwAttachmentArt.remove_models(source)
+
+
+## The model of each of the pack's `attachment_defs()`.
+static func attachment_models(provider: Script) -> Array[String]:
+	var out: Array[String] = []
+	for part: GSWeaponAttachment in provider.call(&"attachment_defs"):
+		if part.model != "":
+			out.append(part.model)
+	return out
 
 
 ## The pack's art: its `weapon_art()` when it has one, else stand-in art for each of [param defs_source]'s defs.

@@ -80,6 +80,14 @@ static func art_of(id: StringName) -> Dictionary:
 ## Draws the pack's attachments; idempotent.
 static func register_art() -> void:
 	AwAttachmentArt.add_source(SOURCE, Callable(AwAttachmentPack, &"art_of"))
+	AwAttachmentArt.add_models(SOURCE, Callable(AwAttachmentPack, &"model_paths"))
+
+
+static func model_paths() -> Array[String]:
+	var out: Array[String] = []
+	for id: StringName in ROWS:
+		out.append(MODEL_DIR + String(id) + ".tscn")
+	return out
 
 
 ## Whether [param fitting] has a suppressing part on, this pack's or another's (its art entry says `suppressed`): the shot's effects then draw the small suppressed flash.

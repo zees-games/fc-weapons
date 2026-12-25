@@ -483,10 +483,15 @@ static func validate() -> GSResult:
 	return GSResult.success(null)
 
 
-## Every model file the table names, once each, sorted: the weapon, its magazine and its attachments, from this pack and every registered source.
+## Every model file the table names, once each, sorted: the weapon, its magazine and its attachments, from this pack and every registered source, and the parts a player can fit.
 ## This is the one list a game vendors: [method validate_models] checks it [param with_arms] adds the arms models.
 static func model_paths(with_arms: bool = false) -> Array[String]:
-	return Listing.model_paths(all(), with_arms)
+	var out := Listing.model_paths(all(), with_arms)
+	for path in AwAttachmentArt.models():
+		if not out.has(path):
+			out.append(path)
+	out.sort()
+	return out
 
 
 ## Checks that every named model resolves, through [method AwModelCache.resolve] so a game's asset root applies. Loads scenes, so it is not the boot check.
