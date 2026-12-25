@@ -284,6 +284,13 @@ func shell_count() -> int:
 	return _shells.size() + _waiting.size()
 
 
+## A part thrown off a gun (an emptied clip) leaves the port as a case does; see [method _throw_part].
+# hot-script: once per thrown part, a guard over _throw_part
+func play_part(part: Node3D, port: Transform3D, velocity: Vector3, spin: Vector3, size_scale: float = 1.0) -> void:
+	if visuals and eject_shells and max_shells > 0:
+		_throw_part(part, port, velocity, spin, size_scale)
+
+
 ## A spent case leaves [param port] ([method AwViewModel.eject_transform]: +X out of the gun, +Y up). Pooled hand-written arc,
 ## no physics body (the web has no threads to spend); [member max_shells] nodes reused oldest first.
 ## [param size_scale] ([method AwViewModel.eject_scale]) scales case, speed and gravity with a gun drawn over life size.

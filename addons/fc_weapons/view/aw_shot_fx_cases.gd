@@ -3,7 +3,7 @@ extends "aw_shot_fx_rail.gd"
 ## The spent cases in the air, split out of [AwShotFx] for file size. [AwShotFx] throws them; this keeps and flies them.
 
 const PartBounds := preload("aw_hand_reach.gd")
-## Marks a node of [method play_part]: its own mesh, so never kept for the next case.
+## Marks a node of [method AwShotFx.play_part]: its own mesh, so never kept for the next case.
 const PART := &"aw_thrown_part"
 
 ## True when [member _lights] and [member _meshes] are the [AwFxPool]'s, shared by every other shooter.
@@ -80,11 +80,11 @@ func _add_shell(shell: Dictionary) -> void:
 		_native_shells.call(&"push", shell["node"], shell["pos"], shell["vel"], shell["gravity"], shell["spin"], shell["basis"], shell["delay"], shell["drawn"], shell["life_size"])  # perf-lint: allow dynamic_call GSSimShells is made through ClassDB (optional library)
 
 
-## A part thrown off a gun (an emptied clip) flies as a case does and is freed at the end of its life. [param part] is copied
+## [method AwShotFx.play_part]: the part flies as a case does and is freed at the end of its life. [param part] is copied
 ## where it stands; [param port] is the gun's case port (+X out, +Y up), which [param velocity] (metres a second) and the
 ## turn [param spin] (radians a second) are given in; [param size_scale] is the gun's draw scale, as in [method AwShotFx.play_eject].
-func play_part(part: Node3D, port: Transform3D, velocity: Vector3, spin: Vector3, size_scale: float = 1.0) -> void:
-	if not visuals or not eject_shells or max_shells <= 0 or not is_inside_tree() or not is_instance_valid(part) \
+func _throw_part(part: Node3D, port: Transform3D, velocity: Vector3, spin: Vector3, size_scale: float) -> void:
+	if not is_inside_tree() or not is_instance_valid(part) \
 			or not part.is_inside_tree() or _too_far(part.global_position, rules.light_distance):
 		return
 	var middle := PartBounds.bounds_in(part, part).get_center()

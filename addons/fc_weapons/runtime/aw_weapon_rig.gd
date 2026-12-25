@@ -548,17 +548,6 @@ func world_model() -> Node3D:
 	return _world
 
 
-## Whether this rig draws its own shots (flash, tracer, brass, report) from the view model: effects exist and the view model is
-## on screen, or the scope is up. With the view hidden (third person) the carrier's world model draws the shot, else the flash
-## hangs beside the head at first-person size.
-func draws_shots() -> bool:
-	if _fx == null or _view == null:
-		return false
-	if _view.is_visible_in_tree():
-		return true
-	return _view.has_method(&"is_scoped") and _view.is_scoped()  # perf-lint: allow dynamic_call once per shot, as the scope check below
-
-
 ## Where the muzzle is, for an effect. Never for a shot — see
 ## [method AwViewModel.muzzle_transform]. The world model's while the view model is hidden (see [method draws_shots]).
 func muzzle_transform() -> Transform3D:

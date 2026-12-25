@@ -137,6 +137,18 @@ func _reload_sound(stage: StringName, weapon_id: StringName = &"") -> void:
 		_fx.play_reload(stage, at, weapon_id)
 
 
+## Whether this rig draws its own shots (flash, tracer, brass, report) from the view model: effects exist and the view model is
+## on screen, or the scope is up. With the view hidden (third person) the carrier's world model draws the shot, else the flash
+## hangs beside the head at first-person size.
+# hot-script: once per shot, engine visibility only
+func draws_shots() -> bool:
+	if _fx == null or _view == null:
+		return false
+	if _view.is_visible_in_tree():
+		return true
+	return _view.has_method(&"is_scoped") and _view.is_scoped()  # perf-lint: allow dynamic_call once per shot, as the scope check below
+
+
 ## The gun in the hands threw its own magazine (an emptied clip): it flies while this rig draws its shots.
 func _on_part_thrown(part: Node3D, velocity: Vector3, spin: Vector3) -> void:
 	if _replaying or _fx == null or not draws_shots():
