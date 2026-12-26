@@ -46,11 +46,13 @@ var _eject_local: Vector3 = Vector3.INF
 
 
 ## Draws [param fitting]'s attachments on the weapon in hand, and moves the muzzle to the suppressor's end.
+# hot-script: once when the attachments change, not per frame
 func set_fitting(fitting: GSWeaponFitting) -> void:
 	_fitting = fitting.duplicate_fitting() if fitting != null else null
 	if _weapon == null or _art == null:
 		return
 	_dressed = Dress.apply(_weapon, _fitting, _art.model_forward, _dressed)
+	_wake()  # The library's wall probe holds the muzzle, which a suppressor moves.
 	_apply_shadows()
 	_show_scope_housing()
 

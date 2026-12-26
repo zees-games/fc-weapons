@@ -21,6 +21,8 @@ var _idle_by: Object = null
 ## Whether a gun with something to animate gives its frame to GameSpice Sim's `GSSimWorldAwake` (see
 ## aw_world_model_awake.gd). Off, or without the library, the script runs it, with the same result.
 static var native_awake := true
+## Whether the library runs those guns' wall probe too (`set_wall_probe`), so no script runs for one 20 times a second.
+static var native_wall_probe := true
 ## Whether `GSSimWorldAwake` exists, looked up once.
 static var _awake_known := -1
 ## Whether it takes a gun's own reload dip (gs-sim API 36), looked up with it: without, a launcher's reload is the script's.

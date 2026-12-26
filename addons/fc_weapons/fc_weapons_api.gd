@@ -194,7 +194,9 @@ extends RefCounted
 #     "suppressed", "hit" for a landed swing), AwGrenadeSound.set_takes and set_fire_loop. Nothing changes without one.
 # 97: AwWeaponVisual.last_shot (row key), AwViewModel.part_thrown, AwShotFx.play_part: a clip thrown and
 #     the bolt held open on the last round. Additive.
-const LEVEL := 97
+# 98: AwWorldModel.native_wall_probe: a held gun in gs-sim's loops probes for walls there too (`set_wall_probe`) where it can;
+#     a model with a script of its own keeps `_probe_wall`. Additive.
+const LEVEL := 98
 const OLDEST := 56
 
 ## Oldest addons this pack runs on: gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (older than GS_SIM_MIN keeps the spread tick in GDScript).

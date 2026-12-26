@@ -36,9 +36,15 @@ const RECOIL_SHARE := 0.35
 		wall_response = v
 		_wake()
 ## Physics layers the wall probe stops on; the carrier's own body is skipped, and so are other characters.
-@export_flags_3d_physics var wall_mask: int = 0xFFFFFFFF
+@export_flags_3d_physics var wall_mask: int = 0xFFFFFFFF:
+	set(v):
+		wall_mask = v
+		_wake()
 ## Furthest the gun is pulled back, in metres.
-@export_range(0.0, 1.0, 0.01) var wall_max_pull: float = 0.3
+@export_range(0.0, 1.0, 0.01) var wall_max_pull: float = 0.3:
+	set(v):
+		wall_max_pull = v
+		_wake()
 ## Degrees the muzzle drops per metre of pull-back.
 @export_range(0.0, 400.0, 1.0) var wall_tilt_per_m: float = 150.0
 ## Smoothing rate of the response, per second.

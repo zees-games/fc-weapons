@@ -46,13 +46,21 @@ class Runner extends Holder:
 				sprint_shown_changed.emit(v > 0.0)
 
 
+## A game's own model: its probe has to run whatever the library offers.
+class OwnProbe extends AwWorldModel:
+	var probes := 0
+
+	func _probe_wall() -> float:
+		probes += 1
+		return super()
+
+
 func _init(host: Node) -> void:
 	suite = host
 
 
-func _held(own: bool, person: Holder = Holder.new(), id := &"rifle") -> Array:
+func _held(own: bool, person: Holder = Holder.new(), id := &"rifle", held := AwWorldModel.new()) -> Array:
 	suite.add_child(person)
-	var held := AwWorldModel.new()
 	held._own_tick = own
 	person.add_child(held)
 	held.equip(suite._dressed(id))
@@ -144,6 +152,7 @@ func run() -> void:
 	await _run_settled()
 	await _run_awake(&"rifle")
 	await _run_awake(&"quad_launcher")
+	await _run_wall()
 	await _run_idle()
 	await preload("aw_selftest_thinned_reload.gd").new(suite).run()
 	await preload("aw_selftest_thinned_build.gd").new(suite).run()
@@ -340,6 +349,50 @@ func _run_awake(id: StringName) -> void:
 	AwWorldModel.native_awake = was[2]
 	for person in people:
 		person.queue_free()
+	suite._end()
+
+
+## A gun walked into a wall and back: the library's own probe pulls the carry exactly as the script's does, and a model
+## that overrides the probe keeps it.
+func _run_wall() -> void:
+	suite._begin("a held gun's wall probe in the library matches the script's")
+	var native := ClassDB.class_has_method(&"GSSimWorldSettled", &"set_wall_probe") \
+			and ClassDB.class_has_method(&"GSSimWorldAwake", &"set_wall_probe")
+	var was := AwWorldModel.central_tick
+	AwWorldModel.central_tick = true
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(8.0, 8.0, 0.2)
+	shape.shape = box
+	wall.add_child(shape)
+	suite.add_child(wall)
+	wall.global_position = Vector3(300.0, 0.0, -2.0)
+	var scripted := OwnProbe.new()
+	var pairs := [_held(false, Runner.new(), &"rifle", scripted), _held(false, Runner.new())]
+	var gun: AwWorldModel = pairs[1][1]
+	var differ := -1
+	var pulled := 0.0
+	var taken := 0
+	await _frames(3)
+	for frame in range(240):
+		var near := clampf(minf(frame - 40, 200 - frame) / 50.0, 0.0, 1.0)
+		for pair: Array in pairs:
+			(pair[0] as Runner).position = Vector3(300.0, 0.0, -1.5 * near)
+		await suite.get_tree().process_frame
+		await suite.get_tree().process_frame
+		var pulls: Array[float] = [pairs[0][0].carry.wall_pull, pairs[1][0].carry.wall_pull]
+		if differ < 0 and pulls[0] != pulls[1]:
+			differ = frame
+		pulled = maxf(pulled, pulls[1])
+		taken += int((gun._settled_by != null or gun._awake_by != null) and gun._wall_still == INF)
+	suite._check("the pull is the same on all frames (first differs at %d, most %.3f m)" % [differ, pulled], differ < 0 and pulled > 0.05)
+	suite._check("the library probes exactly when it can (%s, %d frames)" % [native, taken], taken > 100 if native else taken == 0)
+	suite._check("a model's own probe still runs (%d times)" % scripted.probes, scripted.probes > 10)
+	AwWorldModel.central_tick = was
+	for pair: Array in pairs:
+		pair[0].queue_free()
+	wall.queue_free()
 	suite._end()
 
 

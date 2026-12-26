@@ -100,11 +100,7 @@ func _cast_wall(space: PhysicsDirectSpaceState3D, from: Vector3, forward: Vector
 	query.from = from
 	query.to = from + forward * (WALL_ARM + length + WALL_MARGIN)
 	query.collision_mask = wall_mask
-	if not _wall_carrier_known:
-		_wall_carrier_known = true
-		var body := _carrier_body()
-		_wall_carrier = (body as CollisionObject3D).get_rid() if body is CollisionObject3D else RID()
-		_wall_exclude_grown = true
+	_know_wall_carrier()
 	if _wall_exclude_grown:
 		_wall_exclude_grown = false
 		_wall_exclude.clear()
@@ -122,6 +118,30 @@ func _cast_wall(space: PhysicsDirectSpaceState3D, from: Vector3, forward: Vector
 			continue
 		return wall_pull(from.distance_to(found["position"]), length, WALL_ARM, WALL_MARGIN, wall_max_pull)
 	return 0.0
+
+
+## Looks the carrier's body up once per tree entry.
+func _know_wall_carrier() -> void:
+	if _wall_carrier_known:
+		return
+	_wall_carrier_known = true
+	var body := _carrier_body()
+	_wall_carrier = (body as CollisionObject3D).get_rid() if body is CollisionObject3D else RID()
+	_wall_exclude_grown = true
+
+
+## Gives [param slot]'s wall probe to the library, which then asks for no script unless a settled gun meets a wall. A
+## model with a script of its own keeps [method _probe_wall], so whatever that script overrides still runs.
+func _open_wall_probe(native: Object, slot: int, person: Object) -> void:
+	if not native_wall_probe or not wall_response or not native.has_method(&"set_wall_probe"):  # perf-lint: allow dynamic_call once as a gun joins a library loop
+		return
+	if not (get_script() as Script).resource_path.ends_with("/aw_world_model.gd"):
+		return
+	_know_wall_carrier()
+	# The library's answers are not seen here, so the script's next probe asks anew.
+	_wall_still = INF
+	native.call(&"set_wall_probe", slot, person if person is Node3D else self, _wall_carrier, wall_mask, wall_max_pull,  # perf-lint: allow dynamic_call optional in the library; once as a gun joins one
+		_muzzle_local())
 
 
 ## The pull-back now, for a suite and a tool.
@@ -527,19 +547,21 @@ func _walk_for_carrier_fx() -> bool:
 	return false
 
 
+## The muzzle in the weapon's own space, a fitted suppressor included. Needs [member _art].
+func _muzzle_local() -> Vector3:
+	var distance := _art.muzzle_distance
+	if distance <= 0.0:
+		distance = AwModelCache.muzzle_distance(_art.model_path, _art.model_forward)
+	distance = maxf(distance, float(_dressed.get("reach", 0.0)))  # perf-lint: allow dynamic_call Dictionary.get (the fitted optic's row)
+	return _art.model_forward.normalized() * distance + _art.muzzle_offset
+
+
 ## Where this weapon's muzzle is in the world, for an effect a watcher can see.
 func muzzle_transform() -> Transform3D:
 	if _weapon == null or _art == null:
 		return global_transform
 
-	var distance := _art.muzzle_distance
-
-	if distance <= 0.0:
-		distance = AwModelCache.muzzle_distance(_art.model_path, _art.model_forward)
-
-	distance = maxf(distance, float(_dressed.get("reach", 0.0)))  # perf-lint: allow dynamic_call Dictionary.get (the fitted optic's row)
-
-	var at: Vector3 = _weapon.global_transform * (_art.model_forward.normalized() * distance + _art.muzzle_offset)
+	var at: Vector3 = _weapon.global_transform * _muzzle_local()
 	# Looks down the barrel, unscaled: the weapon's own basis is its model's (the art's forward is rarely -Z and the fit scales it), and a flash given that
 	# basis was drawn at the gun's scale and turned across the barrel (FC avatar judge: "flash sideways and tiny").
 	var forward := muzzle_direction()
@@ -671,6 +693,7 @@ func _open_settled(native: Object) -> int:
 func _open_arm(native: Object, slot: int, person: Object, two: bool) -> void:
 	if two and _arm_reach(person) > 0.0:
 		native.call(&"set_arm", slot, _arm_skeleton, _arm_bones[0], _arm_rest)  # perf-lint: allow dynamic_call the library's classes are optional (ClassDB); once as a gun joins one
+	_open_wall_probe(native, slot, person)
 	if not person.is_connected(&"sprint_shown_changed", _on_person_sprint):
 		person.connect(&"sprint_shown_changed", _on_person_sprint)
 
