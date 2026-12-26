@@ -44,6 +44,7 @@ func run() -> void:
 		return
 	suite._begin(SECTION)
 	var was := AwWeaponRig.native_show
+	AwPackSource.register(&"aw_show_native", AwSpawnProvider, Callable(AwSpawnProvider, &"weapon_defs"))
 	var cat := GSWeaponCatalogue.new()
 	for def: GSWeaponDef in AwWeaponPack.weapons(AwWeaponDamage.table(), AwSpawnProvider.id_prefix):
 		cat.add(def)
@@ -63,12 +64,16 @@ func run() -> void:
 		suite.add_child(rig)
 		suite._check("rig %d sets up" % i, rig.setup().ok)
 		rig._view = view
-		rig.give_everything()
+		# The catalogue's own ids: they carry the pack's prefix, which give_everything's do not.
+		for id: StringName in cat.ids():
+			var _given := rig.give(id)
 		rigs.append(rig)
 	var apart := ""
 	var slots := rigs[0].arsenal.slots()
+	suite._check("both rigs carry the same weapons (%d slots)" % slots.size(),
+		slots.size() >= 3 and slots == rigs[1].arsenal.slots())
 	var seen: Dictionary[String, bool] = {}
-	for tick: int in TICKS:
+	for tick: int in TICKS if not slots.is_empty() else 0:
 		var cmd := GSWeaponCommand.new()
 		cmd.slot = slots[(tick / 300) % slots.size()] if tick % 300 < 2 else 0
 		if tick % 300 > 120 and tick % 300 < 180 and tick % 12 < 3:
@@ -95,4 +100,5 @@ func run() -> void:
 		rig._view = null
 		rig.queue_free()
 	camera.queue_free()
+	AwPackSource.unregister(&"aw_show_native")
 	suite._end()
