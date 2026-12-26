@@ -5,11 +5,14 @@ extends "aw_selftest_sight.gd"
 
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
-const CHECKS := 1757
+const CHECKS := 1758
 ## And the ones that need a class of gs-sim's.
 const NATIVE_CHECKS: Dictionary[StringName, int] = {&"GSSimWorldSettled": 3, &"GSSimGunWall": 3, &"GSSimWeaponPose": 5,
 	&"GSSimReloadSequence": 4, &"GSSimViewHands": 5, &"GSSimWeaponCycle": 6, &"GSSimWeaponShow": 5,
 	&"GSSimViewLights": 2}
+## Texture tiers following the setting, which need a gs-fx with GSFxTextureTiers.
+const TIER_CHECKS := 4
+const TextureTiers := preload("res://addons/fc_weapons/art/aw_texture_tiers.gd")
 
 ## The knife's hold and the sleeve's cloth: how the arm looks, not where it points.
 func _arm_look() -> void:
@@ -38,6 +41,10 @@ func _load_checks() -> void:
 	_download_groups()
 	_no_uid_loads()
 	_import_markers()
+	var tier_checks := preload("aw_selftest_texture_tiers.gd").new(self)
+	tier_checks.run_files()
+	if TextureTiers.module() != null:
+		tier_checks.run_follow()
 	preload("aw_selftest_spans.gd").new(self).run()
 	_provider()
 	_sound_classes()
@@ -748,6 +755,7 @@ func _finish() -> void:
 	var expected := CHECKS
 	for native: StringName in NATIVE_CHECKS:
 		expected += NATIVE_CHECKS[native] if ClassDB.class_exists(native) else 0
+	expected += TIER_CHECKS if TextureTiers.module() != null else 0
 	var passed := _failures == 0 and _entered == _finished and _checks == expected
 	if _checks != expected:
 		print("!! %d checks ran, %d expected. A section aborted part-way." % [_checks, expected])

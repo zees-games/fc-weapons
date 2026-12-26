@@ -5,6 +5,7 @@ extends RefCounted
 ## Measuring finds the muzzle: hand-authored offsets drift from the model (`blaster-e` has its origin at the stock).
 ## A dedicated server keeps the models warm too; headless, textures are shrunk on load ([member shrink_textures_headless]).
 
+const TextureTiers := preload("res://addons/fc_weapons/art/aw_texture_tiers.gd")
 const CHANNEL := "aw.models"
 
 ## Path -> PackedScene.
@@ -147,6 +148,10 @@ static func _keep(path: String, packed: PackedScene) -> void:
 	_scenes[path] = packed
 	if shrink_textures_headless and DisplayServer.get_name() == "headless":
 		_shrink(packed, path)
+	elif TextureTiers.module() != null:
+		var model := packed.instantiate()
+		TextureTiers.follow(model)
+		model.free()
 
 
 ## model path -> resolved path, for each read [method request] began and [method reading] has not yet collected.

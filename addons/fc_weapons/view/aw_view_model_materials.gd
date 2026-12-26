@@ -4,6 +4,7 @@ extends "aw_view_model_wall_native.gd"
 ## View-layer materials of AwViewModel, split out for file size.
 
 ## How far past the usual distance a view model keeps its full mesh (GeometryInstance3D.lod_bias, 1 = the engine's choice).
+const TextureTiers := preload("res://addons/fc_weapons/art/aw_texture_tiers.gd")
 const VIEW_LOD_BIAS := 128.0
 const DressUndo := preload("aw_attachment_dress.gd")
 
@@ -170,6 +171,7 @@ func _view_material(source: Material) -> Material:
 			AwWeaponFinish.detail(base, finish_detail, finish_detail_scale)
 		AwWeaponFinish.tint(base, tint)
 		AwWeaponFinish.paint_regions(base, regions)
+		TextureTiers.register(base)
 		if _reveal and base.next_pass == null:
 			_add_reveal_pass(base)
 	_view_materials[key] = material
