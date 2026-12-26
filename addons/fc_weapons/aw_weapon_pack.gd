@@ -4,6 +4,7 @@ extends RefCounted
 ## Fatal Contact's whole gun set as [GSWeaponDef]s: this pack's own numbers, built from gs-weapon alone, so a host needs no other weapon pack.
 ## Durations are ticks at [constant TICK_RATE]; every number can be overridden per weapon in `cfg/addons/fc_weapons/weapon/<id>.yml`.
 
+const Ballistics := preload("content/aw_ballistics.gd")
 const TICK_RATE := 64
 const ADDON := "fc_weapons"
 
@@ -137,6 +138,8 @@ static func weapons(types: Dictionary = {}, prefix: String = "", profiled: bool 
 			def.params[&"ads"] = wall
 		var art: Dictionary = AwWeaponArt.WEAPONS.get(id, {})
 		def.mounts.assign(AwAttachmentSockets.mounts_of(str(art.get("model", ""))))
+		# Before the profiles, so a cfg row's own figure wins.
+		Ballistics.apply(def)
 		out.append(def)
 
 	if profiled:

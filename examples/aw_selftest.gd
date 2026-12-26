@@ -5,7 +5,7 @@ extends "aw_selftest_sight.gd"
 
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
-const CHECKS := 1758
+const CHECKS := 1766
 ## And the ones that need a class of gs-sim's.
 const NATIVE_CHECKS: Dictionary[StringName, int] = {&"GSSimWorldSettled": 3, &"GSSimGunWall": 3, &"GSSimWeaponPose": 5,
 	&"GSSimReloadSequence": 4, &"GSSimViewHands": 5, &"GSSimWeaponCycle": 6, &"GSSimWeaponShow": 5,
@@ -42,6 +42,7 @@ func _load_checks() -> void:
 	TierChecks.new(self).run()
 	preload("aw_selftest_spans.gd").new(self).run()
 	_provider()
+	preload("aw_selftest_ballistics.gd").new(self).run()
 	_sound_classes()
 	_sound_coverage()
 

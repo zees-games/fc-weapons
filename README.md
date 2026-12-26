@@ -90,6 +90,8 @@ Models for ammo boxes, extra grenades and rounds also ship, for a game's pickups
 
 Every stat of every weapon is tunable in `cfg/addons/fc_weapons/weapon/<id>.yml` (through gs-weapon's `GSWeaponProfiles`). Nothing is fixed in code: set a value in the file to change it.
 
+Bullet flight (`muzzle_velocity`, drag, drop, falloff, penetration, tracers) comes from `content/aw_ballistics.gd`, for this pack's guns and any other registered pack's. It applies only with `sv_ballistics_enabled` on; the rail rifle stays instant.
+
 | Setting | What it does |
 | --- | --- |
 | `fire_modes` | Fire modes of a weapon. The first entry is the starting mode. Automatic guns also fire semi. SMGs, carbines and rifles also burst. |

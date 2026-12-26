@@ -59,6 +59,7 @@ static func weapons(types: Dictionary = {}) -> Array[GSWeaponDef]:
 				continue
 
 			taken[def.id] = true
+			AwWeaponPack.Ballistics.apply(def)
 			out.append(def)
 
 	return out
