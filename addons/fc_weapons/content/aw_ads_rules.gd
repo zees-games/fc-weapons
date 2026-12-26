@@ -217,6 +217,15 @@ func value_for(id: StringName, key: String) -> Variant:
 	return v
 
 
+## What a view model built for [param id] depends on here, for its key: every value as [param id] reads it. Other weapons' rows
+## and the caches are left out: with them in it, reading any weapon's value made every kept build stale.
+func build_key(id: StringName) -> String:
+	var parts := PackedStringArray([str(hands_fov())])
+	for key: String in SPECS:
+		parts.append(str(value_for(id, key)))
+	return ",".join(parts)
+
+
 const _NO_ROW: Dictionary = {}  # perf-lint: allow untyped_array a row holds any spec's value
 
 

@@ -630,10 +630,14 @@ func clear_equip_cache() -> void:
 	prewarmed.clear()
 
 
+## Art values only played, never built from: a rig's art has its def's `reload_class` merged in, a prewarm's table art does not.
+const _PLAYED_ONLY: PackedStringArray = ["reload_keys"]
+
+
 ## What the built weapon depends on besides its art: the art itself, the rules read at build and the finish. A build is reused only under the same key.
 func _equip_key(art: AwWeaponVisual) -> String:
-	return "|".join([EquipCache.describe_object(art), AwModelCache.resolve(art.model_path),
-		EquipCache.describe_object(ads_rules), EquipCache.describe_object(feel_rules), str(view_layer), str(_reveal),
+	return "|".join([EquipCache.describe_object(art, _PLAYED_ONLY), AwModelCache.resolve(art.model_path),
+		"null" if ads_rules == null else ads_rules.build_key(art.id), EquipCache.describe_object(feel_rules), str(view_layer), str(_reveal),
 		str(finish_materials), str(finish_metal), str(finish_metal_roughness), str(finish_polymer_roughness),
 		str(finish_wood_roughness), str(finish_lift), "" if _fitting == null else _fitting.key()])
 

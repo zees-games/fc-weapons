@@ -115,11 +115,12 @@ static func restore(shape: Dictionary) -> void:
 
 
 ## A string of an object's script variables, for a key: two objects that would build the same weapon give the same string.
-static func describe_object(obj: Object) -> String:
+## [param but] names variables that do not change what is built.
+static func describe_object(obj: Object, but: PackedStringArray = []) -> String:
 	if obj == null:
 		return "null"
 	var parts := PackedStringArray()
 	for prop in obj.get_property_list():
-		if int(prop["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+		if int(prop["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE and not but.has(prop["name"]):
 			parts.append("%s=%s" % [prop["name"], str(obj.get(prop["name"]))])
 	return ";".join(parts)

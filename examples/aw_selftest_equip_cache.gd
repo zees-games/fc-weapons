@@ -144,6 +144,7 @@ func run() -> void:
 	suite._check("and clearing the shared store frees them", kept.all(func(n) -> bool: return not is_instance_valid(n)))
 	await _late_checks()
 	_fitting_and_prewarm_checks()
+	_shared_rules_checks()
 	_one_scope_checks()
 	_single_scope_checks()
 	_laser_checks()
@@ -196,6 +197,51 @@ func _fitting_and_prewarm_checks() -> void:
 	view.queue_free()
 	spare.queue_free()
 	real.queue_free()
+
+
+## As a game has it: the prewarm's view and the player's share one [AwAdsRules], and the rig hands it each weapon's def row
+## before the equip, with the def's `reload_class` over the art. What the rules hold for, or have looked up of, another weapon is not part of a build; what they set for
+## this one is.
+func _shared_rules_checks() -> void:
+	AwViewModel.prewarmed.clear()
+	var rules := AwAdsRules.new()
+	var ids: Array[StringName] = [&"rifle", &"sniper", &"pistol", &"smg"]
+	var spare := _rig(true)
+	spare.ads_rules = rules
+	for id in ids:
+		spare.prewarm(_art(id))
+	var kept: int = AwViewModel.prewarmed.size()
+	var view := _rig(true)
+	view.ads_rules = rules
+	var fresh: PackedStringArray = []
+	for id in ids:
+		rules.set_def_row(id, AwWeaponArt.wall_row(id))
+		view.equip(_art(id).with_overrides({"reload_class": "bolt"}))
+		if not view._reused:
+			fresh.append(String(id))
+		var _read := rules.aim_time_for(id, 0.2)
+	suite._check("with shared ads rules every first equip takes its prewarmed build (%d kept; built again: %s)" % [kept, ", ".join(fresh)],
+		kept == ids.size() and fresh.is_empty())
+	var bolt: Array = AwWeaponArtTable.named_reload_keys("bolt")
+	suite._check("a reused build plays the equipped art's own reload, not the prewarmed one's", view._reused
+		and not bolt.is_empty() and bolt != AwWeaponArtTable.reload_keys(_art(&"smg").pose)
+		and view._pose.tunables.reload_keys == bolt)
+	view.equip(_art(&"smg"))
+	suite._check("and the plain art's reload when that is equipped next",
+		view._pose.tunables.reload_keys == view._default_reload_keys() and view._pose.tunables.reload_keys != bolt)
+	var _set := rules.set_value(&"pistol", "hip_zero", 77.0)
+	rules.set_def_row(&"shotgun", {"aim_time": 0.31})
+	view.equip(_art(&"rifle"))
+	suite._check("another weapon's settings do not rebuild this one", view._reused)
+	_set = rules.set_value(&"smg", "view_scale", 1.5)
+	view.equip(_art(&"smg"))
+	suite._check("its own changed setting does", not view._reused)
+	_set = rules.set_value(&"", "hip_zero", 33.0)
+	view.equip(_art(&"rifle"))
+	suite._check("and so does a changed default", not view._reused)
+	view.queue_free()
+	spare.queue_free()
+	AwViewModel.prewarmed.clear()
 
 
 ## A fitted optic on the sniper takes the place of its own scope whole: the baked scope and the code-built housing round
