@@ -27,6 +27,17 @@ func _init(host: Node) -> void:
 	_host = host
 
 
+## The checks [method run] adds only where gs-fx has GSFxTextureTiers.
+static func expected() -> int:
+	return 4 if Tiers.module() != null else 0
+
+
+func run() -> void:
+	run_files()
+	if Tiers.module() != null:
+		run_follow()
+
+
 func run_files() -> void:
 	var missing: Array[String] = []
 	for sub: String in ["models", "attachments"]:
