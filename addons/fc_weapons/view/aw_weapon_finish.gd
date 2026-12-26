@@ -182,6 +182,10 @@ const DETAIL_GRIME := 0.03
 ## [method detail]'s worn steel: the colour its scratches show through any finish, even a near-black one, where a darkening
 ## layer drew nothing at all on the shotgun's black receiver (FC anim_review after rm14).
 const DETAIL_WEAR := Color(0.46, 0.45, 0.42)
+## [method detail]'s noise stops at two octaves and a shallow bump: four with a bump of 8 drew a grain of bright specks over
+## every mapped gun, which read as a low-resolution texture (owner 2026-12-26).
+const DETAIL_OCTAVES := 2
+const DETAIL_BUMP := 2.0
 ## How much longer [method wood]'s grain runs along the barrel (-Z) than across it.
 const WOOD_STRETCH := 12.0
 
@@ -233,11 +237,11 @@ static func _lay_detail(material: BaseMaterial3D, albedo: Texture2D, normal: Tex
 	material.normal_enabled = true
 
 
-static func _detail_noise(seed_value: int, frequency: float, ridged: bool) -> FastNoiseLite:
+static func _detail_noise(seed_value: int, frequency: float, ridged: bool, octaves: int = 4) -> FastNoiseLite:
 	var noise := FastNoiseLite.new()
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	noise.frequency = frequency
-	noise.fractal_octaves = 4
+	noise.fractal_octaves = octaves
 	noise.fractal_type = FastNoiseLite.FRACTAL_RIDGED if ridged else FastNoiseLite.FRACTAL_FBM
 	noise.seed = seed_value
 	return noise
@@ -265,16 +269,16 @@ static func _detail_albedo_map(amount: float) -> NoiseTexture2D:
 		var a := clampf(amount, 0.0, 1.0)
 		var ramp := Gradient.new()
 		ramp.set_color(0, Color(DETAIL_GRIME, DETAIL_GRIME, DETAIL_GRIME * 0.9, a * 0.6))
-		ramp.set_color(1, Color(DETAIL_WEAR, minf(1.0, a * 2.4)))
+		ramp.set_color(1, Color(DETAIL_WEAR, minf(1.0, a * 0.9)))
 		ramp.add_point(0.4, Color(DETAIL_GRIME, DETAIL_GRIME, DETAIL_GRIME, 0.0))
-		ramp.add_point(0.8, Color(DETAIL_WEAR, 0.0))
-		_detail_albedo[key] = _noise_map(_detail_noise(4127, DETAIL_FREQUENCY * 0.7, true), ramp, 0.0)
+		ramp.add_point(0.9, Color(DETAIL_WEAR, 0.0))
+		_detail_albedo[key] = _noise_map(_detail_noise(4127, DETAIL_FREQUENCY * 0.7, true, DETAIL_OCTAVES), ramp, 0.0)
 	return _detail_albedo[key]
 
 
 static func _detail_normal_map() -> NoiseTexture2D:
 	if _detail_normal == null:
-		_detail_normal = _noise_map(_detail_noise(9151, DETAIL_FREQUENCY, true), null, 8.0)
+		_detail_normal = _noise_map(_detail_noise(9151, DETAIL_FREQUENCY, true, DETAIL_OCTAVES), null, DETAIL_BUMP)
 	return _detail_normal
 
 
