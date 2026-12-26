@@ -6,15 +6,10 @@ extends "aw_selftest_sight.gd"
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
 const CHECKS := 1757
-## On top of CHECKS, the ones that need gs-sim's GSSimWorldSettled (a held gun at rest); CI has no gs-sim.
-const SETTLED_CHECKS := 3
-## And the ones that need its GSSimGunWall.
-const GUN_WALL_CHECKS := 3
-## And the ones that need its GSSimWeaponPose.
-const POSE_CHECKS := 5
-const RELOAD_CHECKS := 4
-const HANDS_CHECKS := 5
-const CYCLE_WALL_CHECKS := 6
+## And the ones that need a class of gs-sim's.
+const NATIVE_CHECKS: Dictionary[StringName, int] = {&"GSSimWorldSettled": 3, &"GSSimGunWall": 3, &"GSSimWeaponPose": 5,
+	&"GSSimReloadSequence": 4, &"GSSimViewHands": 5, &"GSSimWeaponCycle": 6, &"GSSimWeaponShow": 5,
+	&"GSSimViewLights": 2}
 
 ## The knife's hold and the sleeve's cloth: how the arm looks, not where it points.
 func _arm_look() -> void:
@@ -145,6 +140,8 @@ func _state_checks() -> void:
 	preload("aw_selftest_pose_native.gd").new(self).run()
 	preload("aw_selftest_reload_native.gd").new(self).run()
 	preload("aw_selftest_hands_native.gd").new(self).run()
+	preload("aw_selftest_show_native.gd").new(self).run()
+	await preload("aw_selftest_lights_native.gd").new(self).run()
 	await preload("aw_selftest_cycle_wall_native.gd").new(self).run()
 	await preload("aw_selftest_frame_cache.gd").new(self).run()
 	await preload("aw_selftest_world_hold.gd").new(self).run()
@@ -748,12 +745,9 @@ func _equip_budget() -> void:
 func _finish() -> void:
 	print("")
 	print("%d sections entered, %d finished, %d checks, %d failed" % [_entered, _finished, _checks, _failures])
-	var expected := CHECKS + (SETTLED_CHECKS if ClassDB.class_exists(&"GSSimWorldSettled") else 0) \
-		+ (GUN_WALL_CHECKS if ClassDB.class_exists(&"GSSimGunWall") else 0) \
-		+ (POSE_CHECKS if ClassDB.class_exists(&"GSSimWeaponPose") else 0) \
-		+ (RELOAD_CHECKS if ClassDB.class_exists(&"GSSimReloadSequence") else 0) \
-		+ (HANDS_CHECKS if ClassDB.class_exists(&"GSSimViewHands") else 0) \
-		+ (CYCLE_WALL_CHECKS if ClassDB.class_exists(&"GSSimWeaponCycle") else 0)
+	var expected := CHECKS
+	for native: StringName in NATIVE_CHECKS:
+		expected += NATIVE_CHECKS[native] if ClassDB.class_exists(native) else 0
 	var passed := _failures == 0 and _entered == _finished and _checks == expected
 	if _checks != expected:
 		print("!! %d checks ran, %d expected. A section aborted part-way." % [_checks, expected])

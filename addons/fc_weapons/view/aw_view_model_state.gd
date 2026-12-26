@@ -236,6 +236,10 @@ var _bolt_w := 0.0
 ## The firing hand's axes on a turn-bolt's handle this frame, in world space; Vector3.INF when it holds the grip.
 var _bolt_fwd := Vector3.INF
 var _bolt_up := Vector3.INF
+
+## Whether the rig has told this model its resting numbers (deploy, reload, charge, rounds) since it was last built, drawn
+## anew or reset; false makes the rig's next presentation tick a full one.
+var rig_told := false
 const CYCLE_WAIT := 0.12
 const CYCLE_SPLIT: Array[float] = [0.4, 0.5, 1.0]
 ## The cycle of each style as {cue back, cue forward}: the sounds gs-audio ships.

@@ -405,8 +405,9 @@ func _advance_bash(
 
 ## Everything the player sees, from state the simulation has already settled.
 ## Skipped during a replay: the simulation re-runs after a correction, a model rebuild, punch and sound must not.
+# hot-script: runs only when gs-sim's weapon_show finds something moved; then it is calls on models a game may extend
 func _update_presentation(tick: int) -> void:
-	if _replaying or role == Role.SERVER:
+	if _replaying or role == Role.SERVER or _quiet_tick():
 		return
 
 	var def := arsenal.current_def()
@@ -456,6 +457,8 @@ func _update_presentation(tick: int) -> void:
 		_world.set_spent(spent)
 		_world.on_switching(arsenal.is_switching())
 		_world.on_reloading(arsenal.is_reloading())
+	if _view != null:
+		_view.rig_told = true
 
 
 ## A thrown weapon with none left: its slot stays in hand until something else is picked, so it is not drawn.
@@ -511,6 +514,7 @@ func on_reset() -> void:
 	_bare_after_throw = false
 	_trigger_down = false
 	_stop_spin()
+	_tell_again()
 	if _fx != null:
 		_fx.stop_flashes()
 	if _view != null:

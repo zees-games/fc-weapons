@@ -162,6 +162,7 @@ func _build_structure() -> void:
 
 	_build_light()
 	_built = true
+	rig_told = false
 
 
 func _build_arms() -> void:

@@ -58,6 +58,7 @@ func _throw_magazine(own: Node3D, row: Dictionary) -> void:
 
 ## Leaves the gun in hand whole before another is drawn: a kept gun comes back as it was put away.
 func _forget_last_shot() -> void:
+	rig_told = false
 	if _art != null and _shot_rounds == 0 and not _art.last_shot.is_empty() and is_instance_valid(_weapon):
 		_end_sequence()
 		_shot_rounds = 1

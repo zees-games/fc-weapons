@@ -30,3 +30,35 @@ func lane_for(command: GSWeaponCommand, tick: int, sprinting: bool, blocks_fire:
 	if arsenal.is_idle_for(command, _previous_command):
 		return 1
 	return 2 if cool and arsenal.cooling_row_for(command, _previous_command, tick, sprinting, blocks_fire) else 0
+
+
+## Whether a presentation tick with nothing new to tell the models is skipped (gs-sim's weapon_show, gs-weapon 79 or newer).
+## False tells them the same resting numbers every tick, as without the library.
+static var native_show := true
+
+## A GSSimWeaponShow of this rig's own, or null; looked for once.
+var _show_gate: RefCounted = null
+var _show_asked := false
+
+
+## True when the view and world models already hold what this tick would tell them. Anything moving is told every tick by
+## the script, so its fraction methods stay open to a subclass; a rest is told again every 16 ticks.
+# native-twin: GSSimWeaponShow.quiet
+func _quiet_tick() -> bool:
+	if not native_show or arsenal == null:
+		return false
+	if not _show_asked:
+		_show_asked = true
+		if GSWeaponApi.LEVEL >= 79 and ClassDB.class_exists(&"GSSimWeaponShow"):
+			_show_gate = ClassDB.instantiate(&"GSSimWeaponShow")
+	if _show_gate == null:
+		return false
+	var busy: bool = _switch_started >= 0 or _charge_started >= 0 or _spin.active() \
+			or (_view != null and not _view.rig_told)
+	return _show_gate.call(&"quiet", arsenal.lane_row, arsenal.revision(), _trigger_down, busy)  # perf-lint: allow dynamic_call gs-sim is optional
+
+
+## The next presentation tick tells the models everything.
+func _tell_again() -> void:
+	if _show_gate != null:
+		_show_gate.call(&"forget")
