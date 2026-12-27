@@ -971,5 +971,50 @@
         "author": "FC Weapons (own work)",
         "url": "https://github.com/zees-games/fc-weapons/blob/main/tools/build_sourced_attachments.py",
         "title": "Breacher, stubby grip and fast magazine (own work)"
+    },
+    {
+        "paths": [
+            "addons/fc_weapons/assets/models/dvl10.glb"
+        ],
+        "licence": "CC-BY-4.0",
+        "author": "Narni_Tchereskov",
+        "url": "https://sketchfab.com/3d-models/dvl-10m1-saboteur-40lw-7373120bdf684c7c96a6fef7c9fe05a3",
+        "title": "DVL-10M1 Saboteur (.40LW)"
+    },
+    {
+        "paths": [
+            "addons/fc_weapons/assets/models/javelin.glb"
+        ],
+        "licence": "CC-BY-4.0",
+        "author": "rociomichiojeda",
+        "url": "https://sketchfab.com/3d-models/javelin-148-fgm-59d3279712c1474287e551fdb0f103eb",
+        "title": "Javelin 148 FGM"
+    },
+    {
+        "paths": [
+            "addons/fc_weapons/assets/models/stinger.glb"
+        ],
+        "licence": "CC-BY-4.0",
+        "author": "xFORTUNAx",
+        "url": "https://sketchfab.com/3d-models/fim-92-stinger-manpads-launcher-and-missile-f03b574e2907406399925efb401b0073",
+        "title": "FIM-92 Stinger MANPADS Launcher and Missile"
+    },
+    {
+        "paths": [
+            "addons/fc_weapons/assets/models/mgl_m32.glb"
+        ],
+        "licence": "CC-BY-4.0",
+        "author": "jesamabin",
+        "url": "https://sketchfab.com/3d-models/milkor-mgl-6e5c9821d77c46f1bbcdfcdea0ff742e",
+        "title": "MILKOR mgl"
+    },
+    {
+        "paths": [
+            "addons/fc_weapons/assets/models/claymore.glb"
+        ],
+        "licence": "CC-BY-4.0",
+        "author": "Tnkii",
+        "url": "https://sketchfab.com/3d-models/claymore-mine-0ab9698d824b4c56a2728e5edea90aa4",
+        "title": "Claymore Mine"
     }
 ]

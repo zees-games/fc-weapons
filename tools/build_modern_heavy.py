@@ -239,6 +239,31 @@ RECIPES = {
 		'parts': {'body': ['body'], 'bolt': ['bolt'], 'magazine': ['magazine'], 'trigger': ['trigger']}},
 	'ksg': {'scale': 1.0, 'muzzle': '+Y', 'grip': (0.0, 0.0, 0.0), 'bake': True, 'mat_finish': True,
 		'parts': {'body': ['body'], 'pump': ['pump'], 'trigger': ['trigger']}},
+	# DVL-10M1 Saboteur by Narni_Tchereskov (CC-BY-4.0), millimetres, muzzle +Y, integrally suppressed. The file also holds two
+	# recoloured copies, spare magazines (all off the centre line) and loose cartridges, dropped. Many 4096 maps: rebaked
+	# into one atlas over the source's own maps.
+	'dvl10': {'scale': 0.001, 'muzzle': '+Y', 'grip': (0.0, -108.0, -55.0), 'bake': True, 'detail': True, 'parts': {
+		'drop': ['Object_28', 'Object_30'], 'magazine': ['Object_32'], 'bolt': ['Object_42'],
+	}, 'boxes': [
+		('drop', (60.0, -500.0, -400.0), (700.0, 700.0, 300.0)),
+		('drop', (-80.0, -10.0, -130.0), (-31.0, 90.0, 0.0)),
+		('trigger', (-6.0, -68.0, -82.0), (6.0, -36.0, -48.0)),
+	]},
+	# Milkor MGL (M32) by jesamabin (CC-BY-4.0). Muzzle +X; 0.81 m with the stock out. The second, posed copy is dropped.
+	# `cylinder` is the six-shot drum, which the reload swings and turns.
+	'mgl_m32': {'length': 0.81, 'muzzle': '+X', 'grip': (-3.7, 0.0, 0.2), 'parts': {'drop': ['back 2', 'front 2']}, 'boxes': [
+		('cylinder', (-2.05, -1.45, -1.2), (0.6, 1.45, 1.55)),
+		('trigger', (-3.1, -0.25, -0.65), (-2.5, 0.25, 0.2)),
+	]},
+	# FGM-148 Javelin by rociomichiojeda (CC-BY-4.0): tube, caps and command launch unit, muzzle -Y, 1.2 m tube. The source
+	# has no hand grips under the unit: the two are added. 2048 px source maps, so no tier goes above 2048.
+	'javelin': {'length': 1.2, 'muzzle': '-Y', 'grip': (2.25, -3.6, -2.3), 'grips': [
+		((2.25, -3.62, -1.3), 2.0, 0.3), ((4.15, -3.62, -1.3), 2.0, 0.3),
+	], 'blocks': [('body', (1.9, -3.95, -1.5), (4.5, -3.3, -1.2), 0.0)]},
+	# FIM-92 Stinger by xFORTUNAx (CC-BY-4.0), metres, muzzle +Y. The loose display missile beside the launcher is dropped.
+	'stinger': {'scale': 1.0, 'muzzle': '+Y', 'grip': (0.0, 0.3, -0.11), 'parts': {'drop': ['Object_18', 'Object_20']}},
+	# M18A1 Claymore by Tnkii (CC-BY-4.0), scaled to its real 216 mm width. Held by its right edge, face forward.
+	'claymore': {'scale': 0.108, 'muzzle': '-Y', 'grip': (-0.85, 0.0, 0.2)},
 }
 
 args = sys.argv[sys.argv.index('--') + 1:]
@@ -962,6 +987,25 @@ for node, lo, hi, lean in R.get('blocks', []):
 	ob.data.uv_layers.new(name=groups[node][0].data.uv_layers[0].name)
 	ob.select_set(False)
 	groups.setdefault(node, []).append(ob)
+# Ribbed hand grips hanging from `top` (source coords), for a source that lacks them.
+for top, length, radius in R.get('grips', []):
+	rings = [(0.0, radius * 0.05), (0.0, radius * 1.12), (length * 0.07, radius * 1.12), (length * 0.09, radius * 0.9)]
+	for i in range(7):
+		a = length * (0.14 + i * 0.105)
+		rings += [(a, radius * 0.9), (a + length * 0.015, radius), (a + length * 0.075, radius), (a + length * 0.09, radius * 0.9)]
+	rings += [(length * 0.9, radius * 0.9), (length * 0.92, radius * 1.15), (length, radius * 1.05), (length, radius * 0.05)]
+	ob = solid('grip', rings, 24)
+	ob.data.transform(Matrix.Translation(Vector(top)) @ Matrix.Rotation(math.pi / 2, 4, 'Y'))
+	rubber = bpy.data.materials.new('grip_rubber')
+	rubber.use_nodes = True
+	bsdf = next(n for n in rubber.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+	bsdf.inputs['Base Color'].default_value = (0.012, 0.012, 0.013, 1.0)
+	bsdf.inputs['Metallic'].default_value = 0.0
+	bsdf.inputs['Roughness'].default_value = 0.7
+	ob.data.materials.append(rubber)
+	ob.data.uv_layers.new(name=groups['body'][0].data.uv_layers[0].name)
+	ob.select_set(False)
+	groups['body'].append(ob)
 to_gun = Matrix.Scale(scale, 4) @ turn @ Matrix.Translation(-Vector(R['grip']))
 mirror = R.get('mirror', False)
 if mirror:

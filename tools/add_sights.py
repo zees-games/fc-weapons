@@ -50,6 +50,10 @@ def rail_irons(rail, rz, fz, sink=0.003):
 
 # name -> line y, rear mark z, front mark z, parts [(node name, shape)]; numbers come from top profiles of the model itself.
 SPECS = {
+    # Folding irons for the lane W guns: DVL10 on the receiver rail, MGL M32 on the flat top rail, Stinger on the tube's sight rail.
+    'dvl10': rail_irons(0.0860, -0.085, -0.200),
+    'mgl_m32': rail_irons(0.1140, -0.100, -0.232),
+    'stinger': rail_irons(0.1500, 0.070, -0.170),
     # M590A1 ghost ring on the receiver (top 0.0629) and a winged front blade over the barrel end (top 0.0587).
     'm590a1': (0.0810, -0.105, -0.694, [
         ('rear_base', taper((-0.0090, 0.0090, -0.118, -0.092, 0.0604), (-0.0050, 0.0050, -0.109, -0.101, 0.0742))),
