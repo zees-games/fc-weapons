@@ -10,10 +10,11 @@ plan `fc-weapons-new.md` ("Production bar"); a downloaded model that misses a po
 | 1 | Source (CC0, CC-BY, CC-BY-SA flagged, PD, MIT) in its own directory with `source.json`; record it in `licence.json`, `CREDITS.md` and the art credits row | `tools/fetch_modern_sources.py` |
 | 2 | Build the GLB: scale, axes (muzzle -Z, grip at origin), moving parts as their own nodes | `blender -b -P tools/build_modern_heavy.py -- <recipe> <scene.gltf> <dir/id.glb> [px]` |
 | 3 | Copy to `addons/fc_weapons/assets/models`, then add sights | `python3 tools/add_sights.py addons/fc_weapons/assets/models <id>` |
+| 3b | Look at the 4096 base colour and paint out third-party logos, lettering and unpainted white patches (add the gun's boxes to `MARKS`) | `python3 tools/scrub_marks.py <id>` |
 | 4 | Split texture tiers (originals keep the big ones, the pack ships Medium at most) | `python3 tools/texture_tiers.py addons/fc_weapons` |
 | 5 | Art row in `aw_weapon_art.gd`, sockets in `art/aw_attachment_sockets.gd`, HUD icon | `tools/measure_sockets.gd`, `tools/render_icons.py` |
 | 6 | Import, then the weapon self-test | `godot --headless --path . --import`, `res://examples/aw_selftest.tscn` |
-| 7 | Look at it in first person on a GPU box, next to the best current gun of the class | `heavy -- bash tools/fp_shot.sh lmg <id>` |
+| 7 | Look at every animation on a GPU box, next to the best current gun of the class: `<id>_fp.png` (idle, sway, ADS, fire, reload x3, draw, inspect, sprint) and `<id>_tp.png` (idle, aim, fire, reload x3, left, front) | `gs-bootstrap/tools/gpu.sh shot <name> xvfb-run -a godot --path . --resolution 640x360 res://tools/anim_shot.tscn -- --out <abs dir> --ids lmg,<id>` |
 
 ### Pitfalls
 
@@ -27,3 +28,6 @@ plan `fc-weapons-new.md` ("Production bar"); a downloaded model that misses a po
 | Import rewrites `.import` files of other guns and creates `.gd.uid` files | Check `git status` and put back everything that is not this gun |
 | `tools/*.sh` are not executable | Run them with `bash` |
 | Grip rays measure the wrong surface on skeleton stocks and pistol grips | Set `grip_socket` in the art row and check it in a render |
+| A bipod leg's foot or catch can be a separate short piece that stays hanging when the legs fold | `fold_bipod` moves pieces that hang below the hinge with the nearest leg; list the node's pieces after building |
+| `gpu.sh shot` may leave the PNGs on the box it ran on | Copy them back with `ssh <box> 'cd <dir> && tar c *.png'` |
+| A licensed source can still carry a brand's logo or lettering in its textures | Zoom through every base colour before it lands; re-run `scrub_marks.py` after each rebuild |
