@@ -364,18 +364,19 @@ const AIM_ARMS_GONE_AT := 0.7
 
 ## Whether an aim without a scope changes how the gun is drawn (a scope has its own picture).
 # hot-script: a few comparisons for the one local view model
+# hot-script: rules which aim draws the bare gun
 func _bare_aim() -> bool:
 	return _aim_fraction > 0.0 and ads_rules != null and _art != null and not has_scope()
 
 
-# hot-script: a few comparisons for the one local view model
+# hot-script: rules whether the aimed gun is drawn without arms
 func _arms_bare() -> bool:
 	return _bare_aim() and _aim_fraction >= AIM_ARMS_GONE_AT and not ads_rules.aim_arms_for(_art.id)
 
 
 ## Aimed, the gun loses the lens's push (it drew every gun thin) and is magnified about the view axis. A shoulder tube
 ## keeps the push: drawn near, its back end filled the sight picture.
-# hot-script: a few writes on the one local view model, on top of the lens's own
+# hot-script: hook override of the lens placement, a few writes on the one local view model
 func _apply_hands_lens() -> void:
 	super._apply_hands_lens()
 	if not _bare_aim():

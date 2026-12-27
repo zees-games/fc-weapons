@@ -45,7 +45,7 @@ static func sized(art: AwWeaponVisual, rules: AwAdsRules, depth: float, fov: flo
 			hands.append(art.support_grip)
 		grip_kept(out, hands, keep, depth, fov)
 		var mag: float = rules.hip_mag_for(art.id) if rules != null else float(AwAdsRules.SPECS["hip_mag"]["default"])
-		evened(out, box, hands[0], mag, cover, clear, depth, fov)
+		configure_even_size(out, box, hands[0], mag, cover, clear, depth, fov)
 	# A written aim hold grows and shrinks about the eye with the gun, by whatever the rules AND the fits above made of it:
 	# left at the rules' size over a gun the fit drew smaller, the aimed minigun stood at twice its eye relief, past the arms' reach.
 	out.aim_offset = art.aim_offset * (out.view_scale / art.view_scale)
@@ -93,14 +93,13 @@ static func grip_kept(out: AwWeaponVisual, hands: Array[Vector3], most: Vector2,
 	nearer(out, GRIP_FAR, depth)
 
 
-## The closest a gun brought nearer by [method evened] draws its muzzle to the screen's centre (0..1 screen).
+## The closest a gun brought nearer by [method configure_even_size] draws its muzzle to the screen's centre (0..1 screen).
 const EVEN_MUZZLE_MIN := Vector2(0.53, 0.53)
 
 
 ## Brings a gun drawn smaller than [param mag] (its `view_scale` per metre to the firing [param hand]; 0 = off) nearer along the eye's line to
 ## that hand, so guns draw alike and the hand stays put on screen; stops at [param cover], near the centre or [param clear] metres from the eye.
-# hot-script: placement math, once per equip or fitting change
-static func evened(out: AwWeaponVisual, box: AABB, hand: Vector3, mag: float, cover: Vector2, clear: float, depth: float, fov: float) -> void:
+static func configure_even_size(out: AwWeaponVisual, box: AABB, hand: Vector3, mag: float, cover: Vector2, clear: float, depth: float, fov: float) -> void:
 	var at: Vector3 = out.view_transform() * hand + Vector3(0.0, 0.0, depth)
 	var ahead := -at.z
 	if mag <= 0.0 or ahead <= FIT_NEAR or out.view_scale >= mag * ahead:
@@ -109,7 +108,7 @@ static func evened(out: AwWeaponVisual, box: AABB, hand: Vector3, mag: float, co
 	var size := screen_size(out, box, depth, fov)
 	var limit := Vector2(maxf(cover.x, size.x) if cover.x > 0.0 else 1.0, maxf(cover.y, size.y) if cover.y > 0.0 else 1.0)
 	var muzzle := screen_point(out.hip_muzzle(), fov, depth).min(EVEN_MUZZLE_MIN)
-	var near := minf(nearest_corner(out, box, depth), maxf(clear, FIT_NEAR))
+	var near := minf(-(out.view_transform() * box).end.z - depth, maxf(clear, FIT_NEAR))
 	var lo := 1.0
 	var hi := mag * ahead / out.view_scale
 	for i in 12:
@@ -117,21 +116,11 @@ static func evened(out: AwWeaponVisual, box: AABB, hand: Vector3, mag: float, co
 		out.view_offset = offset + at / k - at
 		var drawn := screen_size(out, box, depth, fov)
 		var tip := screen_point(out.hip_muzzle(), fov, depth)
-		if drawn.x <= limit.x and drawn.y <= limit.y and tip.x >= muzzle.x and tip.y >= muzzle.y and nearest_corner(out, box, depth) >= near:
+		if drawn.x <= limit.x and drawn.y <= limit.y and tip.x >= muzzle.x and tip.y >= muzzle.y and -(out.view_transform() * box).end.z - depth >= near:
 			lo = k
 		else:
 			hi = k
 	out.view_offset = offset + at / lo - at
-
-
-## How far in front of the eye [param out]'s nearest [param box] corner is drawn, metres.
-# hot-script: placement math, once per equip or fitting change
-static func nearest_corner(out: AwWeaponVisual, box: AABB, depth: float) -> float:
-	var xf := out.view_transform()
-	var least := INF
-	for c in 8:
-		least = minf(least, -(xf * box.get_endpoint(c)).z - depth)
-	return least
 
 
 ## Whether every one of [param hands] on [param out] is drawn within [param most] (0 = no limit on that axis).

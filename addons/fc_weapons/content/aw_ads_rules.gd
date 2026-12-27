@@ -337,11 +337,13 @@ func view_scale_for(id: StringName) -> float:
 
 
 ## The aimed picture's magnification, see `aim_zoom` in [constant SPECS].
+# hot-script: rules one setting looked up by weapon id
 func aim_zoom_for(id: StringName) -> float:
 	return float(value_for(id, "aim_zoom"))
 
 
 ## Whether the arms are drawn aimed, see `aim_arms` in [constant SPECS].
+# hot-script: rules one setting looked up by weapon id
 func aim_arms_for(id: StringName) -> bool:
 	return bool(value_for(id, "aim_arms"))
 
@@ -423,6 +425,7 @@ func hip_cover_for(id: StringName) -> Vector2:
 
 
 ## The size every gun is brought up to at the hip, see `hip_mag` in [constant SPECS].
+# hot-script: rules one setting looked up by weapon id
 func hip_mag_for(id: StringName) -> float:
 	return float(value_for(id, "hip_mag"))
 
