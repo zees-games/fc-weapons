@@ -5,7 +5,10 @@ for every weapon with its own art. It sits beside [anim-review-results.md](anim-
 measured clips. A weapon is **ready** only when its frames are from the present art, no defect is left in its row and
 three fresh judge passes find nothing.
 
-`frames`: **first** = first run of 2026-12-27 (weapons 85ed4a57); **second** = run of the afternoon of 2026-12-27. TP is the player's own shown body, not a remote player.
+`frames`: **first** = first run of 2026-12-27 (weapons 85ed4a57); **second** = run of the afternoon of 2026-12-27;
+a last run (14 guns, five clips each) took 60 of 70 clips through the measured checks. Its ten failures were mk23 and
+desert_eagle held over 1 m out by a limit since removed; those two need a new capture.
+The view rules changed after these runs (one hip size for all, arms hidden when aimed), so every ADS verdict below must be seen again. TP is the player's own shown body, not a remote player.
 
 No weapon is ready yet.
 
@@ -14,10 +17,10 @@ No weapon is ready yet.
 | defect | seen on | state |
 |---|---|---|
 | hands leave the grip and jump on draw and holster | nearly every two-handed gun, knife, grenades | fixed in the arms library, which ships with its next tag: the draw, and a deeper stow for the end of the holster (on ten guns the hand left the grip by 0.10-0.17 m; in a run with the stow none does) |
-| both elbows jump 0.08 m late in the draw | bren2 | the lean of the arms turned at once; now it turns as gently as it grows; to be seen in a new capture |
+| both elbows jump 0.08 m late in the draw | bren2 | fixed: the lean of the arms turned at once, now it turns as gently as it grows; passes in the last run |
 | laser clips: pale bare arms, green net sleeves, "mesh Arm" | every `fit_*` and laser clip of the first run | not art: the capture ran an arms library too old for the game; frames invalid |
 | fingertips through the pistol grip, hands too high or low | five_seven, mk23, desert_eagle, rhino60 | grip sockets measured again; seen good |
-| firing hand beside the grip: the art row gave no grip point, so it was guessed from the outline | m17, m590a1, mrad, m107a1, saiga12k | grip points measured from the model; to be seen in a new capture |
+| firing hand beside the grip: the art row gave no grip point, so it was guessed from the outline | m17, m590a1, mrad, m107a1, saiga12k | fixed: grip points measured from the model; seen held right in idle, ADS and reload |
 | TP inspect lifts a long gun across the face | nearly every long gun | fixed: at the chest on all six guns of the second run |
 | TP aim leaves a scoped rifle at the hip | sniper, marksman, mrad, charge_rifle | fixed in the game's figure; seen shouldered on sniper |
 | TP draw and holster: the free arm is held straight out, empty | most long guns, all pistols | fixed in the figure's support hand; to be seen in a new capture |
@@ -84,7 +87,7 @@ No weapon is ready yet.
 | five_seven | second | dark finish, hands on the grip, TP hold, ADS and reload | support hand jumps in the reload and holster; stands large in the view (hip size lowered, to be seen) |
 | mk23 | second | finish, dot sights, reload, TP | black grip merges with the glove; support hand steps in the reload |
 | desert_eagle | second | TP hold and ADS, reload | whole gun blue-white and glassy; support hand steps in the reload |
-| m17 | second | | drawn about twice as large as the other pistols, firing hand off the grip, support hand in the air at the front; frame glossy pink-tan, should be matt coyote |
+| m17 | second | hands on the grip in idle, ADS and reload | frame glossy pink-tan, should be matt coyote |
 | revolver | second | grip, ADS picture, cylinder opens and rounds ride it | support hand a little left of the grip in ADS |
 | rhino60 | second | metal, wood, cylinder reload, all clips pass | wood grip fills the bottom centre of ADS; forearm crosses the view in the reload |
 | derringer | second | breaks open and is loaded, two-hand hold, TP | pale silver; sights hard to read; fingers jump in the holster (0.095 m) |
@@ -96,7 +99,7 @@ No weapon is ready yet.
 | shotgun | first | ADS, shells by hand | receiver and barrel very pale; trigger hand behind the grip; pump held by the fingertips |
 | drum_shotgun | first | foregrip hold, drum change, cases | mottled green-grey receiver; trigger hand open, not on the grip; no bolt |
 | m1014 | second | both hands, TP hold and ADS | dark receiver and stock fill the lower half of ADS; hand off the grip late in the holster |
-| m590a1 | second | pump hold, TP ADS | firing hand hangs open beside and below the stock wrist; sights pale translucent blue; receiver fills ADS |
+| m590a1 | second | pump hold, TP ADS | sights pale translucent blue; receiver fills ADS |
 | saiga12k | second | hands, reload, TP, all clips pass | top cover blocks much of ADS |
 
 ## Machine guns and heavy weapons
@@ -120,5 +123,7 @@ No weapon is ready yet.
 | frag | first | body, hold | |
 | sticky | first | hold | no wind-up before the throw; TP arm hardly moves in the throw |
 | flash, smoke, incendiary | none | | |
+
+axmc, ksg, m26_mass, dvl10, javelin, stinger, mgl_m32 and claymore: no frames, not reviewed.
 
 fists, shiv, hatchet, mallet, pickaxe and spade are retired in the game (each gives the knife), so they have no clips.
