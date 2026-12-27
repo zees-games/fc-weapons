@@ -16,9 +16,8 @@ const REMOTE_PREWARM_LIGHTS := 1
 const REMOTE_PREWARM_MESHES := 6
 
 ## Quads built up front for the local gun: a flash is up to eleven (shotgun fan), and two flashes overlap with tracer, case and
-## impacts, so gs-fx's default of eight runs out on the first burst and builds nodes mid-fire. The last
-## [constant MAX_MUZZLE_SMOKE] are the muzzle smoke's, which outlives its flash.
-const FIRST_PERSON_PREWARM_MESHES := 22 + MAX_MUZZLE_SMOKE
+## impacts, so gs-fx's default of eight runs out on the first burst and builds nodes mid-fire.
+const FIRST_PERSON_PREWARM_MESHES := 22
 
 ## Most marks left on the world at once, per carrier. A mark outlives every other effect, so
 ## it has its own budget: sharing [constant MAX_LIVE] let a held minigun evict its own tracers.

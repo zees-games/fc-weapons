@@ -74,6 +74,12 @@ static func row(def: GSWeaponDef) -> Array:
 	return CLASSES[_class_of(id, def)]
 
 
+## The cartridge class of [param def], a key of [constant CLASSES].
+static func class_of(def: GSWeaponDef) -> StringName:
+	var id := StringName(String(def.id).trim_prefix(PREFIX))
+	return IDS[id][0] if IDS.has(id) else _class_of(id, def)
+
+
 static func _class_of(id: StringName, def: GSWeaponDef) -> StringName:
 	if CLASSES.has(id):
 		return id

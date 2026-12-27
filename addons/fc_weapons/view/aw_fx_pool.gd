@@ -8,6 +8,7 @@ extends Node
 
 const ChargeFx := preload("aw_charge_fx.gd")
 const MarkCrowd := preload("aw_mark_crowd.gd")
+const BarrelSmoke := preload("aw_barrel_smoke.gd")
 
 ## Quads a parked [AwShotFx] holds: a flash, its petals, a tracer and an impact or two.
 @export_range(6, 32) var shot_meshes: int = 12
@@ -59,6 +60,7 @@ var _layers: Dictionary = {}
 var _shared_mesh_pool: AwSharedMeshPool = null
 var _shared_light_pool: GSFxLightPool = null
 var _mark_crowd: MarkCrowd = null
+var _barrel_smoke: BarrelSmoke = null
 
 
 func _enter_tree() -> void:
@@ -132,6 +134,29 @@ static func mark_crowd(fx: Node) -> MarkCrowd:
 	return pool._mark_crowd
 
 
+## The node drawing every barrel's smoke in [param fx]'s viewport, or null without the library's class. With no pool there
+## [param fx] keeps one of its own. Built by [method fill], or on the first ask.
+# hot-script: asked once a shot, a look-up after the first
+static func barrel_smoke(fx: Node) -> BarrelSmoke:
+	if not ClassDB.class_exists(BarrelSmoke.NATIVE):
+		return null
+	var pool := current()
+	if pool == null or not pool.can_process() or fx.get_viewport() != pool.get_viewport():
+		var own := fx.get_node_or_null(^"BarrelSmoke") as BarrelSmoke  # perf-lint: allow node_lookup only a scene with no pool, once a shot
+		return own if own != null else _smoke_node(fx)
+	if pool._barrel_smoke == null:
+		pool._barrel_smoke = _smoke_node(pool)
+	return pool._barrel_smoke
+
+
+# hot-script: once a viewport, under the loading cover
+static func _smoke_node(host: Node) -> BarrelSmoke:
+	var out := BarrelSmoke.new()
+	out.name = "BarrelSmoke"
+	host.add_child(out)
+	return out
+
+
 func _shared_fx_pools(fx: AwShotFx) -> Array:
 	if _shared_mesh_pool == null or not is_instance_valid(_shared_mesh_pool):
 		_shared_mesh_pool = AwSharedMeshPool.new()
@@ -156,9 +181,9 @@ func shared_mesh_count() -> int:
 	return _shared_mesh_pool.built() if _shared_mesh_pool != null else 0
 
 
-## Builds parked effects up to [param shots] and [param charges], at least one a call, stopping
-## after [param budget_msec], then the shared layered shot on [member layers_bus]. True when all are built:
-## call it each frame under the cover until then.
+## Builds parked effects up to [param shots] and [param charges], at least one a call, stopping after [param budget_msec], then
+## the shared layered shot on [member layers_bus] and the barrel smoke. Call it under the cover until it is true.
+# hot-script: runs under the loading cover, never in play
 func fill(shots: int, charges: int, budget_msec: float = 2.0) -> bool:
 	if not is_inside_tree():
 		return false
@@ -173,6 +198,8 @@ func fill(shots: int, charges: int, budget_msec: float = 2.0) -> bool:
 			return _shots.size() >= shots and _charges.size() >= charges and _layers_built()
 	if not _layers_built():
 		var _built := _shared_layers(layers_bus)
+	if can_process():
+		var _smoke := barrel_smoke(self)
 	return true
 
 

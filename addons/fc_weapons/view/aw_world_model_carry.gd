@@ -4,6 +4,9 @@ extends "aw_world_model_state.gd"
 ## [AwWorldModel]'s wall pull-back, sprint carry, support hand and carrier handling, split out to keep each file small.
 
 
+const BarrelHeat := preload("../content/aw_barrel_heat.gd")
+
+
 ## Metres the gun must be pulled back for a wall [param hit] away from a ray that starts [param arm] behind the hand (INF for none).
 static func wall_pull(hit: float, gun_length: float, arm: float = WALL_ARM, margin: float = WALL_MARGIN, max_pull: float = 0.3) -> float:
 	if not is_finite(hit) or not is_finite(gun_length):
@@ -429,6 +432,9 @@ func _tell_carry(person: Object = null) -> void:
 		_told_reloading = -1
 		_told_switching = -1
 		carry.call(&"set_class", carry_class(_art))
+		if carry.has_method(&"set_kick"):
+			# The figure's shove is this gun's own, from its recoil; an older gs-player-char keeps the class's.
+			carry.callv(&"set_kick", BarrelHeat.shove(AwWeaponCatalogue.shared().get_def(_id) if _id != &"" else null))
 	# Written when they change: nothing else writes them, and two property sets by name a frame per gun added up.
 	var reloading := int(_reloading)
 	if reloading != _told_reloading or not person_cache:

@@ -386,10 +386,13 @@ static func _mist_mat() -> StandardMaterial3D:
 	return _mist_material
 
 
-## A heavy gun's muzzle smoke: a pale grey, mixed (smoke hides what is behind it, it does not glow).
+## Barrel smoke: a pale grey, mixed (smoke hides what is behind it, it does not glow). GSSimBarrelSmoke turns every puff to
+## the eye itself and fades it by its instance's colour.
+# hot-script: built once, then a getter
 static func _smoke_mat() -> StandardMaterial3D:
 	if _smoke_material == null:
-		_smoke_material = _glow(Color(0.62, 0.6, 0.56, 0.4), true, false)
+		_smoke_material = _glow(Color(0.62, 0.6, 0.56, 0.4), false, false)
+		_smoke_material.vertex_color_use_as_albedo = true
 		# A torn edge: any smooth disc, hard or soft, reads as a white ball beside the gun.
 		_smoke_material.albedo_texture = _ragged_puff(0)
 	return _smoke_material

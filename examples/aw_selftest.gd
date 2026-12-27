@@ -5,11 +5,11 @@ extends "aw_selftest_sight.gd"
 
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
-const CHECKS := 1769
+const CHECKS := 1776
 ## And the ones that need a class of gs-sim's.
 const NATIVE_CHECKS: Dictionary[StringName, int] = {&"GSSimWorldSettled": 3, &"GSSimGunWall": 3, &"GSSimWeaponPose": 5,
 	&"GSSimReloadSequence": 4, &"GSSimViewHands": 5, &"GSSimWeaponCycle": 6, &"GSSimWeaponShow": 6,
-	&"GSSimViewLights": 2}
+	&"GSSimViewLights": 2, &"GSSimBarrelSmoke": 8}
 const TierChecks := preload("aw_selftest_texture_tiers.gd")
 
 ## The knife's hold and the sleeve's cloth: how the arm looks, not where it points.
@@ -21,6 +21,7 @@ func _arm_look() -> void:
 	preload("aw_selftest_sway.gd").new(self).run()
 	preload("aw_selftest_world_mag.gd").new(self).run()
 	preload("aw_selftest_fitted_mag.gd").new(self).run()
+	preload("aw_selftest_barrel_smoke.gd").new(self).run()
 
 func _ready() -> void:
 	print("fc-weapons self-test")

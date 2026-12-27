@@ -55,6 +55,14 @@ var first_person_flash_scale: float = 1.0
 ## The gun firing has a suppressor on: its flash is the suppressed class's, whatever its own. Set before every shot by whoever draws it.
 var suppressed: bool = false
 
+## The drawn gun the next shot comes from, which its barrel's heat is kept by and its smoke follows. Set before every shot by
+## whoever draws it and used up by it; with none a shot leaves its puff and heats nothing.
+var barrel_node: Node3D = null
+## The wind the smoke drifts in, m/s: the weather's, written by the game.
+static var smoke_wind := Vector3.ZERO
+## The effects quality the smoke is drawn at, 0 (low) to 3 (ultra), written by the game's settings.
+static var smoke_quality: int = 3
+
 ## The render layer (1 to 20, 0 for none) a first-person flash's drawn parts go on: the view's own, so the shooter's camera sees them and nobody
 ## else's does (another camera would see a flare at the view's muzzle, not the gun's). The rig sets it to the view layer; its light is limited to that layer too.
 var first_person_layer: int = 0
@@ -116,8 +124,7 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 		weapon_class = AwWeaponSound.SUPPRESSED
 	_pack_drew = false
 	_pack_node = null
-	if first_person:
-		_muzzle_smoke(muzzle, weapon_class)
+	_barrel_smoke(muzzle, id, first_person, follow)
 	if binbun_flash and _pack_flash(muzzle, size, weapon_class, id, first_person) and not _pack_drew:
 		return
 	# A pack flash drawn still gets the core and petals below: alone it was lost on a pale barrel (renders 2026-11).
@@ -223,36 +230,22 @@ func _fan_petals(petals: Array[MeshInstance3D], muzzle: Transform3D, forward: Ve
 		petals.append(petal)
 
 
-## Most muzzle-smoke puffs alive at once for the local gun. A puff lives 0.8 s, so a held heavy gun
-## would otherwise keep growing the pool; a shot past the cap draws no puff (the older ones still hang there).
-const MAX_MUZZLE_SMOKE := 4
-
-## The slow heavy guns (magnum included) whose first-person shot leaves muzzle smoke: one flash frame per second or more
-## between shots is missed, so a still or a 4 fps capture shows no shot at all.
-const SMOKE_CLASSES := [AwWeaponSound.SNIPER, AwWeaponSound.HEAVY, &"marksman", &"battle", AwWeaponSound.SHOTGUN,
-	AwWeaponSound.MAGNUM]
-
-
-## A grey puff left at the muzzle that drifts up and thins out over [code]0.8 s[/code]; world-placed, so it stays behind
-## as the gun kicks away. First person only: a remote shooter is read by its tracer and report.
-func _muzzle_smoke(muzzle: Transform3D, weapon_class: StringName) -> void:
-	if not SMOKE_CLASSES.has(weapon_class) or first_person_flash_scale <= 0.0:
+## The barrel's smoke for this shot, drawn by the node every shooter shares ([AwFxPool]). Read off the weapon, not the sound
+## class: a suppressor hides the flash, not the smoke.
+# hot-script: once a shot, hands the library its numbers
+func _barrel_smoke(muzzle: Transform3D, id: StringName, first_person: bool, follow: Callable) -> void:
+	var gun := barrel_node if is_instance_valid(barrel_node) else null
+	barrel_node = null
+	var size := first_person_flash_scale if first_person else 1.0
+	if rules.barrel_smoke <= 0.0 or size <= 0.0 or id == &"":
 		return
-	# Capped: the puffs outlive the flash, and uncapped they take quads the impacts' prewarm counts on (node built mid-fire).
-	var puffs := 0
-	for fx in _live:
-		if fx.get("smoke", false):
-			puffs += 1
-	if puffs >= MAX_MUZZLE_SMOKE:
+	if not first_person and _too_far(muzzle.origin, rules.smoke_distance):
 		return
-	var forward := -muzzle.basis.z.normalized()
-	var smoke := _mesh(_quad_mesh(), _smoke_mat())
-	smoke.global_position = muzzle.origin + forward * 0.04
-	var size := 0.07 * first_person_flash_scale * randf_range(0.9, 1.1)
-	smoke.scale = Vector3.ONE * size
-	_on_view_layer(smoke)
-	_add(smoke, {"kind": &"mist", "smoke": true, "life": 0.8, "size": size, "origin": smoke.global_position,  # perf-lint: allow alloc one per heavy shot, as every effect here
-		"drift": Vector3.UP * 0.1 + forward * 0.06})
+	var smoke := AwFxPool.barrel_smoke(self)
+	if smoke != null:
+		# A watched gun's effects have no catalogue of their own.
+		var def: GSWeaponDef = (catalogue if catalogue != null else AwWeaponCatalogue.shared()).get_def(id)
+		smoke.fired(def, gun, muzzle, first_person_layer if first_person else -1, size, follow.is_valid())
 
 
 ## How far behind the muzzle a rocket launcher's backblast leaves: the tube's open rear, a metre back along the bore.

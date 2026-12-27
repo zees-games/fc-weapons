@@ -26,6 +26,12 @@ var crowd_frame: int = 0
 ## fired one. Each is three particle systems and about 1 MB of buffer, and a killcam's one shooter meets every weapon in a
 ## match, so unbounded it grew by a flash per new gun. 0 keeps every kind.
 var flash_keep: int = 6
+## How much smoke barrels give off, every gun's: 1 as made, 0 none.
+var barrel_smoke: float = 1.0
+## Another shooter's barrel smoke is not drawn when the camera is farther than this many metres; 0 never culls.
+var smoke_distance: float = 40.0
+## Most puffs alive at once across every shooter; 0 = no limit.
+var smoke_limit: int = 0
 
 
 ## Marks one shooter keeps: [param cap] for the local gun, [member remote_marks] (when set) for another's.
@@ -43,6 +49,9 @@ func fields() -> Dictionary:
 		&"remote_voices": [2, 1, 6, "Most report voices one other shooter holds at once"],
 		&"voice_distance": [200.0, 0.0, 1000.0, "Another shooter's sounds are not played beyond this many metres; 0 never"],
 		&"flash_keep": [6, 0, 64, "Most pooled flash kinds one shooter keeps built; the least recently fired is freed past it; 0 keeps every kind"],
+		&"barrel_smoke": [1.0, 0.0, 3.0, "How much smoke barrels give off, a puff a shot and a wisp once hot; 0 none"],
+		&"smoke_distance": [40.0, 0.0, 1000.0, "Another shooter's barrel smoke is not drawn beyond this many metres; 0 never"],
+		&"smoke_limit": [0, 0, 1000000, "Most puffs of barrel smoke alive at once; 0 no limit"],
 		&"crowd_frame": [0, 0, 1000000, "Most other shooters' shots drawn in one frame across the crowd (the rest only sound); 0 never"],
 	}
 

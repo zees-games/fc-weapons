@@ -64,9 +64,9 @@ const SOUND_CLASSES := {
 	&"beamer": &"beam", &"charge_rifle": &"rail",
 }
 
-## Drawn kick per gun over the pose defaults (`view_*` keys of [constant AwWeaponPose.Tunables.KICK_PARAMS]); presentation only,
-## the bullet's climb is `recoil_*`. Heavy singles climb high, shove back and settle slower; automatics give the camera less,
-## since it already follows the bullets. The sidearm climb cap is below (see the revolver row).
+## Drawn kick per gun over [constant AwWeaponPose.Tunables.KICK_PARAMS] (looks only: the bullet's climb is `recoil_*`). Heavy
+## singles climb high and settle slower; automatics give the camera less, as it already follows the bullets. A shot shoves the
+## gun back 1.3 times `back` a degree climbed, at most 1.3 times `back_max`. The sidearm cap: see the revolver row.
 const SIDEARM_KICK_MAX := 3.5
 ## The magnum's own cap: one heavy shot, seen, not a rake.
 const REVOLVER_KICK_MAX := 4.0
@@ -81,17 +81,17 @@ const VIEW_FEEL := {
 	# A sidearm's bore runs into the screen, so pitch about the grip reads about three times as steep: climb is capped at
 	# [constant SIDEARM_KICK_MAX] and the camera carries the weight. The magnum at that cap reads as no recoil, so it climbs to
 	# [constant REVOLVER_KICK_MAX] (the suite's cap), shoves twice as far, settles slower and gives the camera a bigger share.
-	&"revolver": {&"view_kick_pitch": 7.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.026, &"view_kick_back_max": 0.09, &"view_kick_response": 7.0, &"view_kick_min": REVOLVER_KICK_MAX, &"view_kick_min_back": 0.032, &"view_kick_max": REVOLVER_KICK_MAX, &"view_camera_share": 2.2},
-	&"derringer": {&"view_kick_pitch": 6.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.008, &"view_kick_back_max": 0.06, &"view_kick_response": 16.0, &"view_kick_max": SIDEARM_KICK_MAX, &"view_camera_share": 1.0},
-	&"pistol": {&"view_kick_max": SIDEARM_KICK_MAX},
+	&"revolver": {&"view_kick_pitch": 7.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.026, &"view_kick_back_max": 0.1, &"view_kick_response": 7.0, &"view_kick_min": REVOLVER_KICK_MAX, &"view_kick_min_back": 0.032, &"view_kick_max": REVOLVER_KICK_MAX, &"view_camera_share": 2.2, &"view_kick_roll": 2.5},
+	&"derringer": {&"view_kick_pitch": 6.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.02, &"view_kick_back_max": 0.07, &"view_kick_response": 12.0, &"view_kick_max": SIDEARM_KICK_MAX, &"view_camera_share": 1.0, &"view_kick_roll": 2.5},
+	&"pistol": {&"view_kick_max": SIDEARM_KICK_MAX, &"view_kick_back": 0.012, &"view_kick_min_back": 0.02},
 	&"machine_pistol": {&"view_kick_pitch": 10.0, &"view_kick_min": 2.5, &"view_kick_max": SIDEARM_KICK_MAX, &"view_camera_share": 0.12},
-	&"battle_rifle": {&"view_kick_pitch": 5.5, &"view_kick_back_max": 0.055},
-	&"shotgun": {&"view_kick_pitch": 6.0, &"view_kick_knee": 0.3, &"view_kick_back": 0.009, &"view_kick_back_max": 0.08, &"view_kick_response": 15.0, &"view_camera_share": 0.35},
-	&"marksman": {&"view_kick_pitch": 6.5, &"view_kick_knee": 0.3, &"view_kick_back": 0.008, &"view_kick_back_max": 0.08, &"view_kick_response": 14.0, &"view_kick_min": 5.0, &"view_kick_min_back": 0.016, &"view_camera_share": 0.35},
-	&"sniper": {&"view_kick_pitch": 6.2, &"view_kick_knee": 0.25, &"view_kick_back": 0.012, &"view_kick_back_max": 0.09, &"view_kick_response": 13.0, &"view_kick_min": 4.0, &"view_kick_min_back": 0.02, &"view_camera_share": 0.35},
+	&"battle_rifle": {&"view_kick_pitch": 5.5, &"view_kick_back_max": 0.055, &"view_kick_back": 0.014},
+	&"shotgun": {&"view_kick_pitch": 6.0, &"view_kick_knee": 0.3, &"view_kick_back": 0.0125, &"view_kick_back_max": 0.105, &"view_kick_response": 12.0, &"view_camera_share": 0.35, &"view_kick_roll": 2.5},
+	&"marksman": {&"view_kick_pitch": 6.5, &"view_kick_knee": 0.3, &"view_kick_back": 0.0095, &"view_kick_back_max": 0.095, &"view_kick_response": 12.0, &"view_kick_min": 5.0, &"view_kick_min_back": 0.016, &"view_camera_share": 0.35, &"view_kick_roll": 2.5},
+	&"sniper": {&"view_kick_pitch": 6.2, &"view_kick_knee": 0.25, &"view_kick_back": 0.012, &"view_kick_back_max": 0.12, &"view_kick_response": 11.0, &"view_kick_min": 4.0, &"view_kick_min_back": 0.02, &"view_camera_share": 0.35, &"view_kick_roll": 2.5},
 	&"charge_rifle": {&"view_kick_pitch": 6.5, &"view_kick_knee": 0.25, &"view_kick_back": 0.012, &"view_kick_back_max": 0.09, &"view_kick_response": 9.0, &"view_kick_min": 5.0, &"view_kick_min_back": 0.02, &"view_camera_share": 0.35},
 	## The belt gun fires for seconds: the automatics' kick with a small yaw and roll, so the bore stays near its rest cant (32 deg) while firing.
-	&"lmg": {&"view_kick_pitch": 3.0, &"view_kick_min": 0.8, &"view_kick_max": AUTO_KICK_MAX, &"view_camera_share": 0.12, &"view_kick_yaw": 1.0, &"view_kick_roll": 0.3},
+	&"lmg": {&"view_kick_pitch": 3.0, &"view_kick_min": 0.8, &"view_kick_max": AUTO_KICK_MAX, &"view_camera_share": 0.12, &"view_kick_yaw": 1.0, &"view_kick_roll": 0.3, &"view_kick_back": 0.05, &"view_kick_back_max": 0.036},
 	&"launcher": {&"view_kick_pitch": 5.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.01, &"view_kick_back_max": 0.08, &"view_kick_response": 20.0, &"view_kick_min": 10.0, &"view_kick_min_back": 0.01, &"view_camera_share": 0.35},
 	&"quad_launcher": {&"view_kick_pitch": 5.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.01, &"view_kick_back_max": 0.08, &"view_kick_response": 20.0, &"view_kick_min": 10.0, &"view_kick_min_back": 0.01, &"view_camera_share": 0.35},
 	&"grenade_launcher": {&"view_kick_pitch": 5.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.01, &"view_kick_back_max": 0.07, &"view_kick_response": 20.0, &"view_kick_min": 10.0, &"view_kick_min_back": 0.01, &"view_camera_share": 0.35},
