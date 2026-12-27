@@ -40,7 +40,7 @@ func _load_checks() -> void:
 	_download_groups()
 	_no_uid_loads()
 	_import_markers()
-	TierChecks.new(self).run()
+	await TierChecks.new(self).run()
 	preload("aw_selftest_spans.gd").new(self).run()
 	_provider()
 	preload("aw_selftest_ballistics.gd").new(self).run()

@@ -4,14 +4,19 @@
 
 | Tier | Where | Holds | Made by |
 |---|---|---|---|
-| Low | `tiers/low/` | every map over 512 px, at 512 | `tools/texture_tiers.py <addon> low` |
-| Medium (web default) | `tiers/medium/` | every map over 1024 px, at 1024 | `tools/texture_tiers.py <addon> medium` |
-| High | `assets/` | the shipped textures | |
+| Low | `tiers/low/` | every map over 512 px, at 512 | `tools/texture_tiers.py <addon>` |
+| Medium (shipped) | `assets/` | the textures at 1024 px at most | `tools/texture_tiers.py <addon>` |
+| High (default setting) | pack `gamemann/fc-weapon-textures-high` | the maps over 1024 px, at their High size | `tools/texture_tiers.py --pack <out> <addon>...` |
 | Very High | pack `gamemann/fc-weapon-textures-very-high` | colour and normal maps with a larger original, up to 4096 | `tools/source_detail_tiers.py` |
 | Ultra | pack `gamemann/fc-weapon-textures-ultra` | every map with a larger original, up to 4096 | `tools/source_detail_tiers.py` |
 
-Both packs hold both weapon addons (`fc_weapons/` and `fc_weapons_ww2/` folders). Only the selected tier is
-downloaded. A map with no larger original has no file and stays on High; nothing is upscaled from the shipped file.
+The packs hold both weapon addons (`fc_weapons/` and `fc_weapons_ww2/` folders). The selected tier is downloaded,
+and Very High and Ultra also download High: a map they have no file for is drawn from it. Nothing is upscaled from
+the shipped file.
+
+The High originals are in `originals/<addon>/` at the repo root, which Godot and the exports skip. To change a
+texture, put the new High file under `assets/` and run `tools/texture_tiers.py <addon>`: it moves the High file to
+`originals/` and leaves the 1024 px one in `assets/`.
 
 ## How the higher files are made
 
@@ -36,14 +41,35 @@ on the prod CDN. The game asks for the id with the `gamemann/` owner prefix.
    (`--dry-run` first; `--member-of 115`, the fc-weapons asset, so it gets no Workshop page of its own).
 3. Set the new version in `PACKS` in `art/aw_texture_tiers.gd`.
 
-The packs import lossy (`compress/mode=1`, quality 0.9) to keep the download small. The GPU then holds them
-uncompressed, about 89 MB for one 4096 map with mipmaps, while Very High or Ultra is selected.
+Release order, while `gamemann/fc-weapon-textures-high` 1.0.0 is unpublished: publish it first, then release this
+addon together with gs-fx at API level 26. With an older gs-fx, or without the pack, High players stay on Medium.
 
-## Slimming the base web download (not done)
+Pack textures import VRAM compressed, with the same `.import` settings as their `assets` copies: the GPU takes the
+stored blocks as they are, so a tier switch has nothing to decode or convert. A lossy import (`compress/mode=1`) is a
+third of the High download but is unpacked and converted from RGB8 on the main thread for every texture, which froze
+the game on each switch. A client downloads only its GPU's variant (s3tc/bptc or etc2/astc; gs-cloud
+`GSCloudFile.is_unread_texture`). High measured on a GTX 1660 Ti (167 textures, Forward+):
 
-`assets/` still holds High, and `tiers/medium/` adds to the base until this is done. The order matters:
+| Import | Download (MB, zstd) | Video memory (MB) | Switch (s) | Worst frame, repeat switch (ms) |
+|---|---|---|---|---|
+| lossy | 95 | 3443 | 10.8 | 59 |
+| Basis Universal, no RDO | 488 | 871 | 9.6 | 40 |
+| VRAM, per platform | about 290 | 534 | 1.7 | 26 |
 
-1. Publish a `fc-weapon-textures-high` pack (the current `assets/` textures) and add it to `PACKS`.
-2. Only then, in one change: replace the `assets/` textures with the `tiers/medium/` files, remove `tiers/medium/`,
-   set gs-fx `base_tier` to `medium`, and release. Doing this before step 1 leaves High players on Medium.
-3. Keep the High originals in the repo or a source store; the tools read them.
+Very High and Ultra, on an RTX 2070 (129 and 181 textures). "Main thread" is the old loader, which drew one frame
+for the whole switch; the rest are the threaded loader in gs-fx level 26:
+
+| Tier, import, loader | Download per platform (MB, zstd) | Video memory (MB) | Switch first / repeat (s) | Worst frame first / repeat (ms) |
+|---|---|---|---|---|
+| very_high lossy, main thread | 181 | 9496 | 45 / 38 | 44980 / 38359 |
+| very_high lossy | 181 | 9496 | 22 / 19 | 229 / 189 |
+| very_high Basis | 1060 | 2374 | 23 / 23 | 40 / 30 |
+| very_high Basis, RDO 2.0 | 712 | 2374 | 26 / 24 | 39 / 40 |
+| very_high VRAM | about 770 | 1675 | 2.7 / 0.9 | 54 / 21 |
+| ultra lossy, main thread | 248 | 12991 | 57 / 58 | 56507 / 58397 |
+| ultra lossy | 248 | 12991 | 29 / 29 | 109 / 163 |
+| ultra Basis | 1611 | 3248 | 43 / 38 | 51 / 42 |
+| ultra VRAM | about 1000 | 2112 | 3.3 / 1.4 | 54 / 30 |
+
+The published very_high and ultra 1.0.0 packs are still lossy; the next version of each gets VRAM from the tool,
+which makes their downloads about four times larger.

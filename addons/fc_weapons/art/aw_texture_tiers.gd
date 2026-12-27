@@ -5,12 +5,17 @@ extends RefCounted
 
 const MODULE := "res://addons/gs_fx/runtime/gs_fx_texture_tiers.gd"
 
-## The downloadable tiers, both weapon addons in one pack each: what tools/source_detail_tiers.py writes.
-## A tier not published yet fails quietly and High stays on screen.
+## The downloadable tiers, both weapon addons in one pack each, written by tools/texture_tiers.py (High) and
+## tools/source_detail_tiers.py. Very High and Ultra list High after their own: a map they have no file for is drawn
+## from it. A tier not published yet fails quietly and the shipped Medium stays on screen.
+const HIGH := {"id": "gamemann/fc-weapon-textures-high", "version": "1.0.0"}
 const PACKS: Dictionary[String, Array] = {
-	"very_high": [{"id": "gamemann/fc-weapon-textures-very-high", "version": "1.0.0"}],
-	"ultra": [{"id": "gamemann/fc-weapon-textures-ultra", "version": "1.0.0"}],
+	"high": [HIGH],
+	"very_high": [{"id": "gamemann/fc-weapon-textures-very-high", "version": "1.0.0"}, HIGH],
+	"ultra": [{"id": "gamemann/fc-weapon-textures-ultra", "version": "1.0.0"}, HIGH],
 }
+## These addons' `assets/` are Medium. Needs gs-fx level 26.
+const FOLDERS: Array[String] = ["fc_weapons", "fc_weapons_ww2"]
 
 static var _module: Script = null
 static var _looked: bool = false
@@ -32,6 +37,10 @@ static func _declare(tiers: Script) -> void:
 	for tier: String in PACKS:
 		if not packs.has(tier):
 			packs[tier] = PACKS[tier]
+	var bases: Variant = tiers.get(&"base_tiers")
+	if bases is Dictionary:
+		for folder: String in FOLDERS:
+			bases[folder] = "medium"
 
 
 ## A material made after its model loaded (a view copy), so a setting change reaches it too.

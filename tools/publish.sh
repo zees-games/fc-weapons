@@ -11,6 +11,8 @@ V=${1:?usage: tools/publish.sh VERSION [publish_pack.sh flags]}; shift
 EX=(); for d in "$HERE"/addons/*/; do n="$(basename "$d")"; [ "$n" = fc_weapons ] || EX+=(--exclude-dir "$n"); done
 # assets-src is source material only (none is in the tree now): never packed, never shipped.
 EX+=(--exclude-dir assets-src)
+# originals/ is the High textures, published as their own pack (tools/texture_tiers.py --pack).
+EX+=(--exclude-dir originals)
 "$HERE/../gs-cloud/tools/publish_pack.sh" publish --source "$HERE" --id fc-weapons --version "$V" "${EX[@]}" "$@"
 # A --dry-run of the pack is a dry run of the attachments too.
 NA=(); for a in "$@"; do [ "$a" = "--dry-run" ] && NA=(--dry-run); done

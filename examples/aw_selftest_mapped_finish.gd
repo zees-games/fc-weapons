@@ -559,7 +559,9 @@ const BASE_VALUE_MIN := 0.13
 const BASE_VALUE_REVOLVER := 0.065
 
 
-## The average linear luminance of [param texture] (its sRGB texels decoded), read off a 32x32 copy.
+## The average linear luminance of [param texture]: every texel of its top mip decoded from sRGB, then averaged. Read
+## whole, so the figure is the texture's own whatever size the shipped tier is (a shrunken copy averages in sRGB space
+## and point-samples, and moved the revolver across its limit between 2048 and 1024).
 static func mean_linear_luminance(texture: Texture2D) -> float:
 	var image := texture.get_image()
 	if image == null:
@@ -567,14 +569,16 @@ static func mean_linear_luminance(texture: Texture2D) -> float:
 	image = image.duplicate() as Image
 	if image.is_compressed():
 		var _err := image.decompress()
-	image.convert(Image.FORMAT_RGBA8)
-	image.resize(32, 32, Image.INTERPOLATE_BILINEAR)
+	image.convert(Image.FORMAT_RGB8)
+	var linear := PackedFloat32Array()
+	for value in 256:
+		linear.append(Color(value / 255.0, 0.0, 0.0).srgb_to_linear().r)
+	var data := image.get_data()
+	var count := image.get_width() * image.get_height()
 	var sum := 0.0
-	for y in 32:
-		for x in 32:
-			var c := image.get_pixel(x, y).srgb_to_linear()
-			sum += 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
-	return sum / 1024.0
+	for i in count:
+		sum += 0.2126 * linear[data[i * 3]] + 0.7152 * linear[data[i * 3 + 1]] + 0.0722 * linear[data[i * 3 + 2]]
+	return sum / count
 
 
 ## The least spread a judged surface's roughness may have (90th minus 10th percentile, see [method roughness_spread]).

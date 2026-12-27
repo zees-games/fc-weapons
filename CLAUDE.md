@@ -13,7 +13,7 @@ Fatal Contact's own weapon set (definitions and CC0 models), required by game-fa
 - Utility glue (level 5): `GSUtilityZones` (fire zones, victims, line of sight, damage through host callables), `GSBlindLedger` (seconds and strength), client `AwGrenadeFx` (needs gs-fx; its cloud scenes are in `addons/fc_weapons/fx/`). A game keeps only its adapters.
 - Update `CHECKS` in `examples/aw_selftest.gd` with a new check. The hold and aim numbers are placement: look at them with game-fatal-contact's `tools/render_weapons.sh`.
 - No other game or engine is named in anything public here.
-- Texture tiers follow the `texture_quality` setting through gs-fx `GsFxTextureTiers` (`art/aw_texture_tiers.gd`). After a texture changes, run `python3 tools/texture_tiers.py addons/fc_weapons low` and commit `tiers/low` and `tiers/medium` (`... medium`, and the same in fc-weapons-ww2); the tool only downscales. Very High and Ultra are downloaded packs: docs/texture-tiers.md.
+- Texture tiers follow the `texture_quality` setting through gs-fx `GsFxTextureTiers` (`art/aw_texture_tiers.gd`). After a texture changes, put the new High file under `assets/`, run `python3 tools/texture_tiers.py addons/fc_weapons` (and the same in fc-weapons-ww2) and commit `assets/`, `originals/` and `tiers/low`; the tool only downscales. High, Very High and Ultra are downloaded packs: docs/texture-tiers.md.
 - Publish the pack with `tools/publish.sh VERSION --lock FILE --token-file ...` (wraps `gs-cloud/tools/publish_pack.sh`; the repo's own lock pins the art store, so give `--lock` a file outside it).
 
 ## Visual quality

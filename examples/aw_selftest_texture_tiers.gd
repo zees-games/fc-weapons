@@ -1,6 +1,6 @@
 extends RefCounted
 
-## Every model texture has its Low and Medium files, and the models follow `texture_quality` live.
+## Models ship Medium textures with a Low file each, and follow `texture_quality` live.
 
 const Tiers := preload("res://addons/fc_weapons/art/aw_texture_tiers.gd")
 const DIR := "res://addons/fc_weapons"
@@ -46,7 +46,7 @@ static func expected() -> int:
 func run() -> void:
 	run_files()
 	if Tiers.module() != null:
-		run_follow()
+		await run_follow()
 
 
 func run_files() -> void:
@@ -57,16 +57,19 @@ func run_files() -> void:
 				continue
 			var texture := load("%s/assets/%s/%s" % [DIR, sub, file]) as Texture2D
 			var size := maxi(texture.get_width(), texture.get_height())
-			for tier: Array in [["low", LOW_PX], ["medium", MEDIUM_PX]]:
-				if size > tier[1] and not ResourceLoader.exists("%s/tiers/%s/%s/%s" % [DIR, tier[0], sub, file]):
-					missing.append("%s/%s" % [tier[0], file])
-	_host._check("every weapon and attachment texture over 512 and 1024 px has its Low and Medium file (tools/texture_tiers.py) %s" % [missing], missing.is_empty())
+			if size > LOW_PX and not ResourceLoader.exists("%s/tiers/low/%s/%s" % [DIR, sub, file]):
+				missing.append("no low: %s" % file)
+			if size > MEDIUM_PX:
+				missing.append("over medium: %s" % file)
+	_host._check("shipped weapon textures are at most 1024 px and those over 512 have a Low file (tools/texture_tiers.py) %s" % [missing], missing.is_empty())
 
 
 func run_follow() -> void:
 	var tiers := Tiers.module()
 	var store := Store.new()
 	tiers.call(&"reset")
+	Tiers._declare(tiers)
+	(tiers.get(&"packs") as Dictionary).clear()
 	tiers.call(&"watch", store, null)
 	var materials: Array[BaseMaterial3D] = []
 	var models: Array[Node] = []
@@ -89,9 +92,11 @@ func run_follow() -> void:
 	Tiers.register(copy)
 	materials.append(copy)
 	store.pick(0)
+	await _settle(tiers)
 	_host._check("Low puts every model and view copy on 512 px or less, live (was %d)" % shipped, shipped > LOW_PX and _largest(materials) <= LOW_PX)
 	store.pick(2)
-	_host._check("High puts the shipped textures back", _largest(materials) == shipped)
+	await _settle(tiers)
+	_host._check("High without its pack draws the shipped textures", _largest(materials) == shipped)
 	store.pick(3)
 	var ultra := str(tiers.get(&"wanted"))
 	store.pick(4)
@@ -99,18 +104,28 @@ func run_follow() -> void:
 	_host._check("a tier with no files above the shipped one keeps the shipped textures", _largest(materials) == shipped)
 	var client := Client.new()
 	Tiers._declare(tiers)
-	store.value = 2
+	store.value = 1
 	tiers.call(&"watch", store, client)
-	for step: int in [0, 1, 2]:
-		store.pick(step)
+	store.pick(0)
+	store.pick(1)
 	var quiet := client.asked.is_empty()
-	store.pick(4)
-	store.pick(3)
-	_host._check("only Very High and Ultra download, each its own pack %s" % [client.asked],
-			quiet and client.asked == ["gamemann/fc-weapon-textures-very-high", "gamemann/fc-weapon-textures-ultra"])
+	for step: int in [2, 4, 3]:
+		store.pick(step)
+	var high := "gamemann/fc-weapon-textures-high"
+	_host._check("High and above download, the higher two with High behind them %s" % [client.asked],
+			quiet and client.asked == [high, "gamemann/fc-weapon-textures-very-high", high, "gamemann/fc-weapon-textures-ultra", high])
+	await _settle(tiers)
 	for model: Node in models:
 		model.free()
 	tiers.call(&"reset")
+
+
+## Tier textures load off the main thread.
+func _settle(tiers: Script) -> void:
+	for _frame in 1200:
+		if not bool(tiers.call(&"busy")):
+			return
+		await _host.get_tree().process_frame
 
 
 func _largest(materials: Array[BaseMaterial3D]) -> int:

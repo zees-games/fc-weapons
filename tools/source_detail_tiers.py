@@ -2,7 +2,7 @@
 """Builds the very_high and ultra model textures from the original downloads: the shipped map (with every recolour and wear
 pass in it) plus the detail only the larger original holds.
   python3 -I tools/source_detail_tiers.py <pack dir> <sources dir> <out dir> [--report FILE.tsv] [--only NAME,...]
-<pack dir> holds assets/models and assets/attachments. <sources dir> holds one folder per weapon (its model name, a prefix of the texture's file name)
+<pack dir> holds assets/models and assets/attachments; where <repo>/originals has the High file, that is the shipped map read. <sources dir> holds one folder per weapon (its model name, a prefix of the texture's file name)
 with the original images, unpacked. Writes <out>/<tier>/<pack folder name>/<models|attachments>/<file> with its import settings, each <out>/<tier> a
 content pack source for gs-cloud's tools/publish_pack.sh: very_high holds colour and normal maps,
 ultra every map, each at the original's size up to 4096. A map gets a file only when a larger original matches it by content;
@@ -11,12 +11,13 @@ repaint) the added detail is zero. Needs numpy and PIL."""
 import os
 import re
 import sys
+from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from texture_tiers import import_text  # noqa: E402
+from texture_tiers import import_text, originals_of, pack_project  # noqa: E402
 
 Image.MAX_IMAGE_PIXELS = None
 CAP = 4096
@@ -125,24 +126,13 @@ def write_tier(image, out_root, tier, shipped, rel):
     target = os.path.join(out_root, tier, rel)
     os.makedirs(os.path.dirname(target), exist_ok=True)
     image.save(target, **({"quality": 92} if target.lower().endswith(".jpg") else {}))
-    project = os.path.join(out_root, tier, "project.godot")
-    if not os.path.exists(project):
-        with open(project, "w") as handle:
-            handle.write('config_version=5\n\n[application]\n\nconfig/name="weapon textures %s"\n\n'
-                         '[rendering]\n\ntextures/vram_compression/import_etc2_astc=true\n' % tier)
+    pack_project(Path(out_root) / tier, tier)
     if os.path.exists(shipped + ".import"):
         with open(shipped + ".import") as handle:
             settings = handle.read()
         res_path = re.search(r'^source_file="([^"]+)"', settings, re.M).group(1)
         with open(target + ".import", "w") as handle:
-            handle.write(lossy(import_text(settings, res_path, "res://" + rel)))
-
-
-def lossy(settings):
-    """VRAM compression stores the pixels once per platform format and made these packs 3 GB; lossy (WebP) is a
-    fifteenth of that to download, at the price of uncompressed GPU memory while the tier is on."""
-    settings = re.sub(r"^compress/mode=.*$", "compress/mode=1", settings, flags=re.M)
-    return re.sub(r"^compress/lossy_quality=.*$", "compress/lossy_quality=0.9", settings, flags=re.M)
+            handle.write(import_text(settings, res_path, "res://" + rel))
 
 
 def main(argv):
@@ -169,7 +159,9 @@ def main(argv):
         if weapon is None or (only and weapon not in only):
             continue
         path = os.path.join(pack, "assets", folder, f)
-        s_im = rgb(path)
+        high = originals_of(Path(pack)) / folder / f
+        high = str(high) if high.is_file() else path
+        s_im = rgb(high)
         kind = kind_of(f, s_im)
         if weapon not in cache:
             cache = {weapon: sources(os.path.join(src_root, weapon))}
@@ -197,7 +189,7 @@ def main(argv):
             d = arr(original.resize(s_im.size, Image.LANCZOS))
             gain, cover = gain_map(arr(s_im), d)
             if cover >= COVER_MIN:
-                out = build(path, original, kind, gain)
+                out = build(high, original, kind, gain)
                 made = max(out.size)
                 for tier in TIERS:
                     if tier == "very_high" and kind == "orm":

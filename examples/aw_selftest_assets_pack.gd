@@ -71,7 +71,9 @@ static func shotgun_stock_is_wood() -> bool:
 	var bytes := FileAccess.get_file_as_bytes("res://addons/fc_weapons/assets/models/pump_shotgun_R870_baseColor.jpg")
 	if bytes.is_empty() or image.load_jpg_from_buffer(bytes) != OK:
 		return false
-	var stock := image.get_region(Rect2i(300, 300, 640, 320))
+	# The stock's patch in 2048 px texels, whatever size the shipped tier is.
+	var scale := image.get_width() / 2048.0
+	var stock := image.get_region(Rect2i(Vector2i(Vector2(300, 300) * scale), Vector2i(Vector2(640, 320) * scale)))
 	stock.resize(1, 1, Image.INTERPOLATE_TRILINEAR)
 	var mean := stock.get_pixel(0, 0)
 	return 255.0 * mean.get_luminance() > 50.0 and 255.0 * (mean.r - mean.b) > 25.0
