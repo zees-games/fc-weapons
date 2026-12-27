@@ -182,6 +182,13 @@ func _other_pack() -> void:
 	suite._check("an unknown part suppresses nothing", not AwAttachmentPack.suppresses(fitting))
 	AwAttachmentArt.add_source(&"suite_other_pack", Callable(get_script(), &"_other_can"))
 	suite._check("another pack's suppressor draws the suppressed flash", AwAttachmentPack.suppresses(fitting))
+	var heard := GSWeaponFitting.new()
+	suite._check("a bare gun is as loud as itself", AwAttachmentPack.report_scale_for(heard) == 1.0 and AwAttachmentPack.report_scale_for(null) == 1.0)
+	heard.fit(&"muzzle", &"muzzle_brake")
+	suite._check("a muzzle brake is louder", AwAttachmentPack.report_scale_for(heard) > 1.0)
+	heard.remove(&"muzzle")
+	heard.fit(&"ammo", &"ammo_subsonic")
+	suite._check("subsonic rounds are quieter", AwAttachmentPack.report_scale_for(heard) < 1.0)
 	AwAttachmentArt.remove_source(&"suite_other_pack")
 	suite._end()
 

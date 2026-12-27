@@ -14,6 +14,9 @@ const Buckshot40 := preload("aw_buckshot_40mm.gd")
 const GSWeaponApi := preload("res://addons/gs_weapon/gs_weapon_api.gd")
 ## The gs-weapon level that builds the behaviour an attachment names; an older one keeps the grenade.
 const REFIT_LEVEL := 106
+## What a `loud` part and a `subsonic` one do to the volume of the report.
+const LOUD_SCALE := 1.4
+const SUBSONIC_SCALE := 0.7
 
 ## id -> {name, mount, scale (def or tuning field -> multiplier), add, params, excludes, fits (tags; any), blocks,
 ## aim, zoom, zooms, sway, stand_in, true_size, overlap}. `zoom` is the field-of-view multiplier at full aim (0.33 is a 3x sight), `zooms`
@@ -194,6 +197,20 @@ static func suppresses(fitting: GSWeaponFitting) -> bool:
 		if bool((ROWS.get(part, {}) as Dictionary).get("params", {}).get(GSWeaponAttachment.PARAM_SUPPRESSED, false)) or bool(AwAttachmentArt.of(part).get("suppressed", false)):
 			return true
 	return false
+
+
+## How loud [param fitting] makes the gun's report, 1 its own: louder with a `loud` part, quieter with a `subsonic` one.
+static func report_scale_for(fitting: GSWeaponFitting) -> float:
+	var scale := 1.0
+	if fitting == null:
+		return scale
+	for part: StringName in fitting.ids():
+		var params: Dictionary = (ROWS.get(part, {}) as Dictionary).get("params", {})
+		if bool(params.get("loud", false)):
+			scale *= LOUD_SCALE
+		if bool(params.get("subsonic", false)):
+			scale *= SUBSONIC_SCALE
+	return scale
 
 
 ## The sound class a fitted gun fires with: [constant AwWeaponSound.SUPPRESSED] when its def says so, else [param base].

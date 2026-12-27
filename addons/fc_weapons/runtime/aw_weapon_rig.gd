@@ -682,6 +682,7 @@ func _record_use(outcome: GSWeaponOutcome) -> void:
 			_fx.barrel_node = _view.barrel_node() if _view.has_method(&"barrel_node") else null
 			_fx.rail_charge = charge_shown
 			_fx.suppressed = AwAttachmentPack.suppresses(arsenal.fitting_at(arsenal.current_slot()))
+			_fx.report_scale = AwAttachmentPack.report_scale_for(arsenal.fitting_at(arsenal.current_slot()))
 			_fx.flash_hidden = AwAttachmentPack.hides_flash(arsenal.fitting_at(arsenal.current_slot()))
 			_view.note_fired()
 			if _view.has_method(&"is_scoped") and _view.is_scoped():
