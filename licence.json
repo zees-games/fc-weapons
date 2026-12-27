@@ -210,6 +210,13 @@
         "title": "FN Five-seveN (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/mk23.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "Firewarden",
+        "url": "https://sketchfab.com/3d-models/socom-mark-23-phase-ii-369ef7a30b54460eb5a9f6cef5ba4928",
+        "title": "H&K Mk 23 (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/m17.glb"],
         "licence": "CC-BY-4.0",
         "author": "haoliu95",

@@ -125,6 +125,8 @@ SPECS = {
     'p90': rail_irons(0.1158, -0.015, -0.142, sink=0.006),
     # Own front blade (tip 0.0617 at z -0.148); shoulders raise the rear notch (ears 0.058 at z 0.024) to it.
     'five_seven': (0.0617, 0.024, -0.148, notch(0.024, 0.0540, 0.0617, 0.0017, 0.0070, 0.006)),
+    # Own front post (tip 0.066 at z -0.172) and own rear notch (ears 0.067 at z 0.025): marks only.
+    'mk23': (0.0660, 0.025, -0.172, []),
     # Own front post and own rear tangent leaf: marks only.
     'vityaz': (0.0940, -0.192, -0.356, []),
     'rfb': rail_irons(0.1012, -0.010, -0.200),
