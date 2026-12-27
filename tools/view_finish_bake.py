@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Evens the finish of four first-person guns in their own albedo, for what a tint cannot reach.
-  python3 -I tools/view_finish_bake.py pistol|revolver|bullpup|derringer ...   (numpy + PIL; asset.extras.aw_view_finish marks a model done)
+"""Evens the finish of five first-person guns in their own albedo, for what a tint cannot reach.
+  python3 -I tools/view_finish_bake.py pistol|revolver|bullpup|derringer|m249 ...   (numpy + PIL; asset.extras.aw_view_finish marks a model done)
 pistol: the frame and magazine were baked in chalky white clouds; their broad tone settles at the slide's, the grain and the wood stay.
 revolver: the metal was baked near white, so no light left a highlight on it; it goes to blued steel, the walnut stays.
 bullpup: the butt pad was a diamond mesh round a black hole; it is ribbed rubber with a steel sling socket now.
-derringer: the walnut was near black, so from behind the grip was a dark ring round a grey slab; the wood reads as wood."""
+derringer: the walnut was near black, so from behind the grip was a dark ring round a grey slab; the wood reads as wood.
+m249: wear was baked as pale frost over every edge and panel, which lit up mottled grey; it goes to thin edge wear on dark steel."""
 import io
 import os
 import sys
@@ -28,6 +29,11 @@ CLOUD = 5.0  # texels: patches wider than this are clouds, narrower ones grain
 PALE = 0.47
 STEEL = 0.34
 CURVE = 1.3
+## M249: the bare finish's tone, the most a worn texel may stand above it, and the saturation that marks brass (left alone).
+STEEL_TONE = 0.215
+STEEL_LIFT = 1.18
+WEAR_MOST = 0.07
+BRASS_SATURATION = 0.3
 ## Its walnut darkens with it, so the grip still sits under the frame.
 WALNUT_KEPT = 0.85
 ## Bullpup: the pad (0..1 tones under the material's 1.9 tint), its ribs in metres, and the socket's middle and radii in the model's x, y.
@@ -162,6 +168,22 @@ def derringer(gltf, binc):
     return {index: to_image(rgb * (1 + (WALNUT_GAIN - 1) * wood))}
 
 
+def m249(gltf, binc):
+    index = source(gltf, 0, 'baseColorTexture')
+    rgb = np.asarray(image(gltf, binc, index), np.float32) / 255.0
+    top = rgb.max(-1)
+    brass = ((top - rgb.min(-1)) / np.maximum(top, 1e-3) > BRASS_SATURATION) & (top > STEEL_TONE)
+    lum = rgb @ LUMA
+    over = np.maximum(lum - STEEL_TONE, 0)
+    # Only what stands out of its surroundings is an edge; a panel that was frosted all over is bare steel again.
+    broad = d.gaussian_filter(over, CLOUD)
+    edge = np.maximum(d.gaussian_filter(over, 0.7) - broad, 0)
+    worn = STEEL_TONE + WEAR_MOST * np.tanh((edge + 0.12 * broad) / WEAR_MOST)
+    new = np.where(over > 0, worn, lum)
+    out = rgb * (STEEL_LIFT * new / np.maximum(lum, 1e-3))[..., None]
+    return {index: to_image(np.where(brass[..., None], rgb, out))}
+
+
 def main():
     for name in sys.argv[1:]:
         path = os.path.normpath(os.path.join(MODELS, {'pistol': 'pistol_ph'}.get(name, name) + '.glb'))
@@ -170,7 +192,7 @@ def main():
         if extras.get('aw_view_finish'):
             print(name, 'already done')
             continue
-        new = {'pistol': pistol, 'revolver': revolver, 'bullpup': bullpup, 'derringer': derringer}[name](gltf, binc)
+        new = {'pistol': pistol, 'revolver': revolver, 'bullpup': bullpup, 'derringer': derringer, 'm249': m249}[name](gltf, binc)
         extras['aw_view_finish'] = True
         d.write_images(path, gltf, binc, new)
         print(name, 'written')

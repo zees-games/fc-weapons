@@ -2,6 +2,8 @@ extends Node3D
 ## Every animation of one gun, two sheets per id in `--out`: `<id>_fp.png` (idle, sway, ADS, fire, three reload moments,
 ## draw, inspect, sprint) and `<id>_tp.png` (the world model others see: idle, aim, fire, three reload moments, left and
 ## front). Run on a GPU box: tools/anim_shot.tscn -- --out DIR --ids lmg,m249
+## The arms and gloves here are the pack's own stand-ins (no game is mounted): a game with its own arms draws those instead
+## (FC: team camo sleeves and fingered gloves), so judge hands in a real match (game-fatal-contact tools/real_match.sh).
 
 const SIZE := Vector2i(640, 360)
 const FP_STATES: Array[StringName] = [&"idle", &"sway", &"ads", &"fire", &"reload25", &"reload50", &"reload75", &"draw", &"inspect", &"sprint"]
