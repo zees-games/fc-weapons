@@ -84,16 +84,16 @@ func _equip_head(art: AwWeaponVisual, reuse: bool = false) -> GSResult:
 	var lens := fit_lens()
 	_art = HipHold.sized(art, ads_rules, lens.y, lens.x)
 	art = _art
+	_worked = art.cycle_node
 	_set_view_tints(art)
 	_id = art.id
 	_pose.weight = art.weight
 	_pose.rules = feel_rules
 	_pose.feel = maxf(0.0, feel)
-	_pose.tunables.draw_keys = art.draw_keys if not art.draw_keys.is_empty() \
-		else AwWeaponPose.DRAW_KEYS
 	# A weapon with its own draw holsters along it; the shared draw has its own holster.
-	_pose.tunables.holster_keys = art.draw_keys if not art.draw_keys.is_empty() \
-		else AwWeaponPose.HOLSTER_KEYS
+	var own_draw := not art.draw_keys.is_empty()
+	_pose.tunables.draw_keys = art.draw_keys if own_draw else AwWeaponPose.DRAW_KEYS
+	_pose.tunables.holster_keys = art.draw_keys if own_draw else AwWeaponPose.HOLSTER_KEYS
 	_pose.tunables.reload_keys = _default_reload_keys()
 	var carry := AwWeaponArtTable.sprint_view(art.pose)
 	_pose.tunables.sprint_offset = art.sprint_offset if art.sprint_offset.is_finite() else carry[0]
@@ -292,7 +292,7 @@ func scope_breath_angles() -> Vector2:
 func on_charge(fraction: float, strain: float = 0.0) -> void:
 	_pose.set_strain(0.0 if _art != null and _art.pose == AwWeaponArtTable.POSE_THROWN else strain)
 	if _art != null and _art.pose == AwWeaponArtTable.POSE_THROWN:  # its charge is the cook: a windup, with no charge ball
-		_cook_windup = fraction if is_finite(fraction) and fraction > 0.0 else -1.0
+		_cook_windup = minf(fraction / COOK_COCKED_AT, 1.0) if is_finite(fraction) and fraction > 0.0 else -1.0
 		if _cook_windup > 0.0:
 			_pin.pull()  # the pin comes out as the cook starts, once per grenade
 		_pose.set_windup(maxf(_cook_windup, _game_windup))

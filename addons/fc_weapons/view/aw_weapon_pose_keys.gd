@@ -97,9 +97,9 @@ const SWING_KEYS := [
 ## and back up into the hand.
 const THROW_KEYS := [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
-	[0.25, Vector3(0.03, 0.08, 0.10), Vector3(35.0, -8.0, -10.0)],
-	[0.50, Vector3(-0.06, -0.04, -0.16), Vector3(-30.0, 14.0, 8.0)],
-	[0.62, Vector3(-0.07, -0.16, -0.10), Vector3(-45.0, 16.0, 10.0)],
+	[0.12, Vector3(0.02, 0.05, 0.06), Vector3(22.0, -5.0, -6.0)],
+	[0.34, Vector3(-0.06, -0.04, -0.16), Vector3(-30.0, 14.0, 8.0)],
+	[0.56, Vector3(-0.07, -0.16, -0.10), Vector3(-45.0, 16.0, 10.0)],
 	[0.85, Vector3(0.0, -0.10, 0.0), Vector3(-12.0, 4.0, 0.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
@@ -121,10 +121,11 @@ const THROW_RELEASE_KEYS := [
 ]
 
 ## The fractions of [constant THROW_KEYS] and of [constant THROW_RELEASE_KEYS] (after the cocked key) between which a
-## thrown weapon is out of the hand: from the forward key, where it leaves, to the lowest one, where the next is
-## taken up from below the screen's edge. A grenade still drawn after the projectile left is two grenades.
-const THROW_OUT := Vector2(0.45, 0.62)
-const THROW_RELEASE_OUT := Vector2(0.2, 0.55)
+## thrown weapon is out of the hand: from the first of the whip, as the projectile leaves on the button's tick, to
+## the lowest key, where the next is taken up from below the screen's edge. A grenade still drawn after the
+## projectile left is two grenades.
+const THROW_OUT := Vector2(0.12, 0.56)
+const THROW_RELEASE_OUT := Vector2(0.05, 0.55)
 
 ## While a throw plays: the fractions of it between which the thrown weapon is out of the hand (x to y). Zero when
 ## no throw is playing.

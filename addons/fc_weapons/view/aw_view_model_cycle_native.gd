@@ -108,9 +108,9 @@ func _set_bolt(back: float, lift: float = -1.0) -> void:
 ## The held weapon's worked part, searched for again only when the weapon or the part changed.
 # hot-script: a kept node, searched for once per weapon
 func _worked_part() -> Node3D:
-	if is_instance_valid(_cycle_part) and _cycle_part_of == _weapon and _cycle_part.name == _art.bolt_node and _weapon.is_ancestor_of(_cycle_part):
+	if is_instance_valid(_cycle_part) and _cycle_part_of == _weapon and _cycle_part.name == _worked and _weapon.is_ancestor_of(_cycle_part):
 		return _cycle_part
-	_cycle_part = _weapon.find_child(String(_art.bolt_node), true, false) as Node3D
+	_cycle_part = _weapon.find_child(String(_worked), true, false) as Node3D
 	_cycle_part_of = _weapon
 	return _cycle_part
 

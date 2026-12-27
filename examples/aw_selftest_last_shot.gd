@@ -58,7 +58,7 @@ func _run_gun(native: bool) -> void:
 	var art := _art({"eject": true, "hold_open": true, "cue": "last_shot", "rounds": "rounds"})
 	view.equip(art)
 	var mag := view.weapon_node().find_child(String(art.hide_during_reload), true, false) as Node3D
-	var bolt := view.weapon_node().find_child(String(art.bolt_node), true, false) as Node3D
+	var bolt := view.weapon_node().find_child(String(art.cycle_node), true, false) as Node3D
 	suite._check("%s: the gun has its own magazine and bolt" % how, mag != null and bolt != null)
 	if mag == null or bolt == null:
 		view.free()
@@ -102,7 +102,7 @@ func _run_gun(native: bool) -> void:
 	view.equip(_art({}))
 	view.equip(art)
 	mag = view.weapon_node().find_child(String(art.hide_during_reload), true, false) as Node3D
-	bolt = view.weapon_node().find_child(String(art.bolt_node), true, false) as Node3D
+	bolt = view.weapon_node().find_child(String(art.cycle_node), true, false) as Node3D
 	var whole := mag.visible and bolt.position.distance_to(home) < 0.002
 	view.on_reload(0.0, 0.0, 0)
 	suite._check("%s: drawn empty it stands open without throwing" % how, whole and _thrown == 0 and not mag.visible)

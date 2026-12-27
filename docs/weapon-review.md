@@ -27,7 +27,7 @@ No weapon is ready yet.
 | metal, sights and dark polymer washed pale blue-white | see rows | the view's own light is white under a blue sky; a warmer light is in test |
 | a puff of the own shot floats in the view | smg, carbine, m249, apc9k, vss, vector45, vityaz, mp5a5, minigun | fixed in the capture tool; to be seen in a new capture |
 | no bolt or slide motion on a shot | scar_h, mpx, sr25, mk14_ebr, mcx_rattler, m7, m1014, saiga12k, m107a1 | cycle added, checked by the self-test |
-| no bolt or slide motion: the model has no moving bolt | aug_a3, rfb, famas_g2, bren2, machine_pistol, bullpup, battle_rifle, drum_shotgun, lmg, vss | open: model work |
+| no bolt or slide motion: the model has no moving bolt | aug_a3, rfb, famas_g2, bren2, machine_pistol, bullpup, battle_rifle, drum_shotgun, lmg, vss, m27, m250 | bolt cut out of the body and worked by every shot, all but rfb (sealed, ejects forward: nothing outside to move); seen in side renders, a new capture is due |
 | other players never see aiming down sights | all | open: aiming is not sent to other players |
 
 ## Rifles

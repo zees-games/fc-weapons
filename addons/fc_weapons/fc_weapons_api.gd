@@ -217,7 +217,8 @@ extends RefCounted
 #     smoke and illumination rounds name their projectile_id; a claymore lies where it is set until tripped.
 # 110: a muzzle brake is louder and subsonic rounds quieter: AwAttachmentPack.report_scale_for, the shot effects'
 #     `report_scale` and AwShotLayers.fire's volume_scale. Additive.
-const LEVEL := 110
+# 111: AwWeaponVisual.cycle_node: the bolt a shot throws where the charging handle stays put. Additive.
+const LEVEL := 111
 const OLDEST := 56
 
 ## Oldest addons this pack runs on: gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (older than GS_SIM_MIN keeps the spread tick in GDScript).

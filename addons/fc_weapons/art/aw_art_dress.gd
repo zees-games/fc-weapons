@@ -17,6 +17,7 @@ const AUTHORED_DEPTH := 0.55
 static func _bolt(art: AwWeaponVisual, row: Dictionary) -> void:
 	art.bolt_node = StringName(str(row.get("bolt_node", "")))
 	art.bolt_travel = float(row.get("bolt_travel", 0.0))
+	art.cycle_node = StringName(str(row.get("cycle_node", art.bolt_node)))
 	art.cycle_style = StringName(str(row.get("cycle_style", "")))
 	art.cycle_time = float(row.get("cycle_time", 0.0))
 	art.bolt_axis = row.get("bolt_axis", Vector3(0.0, 0.0, 1.0))
@@ -193,6 +194,8 @@ static func _sockets(art: AwWeaponVisual, row: Dictionary) -> void:
 		var bv: Variant = row.get(key)
 		if bv is Array and (bv as Array).size() == 3:
 			art.set(key, Vector3(float(bv[0]), float(bv[1]), float(bv[2])))
+		elif bv is Vector3:
+			art.set(key, bv)
 	for key: String in ["fore_along", "fore_up", "grip_along", "grip_up", "hand_scale", "forearm_scale", "scope_arms_hide", "max_lean", "eject_speed", "weight", "grip_girth"]:
 		if row.has(key):
 			art.set(key, float(row[key]))

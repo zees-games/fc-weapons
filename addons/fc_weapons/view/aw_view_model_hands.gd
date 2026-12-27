@@ -44,6 +44,10 @@ const ReloadSequence := preload("aw_reload_sequence.gd")
 ## The reload being played as phases (aw_reload_sequence.gd), or null for the generic one.
 var _seq: ReloadSequence = null
 
+## The node a stroke draws now: [member AwWeaponVisual.cycle_node], or the handle while a reload charges the gun. Set on
+## equip and as a reload starts and ends, never per frame.
+var _worked: StringName = &""
+
 var _hands_frame: Node3D = null
 
 ## The near-limit's share of the hands' life size, eased over frames ([method _place_hands]); 0 until the first frame.
