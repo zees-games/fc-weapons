@@ -119,6 +119,8 @@ SPECS = {
     # M4A1: its own rear aperture (clear 0.130 to 0.1335) stays; the thin front post (tip 0.127) is carried up to the line inside its ears.
     # HK416 A5: its own flip-up pair (rear aperture and front post tip both 0.1332): marks only.
     # AUG A3 and RFB: flat top rails, their scopes dropped.
+    # VSS: its own leaf (notch 0.0755 at z -0.30) and front post (0.0767 at z -0.557): marks only.
+    'vss': (0.0770, -0.300, -0.557, []),
     'aug_a3': rail_irons(0.0967, 0.040, -0.170),
     'rfb': rail_irons(0.1012, -0.010, -0.200),
     'hk416a5': (0.1332, 0.0095, -0.445, []),

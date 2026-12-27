@@ -64,6 +64,7 @@ const CREDITS: Array[Dictionary] = [
 	{"id": "bearworx3d-rfb", "model": "rfb", "author": "Bearworx3D", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/keltec-rfb-nightforce-atarc-1-8x24-3e52b5d704e34a739b8f092a75cf7d9d"},
 	{"id": "haoliu95-m590a1", "model": "m590a1", "author": "haoliu95", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/mossberg-590-mariner-dc5b2d69587344229b60b1a7dbe07a81"},
 	{"id": "haoliu95-m17", "model": "m17", "author": "haoliu95", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/p320-xcarry-pro-8232818a45964df5a2bad1c8f145beff"},
+	{"id": "armsmuseum-vss", "model": "vss", "author": "ArmsMuseum", "licence": "CC0-1.0", "url": "https://sketchfab.com/3d-models/special-sniper-rifle-vss-vintorez-4d5d8c1b7b79429abfa4816f18330089"},
 
 	{"id": "ambientcg-metal", "model": "surface detail on every gun (Metal038, Metal027)", "author": "ambientCG", "licence": "CC0-1.0", "url": "https://ambientcg.com/view?id=Metal038"},
 	{"id": "polyhaven-guns", "model": "pistol, sniper (service_pistol, bolt_action_rifle_7_62; 2K PBR)", "author": "Mateusz Sadek (Poly Haven)", "licence": "CC0-1.0", "url": "https://polyhaven.com/a/service_pistol"},

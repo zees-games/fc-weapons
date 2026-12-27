@@ -42,6 +42,18 @@ RECIPES = {
     'rfb': {'length': 0.85, 'muzzle': '+Y', 'trigger': r'^trigger', 'gain': 1.0, 'drop': (r'^Object_(16|18|2\d|3\d|4\d)$',),
             'cut': {'trigger': [(-0.128, -0.11, -0.025, 0.015, -0.025, 0.015)], 'charging_handle': [(-0.175, -0.095, 0.105, 0.135, 0.055, 0.09)]},
             'parts': {'magazine': (r'^Object_50',), 'trigger': (r'^trigger',), 'charging_handle': (r'^charging',)}},
+    # the source carries a PSO scope on a side mount: drop both, keep the rifle's own iron sights
+    'vss': {'length': 0.89, 'muzzle': '-X', 'trigger': r'^trigger', 'gain': 1.0, 'pitch': 0.0,
+            'drop': (r'^Object_(14|16|18|20|22|24|41|57|59|61|63|65|67|69)$',), 'cut': {},
+            'faces': {'trigger': [(-55, 14, -14, 10, 183, 262)]},
+            'parts': {'magazine': (r'^Object_26',), 'trigger': (r'^trigger',)}},
+    # scope, bipod, lenses and the folded rear sight go: irons are added on the rail
+    'g28': {'length': 1.08, 'muzzle': '+X', 'trigger': r'^trigger', 'gain': 2.2, 'pitch': 0.0, 'by_sat': True, 'neg_normals': True,
+            'drop': (r'^Object_(10|12|14|16)$',),
+            'cut': {'drop': [(0.0, 1.3, -0.4, 0.4, 1.84, 2.3)], 'trigger': [(1.3, 1.7, -0.1, 0.1, -0.3, 0.4)],
+                    'charging_handle': [(-0.3, 0.45, -0.7, 0.7, 1.6, 1.9)]},
+            'parts': {'magazine': (r'^Object_6',), 'bolt': (r'^Object_8',), 'trigger': (r'^trigger',),
+                      'charging_handle': (r'^charging',)}},
 }
 
 
@@ -71,6 +83,8 @@ def load(rec, src):
         o.data.transform(m)
         if m.determinant() < 0:
             o.data.flip_normals()
+        if rec.get('neg_normals'):  # the source ships its shading normals pointing inwards
+            o.data.normals_split_custom_set([tuple(-n.vector) for n in o.data.corner_normals])
     for o in obs:
         o.parent = None
         o.matrix_world = Matrix.Identity(4)
@@ -88,8 +102,16 @@ def cut(rec, obs):
             node = next((n for n, boxes in rec['cut'].items() if any(lo.x >= b[0] and hi.x <= b[1] and lo.y >= b[2] and
                          hi.y <= b[3] and lo.z >= b[4] and hi.z <= b[5] for b in boxes)), '')
             where.setdefault(node, set()).update(faces)
+        # a part welded into its receiver: move the faces wholly inside the box
+        for node, boxes in rec.get('faces', {}).items():
+            for p in o.data.polygons:
+                vs = [o.data.vertices[v].co for v in p.vertices]
+                if any(all(b[0] <= v.x <= b[1] and b[2] <= v.y <= b[3] and b[4] <= v.z <= b[5] for v in vs) for b in boxes):
+                    for faces in where.values():
+                        faces.discard(p.index)
+                    where.setdefault(node, set()).add(p.index)
         for node, faces in where.items():
-            if node == 'drop':
+            if node == 'drop' or not faces:
                 continue
             c = o.copy()
             c.data = o.data.copy()
@@ -126,9 +148,12 @@ def to_gun_frame(rec, obs):
         s = [v for v in vs if a <= v.y <= b]
         l, h = bounds(s)
         return (l + h) / 2
-    front, back = centre(hi.y - 0.012 * n, hi.y), centre(hi.y - 0.085 * n, hi.y - 0.065 * n)
-    pitch = math.radians(rec['pitch']) if 'pitch' in rec else math.atan2(front.z - back.z, front.y - back.y)
-    print('PITCH', round(math.degrees(pitch), 2), 'front', [round(c, 4) for c in front], 'back', [round(c, 4) for c in back])
+    if 'pitch' in rec:
+        pitch = math.radians(rec['pitch'])  # a long plain tube has no vertices to level on
+    else:
+        front, back = centre(hi.y - 0.012 * n, hi.y), centre(hi.y - 0.085 * n, hi.y - 0.065 * n)
+        pitch = math.atan2(front.z - back.z, front.y - back.y)
+    print('PITCH', round(math.degrees(pitch), 2))
     apply(obs, Matrix.Rotation(-pitch, 4, 'X'))
     lo, hi = bounds(world_verts(obs))
     s = rec['length'] / (hi.y - lo.y)
@@ -318,6 +343,15 @@ def wire(rec, mat):
             lum = g.node('ShaderNodeRGBToBW')
             g.link(col, lum.inputs[0])
             metal, rough = m, g.math('ADD', r, g.math('MULTIPLY', g.math('SUBTRACT', 0.08, lum.outputs[0]), 0.5), True)
+    if rec.get('by_sat'):
+        # only a colour map in the source: coloured parts are the painted polymer, grey ones the phosphated metal
+        hsv = g.node('ShaderNodeSeparateColor', mode='HSV')
+        g.link(col, hsv.inputs[0])
+        paint = g.ramp(hsv.outputs[1], 0.25, 0.45)
+        metal = g.math('MULTIPLY', 0.75, g.math('SUBTRACT', 1.0, paint), True)
+        rough = g.math('ADD', 0.36, g.math('MULTIPLY', paint, 0.22), True)
+        height = g.node('ShaderNodeRGBToBW')
+        g.link(col, height.inputs[0])
     col = g.mix('MULTIPLY', 1.0, col, (rec.get('gain', 1.0),) * 3 + (1.0,))
     bevel = g.node('ShaderNodeBevel', samples=8)
     bevel.inputs['Radius'].default_value = 0.0016
@@ -356,6 +390,12 @@ def wire(rec, mat):
     g.link(g.noise(pos, 1100.0, 2.0), bump.inputs['Height'])
     if nrm.is_linked:
         g.link(nrm.links[0].from_socket, bump.inputs['Normal'])
+    if rec.get('by_sat'):
+        emboss = g.node('ShaderNodeBump')  # engraved lines and panel edges, read from the colour map
+        emboss.inputs['Strength'].default_value = 0.5
+        emboss.inputs['Distance'].default_value = 0.0004
+        g.link(height.outputs[0], emboss.inputs['Height'])
+        g.link(emboss.outputs[0], bump.inputs['Normal'])
     round_edge = g.node('ShaderNodeBevel', samples=8)
     round_edge.inputs['Radius'].default_value = 0.0006
     g.link(bump.outputs[0], round_edge.inputs['Normal'])

@@ -175,6 +175,13 @@
         "title": "P320 XCarry Pro (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/vss.glb"],
+        "licence": "CC0-1.0",
+        "author": "ArmsMuseum",
+        "url": "https://sketchfab.com/3d-models/special-sniper-rifle-vss-vintorez-4d5d8c1b7b79429abfa4816f18330089",
+        "title": "VSS Vintorez (Sketchfab, CC0-1.0; split, rescaled and re-oriented by tools/build_modern_rifles.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/pump_shotgun.glb"],
         "licence": "CC-BY-4.0",
         "author": "8sianDude",
