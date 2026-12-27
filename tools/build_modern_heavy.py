@@ -90,7 +90,7 @@ RECIPES = {
 	# maps are 2048 and smaller, so it is rebaked into one atlas with grain, scratches and edge wear over the source's maps.
 	'saiga12k': {'length': 0.85, 'muzzle': '+X', 'grip': (-63.0, 0.0, -14.0), 'bake': True, 'detail': True, 'parts': {
 		'drop': ['lamp', 'handle2', 'skope', 'kronshteyn'], 'magazine': ['skore1'], 'bolt': ['gate'], 'trigger': ['trigger'],
-	}},
+	}, 'unmirror': ((0.281, 0.057), (0.364, 0.079))},  # the handguard logo, mirrored on the left in the source
 	# The source lies along -Y with two spare magazines and loose rounds beside it (dropped). `paint` turns the black slide
 	# and frame into the M17's coyote coating; the controls, barrel and magazine stay black.
 	'm17': {'length': 0.203, 'muzzle': '-Y', 'grip': (0.0, 1.1, 0.55), 'parts': {
@@ -377,6 +377,57 @@ def bake(parts, finish, detail):
 		me.attributes.remove(me.attributes['finish'])
 
 
+def unmirror(parts, lo, hi):
+	"""Make lettering the source mirrored onto the left side read again: inside the (y, z) box, the left side's baked
+	colour and roughness/metal are taken from the right side at the mirrored y."""
+	step, centre = 0.00025, (lo[0] + hi[0]) * 0.5
+	for name in ('albedo', 'orm'):
+		img = bpy.data.images[args[0] + '_' + name]
+		px = np.empty(TEX * TEX * 4, dtype=np.float32)
+		img.pixels.foreach_get(px)
+		view = px.reshape(TEX, TEX, 4)
+		grid, left = {}, []
+		for ob in parts:
+			me = ob.data
+			me.calc_loop_triangles()
+			uvs = me.uv_layers['atlas'].uv
+			for tri in me.loop_triangles:
+				side = tri.normal.x
+				pos = np.array([me.vertices[i].co for i in tri.vertices])
+				if abs(side) < 0.3 or side * pos[:, 0].mean() < 0:
+					continue
+				if pos[:, 1].max() < lo[0] or pos[:, 1].min() > hi[0] or pos[:, 2].max() < lo[1] or pos[:, 2].min() > hi[1]:
+					continue
+				uv = np.array([uvs[i].vector for i in tri.loops]) * TEX - 0.5
+				edge = np.array([uv[1] - uv[0], uv[2] - uv[0]]).T
+				if abs(np.linalg.det(edge)) < 1e-6:
+					continue
+				a = np.maximum(np.floor(uv.min(axis=0)).astype(int) - 1, 0)
+				b = np.minimum(np.ceil(uv.max(axis=0)).astype(int) + 1, TEX - 1)
+				u, v = np.meshgrid(np.arange(a[0], b[0] + 1), np.arange(a[1], b[1] + 1))
+				w = np.linalg.solve(edge, np.stack([u.ravel() - uv[0][0], v.ravel() - uv[0][1]]))
+				inside = (w[0] >= -0.02) & (w[1] >= -0.02) & (w[0] + w[1] <= 1.02)
+				at = pos[0] + w.T[inside] @ np.array([pos[1] - pos[0], pos[2] - pos[0]])
+				keep = (at[:, 1] >= lo[0]) & (at[:, 1] <= hi[0]) & (at[:, 2] >= lo[1]) & (at[:, 2] <= hi[1])
+				for (x, y, z), tu, tv in zip(at[keep], u.ravel()[inside][keep], v.ravel()[inside][keep]):
+					if side > 0:
+						cell = (int((z - lo[1]) / step), int((y - lo[0]) / step))
+						if cell not in grid or x > grid[cell][0]:
+							grid[cell] = (x, view[tv, tu].copy())
+					else:
+						left.append((tv, tu, int((z - lo[1]) / step), int((2 * centre - y - lo[0]) / step)))
+		done = 0
+		for tv, tu, row, col in left:
+			near = next((grid[c] for c in ((row, col), (row, col + 1), (row, col - 1), (row + 1, col), (row - 1, col),
+				(row + 1, col + 1), (row - 1, col - 1)) if c in grid), None)
+			if near is not None:
+				view[tv, tu] = near[1]
+				done += 1
+		img.pixels.foreach_set(px)
+		img.pack()
+		print('UNMIRROR', name, done, 'of', len(left), 'right cells', len(grid))
+
+
 def rewritten(img, px, suffix):
 	"""A new image holding `px`: the exporter writes the imported file's bytes for one edited in place."""
 	new = bpy.data.images.new(img.name.rsplit('.', 1)[0] + suffix, img.size[0], img.size[1], alpha=False)
@@ -518,6 +569,8 @@ if R.get('bake'):
 		a, b = to_gun @ Vector(lo), to_gun @ Vector(hi)
 		finish.append((name, [min(a[i], b[i]) for i in range(3)], [max(a[i], b[i]) for i in range(3)]))
 	bake(list(root.children), finish, R.get('detail', False))
+	if 'unmirror' in R:
+		unmirror(list(root.children), *R['unmirror'])
 
 bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', export_image_format='JPEG', export_jpeg_quality=92,
 	export_yup=True, export_apply=True)

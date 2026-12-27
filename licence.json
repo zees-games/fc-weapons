@@ -182,6 +182,13 @@
         "title": "VSS Vintorez (Sketchfab, CC0-1.0; split, rescaled and re-oriented by tools/build_modern_rifles.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/saiga12k.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "dsamuta",
+        "url": "https://sketchfab.com/3d-models/komrad-12-saiga-12-2bd3f94f5ba34188a7dfb02fe45445c1",
+        "title": "KOMRAD 12 SAIGA 12 (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/pump_shotgun.glb"],
         "licence": "CC-BY-4.0",
         "author": "8sianDude",
