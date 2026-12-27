@@ -19,6 +19,8 @@ life_ticks = 768
 
 [resource]
 script = ExtResource("1_v5y11")
+min_speed = 15.0
+speed = 15.0
 id = &"flash"
 display_name = "Flashbang"
 tags = Array[StringName]([&"thrown", &"explosive"])

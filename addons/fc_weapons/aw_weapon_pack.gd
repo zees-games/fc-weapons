@@ -477,10 +477,10 @@ static func charge_rifle(t: Dictionary = {}) -> GSWeaponDef:
 static func frag(t: Dictionary = {}) -> GSWeaponDef:
 	var def := _thrown(t, &"frag", "Frag Grenade", 3.0)
 	var b := def.tuning as GSWeaponBallistics
-	b.splash_radius = 5.2
-	b.splash_damage = 115.0
-	b.speed = 19.0
-	b.min_speed = 19.0
+	b.splash_radius = 9.0
+	b.splash_damage = 130.0
+	b.speed = 16.0
+	b.min_speed = 16.0
 	b.gravity_scale = 1.0
 	def.params[&"kind"] = &"frag"
 	return def
@@ -492,8 +492,8 @@ static func sticky(t: Dictionary = {}) -> GSWeaponDef:
 	var b := def.tuning as GSWeaponBallistics
 	b.splash_radius = 4.0
 	b.splash_damage = 135.0
-	b.speed = 22.0
-	b.min_speed = 22.0
+	b.speed = 17.0
+	b.min_speed = 17.0
 	b.gravity_scale = 0.8
 	def.params[&"sticks"] = true
 	def.params[&"kind"] = &"frag"
@@ -503,6 +503,9 @@ static func sticky(t: Dictionary = {}) -> GSWeaponDef:
 ## Blinds whoever faces it, scaled by distance; no damage.
 static func flash(t: Dictionary = {}) -> GSWeaponDef:
 	var def := _thrown(t, &"flash", "Flashbang", 1.6)
+	var b := def.tuning as GSWeaponBallistics
+	b.speed = 15.0
+	b.min_speed = 15.0
 	def.params[&"kind"] = &"flash"
 	def.params[&"effect_radius"] = 12.0
 	return def
@@ -511,6 +514,9 @@ static func flash(t: Dictionary = {}) -> GSWeaponDef:
 ## A cloud that blocks sight for a while; no damage.
 static func smoke(t: Dictionary = {}) -> GSWeaponDef:
 	var def := _thrown(t, &"smoke", "Smoke Grenade", 1.2)
+	var b := def.tuning as GSWeaponBallistics
+	b.speed = 15.0
+	b.min_speed = 15.0
 	def.params[&"kind"] = &"smoke"
 	def.params[&"effect_radius"] = 4.5
 	return def
@@ -522,8 +528,8 @@ static func incendiary(t: Dictionary = {}) -> GSWeaponDef:
 	var b := def.tuning as GSWeaponBallistics
 	b.splash_radius = 3.0
 	b.splash_damage = 25.0
-	b.speed = 18.0
-	b.min_speed = 18.0
+	b.speed = 15.0
+	b.min_speed = 15.0
 	def.params[&"kind"] = &"incendiary"
 	def.params[&"explode_on_impact"] = true
 	def.params[&"effect_radius"] = 3.5

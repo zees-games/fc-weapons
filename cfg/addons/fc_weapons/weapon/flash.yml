@@ -74,8 +74,8 @@ extra:
     splash_radius: 0.0
     splash_damage: 0.0
     splash_hurts_owner: true
-    speed: 60.0
-    min_speed: 20.0
+    speed: 15.0
+    min_speed: 15.0
     gravity_scale: 0.0
     radius: 0.12
     life_ticks: 768

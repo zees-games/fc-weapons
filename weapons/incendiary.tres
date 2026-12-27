@@ -16,8 +16,8 @@ damage_type = SubResource("Resource_0g0an")
 max_range = 100.0
 splash_radius = 3.0
 splash_damage = 25.0
-speed = 18.0
-min_speed = 18.0
+speed = 15.0
+min_speed = 15.0
 radius = 0.12
 life_ticks = 768
 

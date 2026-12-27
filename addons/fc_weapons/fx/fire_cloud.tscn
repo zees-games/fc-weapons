@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Texture2D" path="fire_tongues.png" id="1_tongues"]
 [ext_resource type="Texture2D" path="cloud_puff.png" id="2_puff"]
@@ -93,6 +93,26 @@ center_offset = Vector3(0, 0.22, 0)
 [sub_resource type="Gradient" id="bed_ramp"]
 offsets = PackedFloat32Array(0, 0.2, 0.7, 1)
 colors = PackedColorArray(1, 0.9, 0.8, 0, 1, 0.9, 0.8, 0.9, 1, 0.75, 0.6, 0.7, 0.7, 0.3, 0.2, 0)
+
+[sub_resource type="Animation" id="flicker"]
+resource_name = "flicker"
+length = 1.1
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Light:light_energy")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.09, 0.21, 0.3, 0.44, 0.52, 0.67, 0.74, 0.9, 0.99),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [2.5, 3.2, 2.0, 2.8, 2.2, 3.4, 2.3, 2.9, 1.9, 2.7]
+}
+
+[sub_resource type="AnimationLibrary" id="flicker_lib"]
+_data = {
+&"flicker": SubResource("flicker")
+}
 
 [node name="FireCloud" type="Node3D"]
 
@@ -195,3 +215,9 @@ light_color = Color(1, 0.55, 0.2, 1)
 light_energy = 2.5
 light_cull_mask = 524287
 omni_range = 6.0
+
+[node name="Flicker" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("flicker_lib")
+}
+autoplay = "flicker"

@@ -19,6 +19,8 @@ life_ticks = 768
 
 [resource]
 script = ExtResource("1_bgpsf")
+min_speed = 15.0
+speed = 15.0
 id = &"smoke"
 display_name = "Smoke Grenade"
 tags = Array[StringName]([&"thrown", &"explosive"])
