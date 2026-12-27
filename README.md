@@ -39,7 +39,7 @@ Pack id: `gamemann/fc-weapons` (it was `gamemann/fc-weapons` up to v1.3.x). The 
 | <a href="#grenade-launcher"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/grenade_launcher_thumb.webp" width="160" alt="Grenade Launcher"></a> | [Grenade Launcher](#grenade-launcher) | Launcher | 20 | one shot every 0.67 s |
 | <a href="#plasma-beamer"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/beamer_thumb.webp" width="160" alt="Plasma Beamer"></a> | [Plasma Beamer](#plasma-beamer) | Energy | 9 | 960 rpm |
 | <a href="#rail-rifle"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/charge_rifle_thumb.webp" width="160" alt="Rail Rifle"></a> | [Rail Rifle](#rail-rifle) | Energy | 105 | one shot every 0.67 s |
-| <a href="#frag-grenade"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/frag_thumb.webp" width="160" alt="Frag Grenade"></a> | [Frag Grenade](#frag-grenade) | Grenade | 115 splash | one throw every 1 s |
+| <a href="#frag-grenade"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/frag_thumb.webp" width="160" alt="Frag Grenade"></a> | [Frag Grenade](#frag-grenade) | Grenade | 130 splash | one throw every 1 s |
 | <a href="#sticky-grenade"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/sticky_thumb.webp" width="160" alt="Sticky Grenade"></a> | [Sticky Grenade](#sticky-grenade) | Grenade | 135 splash | one throw every 1 s |
 | <a href="#flashbang"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/flash_thumb.webp" width="160" alt="Flashbang"></a> | [Flashbang](#flashbang) | Grenade | - | one throw every 1 s |
 | <a href="#smoke-grenade"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/smoke_thumb.webp" width="160" alt="Smoke Grenade"></a> | [Smoke Grenade](#smoke-grenade) | Grenade | - | one throw every 1 s |
@@ -616,12 +616,12 @@ Open `examples/aw_selftest.tscn` headless in Godot for the main suite, and `exam
 
 | Default | |
 | --- | --- |
-| Splash | 115 within 5.2 m |
+| Splash | 130 within 9 m |
 | Fire rate | one throw every 1 s |
 | Fire modes | charge |
 | Carried | 2 (max 4) |
 | Recoil | 0.4 deg up, 0.15 deg side |
-| Projectile speed | 19 m/s |
+| Projectile speed | 16 m/s |
 | Fuse | 3 s |
 | Draw time | 0.34 s |
 | Weight | 0.4 kg |
@@ -641,7 +641,7 @@ Open `examples/aw_selftest.tscn` headless in Godot for the main suite, and `exam
 | Fire modes | charge |
 | Carried | 2 (max 4) |
 | Recoil | 0.4 deg up, 0.15 deg side |
-| Projectile speed | 22 m/s |
+| Projectile speed | 17 m/s |
 | Fuse | 2.2 s |
 | Draw time | 0.34 s |
 | Weight | 0.4 kg |
@@ -660,7 +660,7 @@ Open `examples/aw_selftest.tscn` headless in Godot for the main suite, and `exam
 | Fire modes | charge |
 | Carried | 2 (max 4) |
 | Recoil | 0.4 deg up, 0.15 deg side |
-| Projectile speed | 60 m/s |
+| Projectile speed | 15 m/s |
 | Fuse | 1.59 s |
 | Draw time | 0.34 s |
 | Weight | 0.3 kg |
@@ -679,7 +679,7 @@ Open `examples/aw_selftest.tscn` headless in Godot for the main suite, and `exam
 | Fire modes | charge |
 | Carried | 2 (max 4) |
 | Recoil | 0.4 deg up, 0.15 deg side |
-| Projectile speed | 60 m/s |
+| Projectile speed | 15 m/s |
 | Fuse | 1.2 s |
 | Draw time | 0.34 s |
 | Weight | 0.3 kg |
@@ -699,7 +699,7 @@ Open `examples/aw_selftest.tscn` headless in Godot for the main suite, and `exam
 | Fire modes | charge |
 | Carried | 2 (max 4) |
 | Recoil | 0.4 deg up, 0.15 deg side |
-| Projectile speed | 18 m/s |
+| Projectile speed | 15 m/s |
 | Fuse | 3 s |
 | Draw time | 0.34 s |
 | Weight | 0.4 kg |
