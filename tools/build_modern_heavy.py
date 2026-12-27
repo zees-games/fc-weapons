@@ -109,6 +109,11 @@ RECIPES = {
 		'drop': ['magazine_sig', 'mag_empty.001', 'bullets', 'bullet_chamber'], 'magazine': ['mag_empty_'],
 		'slide': ['slide_low'], 'trigger': ['trigger'],
 	}, 'paint': (['slide_low', 'frame'], (0.53, 0.42, 0.29), 0.2)},
+	# Kriss Vector by RobinVandenberghe (CC-BY-4.0): muzzle -X, stock out, 620 mm. The vertical grip is an
+	# underbarrel mount (left out); `bolt` is the folding charging handle on the left.
+	'vector45': {'length': 0.62, 'muzzle': '-X', 'grip': (93.0, -0.7, 18.0), 'parts': {
+		'drop': ['FrontHolder'], 'magazine': ['Magazine'], 'bolt': ['FrontPiece1_'], 'trigger': ['Trigger'],
+	}},
 }
 
 args = sys.argv[sys.argv.index('--') + 1:]

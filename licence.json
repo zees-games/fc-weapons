@@ -168,6 +168,13 @@
         "title": "Mossberg 590 Mariner (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/vector45.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "RobinVandenberghe",
+        "url": "https://sketchfab.com/3d-models/kriss-vector-47e55aeceb8d441493f77330a33d28b8",
+        "title": "Kriss Vector (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/m17.glb"],
         "licence": "CC-BY-4.0",
         "author": "haoliu95",
