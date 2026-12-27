@@ -85,6 +85,8 @@ def main():
         assert all(m.get("name") in NAMES for m in g["meshes"][m0:]), "a mesh after the scope parts is not ours; refusing to cut"
         a0 = g["meshes"][m0]["primitives"][0]["attributes"]["POSITION"]
         v0 = g["accessors"][a0]["bufferView"]
+        # A later tool (the texture tiers) may have appended image views after the parts; cutting would delete them.
+        assert not any(i.get("bufferView", -1) >= v0 for i in g.get("images", [])), "image data sits after the scope parts; refusing to cut"
         del blob[g["bufferViews"][v0]["byteOffset"]:]
         del g["meshes"][m0:], g["accessors"][a0:], g["bufferViews"][v0:]
     g["materials"] = [m for m in g["materials"] if m.get("name") not in MATERIALS]
