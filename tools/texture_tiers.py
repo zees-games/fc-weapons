@@ -24,6 +24,8 @@ from PIL import Image, ImageChops, ImageStat
 
 BASE_PX = 1024
 LOW_PX = 512
+# The longest side of each downloaded tier. An original above HIGH's is cut down per tier, so each step has detail the last lacks.
+PACK_PX = {"high": 2048, "very_high": 3072, "ultra": 4096}
 # Mean channel difference (of 255) above which an assets texture is no longer the copy of its original.
 SAME = 8.0
 
@@ -199,14 +201,15 @@ def licence_rows(addon: Path, files: list[str]) -> list[dict]:
 
 
 def pack(out: Path, addons: list[Path]) -> None:
-    folder = out / "high"
-    if folder.exists():
-        shutil.rmtree(folder)
-    pack_project(folder, "high")
+    for tier in PACK_PX:
+        if (out / tier).exists():
+            shutil.rmtree(out / tier)
+        pack_project(out / tier, tier)
     rows = [{"paths": [""], "licence": "CC-BY-4.0", "title": "FC weapon textures",
              "author": "The model authors listed in the fc-weapons and fc-weapons-ww2 CREDITS.md",
              "url": "https://github.com/zees-games/fc-weapons/blob/main/CREDITS.md"}]
-    total = count = 0
+    totals = dict.fromkeys(PACK_PX, 0)
+    counts = dict.fromkeys(PACK_PX, 0)
     for addon in addons:
         originals = originals_of(addon)
         files = []
@@ -214,19 +217,27 @@ def pack(out: Path, addons: list[Path]) -> None:
             if not original.is_file():
                 continue
             rel = original.relative_to(originals)
-            target = folder / addon.name / rel
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(original, target)
+            name = f"{addon.name}/{rel.as_posix()}"
             settings = (addon / "assets" / f"{rel}.import").read_text()
             res_path = re.search(r'^source_file="([^"]+)"', settings, re.M).group(1)
-            name = f"{addon.name}/{rel.as_posix()}"
-            Path(f"{target}.import").write_text(import_text(settings, res_path, "res://" + name))
+            data = original.read_bytes()
+            with Image.open(io.BytesIO(data)) as image:
+                side = max(image.size)
+            for tier, limit in PACK_PX.items():
+                # Above High, only a larger original has anything to add.
+                if tier != "high" and side <= PACK_PX["high"]:
+                    continue
+                target = out / tier / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(shrink(data, limit, original.suffix.lower()) or data)
+                Path(f"{target}.import").write_text(import_text(settings, res_path, "res://" + name))
+                totals[tier] += target.stat().st_size
+                counts[tier] += 1
             files.append(name)
-            total += original.stat().st_size
-            count += 1
         rows += licence_rows(addon, files)
-    (folder / "licence.json").write_text(json.dumps(rows, indent=2) + "\n")
-    print(f"{folder}: {count} textures, {total} source bytes")
+    for tier in PACK_PX:
+        (out / tier / "licence.json").write_text(json.dumps(rows, indent=2) + "\n")
+        print(f"{out / tier}: {counts[tier]} textures, {totals[tier]} source bytes")
 
 
 def main(argv: list[str]) -> int:

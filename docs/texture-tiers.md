@@ -6,16 +6,18 @@
 |---|---|---|---|
 | Low | `tiers/low/` | every map over 512 px, at 512 | `tools/texture_tiers.py <addon>` |
 | Medium (shipped) | `assets/` | the textures at 1024 px at most | `tools/texture_tiers.py <addon>` |
-| High (default setting) | pack `gamemann/fc-weapon-textures-high` | the maps over 1024 px, at their High size | `tools/texture_tiers.py --pack <out> <addon>...` |
-| Very High | pack `gamemann/fc-weapon-textures-very-high` | colour and normal maps with a larger original, up to 4096 | `tools/source_detail_tiers.py` |
-| Ultra | pack `gamemann/fc-weapon-textures-ultra` | every map with a larger original, up to 4096 | `tools/source_detail_tiers.py` |
+| High (default setting) | pack `gamemann/fc-weapon-textures-high` | every map over 1024 px, at 2048 at most | `tools/texture_tiers.py --pack <out> <addon>...` |
+| Very High | pack `gamemann/fc-weapon-textures-very-high` | every map of originals over 2048, at 3072 | `tools/texture_tiers.py --pack`, then `tools/source_detail_tiers.py` for sourced models |
+| Ultra | pack `gamemann/fc-weapon-textures-ultra` | every map of originals over 2048, at up to 4096 | `tools/texture_tiers.py --pack`, then `tools/source_detail_tiers.py` for sourced models |
+
+A model authored from a 4096 source therefore steps 512, 1024, 2048, 3072, 4096. Run `--pack` first: it replaces all three tier folders, and `source_detail_tiers.py` then adds its files to the same `<out>`.
 
 The packs hold both weapon addons (`fc_weapons/` and `fc_weapons_ww2/` folders). The selected tier is downloaded,
 and Very High and Ultra also download High: a map they have no file for is drawn from it. Nothing is upscaled from
 the shipped file.
 
-The High originals are in `originals/<addon>/` at the repo root, which Godot and the exports skip. To change a
-texture, put the new High file under `assets/` and run `tools/texture_tiers.py <addon>`: it moves the High file to
+The full-size originals are in `originals/<addon>/` at the repo root, which Godot and the exports skip. To change a
+texture, put the new full-size file under `assets/` and run `tools/texture_tiers.py <addon>`: it moves that file to
 `originals/` and leaves the 1024 px one in `assets/`.
 
 ## How the higher files are made
@@ -36,7 +38,7 @@ Sources go in one folder per weapon id. Credits and licences are in `CREDITS.md`
 `gamemann/fc-weapon-textures-high`, `-very-high` and `-ultra` 1.1.0 (1.4, 2.8 and 3.6 GiB for all platforms; one
 platform downloads less) are on the prod CDN. The game asks for the id with the `gamemann/` owner prefix.
 
-1. Build both addons into one out folder. Each `<out>/<tier>/` is a pack source project.
+1. Build both addons into one out folder (`--pack`, then `source_detail_tiers.py`). Each `<out>/<tier>/` is a pack source project.
 2. Publish each with gs-cloud's `tools/publish_pack.sh --source <out>/<tier> --id fc-weapon-textures-<tier> --version <new>`
    (`--dry-run` first; `--member-of 115`, the fc-weapons asset, so it gets no Workshop page of its own).
 3. Set the new version in `PACKS` in `art/aw_texture_tiers.gd`.
