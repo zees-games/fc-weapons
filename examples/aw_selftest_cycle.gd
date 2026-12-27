@@ -87,8 +87,8 @@ func run() -> void:
 	suite._check("the shotgun's pump goes back and home with the fore-end hand, one sound each way, inside 0.8 s (pump %.3f m, hand %.3f m, done %.2f s, %s)" % [shotgun.part, shotgun.hand, shotgun.done, shotgun.cues],
 		shotgun.part > 0.04 and shotgun.hand > 0.03 and shotgun.home and shotgun.hand_home and shotgun.done > 0.0 and shotgun.done <= 0.8 and shotgun.cues == [&"pump_back", &"pump_fwd"])
 	var rifle := _fire(&"rifle", 0.1)
-	suite._check("a rifle works no part after a shot (part %.3f m, hand %.3f m, %s, hand turned %.1f degrees)" % [rifle.part, rifle.hand, rifle.cues, rifle.turned],
-		rifle.part == 0.0 and rifle.hand < 0.0001 and rifle.cues.is_empty() and rifle.turned == 0.0 and rifle.turn_home)
+	suite._check("a rifle's bolt is thrown back and sprung home by the shot, with no hand, sound or tilt (part %.3f m, hand %.3f m, %s, hand turned %.1f degrees)" % [rifle.part, rifle.hand, rifle.cues, rifle.turned],
+		rifle.part > 0.04 and rifle.home and rifle.hand < 0.0001 and rifle.cues.is_empty() and rifle.turned == 0.0 and rifle.turn_home)
 	var scope := _aim_through_cycle()
 	suite._check("a scoped gun leaves the scope while it cycles and looks through it again after (aim %.2f in, %.2f cycling, %.2f after)" % [scope[0], scope[1], scope[2]],
 		scope[0] > 0.99 and scope[1] < 0.5 and scope[2] > 0.99)

@@ -563,8 +563,8 @@ func _shot_bolt(rows: Dictionary) -> void:
 	for k in 201:
 		peak = maxf(peak, AwViewModel.cycle_back(float(k) / 200.0))
 	var ends := AwViewModel.cycle_back(0.0) == 0.0 and AwViewModel.cycle_back(1.0) == 0.0
-	suite._check("the sniper's bolt cycles with a handle to reach and the rifle's does not (%s %.2f s, peak %.2f, ends home %s, handle %s, rifle %s)" % [sniper.cycle_style, sniper.cycle_time, peak, ends, sniper.cycle_at, rifle.cycle_style],
-		sniper.cycle_style == &"bolt" and sniper.cycle_time > 0.0 and sniper.bolt_node != &"" and sniper.bolt_travel > 0.0 and sniper.cycle_at != Vector3.ZERO and peak > 0.99 and ends and rifle.cycle_style == &"")
+	suite._check("the sniper's bolt cycles with a handle to reach and the rifle's only slides (%s %.2f s, peak %.2f, ends home %s, handle %s, rifle %s)" % [sniper.cycle_style, sniper.cycle_time, peak, ends, sniper.cycle_at, rifle.cycle_style],
+		sniper.cycle_style == &"bolt" and sniper.cycle_time > 0.0 and sniper.bolt_node != &"" and sniper.bolt_travel > 0.0 and sniper.cycle_at != Vector3.ZERO and peak > 0.99 and ends and rifle.cycle_style == &"slide")
 	# A pump is held back over the middle of its stroke, long enough that two quarter-second frames in a row see it racked.
 	var held := 0
 	for k in 201:
