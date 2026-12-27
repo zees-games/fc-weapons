@@ -35,9 +35,6 @@ const ISLAND_STEP := 0.05
 const ISLAND_HALF := 120
 ## Guns whose sight picture must be all one piece with the gun: a stub the cut leaves hanging in the air fails.
 const WHOLE_IRONS: Array[String] = ["battle_rifle", "carbine", "lmg", "rifle"]
-## The least of the screen an unscoped gun's hands and arms cover when aimed, behind the gun, at the narrowest view
-## drawn here (the plasma beamer's body hid both at a 0.32 m eye relief: 0.0046).
-const HANDS_SHARE := 0.008
 ## The added iron-sight parts of the guns that aim over them bare: a fitted optic takes every one of them off.
 const ADDED_IRONS: Dictionary[String, Array] = {
 	"smg": ["rear_base", "rear_ring", "front_post", "front_bead"],
@@ -122,7 +119,7 @@ func _ready() -> void:
 	_check("every window's face is flat, so no light glints off it in spots (%d bad)" % bent.size(), bent.is_empty(), bent)
 	_check_held(irons, loose)
 	var handless := await _handless(rows, camera)
-	_check("an aimed gun without a scope shows its hands (%d bad)" % handless.size(), handless.is_empty(), handless)
+	_check("an aimed gun without a scope draws no arm or hand (%d bad)" % handless.size(), handless.is_empty(), handless)
 	_check("no gun with nothing fitted shows a dot when aimed (%d bad)" % dotted.size(), dotted.is_empty(), dotted)
 	await _iron_rule(rows, cat, camera)
 	print("")
@@ -198,7 +195,7 @@ func _check_held(irons: PackedStringArray, loose: PackedStringArray) -> void:
 	_check("the angled grip is a wedge along the rail, not a tilted box (%d bad)" % grip.size(), grip.is_empty(), grip)
 
 
-## Every unscoped weapon aimed with its arms: those whose hands cover less than [constant HANDS_SHARE] of the screen.
+## Every unscoped weapon aimed with its arms: those whose arms or hands still show on screen.
 func _handless(rows: Dictionary, camera: Camera3D) -> PackedStringArray:
 	var bad := PackedStringArray()
 	var measured := 0
@@ -209,6 +206,7 @@ func _handless(rows: Dictionary, camera: Camera3D) -> PackedStringArray:
 		AwArtDress.apply(art, rows[def.id])
 		var view := AwViewModel.new()
 		view.show_arms = true
+		view.ads_rules = AwAdsRules.new()
 		camera.add_child(view)
 		view.equip(art)
 		view.aim(true)
@@ -218,7 +216,7 @@ func _handless(rows: Dictionary, camera: Camera3D) -> PackedStringArray:
 		if not view.has_scope() and view.can_aim():
 			measured += 1
 			var share := hands_share(view, camera)
-			if share < HANDS_SHARE:
+			if share > 0.0:
 				bad.append("%s: %.4f" % [String(def.id).trim_prefix(AwSpawnProvider.id_prefix), share])
 		view.free()
 	if measured == 0:

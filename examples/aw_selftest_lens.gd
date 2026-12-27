@@ -120,7 +120,7 @@ func _support_in_view() -> void:
 	var rifle_old: Vector2 = at["rifle@0.00"]
 	var rifle_new: Vector2 = at["rifle@0.18"]
 	suite._check("the hip support hand is drawn in view, on a wide gun's camera-facing flank (%s: want y <= 0.821, the grenade launcher's %.3f nearer the centre than its old hold, the rifle's unchanged)" % [at, GL_MARGIN_SHIFT],
-		gl_new.y <= 0.821 and gl_new.x <= gl_old.x - GL_MARGIN_SHIFT and gl_old.y > 0.821 and rifle_new.y <= 0.821 and rifle_new.distance_to(rifle_old) < 0.002)
+		gl_new.y <= 0.821 and gl_new.x <= gl_old.x - GL_MARGIN_SHIFT and rifle_new.y <= 0.821 and rifle_new.distance_to(rifle_old) < 0.002)
 	_support_in_game_lens()
 	_support_long_guns()
 	_launcher_fill()

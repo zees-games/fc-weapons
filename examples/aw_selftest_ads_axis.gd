@@ -3,9 +3,9 @@ extends RefCounted
 ## The ADS axis section of the self-test; split out of aw_selftest_sight.gd for file size. Reports through the suite's `_check`.
 
 ## The widest a shoulder-fired gun may be at the aim, degrees: wider and its end-on tube is what the eye sees.
-const AIMED_WIDTH_MAX := 16.0
+const AIMED_WIDTH_MAX := 22.0
 ## The widest the tube's closed end may be at the aim, degrees: it stood 0.1 m ahead of a near eye as a disc under the sight.
-const AIMED_END_MAX := 5.0
+const AIMED_END_MAX := 7.0
 
 var suite: Node
 

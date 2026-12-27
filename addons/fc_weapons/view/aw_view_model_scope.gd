@@ -184,11 +184,11 @@ func scope_arms_hide_at() -> float:
 	return _art.scope_arms_hide if _art != null and _art.scope_arms_hide >= 0.0 else scope_arms_hide
 
 
-## Whether a scoped weapon's arms are hidden: from [method scope_arms_hide_at] of the aim-in on, and in the scope body view as soon
-## as the scope's surround starts to fade in, so the arms do not pop out half way through the overlay while the 3D scope is still drawn.
+## Whether the aim hides the arms; a game drawing its own arms asks this. Scoped: from [method scope_arms_hide_at] of the aim-in on, and
+## in the scope body view as soon as the surround fades in, so they do not pop out half way through the overlay. Unscoped: [method _arms_bare].
 func arms_hidden_by_scope() -> bool:
 	if _art == null or not _aim_scoped():
-		return false
+		return _arms_bare()
 	return _aim_fraction >= scope_arms_hide_at() or (scope_body_active() and scope_fraction() > 0.0)
 
 
@@ -356,6 +356,35 @@ func _fade_ads_stock(f: float) -> void:
 		if is_instance_valid(plug):
 			plug.visible = clear < 1.0
 			plug.transparency = clear
+
+
+## The aim fraction from which the arms are not drawn (the `aim_arms` rule): by then they are at the frame's edge.
+const AIM_ARMS_GONE_AT := 0.7
+
+
+## Whether an aim without a scope changes how the gun is drawn (a scope has its own picture).
+# hot-script: a few comparisons for the one local view model
+func _bare_aim() -> bool:
+	return _aim_fraction > 0.0 and ads_rules != null and _art != null and not has_scope()
+
+
+# hot-script: a few comparisons for the one local view model
+func _arms_bare() -> bool:
+	return _bare_aim() and _aim_fraction >= AIM_ARMS_GONE_AT and not ads_rules.aim_arms_for(_art.id)
+
+
+## Aimed, the gun loses the lens's push (it drew every gun thin) and is magnified about the view axis. A shoulder tube
+## keeps the push: drawn near, its back end filled the sight picture.
+# hot-script: a few writes on the one local view model, on top of the lens's own
+func _apply_hands_lens() -> void:
+	super._apply_hands_lens()
+	if not _bare_aim():
+		return
+	var near := _ease(_aim_fraction)
+	var zoom := lerpf(1.0, ads_rules.aim_zoom_for(_art.id), near)
+	scale = Vector3(scale.x * zoom, scale.y * zoom, scale.z)
+	if not _art.ads_cut.has("tube"):
+		position.z *= 1.0 - near
 
 
 static func _set_clear(node: Node, clear: float) -> void:

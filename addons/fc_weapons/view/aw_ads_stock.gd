@@ -1,7 +1,7 @@
 extends RefCounted
 ## Splits a gun's stock off its body mesh so the aim can fade it out (at the sights it fills the lower view); vertices are shared, triangles dealt in two.
 ## Cut keys: `clip` cuts on the plane and closes the end with a machined plate (`tube`: an open dark tube, only for a launcher's breech, on a gun it reads as a muzzle);
-## `past` lets the aimed eye stand where the stock was; `also` cuts further meshes there; `grip` [y, z] keeps what lies below y and ahead of z whole in the hand.
+## `past` lets the aimed eye stand where the stock was; `also` cuts further meshes there; `grip` [y, z] keeps what lies below y and ahead of z whole in the hand; `drop` y fades what lies below it too, wherever it is along the gun (a grip that is part of the body mesh).
 
 const CutEnd := preload("res://addons/fc_weapons/view/aw_cut_end.gd")
 const NODE_NAME := "ads_stock"
@@ -62,9 +62,10 @@ static func _split_one(root: Node, node_name: String, cut: Dictionary) -> MeshIn
 	var clip := bool(cut.get("clip", false))
 	var grip: Array = cut.get("grip", [-INF, -INF])
 	var tube := bool(cut.get("tube", false))
-	var key := "%d:%s:%s:%s:%s" % [src.mesh.get_instance_id(), z, clip, grip, tube]
+	var drop := float(cut.get("drop", -INF))
+	var key := "%d:%s:%s:%s:%s:%s" % [src.mesh.get_instance_id(), z, clip, grip, tube, drop]
 	if not _cache.has(key):
-		_cache[key] = _deal(src.mesh, z, clip, float(grip[0]), float(grip[1]), tube)
+		_cache[key] = _deal(src.mesh, z, clip, float(grip[0]), float(grip[1]), tube, drop)
 	var pair: Array = _cache[key]
 	if pair[1] == null:
 		return null
@@ -89,8 +90,8 @@ static func aimed_back(back: Vector3, cut: Dictionary) -> Vector3:
 
 
 ## [front mesh, stock mesh] of [param mesh]; the stock is null when no triangle lies behind [param z]. What is below [param grip_y] and ahead of
-## [param grip_z] stays on the front.
-static func _deal(mesh: Mesh, z: float, clip: bool, grip_y: float, grip_z: float, tube: bool) -> Array:
+## [param grip_z] stays on the front; what is below [param drop] does not.
+static func _deal(mesh: Mesh, z: float, clip: bool, grip_y: float, grip_z: float, tube: bool, drop: float) -> Array:
 	var front := ArrayMesh.new()
 	var back := ArrayMesh.new()
 	var any_back := false
@@ -111,7 +112,7 @@ static func _deal(mesh: Mesh, z: float, clip: bool, grip_y: float, grip_z: float
 		for t in range(0, index.size() - 2, 3):
 			var centre := (verts[index[t]] + verts[index[t + 1]] + verts[index[t + 2]]) / 3.0
 			var held := centre.y < grip_y and centre.z < grip_z
-			var into := cut if centre.z > z and not held else keep
+			var into := cut if (centre.z > z and not held) or centre.y < drop else keep
 			into.append(index[t])
 			into.append(index[t + 1])
 			into.append(index[t + 2])

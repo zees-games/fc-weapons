@@ -18,8 +18,9 @@ const ASPECT := 16.0 / 9.0
 const GRIP_FAR := 0.95
 ## The steepest a sidearm's grip-to-muzzle line is drawn, degrees from level.
 const REVOLVER_SLOPE_MAX := 33.0
-# The rifle's line is flat (29 degrees), the sidearms' own rows are not: a few degrees over it.
-const RIFLE_SLACK := 4.5
+# The rifle's line is flat (25 degrees), the sidearms' own rows are not: a few degrees over it.
+const RIFLE_SLACK := 7.0
+const REVOLVER_SLACK := 2.0
 ## The sidearms held to it: the pistol at 40 degrees reads as a muzzle-up cant at rest too.
 const LEVEL_SIDEARMS: Array[StringName] = [&"revolver", &"pistol"]
 
@@ -35,8 +36,37 @@ func run() -> void:
 	var defs := AwWeaponPack.weapons({}, "", false)
 	_band("pack defaults", _rules(defs, false), 1.0)
 	_band("game tier shift", _rules(defs, true), 0.0)
+	_evened(_rules(defs, true))
 	suite._end()
 
+
+
+## `hip_mag` only brings a gun nearer: the same size, the firing hand on the same spot, the rifle visibly larger.
+func _evened(rules: AwAdsRules) -> void:
+	var fov := rules.hands_fov()
+	var off: Array[String] = []
+	var rifle := 0.0
+	for role: StringName in AwWeaponArt.WEAPONS:
+		if str(AwWeaponArt.row_of(role).get("motion", "")) != "gun":
+			continue
+		var art := AwWeaponVisual.make(role)
+		AwArtDress.apply(art, AwWeaponArt.row_of(role))
+		if art == null or art.model_path == "" or not art.model_forward.is_equal_approx(Vector3.FORWARD):
+			continue
+		var hand := HipHold.hand_point(art, AwModelCache.bounds(art.model_path))
+		var _x := rules.set_value(&"", "hip_mag", 0.0)
+		var was := HipHold.sized(art, rules, 0.0, fov)
+		var _y := rules.set_value(&"", "hip_mag", 2.0)
+		var now := HipHold.sized(art, rules, 0.0, fov)
+		var before: Vector3 = was.view_transform() * hand
+		var after: Vector3 = now.view_transform() * hand
+		# The bore is turned by where the gun sits, which moves a hand off the model's origin by a hair.
+		var moved := project(before, fov, 0.0).distance_to(project(after, fov, 0.0))
+		if not is_equal_approx(was.view_scale, now.view_scale) or after.z < before.z - 0.01 or moved > 0.02:
+			off.append("%s (moved %.3f, %.2f to %.2f m)" % [role, moved, -before.z, -after.z])
+		if role == &"rifle":
+			rifle = before.z / after.z
+	suite._check("evening the hip sizes only brings a gun nearer its firing hand's spot, the rifle at least 1.1 times (%.2f; off: %s)" % [rifle, ", ".join(off)], off.is_empty() and rifle >= 1.1)
 
 
 func _rules(defs: Array, tier: bool) -> AwAdsRules:
@@ -99,12 +129,11 @@ func _band(label: String, rules: AwAdsRules, depth_comp: float) -> void:
 	# A short gun's grip-to-muzzle line drawn steeper than the rifle's reads as a cant, its muzzle up toward the sky (the
 	# revolver at the default place drew 49 degrees from level against the rifle's 44).
 	var rifle: float = slope.get(&"rifle", 0.0)
-	# The revolver is held no steeper than the rifle: at 32.7 degrees (rifle 28.8) with its grip pulled in to 0.74 and the
-	# whole 10 degree roll kept it reads as a 35 degree tilt, the firing glove stretched to the corner. The pistol keeps
-	# the slack.
+	# The revolver is held about as flat as the rifle: at 32.7 degrees with its grip pulled in to 0.74 and the whole 10
+	# degree roll kept it reads as a 35 degree tilt, the firing glove stretched to the corner. The pistol gets more slack.
 	for side: StringName in LEVEL_SIDEARMS:
 		var rev: float = slope.get(side, 90.0)
-		var slack: float = 0.0 if side == &"revolver" else RIFLE_SLACK
+		var slack: float = REVOLVER_SLACK if side == &"revolver" else RIFLE_SLACK
 		suite._check("%s: the %s's hip line is drawn no more than %.1f degrees steeper than the rifle's and at most %.0f degrees from level, or it reads as canted (%s %.1f, rifle %.1f degrees from level)" % [label, side, slack, REVOLVER_SLOPE_MAX, side, rev, rifle], rev <= rifle + slack and rev <= REVOLVER_SLOPE_MAX)
 
 

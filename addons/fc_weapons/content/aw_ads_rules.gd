@@ -63,6 +63,9 @@ const SPECS := {
 	# 0.59 of the height, over the HUD's column.
 	"hip_cover_w": {"default": 0.42, "min": 0.0, "max": 1.0},
 	"hip_cover_h": {"default": 0.5, "min": 0.0, "max": 1.0},
+	# One size for every gun at the hip: one drawn smaller than this (`view_scale` per metre to the firing hand; the bullpup's
+	# own is 2.0) is brought nearer until it matches, within `hip_cover_*` and the muzzle's place. 0 = off.
+	"hip_mag": {"default": 2.0, "min": 0.0, "max": 5.0},
 	# The furthest right and down (0..1 screen) the firing hand's grip point is drawn at the hip; past it the gun is drawn smaller
 	# about its muzzle (`AwHipHold.grip_kept`), 0 = no limit, so the firing hand stays in view and clear of a bottom-right HUD
 	# (slot rack x 0.875+, ammo box x 0.82+). Too tight a default shrinks every gun and draws the derringer under 0.23 heights.
@@ -84,6 +87,10 @@ const SPECS := {
 	# Metres from the eye to the rear sight when aimed at this size, where the art's own relief lets the back end fill
 	# the lower view (0: the art's own). Never brings the gun nearer.
 	"aim_relief": {"default": 0.0, "min": 0.0, "max": 2.0},
+	# How much bigger the aimed picture is drawn, about the view's centre (1: as modelled). Scopes are not magnified.
+	"aim_zoom": {"default": 1.8, "min": 1.0, "max": 3.0},
+	# Whether the arms are still drawn when aimed. Off, no glove or grip stands under the sights.
+	"aim_arms": {"default": false},
 	"strafe_tilt": {"default": -1.0, "min": -1.0, "max": 3.0},
 	"strafe_yaw": {"default": -1.0, "min": -1.0, "max": 3.0},
 	"strafe_aimed": {"default": -1.0, "min": -1.0, "max": 1.0},
@@ -329,6 +336,16 @@ func view_scale_for(id: StringName) -> float:
 	return float(value_for(id, "view_scale"))
 
 
+## The aimed picture's magnification, see `aim_zoom` in [constant SPECS].
+func aim_zoom_for(id: StringName) -> float:
+	return float(value_for(id, "aim_zoom"))
+
+
+## Whether the arms are drawn aimed, see `aim_arms` in [constant SPECS].
+func aim_arms_for(id: StringName) -> bool:
+	return bool(value_for(id, "aim_arms"))
+
+
 ## How far into the aim-in (0 to 1) the weapon may fire: 0 fires at any moment (a quick scope), 1 only once fully aimed.
 func quickscope_fire_min_for(id: StringName) -> float:
 	return float(value_for(id, "quickscope_fire_min"))
@@ -403,6 +420,11 @@ func hip_fit_muzzle_x_for(id: StringName) -> float:
 ## The most of the frame (width, height) [param id]'s fitted gun covers at the hip; 0 = no limit (see `hip_cover_*` in [constant SPECS]).
 func hip_cover_for(id: StringName) -> Vector2:
 	return Vector2(float(value_for(id, "hip_cover_w")), float(value_for(id, "hip_cover_h")))
+
+
+## The size every gun is brought up to at the hip, see `hip_mag` in [constant SPECS].
+func hip_mag_for(id: StringName) -> float:
+	return float(value_for(id, "hip_mag"))
 
 
 ## The furthest right and down [param id]'s firing hand is drawn at the hip; 0 = no limit (see `hip_grip_most_*` in [constant SPECS]).
