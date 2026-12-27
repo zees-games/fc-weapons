@@ -103,7 +103,15 @@
   "addons/fc_weapons/assets/models/lmg.*",
   "addons/fc_weapons/assets/models/lmg_*",
   "_imported/lmg.glb-*",
-  "_imported/lmg_*.jpg-*"
+  "_imported/lmg_*.jpg-*",
+  "addons/fc_weapons/assets/models/m249.*",
+  "addons/fc_weapons/assets/models/m249_*",
+  "_imported/m249.glb-*",
+  "_imported/m249_*.jpg-*",
+  "addons/fc_weapons/assets/models/pkp.*",
+  "addons/fc_weapons/assets/models/pkp_*",
+  "_imported/pkp.glb-*",
+  "_imported/pkp_*.jpg-*"
  ],
  "weapon-sniper": [
   "addons/fc_weapons/assets/models/sniper_ph.*",

@@ -107,10 +107,8 @@ SPECS = {
         ('rear_knob_pin', box(0.0090, 0.0105, 0.1755, 0.1805, -0.1540, -0.1490))]),
     # Own hooded rear aperture (centre 0.32 at z 0.364) and own front post between guard ears (tip 0.316 at z -0.400), both
     # widened by seat_loose_parts.sh so the peep needs no cut: a brass tip takes the post up to the line.
-    # Own rear leaf (top 0.1728 at z 0.085) and own hooded front sight (hood top 0.1713 at z -0.578): the leaf is solid, so
-    # the line runs just over both, a notch on the leaf and a blade on the hood.
-    'm249': (0.1765, 0.0885, -0.578, notch(0.089, 0.1690, 0.1765, 0.0016, 0.0042, 0.003) + [
-        ('front_bead', taper((-0.0012, 0.0012, -0.5795, -0.5765, 0.1700), (-0.0010, 0.0010, -0.5790, -0.5770, 0.1765)))]),
+    # M249: its own rear aperture and hooded front post, both built by build_modern_heavy.py over the cover rail: marks only.
+    'm249': (0.1670, 0.042, -0.520, []),
     # PKP: its own rear leaf notch stays; a bead takes the front post (0.109) up to the line inside its hood ears.
     'pkp': (0.1148, -0.099, -0.770, [
         ('front_bead', taper((-0.0012, 0.0012, -0.7715, -0.7685, 0.1020), (-0.0007, 0.0007, -0.7712, -0.7688, 0.1148)))]),
@@ -164,7 +162,7 @@ SPECS = {
 }
 
 # A model whose own sights stand beside its centre plane: the x its line, its samples and its marks take.
-SIGHT_X = {'rocket_launcher': -0.036, 'bullpup': 0.0100, 'machine_pistol': 0.0063, 'revolver': 0.0014}
+SIGHT_X = {'rocket_launcher': -0.036, 'bullpup': 0.0100, 'machine_pistol': 0.0063, 'revolver': 0.0014, 'm249': 0.0018}
 
 
 def load(path):

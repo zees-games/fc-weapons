@@ -2,16 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://lguaq2y0muah"
-path="res://.godot/imported/m249_M249_normal.jpg-22a122c6191298ea6264582e45cb2659.ctex"
+uid="uid://dewhillk7grl"
+path="res://.godot/imported/m249_m249_diy_2_1_normal.jpg-bace8206dfdfef50362a7880241cda46.ctex"
 metadata={
 "vram_texture": false
+}
+generator_parameters={
+"md5": "c484fe971aeb99424e43444b4c3dc90e"
 }
 
 [deps]
 
-source_file="res://addons/fc_weapons/tiers/low/models/m249_M249_normal.jpg"
-dest_files=["res://.godot/imported/m249_M249_normal.jpg-22a122c6191298ea6264582e45cb2659.ctex"]
+source_file="res://addons/fc_weapons/assets/models/m249_m249_diy_2_1_normal.jpg"
+dest_files=["res://.godot/imported/m249_m249_diy_2_1_normal.jpg-bace8206dfdfef50362a7880241cda46.ctex"]
 
 [params]
 

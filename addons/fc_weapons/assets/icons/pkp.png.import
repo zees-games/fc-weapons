@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b8t7ax0igqftq"
-path="res://.godot/imported/m249_M249_normal.jpg-349d30f89415b1ee247f3fed8a2b40b3.ctex"
+uid="uid://cyhudklx23ngo"
+path="res://.godot/imported/pkp.png-0d2015990206bc0d3a3bf8210c7b338e.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "897e604b69c7722149beb420541f59d3"
 }
 
 [deps]
 
-source_file="res://addons/fc_weapons/assets/models/m249_M249_normal.jpg"
-dest_files=["res://.godot/imported/m249_M249_normal.jpg-349d30f89415b1ee247f3fed8a2b40b3.ctex"]
+source_file="res://addons/fc_weapons/assets/icons/pkp.png"
+dest_files=["res://.godot/imported/pkp.png-0d2015990206bc0d3a3bf8210c7b338e.ctex"]
 
 [params]
 
@@ -26,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

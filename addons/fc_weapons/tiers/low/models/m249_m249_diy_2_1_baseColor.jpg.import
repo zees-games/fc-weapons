@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cdfery5gxlcwp"
-path="res://.godot/imported/m249_M249_metallicRoughness.jpg-a467268fab5e3a077c01a50b0a05d31a.ctex"
+uid="uid://pihbfuuspnx4"
+path="res://.godot/imported/m249_m249_diy_2_1_baseColor.jpg-84313a4a275967c4ce8a8451bfd3c691.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "141c5395d189208b2440f81ea41f6283"
 }
 
 [deps]
 
-source_file="res://addons/fc_weapons/assets/models/m249_M249_metallicRoughness.jpg"
-dest_files=["res://.godot/imported/m249_M249_metallicRoughness.jpg-a467268fab5e3a077c01a50b0a05d31a.ctex"]
+source_file="res://addons/fc_weapons/tiers/low/models/m249_m249_diy_2_1_baseColor.jpg"
+dest_files=["res://.godot/imported/m249_m249_diy_2_1_baseColor.jpg-84313a4a275967c4ce8a8451bfd3c691.ctex"]
 
 [params]
 

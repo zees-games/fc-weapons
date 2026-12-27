@@ -93,9 +93,9 @@
     {
         "paths": ["addons/fc_weapons/assets/models/m249.glb"],
         "licence": "CC-BY-4.0",
-        "author": "ArtDmitriyK",
-        "url": "https://sketchfab.com/3d-models/m249-b1e60faa37de4461822103fe38e5c9ce",
-        "title": "M249 (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
+        "author": "leondp",
+        "url": "https://sketchfab.com/3d-models/m249-diy-builds-2-c489c3bf18ee487186469cca48b56c82",
+        "title": "M249 DIY builds (2) (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
     },
     {
         "paths": ["addons/fc_weapons/assets/models/pkp.glb"],

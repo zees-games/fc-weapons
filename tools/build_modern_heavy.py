@@ -45,12 +45,14 @@ RECIPES = {
 			+ [((0.0266, 0.115, z), (0.0284, 0.265, z + 0.007)) for z in (0.035, 0.062, 0.089)]},
 	# PKP Pecheneg by chipmunkman (CC-BY-4.0). Muzzle -Y, 21.72 units; 1.16 m real. Right-handed already. The source's scope
 	# (polySurface38) is left out; its other meshes are the belt box, the charging handle, the trigger and the bipod.
-	'pkp': {'length': 1.16, 'muzzle': '-Y', 'grip': (0.0, 4.4, 2.95), 'parts': {
+	'pkp': {'length': 1.16, 'muzzle': '-Y', 'lid': True, 'grip': (0.0, 4.4, 2.95), 'parts': {
 		'drop': ['polySurface38'], 'magazine': ['polySurface16'], 'bolt': ['polySurface32'], 'trigger': ['polySurface30'],
 		'bipod': ['polySurface40'],
 	}, 'boxes': [
+		# Two pieces of a raised sight leaf float 3 cm above the receiver in the source.
+		('drop', (-0.3, 3.4, 5.45), (0.3, 3.75, 6.0)),
 		('cover', (-1.15, -0.6, 4.0), (0.62, 5.45, 5.2)),
-	]},
+	], 'swivels': (18.72, [(0.0, 10.02, 1.677), (0.0, -6.46, 2.875)])},
 	# Barrett MRAD by OBurgosH (CC-BY-4.0). Muzzle +Y, 0.158 units; 1.26 m real. The scope is left out (optics are mounts);
 	# the bipod legs are the third mesh. `bolt` is the handle and knob on the right. Flat-colour source: baked.
 	'mrad': {'length': 1.26, 'muzzle': '+Y', 'grip': (-0.137, -0.3755, 0.047), 'bake': True, 'parts': {'bipod': ['Snioer_lambert2']},
@@ -260,6 +262,16 @@ def fittings():
 		drum.data.transform(Matrix.Translation((x, y - 0.0162, base + 0.006)) @ Matrix.Rotation(-math.pi / 2, 4, 'Z'))
 		sight.append(drum)
 		made += sight
+	if 'swivels' in R:
+		# A sling loop with its lug above, under the stock and under the gas block; `unit` is source units per metre.
+		unit, spots = R['swivels']
+		for at in spots:
+			loop = solid('swivel', [(x * unit, r * unit) for x, r in ((-0.0016, 0.0082), (-0.0016, 0.0115), (0.0016, 0.0115),
+				(0.0016, 0.0082))], 32)
+			loop.data.transform(Matrix.Translation(at))
+			lug = block('swivel_lug', (at[0] - 0.0036 * unit, at[1] - 0.0065 * unit, at[2] + 0.0085 * unit),
+				(at[0] + 0.0036 * unit, at[1] + 0.0065 * unit, at[2] + 0.0145 * unit), 0.0012 * unit)
+			made += [loop, lug]
 	for ob in made:
 		ob.data.materials.append(steel)
 		ob.select_set(False)
