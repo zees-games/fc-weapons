@@ -3,6 +3,7 @@ extends Node3D
 ## model): top row from the front right, bottom row from behind the right shoulder; columns are ready, aiming, and the
 ## reload at 20, 40, 60 and 80 percent. Run on a GPU box: tools/tp_reload_shot.tscn -- --out DIR --ids lmg,m249
 
+const SpawnProvider := preload("res://addons/fc_weapons/spawn_provider.gd")
 const SIZE := Vector2i(400, 450)
 const STATES: Array[float] = [-1.0, -2.0, 0.2, 0.4, 0.6, 0.8]
 const STEP := 1.0 / 60.0
@@ -16,7 +17,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	get_window().size = SIZE
 	AwAttachmentPack.register_art()
-	AwWeaponCatalogue.add_source(&"tp_reload_shot", Callable(AwSpawnProvider, &"weapon_defs"))
+	AwPackSource.register(&"tp_reload_shot", SpawnProvider, Callable(AwSpawnProvider, &"weapon_defs"))
 	AwWeaponPose.breathing = false
 	_stage()
 	for id in args[args.find("--ids") + 1].split(",", false):
@@ -48,9 +49,7 @@ func _shoot(id: StringName, out: String) -> void:
 	var sheet := Image.create(SIZE.x * STATES.size(), SIZE.y * 2, false, Image.FORMAT_RGBA8)
 	for column in STATES.size():
 		var state := STATES[column]
-		var art := AwWeaponArtTable.pistol() if id == &"pistol" else AwWeaponArtTable.rifle()
-		art.id = id
-		AwArtDress.apply(art, AwWeaponArt.row_of(id))
+		var art := AwWeaponArtTable.get_art(id)
 		var fig := GSHumanoidFigure.new()
 		add_child(fig)
 		fig.build(GSHumanoidLook.stock(1), 1.8)

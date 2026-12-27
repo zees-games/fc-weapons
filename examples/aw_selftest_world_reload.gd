@@ -5,6 +5,7 @@ extends Node3D
 ## move), then comes back as it was when the flag goes off.
 ## Run: godot --headless --path . res://examples/aw_selftest_world_reload.tscn
 
+const SpawnProvider := preload("res://addons/fc_weapons/spawn_provider.gd")
 const ReloadSequence := preload("res://addons/fc_weapons/view/aw_reload_sequence.gd")
 const STEP := 1.0 / 60.0
 const SETTLE := 20
@@ -23,12 +24,12 @@ func _ready() -> void:
 	if not ClassDB.class_exists(&"GSSimWorldReload"):
 		_check("the library brings GSSimWorldReload", false)
 	else:
-		AwWeaponCatalogue.add_source(&"aw_selftest_world_reload", Callable(AwSpawnProvider, &"weapon_defs"))
+		AwPackSource.register(&"aw_selftest_world_reload", SpawnProvider, Callable(AwSpawnProvider, &"weapon_defs"))
 		var ids: Array = Array(AwWeaponCatalogue.shared().ids())
 		ids.sort()
 		for id: StringName in ids:
 			await _play(id)
-		AwWeaponCatalogue.remove_source(&"aw_selftest_world_reload")
+		AwPackSource.unregister(&"aw_selftest_world_reload")
 		for style: StringName in [&"magazine", &"pistol", &"revolver", &"tube", &"bolt", &"belt"]:
 			_check("a %s gun was played (%d)" % [style, _styles.get(style, 0)], _styles.get(style, 0) > 0)
 	print("%d checks, %d failures, styles %s" % [_checks, _failures, _styles])
@@ -46,9 +47,7 @@ func _play(id: StringName) -> void:
 	var def: GSWeaponDef = AwWeaponCatalogue.shared().get_def(id)
 	if def == null or def.reload_ticks <= 0:
 		return
-	var art := AwWeaponArtTable.pistol() if id == &"pistol" else AwWeaponArtTable.rifle()
-	art.id = id
-	AwArtDress.apply(art, AwWeaponArt.row_of(id))
+	var art := AwWeaponArtTable.get_art(id)
 	var fig := GSHumanoidFigure.new()
 	add_child(fig)
 	fig.build(GSHumanoidLook.stock(1), 1.8)
