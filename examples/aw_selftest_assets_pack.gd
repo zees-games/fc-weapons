@@ -59,10 +59,51 @@ static func carbine_is_black() -> bool:
 	return mean < 65.0 and sqrt(maxf(squares / 4096.0 - mean * mean, 0.0)) < 16.0 and warmth / 4096.0 < 8.0
 
 
-## The carried magazine is the gun's own node under the same view tint, so the SMG's stays well under its body's.
+## The carried magazine shares the furniture sheet (its lower right quarter, tools/build_smg.py): it draws well under the receiver.
 static func smg_magazine_under_body() -> bool:
 	var tints: Dictionary = AwWeaponArt.row_of(&"smg")["view_tints"]
-	return (tints["Maglow"] as Color).get_luminance() < 0.85 * (tints["material"] as Color).get_luminance()
+	var magazine := _sheet_light("smg_furniture_baseColor.jpg", Rect2(0.5, 0.5, 0.5, 0.5)) * (tints["smg_furniture"] as Color).get_luminance()
+	var body := _sheet_light("smg_receiver_baseColor.jpg", Rect2(0.0, 0.0, 1.0, 1.0)) * (tints["smg_receiver"] as Color).get_luminance()
+	return magazine > 0.0 and magazine < 0.85 * body
+
+
+## The bolt and magazine are nodes of their own (the reload moves them), both materials are named for the tier swap, and every mount
+## the gun draws has a place on this model.
+static func smg_is_whole() -> bool:
+	var model := (load("res://addons/fc_weapons/assets/models/smg.glb") as PackedScene).instantiate()
+	var materials: Dictionary[String, bool] = {}
+	var parts := 0
+	for part: String in ["body", "bolt", "magazine"]:
+		var mesh := model.find_child(part, true, false) as MeshInstance3D
+		if mesh == null or mesh.mesh == null:
+			continue
+		parts += 1
+		for surface in mesh.mesh.get_surface_count():
+			materials[mesh.mesh.surface_get_material(surface).resource_name] = true
+	model.free()
+	var sockets: Dictionary = AwAttachmentSockets.SOCKETS[&"smg"]
+	return parts == 3 and materials.has("smg_receiver") and materials.has("smg_furniture") \
+		and sockets.has_all(["muzzle", "optic", "underbarrel", "side", "magazine", "mag_size"])
+
+
+## The mean light of the painted texels in [param part] (fractions) of a gun's base colour sheet; -1 when it does not load.
+static func _sheet_light(file: String, part: Rect2) -> float:
+	var image := Image.new()
+	var bytes := FileAccess.get_file_as_bytes("res://addons/fc_weapons/assets/models/" + file)
+	if bytes.is_empty() or image.load_jpg_from_buffer(bytes) != OK:
+		return -1.0
+	var size := Vector2(image.get_size())
+	var from := Vector2i(part.position * size)
+	var to := Vector2i(part.end * size)
+	var sum := 0.0
+	var count := 0
+	for y in range(from.y, to.y, 4):
+		for x in range(from.x, to.x, 4):
+			var light := image.get_pixel(x, y).get_luminance()
+			if light > 0.02:
+				sum += light
+				count += 1
+	return sum / count if count > 0 else -1.0
 
 
 ## True when the middle of the butt stock's atlas island is lit, warm wood (tools/stock_wood.py).

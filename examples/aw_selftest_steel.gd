@@ -13,7 +13,7 @@ const SPREAD_MIN := 0.2
 const STEEL := {
 	&"battle_rifle": ["15_defaultMatc", "battle_rifle_0.jpg", "battle_rifle_1.jpg", 0.4],
 	&"rifle": ["own_ak_steel", "rifle_0.jpg", "rifle_1.jpg", 0.48],
-	&"smg": ["material", "smg_material_baseColor.jpg", "smg_material_metallicRoughness.jpg", 0.56],
+	&"smg": ["smg_receiver", "smg_receiver_baseColor.jpg", "smg_receiver_metallicRoughness.jpg", 0.56],
 }
 ## Per gun with wood: its material, base colour and metal map. The wood drew at 0.49 on the shotgun and 0.52 on the launcher:
 ## glowing orange under `view_tints` meant for the steel.

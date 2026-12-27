@@ -5,7 +5,7 @@ extends "aw_selftest_sight.gd"
 
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
-const CHECKS := 2224
+const CHECKS := 2225
 ## And the ones that need a class of gs-sim's.
 const NATIVE_CHECKS: Dictionary[StringName, int] = {&"GSSimWorldSettled": 3, &"GSSimGunWall": 3, &"GSSimWeaponPose": 5,
 	&"GSSimReloadSequence": 4, &"GSSimViewHands": 5, &"GSSimWeaponCycle": 6, &"GSSimWeaponShow": 6,
@@ -379,7 +379,8 @@ func _download_groups() -> void:
 	_check("every group the code names is in groups.json", stray.is_empty())
 	_check("the sniper's textures are extracted, so its model is a few hundred KB, not 4.8 MB", FileAccess.file_exists("res://addons/fc_weapons/assets/models/sniper_ph_bolt_action_rifle_7_62_diff.jpg"))
 	_check("the carbine is painted black, not blotchy tan", preload("aw_selftest_assets_pack.gd").carbine_is_black())
-	_check("the smg magazine is tinted well under its body", preload("aw_selftest_assets_pack.gd").smg_magazine_under_body())
+	_check("the smg magazine draws well under its body", preload("aw_selftest_assets_pack.gd").smg_magazine_under_body())
+	_check("the smg has its moving parts, its own sheets and a socket for every mount it draws", preload("aw_selftest_assets_pack.gd").smg_is_whole())
 	_check("the incendiary body is painted all round, no grey teeth", preload("aw_selftest_assets_pack.gd").incendiary_body_is_painted())
 	var brightness: Dictionary[String, bool] = preload("aw_selftest_assets_pack.gd").view_brightness_checks()
 	for claim: String in brightness:

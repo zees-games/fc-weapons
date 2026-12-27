@@ -40,7 +40,7 @@ const WHOLE_IRONS: Array[String] = ["battle_rifle", "carbine", "lmg", "rifle"]
 const HANDS_SHARE := 0.008
 ## The added iron-sight parts of the guns that aim over them bare: a fitted optic takes every one of them off.
 const ADDED_IRONS: Dictionary[String, Array] = {
-	"smg": ["rear_base", "rear_ring", "front_tower", "front_hood", "front_post", "front_bead"],
+	"smg": ["rear_base", "rear_ring", "front_post", "front_bead"],
 	"shotgun": ["rear_base", "rear_ring", "front_post", "front_bead"],
 }
 const HANDS_FOV := 60.0

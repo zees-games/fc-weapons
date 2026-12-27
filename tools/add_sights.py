@@ -63,15 +63,13 @@ SPECS = {
         ('front_ramp', taper((-0.0014, 0.0042, -0.2500, -0.2250, 0.0395), (-0.0008, 0.0036, -0.2490, -0.2380, 0.0430))),
         ('front_post', taper((-0.0006, 0.0034, -0.2480, -0.2420, 0.0425), (-0.0005, 0.0033, -0.2480, -0.2420, 0.0469))),
         ('front_bead', taper((-0.0004, 0.0032, -0.2478, -0.2422, 0.0466), (-0.0003, 0.0031, -0.2478, -0.2422, 0.0476)))]),
-    # Own rear drum (aperture ring 0.0997-0.1259 at z 0) and own hooded front post (tip 0.1245 at z -0.342). Both read as pale
-    # slivers aimed, a few pixels across: a ghost ring on the drum and a taller dark hood and post, brass tipped, over them.
-    'smg': (0.1380, 0.012, -0.342, [
-        ('rear_base', taper((-0.0085, 0.0085, 0.006, 0.018, 0.1140), (-0.0060, 0.0060, 0.008, 0.016, 0.1262))),
-        ('rear_ring', ring(0.1380, 0.012, 0.0145, 0.0118, 0.006)),
-        ('front_tower', taper((-0.0060, 0.0060, -0.346, -0.336, 0.1140), (-0.0045, 0.0045, -0.345, -0.337, 0.1290))),
-        ('front_hood', ring(0.1380, -0.3405, 0.0110, 0.0090, 0.0080)),
-        ('front_post', taper((-0.0032, 0.0032, -0.345, -0.339, 0.1285), (-0.0028, 0.0028, -0.3445, -0.339, 0.1355))),
-        ('front_bead', taper((-0.0028, 0.0028, -0.3445, -0.339, 0.1353), (-0.0026, 0.0026, -0.3445, -0.339, 0.1380)))]),
+    # Own hooded front sight (hood centre 0.1198 at z -0.340, post tip 0.1197). Its post is 1.2 mm wide, a pixel or two aimed: a wider
+    # post with a brass tip covers it. The source's rear drum is left out by build_smg.py; a ghost ring on the receiver frames the hood.
+    'smg': (0.1198, 0.004, -0.340, [
+        ('rear_base', taper((-0.0090, 0.0090, -0.004, 0.014, 0.1020), (-0.0065, 0.0065, 0.000, 0.008, 0.1080))),
+        ('rear_ring', ring(0.1198, 0.004, 0.0142, 0.0116, 0.006)),
+        ('front_post', taper((-0.0030, 0.0030, -0.3465, -0.3345, 0.1085), (-0.0024, 0.0024, -0.3440, -0.3345, 0.1175))),
+        ('front_bead', taper((-0.0024, 0.0024, -0.3440, -0.3345, 0.1173), (-0.0022, 0.0022, -0.3440, -0.3345, 0.1198)))]),
     # Own U-notch leaf (bottom 0.075, ears to 0.093 at z -0.098) and own front post (tip 0.0822 at z -0.140), both at x 0.0063
     # (SIGHT_X): marks only. Marked at x 0 the aim looked past the post's left side.
     'machine_pistol': (0.0822, -0.098, -0.140, []),

@@ -44,9 +44,9 @@
     {
         "paths": ["addons/fc_weapons/assets/models/smg.glb"],
         "licence": "CC-BY-4.0",
-        "author": "Rotuma",
-        "url": "https://sketchfab.com/3d-models/mp5-submachine-gun-a73b61932a0e4eecb5db5c63c158aa24",
-        "title": "Submachine gun (Sketchfab, CC BY 4.0; split into nodes and rescaled by tools/build_sf_rifles.py)"
+        "author": "Gintoki1234",
+        "url": "https://sketchfab.com/3d-models/mp5-a2-0f30e92c86144d06bc42e7433376ce00",
+        "title": "Submachine gun (Sketchfab, CC BY 4.0; maps repacked, rear sight replaced, split into nodes and rescaled by tools/build_smg.py)"
     },
     {
         "paths": ["addons/fc_weapons/assets/models/carbine.glb"],
