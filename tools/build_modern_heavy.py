@@ -123,8 +123,17 @@ RECIPES = {
 	# side rail that stands above the iron sights are dropped (all mounts). `bolt` is the carrier with its handle. The source
 	# maps are 2048 and smaller, so it is rebaked into one atlas with grain, scratches and edge wear over the source's maps.
 	'saiga12k': {'length': 0.85, 'muzzle': '+X', 'grip': (-63.0, 0.0, -14.0), 'bake': True, 'detail': True, 'parts': {
-		'drop': ['lamp', 'handle2', 'skope', 'kronshteyn'], 'magazine': ['skore1'], 'bolt': ['gate'], 'trigger': ['trigger'],
-	}, 'unmirror': ((0.281, 0.057), (0.364, 0.079))},  # the handguard logo, mirrored on the left in the source
+		'drop': ['lamp', 'handle2', 'skope', 'kronshteyn', 'butt'], 'magazine': ['skore1'], 'bolt': ['gate'], 'trigger': ['trigger'],
+	},
+	# The source wears a pistol brace; the Saiga-12K has a side-folding skeleton stock, built here (hinge block, comb, strut,
+	# butt plate as (x, z) side profiles and half widths). `scale` holds the size the brace gave.
+	'scale': 0.85 / 345.04, 'prisms': [
+		([(-78, 12), (-94, 11), (-94, -16), (-78, -14)], 7.0),
+		([(-90, 9), (-167, 4), (-167, -10), (-90, -3)], 5.0),
+		([(-84, -6), (-84, -15), (-165, -51), (-165, -39)], 4.0),
+		([(-163, 6), (-176, 4), (-174, -55), (-163, -51)], 6.5),
+	], 'finish': [('polymer', (-0.05, -0.4, -0.2), (0.05, -0.05, 0.08))],
+	'unmirror': ((0.281, 0.057), (0.364, 0.079))},  # the handguard logo, mirrored on the left in the source
 	# The source lies along -Y with two spare magazines and loose rounds beside it (dropped). `paint` turns the black slide
 	# and frame into the M17's coyote coating; the controls, barrel and magazine stay black.
 	'm17': {'length': 0.203, 'muzzle': '-Y', 'grip': (0.0, 1.1, 0.55), 'parts': {
@@ -288,6 +297,33 @@ def block(name, lo, hi, bevel=0.0007):
 	bm.free()
 	ob = bpy.data.objects.new(name, me)
 	bpy.context.scene.collection.objects.link(ob)
+	return ob
+
+
+def prism(profile, half):
+	"""A bevelled slab: a side profile of (x, z) corners extruded `half` to each side."""
+	bm = bmesh.new()
+	sides = [[bm.verts.new((x, y, z)) for x, z in profile] for y in (-half, half)]
+	bm.faces.new(sides[0])
+	bm.faces.new(list(reversed(sides[1])))
+	for i in range(len(profile)):
+		j = (i + 1) % len(profile)
+		bm.faces.new((sides[0][j], sides[0][i], sides[1][i], sides[1][j]))
+	bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+	bmesh.ops.bevel(bm, geom=list(bm.edges), offset=half * 0.35, segments=3, affect='EDGES', profile=0.5, clamp_overlap=True)
+	me = bpy.data.meshes.new('prism')
+	bm.to_mesh(me)
+	bm.free()
+	ob = bpy.data.objects.new('prism', me)
+	bpy.context.scene.collection.objects.link(ob)
+	polymer = bpy.data.materials.new('prism_polymer')
+	polymer.use_nodes = True
+	bsdf = next(n for n in polymer.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+	bsdf.inputs['Base Color'].default_value = (0.014, 0.014, 0.015, 1.0)
+	bsdf.inputs['Metallic'].default_value = 0.0
+	bsdf.inputs['Roughness'].default_value = 0.55
+	me.materials.append(polymer)
+	ob.select_set(False)
 	return ob
 
 
@@ -580,7 +616,8 @@ def bake(parts, finish, detail):
 			src = node('ShaderNodeSeparateColor')
 			put(src.inputs['Color'], sampled(mr_image) if mr_image else (1.0, 0.6, 0.0, 1.0))
 			is_metal = src.outputs['Blue']
-			put(scaled.inputs[0], base)
+			# A built part has a plain colour, four floats where the vector input takes three.
+			put(scaled.inputs[0], base if isinstance(base, bpy.types.NodeSocket) else base[:3])
 			put(scaled.inputs['Scale'], add(1.0, mul(grain, 0.22), mul(blotch, 0.25)))
 			albedo = mix(scaled.outputs[0], mix((0.09, 0.085, 0.08, 1.0), (0.30, 0.28, 0.26, 1.0), is_metal), mul(wear, 0.8))
 			rough = math_('ADD', add(src.outputs['Green'], mul(blotch, 0.2), mul(grain, 0.14)), mul(wear, -0.2), True)
@@ -785,6 +822,10 @@ if 'raise' in R:
 				v.co.z += up
 for ob in fittings():
 	groups.setdefault('body', []).append(ob)
+for profile, half in R.get('prisms', []):
+	ob = prism(profile, half)
+	ob.data.uv_layers.new(name=groups['body'][0].data.uv_layers[0].name)
+	groups['body'].append(ob)
 if 'repaint' in R:
 	node, colour, rough = R['repaint']
 	paint_on = repaint(groups[node], colour, rough)

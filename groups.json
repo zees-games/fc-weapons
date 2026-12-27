@@ -115,7 +115,11 @@
   "addons/fc_weapons/assets/models/drum_shotgun.*",
   "addons/fc_weapons/assets/models/drum_shotgun_*",
   "_imported/drum_shotgun.glb-*",
-  "_imported/drum_shotgun_*.jpg-*"
+  "_imported/drum_shotgun_*.jpg-*",
+  "addons/fc_weapons/assets/models/saiga12k.*",
+  "addons/fc_weapons/assets/models/saiga12k_*",
+  "_imported/saiga12k.glb-*",
+  "_imported/saiga12k_*.jpg-*"
  ],
  "weapon-marksman": [
   "addons/fc_weapons/assets/models/sr25.*",

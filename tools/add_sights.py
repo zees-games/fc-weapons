@@ -127,6 +127,9 @@ SPECS = {
     'vss': (0.0770, -0.300, -0.557, []),
     # M1014: its own ghost ring (centre 0.0832 at z -0.070) and own front post between ears (tip 0.0838 at z -0.665): marks only.
     'm1014': (0.0833, -0.070, -0.665, []),
+    # Saiga-12K: a notch on its own rear leaf (top 0.0946 at z -0.230) and a bead on its own front post (tip 0.0958 at z -0.458).
+    'saiga12k': (0.0990, -0.230, -0.458, notch(-0.230, 0.0900, 0.0990, 0.0016, 0.0062, 0.004) + [
+        ('front_bead', taper((-0.0012, 0.0012, -0.4595, -0.4565, 0.0915), (-0.0007, 0.0007, -0.4592, -0.4568, 0.0990)))]),
     'g28': rail_irons(0.1122, 0.000, -0.560, sink=0.0115),  # deep rail slots
     'aug_a3': rail_irons(0.0967, 0.040, -0.170),
     'vector45': rail_irons(0.0680, 0.020, -0.255, sink=0.010),

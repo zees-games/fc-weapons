@@ -26,6 +26,13 @@ MARKS = {
         ((2750, 1770, 3320, 1905), lambda r, g, b, lum: lum > 165, DARK),
         ((0, 2340, 280, 2520), lambda r, g, b, lum: lum > 140, DARK),
     ]),
+    # KOMRAD lettering on both handguard flats and the barrel strip, its K USA stamp on the magazine, "HG-12" on the old brace strut.
+    "saiga12k": ("saiga12k_saiga12k_albedo.jpg", [
+        ((1420, 1485, 1516, 1882), lambda r, g, b, lum: lum > 62, None),
+        ((2944, 1395, 3034, 1766), lambda r, g, b, lum: lum > 62, None),
+        ((3026, 3379, 3064, 3789), lambda r, g, b, lum: lum > 62, None),
+        ((780, 3340, 866, 3460), lambda r, g, b, lum: lum > 55, None),
+    ]),
 }
 
 
