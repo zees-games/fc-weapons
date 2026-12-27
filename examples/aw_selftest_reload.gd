@@ -83,9 +83,8 @@ func cues() -> void:
 	suite._check("every cue lies inside the phase that makes it (%s)" % str(off_phase.slice(0, 5)), off_phase.is_empty())
 	suite._check("cues run in order inside 0..1 (%s)" % str(unsorted), unsorted.is_empty())
 	suite._check("ticking a reload fires each cue once, at most one tick late (%s)" % str(late.slice(0, 5)), late.is_empty())
-	_sniper_rounds(rows)
-	_rocket_muzzle(rows)
-	_rear_tube(rows)
+	for check: Callable in [_sniper_rounds, _bolt_catch, _rocket_muzzle, _rear_tube]:
+		check.call(rows)
 	_grenade_launcher_swing(rows)
 	_turn_rate(rows)
 	_smooth_turn(rows[&"smg"])
@@ -197,6 +196,31 @@ func _sniper_rounds(rows: Dictionary) -> void:
 	var rounds := bolt.props.filter(func(p: Dictionary) -> bool: return p.part == &"cartridge").size()
 	suite._check("the sniper's empty reload loads 5 single rounds, each with a clip_in and a clip_press cue (%d rounds, %d in, %d press)" % [rounds, ins, presses],
 		rounds == 5 and ins == 5 and presses == 5)
+
+
+## A gun with a bolt catch ("release"): empty, the hand presses it (the bolt stays open until then) and no handle is
+## pulled; with a round left there is no such press.
+func _bolt_catch(rows: Dictionary) -> void:
+	var bad: Array[String] = []
+	var checked := 0
+	for role: StringName in rows:
+		var art := AwWeaponVisual.make(role)
+		AwArtDress.apply(art, rows[role])
+		if not art.reload.has("release"):
+			continue
+		checked += 1
+		if not art.last_shot.get("hold_open", false):
+			bad.append("%s/no hold_open" % role)
+		for left in [30, 0]:
+			var seq := ReloadSequence.new()
+			seq.held_open = left == 0
+			seq.compose(art, ReloadSequence.anchors_for(Vector3.ZERO, Vector3(0, 0, -0.3), Vector3(0, 0, -0.6), null, art.reload.get("anchors", {}), Transform3D.IDENTITY), 30, left, 0.0)
+			var names := seq.phases.map(func(p: Dictionary) -> StringName: return p.name)
+			if names.has(&"release") != (left == 0) or names.has(&"charge_back") or names.has(&"slide_back"):
+				bad.append("%s/%d" % [role, left])
+			elif left == 0 and not is_equal_approx(seq.seated_at(), seq._span(&"release").x):
+				bad.append("%s/closes early" % role)
+	suite._check("bolt-catch guns press the release on an empty reload only (%d guns, wrong: %s)" % [checked, bad], checked >= 18 and bad.is_empty())
 
 
 ## The grenade launcher is a drum gun: its reload swings the cylinder out level and loads by hand, not the shared break-open

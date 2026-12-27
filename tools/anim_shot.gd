@@ -9,6 +9,8 @@ const SIZE := Vector2i(640, 360)
 const FP_STATES: Array[StringName] = [&"idle", &"sway", &"ads", &"fire", &"reload25", &"reload50", &"reload75", &"draw", &"inspect", &"sprint"]
 const TP_STATES: Array[StringName] = [&"idle", &"aim", &"fire", &"reload25", &"reload50", &"reload75", &"side", &"front"]
 const STEP := 1.0 / 60.0
+## With `--reload`: the empty reload at four moments and at the bolt/handle step, then a partial one.
+const RELOAD_STATES: Array[StringName] = [&"reload15", &"reload35", &"reload55", &"reload68", &"chamber25", &"chamber75", &"partial50", &"partial80"]
 
 var _camera: Camera3D
 
@@ -20,7 +22,8 @@ func _ready() -> void:
 	_stage()
 	for id in args[args.find("--ids") + 1].split(",", false):
 		await _first_person(id, out)
-		await _third_person(id, out)
+		if not "--reload" in args:
+			await _third_person(id, out)
 		print("ANIMSHOT ", id)
 	get_tree().quit()
 
@@ -52,9 +55,12 @@ func _art(id: String) -> AwWeaponVisual:
 
 
 func _first_person(id: String, out: String) -> void:
-	var sheet := Image.create(SIZE.x * 5, SIZE.y * 2, false, Image.FORMAT_RGBA8)
-	for index in FP_STATES.size():
-		var state := FP_STATES[index]
+	var reload := "--reload" in OS.get_cmdline_user_args()
+	var states := RELOAD_STATES if reload else FP_STATES
+	var columns := 4 if reload else 5
+	var sheet := Image.create(SIZE.x * columns, SIZE.y * 2, false, Image.FORMAT_RGBA8)
+	for index in states.size():
+		var state := states[index]
 		# A fresh view per state, so one animation never leaks into the next shot.
 		var view := AwViewModel.new()
 		_camera.add_child(view)
@@ -73,9 +79,16 @@ func _first_person(id: String, out: String) -> void:
 			&"fire":
 				view.on_fired()
 				frames = 2
-			&"reload25", &"reload50", &"reload75":
+			&"reload15", &"reload25", &"reload35", &"reload50", &"reload55", &"reload68", &"reload75":
 				view.on_reload_begin(0, 100)
 				view.on_reload(float(String(state).right(2)) / 100.0)
+			&"partial50", &"partial80":
+				view.on_reload_begin(12, 30)
+				view.on_reload(float(String(state).right(2)) / 100.0)
+			&"chamber25", &"chamber75":
+				view.on_reload_begin(0, 100)
+				view.on_reload(0.01)
+				view.on_reload(_chamber_at(view, float(String(state).right(2)) / 100.0))
 			&"draw":
 				frames = 8
 			&"inspect":
@@ -85,11 +98,21 @@ func _first_person(id: String, out: String) -> void:
 				view.set_sprinting(true)
 				frames = 50
 		await _run(view, frames)
-		await _cell(sheet, index, 5)
+		await _cell(sheet, index, columns)
 		_camera.rotation = Vector3.ZERO
 		view.queue_free()
 		await get_tree().process_frame
 	sheet.save_png(out.path_join(id + "_fp.png"))
+
+
+## [param share] of the way through whatever runs the bolt home: the release press, else the handle or slide pull.
+func _chamber_at(view: Node, share: float) -> float:
+	var seq: Object = view.get(&"_seq")
+	for phase: StringName in [&"release", &"charge_back", &"slide_back"]:
+		var span: Vector2 = seq.call(&"_span", phase)
+		if span.x >= 0.0:
+			return lerpf(span.x, span.y, share)
+	return 0.9
 
 
 func _third_person(id: String, out: String) -> void:

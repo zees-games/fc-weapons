@@ -15,6 +15,7 @@ const TABLE := {
 		&"mag_in": [[0.7, &"mag_slide_in", -3.0]],
 		&"seat": [[0.6, &"mag_seat", 0.0]],
 		&"charge_back": [[0.0, &"charge_back", -2.0], [1.0, &"charge_fwd", -2.0]],
+		&"release": [[0.0, &"charge_fwd", -2.0]],
 	},
 	&"pistol": {
 		&"mag_out": [[0.0, &"mag_release", -6.0], [0.4, &"mag_out", 0.0]],
@@ -22,6 +23,7 @@ const TABLE := {
 		&"mag_in": [[0.7, &"mag_slide_in", -3.0]],
 		&"seat": [[0.6, &"mag_seat", 0.0]],
 		&"slide_back": [[0.0, &"rack_back", -2.0], [1.0, &"rack_fwd", -2.0]],
+		&"release": [[0.0, &"rack_fwd", -2.0]],
 	},
 	&"cell": {
 		&"mag_out": [[0.3, &"cell_out", 0.0]],

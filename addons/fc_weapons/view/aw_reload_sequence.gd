@@ -233,6 +233,11 @@ func _magazine(part: StringName, pistol: bool) -> void:
 	_add(&"mag_in", 0.09, back, &"well", Vector3(0.0, -0.035 * side, 0.0))
 	_add(&"seat", 0.05, back, &"well", Vector3(0.0, -0.025 * side, 0.0))
 	charged = style != &"cell" and (empty or charge_always) and not held_open
+	if held_open and empty and _spec.has("release"):
+		# The bolt (slide) stands open on its catch: the hand goes to the release and presses it, and the bolt runs home then.
+		var at := &"slide" if pistol else &"release"
+		_add(&"release_reach", 0.07, &"cant", at)
+		_add(&"release", 0.05, &"cant", at, Vector3(0.012, 0.0, 0.0))
 	if charged:
 		if pistol:
 			_add(&"slide", 0.08, &"cant", &"slide", Vector3(0.0, 0.02, 0.0))
@@ -760,10 +765,10 @@ func bolt_stroke(f: float) -> Vector2:
 	return Vector2(1.0 - smoothstep(down.x, down.y, f), 0.0)
 
 
-## The share of the reload at which the fresh magazine is home.
+## The share of the reload at which a bolt held open runs home: the release press, else the magazine seating.
 # hot-script: one table read, once per reload
 func seated_at() -> float:
-	return _span(&"seat").y
+	return _span(&"release").x if _span(&"release").x >= 0.0 else _span(&"seat").y
 
 
 ## The (t0, t1) of the phase named [param phase_name], (-1, -1) when the sequence has none.
