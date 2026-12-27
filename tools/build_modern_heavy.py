@@ -68,7 +68,7 @@ RECIPES = {
 	'pkp': {'length': 1.16, 'muzzle': '-Y', 'lid': True, 'grip': (0.0, 4.4, 2.95), 'parts': {
 		'drop': ['polySurface38'], 'magazine': ['polySurface16'], 'bolt': ['polySurface32'], 'trigger': ['polySurface30'],
 		'bipod': ['polySurface40'],
-	}, 'boxes': [
+	}, 'fold': 'bipod', 'boxes': [
 		# Two pieces of a raised sight leaf float 3 cm above the receiver in the source.
 		('drop', (-0.3, 3.4, 5.45), (0.3, 3.75, 6.0)),
 		('cover', (-1.15, -0.6, 4.0), (0.62, 5.45, 5.2)),
@@ -390,13 +390,17 @@ def only(o, faces):
 def fold_bipod(ob, body):
 	"""Each leg is brought in from its splay, then both swing back about their top hinge until they lie under the
 	handguard. Gun frame: +Y is the muzzle, +Z up."""
-	sides = []
+	sides, small = [], []
 	for faces in islands(ob.data, 1e-4):
 		ids = {v for f in faces for v in ob.data.polygons[f].vertices}
 		verts = [ob.data.vertices[i] for i in ids]
-		if max(v.co.z for v in verts) - min(v.co.z for v in verts) > 0.1:
-			sides.append(verts)
+		(sides if max(v.co.z for v in verts) - min(v.co.z for v in verts) > 0.1 else small).append(verts)
 	hinge_z = max(v.co.z for v in ob.data.vertices) - 0.008
+	# A foot or catch that hangs as its own piece rides the leg nearest to it.
+	for piece in small:
+		if max(v.co.z for v in piece) < hinge_z - 0.04:
+			mid = sum((v.co for v in piece), Vector()) / len(piece)
+			min(sides, key=lambda leg: min((v.co - mid).length for v in leg)).extend(piece)
 	for verts in sides:
 		low = min(v.co.z for v in verts)
 		top = [v.co for v in verts if v.co.z > hinge_z - 0.02]
