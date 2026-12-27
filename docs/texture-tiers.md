@@ -72,3 +72,7 @@ for the whole switch; the rest are the threaded loader in gs-fx level 26:
 | ultra VRAM | about 1000 | 2112 | 3.3 / 1.4 | 54 / 30 |
 
 The 1.0.0 very_high and ultra packs were lossy; 1.1.0 ships VRAM.
+
+## Audit
+
+`python3 tools/texture_audit.py [--packs DIR] [--table FILE.tsv] addons/fc_weapons` lists, per model and map, the size and file the game draws at each tier, and exits 1 while any step is missing (same file as the tier below) or fake (bigger but with no detail of its own, such as an upscale). `--packs` takes a folder holding the built `high/`, `very_high/` and `ultra/` packs; build a fresh High with `texture_tiers.py --pack` first so new guns are counted. `texture-tiers-audit.tsv` is the last run, over both weapon repositories. It fails today, so no push hook runs it.
