@@ -147,6 +147,21 @@ def glass_mat():
     return material('lens_glass', (0.08, 0.16, 0.2), 0.0, 0.05, 0.3)
 
 
+def bar(name, start, end, thick, deep):
+    """A gunmetal bar in the plane facing the sight line, between two (x, z) points, [deep] along the line."""
+    way = Vector((end[0] - start[0], end[1] - start[1])).normalized()
+    side = Vector((-way.y, way.x)) * (thick / 2)
+    ring = [(start[0] + side.x, start[1] + side.y), (end[0] + side.x, end[1] + side.y), (end[0] - side.x, end[1] - side.y), (start[0] - side.x, start[1] - side.y)]
+    bm = bmesh.new()
+    front = [bm.verts.new((x, deep / 2, z)) for x, z in ring]
+    back = [bm.verts.new((x, -deep / 2, z)) for x, z in ring]
+    bm.faces.new(front)
+    bm.faces.new(back[::-1])
+    for i in range(4):
+        bm.faces.new((front[i], back[i], back[(i + 1) % 4], front[(i + 1) % 4]))
+    return mesh_object(name, bm, gunmetal())
+
+
 def chevron(y, z, size):
     bm = bmesh.new()
     w, h, t = size, size * 0.8, size * 0.24
@@ -179,7 +194,7 @@ def wall_radius(obs, y, axis_z, least):
         way = Vector((math.cos(k * math.tau / 64), 0.0, math.sin(k * math.tau / 64)))
         hits = [t.ray_cast(Vector((0.0, y, axis_z)) + way * least, way, 0.03)[3] for t in trees]
         near += [least + h for h in hits if h is not None]
-    return min(near) + 0.0005 if near else least
+    return min(min(near) + 0.0005, least * 1.45) if near else least
 
 
 def bore(obs, axis_z, radius):
@@ -198,7 +213,7 @@ def canted_dot(src):
     y = hi.y - 0.014
     glass = discs('canted_dot_glass', glass_mat(), [(0, y - 0.002, z, 0.0075), (0, y, z, 0.0075)])
     dot = discs('reticle', material('reticle_glass', (1.0, 0.1, 0.06), 0.0, 0.4, emit=(1.0, 0.1, 0.06)), [(0, y - 0.003, z, 0.0007)])
-    return obs + [glass, dot]
+    return obs + [glass, dot, bar('canted_arm', (0.0, 0.001), (-0.0134, -0.0177), 0.005, 0.022), bar('canted_clamp', (-0.0094, -0.0177), (-0.0174, -0.0177), 0.008, 0.028)]
 
 
 def holo_mag(src):
