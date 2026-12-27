@@ -126,6 +126,20 @@
         "title": "HK416 A5 (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_rifles.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/mrad.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "OBurgosH",
+        "url": "https://sketchfab.com/3d-models/barret-mk22-sniper-rifle-5c294d84a88049f2a7bb0ff5dfcc71fb",
+        "title": "Barret Mk22 Sniper Rifle (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/models/m107a1.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "Gintoki1234",
+        "url": "https://sketchfab.com/3d-models/barrett-m82-optimized-af16e974a47e463989311bcda6f51f87",
+        "title": "Barrett-M82 (Optimized) (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/pump_shotgun.glb"],
         "licence": "CC-BY-4.0",
         "author": "8sianDude",

@@ -7,8 +7,14 @@ their loose pieces; a piece wholly inside a box (source units) goes to that node
 The first box that holds a piece wins. `parts` gives a whole mesh, by name prefix, to a node. The rest is `body`.
 A mirrored source has its geometry flipped, its u coordinate and textures flipped with it (every shell keeps its winding, so
 later skins read the right way round) and the normal map's X negated.
+`bake` is for a source painted in flat colours: every part is unwrapped into one new atlas (no overlap, nothing mirrored) and
+base colour (the source's colour with grain, blotches and worn edges), roughness, metal and normal are baked from procedural
+materials with Cycles. `tint` recolours a source texture set by name prefix: (base colour multiplier, metalness multiplier),
+for a coating the source painted as bare metal. `finish` boxes (source units, by face centre) say what a surface is made of: `steel` or `polymer`; the
+rest is coated alloy. Steel is blacked.
 Frame written: muzzle -Z, up +Y, origin at the top of the pistol grip."""
 import bpy, bmesh, sys, math
+import numpy as np
 from mathutils import Matrix, Vector
 
 RECIPES = {
@@ -32,6 +38,33 @@ RECIPES = {
 	}, 'boxes': [
 		('cover', (-1.15, -0.6, 4.0), (0.62, 5.45, 5.2)),
 	]},
+	# Barrett MRAD by OBurgosH (CC-BY-4.0). Muzzle +Y, 0.158 units; 1.26 m real. The scope is left out (optics are mounts);
+	# the bipod legs are the third mesh. `bolt` is the handle and knob on the right. Flat-colour source: baked.
+	'mrad': {'length': 1.26, 'muzzle': '+Y', 'grip': (-0.137, -0.3755, 0.047), 'bake': True, 'parts': {'bipod': ['Snioer_lambert2']},
+		'boxes': [
+			('drop', (-0.146, -0.39, 0.05675), (-0.128, -0.32, 0.076)),
+			('magazine', (-0.1386, -0.3637, 0.0377), (-0.1355, -0.3502, 0.0487)),
+			('bolt', (-0.135, -0.3706, 0.0473), (-0.1295, -0.366, 0.0519)),
+			('trigger', (-0.1383, -0.3716, 0.0414), (-0.1357, -0.3701, 0.0453)),
+		], 'finish': [
+			('polymer', (-0.141, -0.3839, 0.0328), (-0.135, -0.3738, 0.0478)),
+			('polymer', (-0.145, -0.417, 0.035), (-0.130, -0.4095, 0.056)),
+			('steel', (-0.141, -0.2967, 0.048), (-0.133, -0.257, 0.055)),
+			('steel', (-0.1387, -0.345, 0.0498), (-0.1353, -0.257, 0.054)),
+			('steel', (-0.135, -0.3706, 0.0473), (-0.1295, -0.366, 0.0519)),
+			('steel', (-0.1383, -0.3716, 0.0414), (-0.1357, -0.3701, 0.0453)),
+		]},
+	# Barrett M82 by Gintoki1234 (CC-BY-4.0), standing in for the M107A1. Muzzle +Y. Its scope, loose cartridges and a helper
+	# sphere are left out.
+	# The barrel is part of the source's bolt carrier mesh (it recoils), so only the cocking handle's piece is `bolt`. `bipod` is
+	# the folding legs.
+	'm107a1': {'length': 1.45, 'muzzle': '+Y', 'grip': (0.0, -0.4, 0.0), 'parts': {
+		'drop': ['NightForce', '.50 BMG', 'Icosphere'], 'magazine': ['Barrett M82 Magazine'],
+	}, 'boxes': [
+		('bolt', (-0.03, -0.345, 0.02), (0.05, -0.12, 0.085)),
+		('trigger', (-0.006, -0.34, -0.038), (0.006, -0.32, 0.006)),
+		('bipod', (-0.18, 0.08, -0.2), (0.18, 0.18, 0.012)),
+	], 'tint': {'Barrett_M82_Main_Body': ((0.72, 0.6, 0.45), 0.12)}},
 }
 
 args = sys.argv[sys.argv.index('--') + 1:]
@@ -102,13 +135,196 @@ def only(o, faces):
 	return copy
 
 
+def bake(parts, finish):
+	"""One new atlas over every part, then base colour, roughness/metal and normal baked into it."""
+	scene = bpy.context.scene
+	scene.render.engine = 'CYCLES'
+	scene.cycles.samples = 8
+	scene.render.bake.margin = 8
+	for ob in parts:
+		me = ob.data
+		old = me.uv_layers.active.name if me.uv_layers else ''
+		kind = me.attributes.new('finish', 'FLOAT', 'FACE')
+		for p in me.polygons:
+			c = p.center
+			for name, lo, hi in finish:
+				if all(lo[i] <= c[i] <= hi[i] for i in range(3)):
+					kind.data[p.index].value = {'steel': 1.0, 'polymer': 2.0}[name]
+					break
+		me.uv_layers.new(name='atlas')
+		me.uv_layers.active = me.uv_layers['atlas']
+		for slot in ob.material_slots:
+			if not slot.material.get('old_uv'):
+				slot.material['old_uv'] = old
+	bpy.ops.object.select_all(action='DESELECT')
+	for ob in parts:
+		ob.select_set(True)
+	bpy.context.view_layer.objects.active = parts[0]
+	bpy.ops.object.mode_set(mode='EDIT')
+	bpy.ops.mesh.select_all(action='SELECT')
+	bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.0015)
+	bpy.ops.object.mode_set(mode='OBJECT')
+
+	images = {}
+	for name, space in (('albedo', 'sRGB'), ('orm', 'Non-Color'), ('normal', 'Non-Color')):
+		img = bpy.data.images.new(args[0] + '_' + name, TEX, TEX, alpha=False)
+		img.colorspace_settings.name = space
+		images[name] = img
+
+	materials = list({slot.material for ob in parts for slot in ob.material_slots})
+	wiring = {}
+	for m in materials:
+		t = m.node_tree
+		colour = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Base Color']
+		source = colour.links[0].from_node if colour.links else None
+		flat = tuple(colour.default_value)
+		image = source.image if source is not None and source.type == 'TEX_IMAGE' else None
+		t.nodes.clear()
+
+		def node(kind, **props):
+			n = t.nodes.new(kind)
+			for k, v in props.items():
+				setattr(n, k, v)
+			return n
+
+		def put(socket, value):
+			if isinstance(value, bpy.types.NodeSocket):
+				t.links.new(value, socket)
+			else:
+				socket.default_value = value
+
+		def math_(op, a, b=0.0, clamp=False):
+			n = node('ShaderNodeMath', operation=op, use_clamp=clamp)
+			put(n.inputs[0], a)
+			put(n.inputs[1], b)
+			return n.outputs[0]
+
+		def add(*terms):
+			out = terms[0]
+			for term in terms[1:]:
+				out = math_('ADD', out, term)
+			return out
+
+		def mul(a, b, clamp=False):
+			return math_('MULTIPLY', a, b, clamp)
+
+		def step(value, at, hardness):
+			return mul(math_('SUBTRACT', value, at), hardness, True)
+
+		def mix(a, b, f):
+			n = node('ShaderNodeMix', data_type='RGBA')
+			put(n.inputs[0], f)
+			put(n.inputs[6], a)
+			put(n.inputs[7], b)
+			return n.outputs[2]
+
+		base = flat
+		if image is not None:
+			tex = node('ShaderNodeTexImage', image=image)
+			put(tex.inputs['Vector'], node('ShaderNodeUVMap', uv_map=m['old_uv']).outputs[0])
+			base = tex.outputs['Color']
+		geo = node('ShaderNodeNewGeometry')
+
+		def noise(scale, stretch=(1.0, 1.0, 1.0), detail=3.0):
+			v = node('ShaderNodeVectorMath', operation='MULTIPLY')
+			put(v.inputs[0], geo.outputs['Position'])
+			v.inputs[1].default_value = tuple(scale * s for s in stretch)
+			n = node('ShaderNodeTexNoise')
+			put(n.inputs['Vector'], v.outputs[0])
+			n.inputs['Scale'].default_value = 1.0
+			n.inputs['Detail'].default_value = detail
+			return n.outputs['Fac']
+
+		kind = node('ShaderNodeAttribute', attribute_name='finish').outputs['Fac']
+		steel = math_('COMPARE', kind, 1.0)
+		steel.node.inputs[2].default_value = 0.1
+		polymer = math_('COMPARE', kind, 2.0)
+		polymer.node.inputs[2].default_value = 0.1
+		bevel = node('ShaderNodeBevel', samples=6)
+		bevel.inputs['Radius'].default_value = 0.0012
+		dot = node('ShaderNodeVectorMath', operation='DOT_PRODUCT')
+		put(dot.inputs[0], bevel.outputs[0])
+		put(dot.inputs[1], geo.outputs['Normal'])
+		edge = mul(math_('SUBTRACT', 1.0, dot.outputs['Value']), 14.0, True)
+		chips = step(noise(130.0, detail=6.0), 0.47, 9.0)
+		scratch = mul(step(noise(1.0, (900.0, 45.0, 900.0), 1.0), 0.70, 14.0), step(noise(14.0), 0.55, 8.0))
+		wear = math_('MAXIMUM', mul(edge, chips), mul(scratch, 0.6))
+		grain = math_('SUBTRACT', noise(1400.0, detail=2.0), 0.5)
+		blotch = math_('SUBTRACT', noise(22.0, detail=5.0), 0.5)
+
+		scaled = node('ShaderNodeVectorMath', operation='SCALE')
+		# Bare steel parts (barrel, brake, bolt, trigger) are blacked whatever the coat's colour is.
+		put(scaled.inputs[0], mix(base, (0.035, 0.035, 0.037, 1.0), steel))
+		put(scaled.inputs['Scale'], add(1.0, mul(grain, 0.35), mul(blotch, 0.45)))
+		bare = mix((0.30, 0.28, 0.26, 1.0), (0.09, 0.09, 0.09, 1.0), polymer)
+		albedo = mix(scaled.outputs[0], bare, wear)
+		rough = math_('ADD', add(0.54, mul(steel, -0.14), mul(polymer, 0.14), mul(blotch, 0.35), mul(grain, 0.2)),
+			mul(wear, -0.22), True)
+		metal = mul(add(0.2, mul(steel, 0.65), mul(wear, 0.7)), math_('SUBTRACT', 1.0, polymer), True)
+		orm = node('ShaderNodeCombineColor')
+		put(orm.inputs[0], 1.0)
+		put(orm.inputs[1], rough)
+		put(orm.inputs[2], metal)
+
+		bump = node('ShaderNodeBump')
+		bump.inputs['Strength'].default_value = 0.55
+		bump.inputs['Distance'].default_value = 0.0006
+		put(bump.inputs['Height'], add(mul(grain, add(0.35, mul(polymer, 0.65))), mul(wear, -0.6)))
+		put(bump.inputs['Normal'], bevel.outputs[0])
+		lit = node('ShaderNodeBsdfPrincipled')
+		put(lit.inputs['Normal'], bump.outputs[0])
+		wiring[m] = (albedo, orm.outputs[0], node('ShaderNodeEmission'), lit, node('ShaderNodeOutputMaterial'),
+			node('ShaderNodeTexImage'))
+
+	for pass_name in ('albedo', 'orm', 'normal'):
+		for m in materials:
+			t = m.node_tree
+			albedo, orm, emit, lit, out, target = wiring[m]
+			if pass_name == 'normal':
+				t.links.new(lit.outputs[0], out.inputs['Surface'])
+			else:
+				t.links.new(albedo if pass_name == 'albedo' else orm, emit.inputs['Color'])
+				t.links.new(emit.outputs[0], out.inputs['Surface'])
+			target.image = images[pass_name]
+			t.nodes.active = target
+		bpy.ops.object.bake(type='NORMAL' if pass_name == 'normal' else 'EMIT')
+		images[pass_name].pack()
+		print('BAKED', pass_name, TEX, flush=True)
+
+	done = bpy.data.materials.new(args[0])
+	done.use_nodes = True
+	t = done.node_tree
+	bsdf = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED')
+	tex = {name: t.nodes.new('ShaderNodeTexImage') for name in images}
+	for name, n in tex.items():
+		n.image = images[name]
+	split = t.nodes.new('ShaderNodeSeparateColor')
+	normal = t.nodes.new('ShaderNodeNormalMap')
+	t.links.new(tex['albedo'].outputs['Color'], bsdf.inputs['Base Color'])
+	t.links.new(tex['orm'].outputs['Color'], split.inputs['Color'])
+	t.links.new(split.outputs['Green'], bsdf.inputs['Roughness'])
+	t.links.new(split.outputs['Blue'], bsdf.inputs['Metallic'])
+	t.links.new(tex['normal'].outputs['Color'], normal.inputs['Color'])
+	t.links.new(normal.outputs[0], bsdf.inputs['Normal'])
+	for ob in parts:
+		me = ob.data
+		me.materials.clear()
+		me.materials.append(done)
+		for p in me.polygons:
+			p.material_index = 0
+		for name in [layer.name for layer in me.uv_layers if layer.name != 'atlas']:
+			me.uv_layers.remove(me.uv_layers[name])
+		me.attributes.remove(me.attributes['finish'])
+
+
 groups = {}
 for o in meshes:
 	part = next((node for node, prefixes in R.get('parts', {}).items() if o.name.startswith(tuple(prefixes))), None)
 	if part is not None:
 		groups.setdefault(part, []).append(o)
 		continue
-	size = max(o.dimensions)
+	# From the vertices: `o.dimensions` still holds the bounds from before the transform was baked in.
+	size = max(max(v.co[i] for v in o.data.vertices) - min(v.co[i] for v in o.data.vertices) for i in range(3))
 	by_node = {}
 	for faces in islands(o.data, max(size, 1e-6) * 2e-5):
 		by_node.setdefault(box_node(o.data, faces), set()).update(faces)
@@ -153,6 +369,29 @@ for part, objs in sorted(groups.items()):
 	print('NODE', part, 'tris', sum(len(p.vertices) - 2 for p in ob.data.polygons),
 		'bounds', [round(min(v[i] for v in vs), 3) for i in range(3)], [round(max(v[i] for v in vs), 3) for i in range(3)])
 
+# A tinted texture is a new image: the exporter writes the imported file's bytes for one edited in place.
+for prefix, (mult, metal) in R.get('tint', {}).items():
+	for img in [i for i in bpy.data.images if i.name.startswith(prefix) and '_tint' not in i.name and i.users]:
+		kind = img.name[len(prefix):]
+		if 'baseColor' not in kind and 'metallicRoughness' not in kind:
+			continue
+		px = np.empty(img.size[0] * img.size[1] * 4, dtype=np.float32)
+		img.pixels.foreach_get(px)
+		px.reshape(-1, 4)[:, :3] *= mult if 'baseColor' in kind else (1.0, 1.0, metal)
+		new = bpy.data.images.new(img.name.rsplit('.', 1)[0] + '_tint', img.size[0], img.size[1], alpha=False)
+		new.colorspace_settings.name = img.colorspace_settings.name
+		new.pixels.foreach_set(px)
+		# Saved and reloaded: the exporter cannot copy a generated image that was only packed.
+		new.filepath_raw, new.file_format = f'{OUT.rsplit("/", 1)[0]}/{new.name}.png', 'PNG'
+		new.save()
+		new.source = 'FILE'
+		for m in bpy.data.materials:
+			for n in m.node_tree.nodes if m.use_nodes else []:
+				if n.type == 'TEX_IMAGE' and n.image == img:
+					n.image = new
+		bpy.data.images.remove(img)
+		print('TINT', new.name)
+
 normals = set()
 for m in bpy.data.materials:
 	if m.use_nodes:
@@ -165,7 +404,6 @@ for img in bpy.data.images:
 	if img.size[0] == 0:
 		continue
 	if mirror:
-		import numpy as np
 		w, h = img.size
 		a = np.empty(w * h * 4, np.float32)
 		img.pixels.foreach_get(a)
@@ -178,6 +416,13 @@ for img in bpy.data.images:
 		img.scale(*(int(v * TEX / max(img.size)) for v in img.size))
 	print('IMAGE', img.name, tuple(img.size), 'normal' if img.name in normals else '')
 	img.pack()
+if R.get('bake'):
+	# The finish boxes, moved into the gun's frame with the parts.
+	finish = []
+	for name, lo, hi in R.get('finish', []):
+		a, b = to_gun @ Vector(lo), to_gun @ Vector(hi)
+		finish.append((name, [min(a[i], b[i]) for i in range(3)], [max(a[i], b[i]) for i in range(3)]))
+	bake(list(root.children), finish)
 
 bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', export_image_format='JPEG', export_jpeg_quality=92,
 	export_yup=True, export_apply=True)
