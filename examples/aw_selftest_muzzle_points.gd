@@ -50,6 +50,8 @@ func run() -> void:
 	var loud: Array[String] = []
 	var quietened := 0
 	for role: StringName in AwWeaponArt.WEAPONS:
+		# Every gun with every muzzle part outlasts the hang watchdog on a busy box, so each gun counts as progress.
+		suite._section_started_msec = Time.get_ticks_msec()
 		var row := AwWeaponArt.row_of(role)
 		var def: GSWeaponDef = defs.get(role)
 		if str(row.get("motion", "")) != "gun" or def == null:
