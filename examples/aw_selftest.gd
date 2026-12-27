@@ -9,7 +9,7 @@ const CHECKS := 2229
 ## And the ones that need a class of gs-sim's.
 const NATIVE_CHECKS: Dictionary[StringName, int] = {&"GSSimWorldSettled": 3, &"GSSimGunWall": 3, &"GSSimWeaponPose": 5,
 	&"GSSimReloadSequence": 4, &"GSSimViewHands": 5, &"GSSimWeaponCycle": 6, &"GSSimWeaponShow": 6,
-	&"GSSimViewLights": 2, &"GSSimBarrelSmoke": 8, &"GSSimShotCrowd": 2}
+	&"GSSimViewLights": 2, &"GSSimBarrelSmoke": 8, &"GSSimShotCrowd": 2, &"GSSimWorldAwake": 5}
 const TierChecks := preload("aw_selftest_texture_tiers.gd")
 
 ## The knife's hold and the sleeve's cloth: how the arm looks, not where it points.
@@ -215,7 +215,7 @@ func _sound_coverage() -> void:
 			_check("%s's cue %s has its %d files" % [gun, cue, int(cues[cue])], found == int(cues[cue]))
 	var unlisted := 0
 	for folder in DirAccess.get_directories_at(AwShotLayers.GUN_SOUNDS):
-		var cues: Dictionary = AwGunCues.CUES.get(StringName(folder), {})
+		var cues: Dictionary = AwGunCues.CUES.get(StringName(folder), AwShotLayers.ModernCues.CUES.get(StringName(folder), {}))
 		var extra := -int(cues.values().reduce(func(a: int, b: int) -> int: return a + b, 0))
 		for file in DirAccess.get_files_at(AwShotLayers.GUN_SOUNDS + folder):
 			extra += int(file.begins_with("cue_") and file.ends_with(".ogg"))

@@ -61,11 +61,20 @@ func _runs_stopped() -> bool:
 
 
 ## A gun being stopped takes its state back from the library: a slot switched off would freeze a reload half way, or
-## one told of later, and [method _runs_stopped] needs the blend as it is now.
+## one told of later, and [method _runs_stopped] needs the blend as it is now. One at rest there keeps its slot, only
+## switched off, as a settled gun does.
 func set_ticking(on: bool) -> void:
-	if not on and _awake_by != null:
-		_leave_awake()
+	if not on and _awake_by != null and _tick_wanted:
+		_pull_awake()
+		if not (_nothing_moves() and _at_rest()):
+			_leave_awake()
 	super(on)
+
+
+## Whether no animation is under way, by the state as last read: what [method AwWorldModel.advance] rests on.
+func _nothing_moves() -> bool:
+	return _kick <= 0.00001 and _action >= 1.0 and _sprint <= 0.0 and not _sprint_was_on and _reload_blend <= 0.0 \
+			and not _reloading and _inspect_shown <= 0.0 and not _inspect_was_on and _mag == null
 
 
 ## Whether this gun is reloaded with a round the support hand carries to it (the launchers).

@@ -719,7 +719,6 @@ addons/fc_weapons/view/aw_world_ticks.gd::_drop_awake::hot_gdscript	4
 addons/fc_weapons/view/aw_world_ticks.gd::_flush::hot_gdscript	7
 addons/fc_weapons/view/aw_world_ticks.gd::_leave_all::hot_gdscript	3
 addons/fc_weapons/view/aw_world_ticks.gd::_process::hot_gdscript	21
-addons/fc_weapons/view/aw_world_ticks.gd::_rest_awake::hot_gdscript	10
 addons/fc_weapons/view/aw_world_ticks.gd::_step_awake::hot_gdscript	31
 addons/fc_weapons/view/aw_world_ticks.gd::_step_idle::hot_gdscript	9
 addons/fc_weapons/view/aw_world_ticks.gd::_step_resting::hot_gdscript	15

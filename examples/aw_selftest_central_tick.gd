@@ -290,6 +290,7 @@ func _run_settled() -> void:
 		await suite.get_tree().process_frame
 		suite._check("set_ticking(false) stops a gun at rest", people[1].grip == grip and ticks.count() == 0)
 		gun.set_ticking(true)
+		await _run_rests_awake(gun, people[1])
 		var was := AwWorldModel.native_settle
 		AwWorldModel.native_settle = false
 		await suite.get_tree().process_frame
@@ -299,6 +300,39 @@ func _run_settled() -> void:
 	for person in people:
 		person.queue_free()
 	suite._end()
+
+
+## A gun that has animated rests in the animating loop's slot: stopped and started there without leaving it, and a
+## reload told of while it is stopped still runs. Leaves [param gun] at rest in the settled loop.
+func _run_rests_awake(gun: AwWorldModel, person: Runner) -> void:
+	if not ClassDB.class_exists(&"GSSimWorldAwake"):
+		return
+	gun.swing()
+	var ends := Time.get_ticks_msec() + 5000
+	while Time.get_ticks_msec() < ends and not (gun._awake_by != null and gun.action_fraction() >= 1.0 and gun._nothing_moves()):
+		await suite.get_tree().process_frame
+	await _frames(3)
+	var slot := gun._awake_slot
+	suite._check("after a swing it rests where it animated (slot %d)" % slot, gun._awake_by != null and gun._settled_by == null)
+	gun.set_ticking(false)
+	var grip := person.grip
+	person.position.x += 1.0
+	await _frames(3)
+	suite._check("stopped there it keeps its slot and sends nothing", gun._awake_slot == slot and person.grip == grip)
+	gun.set_ticking(true)
+	await _frames(3)
+	suite._check("started again it follows the hand", gun._awake_slot == slot and person.grip != grip)
+	gun.set_ticking(false)
+	gun.on_reloading(true)
+	await _frames(5)
+	suite._check("a reload told of while stopped there runs (blend %.2f)" % gun._reload_blend, gun._reload_blend > 0.0)
+	gun.on_reloading(false)
+	ends = Time.get_ticks_msec() + 5000
+	while gun.is_ticking() and Time.get_ticks_msec() < ends:
+		await suite.get_tree().process_frame
+	gun.set_ticking(true)
+	await _frames(5)
+	suite._check("and leaves it at rest", gun._settled_by != null and gun._reload_blend == 0.0)
 
 
 ## Where [param held]'s carried round is drawn, or nowhere while it shows none.

@@ -207,7 +207,7 @@ func _wake_all() -> void:
 
 ## The animating guns' frame: the native first half, the wall rays it asks for, the native second half, then the
 ## weapons to show or hide, the loose parts to move and the guns that may settle.
-func _step_awake(frame: int, delta: float) -> void:
+func _step_awake(delta: float) -> void:
 	for model: Variant in _waking:
 		if is_instance_valid(model):
 			if not model._awake_frame():
@@ -237,22 +237,10 @@ func _step_awake(frame: int, delta: float) -> void:
 			pull_awake(model, slot)
 			model._finish_parts()
 			model._tell_parts()
+		# A gun with nothing left to animate stays in its slot: the library then does only what a settled gun's does,
+		# and the next shot, swing, reload or sprint starts there with no script frame between.
 		if bits & 8:
-			_rest_awake(model, slot, frame)
-
-
-## A gun with nothing left to animate goes to the settled ones; one that may not settle stays where it is.
-func _rest_awake(model: Node, slot: int, frame: int) -> void:
-	var held: Variant = model
-	pull_awake(model, slot)
-	if settled == null or not held._at_rest():
-		return
-	held._ticked_frame = frame
-	held._awake_by = null
-	held._awake_slot = -1
-	_drop_awake(model, slot)
-	if not settle(model):
-		_models.append(model)
+			pull_awake(model, slot)
 
 
 func _leave_all() -> void:
@@ -297,7 +285,7 @@ func _process(delta: float) -> void:
 	if _resting_count > 0:
 		_step_resting(frame, delta)
 	if _waking_count > 0:
-		_step_awake(frame, delta)
+		_step_awake(delta)
 	var kept := 0
 	var listed := _models.size()
 	for i in listed:

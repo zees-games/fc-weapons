@@ -428,7 +428,7 @@ func on_reloading(reloading: bool) -> void:
 		if reload_heard:
 			_hear_reload()
 	if reloading != _reloading:
-		if _awake_by != null and _awake_reloads():
+		if _awake_by != null and _tick_wanted and _awake_reloads():
 			_awake_by.awake.call(&"set_reloading", _awake_slot, reloading, _reload_period)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); as a reload starts or ends
 		else:
 			_wake()
