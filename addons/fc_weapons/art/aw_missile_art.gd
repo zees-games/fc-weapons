@@ -9,9 +9,13 @@ const ReloadParts := preload("../view/aw_reload_parts.gd")
 
 ## Weapon id -> [reload part that flies for it (its +Y turned to -Z), scale]. The quad launcher's tubes take a smaller rocket.
 const ROUNDS := {
-	&"launcher": [&"rocket", 1.0],
-	&"quad_launcher": [&"rocket", 0.7],
+	&"launcher": [&"res://addons/fc_weapons/assets/models/pg7v_round.glb", 1.0],
+	&"quad_launcher": [&"res://addons/fc_weapons/assets/models/m74_round.glb", 1.0],
+	&"carl_gustaf": [&"res://addons/fc_weapons/assets/models/heat84_round.glb", 1.0],
+	&"javelin": [&"res://addons/fc_weapons/assets/models/javelin_missile.glb", 1.0],
+	&"stinger": [&"res://addons/fc_weapons/assets/models/stinger_missile.glb", 1.0],
 	&"grenade_launcher": [&"grenade_shot", 1.0],
+	&"mgl_m32": [&"grenade_shot", 1.0],
 }
 
 ## Rows another pack's art brought ([method register]); [constant ROUNDS] wins over them.

@@ -33,9 +33,9 @@ const SEEN := Vector2(1.36, 0.767)
 ## The bores as modelled: `axes` the middle [x, y] of each, `mouth` where they open (z), `into` which way a round goes in, `radius` the
 ## widest round, `home` the tail's rest from the mouth along `into`, `solid` boxes of metal a round may only cross in a bore.
 const BORES := {
-	&"launcher": {"mag": 1, "part": &"rocket", "length": 0.433, "round": 0.03, "mouth": -0.406, "into": 1.0, "radius": 0.031, "home": 0.22,
+	&"launcher": {"mag": 1, "part": &"res://addons/fc_weapons/assets/models/pg7v_round.glb", "length": 0.43, "round": 0.03, "mouth": -0.406, "into": 1.0, "radius": 0.031, "home": 0.22,
 		"axes": [Vector2(0.0, 0.0864)], "solid": [AABB(Vector3(-0.031, 0.055, -0.406), Vector3(0.062, 0.062, 0.9))]},
-	&"quad_launcher": {"mag": 4, "part": &"rocket", "length": 0.433, "round": 0.043, "mouth": 0.253, "into": -1.0, "radius": 0.031, "home": 0.0,
+	&"quad_launcher": {"mag": 4, "part": &"res://addons/fc_weapons/assets/models/m74_round.glb", "length": 0.40, "round": 0.043, "mouth": 0.253, "into": -1.0, "radius": 0.031, "home": 0.0,
 		"axes": [Vector2(-0.0375, 0.227), Vector2(0.0375, 0.227), Vector2(-0.0375, 0.152), Vector2(0.0375, 0.152)],
 		"solid": [AABB(Vector3(-0.09, 0.08, -0.448), Vector3(0.18, 0.19, 0.70))]},
 	&"grenade_launcher": {"mag": 6, "part": &"grenade", "length": 0.10, "round": 0.021, "mouth": -0.127, "into": -1.0, "radius": 0.0215, "home": 0.0,
@@ -83,7 +83,7 @@ func _first_person(id: StringName, gun: Dictionary) -> void:
 		bores_open = maxi(bores_open, view.reload_parts_shown(&"open_bore"))
 		var to_gun: Transform3D = view._weapon.global_transform.affine_inverse()
 		# A long round goes through the fist, on the hand's own point; a short one is held in the fingers over it.
-		var fist: Vector3 = seq.left_hand(f) + (Vector3.ZERO if gun.part == &"rocket" else CARRY)
+		var fist: Vector3 = seq.left_hand(f) + (Vector3.ZERO if AwMissileArt.is_rocket(gun.part) else CARRY)
 		var palm: Vector3 = to_gun * view._holder.global_transform * (view._holder.transform.affine_inverse() * fist)
 		for index: int in view._props._nodes:
 			var node: Node3D = view._props._nodes[index]

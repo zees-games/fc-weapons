@@ -407,9 +407,17 @@ func _rocket_art() -> void:
 	var missile := AwMissileArt.build(&"launcher")
 	var box: AABB = AwMissileArt._bounds(missile, Transform3D.IDENTITY) if missile != null else AABB()
 	_check("the launcher flies its own rocket, long along -Z and centred (%s)" % box.size, box.size.z > 0.3 and box.size.x < 0.2 and box.get_center().length() < 0.01)
-	var small := AwMissileArt.build(&"quad_launcher")
-	var small_box: AABB = AwMissileArt._bounds(small, Transform3D.IDENTITY) if small != null else AABB()
-	_check("the quad's rocket is the same round at 0.7 (%.3f m)" % small_box.size.z, is_equal_approx(small_box.size.z, box.size.z * 0.7))
+	# Every other tube flies its own round, each to its real length, nose along -Z.
+	var lengths := {&"quad_launcher": 0.40, &"carl_gustaf": 0.43, &"javelin": 1.08, &"stinger": 1.52}
+	var wrong := ""
+	for id: StringName in lengths:
+		var own := AwMissileArt.build(id)
+		var size: Vector3 = AwMissileArt._bounds(own, Transform3D.IDENTITY).size if own != null else Vector3.ZERO
+		if absf(size.z - float(lengths[id])) > 0.03 or size.z < size.x * 2.0:
+			wrong += "%s %s " % [id, size]
+		if own != null:
+			own.free()
+	_check("each launcher flies its own modelled round, at its own length (%s)" % wrong, wrong.is_empty())
 	var round_model := AwMissileArt.ReloadParts.build(&"rocket")
 	var textured := round_model != null and round_model.get_child_count() == 1 and round_model.get_child(0).find_children("*", "MeshInstance3D", true, false).size() > 0
 	if textured:
@@ -446,7 +454,7 @@ func _rocket_art() -> void:
 	if pack_shot != null:
 		pack_shot.free()
 	var gren := AwMissileArt.build(&"grenade_launcher")
-	_check("the quad's is smaller, the grenade launcher flies its round, a rifle has none", small != null and gren != null and AwMissileArt.build(&"rifle") == null)
+	_check("the grenade launcher flies its round, a rifle has none", gren != null and AwMissileArt.build(&"rifle") == null)
 	var gren_box: AABB = AwMissileArt._bounds(gren, Transform3D.IDENTITY) if gren != null else AABB()
 	_check("the grenade launcher's shot reads round in flight: no side over 1.3x another (%s)" % gren_box.size, gren_box.size.x > 0.04 and maxf(gren_box.size.x, maxf(gren_box.size.y, gren_box.size.z)) <= 1.3 * minf(gren_box.size.x, minf(gren_box.size.y, gren_box.size.z)))
 	var gren_class := AwWeaponSound.class_for(&"grenade_launcher", GSWeaponOutcome.KIND_SPAWN)
@@ -459,6 +467,6 @@ func _rocket_art() -> void:
 		if AwShotFx.CLASS_CATEGORY.get(c, "") in ["sniper", "shotgun"] and float(AwShotFx.PACK_GROW[c]) > 1.0:
 			grown_big.append(c)
 	_check("no class whose pack flash is the big one already grows it in first person (%s)" % [grown_big], grown_big.is_empty())
-	for n: Node in [missile, small, gren]:
+	for n: Node in [missile, gren]:
 		if n != null:
 			n.free()
