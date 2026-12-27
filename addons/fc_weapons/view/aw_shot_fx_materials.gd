@@ -391,7 +391,7 @@ static func _mist_mat() -> StandardMaterial3D:
 # hot-script: built once, then a getter
 static func _smoke_mat() -> StandardMaterial3D:
 	if _smoke_material == null:
-		_smoke_material = _glow(Color(0.62, 0.6, 0.56, 0.4), false, false)
+		_smoke_material = _glow(Color(0.82, 0.81, 0.78, 0.7), false, false)
 		_smoke_material.vertex_color_use_as_albedo = true
 		# A torn edge: any smooth disc, hard or soft, reads as a white ball beside the gun.
 		_smoke_material.albedo_texture = _ragged_puff(0)

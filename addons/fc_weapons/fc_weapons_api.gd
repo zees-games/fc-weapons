@@ -202,7 +202,7 @@ extends RefCounted
 # 100: model textures follow the `texture_quality` setting live (gs-fx GSFxTextureTiers; `tiers/low/` files).
 #     Nothing to call.
 # 101: barrel smoke (AwBarrelHeat's figures, AwBarrelSmoke, AwShotFx.barrel_node, smoke_wind and smoke_quality,
-#     cl_shotfx_barrel_smoke) and each gun's shove on its holder. Needs gs-sim's level 141 to draw. Additive.
+#     cl_shotfx_barrel_smoke) and each gun's shove on its holder. Needs gs-sim's level 144 to draw. Additive.
 const LEVEL := 101
 const OLDEST := 56
 
