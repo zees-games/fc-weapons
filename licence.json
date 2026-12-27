@@ -161,6 +161,13 @@
         "title": "KelTec RFB (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_rifles.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/m590a1.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "haoliu95",
+        "url": "https://sketchfab.com/3d-models/mossberg-590-mariner-dc5b2d69587344229b60b1a7dbe07a81",
+        "title": "Mossberg 590 Mariner (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/pump_shotgun.glb"],
         "licence": "CC-BY-4.0",
         "author": "8sianDude",

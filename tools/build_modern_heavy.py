@@ -76,6 +76,14 @@ RECIPES = {
 		('drop', (0.5, -1.0, -1.0), (1.5, 1.0, 1.0)),
 		('drop', (-0.1, 0.14, 0.19), (0.01, 0.29, 0.3)),
 	]},
+	# Mossberg 590 Mariner by haoliu95 (CC-BY-4.0), standing in for the 590A1; its nickel coat is darkened to parkerised black.
+	# Muzzle +Y, 9.684 units; 1.03 m. `pump` is the fore-end with its two action bars, `bolt` what shows in the ejection port.
+	'm590a1': {'length': 1.03, 'muzzle': '+Y', 'grip': (0.0, -1.85, 0.22), 'boxes': [
+		('pump', (-0.23, 1.1, 0.1), (0.23, 3.05, 0.6)),
+		('pump', (-0.127, -0.74, 0.44), (0.127, 1.51, 0.55)),
+		('bolt', (-0.125, -0.75, 0.55), (0.125, 0.03, 0.8)),
+		('trigger', (-0.04, -1.39, 0.02), (0.04, -1.23, 0.33)),
+	], 'tint': {'m590_receiver': ((0.32, 0.32, 0.33), 0.6)}},
 }
 
 args = sys.argv[sys.argv.index('--') + 1:]

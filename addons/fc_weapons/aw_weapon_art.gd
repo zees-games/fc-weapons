@@ -62,6 +62,7 @@ const CREDITS: Array[Dictionary] = [
 	{"id": "mobzver3d-aug_a3", "model": "aug_a3", "author": "mobzver3d", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/steyr-aug-a3-62ca412c88a64c0287774496b7f351fc"},
 	{"id": "se-oscar-ya-m1014", "model": "m1014", "author": "Se_Oscar_Ya", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/benelli-m4-7f88ac8b30084142b74443bfd173b33d"},
 	{"id": "bearworx3d-rfb", "model": "rfb", "author": "Bearworx3D", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/keltec-rfb-nightforce-atarc-1-8x24-3e52b5d704e34a739b8f092a75cf7d9d"},
+	{"id": "haoliu95-m590a1", "model": "m590a1", "author": "haoliu95", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/mossberg-590-mariner-dc5b2d69587344229b60b1a7dbe07a81"},
 
 	{"id": "ambientcg-metal", "model": "surface detail on every gun (Metal038, Metal027)", "author": "ambientCG", "licence": "CC0-1.0", "url": "https://ambientcg.com/view?id=Metal038"},
 	{"id": "polyhaven-guns", "model": "pistol, sniper (service_pistol, bolt_action_rifle_7_62; 2K PBR)", "author": "Mateusz Sadek (Poly Haven)", "licence": "CC0-1.0", "url": "https://polyhaven.com/a/service_pistol"},
