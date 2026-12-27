@@ -33,16 +33,16 @@ Sources go in one folder per weapon id. Credits and licences are in `CREDITS.md`
 
 ## Publishing
 
-`gamemann/fc-weapon-textures-very-high` 1.0.0 (173 MiB) and `gamemann/fc-weapon-textures-ultra` 1.0.0 (237 MiB) are
-on the prod CDN. The game asks for the id with the `gamemann/` owner prefix.
+`gamemann/fc-weapon-textures-high`, `-very-high` and `-ultra` 1.1.0 (1.4, 2.8 and 3.6 GiB for all platforms; one
+platform downloads less) are on the prod CDN. The game asks for the id with the `gamemann/` owner prefix.
 
 1. Build both addons into one out folder. Each `<out>/<tier>/` is a pack source project.
 2. Publish each with gs-cloud's `tools/publish_pack.sh --source <out>/<tier> --id fc-weapon-textures-<tier> --version <new>`
    (`--dry-run` first; `--member-of 115`, the fc-weapons asset, so it gets no Workshop page of its own).
 3. Set the new version in `PACKS` in `art/aw_texture_tiers.gd`.
 
-Release order, while `gamemann/fc-weapon-textures-high` 1.0.0 is unpublished: publish it first, then release this
-addon together with gs-fx at API level 26. With an older gs-fx, or without the pack, High players stay on Medium.
+Never republish a version: shipped builds stay pinned to the one they name. A replaced model gets new texture names, so
+an older pack leaves it on Medium instead of drawing the old gun's maps on it.
 
 Pack textures import VRAM compressed, with the same `.import` settings as their `assets` copies: the GPU takes the
 stored blocks as they are, so a tier switch has nothing to decode or convert. A lossy import (`compress/mode=1`) is a
@@ -71,5 +71,4 @@ for the whole switch; the rest are the threaded loader in gs-fx level 26:
 | ultra Basis | 1611 | 3248 | 43 / 38 | 51 / 42 |
 | ultra VRAM | about 1000 | 2112 | 3.3 / 1.4 | 54 / 30 |
 
-The published very_high and ultra 1.0.0 packs are still lossy; the next version of each gets VRAM from the tool,
-which makes their downloads about four times larger.
+The 1.0.0 very_high and ultra packs were lossy; 1.1.0 ships VRAM.
