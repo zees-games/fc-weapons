@@ -118,7 +118,7 @@ static func _deal(mesh: Mesh, z: float, clip: bool, grip_y: float, grip_z: float
 	for s in mesh.get_surface_count():
 		var arrays := mesh.surface_get_arrays(s)
 		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var index: PackedInt32Array = PackedInt32Array() if arrays[Mesh.ARRAY_INDEX] == null else arrays[Mesh.ARRAY_INDEX]
 		if index.is_empty():
 			index.resize(verts.size())
 			for i in verts.size():

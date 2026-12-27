@@ -68,7 +68,9 @@ func _attachments() -> void:
 	var defs := AwSpawnProvider.weapon_defs()
 	var atts := AwAttachmentPack.attachments()
 	_check("45 attachments, each valid and its own item", cat.ids().size() == 45 and atts.all(func(a: GSWeaponAttachment) -> bool: return a.validate().ok and String(a.item()).begins_with("att_")))
-	_check("every attachment model loads; each optic has its glass", atts.filter(func(a: GSWeaponAttachment) -> bool: return a.mount != &"ammo").all(_model_ok))
+	var plain := atts.filter(func(a: GSWeaponAttachment) -> bool: return a.model == "" and a.mount != &"ammo").map(func(a: GSWeaponAttachment) -> StringName: return a.id)
+	_check("only ammunition and the short barrel have no model (%s)" % [plain], plain == [&"barrel_short"])
+	_check("every attachment model loads; each optic has its glass", atts.filter(func(a: GSWeaponAttachment) -> bool: return a.model != "").all(_model_ok))
 	_check("a part merged by material draws once per material, same triangles, glass and reticle kept by name", _merge_ok(&"holo"))
 
 	var rifle := _def(defs, &"aw_rifle")

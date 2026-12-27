@@ -66,6 +66,8 @@ func _ready() -> void:
 		var choices := cat.choices_for(def)
 		for mount: StringName in choices:
 			for id: StringName in choices[mount]:
+				if AwAttachmentPack.art_path(id) == "":
+					continue    # numbers only: aw_selftest_attach holds the list of these
 				_combos += 1
 				var fit := GSWeaponFitting.make(def.id)
 				fit.fit(mount, id)
