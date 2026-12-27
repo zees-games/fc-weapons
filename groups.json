@@ -161,7 +161,11 @@
   "addons/fc_weapons/assets/models/mrad.*",
   "addons/fc_weapons/assets/models/mrad_*",
   "_imported/mrad.glb-*",
-  "_imported/mrad_*.jpg-*"
+  "_imported/mrad_*.jpg-*",
+  "addons/fc_weapons/assets/models/m107a1.*",
+  "addons/fc_weapons/assets/models/m107a1_*",
+  "_imported/m107a1.glb-*",
+  "_imported/m107a1_*.jpg-*"
  ],
  "weapon-minigun": [
   "addons/fc_weapons/assets/models/minigun.*",

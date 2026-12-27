@@ -22,7 +22,7 @@
 | `vector45` (Kriss Vector, vertical grip removed, iron sights added) | RobinVandenberghe | CC BY 4.0 | https://sketchfab.com/3d-models/kriss-vector-47e55aeceb8d441493f77330a33d28b8 |
 | `m590a1` (M590A1 pump shotgun (receiver coat darkened; fore-end, bolt and trigger split)) | haoliu95 | CC BY 4.0 | https://sketchfab.com/3d-models/mossberg-590-mariner-dc5b2d69587344229b60b1a7dbe07a81 |
 | `m1014` (M1014: weapon light, cable, foregrip and stray shell removed, bolt and trigger split, scaled, sockets) | Se_Oscar_Ya | CC BY 4.0 | https://sketchfab.com/3d-models/benelli-m4-7f88ac8b30084142b74443bfd173b33d |
-| `m107a1` (Barrett M107A1; the model is an M82A1, receiver recoloured flat dark earth) | Gintoki1234 | CC BY 4.0 | https://sketchfab.com/3d-models/barrett-m82-optimized-af16e974a47e463989311bcda6f51f87 |
+| `m107a1` (Barrett M107A1; scope, carry handle and suppressor left out, muzzle brake and iron sights built here, coyote finish baked) | Harberth ("Low-poly M107A1") | CC BY 4.0 | https://sketchfab.com/3d-models/334fa3aa4659458895f2bcad40653c00 |
 | `mrad` (Barrett MRAD / Mk22, textures baked from the source materials) | OBurgosH | CC BY 4.0 | https://sketchfab.com/3d-models/barret-mk22-sniper-rifle-5c294d84a88049f2a7bb0ff5dfcc71fb |
 | `pkp` (PKP Pecheneg machine gun) | chipmunkman | CC BY 4.0 | https://sketchfab.com/3d-models/pkp-pecheneg-ee7b308b1a7d45479776aa1ca57faf0f |
 | `m4a1` (M4A1 carbine; its textures rebaked into one 4K set, magazine, bolt, charging handle, trigger and rear sight split off, scaled to 0.84 m by `tools/build_modern_rifles.py`) | Firewarden | CC BY 4.0 | https://sketchfab.com/3d-models/m4a1-40d8ef818c7549a896371cbb1f64fec6 |

@@ -2,16 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://5o0eafek74k0"
-path="res://.godot/imported/m107a1_Barrett_M82_Rail_Grip_Stock_and_others_baseColor.jpg-a4683d940d9904eda94b5a7e61e32f54.ctex"
+uid="uid://bpf88omqsmaec"
+path="res://.godot/imported/m107a1_m107a1_orm.jpg-46dca064cc160df60b7634833bb83046.ctex"
 metadata={
 "vram_texture": false
+}
+generator_parameters={
+"md5": "b94aa913d5dfbf496afb16bdccee74e6"
 }
 
 [deps]
 
-source_file="res://addons/fc_weapons/tiers/low/models/m107a1_Barrett_M82_Rail_Grip_Stock_and_others_baseColor.jpg"
-dest_files=["res://.godot/imported/m107a1_Barrett_M82_Rail_Grip_Stock_and_others_baseColor.jpg-a4683d940d9904eda94b5a7e61e32f54.ctex"]
+source_file="res://addons/fc_weapons/assets/models/m107a1_m107a1_orm.jpg"
+dest_files=["res://.godot/imported/m107a1_m107a1_orm.jpg-46dca064cc160df60b7634833bb83046.ctex"]
 
 [params]
 

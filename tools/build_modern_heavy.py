@@ -89,17 +89,18 @@ RECIPES = {
 			('steel', (-0.135, -0.3706, 0.0473), (-0.1295, -0.366, 0.0519)),
 			('steel', (-0.1383, -0.3716, 0.0414), (-0.1357, -0.3701, 0.0453)),
 		]},
-	# Barrett M82 by Gintoki1234 (CC-BY-4.0), standing in for the M107A1. Muzzle +Y. Its scope, loose cartridges and a helper
-	# sphere are left out.
-	# The barrel is part of the source's bolt carrier mesh (it recoils), so only the cocking handle's piece is `bolt`. `bipod` is
-	# the folding legs.
-	'm107a1': {'length': 1.45, 'muzzle': '+Y', 'grip': (0.0, -0.4, 0.0), 'parts': {
-		'drop': ['NightForce', '.50 BMG', 'Icosphere'], 'magazine': ['Barrett M82 Magazine'],
-	}, 'boxes': [
-		('bolt', (-0.03, -0.345, 0.02), (0.05, -0.12, 0.085)),
-		('trigger', (-0.006, -0.34, -0.038), (0.006, -0.32, 0.006)),
-		('bipod', (-0.18, 0.08, -0.2), (0.18, 0.18, 0.012)),
-	], 'tint': {'Barrett_M82_Main_Body': ((0.72, 0.6, 0.45), 0.12)}},
+	# Barrett M107A1 by Harberth (CC-BY-4.0). Muzzle -Y. Its scope, carry handle and suppressor are left out (mounts, and the
+	# handle stands in the iron sights' line); the A1's cylindrical brake is built in their place (`brake`: rear end, length,
+	# radius, bore radius, barrel axis height). Flat source colours, so it is baked: coyote Cerakote over black steel.
+	'm107a1': {'length': 1.342, 'muzzle': '-Y', 'grip': (0.0, 3.0, -0.2), 'bake': True, 'parts': {
+		'drop': ['Object_%s' % n for n in (46, 48, 50, 52, 54, 56, 57, 59, 61, 63, 65, 67, 69, 71, 73, 74, 76, 77, 79, 81, 83, 87, 89,
+			115, 117, 119, 121, 123, 125, 127, 129)],
+		'magazine': ['Object_35', 'Object_37', 'Object_38', 'Object_40', 'Object_41', 'Object_43', 'Object_44'],
+		'bipod': ['Object_%s' % n for n in (99, 100, 101, 105, 106, 107)], 'bolt': ['Object_8'],
+	}, 'boxes': [('trigger', (-0.05, 2.4, -0.5), (0.05, 2.65, -0.08))],
+	'brake': (-6.2, 1.08, 0.36, 0.11, 0.32),
+	'paint': (['Object_27', 'Object_149', 'Object_31', 'Object_6', 'Object_145', 'Object_137'], (0.30, 0.22, 0.13), 0.5),
+	'finish': [('steel', (-0.6, -8.0, -0.1), (0.6, -2.76, 0.75))]},
 	# Semi-auto tube gun: no detachable magazine. The source's weapon light, its cable, the angled foregrip and a stray shell
 	# are dropped (they are attachments, mounted through the sockets); the ghost-ring sights are the source's own.
 	'm1014': {'length': 1.01, 'muzzle': '+Y', 'grip': (-0.141, -0.9, -0.03), 'boxes': [
@@ -375,6 +376,20 @@ def fittings():
 			lug = block('swivel_lug', (at[0] - 0.0036 * unit, at[1] - 0.0065 * unit, at[2] + 0.0085 * unit),
 				(at[0] + 0.0036 * unit, at[1] + 0.0065 * unit, at[2] + 0.0145 * unit), 0.0012 * unit)
 			made += [loop, lug]
+	if 'brake' in R:
+		# A thick-walled can along -Y: collar, two open side ports between full baffle rings, front cap.
+		back, length, r, bore, z = R['brake']
+		turn = Matrix.Translation((0.0, back, z)) @ Matrix.Rotation(-math.pi / 2, 4, 'Z')
+		ports = [solid('brake_collar', [(0.0, bore), (0.0, r * 0.82), (length * 0.06, r), (length * 0.24, r), (length * 0.24, bore)], 32),
+			solid('brake_baffle', [(length * 0.54, bore), (length * 0.54, r), (length * 0.62, r), (length * 0.62, bore)], 32),
+			solid('brake_cap', [(length * 0.9, bore), (length * 0.9, r), (length * 0.96, r), (length, r * 0.84), (length, bore)], 32)]
+		for a, b in ((0.22, 0.56), (0.60, 0.92)):
+			for start in (math.pi / 4, math.pi * 5 / 4):
+				ports.append(solid('brake_web', [(length * a, bore), (length * a, r), (length * b, r), (length * b, bore)], 14,
+					start, math.pi / 2))
+		for ob in ports:
+			ob.data.transform(turn)
+		made += ports
 	for ob in made:
 		ob.data.materials.append(steel)
 		ob.select_set(False)
@@ -749,6 +764,9 @@ def paint(prefixes, colour, metal):
 			if source not in done:
 				mat = done[source] = source.copy()
 				mat.name = source.name + '_paint'
+				flat = next((n.inputs['Base Color'] for n in mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+				if flat is not None and not flat.links:
+					flat.default_value = (*colour, 1.0)
 				for n in [n for n in mat.node_tree.nodes if n.type == 'TEX_IMAGE']:
 					base, orm = 'baseColor' in n.image.name, 'metallicRoughness' in n.image.name
 					if not base and not orm:

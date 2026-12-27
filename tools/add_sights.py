@@ -153,9 +153,9 @@ SPECS = {
     'ak12': (0.1224, 0.002, -0.472, notch(0.002, 0.1120, 0.1224, 0.0014, 0.0042, 0.003)),
     # Flip-up irons on the full-length top rail (0.0757 at mid gun, 0.0702 at the fore end: the bases clamp 19 mm down over its sides).
     'mrad': rail_irons(0.0775, -0.075, -0.590, sink=0.019),
-    'm107a1': (0.1120, -0.035, -0.463, [
-        ('front_bead', taper((-0.0012, 0.0012, -0.4645, -0.4615, 0.0990), (-0.0007, 0.0007, -0.4642, -0.4618, 0.1120)))]
-     + notch(-0.035, 0.0880, 0.1120, 0.0030, 0.0090, 0.0060)),
+    'm107a1': (0.1250, -0.035, -0.463, [
+        ('front_bead', taper((-0.0012, 0.0012, -0.4645, -0.4615, 0.1002), (-0.0007, 0.0007, -0.4642, -0.4618, 0.1250)))]
+     + notch(-0.035, 0.1002, 0.1250, 0.0030, 0.0090, 0.0060)),
     'quad_rocket_launcher': (0.3200, 0.364, -0.400, [
         ('front_bead', taper((-0.0038, 0.0038, -0.4030, -0.3970, 0.3140), (-0.0036, 0.0036, -0.4028, -0.3970, 0.3200)))]),
     # Own flip-up rear peep (centre 0.209 at z 0.008, hole bored to 11 mm by seat_loose_parts.sh). Its own front post (tip 0.178 at z -0.456) stands under the top rail

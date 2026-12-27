@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://djxmarbknsck3"
-path="res://.godot/imported/m107a1_Barrett_M82_Magazine_and_Bullet_normal.jpg-a6eadd0e6cd53740d0e1a68543e1eed5.ctex"
+uid="uid://c1r3ll04o6mqr"
+path="res://.godot/imported/m107a1_m107a1_normal.jpg-e354ce8e6803852dd88777ae178056d9.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "5f00c7e4c606b988b88ee8f508ac6f41"
+"md5": "8460ebc8cb5d3cf954597dae81c47b7b"
 }
 
 [deps]
 
-source_file="res://addons/fc_weapons/assets/models/m107a1_Barrett_M82_Magazine_and_Bullet_normal.jpg"
-dest_files=["res://.godot/imported/m107a1_Barrett_M82_Magazine_and_Bullet_normal.jpg-a6eadd0e6cd53740d0e1a68543e1eed5.ctex"]
+source_file="res://addons/fc_weapons/assets/models/m107a1_m107a1_normal.jpg"
+dest_files=["res://.godot/imported/m107a1_m107a1_normal.jpg-e354ce8e6803852dd88777ae178056d9.ctex"]
 
 [params]
 
