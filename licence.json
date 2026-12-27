@@ -861,7 +861,7 @@
         "title": "SPAS 12 loaded with three shells (Freesound; cut by tools/make_modern_sounds.py)"
     },
     {
-        "paths": ["addons/fc_weapons/assets/models/m2010.glb", "addons/fc_weapons/assets/models/glock18c.glb", "tools/build_modern_own.py"],
+        "paths": ["addons/fc_weapons/assets/models/carl_gustaf.glb", "addons/fc_weapons/assets/models/m2010.glb", "addons/fc_weapons/assets/models/glock18c.glb", "tools/build_modern_own.py"],
         "licence": "CC0-1.0",
         "author": "TMC",
         "url": "https://github.com/zees-games/fc-weapons",

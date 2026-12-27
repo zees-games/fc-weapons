@@ -203,10 +203,12 @@ SPECS = {
     # Glock 18C (own model): its own notch and post, marks only.
     'glock18c': (0.0625, 0.038, -0.128, []),
     'm2010': rail_irons(0.0735, 0.010, -0.485, sink=0.009),
+    # Carl Gustaf M4 (own model): its own folding irons on the left of the tube (SIGHT_X): marks only.
+    'carl_gustaf': (0.1520, -0.045, -0.335, []),
 }
 
 # A model whose own sights stand beside its centre plane: the x its line, its samples and its marks take.
-SIGHT_X = {'rocket_launcher': -0.036, 'bullpup': 0.0100, 'machine_pistol': 0.0063, 'revolver': 0.0014, 'm249': 0.0018}
+SIGHT_X = {'carl_gustaf': -0.060, 'rocket_launcher': -0.036, 'bullpup': 0.0100, 'machine_pistol': 0.0063, 'revolver': 0.0014, 'm249': 0.0018}
 
 
 def load(path):
