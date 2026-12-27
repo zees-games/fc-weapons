@@ -227,6 +227,18 @@ RECIPES = {
 	'vityaz': {'scale': 1.0, 'muzzle': '-Y', 'grip': (0.0, 0.435, -0.045), 'parts': {
 		'drop': ['pp19dc'], 'magazine': ['pp19mag'], 'bolt': ['pp19a.001_low.040'], 'trigger': ['pp19a.003_low.139'],
 	}},
+	# Original meshes from tools/build_modern_own.py (our own work, modelled from photo references): real size already, one
+	# object per node, origin at the grip. `mat_finish` bakes each material's own colour, metal and roughness.
+	'glock18c': {'scale': 1.0, 'muzzle': '+Y', 'grip': (0.0, 0.0, 0.0), 'bake': True, 'mat_finish': True,
+		'parts': {'body': ['body'], 'slide': ['slide'], 'magazine': ['magazine'], 'trigger': ['trigger']}},
+	'carl_gustaf': {'scale': 1.0, 'muzzle': '+Y', 'grip': (0.0, 0.0, 0.0), 'bake': True, 'mat_finish': True,
+		'parts': {'body': ['body'], 'breech': ['breech']}},
+	'm2010': {'scale': 1.0, 'muzzle': '+Y', 'grip': (0.0, 0.0, 0.0), 'bake': True, 'mat_finish': True,
+		'parts': {'body': ['body'], 'bolt': ['bolt'], 'magazine': ['magazine'], 'trigger': ['trigger']}},
+	'm26_mass': {'scale': 1.0, 'muzzle': '+Y', 'grip': (0.0, 0.0, 0.0), 'bake': True, 'mat_finish': True,
+		'parts': {'body': ['body'], 'bolt': ['bolt'], 'magazine': ['magazine'], 'trigger': ['trigger']}},
+	'ksg': {'scale': 1.0, 'muzzle': '+Y', 'grip': (0.0, 0.0, 0.0), 'bake': True, 'mat_finish': True,
+		'parts': {'body': ['body'], 'pump': ['pump'], 'trigger': ['trigger']}},
 }
 
 args = sys.argv[sys.argv.index('--') + 1:]
@@ -547,7 +559,7 @@ def fold_bipod(ob, body):
 	print('FOLD legs', len(sides), 'drop', round(drop, 4))
 
 
-def bake(parts, finish, detail):
+def bake(parts, finish, detail, own=False):
 	"""One new atlas over every part, then base colour, roughness/metal and normal baked into it."""
 	scene = bpy.context.scene
 	scene.render.engine = 'CYCLES'
@@ -563,6 +575,8 @@ def bake(parts, finish, detail):
 				if all(lo[i] <= c[i] <= hi[i] for i in range(3)):
 					kind.data[p.index].value = {'steel': 1.0, 'polymer': 2.0}[name]
 					break
+			if own and me.materials[p.material_index].name.startswith('polymer'):
+				kind.data[p.index].value = 2.0
 		me.uv_layers.new(name='atlas')
 		me.uv_layers.active = me.uv_layers['atlas']
 		for slot in ob.material_slots:
@@ -592,6 +606,9 @@ def bake(parts, finish, detail):
 		flat = tuple(colour.default_value)
 		image = source.image if source is not None and source.type == 'TEX_IMAGE' else None
 		mr_image = normal_image = None
+		if own:
+			bsdf_own = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED').inputs
+			own_metal, own_rough = bsdf_own['Metallic'].default_value, bsdf_own['Roughness'].default_value
 		if detail:
 			bsdf_in = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED').inputs
 			if bsdf_in['Roughness'].links:
@@ -707,6 +724,15 @@ def bake(parts, finish, detail):
 				mapped = node('ShaderNodeNormalMap', uv_map=m['old_uv'])
 				put(mapped.inputs['Color'], sampled(normal_image))
 				surface = mapped.outputs[0]
+		if own:
+			# An own mesh says what each face is made of; only grain and edge wear are added. Metal wears to bare steel.
+			is_metal = own_metal > 0.3
+			put(scaled.inputs[0], base[:3])
+			put(scaled.inputs['Scale'], add(1.0, mul(grain, 0.22), mul(blotch, 0.3)))
+			worn = (0.30, 0.28, 0.26, 1.0) if is_metal else tuple(min(1.0, c * 1.7 + 0.02) for c in base[:3]) + (1.0,)
+			albedo = mix(scaled.outputs[0], worn, mul(wear, 0.85 if is_metal else 0.6))
+			put(orm.inputs[1], math_('ADD', add(own_rough, mul(blotch, 0.22), mul(grain, 0.14)), mul(wear, -0.2 if is_metal else -0.08), True))
+			put(orm.inputs[2], math_('ADD', own_metal, mul(wear, 0.6 if is_metal else 0.0), True))
 		bump = node('ShaderNodeBump')
 		bump.inputs['Strength'].default_value = 0.55
 		bump.inputs['Distance'].default_value = 0.0006
@@ -1028,7 +1054,7 @@ if R.get('bake'):
 	for name, lo, hi in R.get('finish', []):
 		a, b = to_gun @ Vector(lo), to_gun @ Vector(hi)
 		finish.append((name, [min(a[i], b[i]) for i in range(3)], [max(a[i], b[i]) for i in range(3)]))
-	bake(list(root.children), finish, R.get('detail', False))
+	bake(list(root.children), finish, R.get('detail', False), R.get('mat_finish', False))
 	if 'unmirror' in R:
 		unmirror(list(root.children), *R['unmirror'])
 

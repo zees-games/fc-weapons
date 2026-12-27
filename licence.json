@@ -859,5 +859,12 @@
         "author": "serøutōnin--deprivəd",
         "url": "https://freesound.org/s/882671/",
         "title": "SPAS 12 loaded with three shells (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/models/glock18c.glb", "tools/build_modern_own.py"],
+        "licence": "CC0-1.0",
+        "author": "TMC",
+        "url": "https://github.com/zees-games/fc-weapons",
+        "title": "Modern guns (own work, tools/build_modern_own.py)"
     }
 ]

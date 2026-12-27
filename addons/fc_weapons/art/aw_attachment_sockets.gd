@@ -61,6 +61,7 @@ const SOCKETS := {
 	&"mpx": {"bare": ["canted", "barrel", "stock", "grip"], "optic": Vector3(0.000, 0.120, 0.044), "muzzle": Vector3(0.000, 0.042, -0.319), "underbarrel": Vector3(0.000, 0.031, -0.134), "side": Vector3(0.009, 0.042, -0.147), "magazine": Vector3(0.000, -0.168, -0.108), "mag": "magazine", "mag_size": Vector2(0.0213, 0.0296)},  # 0.660 long
 	&"bren2": {"bare": ["canted", "barrel", "stock", "grip"], "optic": Vector3(0.000, 0.110, -0.093), "muzzle": Vector3(0.000, 0.063, -0.583), "underbarrel": Vector3(0.000, 0.038, -0.334), "side": Vector3(0.009, 0.063, -0.352), "magazine": Vector3(0.000, -0.133, -0.145), "mag": "magazine", "mag_size": Vector2(0.0246, 0.0204)},  # 0.890 long
 	&"famas_g2": {"bare": ["canted", "grip"], "optic": Vector3(0.000, 0.113, 0.010), "muzzle": Vector3(0.000, 0.041, -0.407), "underbarrel": Vector3(0.000, 0.008, -0.195), "side": Vector3(0.026, 0.041, -0.210), "magazine": Vector3(0.000, -0.175, 0.150), "mag": "magazine", "mag_size": Vector2(0.0250, 0.0180)},  # 0.757 long
+	&"glock18c": {"bare": ["grip", "barrel"], "optic": Vector3(0.000, 0.057, -0.017), "muzzle": Vector3(0.000, 0.040, -0.139), "underbarrel": Vector3(0.000, 0.015, -0.077), "magazine": Vector3(0.000, -0.093, 0.053), "mag": "magazine", "mag_size": Vector2(0.0330, 0.0593), "optic_scale": 0.65},  # 0.221 long
 }
 
 ## The built-in optic nodes of [param model_path]'s gun that a fitted optic replaces (`replaces` in its row); empty for a gun without.
