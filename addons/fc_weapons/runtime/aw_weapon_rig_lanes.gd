@@ -20,7 +20,7 @@ func would_cool(command: GSWeaponCommand, tick: int, sprinting: bool, blocks_fir
 
 ## [method would_idle] and [method would_cool] in one ask (fc-weapons 74): 1 idle, 2 cooling, 0 the full tick.
 ## [param cool_ok] is the host's own cooling switch. gs-weapon 79 answers from its packed state row, in one native call
-## with gs-sim's weapon_lanes ([code]GSWeaponArsenal.native_lanes[/code]); an older one is asked twice. The same answer.
+## with gs-sim's weapon_lanes; an older one is asked twice. The same answer.
 func lane_for(command: GSWeaponCommand, tick: int, sprinting: bool, blocks_fire: bool, cool_ok: bool) -> int:
 	if not _ready_for_use or arsenal == null:
 		return 0

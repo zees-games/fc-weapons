@@ -1,34 +1,25 @@
 @tool
 extends "aw_view_model_wall.gd"
 
-## The wall push of [code]aw_view_model_wall.gd[/code] through gs-sim's GSSimGunSpring: this layer asks the probe, packs the
-## spring's state and writes it back to [AwWallSlam]. The script layer stays the spec, and runs when gs-sim is absent,
-## [member AwWallSlam.native_spring] or the native probe is off, or a subclass overrides one of [constant WALL_HOOKS].
+## The wall push, worked by gs-sim's GSSimGunSpring: this layer asks the probe, packs the spring's state and writes it back
+## to [AwWallSlam]. A subclass may override [method _advance_wall]. Without the library the gun is not pushed off walls.
 
-## The methods the native pass answers for: a subclass with its own version of any of them keeps the script pass.
-const WALL_HOOKS: PackedStringArray = ["_advance_wall", "_screen_offset"]
-
-var _wall_scripted := false
-var _wall_asked := false
 var _wall_settle := PackedFloat64Array()
 var _wall_carry := PackedFloat64Array()
 
 
 ## Whether this view model's wall push is worked by gs-sim.
 func wall_native() -> bool:
-	if not _wall_asked:
-		_wall_asked = true
-		_wall_settle.resize(10)
-		_wall_carry.resize(7)
-		_wall_scripted = _own_version_of(WALL_HOOKS, "view model wall push")
-	return not _wall_scripted and AwWallSlam.spring() != null and AwWallSlam.prober() != null and _wall.get_script() == AwWallSlam
+	return AwWallSlam.spring() != null and AwWallSlam.prober() != null
 
 
 # native-twin: GSSimGunSpring.settle
 func _advance_wall(delta: float) -> void:
 	if not wall_native():
-		super(delta)
 		return
+	if _wall_settle.is_empty():
+		_wall_settle.resize(10)
+		_wall_carry.resize(7)
 	var w := _wall_numbers()
 	var hit := AwWallSlam.NO_HIT
 	var eye := Transform3D.IDENTITY

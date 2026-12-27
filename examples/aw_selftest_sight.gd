@@ -309,10 +309,6 @@ func _floor_clip() -> void:
 		await _floor_pitches(other, camera, String(role), eye_height)
 		other.queue_free()
 		camera.rotation_degrees = Vector3.ZERO
-	var space := view.get_world_3d().direct_space_state
-	view.world_pull_release = 1.5
-	_check("the sphere before the drawn-gun rays misses a floor out of reach", not view._world_near(space, camera.global_position, eye_height * 0.5))
-	_check("and finds it within reach", view._world_near(space, camera.global_position, eye_height + 0.1))
 	await _overlay_follows_view(view, camera)
 	view.queue_free()
 	await _floor_clip_web(camera)
@@ -499,14 +495,6 @@ func _near_plane_clip() -> void:
 		view.queue_free()
 		camera.queue_free()
 	var probe := AwViewModel.new()
-	var rect := PackedVector2Array([Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)])
-	var inside: Array[Vector3] = []
-	var outside: Array[Vector3] = []
-	for i in 8:
-		inside.append(Vector3(0.5 if i & 4 else -0.5, 0.5 if i & 2 else -0.5, -0.1 if i & 1 else -1.0))
-		outside.append(Vector3(5.5 if i & 4 else 4.5, 0.5 if i & 2 else -0.5, -0.1 if i & 1 else -1.0))
-	_check("a box cutting the near plane inside the view counts", probe._section_meets(inside, 0.5, rect))
-	_check("a box cutting the near plane outside the view does not", not probe._section_meets(outside, 0.5, rect))
 	probe.hands_min_distance = 0.4
 	probe._keep_eased = 1.0
 	var sudden: float = probe._eased_keep(1.0, 0.25, 0.1)

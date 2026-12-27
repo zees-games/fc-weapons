@@ -90,14 +90,20 @@ func _sprint_share() -> void:
 
 ## Sprinting into a body that stops the carrier dead (7 m/s to 0 in one tick) eases the response from push-back to nudge.
 func _stop_dead() -> void:
+	var spring := AwWallSlam.spring()
+	if spring == null:
+		return
 	var wall := AwWallSlam.new()
+	var settle := PackedFloat64Array([1.0, 7.0, 0.0, 1.0, 0.34, 1.0, 120.0, 22.0, 12.0, STEP])
+	var carry := PackedFloat64Array([1.0, 1.0, 1.0, 0.6, 0.0, 1.0, 1.0])
+	var hit := PackedFloat64Array([0.12, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0])
 	var prev := Vector3.ZERO
 	var worst := 0.0
 	var worst_at := -1
 	for i in 90:
-		wall.aim_at(Vector3(0.0, 0.0, 1.0), 7.0 if i < 45 else 0.0)
-		wall.step(0.12, STEP)
-		var now := wall.offset(1.0, 1.0).origin
+		settle[1] = 7.0 if i < 45 else 0.0
+		wall.unpack(spring.settle(wall.packed(), hit, Transform3D.IDENTITY, Vector3(0.0, 0.0, -0.6), settle))
+		var now: Vector3 = spring.carry(wall.packed(), carry, Transform3D.IDENTITY, Vector3.ZERO).origin
 		if i > 0 and i >= 30:
 			var moved := (now - prev).length()
 			if moved > worst:

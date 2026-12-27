@@ -54,19 +54,13 @@ func give_everything() -> int:
 	return given
 
 
-## The spread tick of every rig's hitscan weapons in native code (gs-sim's GSSimWeaponSpread, through gs-weapon 42's [member GSWeaponHitscan.native_tick]) or in GDScript.
-## Both leave the same state and cone bit for bit, so this is a speed switch, for an A/B or a box without gs-sim; a missing native class falls back to GDScript on its own.
-## Process-wide: it is gs-weapon's one static, so it reads back whatever was set last on either side.
-static var native_spread: bool:
-	set(v):
-		GSWeaponHitscan.native_tick = v
-	get:
-		return GSWeaponHitscan.native_tick
+## Kept for tools that still set it: gs-weapon runs the spread tick only in gs-sim, so this changes nothing.
+static var native_spread := true
 
 
-## Whether the spread tick runs natively right now: the switch is on and gs-sim's class is loaded.
+## Whether gs-sim's spread class is loaded.
 static func native_spread_active() -> bool:
-	return GSWeaponHitscan.native_tick and ClassDB.class_exists(&"GSSimWeaponSpread")
+	return ClassDB.class_exists(&"GSSimWeaponSpread")
 
 
 ## Microseconds per part of [method simulate_tick], summed while [member phase_timers] is on (a profiler recording's

@@ -5,8 +5,8 @@ extends "aw_selftest_sight.gd"
 
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
-const CHECKS := 2236  ## NATIVE_CHECKS: the ones that need a class of gs-sim's.
-const NATIVE_CHECKS: Dictionary[StringName, int] = {&"GSSimWorldSettled": 3, &"GSSimGunWall": 3, &"GSSimWeaponPose": 5,
+const CHECKS := 2227  ## NATIVE_CHECKS: the ones that need a class of gs-sim's.
+const NATIVE_CHECKS: Dictionary[StringName, int] = {&"GSSimWorldSettled": 3, &"GSSimGunWall": 1, &"GSSimGunSpring": 1, &"GSSimWeaponPose": 5,
 	&"GSSimReloadSequence": 4, &"GSSimViewHands": 5, &"GSSimWeaponCycle": 6, &"GSSimWeaponShow": 6,
 	&"GSSimViewLights": 2, &"GSSimBarrelSmoke": 8, &"GSSimShotCrowd": 2, &"GSSimWorldAwake": 5}
 const TierChecks := preload("aw_selftest_texture_tiers.gd")
@@ -153,27 +153,8 @@ func _state_checks() -> void:
 	await _equip_budget()
 	_would_idle()
 	_holster_and_inspect()
-	_native_spread()
 	await preload("aw_selftest_tail.gd").new(self).run()
 	await _finish()
-
-
-## The rig's native spread switch is gs-weapon's static, both ways, and is live only with gs-sim's class loaded.
-func _native_spread() -> void:
-	_begin("native spread switch")
-	var was := AwWeaponRig.native_spread
-	AwWeaponRig.native_spread = not was
-	var flipped := GSWeaponHitscan.native_tick == (not was)
-	GSWeaponHitscan.native_tick = was
-	_check("AwWeaponRig.native_spread sets and reads GSWeaponHitscan.native_tick", flipped and AwWeaponRig.native_spread == was)
-	AwWeaponRig.native_spread = true
-	var on := AwWeaponRig.native_spread_active()
-	AwWeaponRig.native_spread = false
-	var off := AwWeaponRig.native_spread_active()
-	AwWeaponRig.native_spread = was
-	_check("native_spread_active() is the switch and gs-sim's class together",
-		on == ClassDB.class_exists(&"GSSimWeaponSpread") and not off)
-	_end()
 
 
 func _sound_classes() -> void:

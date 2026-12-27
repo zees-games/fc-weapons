@@ -42,14 +42,15 @@ func run() -> void:
 	rng.seed = SEED
 	var rows := AwWeaponArt.weapon_rows("")
 	_cycles_agree(camera, rows)
-	_walls_agree(camera, rows, rng)
+	_walls_hold(camera, rows, rng)
 	_feeds_agree(rng)
 	var bolt := _held(OwnBolt.new(), camera, &"sniper", rows)
 	bolt._set_bolt(1.0)
 	suite._check("a view model with its own bolt keeps it", not bolt.cycle_native() and bolt._cycle_back == 0.5)
 	bolt.free()
 	var wall := _held(OwnWall.new(), camera, &"rifle", rows)
-	suite._check("a view model with its own wall push keeps it", not wall.wall_native())
+	wall.advance(STEP)
+	suite._check("a view model with its own wall push keeps it", wall._wall.amount == 0.0)
 	wall.free()
 	camera.free()
 	room.free()
@@ -102,10 +103,10 @@ func _cycle_frame(view: AwViewModel) -> Array:
 		view._aim_node.transform, part.transform if part != null else Transform3D.IDENTITY]
 
 
-func _walls_agree(camera: Camera3D, rows: Dictionary, rng: RandomNumberGenerator) -> void:
+func _walls_hold(camera: Camera3D, rows: Dictionary, rng: RandomNumberGenerator) -> void:
 	var view := _held(AwViewModel.new(), camera, &"rifle", rows)
 	suite._check("the wall push is asked natively", view.wall_native())
-	var differ := 0
+	var broken := 0
 	var pushed := 0
 	for i in WALL_FRAMES:
 		if i % 20 == 0:
@@ -114,24 +115,14 @@ func _walls_agree(camera: Camera3D, rows: Dictionary, rng: RandomNumberGenerator
 		view._speed = rng.randf_range(0.0, 7.0)
 		view._strafe_now = rng.randf_range(-5.0, 5.0)
 		view._aim_fraction = [0.0, 0.0, rng.randf()][i % 3]
-		var state := view._wall.packed().duplicate()
 		var pose := view._animated.transform
-		AwWallSlam.native_spring = false
-		var script := _wall_frame(view)
-		view._wall.unpack(state)
+		view._advance_wall(STEP)
+		broken += 0 if view._wall.normal_local.is_finite() and is_finite(view._wall.amount) and view._animated.transform.is_finite() else 1
 		view._animated.transform = pose
-		AwWallSlam.native_spring = true
-		var native := _wall_frame(view)
-		view._animated.transform = pose
-		differ += 1 if script != native else 0
 		pushed += 1 if view._wall.amount > 0.0 else 0
-	suite._check("%d wall frames are the same, %d pushed, %d differ" % [WALL_FRAMES, pushed, differ], pushed > 0 and differ == 0)
+	suite._check("%d wall frames, %d pushed, %d not finite" % [WALL_FRAMES, pushed, broken], pushed > 0 and broken == 0)
 	view.free()
 
-
-func _wall_frame(view: AwViewModel) -> Array:
-	view._advance_wall(STEP)
-	return [view._wall.packed().duplicate(), view._animated.transform]
 
 
 func _feeds_agree(rng: RandomNumberGenerator) -> void:
