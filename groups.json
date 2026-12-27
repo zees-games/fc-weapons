@@ -70,6 +70,10 @@
   "_imported/bullpup_*.jpg-*"
  ],
  "weapon-battle_rifle": [
+  "addons/fc_weapons/assets/models/mk14_ebr.*",
+  "addons/fc_weapons/assets/models/mk14_ebr_*",
+  "_imported/mk14_ebr.glb-*",
+  "_imported/mk14_ebr_*.jpg-*",
   "addons/fc_weapons/assets/models/scar_h.*",
   "addons/fc_weapons/assets/models/scar_h_*",
   "_imported/scar_h.glb-*",

@@ -83,6 +83,15 @@ RECIPES = {
                             r'^aluminium': (0.75, 0.42)},
                     'col': {r'^finish\.00[34]$': (0.262, 0.172, 0.088), r'^(finish(\.00[12])?$|plasticb|polymer)': GUN_BLACK,
                             r'^aluminium': (0.10, 0.10, 0.105)}},
+    # Sage EBR: black anodised chassis, parkerised M14 receiver and barrel, black polymer handguard and grip. The chambered round goes
+    'mk14_ebr': {'length': 0.95, 'muzzle': '+Y', 'trigger': r'^Object_12$', 'gain': 1.0, 'pitch': 0.0,
+                 'drop': (r'^Object_(70|71|72)$',),
+                 'parts': {'magazine': (r'^Object_32$',), 'trigger': (r'^Object_12$',), 'bolt': (r'^Object_28$',),
+                           'iron_rear': (r'^Object_(22|24|26)$',)},
+                 'pbr': {r'^finish_chassis': (0.7, 0.46), r'^finish_bright': (0.9, 0.34), r'^finish(2)?$': (0.8, 0.52),
+                         r'^polymer': (0.0, 0.6)},
+                 'col': {r'^finish_chassis': (0.022, 0.022, 0.025), r'^finish_bright': (0.085, 0.082, 0.078),
+                         r'^finish(2)?$': (0.048, 0.052, 0.046), r'^polymer': GUN_BLACK}},
 }
 
 
