@@ -166,3 +166,5 @@ var _reloading: bool = false
 var _reload_blend: float = 0.0
 var _reload_time: float = 0.0
 var _reload_period: float = 1.5
+## This gun's slot in GSSimWorldReload while its own reload sequence plays (aw_world_model_reload.gd); -1 otherwise.
+var _seq_slot := -1

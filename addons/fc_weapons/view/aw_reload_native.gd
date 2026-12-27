@@ -75,6 +75,12 @@ func answer(f: float) -> PackedFloat64Array:
 	return _answer
 
 
+## The native sequence holding this composition, for gs-sim's third-person player; null when it runs in script.
+func native_sequence() -> RefCounted:
+	answer(0.0)
+	return _native
+
+
 ## Each part's transform at [param f] in the holder's space, null out of sight, as aw_reload_props.gd stands them;
 ## with [param own_moves] the gun's own magazine stands on [param own]. Empty runs the script.
 func placed(f: float, to_holder: Transform3D, size: float, own_moves: bool, own: Transform3D) -> Array:  # perf-lint: allow untyped_array a Transform3D or null a part

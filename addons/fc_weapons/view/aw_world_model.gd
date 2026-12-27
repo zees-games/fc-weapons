@@ -1,6 +1,6 @@
 @tool
 class_name AwWorldModel
-extends "aw_world_model_round.gd"
+extends "aw_world_model_reload.gd"
 
 ## The weapon everybody [i]else[/i] sees, hanging off a character's hand. Not a second copy of [AwViewModel]: a view model is drawn on top of the world at an exaggerated scale for one viewer,
 ## a world model is depth-tested, casts a shadow, is the right size, and thirty can be on screen. It attaches by duck typing (`attach_to` takes any node answering `attachment(point)`; no character class
@@ -26,6 +26,9 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_PREDELETE:
 		if is_instance_valid(_idle_by):
 			_idle_by.forget(get_instance_id())
+		if _seq_slot >= 0 and is_instance_valid(_seq_driver):
+			_seq_driver.core.call(&"close", _seq_slot)
+			_seq_slot = -1
 		if _batch_slot >= 0 and _batch != null:
 			_batch.call(&"close", _batch_slot)
 			_batch_slot = -1
@@ -426,8 +429,12 @@ func on_reloading(reloading: bool) -> void:
 		_reload_time = 0.0
 		_reload_period = _cycle_seconds()
 		_detach_magazine()
+		var _sequenced := _open_sequence()
 		if reload_heard:
 			_hear_reload()
+	elif _reloading and not reloading and _seq_slot >= 0:
+		_close_sequence()
+		_rest_support()
 	if reloading != _reloading:
 		if _awake_by != null and _tick_wanted and _awake_reloads():
 			_awake_by.awake.call(&"set_reloading", _awake_slot, reloading, _reload_period)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); as a reload starts or ends
@@ -711,7 +718,7 @@ func _finish_parts() -> void:
 ## In the hand, not under the gun: dropped straight down from the well, the magazine hung in the air beside the hand meant to hold it.
 ## Its middle goes to the support hand's point as the hand leaves the well.
 func _move_magazine() -> void:
-	if _mag == null or not is_instance_valid(_mag):
+	if _seq_slot >= 0 or _mag == null or not is_instance_valid(_mag):
 		return
 	_mag.transform = _mag_local
 	var f := _reload_at()
@@ -755,6 +762,7 @@ func _carry_reload_pose() -> void:
 
 
 func _clear_models() -> void:
+	_close_sequence()
 	if _round != null and is_instance_valid(_round):
 		_round.queue_free()
 	_round = null

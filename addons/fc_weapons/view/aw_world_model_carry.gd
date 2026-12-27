@@ -196,7 +196,7 @@ func _follow_person(batching: bool = false) -> void:
 	var blend: Variant = person.get(&"sprint_blend")
 	_sprint = clampf(float(blend), 0.0, 1.0) if blend != null else 0.0
 	_fold_bipod(person)
-	if not (_person_grips if person_cache else person.has_method(&"set_support_grip")):
+	if _seq_slot >= 0 or not (_person_grips if person_cache else person.has_method(&"set_support_grip")):  # The library's reload has the hand.
 		return
 	if not _two_known:
 		_two_known = true
