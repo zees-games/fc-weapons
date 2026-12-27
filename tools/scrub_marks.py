@@ -26,6 +26,11 @@ MARKS = {
         ((2750, 1770, 3320, 1905), lambda r, g, b, lum: lum > 165, DARK),
         ((0, 2340, 280, 2520), lambda r, g, b, lum: lum > 140, DARK),
     ]),
+    # "HK 416" on the magazine well and a modeller's mark on the handguard rail.
+    "m27": ("m27_material_baseColor.jpg", [
+        ((1825, 1490, 1975, 1555), lambda r, g, b, lum: lum > 55, None),
+        ((345, 2228, 560, 2285), lambda r, g, b, lum: lum > 55, None),
+    ]),
     # KOMRAD lettering on both handguard flats and the barrel strip, its K USA stamp on the magazine, "HG-12" on the old brace strut.
     "saiga12k": ("saiga12k_saiga12k_albedo.jpg", [
         ((1420, 1485, 1516, 1882), lambda r, g, b, lum: lum > 62, None),

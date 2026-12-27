@@ -19,6 +19,36 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 RECIPES = {
+	# IWI Negev by GoldbergR (CC-BY-4.0): the NG-5 body, standing in for the near identical 7.62 NG7. Muzzle -Y, flat source
+	# colours, so it is baked. Bag, belt and links leave together; the splayed foregrip is dropped (underbarrel socket).
+	'negev_ng7': {'length': 1.10, 'muzzle': '-Y', 'grip': (0.0, -0.005, 0.05), 'bake': True, 'parts': {
+		'drop': ['IWI Negev NG-5 2 Grip 1'], 'magazine': ['IWI Negev NG-5 2 Ammo Bag', '5.56', 'M27 Link'],
+		'bipod': ['IWI Negev NG-5 2 Bipod Leg'], 'bolt': ['IWI Negev NG-5 2 Charging Handle'],
+		'trigger': ['IWI Negev NG-5 2 Trigger'],
+	}, 'finish': [
+		('steel', (-0.05, -0.86, 0.09), (0.05, -0.45, 0.22)),
+		('polymer', (-0.05, 0.0, -0.09), (0.05, 0.09, 0.045)),
+		('polymer', (-0.05, 0.4, -0.02), (0.05, 0.46, 0.17)),
+		('steel', (-0.1, -0.4, 0.09), (-0.02, -0.1, 0.14)),
+	]},
+	# SIG M250 by GoldbergR (CC-BY-4.0). Muzzle -Y, suppressor fitted, flat source colours, so it is baked. The pouch and
+	# the linked belt leave together as the magazine; the flip-up irons are the source's own.
+	'm250': {'length': 1.10, 'muzzle': '-Y', 'grip': (0.0, -0.022, 0.034), 'bake': True,
+		'boxes': [
+			('magazine', (-0.1, -0.335, -0.07), (0.1, -0.19, 0.182)),
+			('trigger', (-0.015, -0.11, 0.028), (0.015, -0.055, 0.078)),
+		], 'finish': [
+			('steel', (-0.04, -0.83, 0.09), (0.04, -0.58, 0.2)),
+			('polymer', (-0.05, 0.03, -0.06), (0.05, 0.276, 0.2)),
+			('polymer', (-0.1, -0.335, -0.07), (0.1, -0.19, 0.06)),
+		]},
+	# M27 IAR, from "HK 416 A7" by r4m (CC-BY-4.0). Muzzle -X; 0.92 m with the stock out. Its loose rounds and spare magazine
+	# are left out. Both flip-up irons are the source's.
+	'm27': {'length': 0.92, 'muzzle': '-X', 'grip': (10.6, -0.17, 11.8), 'boxes': [
+		('drop', (-50.0, 4.0, -2.0), (50.0, 20.0, 27.0)),
+		('magazine', (-5.8, -3.0, -2.0), (2.7, 3.0, 17.5)),
+		('trigger', (4.0, -1.5, 9.6), (8.2, 1.5, 13.0)),
+	]},
 	# H&K MP7 by Trinitite_Studio (CC-BY-4.0). Muzzle -X; 0.415 m with the stock in. The source is an A1: the A2 is the same
 	# gun with a plain lower rail where the folding foregrip was, so the foregrip is left out. The suppressor, weapon light
 	# and its wire, the holographic sight and the folded irons are left out too (mounts; add_sights builds the irons).
