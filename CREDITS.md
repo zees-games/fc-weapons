@@ -48,6 +48,8 @@ The page's Asset license statement is CC0 1.0 and says no generative AI was used
 
 Each gun's own layered report (attack, body, outdoor tail, distant; two takes each) is in `assets/sounds/<gun>/`, cut by `tools/make_fire_sounds.py` from one recording per gun of the CC0 library below (the Baradari and library rows below name only what still ships), plus a generated low thump on the heavy guns and the small guns that lacked low end (longer and with its octave on the sniper, marksman and shotguns, whose distant report has it too), a generated motor whir on the minigun and its generated spin up, loop and wind-down (`minigun/spin_*`, no recording, no licence), and per-gun loudness levelling. The launchers and energy guns are built in the same tool over library takes: the rocket launchers add the two CC0 rocket recordings below, and the grenade launcher's tube pop, the plasma bolt and the rail shot's snap, ring and whoosh are generated (no licence). The handling cues (magazine, charging handle, slide, bolt, pump, cylinder, dry fire, draw) are cut by `tools/make_handling_sounds.py` from the real firearm recordings below (CC0 on Freesound, each page's licence checked) into the shared sets of `assets/sounds/handling/` (`AwGunCues.SETS`). Every gun's draw, and the reload cues the shared sets lack (shotgun shells, belt guns, launchers, derringer, energy cells), are layered by `tools/make_gun_cues.py` from the same kind of CC0 recordings, with a generated electric whine on the energy guns; only the pouch cue is still gs-audio's stock. Other sounds come from gs-audio's stock, which cites each file; the recordings below are credited here too, because CC-BY asks for it:
 
+The 47 modern guns have their own sets in the same folders, built by `tools/make_modern_sounds.py` from the Free Firearm Sound Library (above) and the Freesound recordings in the last rows below. A gun with no free recording of its own calibre plays a processed one of a neighbouring calibre (`FIRE` in the tool says which).
+
 | What | Author | Licence | Where |
 | --- | --- | --- | --- |
 | `assets/sounds/` per-gun reports (sniper: Tikka; marksman: Arisaka; battle_rifle: 1917; rifle: AK-47; bullpup: AR-15; carbine: Savage 10 .300 BLK; burst_rifle: SKS; lmg: Mosin Nagant; shotgun: Nova; drum_shotgun: Mossberg; pistol: PPQ; machine_pistol: Bersa; derringer: 642; revolver: 1911; smg: M45; minigun: PPSh; launcher: Nova (the take, not the shotgun's own sound); quad_launcher: Mossberg; grenade_launcher: Model 12; charge_rifle: Tikka) | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (The Free Firearm Sound Library) | CC0 1.0 | https://opengameart.org/content/the-free-firearm-sound-library |
@@ -75,6 +77,42 @@ Each gun's own layered report (attack, body, outdoor tail, distant; two takes ea
 | `assets/sounds/<gun>/cue_*` in shotgun | serøutōnin--deprivəd | CC0 1.0 | https://freesound.org/s/882671/ (SPAS 12 loaded with three shells) |
 | `assets/sounds/breath/` breath_in, breath_out (sniper's held breath, cut by `tools/make_breath_sounds.py`) | ValentinPetiteau | CC0 1.0 | https://freesound.org/s/569568/ (Sigh, man, breath in and out) |
 | `assets/sounds/breath/breath_gasp` | bertiehs | CC0 1.0 | https://freesound.org/s/271245/ (Gasp Male) |
+| `assets/sounds/<modern gun>/` 2 guns: saiga12k, vityaz | Mittelmorder | CC BY 3.0 | https://freesound.org/s/122690/ (AKManipulation.wav) |
+| `assets/sounds/<modern gun>/` 2 guns: desert_eagle, mk23 | ceremonialchapstick | CC0 1.0 | https://freesound.org/s/142891/ (1911 .45acp chambering.aif) |
+| `assets/sounds/<modern gun>/` 1 guns: desert_eagle | vabadus | CC0 1.0 | https://freesound.org/s/151071/ (Desert Eagle .50AE shot) |
+| `assets/sounds/<modern gun>/` 1 guns: m590a1 | CrenshawZ10 | CC BY 3.0 | https://freesound.org/s/155019/ (Mossberg 500 Shotgun handling) |
+| `assets/sounds/<modern gun>/` 1 guns: mgl_m32 | qubodup | CC0 1.0 | https://freesound.org/s/162402/ (M203 Grenade Launcher 1) |
+| `assets/sounds/<modern gun>/` 2 guns: javelin, stinger | qubodup | CC0 1.0 | https://freesound.org/s/182794/ (Rocket Launch.flac) |
+| `assets/sounds/<modern gun>/` 1 guns: mgl_m32 | GrayJoy | CC0 1.0 | https://freesound.org/s/210102/ (Brass casing dropped on concrete) |
+| `assets/sounds/<modern gun>/` 46 guns: ak12, apc9k, aug_a3, axmc, bren2, carl_gustaf, desert_eagle, dvl10, famas_g2, five_seven, g28, glock18c, hk416a5, javelin, ksg, m1014, m107a1, m17, m2010, m249, m250, m26_mass, m27, m4a1, m590a1, m7, mcx_rattler, mgl_m32, mk14_ebr, mk23, mp5a5, mp7a2, mpx, mrad, negev_ng7, p90, pkp, rfb, rhino60, saiga12k, scar_h, sr25, stinger, vector45, vityaz, vss | huddwink | CC0 1.0 | https://freesound.org/s/239959/ (Gun draw from a leather holster) |
+| `assets/sounds/<modern gun>/` 1 guns: carl_gustaf | klangfabrik | CC0 1.0 | https://freesound.org/s/249298/ (rpg launcher  three shots.wav) |
+| `assets/sounds/<modern gun>/` 34 guns: ak12, apc9k, aug_a3, bren2, desert_eagle, famas_g2, five_seven, g28, glock18c, hk416a5, m1014, m107a1, m17, m249, m250, m27, m4a1, m7, mcx_rattler, mk14_ebr, mk23, mp5a5, mp7a2, mpx, negev_ng7, p90, pkp, rfb, saiga12k, scar_h, sr25, vector45, vityaz, vss | wadaltmon | CC0 1.0 | https://freesound.org/s/263513/ (AR15 Various Sounds) |
+| `assets/sounds/<modern gun>/` 8 guns: axmc, dvl10, g28, m107a1, m2010, mrad, sr25, vss | Zott820 | CC0 1.0 | https://freesound.org/s/370345/ (Mosin Nagant bolt cycle) |
+| `assets/sounds/<modern gun>/` 2 guns: glock18c, m17 | jackthemurray | CC0 1.0 | https://freesound.org/s/393734/ (Glock 19 Handgun Pistol Slide Cocking Sounds) |
+| `assets/sounds/<modern gun>/` 7 guns: apc9k, desert_eagle, five_seven, glock18c, m17, mk23, mp7a2 | nikkolaus | CC0 1.0 | https://freesound.org/s/442560/ (Sig P229 slide rack) |
+| `assets/sounds/<modern gun>/` 1 guns: mgl_m32 | xFromarge1 | CC0 1.0 | https://freesound.org/s/520047/ (Grenade launcher cycle and reload) |
+| `assets/sounds/<modern gun>/` 1 guns: five_seven | e9118586020 | CC0 1.0 | https://freesound.org/s/567612/ (.40 Pistol Various Foley) |
+| `assets/sounds/<modern gun>/` 5 guns: apc9k, desert_eagle, five_seven, mk23, mp7a2 | NoonerBear | CC0 1.0 | https://freesound.org/s/589845/ (Taurus G2c magazine release) |
+| `assets/sounds/<modern gun>/` 5 guns: apc9k, claymore, desert_eagle, mk23, mp7a2 | NoonerBear | CC0 1.0 | https://freesound.org/s/589848/ (Taurus G2c dry trigger pull) |
+| `assets/sounds/<modern gun>/` 2 guns: mp5a5, mpx | oneshotofficial | CC0 1.0 | https://freesound.org/s/616757/ (MP5A3 Reload) |
+| `assets/sounds/<modern gun>/` 1 guns: m107a1 | ajhartman42295 | CC0 1.0 | https://freesound.org/s/668071/ (50 cal shot.wav) |
+| `assets/sounds/<modern gun>/` 1 guns: m17 | areniporgen | CC0 1.0 | https://freesound.org/s/711555/ (SIG Sauer P226 slide release) |
+| `assets/sounds/<modern gun>/` 1 guns: desert_eagle | areniporgen | CC0 1.0 | https://freesound.org/s/712310/ (Magnum Research Desert Eagle) |
+| `assets/sounds/<modern gun>/` 1 guns: vector45 | Astronaut77890 | CC BY 4.0 | https://freesound.org/s/714330/ (1911- Suppressed Gunshot) |
+| `assets/sounds/<modern gun>/` 2 guns: apc9k, glock18c | Astronaut77890 | CC BY 4.0 | https://freesound.org/s/714331/ (92FS- Suppressed Gunshot) |
+| `assets/sounds/<modern gun>/` 1 guns: m17 | Astronaut77890 | CC BY 4.0 | https://freesound.org/s/714332/ (P226- Suppressed Gunshot) |
+| `assets/sounds/<modern gun>/` 5 guns: carl_gustaf, javelin, mgl_m32, saiga12k, stinger | serøutōnin--deprivəd | CC0 1.0 | https://freesound.org/s/725401/ (Rocket inserted into an RPG-7) |
+| `assets/sounds/<modern gun>/` 39 guns: ak12, aug_a3, axmc, bren2, carl_gustaf, claymore, dvl10, famas_g2, g28, hk416a5, javelin, ksg, m1014, m107a1, m2010, m249, m250, m26_mass, m27, m4a1, m590a1, m7, mcx_rattler, mgl_m32, mk14_ebr, mp5a5, mpx, mrad, negev_ng7, p90, pkp, rfb, saiga12k, scar_h, sr25, stinger, vector45, vityaz, vss | serøutōnin--deprivəd | CC0 1.0 | https://freesound.org/s/725402/ (Ruger 10/22 dry fire) |
+| `assets/sounds/<modern gun>/` 4 guns: ksg, m1014, m26_mass, m590a1 | TotallyPhilip | CC0 1.0 | https://freesound.org/s/755495/ (Remington 870 pump) |
+| `assets/sounds/<modern gun>/` 3 guns: ksg, m1014, m590a1 | KVV_Audio | CC BY 4.0 | https://freesound.org/s/790979/ (GUNShotg_Winchester 1300 Load Push 01_KVV AUDIO_FREE) |
+| `assets/sounds/<modern gun>/` 2 guns: mgl_m32, rhino60 | Guy_Personface | CC0 1.0 | https://freesound.org/s/795318/ (Remington 1875 revolver cylinder) |
+| `assets/sounds/<modern gun>/` 1 guns: mk23 | areniporgen | CC0 1.0 | https://freesound.org/s/827945/ (Springfield Armory 1911 Operator (Suppressed)) |
+| `assets/sounds/<modern gun>/` 2 guns: desert_eagle, mk23 | areniporgen | CC0 1.0 | https://freesound.org/s/827946/ (Springfield Armory 1911 Slide Release) |
+| `assets/sounds/<modern gun>/` 1 guns: ak12 | MeeMd1c | CC BY 4.0 | https://freesound.org/s/843990/ (AK-12 sounds 2) |
+| `assets/sounds/<modern gun>/` 2 guns: m27, m4a1 | qubodup | CC0 1.0 | https://freesound.org/s/854181/ (Rifle Gunfire Shot) |
+| `assets/sounds/<modern gun>/` 2 guns: glock18c, m17 | Benthran | CC0 1.0 | https://freesound.org/s/880542/ (Pistol - Glock 17 Handling) |
+| `assets/sounds/<modern gun>/` 4 guns: m249, m250, negev_ng7, pkp | serøutōnin--deprivəd | CC0 1.0 | https://freesound.org/s/881369/ (M60 reload with the belt and top cover) |
+| `assets/sounds/<modern gun>/` 1 guns: m26_mass | serøutōnin--deprivəd | CC0 1.0 | https://freesound.org/s/882671/ (SPAS 12 loaded with three shells) |
 | `assets/grenade_sounds/frag_blast_*`, `sticky_blast_*` | EZduzziteh | CC0 1.0 | https://opengameart.org/content/explosions-4 |
 | `assets/grenade_sounds/flash_bang_0` | teeeece | CC0 1.0 | https://opengameart.org/content/flash-bang-sound |
 | `assets/grenade_sounds/smoke_hiss_*` (smoke grenade) | bart | CC0 1.0 | https://opengameart.org/content/steam-release-sounds |

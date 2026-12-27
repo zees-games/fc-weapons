@@ -4,6 +4,8 @@ extends Node
 ## gs-audio's layered, room-aware shot (GSShotPlayer) for AwShotFx. Duck-typed by script path so a project without gs-audio, or a class with no stock shot, falls back to AwShotFx's single sound.
 
 const PackGuns := preload("res://addons/fc_weapons/content/aw_pack_guns.gd")
+## The modern guns ship sounds under their own ids, though their art is a stand-in's.
+const ModernCues := preload("res://addons/fc_weapons/view/aw_modern_cues.gd")
 const CHANNEL := "aw.shot_layers"
 const ROOT := "res://addons/gs_audio/"
 const PLAYER := ROOT + "runtime/gs_shot_player.gd"
@@ -18,6 +20,8 @@ const STOCK_CLASSES: Array[StringName] = [&"light", &"magnum", &"smg", &"rifle",
 ## Each gun's own layers (tools/make_fire_sounds.py): attack, body, open-air tail and far, two variants each.
 const GUN_SOUNDS := "res://addons/fc_weapons/assets/sounds/"
 const GUN_LAYERS: Array[StringName] = [&"attack", &"body", &"tail_outdoor", &"far"]
+## A suppressed gun's own report, where it ships one; else the set of its class's stock stays.
+const SUPPRESSED_LAYERS: Array[StringName] = [&"suppressed_body", &"suppressed_far"]
 const GUN_PREFIX := "aw_gun_"
 ## Decibels a gun class's shot stands over the others at every distance. Goes to GSShotDef.lift_db
 ## (gain and level ceiling; not the suppressed layers). Read once, when the shot is registered.
@@ -63,17 +67,36 @@ static func shot_class(weapon_class: StringName) -> StringName:
 
 ## The pack gun [param weapon_id] names, a host's prefix stripped (the longest name it ends in), or empty.
 static func gun_of(weapon_id: StringName) -> StringName:
-	if AwWeaponPack.SOUND_CLASSES.has(weapon_id) or PackGuns.dirs.has(weapon_id):
+	if AwWeaponPack.SOUND_CLASSES.has(weapon_id) or PackGuns.dirs.has(weapon_id) or ModernCues.CUES.has(weapon_id):
 		return weapon_id
+	# A host's "fc_ak12" is the modern ak12; looked up before the stand-in, whose sounds it no longer borrows.
+	var best := &""
+	for gun: StringName in ModernCues.CUES:
+		if String(weapon_id).ends_with("_" + String(gun)) and String(gun).length() > String(best).length():
+			best = gun
+	if best != &"":
+		return best
 	# A gun with no sounds of its own fires its stand-in's.
 	weapon_id = AwWeaponPack.Modern.resolve(weapon_id)
 	if AwWeaponPack.SOUND_CLASSES.has(weapon_id):
 		return weapon_id
-	var best := &""
 	for gun: StringName in AwWeaponPack.SOUND_CLASSES:
 		if String(weapon_id).ends_with("_" + String(gun)) and String(gun).length() > String(best).length():
 			best = gun
 	return best
+
+
+## True when [param gun] (a [method gun_of] name) is registered at its first report rather than at setup.
+static func registers_late(gun: StringName) -> bool:
+	return PackGuns.dirs.has(gun) or ModernCues.CUES.has(gun)
+
+
+## True when [param weapon_id]'s gun ships its own suppressed report.
+# hot-script: hook a host's shot-sound override asks whether to play the gun's own set
+static func has_suppressed_sound(weapon_id: StringName) -> bool:
+	var gun := gun_of(weapon_id)
+	var dir: String = PackGuns.dirs.get(gun, GUN_SOUNDS.path_join(gun))
+	return gun != &"" and ResourceLoader.exists(dir.path_join("suppressed_body_0.ogg"))
 
 
 ## True when [param weapon_id]'s gun ships its own layered shot.
@@ -137,7 +160,8 @@ func setup(send_bus: StringName, own_gun := false) -> bool:
 ## [param gun]'s shot definition for a GSShotPlayer: its class's stock (room tails, suppressed set, gain) with the
 ## gun's own layers over it, registered as [method gun_shot_id]. Null when the gun has none or gs-audio is missing.
 static func gun_shot(gun: StringName) -> Resource:
-	var weapon_class: StringName = PackGuns.classes.get(gun, AwWeaponPack.SOUND_CLASSES.get(gun, &""))
+	var weapon_class: StringName = PackGuns.classes.get(gun,
+			AwWeaponPack.SOUND_CLASSES.get(AwWeaponPack.Modern.resolve(gun) if ModernCues.CUES.has(gun) else gun, &""))
 	if weapon_class == &"" or not has_gun_sound(gun) or not available():
 		return null
 	var base: Resource = (load(SHOT_STOCK) as GDScript).call(&"shot", ROOM_FROM.get(weapon_class, shot_class(weapon_class)))
@@ -146,7 +170,7 @@ static func gun_shot(gun: StringName) -> Resource:
 	var def := base.duplicate()
 	def.set(&"id", StringName(GUN_PREFIX + String(gun)))
 	var dir: String = PackGuns.dirs.get(gun, GUN_SOUNDS + String(gun) + "/")
-	for layer in GUN_LAYERS:
+	for layer in GUN_LAYERS + SUPPRESSED_LAYERS:
 		var paths := PackedStringArray()
 		while ResourceLoader.exists("%s%s_%d.ogg" % [dir, layer, paths.size()]):
 			paths.append("%s%s_%d.ogg" % [dir, layer, paths.size()])
@@ -182,8 +206,9 @@ func plays_gun(weapon_id: StringName) -> bool:
 ## one, else the class's stock. False when it could not, and the caller plays its single sound.
 func fire(weapon_class: StringName, at: Vector3, listener: Vector3, weapon_id: StringName = &"") -> bool:
 	var stock_class := shot_class(weapon_class)
-	if _ready_ok and PackGuns.dirs.has(weapon_id) and not _guns.has(weapon_id):
-		_register_gun(weapon_id)
+	var own := gun_of(weapon_id)
+	if _ready_ok and registers_late(own) and not _guns.has(own):
+		_register_gun(own)
 	var has_own := plays_gun(weapon_id)
 	if (stock_class == &"" and not has_own) or not _ready_ok:
 		return false

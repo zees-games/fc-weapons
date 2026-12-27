@@ -65,7 +65,7 @@ static func path_of(gun: StringName, file: String) -> String:
 ## One of [param weapon_id]'s own variants of [param cue] picked by [param roll], or null (play the stock cue).
 static func stream(weapon_id: StringName, cue: StringName, roll: int) -> AudioStream:
 	var gun := AwShotLayers.gun_of(weapon_id)
-	var count := int((CUES.get(gun, {}) as Dictionary).get(cue, 0))
+	var count := int((CUES.get(gun, AwShotLayers.ModernCues.CUES.get(gun, {})) as Dictionary).get(cue, 0))
 	if count > 0:
 		return _load(path_of(gun, "cue_%s_%d" % [cue, absi(roll) % count]))
 	for set_name: StringName in GUN_SET.get(gun, []):

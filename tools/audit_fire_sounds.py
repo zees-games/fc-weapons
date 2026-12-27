@@ -7,6 +7,7 @@ Run: python3 tools/audit_fire_sounds.py [--json OUT] [--quiet]
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -19,8 +20,14 @@ RATE = 44100
 GUNS = ["pistol", "revolver", "derringer", "machine_pistol", "smg", "carbine", "rifle", "bullpup", "burst_rifle", "battle_rifle",
         "marksman", "lmg", "sniper", "shotgun", "drum_shotgun", "minigun", "launcher", "quad_launcher", "grenade_launcher", "beamer", "charge_rifle"]
 LAYERS = ["attack", "body", "tail_outdoor", "far"]
+SUPPRESSED = ["suppressed_body", "suppressed_far"]
+# The modern guns (tools/make_modern_sounds.py), each with its own folder.
+with open(os.path.join(HERE, "..", "addons", "fc_weapons", "view", "aw_modern_cues.gd")) as _f:
+    MODERN = re.findall(r'^\t&"(\w+)":', _f.read(), re.M)
 # The guns that must stand over the rifle, near and far: gun -> (dB louder, dB more under 150 Hz) over their loudest 200 ms.
 OVER_RIFLE = {"sniper": (5.0, 14.0), "shotgun": (5.0, 13.0), "marksman": (3.0, 10.0), "drum_shotgun": (3.5, 10.0)}
+OVER_RIFLE.update({g: OVER_RIFLE["sniper"] for g in ("axmc", "mrad", "m107a1", "m2010")})
+OVER_RIFLE.update({g: OVER_RIFLE["shotgun"] for g in ("m1014", "m590a1", "ksg")})
 CLIP_MAX = 3  # samples at full scale before a layer counts as clipped
 
 
@@ -59,9 +66,9 @@ def weight(x):
 
 def main():
     fails, warns, rows, hashes, atk, heft = [], [], [], {}, {}, {}
-    for gun in GUNS:
+    for gun in GUNS + MODERN:
         near = {}
-        for layer in LAYERS:
+        for layer in LAYERS + [l for l in SUPPRESSED if os.path.exists(os.path.join(SND, gun, l + "_0.ogg"))]:
             n = 0
             while os.path.exists(os.path.join(SND, gun, "%s_%d.ogg" % (layer, n))):
                 x = load(os.path.join(SND, gun, "%s_%d.ogg" % (layer, n)))
@@ -86,6 +93,8 @@ def main():
                 n += 1
             if n == 0:
                 fails.append("%s has no %s layer" % (gun, layer))
+        if ("suppressed_body", 0) in near and weight(near[("suppressed_body", 0)])[0] > weight(near[("body", 0)])[0] - 3.0:
+            fails.append("%s suppressed is not 3 dB under its open report" % gun)
         parts = [near.get((l, 0)) for l in ("attack", "body", "tail_outdoor")]
         if all(p is not None for p in parts):
             mix = np.zeros(max(len(p) for p in parts), dtype=np.float32)
@@ -125,7 +134,7 @@ def main():
         print("warn:", w)
     for f in fails:
         print("FAIL:", f)
-    print("audit_fire_sounds: %d guns, %d failures, %d warnings" % (len(GUNS), len(fails), len(warns)))
+    print("audit_fire_sounds: %d guns, %d failures, %d warnings" % (len(GUNS + MODERN), len(fails), len(warns)))
     return 1 if fails else 0
 
 

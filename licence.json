@@ -460,5 +460,257 @@
         "author": "bertiehs",
         "url": "https://freesound.org/s/271245/",
         "title": "Gasp Male (Freesound, CC0; cut by tools/make_breath_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/saiga12k/", "addons/fc_weapons/assets/sounds/vityaz/"],
+        "licence": "CC-BY-3.0",
+        "author": "Mittelmorder",
+        "url": "https://freesound.org/s/122690/",
+        "title": "AKManipulation.wav (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/desert_eagle/", "addons/fc_weapons/assets/sounds/mk23/"],
+        "licence": "CC0 1.0",
+        "author": "ceremonialchapstick",
+        "url": "https://freesound.org/s/142891/",
+        "title": "1911 .45acp chambering.aif (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/desert_eagle/"],
+        "licence": "CC0 1.0",
+        "author": "vabadus",
+        "url": "https://freesound.org/s/151071/",
+        "title": "Desert Eagle .50AE shot (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/m590a1/"],
+        "licence": "CC-BY-3.0",
+        "author": "CrenshawZ10",
+        "url": "https://freesound.org/s/155019/",
+        "title": "Mossberg 500 Shotgun handling (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/mgl_m32/"],
+        "licence": "CC0 1.0",
+        "author": "qubodup",
+        "url": "https://freesound.org/s/162402/",
+        "title": "M203 Grenade Launcher 1 (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/javelin/", "addons/fc_weapons/assets/sounds/stinger/"],
+        "licence": "CC0 1.0",
+        "author": "qubodup",
+        "url": "https://freesound.org/s/182794/",
+        "title": "Rocket Launch.flac (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/mgl_m32/"],
+        "licence": "CC0-1.0",
+        "author": "GrayJoy",
+        "url": "https://freesound.org/s/210102/",
+        "title": "Brass casing dropped on concrete (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/ak12/", "addons/fc_weapons/assets/sounds/apc9k/", "addons/fc_weapons/assets/sounds/aug_a3/", "addons/fc_weapons/assets/sounds/axmc/", "addons/fc_weapons/assets/sounds/bren2/", "addons/fc_weapons/assets/sounds/carl_gustaf/", "addons/fc_weapons/assets/sounds/desert_eagle/", "addons/fc_weapons/assets/sounds/dvl10/", "addons/fc_weapons/assets/sounds/famas_g2/", "addons/fc_weapons/assets/sounds/five_seven/", "addons/fc_weapons/assets/sounds/g28/", "addons/fc_weapons/assets/sounds/glock18c/", "addons/fc_weapons/assets/sounds/hk416a5/", "addons/fc_weapons/assets/sounds/javelin/", "addons/fc_weapons/assets/sounds/ksg/", "addons/fc_weapons/assets/sounds/m1014/", "addons/fc_weapons/assets/sounds/m107a1/", "addons/fc_weapons/assets/sounds/m17/", "addons/fc_weapons/assets/sounds/m2010/", "addons/fc_weapons/assets/sounds/m249/", "addons/fc_weapons/assets/sounds/m250/", "addons/fc_weapons/assets/sounds/m26_mass/", "addons/fc_weapons/assets/sounds/m27/", "addons/fc_weapons/assets/sounds/m4a1/", "addons/fc_weapons/assets/sounds/m590a1/", "addons/fc_weapons/assets/sounds/m7/", "addons/fc_weapons/assets/sounds/mcx_rattler/", "addons/fc_weapons/assets/sounds/mgl_m32/", "addons/fc_weapons/assets/sounds/mk14_ebr/", "addons/fc_weapons/assets/sounds/mk23/", "addons/fc_weapons/assets/sounds/mp5a5/", "addons/fc_weapons/assets/sounds/mp7a2/", "addons/fc_weapons/assets/sounds/mpx/", "addons/fc_weapons/assets/sounds/mrad/", "addons/fc_weapons/assets/sounds/negev_ng7/", "addons/fc_weapons/assets/sounds/p90/", "addons/fc_weapons/assets/sounds/pkp/", "addons/fc_weapons/assets/sounds/rfb/", "addons/fc_weapons/assets/sounds/rhino60/", "addons/fc_weapons/assets/sounds/saiga12k/", "addons/fc_weapons/assets/sounds/scar_h/", "addons/fc_weapons/assets/sounds/sr25/", "addons/fc_weapons/assets/sounds/stinger/", "addons/fc_weapons/assets/sounds/vector45/", "addons/fc_weapons/assets/sounds/vityaz/", "addons/fc_weapons/assets/sounds/vss/"],
+        "licence": "CC0-1.0",
+        "author": "huddwink",
+        "url": "https://freesound.org/s/239959/",
+        "title": "Gun draw from a leather holster (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/carl_gustaf/"],
+        "licence": "CC0 1.0",
+        "author": "klangfabrik",
+        "url": "https://freesound.org/s/249298/",
+        "title": "rpg launcher  three shots.wav (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/ak12/", "addons/fc_weapons/assets/sounds/apc9k/", "addons/fc_weapons/assets/sounds/aug_a3/", "addons/fc_weapons/assets/sounds/bren2/", "addons/fc_weapons/assets/sounds/desert_eagle/", "addons/fc_weapons/assets/sounds/famas_g2/", "addons/fc_weapons/assets/sounds/five_seven/", "addons/fc_weapons/assets/sounds/g28/", "addons/fc_weapons/assets/sounds/glock18c/", "addons/fc_weapons/assets/sounds/hk416a5/", "addons/fc_weapons/assets/sounds/m1014/", "addons/fc_weapons/assets/sounds/m107a1/", "addons/fc_weapons/assets/sounds/m17/", "addons/fc_weapons/assets/sounds/m249/", "addons/fc_weapons/assets/sounds/m250/", "addons/fc_weapons/assets/sounds/m27/", "addons/fc_weapons/assets/sounds/m4a1/", "addons/fc_weapons/assets/sounds/m7/", "addons/fc_weapons/assets/sounds/mcx_rattler/", "addons/fc_weapons/assets/sounds/mk14_ebr/", "addons/fc_weapons/assets/sounds/mk23/", "addons/fc_weapons/assets/sounds/mp5a5/", "addons/fc_weapons/assets/sounds/mp7a2/", "addons/fc_weapons/assets/sounds/mpx/", "addons/fc_weapons/assets/sounds/negev_ng7/", "addons/fc_weapons/assets/sounds/p90/", "addons/fc_weapons/assets/sounds/pkp/", "addons/fc_weapons/assets/sounds/rfb/", "addons/fc_weapons/assets/sounds/saiga12k/", "addons/fc_weapons/assets/sounds/scar_h/", "addons/fc_weapons/assets/sounds/sr25/", "addons/fc_weapons/assets/sounds/vector45/", "addons/fc_weapons/assets/sounds/vityaz/", "addons/fc_weapons/assets/sounds/vss/"],
+        "licence": "CC0-1.0",
+        "author": "wadaltmon",
+        "url": "https://freesound.org/s/263513/",
+        "title": "AR15 Various Sounds (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/axmc/", "addons/fc_weapons/assets/sounds/dvl10/", "addons/fc_weapons/assets/sounds/g28/", "addons/fc_weapons/assets/sounds/m107a1/", "addons/fc_weapons/assets/sounds/m2010/", "addons/fc_weapons/assets/sounds/mrad/", "addons/fc_weapons/assets/sounds/sr25/", "addons/fc_weapons/assets/sounds/vss/"],
+        "licence": "CC0-1.0",
+        "author": "Zott820",
+        "url": "https://freesound.org/s/370345/",
+        "title": "Mosin Nagant bolt cycle (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/glock18c/", "addons/fc_weapons/assets/sounds/m17/"],
+        "licence": "CC0 1.0",
+        "author": "jackthemurray",
+        "url": "https://freesound.org/s/393734/",
+        "title": "Glock 19 Handgun Pistol Slide Cocking Sounds (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/apc9k/", "addons/fc_weapons/assets/sounds/desert_eagle/", "addons/fc_weapons/assets/sounds/five_seven/", "addons/fc_weapons/assets/sounds/glock18c/", "addons/fc_weapons/assets/sounds/m17/", "addons/fc_weapons/assets/sounds/mk23/", "addons/fc_weapons/assets/sounds/mp7a2/"],
+        "licence": "CC0-1.0",
+        "author": "nikkolaus",
+        "url": "https://freesound.org/s/442560/",
+        "title": "Sig P229 slide rack (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/mgl_m32/"],
+        "licence": "CC0-1.0",
+        "author": "xFromarge1",
+        "url": "https://freesound.org/s/520047/",
+        "title": "Grenade launcher cycle and reload (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/five_seven/"],
+        "licence": "CC0 1.0",
+        "author": "e9118586020",
+        "url": "https://freesound.org/s/567612/",
+        "title": ".40 Pistol Various Foley (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/apc9k/", "addons/fc_weapons/assets/sounds/desert_eagle/", "addons/fc_weapons/assets/sounds/five_seven/", "addons/fc_weapons/assets/sounds/mk23/", "addons/fc_weapons/assets/sounds/mp7a2/"],
+        "licence": "CC0-1.0",
+        "author": "NoonerBear",
+        "url": "https://freesound.org/s/589845/",
+        "title": "Taurus G2c magazine release (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/apc9k/", "addons/fc_weapons/assets/sounds/claymore/", "addons/fc_weapons/assets/sounds/desert_eagle/", "addons/fc_weapons/assets/sounds/mk23/", "addons/fc_weapons/assets/sounds/mp7a2/"],
+        "licence": "CC0-1.0",
+        "author": "NoonerBear",
+        "url": "https://freesound.org/s/589848/",
+        "title": "Taurus G2c dry trigger pull (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/mp5a5/", "addons/fc_weapons/assets/sounds/mpx/"],
+        "licence": "CC0 1.0",
+        "author": "oneshotofficial",
+        "url": "https://freesound.org/s/616757/",
+        "title": "MP5A3 Reload (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/m107a1/"],
+        "licence": "CC0 1.0",
+        "author": "ajhartman42295",
+        "url": "https://freesound.org/s/668071/",
+        "title": "50 cal shot.wav (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/m17/"],
+        "licence": "CC0 1.0",
+        "author": "areniporgen",
+        "url": "https://freesound.org/s/711555/",
+        "title": "SIG Sauer P226 slide release (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/desert_eagle/"],
+        "licence": "CC0 1.0",
+        "author": "areniporgen",
+        "url": "https://freesound.org/s/712310/",
+        "title": "Magnum Research Desert Eagle (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/vector45/"],
+        "licence": "CC-BY-4.0",
+        "author": "Astronaut77890",
+        "url": "https://freesound.org/s/714330/",
+        "title": "1911- Suppressed Gunshot (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/apc9k/", "addons/fc_weapons/assets/sounds/glock18c/"],
+        "licence": "CC-BY-4.0",
+        "author": "Astronaut77890",
+        "url": "https://freesound.org/s/714331/",
+        "title": "92FS- Suppressed Gunshot (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/m17/"],
+        "licence": "CC-BY-4.0",
+        "author": "Astronaut77890",
+        "url": "https://freesound.org/s/714332/",
+        "title": "P226- Suppressed Gunshot (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/carl_gustaf/", "addons/fc_weapons/assets/sounds/javelin/", "addons/fc_weapons/assets/sounds/mgl_m32/", "addons/fc_weapons/assets/sounds/saiga12k/", "addons/fc_weapons/assets/sounds/stinger/"],
+        "licence": "CC0-1.0",
+        "author": "serøutōnin--deprivəd",
+        "url": "https://freesound.org/s/725401/",
+        "title": "Rocket inserted into an RPG-7 (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/ak12/", "addons/fc_weapons/assets/sounds/aug_a3/", "addons/fc_weapons/assets/sounds/axmc/", "addons/fc_weapons/assets/sounds/bren2/", "addons/fc_weapons/assets/sounds/carl_gustaf/", "addons/fc_weapons/assets/sounds/claymore/", "addons/fc_weapons/assets/sounds/dvl10/", "addons/fc_weapons/assets/sounds/famas_g2/", "addons/fc_weapons/assets/sounds/g28/", "addons/fc_weapons/assets/sounds/hk416a5/", "addons/fc_weapons/assets/sounds/javelin/", "addons/fc_weapons/assets/sounds/ksg/", "addons/fc_weapons/assets/sounds/m1014/", "addons/fc_weapons/assets/sounds/m107a1/", "addons/fc_weapons/assets/sounds/m2010/", "addons/fc_weapons/assets/sounds/m249/", "addons/fc_weapons/assets/sounds/m250/", "addons/fc_weapons/assets/sounds/m26_mass/", "addons/fc_weapons/assets/sounds/m27/", "addons/fc_weapons/assets/sounds/m4a1/", "addons/fc_weapons/assets/sounds/m590a1/", "addons/fc_weapons/assets/sounds/m7/", "addons/fc_weapons/assets/sounds/mcx_rattler/", "addons/fc_weapons/assets/sounds/mgl_m32/", "addons/fc_weapons/assets/sounds/mk14_ebr/", "addons/fc_weapons/assets/sounds/mp5a5/", "addons/fc_weapons/assets/sounds/mpx/", "addons/fc_weapons/assets/sounds/mrad/", "addons/fc_weapons/assets/sounds/negev_ng7/", "addons/fc_weapons/assets/sounds/p90/", "addons/fc_weapons/assets/sounds/pkp/", "addons/fc_weapons/assets/sounds/rfb/", "addons/fc_weapons/assets/sounds/saiga12k/", "addons/fc_weapons/assets/sounds/scar_h/", "addons/fc_weapons/assets/sounds/sr25/", "addons/fc_weapons/assets/sounds/stinger/", "addons/fc_weapons/assets/sounds/vector45/", "addons/fc_weapons/assets/sounds/vityaz/", "addons/fc_weapons/assets/sounds/vss/"],
+        "licence": "CC0-1.0",
+        "author": "serøutōnin--deprivəd",
+        "url": "https://freesound.org/s/725402/",
+        "title": "Ruger 10/22 dry fire (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/ksg/", "addons/fc_weapons/assets/sounds/m1014/", "addons/fc_weapons/assets/sounds/m26_mass/", "addons/fc_weapons/assets/sounds/m590a1/"],
+        "licence": "CC0-1.0",
+        "author": "TotallyPhilip",
+        "url": "https://freesound.org/s/755495/",
+        "title": "Remington 870 pump (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/ksg/", "addons/fc_weapons/assets/sounds/m1014/", "addons/fc_weapons/assets/sounds/m590a1/"],
+        "licence": "CC-BY-4.0",
+        "author": "KVV_Audio",
+        "url": "https://freesound.org/s/790979/",
+        "title": "GUNShotg_Winchester 1300 Load Push 01_KVV AUDIO_FREE (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/mgl_m32/", "addons/fc_weapons/assets/sounds/rhino60/"],
+        "licence": "CC0-1.0",
+        "author": "Guy_Personface",
+        "url": "https://freesound.org/s/795318/",
+        "title": "Remington 1875 revolver cylinder (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/mk23/"],
+        "licence": "CC0 1.0",
+        "author": "areniporgen",
+        "url": "https://freesound.org/s/827945/",
+        "title": "Springfield Armory 1911 Operator (Suppressed) (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/desert_eagle/", "addons/fc_weapons/assets/sounds/mk23/"],
+        "licence": "CC0 1.0",
+        "author": "areniporgen",
+        "url": "https://freesound.org/s/827946/",
+        "title": "Springfield Armory 1911 Slide Release (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/ak12/"],
+        "licence": "CC-BY-4.0",
+        "author": "MeeMd1c",
+        "url": "https://freesound.org/s/843990/",
+        "title": "AK-12 sounds 2 (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/m27/", "addons/fc_weapons/assets/sounds/m4a1/"],
+        "licence": "CC0 1.0",
+        "author": "qubodup",
+        "url": "https://freesound.org/s/854181/",
+        "title": "Rifle Gunfire Shot (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/glock18c/", "addons/fc_weapons/assets/sounds/m17/"],
+        "licence": "CC0 1.0",
+        "author": "Benthran",
+        "url": "https://freesound.org/s/880542/",
+        "title": "Pistol - Glock 17 Handling (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/m249/", "addons/fc_weapons/assets/sounds/m250/", "addons/fc_weapons/assets/sounds/negev_ng7/", "addons/fc_weapons/assets/sounds/pkp/"],
+        "licence": "CC0-1.0",
+        "author": "serøutōnin--deprivəd",
+        "url": "https://freesound.org/s/881369/",
+        "title": "M60 reload with the belt and top cover (Freesound; cut by tools/make_modern_sounds.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/sounds/m26_mass/"],
+        "licence": "CC0-1.0",
+        "author": "serøutōnin--deprivəd",
+        "url": "https://freesound.org/s/882671/",
+        "title": "SPAS 12 loaded with three shells (Freesound; cut by tools/make_modern_sounds.py)"
     }
 ]

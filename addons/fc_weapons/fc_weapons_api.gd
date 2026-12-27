@@ -210,7 +210,9 @@ extends RefCounted
 # 106: a watched shot is drawn whole in gs-sim (GSSimShotCrowd, through AwFxPool.crowd_shot) where it can be: such effects
 #     are in AwShotFx's counts, not in its lists; AwShotFx.tracer_ends() and `carrier`. Additive.
 # 107: the modern roster, 47 guns as rows under modern/ (AwWeaponPack.Modern, AwWeaponPack.build); each borrows a model and sound.
-const LEVEL := 107
+# 108: each modern gun has its own fire, suppressed and handling sounds (AwShotLayers.registers_late,
+#     has_suppressed_sound; view/aw_modern_cues.gd). Additive.
+const LEVEL := 108
 const OLDEST := 56
 
 ## Oldest addons this pack runs on: gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (older than GS_SIM_MIN keeps the spread tick in GDScript).

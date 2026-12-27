@@ -47,9 +47,48 @@ func run() -> void:
 	suite._check("every layer loads and is not near-empty %s" % [short], short.is_empty())
 	suite._check("no two guns share a fire sample %s" % [shared], shared.is_empty())
 	suite._end()
+	_modern_guns()
 	_heavy_guns()
 	_other_pack()
 	_audit()
+
+
+## Each modern gun is heard as itself, not as the gun whose art it borrows: its own layers, suppressed pairs
+## and handling cues (tools/make_modern_sounds.py).
+func _modern_guns() -> void:
+	suite._begin("every modern gun has its own sounds")
+	var owner_of := {}
+	var borrowed: Array[String] = []
+	var incomplete: Array[String] = []
+	var shared: Array[String] = []
+	var uncued: Array[String] = []
+	for gun: StringName in AwWeaponPack.Modern.ids():
+		if AwShotLayers.gun_of(gun) != gun or AwShotLayers.gun_of(StringName("fc_" + String(gun))) != gun:
+			borrowed.append(String(gun))
+		var dir := AwShotLayers.GUN_SOUNDS + String(gun) + "/"
+		for layer: StringName in AwShotLayers.GUN_LAYERS:
+			var path := "%s%s_0.ogg" % [dir, layer]
+			if not ResourceLoader.exists(path) or load(path) == null:
+				incomplete.append("%s/%s" % [gun, layer])
+				continue
+			var sha := FileAccess.get_sha256(path)
+			if owner_of.has(sha):
+				shared.append("%s = %s" % [path, owner_of[sha]])
+			owner_of[sha] = gun
+		if ResourceLoader.exists(dir + "suppressed_body_0.ogg") != ResourceLoader.exists(dir + "suppressed_far_0.ogg"):
+			incomplete.append("%s/suppressed" % gun)
+		var cues: Dictionary = AwShotLayers.ModernCues.CUES.get(gun, {})
+		if not cues.has(&"draw"):
+			uncued.append("%s/draw" % gun)
+		for cue: StringName in cues:
+			for i in int(cues[cue]):
+				if not ResourceLoader.exists(AwGunCues.path_of(gun, "cue_%s_%d" % [cue, i])):
+					uncued.append("%s/%s_%d" % [gun, cue, i])
+	suite._check("no modern gun borrows its stand-in's sounds %s" % [borrowed], borrowed.is_empty())
+	suite._check("every modern gun has all four layers, and suppressed ones in pairs %s" % [incomplete], incomplete.is_empty())
+	suite._check("no two modern guns share a fire sample %s" % [shared], shared.is_empty())
+	suite._check("every modern gun's handling cues exist %s" % [uncued], uncued.is_empty())
+	suite._end()
 
 
 ## The big guns' reports carry real low end and play over the rifle's: the shot's lift moves the level ceiling too, as
