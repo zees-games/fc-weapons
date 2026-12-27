@@ -119,6 +119,13 @@
         "title": "AK-12 (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_rifles.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/hk416a5.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "r4m",
+        "url": "https://sketchfab.com/3d-models/hk-416-a7-free-download-a16768f0ffa24737a4fe324a411cfbd9",
+        "title": "HK416 A5 (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_rifles.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/pump_shotgun.glb"],
         "licence": "CC-BY-4.0",
         "author": "8sianDude",

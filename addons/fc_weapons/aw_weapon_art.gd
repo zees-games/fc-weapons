@@ -56,6 +56,7 @@ const CREDITS: Array[Dictionary] = [
 	{"id": "chipmunkman-pkp", "model": "pkp", "author": "chipmunkman", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/pkp-pecheneg-ee7b308b1a7d45479776aa1ca57faf0f"},
 	{"id": "firewarden-m4a1", "model": "m4a1", "author": "Firewarden", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/m4a1-40d8ef818c7549a896371cbb1f64fec6"},
 	{"id": "icedice-ak12", "model": "ak12", "author": "ICEDICE", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/ak-12-low-poly-game-ready-4k-hd-pbr-2773c2d8528241488e8e384cd151c41e"},
+	{"id": "r4m-hk416a5", "model": "hk416a5", "author": "r4m", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/hk-416-a7-free-download-a16768f0ffa24737a4fe324a411cfbd9"},
 
 	{"id": "ambientcg-metal", "model": "surface detail on every gun (Metal038, Metal027)", "author": "ambientCG", "licence": "CC0-1.0", "url": "https://ambientcg.com/view?id=Metal038"},
 	{"id": "polyhaven-guns", "model": "pistol, sniper (service_pistol, bolt_action_rifle_7_62; 2K PBR)", "author": "Mateusz Sadek (Poly Haven)", "licence": "CC0-1.0", "url": "https://polyhaven.com/a/service_pistol"},

@@ -105,6 +105,8 @@ SPECS = {
     'pkp': (0.1148, -0.099, -0.770, [
         ('front_bead', taper((-0.0012, 0.0012, -0.7715, -0.7685, 0.1020), (-0.0007, 0.0007, -0.7712, -0.7688, 0.1148)))]),
     # M4A1: its own rear aperture (clear 0.130 to 0.1335) stays; the thin front post (tip 0.127) is carried up to the line inside its ears.
+    # HK416 A5: its own flip-up pair (rear aperture and front post tip both 0.1332): marks only.
+    'hk416a5': (0.1332, 0.0095, -0.445, []),
     'm4a1': (0.1317, 0.002, -0.3686, [
         ('front_post', taper((-0.0009, 0.0009, -0.3694, -0.3678, 0.1190), (-0.0008, 0.0008, -0.3693, -0.3678, 0.1317)))]),
     # AK-12: the front post (tip 0.1224 between its hood ears) stays; a notch on the rear leaf (flat top 0.118) brings the eye to it.

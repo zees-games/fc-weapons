@@ -29,8 +29,15 @@ RECIPES = {
                 # spare magazine and loose rounds lie beside the gun (y >= 4)
                 'cut': {'drop': [(-100, 100, 4, 100, -100, 100)], 'magazine': [(-5.8, 2.7, -1.2, 1.1, 0.0, 17.4)],
                         'trigger': [(5.4, 6.7, -0.4, 0.4, 10.5, 14.1)], 'bolt': [(-4.2, 5.1, -1.11, 1.11, 17.1, 19.5)],
-                        'charging_handle': [(10.7, 14.5, -3.8, 3.8, 19.75, 20.7)]},
-                'parts': {'magazine': (r'^magazine',), 'bolt': (r'^bolt',), 'trigger': (r'^trigger',), 'charging_handle': (r'^charging',)}},
+                        'charging_handle': [(10.7, 14.5, -3.8, 3.8, 19.75, 20.7)],
+                        'iron_rear': [(7.4, 13.4, -3.9, 3.9, 21.78, 26.0)]},
+                'parts': {'magazine': (r'^magazine',), 'bolt': (r'^bolt',), 'trigger': (r'^trigger',), 'charging_handle': (r'^charging',), 'iron_rear': (r'^iron_rear',)}},
+    'aug_a3': {'length': 0.79, 'muzzle': '+X', 'trigger': r'^trigger', 'gain': 1.0, 'drop': (r'Object023_02',),
+               # the fitted scope (above the rail) and the vertical foregrip are optics / underbarrel slots, so they go
+               'cut': {'drop': [(-100, 100, -100, 100, 12.05, 100), (20.0, 27.5, -3.0, 3.0, -11.5, 5.0)],
+                       'magazine': [(-19.9, -9.4, -1.7, 1.7, -11.7, 8.9)], 'trigger': [(2.5, 5.3, -0.9, 0.9, 2.0, 5.0)],
+                       'charging_handle': [(14.6, 18.1, 1.7, 5.3, 8.1, 11.8)]},
+               'parts': {'magazine': (r'^magazine',), 'trigger': (r'^trigger',), 'charging_handle': (r'^charging',)}},
 }
 
 
