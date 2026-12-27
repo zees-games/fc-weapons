@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://addons/fc_weapons/assets/attachments/scope_7_35.glb" id="1"]
+
+[node name="scope_7_35" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]

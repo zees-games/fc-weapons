@@ -144,6 +144,21 @@ The 47 modern guns have their own sets in the same folders, built by `tools/make
 | `beamer` | cyklon698, celestialghost8, Zane Little Music | CC0 | https://opengameart.org/content/alien-blaster, https://opengameart.org/content/laser-weapon-burst-fire, https://opengameart.org/content/theremin-laser-sfx |
 | `charge_rifle` core | TAD | CC0 | https://opengameart.org/content/doomsday-laser-cannon-sound-effect |
 | the eleven attachments (`holo`, `red_dot`, `prism_3x`, `scope_6x`, `suppressor`, `compensator`, `vertical_grip`, `angled_grip`, `laser`, `extended_mag`, `rocketjump`): replace the primitive-only attachments | Own work (this repository) | CC0 1.0 | Modelled in Blender by `tools/build_small_parts.py` (bevelled housings, lathe-turned casings and projectiles, rails, screws), textured by `addons/gs_weapon/tools/texbake/tex_pipeline.sh` |
+| `assets/attachments/canted_dot` | 417000 | CC BY 4.0 | https://sketchfab.com/3d-models/trijicon-rmr-6aaefa669d9d4e65890f6d9f18abf0f3 (Trijicon RMR; fitted by `tools/build_sourced_attachments.py`) |
+| `assets/attachments/holo_mag` | raimeiyonke | CC BY 4.0 | https://sketchfab.com/3d-models/eotech-g33sts-7dc1bbbd757a495f960e697752841da9 (EOTech G33.STS; fitted by `tools/build_sourced_attachments.py`) |
+| `assets/attachments/prism_4x` | GC_3D_ART | CC BY 4.0 | https://sketchfab.com/3d-models/acog-scope-286f48a9123c4f05be81147c85f8d0d7 (ACOG Scope; fitted by `tools/build_sourced_attachments.py`) |
+| `assets/attachments/lpvo_1_10` | max.zolot | CC BY 4.0 | https://sketchfab.com/3d-models/lpvo-orion-scope-13ce4a2d4cc0463eb660f82d771f219e (LPVO ORION scope; fitted by `tools/build_sourced_attachments.py`) |
+| `assets/attachments/scope_7_35` | Ebethrone | CC BY 4.0 | https://sketchfab.com/3d-models/night-force-scope-8348839d996f4cf9a7443f92b92d10c8 (Night-Force Scope; fitted by `tools/build_sourced_attachments.py`) |
+| `assets/attachments/thermal` | Christoper_Null | CC BY 4.0 | https://sketchfab.com/3d-models/sector-optics-riflescope-g1t3-thermal-imager-0669520d3be74a88a82176cdc00f8172 (Sector Optics Riflescope & G1T3 Thermal Imager; fitted by `tools/build_sourced_attachments.py`) |
+| `assets/attachments/gl_m320` | GoldbergR | CC BY 4.0 | https://sketchfab.com/3d-models/m320-grenade-launcher-low-poly-7516454a891944b3bae3a5be293457b1 (M320 Grenade Launcher (Low-Poly); fitted by `tools/build_sourced_attachments.py`) |
+| `assets/attachments/masterkey` | linx_567 | CC BY 4.0 | https://sketchfab.com/3d-models/kac-masterkey-efed8b5fa8714f9a88868c1348766a53 (KAC Masterkey; fitted by `tools/build_sourced_attachments.py`) |
+| `assets/attachments/bipod` | GoldbergR | CC BY 4.0 | https://sketchfab.com/3d-models/harris-bipod-low-poly-daa7dd1e247e453496974a5d252396f4 (Harris Bipod (Low-Poly); fitted by `tools/build_sourced_attachments.py`) |
+| `assets/attachments/muzzle_brake` | DU1701 | CC BY 4.0 | https://sketchfab.com/3d-models/low-poly-muzzle-device-set-07f62ec5ca604446848d1a0238b11f1d (low-poly Muzzle Device Set; fitted by `tools/build_sourced_attachments.py`) |
+| `assets/attachments/flash_hider` | DU1701 | CC BY 4.0 | https://sketchfab.com/3d-models/low-poly-muzzle-device-set-07f62ec5ca604446848d1a0238b11f1d (low-poly Muzzle Device Set; fitted by `tools/build_sourced_attachments.py`) |
+| `assets/attachments/laser_ir` | martintruong | CC BY 4.0 | https://sketchfab.com/3d-models/peq-15-10297c09417949e8ac10ea6ededee68b (PEQ-15; fitted by `tools/build_sourced_attachments.py`) |
+| `assets/attachments/flashlight` | mbvisuals1 | CC BY 4.0 | https://sketchfab.com/3d-models/surefire-m600df-game-ready-flashlight-c04c7a9b2f8346bd90c3938b0af8024a (SureFire M600DF Game Ready Flashlight; fitted by `tools/build_sourced_attachments.py`) |
+| `assets/attachments/drum_mag` | notcplkerry | CC BY 4.0 | https://sketchfab.com/3d-models/low-poly-308-drum-magazine-4acf799d7ec04383ae664937224d3537 (Low-Poly .308 Drum Magazine; fitted by `tools/build_sourced_attachments.py`) |
+| `assets/attachments/breacher`, `stubby_grip`, `fast_mag` | Own work (this repository) | CC0 1.0 | Modelled by `tools/build_sourced_attachments.py` |
 
 ## Surface finish
 

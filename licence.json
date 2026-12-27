@@ -866,5 +866,110 @@
         "author": "TMC",
         "url": "https://github.com/zees-games/fc-weapons",
         "title": "Modern guns (own work, tools/build_modern_own.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/attachments/canted_dot.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "417000",
+        "url": "https://sketchfab.com/3d-models/trijicon-rmr-6aaefa669d9d4e65890f6d9f18abf0f3",
+        "title": "Trijicon RMR (Sketchfab, CC BY 4.0; canted_dot attachment, fitted by tools/build_sourced_attachments.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/attachments/holo_mag.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "raimeiyonke",
+        "url": "https://sketchfab.com/3d-models/eotech-g33sts-7dc1bbbd757a495f960e697752841da9",
+        "title": "EOTech G33.STS (Sketchfab, CC BY 4.0; holo_mag attachment, fitted by tools/build_sourced_attachments.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/attachments/prism_4x.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "GC_3D_ART",
+        "url": "https://sketchfab.com/3d-models/acog-scope-286f48a9123c4f05be81147c85f8d0d7",
+        "title": "ACOG Scope (Sketchfab, CC BY 4.0; prism_4x attachment, fitted by tools/build_sourced_attachments.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/attachments/lpvo_1_10.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "max.zolot",
+        "url": "https://sketchfab.com/3d-models/lpvo-orion-scope-13ce4a2d4cc0463eb660f82d771f219e",
+        "title": "LPVO ORION scope (Sketchfab, CC BY 4.0; lpvo_1_10 attachment, fitted by tools/build_sourced_attachments.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/attachments/scope_7_35.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "Ebethrone",
+        "url": "https://sketchfab.com/3d-models/night-force-scope-8348839d996f4cf9a7443f92b92d10c8",
+        "title": "Night-Force Scope (Sketchfab, CC BY 4.0; scope_7_35 attachment, fitted by tools/build_sourced_attachments.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/attachments/thermal.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "Christoper_Null",
+        "url": "https://sketchfab.com/3d-models/sector-optics-riflescope-g1t3-thermal-imager-0669520d3be74a88a82176cdc00f8172",
+        "title": "Sector Optics Riflescope & G1T3 Thermal Imager (Sketchfab, CC BY 4.0; thermal attachment, fitted by tools/build_sourced_attachments.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/attachments/gl_m320.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "GoldbergR",
+        "url": "https://sketchfab.com/3d-models/m320-grenade-launcher-low-poly-7516454a891944b3bae3a5be293457b1",
+        "title": "M320 Grenade Launcher (Low-Poly) (Sketchfab, CC BY 4.0; gl_m320 attachment, fitted by tools/build_sourced_attachments.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/attachments/masterkey.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "linx_567",
+        "url": "https://sketchfab.com/3d-models/kac-masterkey-efed8b5fa8714f9a88868c1348766a53",
+        "title": "KAC Masterkey (Sketchfab, CC BY 4.0; masterkey attachment, fitted by tools/build_sourced_attachments.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/attachments/bipod.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "GoldbergR",
+        "url": "https://sketchfab.com/3d-models/harris-bipod-low-poly-daa7dd1e247e453496974a5d252396f4",
+        "title": "Harris Bipod (Low-Poly) (Sketchfab, CC BY 4.0; bipod attachment, fitted by tools/build_sourced_attachments.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/attachments/muzzle_brake.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "DU1701",
+        "url": "https://sketchfab.com/3d-models/low-poly-muzzle-device-set-07f62ec5ca604446848d1a0238b11f1d",
+        "title": "low-poly Muzzle Device Set (Sketchfab, CC BY 4.0; muzzle_brake attachment, fitted by tools/build_sourced_attachments.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/attachments/flash_hider.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "DU1701",
+        "url": "https://sketchfab.com/3d-models/low-poly-muzzle-device-set-07f62ec5ca604446848d1a0238b11f1d",
+        "title": "low-poly Muzzle Device Set (Sketchfab, CC BY 4.0; flash_hider attachment, fitted by tools/build_sourced_attachments.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/attachments/laser_ir.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "martintruong",
+        "url": "https://sketchfab.com/3d-models/peq-15-10297c09417949e8ac10ea6ededee68b",
+        "title": "PEQ-15 (Sketchfab, CC BY 4.0; laser_ir attachment, fitted by tools/build_sourced_attachments.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/attachments/flashlight.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "mbvisuals1",
+        "url": "https://sketchfab.com/3d-models/surefire-m600df-game-ready-flashlight-c04c7a9b2f8346bd90c3938b0af8024a",
+        "title": "SureFire M600DF Game Ready Flashlight (Sketchfab, CC BY 4.0; flashlight attachment, fitted by tools/build_sourced_attachments.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/attachments/drum_mag.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "notcplkerry",
+        "url": "https://sketchfab.com/3d-models/low-poly-308-drum-magazine-4acf799d7ec04383ae664937224d3537",
+        "title": "Low-Poly .308 Drum Magazine (Sketchfab, CC BY 4.0; drum_mag attachment, fitted by tools/build_sourced_attachments.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/attachments/breacher.glb", "addons/fc_weapons/assets/attachments/stubby_grip.glb", "addons/fc_weapons/assets/attachments/fast_mag.glb"],
+        "licence": "CC0-1.0",
+        "author": "FC Weapons (own work)",
+        "url": "https://github.com/zees-games/fc-weapons/blob/main/tools/build_sourced_attachments.py",
+        "title": "Breacher, stubby grip and fast magazine (own work)"
     }
 ]
