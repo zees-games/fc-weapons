@@ -67,10 +67,8 @@ func _attachments() -> void:
 	var cat := AwSpawnProvider.attachment_defs()
 	var defs := AwSpawnProvider.weapon_defs()
 	var atts := AwAttachmentPack.attachments()
-	_check("45 attachments, each valid and its own item", cat.ids().size() == 45 and atts.all(func(a: GSWeaponAttachment) -> bool: return a.validate().ok and String(a.item()).begins_with("att_")))
-	var plain := atts.filter(func(a: GSWeaponAttachment) -> bool: return a.model == "" and a.mount != &"ammo").map(func(a: GSWeaponAttachment) -> StringName: return a.id)
-	_check("only ammunition and the short barrel have no model (%s)" % [plain], plain == [&"barrel_short"])
-	_check("every attachment model loads; each optic has its glass", atts.filter(func(a: GSWeaponAttachment) -> bool: return a.model != "").all(_model_ok))
+	_check("46 attachments, each valid and its own item", cat.ids().size() == 46 and atts.all(func(a: GSWeaponAttachment) -> bool: return a.validate().ok and String(a.item()).begins_with("att_")))
+	_attachment_models(atts)
 	_check("a part merged by material draws once per material, same triangles, glass and reticle kept by name", _merge_ok(&"holo"))
 
 	var rifle := _def(defs, &"aw_rifle")
@@ -144,6 +142,13 @@ func _attachments() -> void:
 	_plain_tone()
 	_mounts_valid(defs, cat)
 	_end()
+
+
+## Every attachment that names a model draws it; the ones with none are known by name.
+func _attachment_models(atts: Array[GSWeaponAttachment]) -> void:
+	var plain := atts.filter(func(a: GSWeaponAttachment) -> bool: return a.model == "" and a.mount != &"ammo").map(func(a: GSWeaponAttachment) -> StringName: return a.id)
+	_check("only ammunition and the short barrel have no model (%s)" % [plain], plain == [&"barrel_short"])
+	_check("every attachment model loads; each optic has its glass", atts.filter(func(a: GSWeaponAttachment) -> bool: return a.model != "").all(_model_ok))
 
 
 ## Ammunition is numbers only, and the class tags keep each type to its guns.
