@@ -48,12 +48,25 @@ def rail_irons(rail, rz, fz, sink=0.003):
         ('front_post', taper((-0.0014, 0.0014, fz - 0.002, fz + 0.002, rail + 0.0105), (-0.0009, 0.0009, fz - 0.001, fz + 0.002, line)))])
 
 
+def tall_irons(rail, line, rz, fz, sink=0.003):
+    """A ring and an eared post on thin stalks, for a sight line that has to clear a launcher tube the eye would otherwise look along."""
+    return (line, rz, fz, [
+        ('rear_base', taper((-0.0082, 0.0082, rz - 0.015, rz + 0.012, rail - sink), (-0.0055, 0.0055, rz - 0.004, rz + 0.004, rail + 0.022))),
+        ('rear_stalk', box(-0.0030, 0.0030, rail + 0.0215, line - 0.0105, rz - 0.0025, rz + 0.0025)),
+        ('rear_ring', ring(line, rz, 0.0115, 0.0060, 0.004)),
+        ('front_base', taper((-0.0082, 0.0082, fz - 0.012, fz + 0.015, rail - sink), (-0.0080, 0.0080, fz - 0.004, fz + 0.004, rail + 0.022))),
+        ('front_stalk', box(-0.0080, 0.0080, rail + 0.0215, line - 0.0190, fz - 0.0030, fz + 0.0030)),
+        ('front_ear-1', box(-0.0080, -0.0055, line - 0.0200, line + 0.0050, fz - 0.003, fz + 0.003)),
+        ('front_ear1', box(0.0055, 0.0080, line - 0.0200, line + 0.0050, fz - 0.003, fz + 0.003)),
+        ('front_post', taper((-0.0014, 0.0014, fz - 0.002, fz + 0.002, line - 0.0200), (-0.0009, 0.0009, fz - 0.001, fz + 0.002, line)))])
+
+
 # name -> line y, rear mark z, front mark z, parts [(node name, shape)]; numbers come from top profiles of the model itself.
 SPECS = {
     # Folding irons for the lane W guns: DVL10 on the receiver rail, MGL M32 on the flat top rail, Stinger on the tube's sight rail.
     'dvl10': rail_irons(0.0860, -0.085, -0.200),
     'mgl_m32': rail_irons(0.1140, -0.100, -0.232),
-    'stinger': rail_irons(0.1500, 0.070, -0.170),
+    'stinger': tall_irons(0.1500, 0.2550, 0.070, -0.170),
     # M590A1 ghost ring on the receiver (top 0.0629) and a winged front blade over the barrel end (top 0.0587).
     'm590a1': (0.0810, -0.105, -0.694, [
         ('rear_base', taper((-0.0090, 0.0090, -0.118, -0.092, 0.0604), (-0.0050, 0.0050, -0.109, -0.101, 0.0742))),
