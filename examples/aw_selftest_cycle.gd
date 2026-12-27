@@ -72,7 +72,11 @@ func _fire(id: StringName, interval: float) -> Dictionary:
 ## The hand that works the part: the firing hand on a turn-bolt ([method AwViewModel._grip_works_bolt]), else the support hand.
 func _working_hand(view: AwViewModel) -> Vector3:
 	if view._grip_works_bolt():
-		return view._bolt_hand() if view._cycle_t >= 0.0 else view._grip_at
+		if view._cycle_t < 0.0:
+			return view._grip_at
+		var w: float = view._bolt_w
+		var handle: Vector3 = view._holder.transform * view._art.cycle_at + view._cycle_shift + view._BOLT_GRASP
+		return view._grip_at.lerp(handle, smoothstep(0.0, 1.0, w)) + view._BOLT_ARC * sin(PI * w)
 	return view._support_hand()
 
 
@@ -344,7 +348,7 @@ func _lift_through_cycle() -> Dictionary:
 		var turn := rad_to_deg((rest.basis.inverse() * bolt.transform.basis).get_rotation_quaternion().get_angle())
 		var f: float = (view._cycle_t - view._cycle_wait) / view._cycle_len if view._cycle_t >= 0.0 else -1.0
 		if f >= AwViewModel._BOLT_DOWN_BY:
-			# The hand lets go from _BOLT_DOWN_BY (bolt_reach): the handle must be down and locked by then, not turning on its own.
+			# The hand lets go from _BOLT_DOWN_BY (GSSimViewHands): the handle must be down and locked by then, not turning on its own.
 			out.turned_at_release = maxf(out.turned_at_release, turn)
 		f = view._stroke_f(f) if f >= 0.0 else f
 		var slide := (bolt.transform * rest.affine_inverse() * art.bolt_pivot - art.bolt_pivot).dot(axis)
@@ -543,7 +547,7 @@ func _bolt_length(view: AwViewModel) -> float:
 
 
 ## How far a bolt gun's [code]cycle_at[/code] is from its handle's knob: the middle of the bolt mesh's vertices in the outer 30% of
-## its span across the gun, both in the holder's space (the one [method AwViewModel._bolt_hand] reads the mark in).
+## its span across the gun, both in the holder's space (the one GSSimViewHands reads the mark in).
 func _knob_miss(id: StringName) -> float:
 	var view := AwViewModel.new()
 	view.show_arms = false

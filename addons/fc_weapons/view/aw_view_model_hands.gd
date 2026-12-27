@@ -67,144 +67,11 @@ var _cycle_grip: float = 0.0
 ## this deep sets it, so a far off-axis hip grip (revolver) is held out where the hand stays on it, not slid under the cylinder.
 @export var hands_min_depth: float = 0.0
 
-## Most the depth limit ([member hands_min_depth]) may shrink the frame's scale, as a fraction of the scale before it.
-const DEPTH_KEEP_FLOOR := 0.7
 
 ## The hip support hand's screen placement, shared by every gun: its target's share of screen height above the bottom so palm
-## and fingers show, and on guns wider than [constant SUPPORT_WRAP] a move onto the camera-facing flank (0 turns both off),
+## and fingers show, and on guns too wide for the hand to wrap from below a move onto the camera-facing flank (0 turns both off),
 ## else a big gun's drum hides the hand and the frame cuts it.
 @export var support_screen_margin: float = 0.18
-## The most the hip support hand is lifted along the gun's up to come into view, metres in the model's space; never past the
-## fore-end section's middle ([member _fore_lift]), so it holds the flank and not the air over it.
-const SUPPORT_LIFT_MAX := 0.12
-## Half the width a support hand wraps from underneath with its fingers showing over the side; a wider fore-end hides the
-## cupped hand, so it holds the flank instead, by the room past this in the fore-end's own section ([member _fore_flank]),
-## in the view's metres.
-const SUPPORT_WRAP := 0.025
-
-
-## [param fore] (animated node space) moved to the camera-facing flank of a wide fore-end along [param right] and lifted along [param up] (to its middle at most)
-## until drawn [member support_screen_margin] above the bottom, both eased out down the sights. Unchanged with no camera parent, or on a sidearm.
-# native-twin: GSSimViewHands.place
-func _fore_in_view(fore: Vector3, up: Vector3, right: Vector3) -> Vector3:
-	var camera := get_parent() as Camera3D
-	var hip := 1.0 - (smoothstep(0.0, 1.0, clampf(_aim_fraction, 0.0, 1.0)) if is_finite(_aim_fraction) else 0.0)
-	# A sidearm's support hand wraps the firing hand: lifted into view it rides up beside the slide and the back of its
-	# fist covers the gun.
-	var wraps := _art != null and _art.pose == AwWeaponArtTable.POSE_PISTOL
-	if camera == null or support_screen_margin <= 0.0 or hip <= 0.0 or wraps or not up.is_finite() or not right.is_finite():
-		return fore
-	var to_cam := transform * _animated.transform
-	var eye := to_cam.affine_inverse().origin
-	var to_right := (eye - fore).dot(right) >= 0.0
-	var side := ((_fore_flank.x if to_right else _fore_flank.y) - SUPPORT_WRAP) * hip
-	if side > 0.0:
-		fore += right * (side if to_right else -side)
-	var lift_max := minf(SUPPORT_LIFT_MAX, _fore_lift)
-	var t := tan(deg_to_rad(camera.fov) * 0.5)
-	var floor_y := -(1.0 - 2.0 * support_screen_margin) * t  # the lowest y/depth that is still in the margin
-	var lift := 0.0
-	for _i in 4:
-		var p := to_cam * (fore + up * lift)
-		var depth := -p.z
-		if depth <= 0.01:
-			return fore
-		var over := floor_y - p.y / depth  # > 0: below the line
-		if over <= 0.0005:
-			break
-		var rate := (to_cam.basis * up).y / depth
-		if rate <= 0.0001:
-			break
-		lift = minf(lift + over / rate, lift_max)
-	return fore + up * (lift * hip)
-
-
-## Every frame, the arms onto the hands: the hands follow the gun while the built arms' shoulders stay
-## put in the view, so neither a wall's pull-back nor a reload swings them up into view or past the near plane.
-# native-twin: GSSimViewHands.place
-func _place_hands() -> void:
-	if _art == null or _aim_node == null:
-		return
-	var aim := _aim_node.transform
-	var pose := _art.pose if _art.has_model() else &"fists"
-	var fore := aim * _support_hand()
-	var in_seq := _seq != null and _reload_fraction > 0.0 and _reload_fraction < 1.0
-	# A pump's handle is the fore-end (no cycle_at): the hand stays on it through the stroke, so it keeps the in-view shift too.
-	# Dropped over the cycle, the support hand jumped off the fore-end toward the muzzle on every shot (FC judge, shotgun).
-	var rides_fore := _cycle_t >= 0.0 and _art.cycle_at.length_squared() <= 0.000001 and not _grip_works_bolt()
-	if (_cycle_t < 0.0 or rides_fore) and (not in_seq or seq_edge_weight(_reload_fraction) > 0.0):
-		var gun := aim.basis * _holder.transform.basis
-		var kept := _fore_in_view(fore, (gun * Vector3.UP).normalized(), (gun * Vector3.RIGHT).normalized())
-		# Inside a reload the shift fades out over its first and last stretch: idle hands carry it, the reload path does not,
-		# so dropping it at the edge jumped the support hand (0.04 m on the launcher's wide body).
-		fore = kept if not in_seq else fore.lerp(kept, seq_edge_weight(_reload_fraction))
-	var on_bolt := (in_seq and _seq.style == &"bolt" or _cycle_t >= 0.0 and not in_seq) and _grip_works_bolt()
-	var grip := aim * (_bolt_hand() if on_bolt else _grip_at + (_seq.right_offset(_reload_fraction) if in_seq else Vector3.ZERO))
-	_turn_bolt_hand(on_bolt)
-	var grip_axis := aim.basis * _grip_axis
-	var fore_axis := aim.basis * _fore_axis
-	if _stow_w > 0.0:
-		# Near deploy 0 the hands go to the same places on the stowed gun for every weapon (aw_view_stow.gd).
-		var gun := Stow.rigid(aim * _holder.transform * (_weapon.transform if _weapon != null else Transform3D.IDENTITY))
-		grip = grip.lerp(gun.origin, _stow_w)
-		fore = fore.lerp(gun * Stow.FORE, _stow_w)
-		grip_axis = grip_axis.normalized().slerp((gun.basis * Stow.GRIP_AXIS).normalized(), _stow_w)
-		fore_axis = fore_axis.normalized().slerp((gun.basis * Stow.FORE_AXIS).normalized(), _stow_w)
-	var anchor := _animated
-	if hands_scale != 1.0 or hands_min_distance > 0.0 or hands_min_depth > 0.0:
-		var to_holder := transform * _animated.transform * aim * _holder.transform
-		var scale := AwHandsFrame.life_scale(to_holder, _art) / maxf(hands_scale, 0.01)
-		# Both hands: the support hand on a reload's prop, or a derringer's breech tipped up by a wall, came nearer than the grip.
-		var to_eye := transform * _animated.transform
-		var raw := scale
-		var near_grip := to_eye * grip
-		var near_fore := to_eye * fore
-		scale = AwHandsFrame.keep_distance(scale, minf(near_grip.length(), near_fore.length()), hands_min_distance)
-		# The firing grip only, as the arms keep only the firing wrist deep; bounded, so a grip swung near the eye's plane
-		# (a reload) never blows the frame up (headless_viewarms derringer reload: hands 1.06 m off with the support hand counted).
-		scale = maxf(AwHandsFrame.keep_depth(scale, -near_grip.z, hands_min_depth), scale * DEPTH_KEEP_FLOOR)
-		scale = _eased_keep(raw, scale, minf(near_grip.length(), near_fore.length()))
-		scale = Stow.frame_scale(scale, _stow_w)
-		AwHandsFrame.place(_hands_frame, self, _animated, scale)
-		anchor = _hands_frame
-	var carry := _pose.kick_carry()
-	_hands_carry = carry
-	_hands_anchor = anchor
-	hands_reached.emit(anchor, grip, fore, pose)
-	if _arms == null:
-		return
-	var into := Transform3D.IDENTITY
-	if _arms.get_parent() == _animated:
-		# The shoulders stay put in the view, but ride the recoil with the gun: held still, the forearm swung into it on every shot.
-		_arms.transform = carry * _animated.transform.affine_inverse()
-		into = _arms.transform.affine_inverse()
-	aim = into * aim
-	grip = into * grip
-	fore = into * fore
-	grip_axis = into.basis * grip_axis
-	fore_axis = into.basis * fore_axis
-	# _arms is an AwViewArms: its fields and reach are set directly (no lookup by name each frame).
-	_arms.run = _pose.run_amount()
-	_arms.run_phase = _pose.run_phase()
-	if _arms_cycle_grip:
-		_arms.set(&"cycle_grip", _cycle_grip if _cycle_t >= 0.0 else 0.0)  # perf-lint: allow dynamic_call a game's arms subclass may add it; looked up once per arms
-		_arms.set(&"bolt_grip", _bolt_w)  # perf-lint: allow dynamic_call same gate as cycle_grip
-	_arms.throw_grip = _pose.windup_fraction()
-	_arms.support_free = in_seq or (_has_well and not _feeds and _reload_fraction > 0.0 and _reload_fraction < 1.0)
-	_arms.reach(grip, fore, pose, grip_axis, fore_axis, _grip_radius, _fore_radius)
-
-
-## [param raw], shrunk toward [param kept] over time: the support hand's distance to the eye jumps as the bolt cycles and the recoil kicks, and the glove changed size
-## between frames. A hand [param drawn] metres off never waits nearer than [constant KEEP_HARD] of the limit: a one-frame move to the eye (a wall, a swap) filled half the picture.
-# native-twin: GSSimViewHands.place
-func _eased_keep(raw: float, kept: float, drawn: float) -> float:
-	var keep := kept / maxf(raw, 0.0001)
-	_keep_eased = keep if _keep_eased <= 0.0 else lerpf(_keep_eased, keep, 1.0 - exp(-14.0 * get_process_delta_time()))
-	var scale := AwHandsFrame.keep_distance(raw * _keep_eased, drawn, hands_min_distance * KEEP_HARD)
-	_keep_eased = scale / maxf(raw, 0.0001)
-	return scale
-
-const KEEP_HARD := 0.7
 
 
 ## How much of the idle in-view shift of the support hand a reload still carries: all of it at either end, none in the middle.
@@ -304,39 +171,6 @@ const _BOLT_ARC := Vector3(0.06, -0.02, 0.0)
 ## the palm does not lie on the scope. Rifle rows turn the hand against most of the 60 degree lift (bolt_hand_turn -45),
 ## else it tips over the eyepiece or lies palm up; near the stock-wrist pose it closes on the knob, palm to the gun.
 const _BOLT_GRASP := Vector3(0.03, -0.03, 0.0)
-
-## The firing hand through a turn-bolt's cycle or reload ([method _grip_works_bolt]): off the grip over the recoil's beat, out round the stock to the handle,
-## lifting, drawing back, pushing home, turning down, and back by the next shot. It is on the gun the whole way: at the grip, on the handle, or between.
-# native-twin: GSSimViewHands.place
-func _bolt_hand() -> Vector3:
-	var handle := _holder.transform * _art.cycle_at + _cycle_shift
-	var w := 0.0
-	if _seq != null and _reload_fraction > 0.0 and _reload_fraction < 1.0:
-		w = _seq.handle_reach(_reload_fraction)
-	else:
-		w = bolt_reach((_cycle_t - _cycle_wait) / _cycle_len, _cycle_wait / _cycle_len)
-	_bolt_w = w
-	_cycle_grip = 0.0  # the support hand's pinch; that hand stays on the fore-end here
-	var e := smoothstep(0.0, 1.0, w)  # eased so the hand settles onto the knob instead of sliding on linearly
-	return _grip_at.lerp(handle + _BOLT_GRASP, e) + _BOLT_ARC * sin(PI * w)
-
-
-## The firing hand's world axes while it works a turn-bolt's handle ([member _bolt_fwd], [member _bolt_up]): the grip's own, turned with the handle's lift about
-## [member AwWeaponVisual.bolt_axis] and the art's [member AwWeaponVisual.bolt_hand_turn], eased in on the reach ([code]Vector3.INF[/code] while [param on_bolt] is false).
-# native-twin: GSSimViewHands.place
-func _turn_bolt_hand(on_bolt: bool) -> void:
-	if not on_bolt or _bolt_w <= 0.0 or _weapon == null:
-		_bolt_w = 0.0
-		_bolt_fwd = Vector3.INF
-		_bolt_up = Vector3.INF
-		return
-	var lift := Basis(_art.bolt_axis.normalized(), deg_to_rad(_art.bolt_lift * _cycle_lift))
-	var turn := Quaternion(lift * Basis.from_euler(_art.bolt_hand_turn * (PI / 180.0)))
-	var eased := Quaternion.IDENTITY.slerp(turn.normalized(), clampf(_bolt_w, 0.0, 1.0))
-	var b := _weapon.global_transform.basis.orthonormalized()
-	var axis := _art.hand_axis if _art.hand_axis.length() > 0.001 else _art.model_forward  # AwViewModel.hand_axis_of, a subclass's
-	_bolt_fwd = (b * (eased * axis.normalized())).normalized()
-	_bolt_up = (b * (eased * Vector3.UP)).normalized()
 
 
 ## The firing hand's forward (the line its fist closes round) this frame while it works a turn-bolt's handle, in world space;

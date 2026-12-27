@@ -102,7 +102,7 @@ var _grip_radius := 0.0
 ## The fore-end's own half width where the support hand wraps it (view metres; 0 = wrap the grip's radius).
 var _fore_radius := 0.0
 ## The room from the support hand's point to the fore-end's right (x) and left (y) flank, in the view's metres, within its own
-## section (the hip flank hold, [method _fore_in_view]).
+## section (the hip flank hold, GSSimViewHands).
 var _fore_flank := Vector2.ZERO
 ## The most the hip support hand may rise along the gun's up and still hold the fore-end's flank (view metres; INF = no limit).
 var _fore_lift := INF
@@ -303,27 +303,19 @@ static func lifted_stroke(f: float) -> Vector2:
 
 ## A turn-bolt with a handle ([member AwWeaponVisual.bolt_lift] and [member AwWeaponVisual.cycle_at]) is worked by the firing hand,
 ## as a bolt rifle is, while the support hand keeps the fore-end: the support arm sent across the receiver to a handle on the far
-## side read as a forearm through the stock. The grip hand leaves the grip for the handle and comes back to it ([method _bolt_hand]).
+## side read as a forearm through the stock. The grip hand leaves the grip for the handle and comes back to it (GSSimViewHands).
 func _grip_works_bolt() -> bool:
 	return _art != null and _art.bolt_lift != 0.0 and _art.cycle_style == &"bolt" and _art.cycle_at.length_squared() > 0.000001
 
 
 ## Where a hand-worked turn-bolt's stroke is at cycle [param f]: the handle waits for the hand until [constant _BOLT_ON] and is
-## lifted, slid and turned down by [constant _BOLT_DOWN_BY], so the hand rides it until locked ([method bolt_reach] releases)
+## lifted, slid and turned down by [constant _BOLT_DOWN_BY], so the hand rides it until locked (GSSimViewHands releases)
 ## and is back for the next shot. Its way out and back takes about 0.25 s each; 0.17 s reads at 4 fps as a popped hand.
 const _BOLT_ON := 0.2
 const _BOLT_DOWN_BY := 0.7
 # native-twin: GSSimWeaponCycle.stroke
 func _stroke_f(f: float) -> float:
 	return clampf((f - _BOLT_ON) / (_BOLT_DOWN_BY - _BOLT_ON), 0.0, 1.0) if _grip_works_bolt() and f > 0.0 and f < 1.0 else f
-
-
-## How much of the firing hand is on a turn-bolt's handle at the cycle's [param f]: out from the grip over the wait and up to
-## [constant _BOLT_ON], on it through the stroke, back to the grip from [constant _BOLT_DOWN_BY].
-static func bolt_reach(f: float, lead: float) -> float:
-	if f >= 1.0:
-		return 0.0
-	return smoothstep(-lead, _BOLT_ON, f) * (1.0 - smoothstep(_BOLT_DOWN_BY, 1.0, f))
 
 
 ## How much of the support hand is on the cycled part [param f] (the cycle's own 0 to 1, below 0 before it starts): it reaches

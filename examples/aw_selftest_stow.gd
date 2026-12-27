@@ -50,10 +50,4 @@ func run() -> void:
 	var drawn := Stow.animated(Transform3D.IDENTITY, pistol, Stow.weight(1.0)) * pistol
 	suite._check("the blend adds at most %.1f deg a frame to a 30-frame draw (%.2f) and none once drawn" % [MAX_STEP, worst],
 			worst <= MAX_STEP and drawn.is_equal_approx(pistol))
-	# Two weapons' hands frames (1.6 and 0.7 of life) are one at deploy 0, untouched once drawn, and never step past either.
-	var mid := Stow.frame_scale(1.6, 0.5)
-	suite._check("the hands frame is life size at deploy 0 for every weapon and its own once drawn (%.3f, %.3f; mid %.3f)" % [
-			Stow.frame_scale(1.6, 1.0), Stow.frame_scale(0.7, 1.0), mid],
-			is_equal_approx(Stow.frame_scale(1.6, 1.0), 1.0) and is_equal_approx(Stow.frame_scale(0.7, 1.0), 1.0)
-			and Stow.frame_scale(1.6, 0.0) == 1.6 and mid > 1.0 and mid < 1.6 and Stow.frame_scale(NAN, 1.0) != 1.0)
 	suite._end()

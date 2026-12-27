@@ -9,25 +9,15 @@ const BAND := 1.0
 ## The stowed gun in the view model's frame: low, right and rolled out of the frame, as the shared draw keys start.
 const ORIGIN := Vector3(0.14, -0.42, -0.34)
 const DEGREES := Vector3(-35.0, -12.0, 50.0)
-## The support hand on the stowed gun, in its unscaled frame (metres), and both hands' axes there.
-const FORE := Vector3(0.0, 0.03, -0.2)
-const GRIP_AXIS := Vector3(0.0, 1.0, 0.25)
-const FORE_AXIS := Vector3(0.0, 1.0, -0.1)
 ## gs-sim's class for the stow and the hands' placement; it keeps nothing, so every view model shares one.
 const NATIVE_CLASS := &"GSSimViewHands"
 
-## Off, the scripts place the hands and the stow (a check compares the two).
-static var native_enabled := true
-static var _twin: Object = null
-static var _twin_asked := false
+## The shared native object, or null without gs-sim: then the hands and the gun stay where the draw keys put them.
+static var _native: Object = ClassDB.instantiate(NATIVE_CLASS) if ClassDB.class_exists(NATIVE_CLASS) else null
 
 
-## The shared native object, or null: gs-sim is absent, too old, or [member native_enabled] is off.
 static func twin() -> Object:
-	if not _twin_asked:
-		_twin_asked = true
-		_twin = ClassDB.instantiate(NATIVE_CLASS) if ClassDB.class_exists(NATIVE_CLASS) else null
-	return _twin if native_enabled else null
+	return _native
 
 
 ## How much of the stow at [param deploy]: 1 at 0, easing to 0 at [constant BAND].
@@ -35,14 +25,6 @@ static func weight(deploy: float) -> float:
 	if not is_finite(deploy):
 		return 0.0
 	return 1.0 - smoothstep(0.0, BAND, clampf(deploy, 0.0, 1.0))
-
-
-## The hands frame's scale ([code]AwHandsFrame[/code], one per weapon) [param w] of the way to life size, so the arms
-## stand in one frame at the swap too: each weapon's own scale moved the shoulders and the hands with it.
-static func frame_scale(scale: float, w: float) -> float:
-	if w <= 0.0 or not is_finite(scale) or scale <= 0.0:
-		return scale
-	return exp(lerpf(log(scale), 0.0, clampf(w, 0.0, 1.0)))
 
 
 static func pose() -> Transform3D:
@@ -59,13 +41,6 @@ static func rigid(t: Transform3D) -> Transform3D:
 ## model) [param w] of the way to [method pose], keeping its scale.
 # native-twin: GSSimViewHands.stowed
 static func animated(animated_now: Transform3D, below: Transform3D, w: float) -> Transform3D:
-	if w <= 0.0:
+	if w <= 0.0 or _native == null:
 		return animated_now
-	var native := twin()
-	if native != null:
-		return native.stowed(animated_now, below, w)  # perf-lint: allow dynamic_call the optional library has no script type
-	var gun := animated_now * below
-	var scale := gun.basis.get_scale()
-	var to := rigid(gun).interpolate_with(pose(), clampf(w, 0.0, 1.0))
-	var placed := Transform3D(to.basis.orthonormalized() * Basis.from_scale(scale), to.origin)
-	return placed * below.affine_inverse()
+	return _native.stowed(animated_now, below, w)  # perf-lint: allow dynamic_call the optional library has no script type

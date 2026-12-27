@@ -228,12 +228,8 @@ addons/fc_weapons/view/aw_view_lights.gd::_keep_off::unported_gdscript	7
 addons/fc_weapons/view/aw_view_lights.gd::_watch_natively::unported_gdscript	6
 addons/fc_weapons/view/aw_view_lights.gd::sweep::unported_gdscript	9
 addons/fc_weapons/view/aw_view_model.gd::_dress::unported_gdscript	11
-addons/fc_weapons/view/aw_view_model_hands.gd::_bolt_hand::unported_gdscript	10
 addons/fc_weapons/view/aw_view_model_hands.gd::_cycle_hand::unported_gdscript	8
-addons/fc_weapons/view/aw_view_model_hands.gd::_eased_keep::unported_gdscript	5
-addons/fc_weapons/view/aw_view_model_hands.gd::_fore_in_view::unported_gdscript	28
 addons/fc_weapons/view/aw_view_model_hands.gd::_support_hand::unported_gdscript	13
-addons/fc_weapons/view/aw_view_model_hands.gd::_turn_bolt_hand::unported_gdscript	12
 addons/fc_weapons/view/aw_view_model_hands.gd::barrel_node::unported_gdscript	1
 addons/fc_weapons/view/aw_view_model_hands.gd::seq_edge_weight::unported_gdscript	1
 addons/fc_weapons/view/aw_view_model_materials.gd::_own_magazine::unported_gdscript	4
@@ -255,10 +251,6 @@ addons/fc_weapons/view/aw_view_model_state.gd::slide_back::unported_gdscript	5
 addons/fc_weapons/view/aw_view_model_wall.gd::_drawn_gun_world_share::unported_gdscript	15
 addons/fc_weapons/view/aw_view_overlay.gd::_follow_sharpness::unported_gdscript	8
 addons/fc_weapons/view/aw_view_overlay.gd::_go_live::unported_gdscript	4
-addons/fc_weapons/view/aw_view_stow.gd::frame_scale::unported_gdscript	3
-addons/fc_weapons/view/aw_view_stow.gd::pose::unported_gdscript	2
-addons/fc_weapons/view/aw_view_stow.gd::rigid::unported_gdscript	1
-addons/fc_weapons/view/aw_view_stow.gd::twin::unported_gdscript	4
 addons/fc_weapons/view/aw_view_stow.gd::weight::unported_gdscript	3
 addons/fc_weapons/view/aw_wall_slam.gd::packed::unported_gdscript	18
 addons/fc_weapons/view/aw_wall_slam.gd::prober::unported_gdscript	5

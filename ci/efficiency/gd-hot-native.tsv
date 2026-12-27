@@ -160,10 +160,7 @@ addons/fc_weapons/view/aw_hand_reach.gd::eject_local::hot_gdscript	10
 addons/fc_weapons/view/aw_hand_reach.gd::section_across::hot_gdscript	2
 addons/fc_weapons/view/aw_hand_reach.gd::section_rect::hot_gdscript	30
 addons/fc_weapons/view/aw_hand_reach.gd::spans_store::hot_gdscript	1
-addons/fc_weapons/view/aw_hands_frame.gd::keep_depth::hot_gdscript	1
-addons/fc_weapons/view/aw_hands_frame.gd::keep_distance::hot_gdscript	1
 addons/fc_weapons/view/aw_hands_frame.gd::life_scale::hot_gdscript	7
-addons/fc_weapons/view/aw_hands_frame.gd::place::hot_gdscript	2
 addons/fc_weapons/view/aw_hip_hold.gd::converged::hot_gdscript	12
 addons/fc_weapons/view/aw_hip_hold.gd::covered::hot_gdscript	21
 addons/fc_weapons/view/aw_hip_hold.gd::fit::hot_gdscript	24
@@ -537,7 +534,6 @@ addons/fc_weapons/view/aw_view_model_scope.gd::swing_playing::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_scope.gd::view_fov_scale::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_scope.gd::zoom_level::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_state.gd::_grip_works_bolt::hot_gdscript	1
-addons/fc_weapons/view/aw_view_model_state.gd::bolt_reach::hot_gdscript	3
 addons/fc_weapons/view/aw_view_model_state.gd::cycle_reach::hot_gdscript	4
 addons/fc_weapons/view/aw_view_model_state.gd::lens_move_share::hot_gdscript	7
 addons/fc_weapons/view/aw_view_model_wall.gd::_ask_boxer::hot_gdscript	5
