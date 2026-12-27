@@ -296,6 +296,7 @@ func on_fired(
 		# The flash rides the barrel: the carry raises and kicks the gun after this, which left the flash under it. Not for a shot drawn from ahead of the eye.
 		var barrel := muzzle_transform if shot.origin.is_equal_approx(muzzle_transform().origin) else Callable()
 		_shot_fx().barrel_node = _weapon if is_visible_in_tree() else null
+		_shot_fx().carrier = _weapon
 		_shot_fx().play_remote(kind, shot, -shot.basis.z, _id, _last_charge, barrel)
 		if kind == AwWeaponNet.KIND_SHOT and _art != null and _art.ejects and _weapon != null:
 			var drawn := _weapon.global_transform.basis.get_scale()

@@ -61,6 +61,8 @@ const SHELL_SHRINK_TO := 0.4
 ## owns this, see [method exclude_carrier].
 var exclude: Array[RID] = []
 
+## The gun of a watched shooter, which its flash rides when [method play_remote] is given a follow. Set before the shot.
+var carrier: Node3D
 ## Where and when (msec) the last body was drawn hit, so a confirmation of the same hit
 ## arriving from the server ([method play_body_hit]) does not draw it twice.
 var _last_body_at := Vector3.INF
@@ -141,6 +143,8 @@ func _notification(what: int) -> void:
 			list.clear()
 		_clear_native_shells()
 		_tell_native_fx(&"clear")
+		if is_instance_valid(_shot_crowd):
+			_shot_crowd.call(&"forget", get_instance_id())  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name
 
 
 func _exit_tree() -> void:
@@ -235,11 +239,12 @@ func play_remote(
 			return
 
 	var beam := kind == AwWeaponNet.KIND_BEAM
-	if not beam:
-		_flash(muzzle, 1.0, AwWeaponSound.class_for(id, AwWeaponNet.kind_name(kind)), id, false, follow)
-
 	var weapon_class := AwWeaponSound.class_for(id, AwWeaponNet.kind_name(kind))
 	var rail := weapon_class == AwWeaponSound.CHARGE or weapon_class == RAIL
+	if not beam:
+		if not rail and _fx_pool().crowd_shot(self, muzzle, direction, weapon_class, id, follow):
+			return
+		_flash(muzzle, 1.0, weapon_class, id, false, follow)
 	_rail_draw = charge
 	var camera := get_viewport().get_camera_3d()
 	var incoming := camera != null and AwShotTrace.toward_viewer(muzzle.origin, direction, camera.global_position, incoming_clear)
@@ -248,26 +253,22 @@ func play_remote(
 
 ## How many effects are alive. For a suite, and for [method describe].
 func live_count() -> int:
-	return _live.size()
+	return _live.size() + _in_crowd()
 
 
 ## How many tracers are alive.
 func tracer_count() -> int:
-	var count := 0
-	for fx in _live:
-		if fx["kind"] == &"tracer":
-			count += 1
-	return count
+	return count_of(&"tracer")
 
 
 ## How many marks are on the world.
 func mark_count() -> int:
-	return _marks.size()
+	return _marks.size() + _crowd_marks()
 
 
 ## How many live effects are of [param kind] (`&"spark"`, `&"puff"`, `&"hit"`, `&"mist"`, ...).
 func count_of(kind: StringName) -> int:
-	var count := 0
+	var count := _in_crowd(NATIVE_KINDS[kind]) if NATIVE_KINDS.has(kind) else 0
 	for fx in _live:
 		if fx["kind"] == kind:
 			count += 1
@@ -422,8 +423,10 @@ func _process(delta: float) -> void:
 
 
 ## True when no effect, mark or shell is left to move on.
+# hot-script: emptiness tests, asked by a suite and when a shooter may sleep
 func is_idle() -> bool:
-	return _live.is_empty() and _marks.is_empty() and _shells.is_empty() and _waiting.is_empty()
+	return _live.is_empty() and _marks.is_empty() and _shells.is_empty() and _waiting.is_empty() \
+			and _in_crowd() + _crowd_marks() == 0
 
 
 ## Moves every effect on by [param delta] seconds. [method _process] calls it; a capture that
@@ -434,8 +437,10 @@ func advance(delta: float) -> void:
 		var camera := get_viewport().get_camera_3d() if get_viewport() != null else null
 		if camera != null:
 			_layers.probe(delta, camera.global_position, get_world_3d().direct_space_state)
-	if _crowd != null and not _in_process:
+	if not _in_process:
 		_leave_marks()
+		if is_instance_valid(_shot_crowd):
+			_shot_crowd.call(&"step", self, delta)  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name
 	if _crowd == null and not _marks.is_empty():
 		_advance_marks(delta)
 
@@ -781,9 +786,9 @@ func _collect_bodies(node: Node, depth: int) -> void:
 
 func describe() -> Dictionary:
 	return {
-		"live": _live.size(),
+		"live": live_count(),
 		"tracers": tracer_count(),
-		"marks": _marks.size(),
+		"marks": mark_count(),
 		"shells": shell_count(),
 		"voices": _voices.size(),
 		"excluded": exclude.size(),

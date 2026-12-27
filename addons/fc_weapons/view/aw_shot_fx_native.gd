@@ -25,6 +25,8 @@ var _native_fx: RefCounted
 
 ## The [AwFxPool]'s mark crowd while it steps [member _marks] and this shooter sleeps, or null.
 var _crowd: Node
+## The [AwFxPool]'s shot crowd (aw_shot_crowd.gd) once it drew a shot of this shooter, or null.
+var _shot_crowd: Node
 ## Set while [method Node._process] runs: a step asked for by hand takes the marks back first.
 var _in_process := false
 
@@ -84,3 +86,24 @@ func _leave_marks() -> void:
 	_crowd = null
 	if not _marks.is_empty():
 		set_process(true)
+
+
+## How many effects of native [param kind] (-1 for all) the shot crowd shows for this shooter.
+func _in_crowd(kind: int = -1) -> int:
+	return _shot_crowd.call(&"count", self, kind) if is_instance_valid(_shot_crowd) else 0  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name
+
+
+func _crowd_marks() -> int:
+	return _shot_crowd.call(&"mark_count", self) if is_instance_valid(_shot_crowd) else 0  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name
+
+
+## Where each tracer in the air starts and ends, in pairs, oldest first, whoever draws it.
+func tracer_ends() -> PackedVector3Array:
+	var ends := PackedVector3Array()
+	if is_instance_valid(_shot_crowd):
+		ends = _shot_crowd.call(&"tracer_ends", self)  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name
+	for fx in _live:
+		if fx["kind"] == &"tracer":
+			ends.append(fx["from"])
+			ends.append(fx["to"])
+	return ends

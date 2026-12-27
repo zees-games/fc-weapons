@@ -31,7 +31,7 @@ addons/fc_weapons/view/aw_attachment_dress.gd::<members>::untyped_array	1
 addons/fc_weapons/view/aw_attachment_dress.gd::apply::untyped_array	1
 addons/fc_weapons/view/aw_attachment_dress.gd::clear::untyped_array	1
 addons/fc_weapons/view/aw_attachment_dress.gd::muzzle_reach::dynamic_call	1
-addons/fc_weapons/view/aw_attachment_dress.gd::muzzle_reach::string_build	2
+addons/fc_weapons/view/aw_attachment_dress.gd::muzzle_reach::string_build	1
 addons/fc_weapons/view/aw_equip_cache.gd::<members>::untyped_array	1
 addons/fc_weapons/view/aw_equip_cache.gd::free_slot::untyped_array	1
 addons/fc_weapons/view/aw_equip_cache.gd::put::untyped_array	1

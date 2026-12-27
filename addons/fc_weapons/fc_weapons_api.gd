@@ -207,7 +207,9 @@ extends RefCounted
 # 103: `assets/` textures are Medium; High is the `fc-weapon-textures-high` pack. Needs gs-fx level 26 to fetch it.
 # 105: attachment mounts canted, barrel, stock, grip and ammo (AwAttachmentSockets "bare" rows), a part for each, ammunition
 #     types as mount "ammo", AwAttachmentPack.class_tags and art_path, ROWS "zooms". Needs gs-weapon level 101.
-const LEVEL := 105
+# 106: a watched shot is drawn whole in gs-sim (GSSimShotCrowd, through AwFxPool.crowd_shot) where it can be: such effects
+#     are in AwShotFx's counts, not in its lists; AwShotFx.tracer_ends() and `carrier`. Additive.
+const LEVEL := 106
 const OLDEST := 56
 
 ## Oldest addons this pack runs on: gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (older than GS_SIM_MIN keeps the spread tick in GDScript).

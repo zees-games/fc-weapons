@@ -9,6 +9,7 @@ extends Node
 const ChargeFx := preload("aw_charge_fx.gd")
 const MarkCrowd := preload("aw_mark_crowd.gd")
 const BarrelSmoke := preload("aw_barrel_smoke.gd")
+const ShotCrowd := preload("aw_shot_crowd.gd")
 
 ## Quads a parked [AwShotFx] holds: a flash, its petals, a tracer and an impact or two.
 @export_range(6, 32) var shot_meshes: int = 12
@@ -61,6 +62,7 @@ var _shared_mesh_pool: AwSharedMeshPool = null
 var _shared_light_pool: GSFxLightPool = null
 var _mark_crowd: MarkCrowd = null
 var _barrel_smoke: BarrelSmoke = null
+var _shot_crowd: ShotCrowd = null
 
 
 func _enter_tree() -> void:
@@ -157,6 +159,46 @@ static func _smoke_node(host: Node) -> BarrelSmoke:
 	return out
 
 
+## Draws a watched shot of [param fx] in the pool's one GSSimShotCrowd. False leaves it to the shooter: a script extending
+## AwShotFx (it may draw its own way), effects of its own kept in script, no shared pool, or a follow without its gun.
+# native-twin: GSSimShotCrowd.shot
+static func crowd_shot(fx: AwShotFx, muzzle: Transform3D, direction: Vector3, weapon_class: StringName, id: StringName, follow: Callable) -> bool:
+	var rides := follow.is_valid()
+	if fx.first_person or not AwShotFx.native_effects or fx.get_script() != AwShotFx or (rides and not is_instance_valid(fx.carrier)):
+		return false
+	if fx._meshes == null:
+		fx._bind_pools()
+	if not fx._pools_shared:
+		return false
+	var crowd := shot_crowd(fx)
+	if crowd == null:
+		return false
+	fx._shot_crowd = crowd
+	fx._barrel_smoke(muzzle, id, false, follow)
+	crowd.fire(fx, muzzle, direction, weapon_class, id, fx.carrier if rides else null, follow.call() if rides else muzzle)  # perf-lint: allow dynamic_call the gun's muzzle, once per shot
+	return true
+
+
+## The node drawing the shots of watched shooters in [param fx]'s viewport, or null, as [method mark_crowd]. Built on the first ask.
+# hot-script: a look-up, the node made on the first shot
+static func shot_crowd(fx: AwShotFx) -> ShotCrowd:
+	var pool := current()
+	if pool == null or not pool.can_process() or fx.get_viewport() != pool.get_viewport():  # perf-lint: allow singleton_lookup once per watched shot
+		return null
+	pool._build_shot_crowd(fx)
+	return pool._shot_crowd
+
+
+## Makes the shot crowd once, with [member shared_meshes] quads over its looks and [member shared_lights] lights ready.
+func _build_shot_crowd(fx: AwShotFx) -> void:
+	if _shot_crowd != null or not ClassDB.class_exists(&"GSSimShotCrowd"):
+		return
+	_shot_crowd = ShotCrowd.new()
+	_shot_crowd.name = "ShotCrowd"
+	add_child(_shot_crowd)
+	_shot_crowd.dress(fx, shared_trim_secs, ceili(shared_meshes / float(ShotCrowd.LOOKS)), shared_lights)
+
+
 func _shared_fx_pools(fx: AwShotFx) -> Array:
 	if _shared_mesh_pool == null or not is_instance_valid(_shared_mesh_pool):
 		_shared_mesh_pool = AwSharedMeshPool.new()
@@ -173,6 +215,7 @@ func _shared_fx_pools(fx: AwShotFx) -> Array:
 		if shared_shells > 0:
 			_shared_mesh_pool.prewarm(fx._shell_mesh_unit(), fx._brass_mat(), shared_shells)
 			_shared_mesh_pool.prewarm(fx._shell_mesh_unit(), fx._hull_mat(), 1)
+		_build_shot_crowd(fx)
 	return [_shared_light_pool, _shared_mesh_pool]
 
 

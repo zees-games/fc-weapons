@@ -63,6 +63,7 @@ func run() -> void:
 		foot > 2 and belly > foot and tip < foot)
 	suite._end()
 	_crowd()
+	_shots()
 
 
 ## A shooter that joins the pool's mark crowd sleeps, and its marks look as they do on one that steps its own.
@@ -111,6 +112,92 @@ func _crowd() -> void:
 	for shots in pair:
 		shots.queue_free()
 	suite._end()
+
+
+## Watched shots drawn whole in the library: the same effects, tracers and marks as the script's own way, and nothing left.
+func _shots() -> void:
+	suite._begin("a watched shot drawn in the library matches the script's")
+	var there := ClassDB.class_exists(&"GSSimShotCrowd")
+	var pool := AwFxPool.new()
+	suite.add_child(pool)
+	var camera := Camera3D.new()
+	suite.add_child(camera)
+	camera.global_position = Vector3(6.0, 52.0, 4.0)
+	camera.make_current()
+	var gun := Node3D.new()
+	suite.add_child(gun)
+	var own := OwnWay.new()
+	var crowd := AwShotFx.new()
+	var pair: Array[AwShotFx] = [own, crowd]
+	var hit := {"position": Vector3(0.0, 51.0, -9.0), "normal": Vector3.BACK, "collider": null, "shape": -1}
+	var muzzle := Transform3D(Basis.IDENTITY, Vector3(0.0, 51.0, -0.6))
+	var differ := ""
+	for shots in pair:
+		shots.sounds = false
+		shots.binbun_flash = false  # the drawn flash, petals and light, not the pack's
+		suite.add_child(shots)
+	for case: StringName in [&"miss", &"body", &"carried"]:
+		for shots in pair:
+			shots.body_trace = (func(_eye: Vector3, _dir: Vector3, _reach: float) -> Dictionary: return hit) if case == &"body" else Callable()
+			shots.carrier = gun if case == &"carried" else null
+			var follow := (func() -> Transform3D: return muzzle) if case == &"carried" else Callable()
+			GSFxLightBudget.reset()  # one process-wide cap: a slot the last shot still holds would refuse this one's light
+			shots.play_remote(AwWeaponNet.KIND_SHOT, muzzle, Vector3.FORWARD, &"rifle", 0.0, follow)
+		for kind: StringName in [&"tracer", &"petal", &"flash", &"spark", &"puff", &"hit", &"mist"]:
+			if own.count_of(kind) != crowd.count_of(kind) and differ.is_empty():
+				differ = "%s: %d and %d of %s" % [case, own.count_of(kind), crowd.count_of(kind), kind]
+		# The script keeps a drawn flash's light on the flash's own row, the library on one of its own.
+		if differ.is_empty() and own._lights_live() != (crowd.count_of(&"flashlight") if there else crowd._lights_live()):
+			differ = "%s: %d and %d lights" % [case, own._lights_live(), crowd.count_of(&"flashlight")]
+		var ours := own.tracer_ends()
+		var theirs := crowd.tracer_ends()
+		if differ.is_empty() and (ours.size() != 2 or theirs.size() != 2 or not ours[0].is_equal_approx(theirs[0]) or not ours[1].is_equal_approx(theirs[1])):
+			differ = "%s: tracer %s and %s" % [case, ours, theirs]
+		if case == &"carried" and there:
+			_rides(pool, gun)
+		for shots in pair:
+			shots.advance(5.0)
+		if differ.is_empty() and own.live_count() + crowd.live_count() > 0:
+			differ = "%s: %d and %d left" % [case, own.live_count(), crowd.live_count()]
+	suite._check("the same effects and tracer for a miss, a body and a carried gun (%s)" % differ, differ.is_empty())
+	suite._check("the library drew one of them exactly when it has the class (%s), a script extending it never" % there,
+		own._shot_crowd == null and (crowd._shot_crowd != null) == there and (there or OS.has_environment("CI")))
+	crowd.carrier = null
+	crowd.play_remote(AwWeaponNet.KIND_SHOT, muzzle, Vector3.FORWARD, &"rifle")
+	var before := crowd.live_count()
+	crowd.free()
+	if there:
+		suite._check("a freed shooter takes its effects along (%d before)" % before, before > 0 and _shown(pool) == 0)
+	own.free()
+	pool.free()
+	camera.queue_free()
+	gun.queue_free()
+	suite._end()
+
+
+## The flash of a shot that rides a gun moves with it.
+func _rides(pool: AwFxPool, gun: Node3D) -> void:
+	var before := _flash_at(pool)
+	gun.position += Vector3(0.0, 0.5, 0.0)
+	pool._shot_crowd._place()
+	var moved := _flash_at(pool) - before
+	suite._check("the flash rides its gun (%s)" % moved, moved.is_equal_approx(Vector3(0.0, 0.5, 0.0)))
+	gun.position = Vector3.ZERO
+
+
+func _flash_at(pool: AwFxPool) -> Vector3:
+	for node: Node in pool._shot_crowd.get_children():
+		var quad := node as MeshInstance3D
+		if quad != null and quad.visible and quad.material_override == AwShotFx._flash_mat(false):
+			return quad.global_position
+	return Vector3.INF
+
+
+func _shown(pool: AwFxPool) -> int:
+	var shown := 0
+	for node: Node in pool._shot_crowd.get_children():
+		shown += 1 if (node as Node3D).visible else 0
+	return shown
 
 
 class OwnWay extends AwShotFx:

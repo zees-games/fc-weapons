@@ -102,6 +102,8 @@ var _pack_flashes: Dictionary = {}
 
 ## The last [method _pack_flash] put a flash on screen (and its light), so the core is drawn without a second light.
 var _pack_drew := false
+## Set while a [AwFxPool] shot crowd fires the pack flash: it lights the shot itself.
+var _crowd_lit := false
 
 ## The pack flash node the last [method _pack_flash] drew, so a first-person flash can follow the muzzle.
 var _pack_node: Node3D = null
@@ -350,6 +352,8 @@ func _pack_flash_light(muzzle: Transform3D, size: float, weapon_class: StringNam
 	for child in flash.get_children():
 		if child.get("light_enable") == true:
 			child.set("light_enable", false)
+	if _crowd_lit:
+		return
 	var profile: Dictionary = FLASH.get(weapon_class, FLASH[AwWeaponSound.RIFLE])
 	var light := _flash_light(muzzle, size * float(profile["size"]) * flash_scale, profile, self)
 	if light != null:

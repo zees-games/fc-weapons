@@ -695,10 +695,17 @@ func _fx_pool() -> void:
 	other.play_remote(AwWeaponNet.KIND_SHOT, Transform3D.IDENTITY, Vector3.FORWARD, &"rifle")
 	var shared_meshes_node: GSFxMeshPool = pool.get_node("SharedMeshes")
 	var idle_after := shared_meshes_node.idle()
-	_check("its effects are on the shared quads", other.live_count() > 0 and idle_after < shared_built)
+	# With the library the shot is drawn on the crowd's quads, without it on the shared pool's.
+	var crowd := pool._shot_crowd
+	var drawn: Array[Node3D] = []
+	if crowd != null:
+		drawn = crowd.nodes(other)
+	var on_crowd := not drawn.is_empty() and drawn.all(func(node: Node3D) -> bool: return node.visible and node.get_parent() == crowd)
+	_check("its effects are on the shared quads", other.live_count() > 0 and (on_crowd if crowd != null else idle_after < shared_built))
 	hand.remove_child(other)
 	other.free()
-	_check("a freed shooter gives its quads back", shared_meshes_node.idle() > idle_after)
+	_check("a freed shooter gives its quads back", drawn.all(func(node: Node3D) -> bool: return not node.visible) if crowd != null
+		else shared_meshes_node.idle() > idle_after)
 	_check("it ticks again once in a hand", fx.can_process())
 	var ball := AwFxPool.take_charge_fx()
 	hand.add_child(ball)
