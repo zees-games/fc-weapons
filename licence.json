@@ -154,6 +154,13 @@
         "title": "Benelli M4 (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/rfb.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "Bearworx3D",
+        "url": "https://sketchfab.com/3d-models/keltec-rfb-nightforce-atarc-1-8x24-3e52b5d704e34a739b8f092a75cf7d9d",
+        "title": "KelTec RFB (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_rifles.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/pump_shotgun.glb"],
         "licence": "CC-BY-4.0",
         "author": "8sianDude",

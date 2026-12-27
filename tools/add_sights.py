@@ -40,11 +40,11 @@ def rail_irons(rail, rz, fz):
     """A ghost ring and an eared post on a flat top rail at y `rail`, for models with no iron sights. Line = rail + 0.032."""
     line = rail + 0.032
     return (line, rz, fz, [
-        ('rear_base', taper((-0.0090, 0.0090, rz - 0.015, rz + 0.012, rail - 0.0030), (-0.0055, 0.0055, rz - 0.004, rz + 0.004, line - 0.0100))),
+        ('rear_base', taper((-0.0082, 0.0082, rz - 0.015, rz + 0.012, rail - 0.0030), (-0.0055, 0.0055, rz - 0.004, rz + 0.004, line - 0.0100))),
         ('rear_ring', ring(line, rz, 0.0115, 0.0060, 0.004)),
-        ('front_base', taper((-0.0095, 0.0095, fz - 0.012, fz + 0.015, rail - 0.0030), (-0.0085, 0.0085, fz - 0.004, fz + 0.004, rail + 0.0110))),
-        ('front_ear-1', box(-0.0085, -0.0060, rail + 0.0105, line + 0.0050, fz - 0.003, fz + 0.003)),
-        ('front_ear1', box(0.0060, 0.0085, rail + 0.0105, line + 0.0050, fz - 0.003, fz + 0.003)),
+        ('front_base', taper((-0.0082, 0.0082, fz - 0.012, fz + 0.015, rail - 0.0030), (-0.0080, 0.0080, fz - 0.004, fz + 0.004, rail + 0.0110))),
+        ('front_ear-1', box(-0.0080, -0.0055, rail + 0.0105, line + 0.0050, fz - 0.003, fz + 0.003)),
+        ('front_ear1', box(0.0055, 0.0080, rail + 0.0105, line + 0.0050, fz - 0.003, fz + 0.003)),
         ('front_post', taper((-0.0014, 0.0014, fz - 0.002, fz + 0.002, rail + 0.0105), (-0.0009, 0.0009, fz - 0.001, fz + 0.002, line)))])
 
 
@@ -120,6 +120,7 @@ SPECS = {
     # HK416 A5: its own flip-up pair (rear aperture and front post tip both 0.1332): marks only.
     # AUG A3 and RFB: flat top rails, their scopes dropped.
     'aug_a3': rail_irons(0.0967, 0.040, -0.170),
+    'rfb': rail_irons(0.1012, -0.010, -0.200),
     'hk416a5': (0.1332, 0.0095, -0.445, []),
     'm4a1': (0.1317, 0.002, -0.3686, [
         ('front_post', taper((-0.0009, 0.0009, -0.3694, -0.3678, 0.1190), (-0.0008, 0.0008, -0.3693, -0.3678, 0.1317)))]),
