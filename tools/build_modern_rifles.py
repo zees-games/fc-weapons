@@ -66,6 +66,14 @@ RECIPES = {
                'pbr': {r'^h-235_polymer': (0.0, 0.55), r'^h-267_polymer': (0.0, 0.55), r'^h-267(\.\d+)?$': (0.45, 0.42),
                        r'^h-190': (0.7, 0.4), r'^polymer': (0.0, 0.55), r'^resin': (0.0, 0.6), r'^stell': (0.9, 0.35)},
                'col': {r'^h-2(35|67)': FDE, r'^(h-190|polymer|resin)': GUN_BLACK, r'^stell': STEEL}},
+    # XM7: coyote cerakote upper and handguard, brown polymer lower furniture, black barrel parts. Loose rounds, sight and can go
+    'm7': {'length': 0.87, 'muzzle': '+X', 'trigger': r'^Object_25$', 'gain': 1.0, 'pitch': 0.0,
+           'drop': (r'^Object_(4|5|6|13|14|15|58|59|60|61|63|64)$',),
+           'parts': {'magazine': (r'^Object_(8|9|10|11)$',), 'trigger': (r'^Object_25$',), 'bolt': (r'^Object_17$',)},
+           'pbr': {r'^cerakote': (0.45, 0.45), r'^coyote_tan': (0.45, 0.45), r'^coyote_brown': (0.0, 0.55),
+                   r'^anodised': (0.75, 0.42), r'^resin': (0.0, 0.6), r'^nylon': (0.0, 0.65)},
+           'col': {r'^(cerakote|coyote_tan)': (0.262, 0.172, 0.088), r'^coyote_brown': (0.165, 0.100, 0.048), r'^aluminium': (0.10, 0.10, 0.105),
+                   r'^(anodised|resin)': GUN_BLACK}},
 }
 
 

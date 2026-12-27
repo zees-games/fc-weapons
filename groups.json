@@ -38,6 +38,10 @@
   "_imported/carbine_*.jpg-*"
  ],
  "weapon-rifle": [
+  "addons/fc_weapons/assets/models/m7.*",
+  "addons/fc_weapons/assets/models/m7_*",
+  "_imported/m7.glb-*",
+  "_imported/m7_*.jpg-*",
   "addons/fc_weapons/assets/models/ak12.*",
   "addons/fc_weapons/assets/models/ak12_*",
   "_imported/ak12.glb-*",
