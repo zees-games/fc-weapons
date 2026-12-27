@@ -107,7 +107,7 @@ func run_follow() -> void:
 	store.pick(4)
 	store.pick(3)
 	_host._check("only Very High and Ultra download, each its own pack %s" % [client.asked],
-			quiet and client.asked == ["fc-weapon-textures-very-high", "fc-weapon-textures-ultra"])
+			quiet and client.asked == ["gamemann/fc-weapon-textures-very-high", "gamemann/fc-weapon-textures-ultra"])
 	for model: Node in models:
 		model.free()
 	tiers.call(&"reset")

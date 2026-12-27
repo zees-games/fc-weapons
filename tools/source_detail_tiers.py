@@ -135,7 +135,14 @@ def write_tier(image, out_root, tier, shipped, rel):
             settings = handle.read()
         res_path = re.search(r'^source_file="([^"]+)"', settings, re.M).group(1)
         with open(target + ".import", "w") as handle:
-            handle.write(import_text(settings, res_path, "res://" + rel))
+            handle.write(lossy(import_text(settings, res_path, "res://" + rel)))
+
+
+def lossy(settings):
+    """VRAM compression stores the pixels once per platform format and made these packs 3 GB; lossy (WebP) is a
+    fifteenth of that to download, at the price of uncompressed GPU memory while the tier is on."""
+    settings = re.sub(r"^compress/mode=.*$", "compress/mode=1", settings, flags=re.M)
+    return re.sub(r"^compress/lossy_quality=.*$", "compress/lossy_quality=0.9", settings, flags=re.M)
 
 
 def main(argv):

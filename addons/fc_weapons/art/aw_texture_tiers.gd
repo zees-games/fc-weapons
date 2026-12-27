@@ -8,8 +8,8 @@ const MODULE := "res://addons/gs_fx/runtime/gs_fx_texture_tiers.gd"
 ## The downloadable tiers, both weapon addons in one pack each: what tools/source_detail_tiers.py writes.
 ## A tier not published yet fails quietly and High stays on screen.
 const PACKS: Dictionary[String, Array] = {
-	"very_high": [{"id": "fc-weapon-textures-very-high", "version": "1.0.0"}],
-	"ultra": [{"id": "fc-weapon-textures-ultra", "version": "1.0.0"}],
+	"very_high": [{"id": "gamemann/fc-weapon-textures-very-high", "version": "1.0.0"}],
+	"ultra": [{"id": "gamemann/fc-weapon-textures-ultra", "version": "1.0.0"}],
 }
 
 static var _module: Script = null

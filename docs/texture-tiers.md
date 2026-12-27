@@ -7,8 +7,8 @@
 | Low | `tiers/low/` | every map over 512 px, at 512 | `tools/texture_tiers.py <addon> low` |
 | Medium (web default) | `tiers/medium/` | every map over 1024 px, at 1024 | `tools/texture_tiers.py <addon> medium` |
 | High | `assets/` | the shipped textures | |
-| Very High | pack `fc-weapon-textures-very-high` | colour and normal maps with a larger original, up to 4096 | `tools/source_detail_tiers.py` |
-| Ultra | pack `fc-weapon-textures-ultra` | every map with a larger original, up to 4096 | `tools/source_detail_tiers.py` |
+| Very High | pack `gamemann/fc-weapon-textures-very-high` | colour and normal maps with a larger original, up to 4096 | `tools/source_detail_tiers.py` |
+| Ultra | pack `gamemann/fc-weapon-textures-ultra` | every map with a larger original, up to 4096 | `tools/source_detail_tiers.py` |
 
 Both packs hold both weapon addons (`fc_weapons/` and `fc_weapons_ww2/` folders). Only the selected tier is
 downloaded. A map with no larger original has no file and stays on High; nothing is upscaled from the shipped file.
@@ -26,14 +26,18 @@ every finishing pass redone together, and new shipped maps at every tier.
 
 Sources go in one folder per weapon id. Credits and licences are in `CREDITS.md`.
 
-## Publish order
+## Publishing
 
-Nothing is published yet; until it is, Very High and Ultra quietly stay on High.
+`gamemann/fc-weapon-textures-very-high` 1.0.0 (173 MiB) and `gamemann/fc-weapon-textures-ultra` 1.0.0 (237 MiB) are
+on the prod CDN. The game asks for the id with the `gamemann/` owner prefix.
 
 1. Build both addons into one out folder. Each `<out>/<tier>/` is a pack source project.
-2. Publish each with gs-cloud's `tools/publish_pack.sh --source <out>/<tier> --id fc-weapon-textures-<tier> --version 1.0.0`
-   (`--dry-run` first; `--member-of` the fc-weapons asset so it gets no Workshop page of its own).
-3. A new build of a pack needs a new version and the same version in `PACKS` in `art/aw_texture_tiers.gd`.
+2. Publish each with gs-cloud's `tools/publish_pack.sh --source <out>/<tier> --id fc-weapon-textures-<tier> --version <new>`
+   (`--dry-run` first; `--member-of 115`, the fc-weapons asset, so it gets no Workshop page of its own).
+3. Set the new version in `PACKS` in `art/aw_texture_tiers.gd`.
+
+The packs import lossy (`compress/mode=1`, quality 0.9) to keep the download small. The GPU then holds them
+uncompressed, about 89 MB for one 4096 map with mipmaps, while Very High or Ultra is selected.
 
 ## Slimming the base web download (not done)
 
