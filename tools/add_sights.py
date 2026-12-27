@@ -36,13 +36,13 @@ def notch(cz, y0, line, half_gap, half_w, depth):
             ('rear_notch1', box(half_gap, half_w, y0, line, cz - depth / 2, cz + depth / 2))]
 
 
-def rail_irons(rail, rz, fz):
+def rail_irons(rail, rz, fz, sink=0.003):
     """A ghost ring and an eared post on a flat top rail at y `rail`, for models with no iron sights. Line = rail + 0.032."""
     line = rail + 0.032
     return (line, rz, fz, [
-        ('rear_base', taper((-0.0082, 0.0082, rz - 0.015, rz + 0.012, rail - 0.0030), (-0.0055, 0.0055, rz - 0.004, rz + 0.004, line - 0.0100))),
+        ('rear_base', taper((-0.0082, 0.0082, rz - 0.015, rz + 0.012, rail - sink), (-0.0055, 0.0055, rz - 0.004, rz + 0.004, line - 0.0100))),
         ('rear_ring', ring(line, rz, 0.0115, 0.0060, 0.004)),
-        ('front_base', taper((-0.0082, 0.0082, fz - 0.012, fz + 0.015, rail - 0.0030), (-0.0080, 0.0080, fz - 0.004, fz + 0.004, rail + 0.0110))),
+        ('front_base', taper((-0.0082, 0.0082, fz - 0.012, fz + 0.015, rail - sink), (-0.0080, 0.0080, fz - 0.004, fz + 0.004, rail + 0.0110))),
         ('front_ear-1', box(-0.0080, -0.0055, rail + 0.0105, line + 0.0050, fz - 0.003, fz + 0.003)),
         ('front_ear1', box(0.0055, 0.0080, rail + 0.0105, line + 0.0050, fz - 0.003, fz + 0.003)),
         ('front_post', taper((-0.0014, 0.0014, fz - 0.002, fz + 0.002, rail + 0.0105), (-0.0009, 0.0009, fz - 0.001, fz + 0.002, line)))])
@@ -121,6 +121,7 @@ SPECS = {
     # AUG A3 and RFB: flat top rails, their scopes dropped.
     # VSS: its own leaf (notch 0.0755 at z -0.30) and front post (0.0767 at z -0.557): marks only.
     'vss': (0.0770, -0.300, -0.557, []),
+    'g28': rail_irons(0.1122, 0.000, -0.560, sink=0.0115),  # deep rail slots
     'aug_a3': rail_irons(0.0967, 0.040, -0.170),
     'rfb': rail_irons(0.1012, -0.010, -0.200),
     'hk416a5': (0.1332, 0.0095, -0.445, []),

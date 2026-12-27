@@ -189,6 +189,13 @@
         "title": "KOMRAD 12 SAIGA 12 (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/g28.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "trolosqlfod",
+        "url": "https://sketchfab.com/3d-models/hk-g28-sniper-rifle-997840668e1e4c1384c7220563323085",
+        "title": "HK G28 (Sketchfab, CC-BY-4.0; split, rescaled and re-oriented by tools/build_modern_rifles.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/pump_shotgun.glb"],
         "licence": "CC-BY-4.0",
         "author": "8sianDude",

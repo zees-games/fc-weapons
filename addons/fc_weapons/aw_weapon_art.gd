@@ -69,6 +69,7 @@ const CREDITS: Array[Dictionary] = [
 	{"id": "haoliu95-m17", "model": "m17", "author": "haoliu95", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/p320-xcarry-pro-8232818a45964df5a2bad1c8f145beff"},
 	{"id": "armsmuseum-vss", "model": "vss", "author": "ArmsMuseum", "licence": "CC0-1.0", "url": "https://sketchfab.com/3d-models/special-sniper-rifle-vss-vintorez-4d5d8c1b7b79429abfa4816f18330089"},
 	{"id": "dsamuta-saiga12k", "model": "saiga12k", "author": "dsamuta", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/komrad-12-saiga-12-2bd3f94f5ba34188a7dfb02fe45445c1"},
+	{"id": "trolosqlfod-g28", "model": "g28", "author": "trolosqlfod", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/hk-g28-sniper-rifle-997840668e1e4c1384c7220563323085"},
 
 	{"id": "ambientcg-metal", "model": "surface detail on every gun (Metal038, Metal027)", "author": "ambientCG", "licence": "CC0-1.0", "url": "https://ambientcg.com/view?id=Metal038"},
 	{"id": "polyhaven-guns", "model": "pistol, sniper (service_pistol, bolt_action_rifle_7_62; 2K PBR)", "author": "Mateusz Sadek (Poly Haven)", "licence": "CC0-1.0", "url": "https://polyhaven.com/a/service_pistol"},
