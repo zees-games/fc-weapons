@@ -202,6 +202,7 @@ SPECS = {
         ('front_bead', taper((-0.0035, 0.0035, -0.6270, -0.6205, 0.0848), (-0.0032, 0.0032, -0.6270, -0.6205, 0.0880)))]),
     # Glock 18C (own model): its own notch and post, marks only.
     'glock18c': (0.0625, 0.038, -0.128, []),
+    'm2010': rail_irons(0.0735, 0.010, -0.485, sink=0.009),
 }
 
 # A model whose own sights stand beside its centre plane: the x its line, its samples and its marks take.
