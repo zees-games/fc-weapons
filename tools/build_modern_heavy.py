@@ -137,12 +137,13 @@ RECIPES = {
 		([(-163, 6), (-176, 4), (-174, -55), (-163, -51)], 6.5),
 	], 'finish': [('polymer', (-0.05, -0.4, -0.2), (0.05, -0.05, 0.08))],
 	'unmirror': ((0.281, 0.057), (0.364, 0.079))},  # the handguard logo, mirrored on the left in the source
-	# The source lies along -Y with two spare magazines and loose rounds beside it (dropped). `paint` turns the black slide
-	# and frame into the M17's coyote coating; the controls, barrel and magazine stay black.
-	'm17': {'length': 0.203, 'muzzle': '-Y', 'grip': (0.0, 1.1, 0.55), 'parts': {
-		'drop': ['magazine_sig', 'mag_empty.001', 'bullets', 'bullet_chamber'], 'magazine': ['mag_empty_'],
-		'slide': ['slide_low'], 'trigger': ['trigger'],
-	}, 'paint': (['slide_low', 'frame'], (0.53, 0.42, 0.29), 0.2)},
+	# SIG M17 by paxantriu (CC-BY-4.0), 4096 maps. The file holds a second, suppressed gun with its light and optic (dropped).
+	# It lies turned 35 degrees about Z (`yaw`). The source has no magazine body inside the grip, so one is added.
+	'm17': {'length': 0.203, 'yaw': -35.0, 'muzzle': '+X', 'grip': (-0.138, 0.0872, 0.074), 'parts': {
+		'drop': ['_%02d_black' % i for i in range(22)] + ['_%02d_kits' % i for i in range(22)] + ['Object002'],
+		'magazine': ['_01_main'], 'trigger': ['_12_main'],
+		'slide': ['_05_main', '_07_main', '_15_main', '_16_main', '_17_main', '_18_main'],
+	}, 'blocks': [('magazine', (-0.187, 0.081, -0.008), (-0.163, 0.093, 0.075), 0.22)]},
 	# FN Five-seveN by simon_fischer (CC-BY-4.0). Muzzle +X, 208 mm. The source has no magazine body inside the grip, so one
 	# is added under the floorplate (`blocks`: node, lo, hi, x lean per unit of height) to be seen when it drops.
 	'five_seven': {'length': 0.208, 'muzzle': '+X', 'grip': (-24.0, 2.09, 50.0), 'boxes': [
@@ -201,7 +202,7 @@ meshes = [o for o in bpy.context.scene.objects if o.type == 'MESH']
 # The hierarchy and any skin baked into plain meshes in source space.
 for o in meshes:
 	me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
-	world = o.matrix_world.copy()
+	world = Matrix.Rotation(math.radians(R.get('yaw', 0.0)), 4, 'Z') @ o.matrix_world
 	o.modifiers.clear()
 	o.data = me
 	o.parent = None
