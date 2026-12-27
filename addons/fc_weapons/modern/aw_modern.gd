@@ -67,6 +67,8 @@ static func resolve(id: StringName) -> StringName:
 static func with_stand_ins(table: Dictionary) -> Dictionary:
 	var out := table.duplicate()
 	for id: StringName in rows():
+		if table.has(id):
+			continue  # The gun has its own art row: it wins over the stand's.
 		var row: Dictionary = rows()[id]
 		var art: Dictionary = table[row["stand"]]
 		# A self-loading gun on a hand-worked stand-in must not work a bolt or pump after each shot.

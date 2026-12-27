@@ -2,7 +2,7 @@
 
 The 47 guns in `addons/fc_weapons/modern/`, one data file per class. Figures below are the real weapon's; the game's figures are in the data files. "About" marks a figure the source does not state exactly.
 
-Placeholders: each row's `stand` is the gun whose model, art, sounds and download group it borrows. Flip that field when the gun gets its own.
+Placeholders: each row's `stand` is the gun whose model, art, sounds and download group it borrows. When a gun gets its own model, add a row under its id to `AwWeaponArt._OWN`: that row wins over the stand's art. Change `stand` to borrow another gun's sounds and download group.
 
 `mp5a5` keeps `stand: smg` on purpose: it draws the `smg` files by reference, so it takes the MP5 A2 model when that swap lands, with no copy and no second download.
 

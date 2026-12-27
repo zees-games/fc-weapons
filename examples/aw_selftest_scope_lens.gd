@@ -164,7 +164,7 @@ func _run_optics() -> void:
 	for id: StringName in AwAttachmentPack.ROWS:
 		if (AwAttachmentPack.ROWS[id] as Dictionary).get("aim", &"") != &"glass":
 			continue
-		var model := (load(AwAttachmentPack.MODEL_DIR + String(id) + ".tscn") as PackedScene).instantiate() as Node3D
+		var model := (load(AwAttachmentPack.art_path(id)) as PackedScene).instantiate() as Node3D
 		suite.add_child(model)
 		var blocked := blocked_rays(model)
 		seen += 1
