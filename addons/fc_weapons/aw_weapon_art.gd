@@ -52,6 +52,7 @@ const CREDITS: Array[Dictionary] = [
 	{"id": "naudaff3d-aa12", "model": "drum_shotgun", "author": "Naudaff3D", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/aa-12-redesign-c68a127798084ca7b302d6066bc23a25"},
 	{"id": "manny-ruiz-plasma", "model": "plasma_rifle", "author": "Manny Ruiz", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/plasma-rifle-bf439e8a1f8e41888d7e94592c352807"},
 	{"id": "paolinorenzo-rpg7", "model": "rocket_launcher", "author": "paolinorenzo", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/rpg-7-6c8683f0dbc04d75b610a2e656e639a8"},
+	{"id": "artdmitriyk-m249", "model": "m249", "author": "ArtDmitriyK", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/m249-b1e60faa37de4461822103fe38e5c9ce"},
 
 	{"id": "ambientcg-metal", "model": "surface detail on every gun (Metal038, Metal027)", "author": "ambientCG", "licence": "CC0-1.0", "url": "https://ambientcg.com/view?id=Metal038"},
 	{"id": "polyhaven-guns", "model": "pistol, sniper (service_pistol, bolt_action_rifle_7_62; 2K PBR)", "author": "Mateusz Sadek (Poly Haven)", "licence": "CC0-1.0", "url": "https://polyhaven.com/a/service_pistol"},

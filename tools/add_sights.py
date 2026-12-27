@@ -97,6 +97,10 @@ SPECS = {
         ('rear_knob_pin', box(0.0090, 0.0105, 0.1755, 0.1805, -0.1540, -0.1490))]),
     # Own hooded rear aperture (centre 0.32 at z 0.364) and own front post between guard ears (tip 0.316 at z -0.400), both
     # widened by seat_loose_parts.sh so the peep needs no cut: a brass tip takes the post up to the line.
+    # Own rear leaf (top 0.1728 at z 0.085) and own hooded front sight (hood top 0.1713 at z -0.578): the leaf is solid, so
+    # the line runs just over both, a notch on the leaf and a blade on the hood.
+    'm249': (0.1765, 0.0885, -0.578, notch(0.089, 0.1690, 0.1765, 0.0016, 0.0042, 0.003) + [
+        ('front_bead', taper((-0.0012, 0.0012, -0.5795, -0.5765, 0.1700), (-0.0010, 0.0010, -0.5790, -0.5770, 0.1765)))]),
     'quad_rocket_launcher': (0.3200, 0.364, -0.400, [
         ('front_bead', taper((-0.0038, 0.0038, -0.4030, -0.3970, 0.3140), (-0.0036, 0.0036, -0.4028, -0.3970, 0.3200)))]),
     # Own flip-up rear peep (centre 0.209 at z 0.008, hole bored to 11 mm by seat_loose_parts.sh). Its own front post (tip 0.178 at z -0.456) stands under the top rail

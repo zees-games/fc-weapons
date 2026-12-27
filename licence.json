@@ -91,6 +91,13 @@
         "title": "M60 (Sketchfab, CC BY 4.0; levelled and rescaled by tools/build_sf_rifles.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/m249.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "ArtDmitriyK",
+        "url": "https://sketchfab.com/3d-models/m249-b1e60faa37de4461822103fe38e5c9ce",
+        "title": "M249 (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/pump_shotgun.glb"],
         "licence": "CC-BY-4.0",
         "author": "8sianDude",
