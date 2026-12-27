@@ -434,9 +434,9 @@ def m26_mass(g):
 	g.loop('body', 'steel', -0.018, 0.012, 0.230)
 	# Bolt carrier with the side charging knob, reciprocating in the port.
 	g.cyl('bolt', 'steel_bare', 0.0105, -0.098, -0.020, y + 0.001, 0.010)
-	g.box('bolt', 'steel', (0.010, 0.012, 0.022), (-0.0235, y - 0.002, -0.030), bevel=0.002)
-	g.rod('bolt', 'steel', 0.0048, (-0.024, y - 0.002, -0.030), (-0.042, y - 0.002, -0.030))
-	g.put('bolt', lathe([(0, -0.008), (0.0080, -0.007), (0.0085, 0.007), (0, 0.008)], 'polymer_black', 24, 'z', teeth=12, depth=0.08).xf([('y', 90)], (-0.049, y - 0.002, -0.030)))
+	g.box('bolt', 'steel', (0.010, 0.012, 0.022), (0.0235, y - 0.002, -0.030), bevel=0.002)
+	g.rod('bolt', 'steel', 0.0048, (0.024, y - 0.002, -0.030), (0.042, y - 0.002, -0.030))
+	g.put('bolt', lathe([(0, -0.008), (0.0080, -0.007), (0.0085, 0.007), (0, 0.008)], 'polymer_black', 24, 'z', teeth=12, depth=0.08).xf([('y', 90)], (0.049, y - 0.002, -0.030)))
 	# Box magazine, five 12-gauge rounds.
 	g.ext('magazine', [(-0.122, 0.014), (-0.046, 0.014), (-0.056, -0.100), (-0.132, -0.100)], 0.030, 'polymer_black', bevel=0.004)
 	for side in (-1, 1):

@@ -102,6 +102,14 @@
   "_imported/burst_rifle_*.jpg-*"
  ],
  "weapon-shotgun": [
+  "addons/fc_weapons/assets/models/ksg.*",
+  "addons/fc_weapons/assets/models/ksg_*",
+  "_imported/ksg.glb-*",
+  "_imported/ksg_*.jpg-*",
+  "addons/fc_weapons/assets/models/m26_mass.*",
+  "addons/fc_weapons/assets/models/m26_mass_*",
+  "_imported/m26_mass.glb-*",
+  "_imported/m26_mass_*.jpg-*",
   "addons/fc_weapons/assets/models/pump_shotgun.*",
   "addons/fc_weapons/assets/models/pump_shotgun_*",
   "_imported/pump_shotgun.glb-*",
@@ -144,6 +152,14 @@
   "_imported/marksman_*.jpg-*"
  ],
  "weapon-lmg": [
+  "addons/fc_weapons/assets/models/m250.*",
+  "addons/fc_weapons/assets/models/m250_*",
+  "_imported/m250.glb-*",
+  "_imported/m250_*.jpg-*",
+  "addons/fc_weapons/assets/models/negev_ng7.*",
+  "addons/fc_weapons/assets/models/negev_ng7_*",
+  "_imported/negev_ng7.glb-*",
+  "_imported/negev_ng7_*.jpg-*",
   "addons/fc_weapons/assets/models/lmg.*",
   "addons/fc_weapons/assets/models/lmg_*",
   "_imported/lmg.glb-*",
@@ -158,6 +174,14 @@
   "_imported/pkp_*.jpg-*"
  ],
  "weapon-sniper": [
+  "addons/fc_weapons/assets/models/m2010.*",
+  "addons/fc_weapons/assets/models/m2010_*",
+  "_imported/m2010.glb-*",
+  "_imported/m2010_*.jpg-*",
+  "addons/fc_weapons/assets/models/axmc.*",
+  "addons/fc_weapons/assets/models/axmc_*",
+  "_imported/axmc.glb-*",
+  "_imported/axmc_*.jpg-*",
   "addons/fc_weapons/assets/models/sniper_ph.*",
   "addons/fc_weapons/assets/models/sniper_ph_*.*",
   "_imported/sniper_ph.glb-*",
@@ -178,6 +202,10 @@
   "_imported/minigun_*.jpg-*"
  ],
  "weapon-launcher": [
+  "addons/fc_weapons/assets/models/carl_gustaf.*",
+  "addons/fc_weapons/assets/models/carl_gustaf_*",
+  "_imported/carl_gustaf.glb-*",
+  "_imported/carl_gustaf_*.jpg-*",
   "addons/fc_weapons/assets/models/rocket_launcher.*",
   "addons/fc_weapons/assets/models/rocket_launcher_*",
   "_imported/rocket_launcher.glb-*",
