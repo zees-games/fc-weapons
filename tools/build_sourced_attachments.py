@@ -5,6 +5,7 @@ Origins follow the sockets: optics on their mount's underside, muzzle parts at t
 at their top, side parts on the rail face (+X out), a drum where the gun's magazine enters it."""
 import bpy, bmesh, sys, os, math, tempfile
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -166,7 +167,19 @@ def end_section(obs, rear=True, depth=0.008):
 
 def sight_glass(obs, name, axis_z, radius, inset=0.004):
     lo, hi = bounds(obs)
-    return discs(name + '_glass', glass_mat(), [(0, lo.y + inset, axis_z, radius), (0, hi.y - inset, axis_z, radius)])
+    ends = [(y, wall_radius(obs, y, axis_z, radius)) for y in (lo.y + inset, hi.y - inset)]
+    return discs(name + '_glass', glass_mat(), [(0, y, axis_z, r) for y, r in ends])
+
+
+def wall_radius(obs, y, axis_z, least):
+    """The radius at which a lens at [y] reaches the tube's wall (never under [least]), so it does not float."""
+    trees = [BVHTree.FromPolygons([o.matrix_world @ v.co for v in o.data.vertices], [list(f.vertices) for f in o.data.polygons]) for o in obs]
+    near = []
+    for k in range(64):
+        way = Vector((math.cos(k * math.tau / 64), 0.0, math.sin(k * math.tau / 64)))
+        hits = [t.ray_cast(Vector((0.0, y, axis_z)) + way * least, way, 0.03)[3] for t in trees]
+        near += [least + h for h in hits if h is not None]
+    return min(near) + 0.0005 if near else least
 
 
 def bore(obs, axis_z, radius):
@@ -258,15 +271,17 @@ def gl_m320(src):
     cut(obs, lambda c: c.z > 0.128 or (c.y > 0.062 and c.z > 0.04) or (c.y < -0.16 and c.z < 0.045) or c.y > 0.09)
     yaw(obs, 180)
     origin(obs, z='max')
+    move(obs, (0, 0.11, 0.007))  # rear of the launcher ahead of a magazine, not through it
     return obs
 
 
 def masterkey(src):
     obs = load(src, drop=('Shell_Shells',))
-    length_to(obs, 1, 0.45)
+    length_to(obs, 1, 0.38)
     lo, hi = bounds(obs)
     top = [c.y for c in verts(obs) if c.z > hi.z - 0.005]
     move(obs, (-(lo.x + hi.x) / 2, -(min(top) + max(top)) / 2, -hi.z))
+    move(obs, (0, -0.07 - bounds(obs)[0].y, 0.015))  # rear end 0.07 behind the mount
     return obs
 
 

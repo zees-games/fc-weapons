@@ -12,7 +12,7 @@ const ITEM_PREFIX := "att_"
 const TAG_OWN_PARTS := &"own_parts"
 
 ## id -> {name, mount, scale (def or tuning field -> multiplier), add, params, excludes, fits (tags; any), blocks,
-## aim, zoom, zooms, sway, stand_in, true_size}. `zoom` is the field-of-view multiplier at full aim (0.33 is a 3x sight), `zooms`
+## aim, zoom, zooms, sway, stand_in, true_size, overlap}. `zoom` is the field-of-view multiplier at full aim (0.33 is a 3x sight), `zooms`
 ## the steps a magnification toggle cycles; a sidearm takes no magnified optic. `stand_in` is the part drawn until
 ## `<id>.tscn` exists. Mount `ammo` is an ammunition type: numbers and params only, nothing drawn; none fitted is
 ## ball, 00 buck or HE. `true_size` draws a magazine part unscaled to the gun's well (a drum). Compatibility is by the weapon's class tags ([method class_tags]).
@@ -47,7 +47,7 @@ const ROWS := {
 	# No beam: it shows only through night vision, which this game does not have.
 	&"laser_ir": {"sway": 0.9, "name": "IR Laser", "mount": &"side", "scale": {"spread": 0.85, "spread_moving": 0.9}, "params": {"laser_ir": true}},
 	&"flashlight": {"name": "Flashlight", "mount": &"side", "params": {"flashlight": true}},
-	&"extended_mag": {"sway": 1.1, "name": "Extended Magazine", "mount": &"magazine", "scale": {"magazine": 1.5, "reload_ticks": 1.15}},
+	&"extended_mag": {"sway": 1.1, "name": "Extended Magazine", "mount": &"magazine", "scale": {"magazine": 1.5, "reload_ticks": 1.15}, "overlap": 0.018},
 	&"drum_mag": {"sway": 1.2, "name": "Drum Magazine", "mount": &"magazine", "scale": {"magazine": 2.4, "reload_ticks": 1.45, "weight": 1.12}, "excludes": [&"sidearm", &"sniper"], "true_size": true},
 	&"fast_mag": {"name": "Fast Magazine", "mount": &"magazine", "scale": {"reload_ticks": 0.75}},
 	&"stock_skeleton": {"name": "Skeleton Stock", "mount": &"stock", "sway": 1.12, "scale": {"weight": 0.92, "deploy_ticks": 0.85, "recoil_pitch": 1.1}, "excludes": [&"sidearm"], "stand_in": &"angled_grip"},
@@ -142,7 +142,7 @@ static func art_of(id: StringName) -> Dictionary:
 		return {}
 	var row: Dictionary = ROWS[id]
 	var out := {"path": path, "hides": [], "aim": row.get("aim", &""), "zoom": float(row.get("zoom", 0.0))}
-	for key: String in ["beam", "zooms", "true_size"]:
+	for key: String in ["beam", "zooms", "true_size", "overlap"]:
 		if row.has(key):
 			out[key] = row[key]
 	return out

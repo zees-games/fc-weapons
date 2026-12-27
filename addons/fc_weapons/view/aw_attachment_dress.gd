@@ -46,6 +46,8 @@ static func apply(weapon: Node3D, fitting: GSWeaponFitting, forward: Vector3, be
 		if part == null:
 			continue
 		socket.add_child(part)
+		# A sleeve reaches up the magazine it extends, so a socket a little under the floorplate leaves no gap.
+		part.position.y += float(entry.get("overlap", 0.0))
 		if mount == GSWeaponAttachment.MOUNT_OPTIC or mount == &"canted":
 			part.scale = Vector3.ONE * AwAttachmentSockets.optic_scale(weapon.scene_file_path, entry.get("aim", &"") == &"scoped")
 		elif mount == GSWeaponAttachment.MOUNT_MAGAZINE and not entry.get("true_size", false):
