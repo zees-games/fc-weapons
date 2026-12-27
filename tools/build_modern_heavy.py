@@ -19,18 +19,30 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 RECIPES = {
-	# M249 by ArtDmitriyK (CC-BY-4.0). One merged mesh, muzzle -Y, 1.217 units; 1.04 m real. The source has its charging handle
-	# on the left: mirrored. The scope and its mount are left out (optics are mounts). `cover` is the feed cover with its rail,
-	# `magazine` the belt box, `bolt` the charging handle, `bipod` the legs (the carry folds them while sprinting).
-	'm249': {'length': 1.04, 'muzzle': '-Y', 'grip': (0.0, 0.215, 0.03), 'mirror': True, 'boxes': [
-		('drop', (-0.031, 0.05, 0.2), (0.031, 0.25, 0.31)),
-		('drop', (-0.031, 0.05, 0.235), (0.031, 0.33, 0.31)),
-		('magazine', (-0.07, -0.01, -0.045), (0.07, 0.09, 0.078)),
-		('trigger', (-0.0065, 0.12, -0.004), (0.0065, 0.18, 0.043)),
-		('bolt', (0.015, 0.105, 0.115), (0.082, 0.25, 0.158)),
-		('cover', (-0.05, -0.03, 0.149), (0.05, 0.365, 0.216)),
-		('bipod', (-0.262, -0.425, -0.31), (0.262, -0.365, 0.04)),
-	]},
+	# M249 (Para stock, railed handguard) from "M249 DIY builds (2)" by Nortenko Dmytro (CC-BY-4.0): two dressed builds in one
+	# file, the first one used. Muzzle +X, metres, presented nose-up on its bipod (`pitch` levels it). Its holographic sight,
+	# magnifier, suppressor and vertical grip are left out (all mounts); a slotted flash hider and the rear aperture sight are
+	# built here. `cover` is the feed cover with its rail, `magazine` the belt box, `bolt` the charging handle, `bipod` the legs.
+	'm249': {'scale': 1.055, 'muzzle': '+X', 'pitch': 15.0, 'opaque': True, 'lid': True, 'grip': (-0.095, 0.197, 0.118), 'parts': {
+		'drop': ['m249_diy_mod_2'],
+	}, 'boxes': [
+		('drop', (0.425, 0.16, 0.17), (0.6, 0.24, 0.24)),
+		('drop', (-0.16, 0.14, 0.2475), (0.075, 0.26, 0.36)),
+		('drop', (-0.075, 0.14, 0.235), (-0.03, 0.26, 0.36)),
+		('drop', (0.105, 0.11, -0.02), (0.265, 0.25, 0.136)),
+		('magazine', (0.02, 0.095, 0.0), (0.095, 0.3, 0.1575)),
+		('bolt', (0.005, 0.12, 0.185), (0.11, 0.205, 0.222)),
+		('cover', (-0.155, 0.158, 0.213), (0.11, 0.246, 0.275)),
+		('bipod', (0.3, 0.03, -0.12), (0.4, 0.37, 0.137)),
+	], 'cut': [('trigger', (-0.062, 0.17, 0.098), (-0.03, 0.23, 0.129))],
+		'hider': ((0.427, 0.197, 0.204), 0.042, 0.0115, 0.0042), 'aperture': ((-0.135, 0.1953), 0.214, 0.2762),
+		# The front sight stands taller than the source's, so the sight line clears the cover's rail.
+		'raise': ((0.37, 0.165, 0.2554), (0.43, 0.225, 0.30), 0.0114),
+		# The box carries lettering in its texture: it becomes a plain olive-drab box (the source normal map stays) with
+		# pressed ribs on its two broad faces.
+		'repaint': ('magazine', (0.22, 0.23, 0.16), 0.66),
+		'ribs': [((0.0886, 0.115, z), (0.0904, 0.265, z + 0.007)) for z in (0.035, 0.062, 0.089)]
+			+ [((0.0266, 0.115, z), (0.0284, 0.265, z + 0.007)) for z in (0.035, 0.062, 0.089)]},
 	# PKP Pecheneg by chipmunkman (CC-BY-4.0). Muzzle -Y, 21.72 units; 1.16 m real. Right-handed already. The source's scope
 	# (polySurface38) is left out; its other meshes are the belt box, the charging handle, the trigger and the bipod.
 	'pkp': {'length': 1.16, 'muzzle': '-Y', 'grip': (0.0, 4.4, 2.95), 'parts': {
@@ -152,6 +164,130 @@ def box_node(me, faces):
 		if all(lo[i] <= p[i] <= hi[i] for p in pts for i in range(3)):
 			return node
 	return 'body'
+
+
+def cut_node(me, faces):
+	"""Splits `faces` of one piece by the `cut` boxes: a face wholly inside a box goes to that node, for a part the source
+	welded into its neighbour."""
+	out = {}
+	for f in faces:
+		pts = [me.vertices[i].co for i in me.polygons[f].vertices]
+		node = next((name for name, lo, hi in R.get('cut', []) if all(lo[i] <= p[i] <= hi[i] for p in pts for i in range(3))), 'body')
+		out.setdefault(node, set()).add(f)
+	return out
+
+
+def solid(name, rings, sides, start=0.0, sweep=math.tau):
+	"""A bevelled solid of revolution about +X from a closed profile of (x, radius) points, whole or an arc of it."""
+	bm = bmesh.new()
+	whole = sweep >= math.tau - 1e-6
+	steps = sides if whole else sides + 1
+	grid = [[bm.verts.new((x, r * math.cos(start + sweep * i / sides), r * math.sin(start + sweep * i / sides)))
+		for x, r in rings] for i in range(steps)]
+	for i in range(sides):
+		a, b = grid[i], grid[(i + 1) % steps]
+		for j in range(len(rings)):
+			k = (j + 1) % len(rings)
+			bm.faces.new((a[j], b[j], b[k], a[k]))
+	if not whole:
+		bm.faces.new(grid[0])
+		bm.faces.new(list(reversed(grid[-1])))
+	bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+	bmesh.ops.bevel(bm, geom=[e for e in bm.edges if e.calc_face_angle(0.0) > 0.6], offset=0.00035, segments=2,
+		affect='EDGES', profile=0.5, clamp_overlap=True)
+	me = bpy.data.meshes.new(name)
+	bm.to_mesh(me)
+	bm.free()
+	ob = bpy.data.objects.new(name, me)
+	bpy.context.scene.collection.objects.link(ob)
+	return ob
+
+
+def block(name, lo, hi, bevel=0.0007):
+	bm = bmesh.new()
+	bmesh.ops.create_cube(bm, size=1.0)
+	for v in bm.verts:
+		v.co = Vector([lo[i] if v.co[i] < 0 else hi[i] for i in range(3)])
+	bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bevel, segments=2, affect='EDGES', profile=0.5, clamp_overlap=True)
+	me = bpy.data.meshes.new(name)
+	bm.to_mesh(me)
+	bm.free()
+	ob = bpy.data.objects.new(name, me)
+	bpy.context.scene.collection.objects.link(ob)
+	return ob
+
+
+def fittings():
+	"""Parts the source lacks once its mounts are off, built in source space: a five-prong flash hider and a rear aperture
+	sight (base, two protective ears, ring, windage drum)."""
+	steel = bpy.data.materials.new('fittings_steel')
+	steel.use_nodes = True
+	bsdf = next(n for n in steel.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+	bsdf.inputs['Base Color'].default_value = (0.012, 0.012, 0.013, 1.0)
+	bsdf.inputs['Metallic'].default_value = 0.75
+	bsdf.inputs['Roughness'].default_value = 0.46
+	made = []
+	if 'hider' in R:
+		at, length, r, bore = R['hider']
+		# A collar with two wrench grooves, five prongs, a crown ring.
+		made.append(solid('hider', [(0.0, bore), (0.0, r * 0.9), (0.004, r * 0.9), (0.0045, r * 0.78), (0.0065, r * 0.78),
+			(0.007, r * 1.04), (length * 0.34, r * 1.04), (length * 0.34, bore)], 32))
+		for i in range(5):
+			made.append(solid('prong', [(length * 0.33, bore * 1.15), (length * 0.33, r), (length * 0.9, r), (length * 0.9, bore * 1.15)],
+				5, math.tau * i / 5, math.tau / 5 * 0.62))
+		made.append(solid('crown', [(length * 0.88, bore), (length * 0.88, r), (length * 0.97, r), (length, r * 0.86), (length, bore)], 32))
+		for ob in made:
+			ob.data.transform(Matrix.Translation(at))
+	if 'aperture' in R:
+		(x, y), base, top = R['aperture']
+		sight = [block('rear_base', (x - 0.012, y - 0.016, base), (x + 0.012, y + 0.016, base + 0.012)),
+			block('rear_leaf', (x - 0.003, y - 0.0045, base + 0.008), (x + 0.003, y + 0.0045, top - 0.0058))]
+		for side in (-1, 1):
+			a, b = y + side * 0.0105, y + side * 0.0138
+			sight.append(block('rear_ear', (x - 0.009, min(a, b), base + 0.008), (x + 0.009, max(a, b), top + 0.004), 0.0012))
+			pin = solid('rear_pin', [(0.0, 0.0006), (0.0, 0.0022), (0.0016, 0.0022), (0.0016, 0.0006)], 16)
+			pin.data.transform(Matrix.Translation((x, y + side * 0.0145, base + 0.014)) @ Matrix.Rotation(side * math.pi / 2, 4, 'Z'))
+			sight.append(pin)
+		ring = solid('rear_ring', [(-0.0018, 0.0033), (-0.0018, 0.0062), (0.0018, 0.0062), (0.0018, 0.0033)], 32)
+		ring.data.transform(Matrix.Translation((x, y, top)))
+		sight.append(ring)
+		drum = solid('rear_drum', [(0.0, 0.0008), (0.0, 0.0062), (0.0045, 0.0062), (0.0045, 0.0008)], 18)
+		drum.data.transform(Matrix.Translation((x, y - 0.0162, base + 0.006)) @ Matrix.Rotation(-math.pi / 2, 4, 'Z'))
+		sight.append(drum)
+		made += sight
+	for ob in made:
+		ob.data.materials.append(steel)
+		ob.select_set(False)
+	return made
+
+
+def repaint(objects, colour, rough):
+	"""Gives `objects` one plain grained paint in place of their colour and surface textures, keeping the normal map."""
+	rng = np.random.default_rng(7)
+	coarse = np.repeat(np.repeat(rng.random((128, 128)), 4, 0), 4, 1)
+	grain = (0.92 + 0.1 * coarse + 0.06 * rng.random((512, 512))).astype(np.float32)
+	rgba = np.ones((512, 512, 4), dtype=np.float32)
+	rgba[:, :, :3] = grain[:, :, None] * np.array(colour, dtype=np.float32)
+	template = bpy.data.images.new('plain_box_baseColor', 512, 512, alpha=False)
+	image = rewritten(template, rgba.ravel(), '_paint')
+	done = {}
+	for o in objects:
+		for slot, source in enumerate(o.data.materials):
+			if source not in done:
+				mat = done[source] = source.copy()
+				mat.name = 'box_paint'
+				tree = mat.node_tree
+				bsdf = next(n for n in tree.nodes if n.type == 'BSDF_PRINCIPLED')
+				for name in ('Base Color', 'Metallic', 'Roughness'):
+					for link in list(bsdf.inputs[name].links):
+						tree.links.remove(link)
+				tex = tree.nodes.new('ShaderNodeTexImage')
+				tex.image = image
+				tree.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
+				bsdf.inputs['Metallic'].default_value = 0.0
+				bsdf.inputs['Roughness'].default_value = rough
+			o.data.materials[slot] = done[source]
+	return next(iter(done.values()))
 
 
 def only(o, faces):
@@ -466,6 +602,22 @@ def paint(prefixes, colour, metal):
 	print('PAINT', [m.name for m in done.values()])
 
 
+if 'pitch' in R:
+	for o in meshes:
+		o.data.transform(Matrix.Rotation(math.radians(R['pitch']), 4, 'Y'))
+if 'opaque' in R:
+	for m in bpy.data.materials:
+		if not m.use_nodes:
+			continue
+		m.blend_method = 'OPAQUE'
+		for n in m.node_tree.nodes:
+			if n.type == 'BSDF_PRINCIPLED':
+				for name in ('Alpha', 'Emission Color', 'Transmission Weight'):
+					for link in list(n.inputs[name].links):
+						m.node_tree.links.remove(link)
+				n.inputs['Alpha'].default_value = 1.0
+				n.inputs['Emission Strength'].default_value = 0.0
+				n.inputs['Transmission Weight'].default_value = 0.0
 if 'paint' in R:
 	paint(*R['paint'])
 
@@ -479,7 +631,9 @@ for o in meshes:
 	size = max(max(v.co[i] for v in o.data.vertices) - min(v.co[i] for v in o.data.vertices) for i in range(3))
 	by_node = {}
 	for faces in islands(o.data, max(size, 1e-6) * 2e-5):
-		by_node.setdefault(box_node(o.data, faces), set()).update(faces)
+		node = box_node(o.data, faces)
+		for name, some in (cut_node(o.data, faces) if node == 'body' else {node: faces}).items():
+			by_node.setdefault(name, set()).update(some)
 	for node, faces in by_node.items():
 		groups.setdefault(node, []).append(only(o, faces))
 	bpy.data.objects.remove(o, do_unlink=True)
@@ -493,11 +647,44 @@ turn = {'-Y': Matrix.Rotation(math.pi, 4, 'Z'), '+Y': Matrix.Identity(4), '-X': 
 	'+X': Matrix.Rotation(math.pi / 2, 4, 'Z')}[axis]
 ax = 1 if axis.endswith('Y') else 0
 kept = [v.co[ax] for objs in groups.values() for o in objs for v in o.data.vertices]
-scale = R['length'] / (max(kept) - min(kept))
+scale = R.get('scale') or R['length'] / (max(kept) - min(kept))
+if 'raise' in R:
+	# Vertices inside the box move up; the faces that cross its floor stretch with them.
+	lo, hi, up = R['raise']
+	for o in groups['body']:
+		for v in o.data.vertices:
+			if all(lo[i] <= v.co[i] <= hi[i] for i in range(3)):
+				v.co.z += up
+for ob in fittings():
+	groups.setdefault('body', []).append(ob)
+if 'repaint' in R:
+	node, colour, rough = R['repaint']
+	paint_on = repaint(groups[node], colour, rough)
+	for lo, hi in R.get('ribs', []):
+		rib = block('rib', lo, hi)
+		rib.data.materials.append(paint_on)
+		# block() leaves no UVs; a planar one keeps the paint's grain on it.
+		uv = rib.data.uv_layers.new(name=groups[node][0].data.uv_layers[0].name)
+		for i, loop in enumerate(rib.data.loops):
+			co = rib.data.vertices[loop.vertex_index].co
+			uv.data[i].uv = (co.y * 4.0, co.z * 4.0)
+		rib.select_set(False)
+		groups[node].append(rib)
 to_gun = Matrix.Scale(scale, 4) @ turn @ Matrix.Translation(-Vector(R['grip']))
 mirror = R.get('mirror', False)
 if mirror:
 	to_gun = Matrix.Diagonal((-1.0, 1.0, 1.0, 1.0)) @ to_gun
+
+# The view runtime swings a belt gun's cover by the surface whose material is `feed_cover` (view/aw_feed_cover.gd).
+if R.get('lid'):
+	lids = {}
+	for o in groups['cover']:
+		for slot, source in enumerate(o.data.materials):
+			if source not in lids:
+				lids[source] = source.copy()
+				lids[source].name = 'feed_cover'
+				print('LID', source.name, '->', lids[source].name)
+			o.data.materials[slot] = lids[source]
 
 root = bpy.data.objects.new(args[0], None)
 bpy.context.scene.collection.objects.link(root)
