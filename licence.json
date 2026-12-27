@@ -266,6 +266,13 @@
         "title": "low-poly SIG MCX Spear (Sketchfab, CC BY 4.0; split, re-materialled, rescaled and re-oriented by tools/build_modern_rifles.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/mcx_rattler.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "dudeperson",
+        "url": "https://sketchfab.com/3d-models/low-poly-sig-mcx-rattler-b46f0136a34c4a86a08e69b429bddc4b",
+        "title": "low-poly SIG MCX Rattler (Sketchfab, CC BY 4.0; split, re-materialled, rescaled and re-oriented by tools/build_modern_rifles.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/scar_h.glb"],
         "licence": "CC-BY-4.0",
         "author": "DU1701",

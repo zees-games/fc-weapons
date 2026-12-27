@@ -74,6 +74,15 @@ RECIPES = {
                    r'^anodised': (0.75, 0.42), r'^resin': (0.0, 0.6), r'^nylon': (0.0, 0.65)},
            'col': {r'^(cerakote|coyote_tan)': (0.262, 0.172, 0.088), r'^coyote_brown': (0.165, 0.100, 0.048), r'^aluminium': (0.10, 0.10, 0.105),
                    r'^(anodised|resin)': GUN_BLACK}},
+    # tan cerakote upper, lower, handguard and brace, black controls and barrel parts, aluminium STANAG. Spare magazines and loose rounds go
+    'mcx_rattler': {'length': 0.62, 'muzzle': '-Y', 'trigger': r'^Cube\.012_', 'gain': 1.0, 'pitch': 0.0,
+                    'drop': (r'^Cube\.0(06|18)_', r'^Cylinder\.00[79]_'),
+                    'parts': {'magazine': (r'^Cube\.002_',), 'trigger': (r'^Cube\.012_',), 'bolt': (r'^Cube\.003_(finish\.001|plasticb)',),
+                              'charging_handle': (r'^Cube\.017_',), 'iron_rear': (r'^Cube\.015_', r'^Cylinder\.008_')},
+                    'pbr': {r'^finish\.00[34]$': (0.45, 0.45), r'^finish(\.00[12])?$': (0.7, 0.42), r'^(plasticb|polymer)': (0.0, 0.58),
+                            r'^aluminium': (0.75, 0.42)},
+                    'col': {r'^finish\.00[34]$': (0.262, 0.172, 0.088), r'^(finish(\.00[12])?$|plasticb|polymer)': GUN_BLACK,
+                            r'^aluminium': (0.10, 0.10, 0.105)}},
 }
 
 

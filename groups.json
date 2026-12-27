@@ -24,6 +24,10 @@
   "_imported/smg_*.jpg-*"
  ],
  "weapon-carbine": [
+  "addons/fc_weapons/assets/models/mcx_rattler.*",
+  "addons/fc_weapons/assets/models/mcx_rattler_*",
+  "_imported/mcx_rattler.glb-*",
+  "_imported/mcx_rattler_*.jpg-*",
   "addons/fc_weapons/assets/models/hk416a5.*",
   "addons/fc_weapons/assets/models/hk416a5_*",
   "_imported/hk416a5.glb-*",
