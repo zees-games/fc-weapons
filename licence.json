@@ -259,6 +259,13 @@
         "title": "HK G28 (Sketchfab, CC-BY-4.0; split, rescaled and re-oriented by tools/build_modern_rifles.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/scar_h.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "DU1701",
+        "url": "https://sketchfab.com/3d-models/low-poly-fn-scar-h-std-9b282cdeded349b5b0111ee1e7aba223",
+        "title": "FN SCAR-H STD (Sketchfab, CC BY 4.0; split, re-materialled, rescaled and re-oriented by tools/build_modern_rifles.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/pump_shotgun.glb"],
         "licence": "CC-BY-4.0",
         "author": "8sianDude",

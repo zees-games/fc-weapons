@@ -49,6 +49,7 @@ const SOCKETS := {
 	&"mk23": {"bare": ["grip", "barrel"], "optic": Vector3(0.000, 0.058, -0.060), "muzzle": Vector3(0.000, 0.046, -0.195), "underbarrel": Vector3(0.000, 0.017, -0.126), "magazine": Vector3(0.000, -0.083, 0.015), "mag": "magazine", "mag_size": Vector2(0.0305, 0.0517), "optic_scale": 0.65},  # 0.246 long
 	&"desert_eagle": {"bare": ["grip", "barrel"], "optic": Vector3(0.000, 0.076, -0.058), "muzzle": Vector3(0.000, 0.053, -0.208), "magazine": Vector3(0.000, -0.074, 0.000), "mag": "magazine", "mag_size": Vector2(0.0256, 0.0548), "optic_scale": 0.65},  # 0.273 long
 	&"rhino60": {"bare": ["grip"], "optic": Vector3(0.000, 0.068, -0.075), "underbarrel": Vector3(0.000, 0.021, -0.143), "optic_scale": 0.65},  # 0.255 long
+	&"scar_h": {"bare": ["canted", "barrel", "stock", "grip"], "optic": Vector3(0.000, 0.117, -0.142), "muzzle": Vector3(0.000, 0.065, -0.670), "underbarrel": Vector3(0.000, 0.053, -0.401), "side": Vector3(0.012, 0.065, -0.420), "magazine": Vector3(0.000, -0.111, -0.127), "mag": "magazine", "mag_size": Vector2(0.0331, 0.0600)},  # 0.960 long
 }
 
 ## The built-in optic nodes of [param model_path]'s gun that a fitted optic replaces (`replaces` in its row); empty for a gun without.

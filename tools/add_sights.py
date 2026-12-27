@@ -50,6 +50,7 @@ def rail_irons(rail, rz, fz, sink=0.003):
 
 # name -> line y, rear mark z, front mark z, parts [(node name, shape)]; numbers come from top profiles of the model itself.
 SPECS = {
+    'scar_h': (0.1585, 0.030, -0.412, []),  # own folding irons: rear aperture, post under the gas-block hood
     # Service pistol (Poly Haven): its own front blade at the muzzle (tip 0.0752 at z -0.205) lies under its rear block
     # (top 0.0757 at z -0.022). Two shoulders on the block and a bead on the blade put one line over the slide.
     'pistol_ph': (0.0770, -0.022, -0.205, notch(-0.022, 0.0655, 0.0770, 0.0018, 0.0060, 0.006) + [

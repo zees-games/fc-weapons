@@ -17,7 +17,11 @@ MAX_TRIS = 70000
 # the origin (top of the grip is 35 mm behind it and 5 mm under it), or grip: that point in the levelled, scaled, turned frame.
 # drop: object name patterns left out. cut: node -> boxes in source axes; a loose piece inside becomes that node ('drop' removes it). parts: node -> object name patterns. boxes: node -> [(x0, x1, y0, y1, z0, z1)] in the
 # gun frame (muzzle +Y, Z up): a loose piece wholly inside goes to the node. gain: base colour gain. pbr: material name pattern
-# -> (metallic, roughness) for sources without those maps.
+# -> (metallic, roughness) for sources without those maps. col: material name pattern -> linear base colour read off reference
+# photos, where the source's flat colour is not the real finish.
+FDE = (0.275, 0.181, 0.093)
+GUN_BLACK = (0.019, 0.019, 0.021)
+STEEL = (0.061, 0.060, 0.058)
 RECIPES = {
     'm4a1': {'length': 0.84, 'muzzle': '+Y', 'trigger': r'^part\.013_low_', 'gain': 1.0,
              'drop': (r'^(?!rear sight).*\.001_M', r'\.002_M', r'^shell', r'^bullet'),
@@ -54,6 +58,14 @@ RECIPES = {
                     'charging_handle': [(-0.3, 0.45, -0.7, 0.7, 1.6, 1.9)]},
             'parts': {'magazine': (r'^Object_6',), 'bolt': (r'^Object_8',), 'trigger': (r'^trigger',),
                       'charging_handle': (r'^charging',)}},
+    # Mk 17: FDE polymer lower, stock and grip, FDE anodised upper, black steel barrel group. Spare magazine and loose rounds go
+    'scar_h': {'length': 0.96, 'muzzle': '+X', 'trigger': r'^Object_42$', 'gain': 1.0, 'pitch': 0.0,
+               'drop': (r'^Object_(8|9|11|12|34|35|36|37)$',),
+               'parts': {'magazine': (r'^Object_3[12]$',), 'trigger': (r'^Object_42$',), 'iron_rear': (r'^Object_1[67]$',),
+                         'bolt': (r'^Object_54$',)},
+               'pbr': {r'^h-235_polymer': (0.0, 0.55), r'^h-267_polymer': (0.0, 0.55), r'^h-267(\.\d+)?$': (0.45, 0.42),
+                       r'^h-190': (0.7, 0.4), r'^polymer': (0.0, 0.55), r'^resin': (0.0, 0.6), r'^stell': (0.9, 0.35)},
+               'col': {r'^h-2(35|67)': FDE, r'^(h-190|polymer|resin)': GUN_BLACK, r'^stell': STEEL}},
 }
 
 
@@ -376,6 +388,11 @@ def wire(rec, mat):
     col, rough, metal = source(bsdf.inputs['Base Color']), source(bsdf.inputs['Roughness']), source(bsdf.inputs['Metallic'])
     geo = g.node('ShaderNodeNewGeometry')
     pos = geo.outputs['Position']
+    for pat, rgb in rec.get('col', {}).items():
+        if re.search(pat, mat.name):
+            flat = g.node('ShaderNodeRGB')
+            flat.outputs[0].default_value = rgb + (1.0,)
+            col = flat.outputs[0]
     for pat, (m, r) in rec.get('pbr', {}).items():
         if re.search(pat, mat.name):
             lum = g.node('ShaderNodeRGBToBW')
