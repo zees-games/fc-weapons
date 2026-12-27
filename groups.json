@@ -102,6 +102,10 @@
   "_imported/drum_shotgun_*.jpg-*"
  ],
  "weapon-marksman": [
+  "addons/fc_weapons/assets/models/sr25.*",
+  "addons/fc_weapons/assets/models/sr25_*",
+  "_imported/sr25.glb-*",
+  "_imported/sr25_*.jpg-*",
   "addons/fc_weapons/assets/models/g28.*",
   "addons/fc_weapons/assets/models/g28_*",
   "_imported/g28.glb-*",

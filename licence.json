@@ -280,6 +280,13 @@
         "title": "Low-Poly Mk14 EBR (Sketchfab, CC BY 4.0; split, re-materialled, rescaled and re-oriented by tools/build_modern_rifles.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/sr25.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "notcplkerry",
+        "url": "https://sketchfab.com/3d-models/low-poly-kac-sr-25-delta-force-carbine-7c163b2e0030403b81d5933380cf6c49",
+        "title": "Low-Poly KAC SR-25 Delta-Force Carbine (Sketchfab, CC BY 4.0; split, re-materialled, rescaled and re-oriented by tools/build_modern_rifles.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/scar_h.glb"],
         "licence": "CC-BY-4.0",
         "author": "DU1701",

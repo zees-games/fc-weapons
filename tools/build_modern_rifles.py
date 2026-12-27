@@ -92,6 +92,22 @@ RECIPES = {
                          r'^polymer': (0.0, 0.6)},
                  'col': {r'^finish_chassis': (0.022, 0.022, 0.025), r'^finish_bright': (0.085, 0.082, 0.078),
                          r'^finish(2)?$': (0.048, 0.052, 0.046), r'^polymer': GUN_BLACK}},
+    # SR-25 carbine: black anodised receivers and rail, parkerised barrel and magazine. The trigger is welded into a lower object.
+    'sr25': {'length': 0.96, 'muzzle': '+Y', 'trigger': r'^trigger', 'gain': 1.0, 'pitch': 0.0,
+             'cut': {'trigger': [(-0.004, 0.004, -0.046, -0.028, -0.082, -0.048)]},
+             'parts': {'magazine': (r'^Object_4(\.|$)',), 'trigger': (r'^trigger',), 'bolt': (r'^Object_6(\.|$)',),
+                       'charging_handle': (r'^Object_11(\.|$)',), 'iron_rear': (r'^Object_(29|31)(\.|$)',)},
+             'pbr': {r'^finish': (0.7, 0.44), r'^metal_dark': (0.85, 0.48), r'^metal_bright': (0.95, 0.3),
+                     r'^metal_magazine': (0.8, 0.5), r'^polymer': (0.0, 0.6), r'^material': (0.7, 0.45)},
+             'col': {r'^(finish|material)': (0.024, 0.024, 0.027), r'^metal_dark': (0.040, 0.040, 0.042),
+                     r'^metal_bright': (0.16, 0.155, 0.145), r'^metal_magazine': (0.055, 0.058, 0.055), r'^polymer': GUN_BLACK}},
+    # MPX: black hard-anodised receiver and handguard, black polymer furniture. The spare magazine and loose rounds are dropped.
+    'mpx': {'length': 0.66, 'muzzle': '+X', 'trigger': r'^Object_21$', 'gain': 1.0, 'pitch': 0.0,
+            'drop': (r'^Object_(4|8|9|10)$',),
+            'parts': {'magazine': (r'^Object_6$',), 'trigger': (r'^Object_21$',), 'bolt': (r'^Object_34$',),
+                      'charging_handle': (r'^Object_23$',), 'iron_rear': (r'^Object_38$',)},
+            'pbr': {r'^anodised': (0.75, 0.42), r'^polyamide': (0.0, 0.6)},
+            'col': {r'^anodised': (0.030, 0.030, 0.033), r'^polyamide': GUN_BLACK}},
 }
 
 
