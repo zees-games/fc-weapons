@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://dwlerquovv7c8"
+path="res://.godot/imported/pkp_blinn1_metallicRoughness.jpg-ead56f62c1d5f0055dc03d74724d2aa6.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/pkp_blinn1_metallicRoughness.jpg"
+dest_files=["res://.godot/imported/pkp_blinn1_metallicRoughness.jpg-ead56f62c1d5f0055dc03d74724d2aa6.ctex"]
 
 [params]
 

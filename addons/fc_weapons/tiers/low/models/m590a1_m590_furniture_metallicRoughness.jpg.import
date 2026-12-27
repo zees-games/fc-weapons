@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://b86p57g62e15l"
+path="res://.godot/imported/m590a1_m590_furniture_metallicRoughness.jpg-31c430d717f43d3d8e54bbe5b551b70d.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/m590a1_m590_furniture_metallicRoughness.jpg"
+dest_files=["res://.godot/imported/m590a1_m590_furniture_metallicRoughness.jpg-31c430d717f43d3d8e54bbe5b551b70d.ctex"]
 
 [params]
 

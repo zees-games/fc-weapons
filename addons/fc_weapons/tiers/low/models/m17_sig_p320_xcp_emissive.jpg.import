@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://3dmna88lcosk"
+path="res://.godot/imported/m17_sig_p320_xcp_emissive.jpg-91470385d1a2dbc2e2b6d0c76b3f8805.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/m17_sig_p320_xcp_emissive.jpg"
+dest_files=["res://.godot/imported/m17_sig_p320_xcp_emissive.jpg-91470385d1a2dbc2e2b6d0c76b3f8805.ctex"]
 
 [params]
 

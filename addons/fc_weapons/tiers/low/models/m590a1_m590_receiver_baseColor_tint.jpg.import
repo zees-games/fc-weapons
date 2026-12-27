@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://dvx5jsrnc36ff"
+path="res://.godot/imported/m590a1_m590_receiver_baseColor_tint.jpg-eacdfa1121eb4c71196ae35b97a02fc4.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/m590a1_m590_receiver_baseColor_tint.jpg"
+dest_files=["res://.godot/imported/m590a1_m590_receiver_baseColor_tint.jpg-eacdfa1121eb4c71196ae35b97a02fc4.ctex"]
 
 [params]
 

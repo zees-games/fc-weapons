@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://c0m3llc8pdrjs"
+path="res://.godot/imported/m107a1_Barrett_M82_Magazine_and_Bullet_baseColor.jpg-1d04932e24123b0bae08a6990a6feda6.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/m107a1_Barrett_M82_Magazine_and_Bullet_baseColor.jpg"
+dest_files=["res://.godot/imported/m107a1_Barrett_M82_Magazine_and_Bullet_baseColor.jpg-1d04932e24123b0bae08a6990a6feda6.ctex"]
 
 [params]
 

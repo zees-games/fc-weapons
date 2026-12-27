@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://b3tlhy4nukwr"
+path="res://.godot/imported/pkp_blinn1_normal.jpg-3039621e601d78cb1df1fb4864929eaa.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/pkp_blinn1_normal.jpg"
+dest_files=["res://.godot/imported/pkp_blinn1_normal.jpg-3039621e601d78cb1df1fb4864929eaa.ctex"]
 
 [params]
 

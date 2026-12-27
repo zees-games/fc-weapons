@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://b2qygjcry1nuo"
+path="res://.godot/imported/m17_sig_p320_mag_baseColor.jpg-4cfc86436866ea8a70c7d6f9fd5cd5f8.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/m17_sig_p320_mag_baseColor.jpg"
+dest_files=["res://.godot/imported/m17_sig_p320_mag_baseColor.jpg-4cfc86436866ea8a70c7d6f9fd5cd5f8.ctex"]
 
 [params]
 

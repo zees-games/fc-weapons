@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://dh2o8vxppohs5"
+path="res://.godot/imported/m249_M249_metallicRoughness.jpg-84650c296ceb6d13c9195131184f613d.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/m249_M249_metallicRoughness.jpg"
+dest_files=["res://.godot/imported/m249_M249_metallicRoughness.jpg-84650c296ceb6d13c9195131184f613d.ctex"]
 
 [params]
 

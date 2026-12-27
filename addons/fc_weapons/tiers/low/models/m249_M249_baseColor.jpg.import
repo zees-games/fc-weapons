@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://cy3fvxm0qhr40"
+path="res://.godot/imported/m249_M249_baseColor.jpg-02e4e8fa8d831b599fe842e96c3608b6.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/m249_M249_baseColor.jpg"
+dest_files=["res://.godot/imported/m249_M249_baseColor.jpg-02e4e8fa8d831b599fe842e96c3608b6.ctex"]
 
 [params]
 

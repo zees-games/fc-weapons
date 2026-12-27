@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://bnr5armplbxym"
+path="res://.godot/imported/m107a1_Barrett_M82_Bolt_Carrier_baseColor.jpg-16a3961326df102c0950f3a4f7e2b2e1.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/m107a1_Barrett_M82_Bolt_Carrier_baseColor.jpg"
+dest_files=["res://.godot/imported/m107a1_Barrett_M82_Bolt_Carrier_baseColor.jpg-16a3961326df102c0950f3a4f7e2b2e1.ctex"]
 
 [params]
 

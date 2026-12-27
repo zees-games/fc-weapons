@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://ppgc3nn731x1"
+path="res://.godot/imported/m107a1_Barrett_M82_Main_Body_metallicRoughness_tint.jpg-569d955fdfae4e1f39391ec3378ed4f2.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/m107a1_Barrett_M82_Main_Body_metallicRoughness_tint.jpg"
+dest_files=["res://.godot/imported/m107a1_Barrett_M82_Main_Body_metallicRoughness_tint.jpg-569d955fdfae4e1f39391ec3378ed4f2.ctex"]
 
 [params]
 

@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://bmwy55e6d66wn"
+path="res://.godot/imported/m1014_Material_5.jpg-3aa154780f8b84f4e169a99edeaab536.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/m1014_Material_5.jpg"
+dest_files=["res://.godot/imported/m1014_Material_5.jpg-3aa154780f8b84f4e169a99edeaab536.ctex"]
 
 [params]
 

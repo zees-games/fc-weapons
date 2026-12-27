@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://nf2oasi5r6xn"
+path="res://.godot/imported/saiga12k_saiga12k_orm.jpg-cbb021a16f20ba8e5ea2d4cdadfc168f.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/saiga12k_saiga12k_orm.jpg"
+dest_files=["res://.godot/imported/saiga12k_saiga12k_orm.jpg-cbb021a16f20ba8e5ea2d4cdadfc168f.ctex"]
 
 [params]
 

@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://bldcfr1reoka6"
+path="res://.godot/imported/mrad_mrad_normal.jpg-c5e2debe2ff71ae3582be0c08b7c2175.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/mrad_mrad_normal.jpg"
+dest_files=["res://.godot/imported/mrad_mrad_normal.jpg-c5e2debe2ff71ae3582be0c08b7c2175.ctex"]
 
 [params]
 

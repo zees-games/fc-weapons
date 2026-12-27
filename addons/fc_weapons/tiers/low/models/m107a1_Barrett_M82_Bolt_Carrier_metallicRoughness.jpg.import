@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://cef8py5l6rq5r"
+path="res://.godot/imported/m107a1_Barrett_M82_Bolt_Carrier_metallicRoughness.jpg-f59b8d252cd5c3cd205a16f51a85efc6.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/m107a1_Barrett_M82_Bolt_Carrier_metallicRoughness.jpg"
+dest_files=["res://.godot/imported/m107a1_Barrett_M82_Bolt_Carrier_metallicRoughness.jpg-f59b8d252cd5c3cd205a16f51a85efc6.ctex"]
 
 [params]
 

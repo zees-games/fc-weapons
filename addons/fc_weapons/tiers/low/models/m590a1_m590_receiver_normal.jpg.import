@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://urcajy2usiku"
+path="res://.godot/imported/m590a1_m590_receiver_normal.jpg-062ec168ae467a6bc708e6798ca96df2.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/m590a1_m590_receiver_normal.jpg"
+dest_files=["res://.godot/imported/m590a1_m590_receiver_normal.jpg-062ec168ae467a6bc708e6798ca96df2.ctex"]
 
 [params]
 

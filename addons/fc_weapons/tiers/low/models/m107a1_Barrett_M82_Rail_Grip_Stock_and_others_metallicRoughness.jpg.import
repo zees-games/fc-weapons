@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://w1atf2gxu3vt"
+path="res://.godot/imported/m107a1_Barrett_M82_Rail_Grip_Stock_and_others_metallicRoughness.jpg-97312dcee251fd4e22b77fd03dff6b3c.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/m107a1_Barrett_M82_Rail_Grip_Stock_and_others_metallicRoughness.jpg"
+dest_files=["res://.godot/imported/m107a1_Barrett_M82_Rail_Grip_Stock_and_others_metallicRoughness.jpg-97312dcee251fd4e22b77fd03dff6b3c.ctex"]
 
 [params]
 

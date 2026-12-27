@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://cff0g1ta1pger"
+path="res://.godot/imported/m590a1_m590_receiver_metallicRoughness_tint.jpg-0fd30606b34b49c124e505c5e858efc5.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/m590a1_m590_receiver_metallicRoughness_tint.jpg"
+dest_files=["res://.godot/imported/m590a1_m590_receiver_metallicRoughness_tint.jpg-0fd30606b34b49c124e505c5e858efc5.ctex"]
 
 [params]
 

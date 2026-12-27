@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://cvhqt6vmb7t80"
+path="res://.godot/imported/m590a1_m590_furniture_baseColor.jpg-ad08c8b922ad9d45c6163a832f07235c.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/m590a1_m590_furniture_baseColor.jpg"
+dest_files=["res://.godot/imported/m590a1_m590_furniture_baseColor.jpg-ad08c8b922ad9d45c6163a832f07235c.ctex"]
 
 [params]
 

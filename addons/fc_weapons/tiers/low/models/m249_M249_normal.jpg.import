@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://lguaq2y0muah"
+path="res://.godot/imported/m249_M249_normal.jpg-22a122c6191298ea6264582e45cb2659.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/m249_M249_normal.jpg"
+dest_files=["res://.godot/imported/m249_M249_normal.jpg-22a122c6191298ea6264582e45cb2659.ctex"]
 
 [params]
 

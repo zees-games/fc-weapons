@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://drsllf64imrkn"
+path="res://.godot/imported/m17_sig_p320_xcp_metallicRoughness.jpg-ef01571093e94268d2920369e036c1be.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/m17_sig_p320_xcp_metallicRoughness.jpg"
+dest_files=["res://.godot/imported/m17_sig_p320_xcp_metallicRoughness.jpg-ef01571093e94268d2920369e036c1be.ctex"]
 
 [params]
 

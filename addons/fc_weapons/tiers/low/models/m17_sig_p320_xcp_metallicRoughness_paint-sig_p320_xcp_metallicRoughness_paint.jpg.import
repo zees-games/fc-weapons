@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://da4y0s3xc8puw"
+path="res://.godot/imported/m17_sig_p320_xcp_metallicRoughness_paint-sig_p320_xcp_metallicRoughness_paint.jpg-4754a8b6587ed963e7661321ab71646e.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/m17_sig_p320_xcp_metallicRoughness_paint-sig_p320_xcp_metallicRoughness_paint.jpg"
+dest_files=["res://.godot/imported/m17_sig_p320_xcp_metallicRoughness_paint-sig_p320_xcp_metallicRoughness_paint.jpg-4754a8b6587ed963e7661321ab71646e.ctex"]
 
 [params]
 
