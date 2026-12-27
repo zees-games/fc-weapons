@@ -67,7 +67,18 @@ static func resolve(id: StringName) -> StringName:
 static func with_stand_ins(table: Dictionary) -> Dictionary:
 	var out := table.duplicate()
 	for id: StringName in rows():
-		out[id] = table[rows()[id]["stand"]]
+		var row: Dictionary = rows()[id]
+		var art: Dictionary = table[row["stand"]]
+		# A self-loading gun on a hand-worked stand-in must not work a bolt or pump after each shot.
+		var style := String(art.get("cycle_style", ""))
+		var by_hand := row.get("cycles", true) as bool
+		if style == "bolt":
+			by_hand = row["kind"] == &"sniper" and row.get("bolt", true)
+		if not style.is_empty() and not by_hand:
+			art = art.duplicate()
+			for key: String in ["cycle_style", "cycle_time", "cycle_at", "bolt_lift", "bolt_hand_turn"]:
+				art.erase(key)
+		out[id] = art
 	return out
 
 

@@ -126,7 +126,7 @@ func run() -> void:
 	bolts.sort_custom(_by_text)
 	flagged.sort_custom(_by_text)
 	suite._check("every bolt-action row cycles its bolt and closes it after a shot, the pack flags the same guns bolt-action, and each one's fire interval holds its cycle (bolt guns %s, flagged %s, not cycling %s, interval short %s)" % [bolts, flagged, broken, short],
-		bolts == [&"marksman", &"sniper"] and flagged == bolts and broken.is_empty() and short.is_empty())
+		bolts == [&"axmc", &"dvl10", &"m2010", &"marksman", &"mrad", &"sniper"] and flagged == bolts and broken.is_empty() and short.is_empty())
 	_check_knobs(bolts)
 	var adrift: Array = []
 	for id: StringName in AwWeaponArt.weapon_rows(""):
@@ -443,7 +443,7 @@ func _check_knobs(bolts: Array) -> void:
 		if miss > 0.01:
 			off_knob[id] = snappedf(miss, 0.001)
 	suite._check("each bolt gun's handle mark (cycle_at) is within 1 cm of its bolt's knob, the outer 30%% of the bolt mesh across the gun, so the hand reaches the handle (off the knob %s)" % [off_knob],
-		bolts.size() == 2 and off_knob.is_empty())
+		bolts.size() == 6 and off_knob.is_empty())
 	_check_bolt_reload(bolts)
 
 
