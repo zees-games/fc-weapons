@@ -58,6 +58,7 @@ func run() -> void:
 		for part: Variant in catalog.choices_for(def).get(GSWeaponAttachment.MOUNT_MUZZLE, []):
 			fits.append(part.id if part is GSWeaponAttachment else part)
 		var bare_tip := {}
+		suite._section_started_msec = Time.get_ticks_msec()  # a beat per gun: the whole arsenal outlasts the watchdog on a slow box
 		for part_id in fits:
 			var fitting: GSWeaponFitting = null
 			if part_id != &"":

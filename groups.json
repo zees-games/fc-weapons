@@ -24,18 +24,38 @@
   "_imported/smg_*.jpg-*"
  ],
  "weapon-carbine": [
+  "addons/fc_weapons/assets/models/hk416a5.*",
+  "addons/fc_weapons/assets/models/hk416a5_*",
+  "_imported/hk416a5.glb-*",
+  "_imported/hk416a5_*.jpg-*",
+  "addons/fc_weapons/assets/models/m4a1.*",
+  "addons/fc_weapons/assets/models/m4a1_*",
+  "_imported/m4a1.glb-*",
+  "_imported/m4a1_*.jpg-*",
   "addons/fc_weapons/assets/models/carbine.*",
   "addons/fc_weapons/assets/models/carbine_*",
   "_imported/carbine.glb-*",
   "_imported/carbine_*.jpg-*"
  ],
  "weapon-rifle": [
+  "addons/fc_weapons/assets/models/ak12.*",
+  "addons/fc_weapons/assets/models/ak12_*",
+  "_imported/ak12.glb-*",
+  "_imported/ak12_*.jpg-*",
   "addons/fc_weapons/assets/models/rifle.*",
   "addons/fc_weapons/assets/models/rifle_?.*",
   "_imported/rifle.glb-*",
   "_imported/rifle_?.jpg-*"
  ],
  "weapon-bullpup": [
+  "addons/fc_weapons/assets/models/rfb.*",
+  "addons/fc_weapons/assets/models/rfb_*",
+  "_imported/rfb.glb-*",
+  "_imported/rfb_*.jpg-*",
+  "addons/fc_weapons/assets/models/aug_a3.*",
+  "addons/fc_weapons/assets/models/aug_a3_*",
+  "_imported/aug_a3.glb-*",
+  "_imported/aug_a3_*.jpg-*",
   "addons/fc_weapons/assets/models/bullpup.*",
   "addons/fc_weapons/assets/models/bullpup_*",
   "_imported/bullpup.glb-*",
@@ -66,6 +86,14 @@
   "_imported/drum_shotgun_*.jpg-*"
  ],
  "weapon-marksman": [
+  "addons/fc_weapons/assets/models/g28.*",
+  "addons/fc_weapons/assets/models/g28_*",
+  "_imported/g28.glb-*",
+  "_imported/g28_*.jpg-*",
+  "addons/fc_weapons/assets/models/vss.*",
+  "addons/fc_weapons/assets/models/vss_*",
+  "_imported/vss.glb-*",
+  "_imported/vss_*.jpg-*",
   "addons/fc_weapons/assets/models/marksman.*",
   "addons/fc_weapons/assets/models/marksman_*",
   "_imported/marksman.glb-*",

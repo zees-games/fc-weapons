@@ -25,7 +25,7 @@ RECIPES = {
                        'trigger': (r'^part\.013_low_',)}},
     'ak12': {'length': 0.94, 'muzzle': '-Y', 'trigger': r'^trigger_', 'gain': 1.7,
              'parts': {'magazine': (r'^magazine_',), 'bolt': (r'^bolt_',), 'trigger': (r'^trigger_',)}},
-    'hk416a5': {'length': 0.90, 'muzzle': '-X', 'trigger': r'^trigger', 'gain': 1.0,
+    'hk416a5': {'length': 0.90, 'muzzle': '-X', 'trigger': r'^trigger', 'gain': 1.0, 'rails': [(-28.6, -6.6, 1.92, 18.2)],
                 # spare magazine and loose rounds lie beside the gun (y >= 4)
                 'cut': {'drop': [(-100, 100, 4, 100, -100, 100)], 'magazine': [(-5.8, 2.7, -1.2, 1.1, 0.0, 17.4)],
                         'trigger': [(5.4, 6.7, -0.4, 0.4, 10.5, 14.1)], 'bolt': [(-4.2, 5.1, -1.11, 1.11, 17.1, 19.5)],
@@ -91,7 +91,45 @@ def load(rec, src):
     for o in list(bpy.data.objects):
         if o not in obs:
             bpy.data.objects.remove(o, do_unlink=True)
-    return cut(rec, obs) if 'cut' in rec else obs
+    obs = cut(rec, obs) if 'cut' in rec else obs
+    return rails(rec, obs) if 'rails' in rec else obs
+
+
+def rails(rec, obs):
+    """Picatinny side rails the source's slotted handguard lacks, in source units: (x0, x1, side face y, centre z).
+    Their source UVs sit on a blank patch of the gun's own metal, so the bake treats them like the rest."""
+    host = max(obs, key=lambda o: len(o.data.polygons))
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new(host.data.uv_layers[0].name)
+
+    def bar(x0, x1, side, face, profile):
+        ends = [[bm.verts.new((x, side * (face + y), z)) for y, z in profile] for x in (x0, x1)]
+        n = len(profile)
+        fs = [bm.faces.new((ends[0][i], ends[0][(i + 1) % n], ends[1][(i + 1) % n], ends[1][i])) for i in range(n)]
+        fs += [bm.faces.new(ends[0]), bm.faces.new(ends[1])]
+        for f in fs:
+            for lp in f.loops:
+                lp[uv].uv = ((760 + (lp.vert.co.x - x0) * 6) / 4096, 1 - (2230 + (lp.vert.co.z % 2.0) * 24 + abs(lp.vert.co.y) * 3) / 4096)
+    for x0, x1, face, zc in rec['rails']:
+        for side in (-1, 1):
+            bar(x0, x1, side, face, [(-0.12, zc - 0.68), (0.2, zc - 0.68), (0.2, zc + 0.68), (-0.12, zc + 0.68)])
+            x = x0 + 0.25
+            while x + 0.4 < x1:  # MIL-STD-1913: 10 mm pitch, 4.75 mm teeth, 45 degree flanks
+                bar(x, x + 0.4, side, face, [(0.2, zc - 0.68), (0.34, zc - 0.88), (0.45, zc - 0.88), (0.56, zc - 0.7),
+                                             (0.56, zc + 0.7), (0.45, zc + 0.88), (0.34, zc + 0.88), (0.2, zc + 0.68)])
+                x += 0.83
+            for x in (x0 + 0.1, x1 - 0.1):  # the retaining screws at the ends
+                bar(x - 0.22, x + 0.22, side, face, [(0.2, zc - 0.22), (0.4, zc - 0.22), (0.4, zc + 0.22), (0.2, zc + 0.22)])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.025, segments=1, affect='EDGES', profile=0.5, clamp_overlap=True)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    me = bpy.data.meshes.new('siderails')
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(host.data.materials[0])
+    ob = bpy.data.objects.new('siderails', me)
+    bpy.context.scene.collection.objects.link(ob)
+    return obs + [ob]
 
 
 def cut(rec, obs):
