@@ -175,6 +175,20 @@
         "title": "Kriss Vector (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/p90.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "selfishly_gray",
+        "url": "https://sketchfab.com/3d-models/fn-p90-lowpoly-model-af2274dbed31422eb7142d354424bcba",
+        "title": "FN P90 lowpoly model (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/models/vityaz.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "suspensy",
+        "url": "https://sketchfab.com/3d-models/pp-19-01-vityaz-287f3860179e4c5ca8e7d9590b3a631b",
+        "title": "PP-19-01 Vityaz (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/m17.glb"],
         "licence": "CC-BY-4.0",
         "author": "haoliu95",

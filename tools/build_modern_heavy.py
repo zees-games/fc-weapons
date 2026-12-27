@@ -116,6 +116,22 @@ RECIPES = {
 	'vector45': {'length': 0.62, 'muzzle': '-X', 'grip': (93.0, -0.7, 18.0), 'parts': {
 		'drop': ['FrontHolder'], 'magazine': ['Magazine'], 'bolt': ['FrontPiece1_'], 'trigger': ['Trigger'],
 	}},
+	# FN P90 by selfishly_gray (CC-BY-4.0): muzzle -Y, 2 units; 500 mm. One welded mesh: the sling, the spare magazines and
+	# loose rounds beside it are dropped, a third party's logo sticker on the butt is peeled off.
+	# `magazine` lies on top, `bolt` is the pair of cocking handles.
+	'p90': {'peel': ((0.678, 0.918), (0.748, 1.002)), 'length': 0.50, 'muzzle': '-Y', 'grip': (0.465, -0.22, -0.08), 'boxes': [
+		('drop', (-0.6, -1.0, -0.4), (0.1, 1.0, 0.2)),
+		('drop', (0.388, 0.16, -0.21), (0.578, 1.001, -0.079)),
+		('magazine', (0.37, -0.70, 0.068), (0.56, 0.41, 0.192)),
+		('bolt', (0.39, -0.72, -0.04), (0.445, -0.26, 0.052)),
+		('bolt', (0.485, -0.72, -0.04), (0.535, -0.26, 0.052)),
+		('trigger', (0.44, -0.49, -0.175), (0.49, -0.25, -0.05)),
+	]},
+	# PP-19-01 Vityaz by suspensy (CC-BY-4.0): muzzle -Y, already to scale (700 mm, stock open). A second dust cover lies above
+	# the gun (dropped); `bolt` is the carrier with its handle. The source maps are 2048 at most and stay that size.
+	'vityaz': {'scale': 1.0, 'muzzle': '-Y', 'grip': (0.0, 0.435, -0.045), 'parts': {
+		'drop': ['pp19dc'], 'magazine': ['pp19mag'], 'bolt': ['pp19a.001_low.040'], 'trigger': ['pp19a.003_low.139'],
+	}},
 }
 
 args = sys.argv[sys.argv.index('--') + 1:]
@@ -138,6 +154,14 @@ for o in meshes:
 	me.transform(world)
 	if world.determinant() < 0:
 		me.flip_normals()
+	if 'peel' in R:  # a sticker laid on the surface as its own faces, found by where it sits in the texture
+		(u0, v0), (u1, v1) = R['peel']
+		bm = bmesh.new()
+		bm.from_mesh(me)
+		uv = bm.loops.layers.uv.active
+		bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(u0 < l[uv].uv.x < u1 and v0 < l[uv].uv.y < v1 for l in f.loops)], context='FACES')
+		bm.to_mesh(me)
+		bm.free()
 
 
 def islands(me, eps):

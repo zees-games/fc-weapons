@@ -214,9 +214,11 @@ func _magazine(part: StringName, pistol: bool) -> void:
 	dropped = (empty or drop_always) and not mag_gone
 	# How far the magazine rocks about its front lug on the way out and in (degrees, bottom forward); 0 for a straight well.
 	var rock := Vector3(float(_spec.get("rock", 0.0)), 0.0, 0.0)
+	# A magazine lying on top of the gun (`top_fed`) is taken and seated from above.
+	var side := -1.0 if _spec.get("top_fed", false) else 1.0
 	_add(&"tilt", 0.09, gun, &"fore")
 	if not mag_gone:
-		_add(&"grab", 0.07, gun, &"well", Vector3(0.0, -0.03, 0.0))
+		_add(&"grab", 0.07, gun, &"well", Vector3(0.0, -0.03 * side, 0.0))
 		_add(&"mag_out", 0.11, gun, &"below")
 	if dropped:
 		# The hand lets go and flicks clear: the magazine falls from where the hand was.
@@ -228,8 +230,8 @@ func _magazine(part: StringName, pistol: bool) -> void:
 	var back := &"lift" if pistol else &"present"
 	_add(&"rise", 0.10, gun, &"show", Vector3(0.0, -0.04, 0.02))
 	_add(&"show", 0.08, back, &"show")
-	_add(&"mag_in", 0.09, back, &"well", Vector3(0.0, -0.035, 0.0))
-	_add(&"seat", 0.05, back, &"well", Vector3(0.0, -0.025, 0.0))
+	_add(&"mag_in", 0.09, back, &"well", Vector3(0.0, -0.035 * side, 0.0))
+	_add(&"seat", 0.05, back, &"well", Vector3(0.0, -0.025 * side, 0.0))
 	charged = style != &"cell" and (empty or charge_always) and not held_open
 	if charged:
 		if pistol:
