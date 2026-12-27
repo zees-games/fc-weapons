@@ -169,6 +169,7 @@ SPECS = {
     # AK-12: the front post (tip 0.1224 between its hood ears) stays; a notch on the rear leaf (flat top 0.118) brings the eye to it.
     'ak12': (0.1224, 0.002, -0.472, notch(0.002, 0.1120, 0.1224, 0.0014, 0.0042, 0.003)),
     # Flip-up irons on the full-length top rail (0.0757 at mid gun, 0.0702 at the fore end: the bases clamp 19 mm down over its sides).
+    'axmc': rail_irons(0.068, -0.270, -0.865, sink=0.020),
     'mrad': rail_irons(0.0775, -0.075, -0.590, sink=0.019),
     'm107a1': (0.1250, -0.035, -0.463, [
         ('front_bead', taper((-0.0012, 0.0012, -0.4645, -0.4615, 0.1002), (-0.0007, 0.0007, -0.4642, -0.4618, 0.1250)))]

@@ -140,6 +140,13 @@
         "title": "IWI Negev NG-5 (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/axmc.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "Mortavex",
+        "url": "https://sketchfab.com/3d-models/l115a3-3b732b97c72440229c17b78e565f965e",
+        "title": "L115A3 (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/m27.glb"],
         "licence": "CC-BY-4.0",
         "author": "r4m",

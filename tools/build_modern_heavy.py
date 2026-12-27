@@ -42,6 +42,15 @@ RECIPES = {
 			('polymer', (-0.05, 0.03, -0.06), (0.05, 0.276, 0.2)),
 			('polymer', (-0.1, -0.335, -0.07), (0.1, -0.19, 0.06)),
 		]},
+	# AXMC, from "L115A3" by Mortavex (CC-BY-4.0): the Accuracy International rifle in the same calibre, standing in for the
+	# folding chassis. Muzzle +Y, yawed two degrees in the source. The scope and suppressor are attachments: left out.
+	'axmc': {'length': 1.23, 'muzzle': '+Y', 'yaw': -1.95, 'grip': (-0.092, -0.75, 0.40), 'parts': {'drop': ['Scope']},
+		'boxes': [
+			('drop', (-0.4, 2.2, 0.4), (0.1, 3.0, 0.66)),
+			('bolt', (-0.068, -0.67, 0.41), (0.15, -0.47, 0.545)),
+			('trigger', (-0.115, -0.6, 0.25), (-0.04, -0.53, 0.385)),
+			('magazine', (-0.19, -0.37, 0.17), (0.03, -0.03, 0.525)),
+		]},
 	# M27 IAR, from "HK 416 A7" by r4m (CC-BY-4.0). Muzzle -X; 0.92 m with the stock out. Its loose rounds and spare magazine
 	# are left out. Both flip-up irons are the source's.
 	'm27': {'length': 0.92, 'muzzle': '-X', 'grip': (10.6, -0.17, 11.8), 'boxes': [
