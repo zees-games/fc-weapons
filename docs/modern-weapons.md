@@ -59,7 +59,7 @@ Not built: launcher lock-on and top attack (Javelin, Stinger), the Claymore's di
 | Gun | Id | Calibre | Fire | Muzzle m/s | Magazine | kg | Stands in | Source |
 |---|---|---|---|---|---|---|---|---|
 | AXMC .338 | `axmc` | .338 Lapua Magnum | bolt | about 900 | 10 | 6.8 | sniper | [wikipedia](https://en.wikipedia.org/wiki/Accuracy_International_Arctic_Warfare) |
-| MRAD .338 | `mrad` | .338 Lapua Magnum | bolt | 850-900 | 10 | 6.3-6.9 | sniper | [wikipedia](https://en.wikipedia.org/wiki/Barrett_MRAD) |
+| Mk22 MRAD | `mrad` | .300 Norma Magnum | bolt | about 870 | 10 | 6.3-6.9 | sniper | [wikipedia](https://en.wikipedia.org/wiki/Barrett_MRAD) |
 | M107A1 | `m107a1` | .50 BMG | semi | 853 | 10 | 12.9 | sniper | [wikipedia](https://en.wikipedia.org/wiki/Barrett_M82) |
 | DVL-10 M2 | `dvl10` | .308 Winchester | bolt, suppressed | about 780 | 5/10 | 4.1-4.8 | sniper | [imfdb](https://www.imfdb.org/wiki/Lobaev_Arms_DVL-10) |
 | M2010 ESR | `m2010` | .300 Winchester Magnum | bolt | about 890 | 5 | 5.5 | sniper | [wikipedia](https://en.wikipedia.org/wiki/M2010_Enhanced_Sniper_Rifle) |
