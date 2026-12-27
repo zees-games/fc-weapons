@@ -287,6 +287,13 @@
         "title": "Low-Poly KAC SR-25 Delta-Force Carbine (Sketchfab, CC BY 4.0; split, re-materialled, rescaled and re-oriented by tools/build_modern_rifles.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/mpx.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "DU1701",
+        "url": "https://sketchfab.com/3d-models/low-poly-sig-sauer-mpx-f463e09df70f4aa39bb896ede6af3cda",
+        "title": "low-poly SIG Sauer MPX (Sketchfab, CC BY 4.0; split, re-materialled, rescaled and re-oriented by tools/build_modern_rifles.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/scar_h.glb"],
         "licence": "CC-BY-4.0",
         "author": "DU1701",

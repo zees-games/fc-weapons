@@ -18,6 +18,10 @@
   "_imported/derringer_*.jpg-*"
  ],
  "weapon-smg": [
+  "addons/fc_weapons/assets/models/mpx.*",
+  "addons/fc_weapons/assets/models/mpx_*",
+  "_imported/mpx.glb-*",
+  "_imported/mpx_*.jpg-*",
   "addons/fc_weapons/assets/models/smg.*",
   "addons/fc_weapons/assets/models/smg_*",
   "_imported/smg.glb-*",

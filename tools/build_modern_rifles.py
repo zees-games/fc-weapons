@@ -101,6 +101,7 @@ RECIPES = {
                      r'^metal_magazine': (0.8, 0.5), r'^polymer': (0.0, 0.6), r'^material': (0.7, 0.45)},
              'col': {r'^(finish|material)': (0.024, 0.024, 0.027), r'^metal_dark': (0.040, 0.040, 0.042),
                      r'^metal_bright': (0.16, 0.155, 0.145), r'^metal_magazine': (0.055, 0.058, 0.055), r'^polymer': GUN_BLACK}},
+    'bren2': {'length': 0.89, 'muzzle': '-X', 'trigger': r'^LowerReciever_Material_0', 'gain': 1.0, 'pitch': 0.0},
     # MPX: black hard-anodised receiver and handguard, black polymer furniture. The spare magazine and loose rounds are dropped.
     'mpx': {'length': 0.66, 'muzzle': '+X', 'trigger': r'^Object_21$', 'gain': 1.0, 'pitch': 0.0,
             'drop': (r'^Object_(4|8|9|10)$',),
