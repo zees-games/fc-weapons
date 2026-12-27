@@ -65,6 +65,17 @@ RECIPES = {
 		('trigger', (-0.006, -0.34, -0.038), (0.006, -0.32, 0.006)),
 		('bipod', (-0.18, 0.08, -0.2), (0.18, 0.18, 0.012)),
 	], 'tint': {'Barrett_M82_Main_Body': ((0.72, 0.6, 0.45), 0.12)}},
+	# Semi-auto tube gun: no detachable magazine. The source's weapon light, its cable, the angled foregrip and a stray shell
+	# are dropped (they are attachments, mounted through the sockets); the ghost-ring sights are the source's own.
+	'm1014': {'length': 1.01, 'muzzle': '+Y', 'grip': (-0.141, -0.9, -0.03), 'boxes': [
+		('bolt', (-0.19, -0.245, 0.11), (0.0, 0.14, 0.24)),
+		('trigger', (-0.153, -0.715, -0.115), (-0.123, -0.53, 0.016)),
+		('drop', (-0.1, 0.86, 0.18), (0.05, 1.36, 0.31)),
+		('drop', (-0.22, 0.78, -0.02), (0.01, 0.975, 0.275)),
+		('drop', (-0.215, 0.3, -0.28), (-0.06, 0.66, 0.0)),
+		('drop', (0.5, -1.0, -1.0), (1.5, 1.0, 1.0)),
+		('drop', (-0.1, 0.14, 0.19), (0.01, 0.29, 0.3)),
+	]},
 }
 
 args = sys.argv[sys.argv.index('--') + 1:]
