@@ -36,6 +36,18 @@ def notch(cz, y0, line, half_gap, half_w, depth):
             ('rear_notch1', box(half_gap, half_w, y0, line, cz - depth / 2, cz + depth / 2))]
 
 
+def rail_irons(rail, rz, fz):
+    """A ghost ring and an eared post on a flat top rail at y `rail`, for models with no iron sights. Line = rail + 0.032."""
+    line = rail + 0.032
+    return (line, rz, fz, [
+        ('rear_base', taper((-0.0090, 0.0090, rz - 0.015, rz + 0.012, rail - 0.0030), (-0.0055, 0.0055, rz - 0.004, rz + 0.004, line - 0.0100))),
+        ('rear_ring', ring(line, rz, 0.0115, 0.0060, 0.004)),
+        ('front_base', taper((-0.0095, 0.0095, fz - 0.012, fz + 0.015, rail - 0.0030), (-0.0085, 0.0085, fz - 0.004, fz + 0.004, rail + 0.0110))),
+        ('front_ear-1', box(-0.0085, -0.0060, rail + 0.0105, line + 0.0050, fz - 0.003, fz + 0.003)),
+        ('front_ear1', box(0.0060, 0.0085, rail + 0.0105, line + 0.0050, fz - 0.003, fz + 0.003)),
+        ('front_post', taper((-0.0014, 0.0014, fz - 0.002, fz + 0.002, rail + 0.0105), (-0.0009, 0.0009, fz - 0.001, fz + 0.002, line)))])
+
+
 # name -> line y, rear mark z, front mark z, parts [(node name, shape)]; numbers come from top profiles of the model itself.
 SPECS = {
     # Service pistol (Poly Haven): its own front blade at the muzzle (tip 0.0752 at z -0.205) lies under its rear block
@@ -106,6 +118,8 @@ SPECS = {
         ('front_bead', taper((-0.0012, 0.0012, -0.7715, -0.7685, 0.1020), (-0.0007, 0.0007, -0.7712, -0.7688, 0.1148)))]),
     # M4A1: its own rear aperture (clear 0.130 to 0.1335) stays; the thin front post (tip 0.127) is carried up to the line inside its ears.
     # HK416 A5: its own flip-up pair (rear aperture and front post tip both 0.1332): marks only.
+    # AUG A3 and RFB: flat top rails, their scopes dropped.
+    'aug_a3': rail_irons(0.0967, 0.040, -0.170),
     'hk416a5': (0.1332, 0.0095, -0.445, []),
     'm4a1': (0.1317, 0.002, -0.3686, [
         ('front_post', taper((-0.0009, 0.0009, -0.3694, -0.3678, 0.1190), (-0.0008, 0.0008, -0.3693, -0.3678, 0.1317)))]),

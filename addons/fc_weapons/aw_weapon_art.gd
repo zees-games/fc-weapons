@@ -59,6 +59,7 @@ const CREDITS: Array[Dictionary] = [
 	{"id": "r4m-hk416a5", "model": "hk416a5", "author": "r4m", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/hk-416-a7-free-download-a16768f0ffa24737a4fe324a411cfbd9"},
 	{"id": "oburgosh-mrad", "model": "mrad", "author": "OBurgosH", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/barret-mk22-sniper-rifle-5c294d84a88049f2a7bb0ff5dfcc71fb"},
 	{"id": "gintoki1234-m107a1", "model": "m107a1", "author": "Gintoki1234", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/barrett-m82-optimized-af16e974a47e463989311bcda6f51f87"},
+	{"id": "mobzver3d-aug_a3", "model": "aug_a3", "author": "mobzver3d", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/steyr-aug-a3-62ca412c88a64c0287774496b7f351fc"},
 
 	{"id": "ambientcg-metal", "model": "surface detail on every gun (Metal038, Metal027)", "author": "ambientCG", "licence": "CC0-1.0", "url": "https://ambientcg.com/view?id=Metal038"},
 	{"id": "polyhaven-guns", "model": "pistol, sniper (service_pistol, bolt_action_rifle_7_62; 2K PBR)", "author": "Mateusz Sadek (Poly Haven)", "licence": "CC0-1.0", "url": "https://polyhaven.com/a/service_pistol"},

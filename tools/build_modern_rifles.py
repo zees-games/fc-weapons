@@ -38,6 +38,10 @@ RECIPES = {
                        'magazine': [(-19.9, -9.4, -1.7, 1.7, -11.7, 8.9)], 'trigger': [(2.5, 5.3, -0.9, 0.9, 2.0, 5.0)],
                        'charging_handle': [(14.6, 18.1, 1.7, 5.3, 8.1, 11.8)]},
                'parts': {'magazine': (r'^magazine',), 'trigger': (r'^trigger',), 'charging_handle': (r'^charging',)}},
+    # the source lays out a long and a short configuration side by side with a scope, mount and loose rounds: keep the long rifle
+    'rfb': {'length': 0.85, 'muzzle': '+Y', 'trigger': r'^trigger', 'gain': 1.0, 'drop': (r'^Object_(16|18|2\d|3\d|4\d)$',),
+            'cut': {'trigger': [(-0.128, -0.11, -0.025, 0.015, -0.025, 0.015)], 'charging_handle': [(-0.175, -0.095, 0.105, 0.135, 0.055, 0.09)]},
+            'parts': {'magazine': (r'^Object_50',), 'trigger': (r'^trigger',), 'charging_handle': (r'^charging',)}},
 }
 
 

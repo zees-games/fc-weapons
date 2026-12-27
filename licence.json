@@ -140,6 +140,13 @@
         "title": "Barrett-M82 (Optimized) (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/aug_a3.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "mobzver3d",
+        "url": "https://sketchfab.com/3d-models/steyr-aug-a3-62ca412c88a64c0287774496b7f351fc",
+        "title": "Steyr AUG A3 (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_rifles.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/pump_shotgun.glb"],
         "licence": "CC-BY-4.0",
         "author": "8sianDude",
