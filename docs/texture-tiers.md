@@ -1,0 +1,41 @@
+# Weapon texture tiers
+
+`texture_quality` picks the tier; gs-fx `GSFxTextureTiers` swaps the files live (`addons/fc_weapons/art/aw_texture_tiers.gd`).
+
+| Tier | Where | Holds | Made by |
+|---|---|---|---|
+| Low | `tiers/low/` | every map over 512 px, at 512 | `tools/texture_tiers.py <addon> low` |
+| Medium (web default) | `tiers/medium/` | every map over 1024 px, at 1024 | `tools/texture_tiers.py <addon> medium` |
+| High | `assets/` | the shipped textures | |
+| Very High | pack `fc-weapon-textures-very-high` | colour and normal maps with a larger original, up to 4096 | `tools/source_detail_tiers.py` |
+| Ultra | pack `fc-weapon-textures-ultra` | every map with a larger original, up to 4096 | `tools/source_detail_tiers.py` |
+
+Both packs hold both weapon addons (`fc_weapons/` and `fc_weapons_ww2/` folders). Only the selected tier is
+downloaded. A map with no larger original has no file and stays on High; nothing is upscaled from the shipped file.
+
+## How the higher files are made
+
+`source_detail_tiers.py` keeps the shipped look (recolour, edge wear, finish) and adds the detail the original
+holds above the shipped size: `bicubic(shipped) + gain * (original - upscale(downscale(original)))`. The original is
+matched to the shipped file by content. Own-work guns have no downloaded original: rebake them at 4096 with gs-weapon's
+`tools/texbake/tex_pipeline.sh` (`AW_MODE=smart` for sources without UVs) and use the extracted images as the original.
+
+Sources go in one folder per weapon id. Credits and licences are in `CREDITS.md`.
+
+## Publish order
+
+Nothing is published yet; until it is, Very High and Ultra quietly stay on High.
+
+1. Build both addons into one out folder. Each `<out>/<tier>/` is a pack source project.
+2. Publish each with gs-cloud's `tools/publish_pack.sh --source <out>/<tier> --id fc-weapon-textures-<tier> --version 1.0.0`
+   (`--dry-run` first; `--member-of` the fc-weapons asset so it gets no Workshop page of its own).
+3. A new build of a pack needs a new version and the same version in `PACKS` in `art/aw_texture_tiers.gd`.
+
+## Slimming the base web download (not done)
+
+`assets/` still holds High, and `tiers/medium/` adds to the base until this is done. The order matters:
+
+1. Publish a `fc-weapon-textures-high` pack (the current `assets/` textures) and add it to `PACKS`.
+2. Only then, in one change: replace the `assets/` textures with the `tiers/medium/` files, remove `tiers/medium/`,
+   set gs-fx `base_tier` to `medium`, and release. Doing this before step 1 leaves High players on Medium.
+3. Keep the High originals in the repo or a source store; the tools read them.

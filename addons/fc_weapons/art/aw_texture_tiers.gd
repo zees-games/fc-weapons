@@ -5,6 +5,13 @@ extends RefCounted
 
 const MODULE := "res://addons/gs_fx/runtime/gs_fx_texture_tiers.gd"
 
+## The downloadable tiers, both weapon addons in one pack each: what tools/source_detail_tiers.py writes.
+## A tier not published yet fails quietly and High stays on screen.
+const PACKS: Dictionary[String, Array] = {
+	"very_high": [{"id": "fc-weapon-textures-very-high", "version": "1.0.0"}],
+	"ultra": [{"id": "fc-weapon-textures-ultra", "version": "1.0.0"}],
+}
+
 static var _module: Script = null
 static var _looked: bool = false
 
@@ -15,7 +22,16 @@ static func module() -> Script:
 		_looked = true
 		if ResourceLoader.exists(MODULE):
 			_module = load(MODULE) as Script
+			_declare(_module)
 	return _module
+
+
+## A game that declared its own packs for a tier keeps them.
+static func _declare(tiers: Script) -> void:
+	var packs: Dictionary = tiers.get(&"packs")
+	for tier: String in PACKS:
+		if not packs.has(tier):
+			packs[tier] = PACKS[tier]
 
 
 ## A material made after its model loaded (a view copy), so a setting change reaches it too.
