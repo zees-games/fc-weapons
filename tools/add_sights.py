@@ -101,6 +101,9 @@ SPECS = {
     # the line runs just over both, a notch on the leaf and a blade on the hood.
     'm249': (0.1765, 0.0885, -0.578, notch(0.089, 0.1690, 0.1765, 0.0016, 0.0042, 0.003) + [
         ('front_bead', taper((-0.0012, 0.0012, -0.5795, -0.5765, 0.1700), (-0.0010, 0.0010, -0.5790, -0.5770, 0.1765)))]),
+    # PKP: its own rear leaf notch stays; a bead takes the front post (0.109) up to the line inside its hood ears.
+    'pkp': (0.1148, -0.099, -0.770, [
+        ('front_bead', taper((-0.0012, 0.0012, -0.7715, -0.7685, 0.1020), (-0.0007, 0.0007, -0.7712, -0.7688, 0.1148)))]),
     'quad_rocket_launcher': (0.3200, 0.364, -0.400, [
         ('front_bead', taper((-0.0038, 0.0038, -0.4030, -0.3970, 0.3140), (-0.0036, 0.0036, -0.4028, -0.3970, 0.3200)))]),
     # Own flip-up rear peep (centre 0.209 at z 0.008, hole bored to 11 mm by seat_loose_parts.sh). Its own front post (tip 0.178 at z -0.456) stands under the top rail

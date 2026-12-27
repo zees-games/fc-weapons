@@ -5,7 +5,7 @@ import trimesh
 
 GUNS = ["pistol", "revolver", "machine_pistol", "derringer", "smg", "rifle", "carbine", "bullpup", "battle_rifle", "burst_rifle", "marksman", "pump_shotgun",
         "drum_shotgun", "lmg", "minigun", "rocket_launcher", "quad_rocket_launcher", "grenade_launcher", "plasma_rifle", "energy_rifle",
-        "m249"]
+        "m249", "pkp"]
 for name in GUNS:
     if not os.path.exists(os.path.join(sys.argv[1], name + ".glb")):
         print(f"{name}: not baked")

@@ -145,7 +145,8 @@ def build(addon: Path) -> None:
             original.write_bytes(data)
             source.write_bytes(small)
             moved += 1
-        elif original.exists() and not copy_of(source, original):
+        # The exact shrink of its original is its copy: chroma subsampling moves a noisy data map further than SAME allows.
+        elif original.exists() and data != shrink(original.read_bytes(), BASE_PX, source.suffix) and not copy_of(source, original):
             print(f"{rel}: replaced by a texture of {BASE_PX} px or less, dropping its original")
             original.unlink()
         if original.exists():

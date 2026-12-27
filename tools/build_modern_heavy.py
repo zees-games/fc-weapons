@@ -24,6 +24,14 @@ RECIPES = {
 		('cover', (-0.05, -0.03, 0.149), (0.05, 0.365, 0.216)),
 		('bipod', (-0.262, -0.425, -0.31), (0.262, -0.365, 0.04)),
 	]},
+	# PKP Pecheneg by chipmunkman (CC-BY-4.0). Muzzle -Y, 21.72 units; 1.16 m real. Right-handed already. The source's scope
+	# (polySurface38) is left out; its other meshes are the belt box, the charging handle, the trigger and the bipod.
+	'pkp': {'length': 1.16, 'muzzle': '-Y', 'grip': (0.0, 4.4, 2.95), 'parts': {
+		'drop': ['polySurface38'], 'magazine': ['polySurface16'], 'bolt': ['polySurface32'], 'trigger': ['polySurface30'],
+		'bipod': ['polySurface40'],
+	}, 'boxes': [
+		('cover', (-1.15, -0.6, 4.0), (0.62, 5.45, 5.2)),
+	]},
 }
 
 args = sys.argv[sys.argv.index('--') + 1:]
