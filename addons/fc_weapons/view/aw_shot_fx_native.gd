@@ -1,24 +1,18 @@
 extends "aw_shot_fx_audio.gd"
 
-## The live effects and wall marks of AwShotFx, and gs-sim's GSSimShotEffects that ages and draws them when the library
-## is installed: row for row with [member _live] and [member _marks], whose dictionaries the counts read either way.
-## Without it, or with [member native_effects] off, [AwShotFx] steps them itself.
+## The live effects and wall marks of AwShotFx, and gs-sim's GSSimShotEffects that ages and draws them: row for row with
+## [member _live] and [member _marks], whose dictionaries the counts read. Without the library none is shown.
 
-## The native kinds by the script's; a kind not here is drawn by the script.
+## The native kinds by the script's.
 const NATIVE_KINDS := {
 	&"tracer": 0, &"beam": 1, &"petal": 1, &"flashlight": 2, &"flash": 3, &"spark": 4, &"puff": 5, &"hit": 6, &"mist": 7,
 }
 
-## Whether effects and marks are stepped in GSSimShotEffects. A shooter follows a change once it has none left.
-static var native_effects := true
-
-## What each effect still alive is: {node, age, life, kind, ...}. The age stands still while [member _native_fx] steps it.
+## What each effect still alive is: {node, life, kind, ...}. Its age is kept in [member _native_fx].
 var _live: Array[Dictionary] = []
 
-## The marks on the world still showing, oldest first: {node, born}. See [constant AwShotFx.MAX_MARKS].
+## The marks on the world still showing, oldest first: {node}. See [constant AwShotFx.MAX_MARKS].
 var _marks: Array[Dictionary] = []
-## Seconds of mark time so far; a mark's age is this minus its [code]born[/code].
-var _mark_clock := 0.0
 
 ## The GSSimShotEffects holding both lists' rows, or null.
 var _native_fx: RefCounted
@@ -31,21 +25,15 @@ var _shot_crowd: Node
 var _in_process := false
 
 
-## Picks who steps the lists. Called before a row is added; only empty lists change hands.
-func _pick_native_fx() -> void:
-	if not (_live.is_empty() and _marks.is_empty()):
-		return
-	var want := native_effects and ClassDB.class_exists(&"GSSimShotEffects")
-	if want != (_native_fx != null):
-		_native_fx = ClassDB.instantiate(&"GSSimShotEffects") if want else null
+## Makes the stepper before the first row is added. False without the library: nothing would ever end an effect, so none starts.
+func _pick_native_fx() -> bool:
+	if _native_fx == null and ClassDB.class_exists(&"GSSimShotEffects"):
+		_native_fx = ClassDB.instantiate(&"GSSimShotEffects")
+	return _native_fx != null
 
 
 func _push_native_fx(node: Node3D, fx: Dictionary) -> void:
-	if _native_fx == null:
-		return
 	var kind: int = NATIVE_KINDS.get(fx["kind"], -1)
-	if _calls(fx.get("follow")) or _calls(fx.get("tether")):
-		kind = -1
 	var a := Vector3.ZERO
 	var b := Vector3.ZERO
 	var p := 0.0
@@ -66,6 +54,11 @@ func _push_native_fx(node: Node3D, fx: Dictionary) -> void:
 	var held: Variant = fx.get("light")
 	var light: OmniLight3D = held as OmniLight3D if is_instance_valid(held) else null
 	_native_fx.call(&"push", node, kind, float(fx["life"]), float(fx.get("size", 0.0)), a, b, p, q, light)  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
+	if _calls(fx.get("follow")):
+		var pack: Variant = fx.get("pack")
+		_native_fx.call(&"ride", fx["follow"], fx.get("rel", Transform3D.IDENTITY), fx.get("light_rel"), pack as Node3D if is_instance_valid(pack) else null)  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
+	if _calls(fx.get("tether")):
+		_native_fx.call(&"tether", fx["tether"], fx["to"], float(fx["width"]))  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
 
 
 static func _calls(held: Variant) -> bool:

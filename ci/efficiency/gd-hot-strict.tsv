@@ -185,7 +185,7 @@ addons/fc_weapons/view/aw_scope_overlay.gd::_draw_lens::unported_gdscript	1
 addons/fc_weapons/view/aw_scope_overlay.gd::_sync_full_size::unported_gdscript	9
 addons/fc_weapons/view/aw_scope_overlay.gd::lens_picture::unported_gdscript	3
 addons/fc_weapons/view/aw_shot_fx.gd::_join_marks::unported_gdscript	5
-addons/fc_weapons/view/aw_shot_fx.gd::advance::unported_gdscript	34
+addons/fc_weapons/view/aw_shot_fx.gd::advance::unported_gdscript	16
 addons/fc_weapons/view/aw_shot_fx.gd::is_idle::unported_gdscript	2
 addons/fc_weapons/view/aw_shot_fx.gd::play_body_hit::unported_gdscript	11
 addons/fc_weapons/view/aw_shot_fx.gd::play_part::unported_gdscript	2
@@ -204,7 +204,6 @@ addons/fc_weapons/view/aw_shot_fx_materials.gd::_smoke_mat::unported_gdscript	5
 addons/fc_weapons/view/aw_shot_fx_native.gd::_crowd_marks::unported_gdscript	1
 addons/fc_weapons/view/aw_shot_fx_native.gd::_in_crowd::unported_gdscript	1
 addons/fc_weapons/view/aw_shot_fx_native.gd::_leave_marks::unported_gdscript	6
-addons/fc_weapons/view/aw_shot_fx_rail.gd::_retether::unported_gdscript	6
 addons/fc_weapons/view/aw_shot_trace.gd::ray::unported_gdscript	27
 addons/fc_weapons/view/aw_sight_cut.gd::_invertible::unported_gdscript	1
 addons/fc_weapons/view/aw_sight_cut.gd::_triangle_mesh::unported_gdscript	4

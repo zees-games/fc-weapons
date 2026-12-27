@@ -449,169 +449,39 @@ func advance(delta: float) -> void:
 	if not _waiting.is_empty():
 		_tick_waiting(delta)
 
-	if _live.is_empty():
-		return
-	if _native_fx != null:
+	if not _live.is_empty():
 		_advance_native(delta)
-		return
-
-	# Compacted in place, in order: no new array each frame.
-	var write := 0
-	for read in _live.size():
-		var fx: Dictionary = _live[read]
-		var node := _node_of(fx)
-		if not is_instance_valid(node):
-			continue
-
-		fx["age"] = float(fx["age"]) + delta
-		var through := float(fx["age"]) / float(fx["life"])
-
-		if through >= 1.0:
-			_dispose(node)
-			continue
-
-		_animate(fx, node, through)
-		_live[write] = fx
-		write += 1
-
-	_live.resize(write)
 
 
-## [method advance]'s effects through GSSimShotEffects: the nodes of the rows that ended go back to their pools, and the
-## rows on a moving muzzle are drawn here.
+## [method advance]'s effects, aged and drawn in GSSimShotEffects: the nodes of the rows that ended go back to their pools.
 func _advance_native(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
-	var out: PackedFloat64Array = _native_fx.call(&"advance", delta, camera != null, camera.global_position if camera != null else Vector3.ZERO)  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
-	var ended := int(out[0])
-	for i in ended:
-		var at := int(out[1 + i]) - i
+	var ended: PackedInt32Array = _native_fx.call(&"advance", delta, camera != null, camera.global_position if camera != null else Vector3.ZERO)  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
+	for i in ended.size():
+		var at := ended[i] - i
 		_dispose(_node_of(_live[at]))
 		_live.remove_at(at)
-	for i in range(1 + ended, out.size(), 2):
-		var fx := _live[int(out[i])]
-		_animate(fx, _node_of(fx), out[i + 1])
-
-
-func _animate(fx: Dictionary, node: Node3D, through: float) -> void:
-	if fx.has("follow"):
-		fx["through"] = through
+	if _native_fx.call(&"rides"):  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
 		_queue_reseat()
-	match fx["kind"]:
-		&"tracer":
-			# A streak that travels, rather than a line that appears: a line from the gun
-			# to the wall all at once reads as a laser, and a short bright segment moving
-			# along it reads as something that was fired.
-			var from: Vector3 = fx["from"]
-			var to: Vector3 = fx["to"]
-			var tail_on: Variant = fx.get("follow")
-			if tail_on is Callable and (tail_on as Callable).is_valid():
-				var now: Variant = (tail_on as Callable).call()  # perf-lint: allow dynamic_call Callable.call, not a call by name
-				if now is Transform3D:
-					from = (now as Transform3D).origin
-			var length: float = fx["length"]
-			var total := from.distance_to(to)
-			var head := minf(total, total * through * 1.15 + length * 0.5)
-			var tail := maxf(0.0, head - length)
-			var mid := from.lerp(to, ((head + tail) * 0.5) / maxf(0.001, total))
-			var span := maxf(0.001, head - tail)
-			_place_along(node, mid, to - from, span, _screen_width(mid, float(fx["width"])))
-		&"beam", &"petal":
-			_follow(fx, node)
-			_retether(fx, node)
-			# A beam may hold full strength for the first part of its life ("hold"), so a
-			# slug's line is still on screen a few frames after the shot, then fades.
-			var hold := float(fx.get("hold", 0.0))
-			node.transparency = clampf((through - hold) / maxf(0.001, 1.0 - hold), 0.0, 1.0)
-		&"flashlight":
-			(node as OmniLight3D).light_energy = float(fx["energy"]) * (1.0 - through)
-		&"flash":
-			_follow(fx, node)
-			# The core shrinks as it fades, with the petals: grown 1.6x and faded on a square it outlived them as a soft round
-			# orange ball three barrels wide, the late frames of every burst (FC judge, LMG and SMG "blob" flash, #22229).
-			var grow := 1.0 - through * 0.45
-			node.scale = Vector3.ONE * float(fx["size"]) * grow
-			node.transparency = through
-			var light: Variant = fx.get("light")
-			if light is OmniLight3D and is_instance_valid(light):
-				if fx.has("light_rel") and (fx["follow"] as Callable).is_valid():
-					(light as OmniLight3D).global_transform = (fx["follow"] as Callable).call() * (fx["light_rel"] as Transform3D)  # perf-lint: allow dynamic_call Callable.call, not a call by name
-				(light as OmniLight3D).light_energy = float(fx["energy"]) * (1.0 - through)
-		&"spark":
-			var near := _distance_scale(node.global_position)
-			node.scale = Vector3.ONE * float(fx["size"]) * near * (1.0 - through * 0.5)
-			node.transparency = through
-		&"puff":
-			var far := _distance_scale(node.global_position)
-			node.scale = Vector3.ONE * float(fx["size"]) * far * (0.6 + through * 1.4)
-			node.transparency = 0.1 + through * 0.9
-		&"hit":
-			# A burst that opens fast and is gone: on a body the news is "that landed", and a
-			# cloud hanging on a moving target trails behind it.
-			var near := _distance_scale(node.global_position)
-			node.scale = Vector3.ONE * float(fx["size"]) * near * (0.7 + sqrt(through) * 0.8)
-			node.transparency = through * through
-		&"mist":
-			var far := _distance_scale(node.global_position)
-			node.global_position = (fx["origin"] as Vector3) + (fx["drift"] as Vector3) * float(fx["age"])
-			node.scale = Vector3.ONE * float(fx["size"]) * far * (0.5 + through * 1.2)
-			node.transparency = 0.3 + through * 0.7
 
 
 ## [method _queue_reseat]'s placing: every live piece on a moving muzzle, again.
+# native-twin: GSSimShotEffects.reseat
 func _reseat() -> void:
-	for fx: Dictionary in _live:
-		if fx.has("follow"):
-			var node := _node_of(fx)
-			if is_instance_valid(node):
-				_animate(fx, node, float(fx.get("through", 0.0)))
+	if _native_fx != null:
+		var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
+		_native_fx.call(&"reseat", camera != null, camera.global_position if camera != null else Vector3.ZERO)  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
 	if _launch_waiting():
 		_advance_shells(0.0)
 	# Cleared last, so the placing above does not queue another.
 	_reseat_queued = false
 
 
-## Re-seats a first-person flash piece on the muzzle's current transform.
-func _follow(fx: Dictionary, node: Node3D) -> void:
-	var follow: Variant = fx.get("follow")
-	if follow is Callable and (follow as Callable).is_valid():
-		var now: Variant = (follow as Callable).call()  # perf-lint: allow dynamic_call Callable.call, not a call by name
-		if now is Transform3D:
-			node.global_transform = (now as Transform3D) * (fx["rel"] as Transform3D)
-			var pack: Variant = fx.get("pack")
-			if is_instance_valid(pack):
-				var kept := (pack as Node3D).scale
-				(pack as Node3D).global_transform = now as Transform3D
-				(pack as Node3D).scale = kept
-
-
+# native-twin: GSSimShotEffects.advance_marks
 func _advance_marks(delta: float) -> void:
-	if _native_fx != null:
-		var over: int = _native_fx.call(&"advance_marks", delta, MARK_LIFE)  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
-		if over > 0:
-			_marks_over(over)
-		return
-	_mark_clock += delta
-	# Marks are kept oldest first and all age together, so only a head of the list can be fading
-	# or done: the walk stops at the first mark still holding. A held mark keeps the transparency
-	# 0 it was made with. Every shooter's 32 marks were touched every frame for the 6 s they hold.
-	var fade_from := MARK_LIFE * 0.75
-	var done := 0
-	for mark in _marks:
-		var age := _mark_clock - float(mark["born"])
-		if age < fade_from:
-			break
-		var node := _node_of(mark)
-		var through := age / MARK_LIFE
-		if through >= 1.0:
-			_dispose(node)
-			done += 1
-			continue
-		# Holds, then fades over its last quarter: a mark that fades from the start is gone
-		# before anybody looks at the wall.
-		if is_instance_valid(node):
-			node.transparency = clampf((through - 0.75) / 0.25, 0.0, 1.0)
-	if done > 0:
-		_marks = _marks.slice(done)
+	var over: int = _native_fx.call(&"advance_marks", delta, MARK_LIFE)  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
+	if over > 0:
+		_marks_over(over)
 
 
 # --- Building effects -------------------------------------------------------
@@ -733,10 +603,10 @@ func _impact(
 		_mark(at, facing, hit_scale)
 
 
-## Hands the marks to the pool's crowd, which steps every shooter's in one call. Without the library or a pool, or for a
+## Hands the marks to the pool's crowd, which steps every shooter's in one call. Without a pool, or for a
 ## script extending this one (it may step marks its own way), they stay here.
 func _join_marks() -> void:  # native-twin: GSSimMarkCrowd.advance
-	if _native_fx == null or get_script() != AwShotFx:
+	if get_script() != AwShotFx:
 		return
 	_crowd = _fx_pool().mark_crowd(self)
 	if _crowd != null:
@@ -746,7 +616,8 @@ func _join_marks() -> void:  # native-twin: GSSimMarkCrowd.advance
 ## A dark scorch flat on the wall where a shot landed, held for [constant MARK_LIFE]: the one effect that lasts long enough
 ## for a player correcting their aim to read the group.
 func _mark(at: Vector3, facing: Vector3, hit_scale: float = 1.0) -> void:
-	_pick_native_fx()
+	if not _pick_native_fx():
+		return
 	while _marks.size() >= rules.mark_cap(first_person, MAX_MARKS):
 		_tell_native_fx(&"pop_mark")
 		var oldest: Dictionary = _marks.pop_front()
@@ -765,9 +636,8 @@ func _mark(at: Vector3, facing: Vector3, hit_scale: float = 1.0) -> void:
 	var spin := Basis(facing, randf() * TAU)
 	node.global_transform = Transform3D(spin * Basis(x * size, y * size, facing),
 		at + facing * 0.004)
-	_marks.append({"node": node, "born": _mark_clock})
-	if _native_fx != null:
-		_native_fx.call(&"push_mark", node)  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
+	_marks.append({"node": node})
+	_native_fx.call(&"push_mark", node)  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
 	set_process(true)
 
 

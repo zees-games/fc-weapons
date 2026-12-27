@@ -75,13 +75,3 @@ func _rail_beam(from: Vector3, to: Vector3, tether: Callable = Callable()) -> vo
 		fx["to"] = to
 		fx["width"] = RAIL_WIDTH * full
 	_add(node, fx)
-
-
-## Re-lays a tethered rail beam from the muzzle's current place to where it landed.
-func _retether(fx: Dictionary, node: Node3D) -> void:
-	var tether: Variant = fx.get("tether")
-	if not (tether is Callable and (tether as Callable).is_valid()):
-		return
-	var now: Variant = (tether as Callable).call()  # perf-lint: allow dynamic_call Callable.call, not a call by name
-	if now is Transform3D and (now as Transform3D).origin.is_finite():
-		_place_ribbon(node, (now as Transform3D).origin, fx["to"] as Vector3, float(fx["width"]))

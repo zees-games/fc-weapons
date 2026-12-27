@@ -164,7 +164,7 @@ static func _smoke_node(host: Node) -> BarrelSmoke:
 # native-twin: GSSimShotCrowd.shot
 static func crowd_shot(fx: AwShotFx, muzzle: Transform3D, direction: Vector3, weapon_class: StringName, id: StringName, follow: Callable) -> bool:
 	var rides := follow.is_valid()
-	if fx.first_person or not AwShotFx.native_effects or fx.get_script() != AwShotFx or (rides and not is_instance_valid(fx.carrier)):
+	if fx.first_person or fx.get_script() != AwShotFx or (rides and not is_instance_valid(fx.carrier)):
 		return false
 	if fx._meshes == null:
 		fx._bind_pools()

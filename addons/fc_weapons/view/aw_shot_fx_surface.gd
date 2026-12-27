@@ -19,7 +19,7 @@ const NO_IMPACT_GROUP := &"aw_no_impact"
 const IMPACT_WORLD := &"world"
 const IMPACT_BODY := &"body"
 
-## Each sound class's round: tracer [code]width[/code] per metre of distance (see _screen_width), streak
+## Each sound class's round: tracer [code]width[/code] per metre of distance (at least 4 mm, at most 8 cm), streak
 ## [code]length[/code] and impact size [code]hit[/code] as multipliers. One width for every gun made a pistol's
 ## shot as thick as a sniper's; a class not listed draws the rifle's ([constant ROUND_DEFAULT]).
 const ROUNDS := {

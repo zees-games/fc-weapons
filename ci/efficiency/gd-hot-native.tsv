@@ -281,14 +281,10 @@ addons/fc_weapons/view/aw_scope_overlay.gd::shade_mesh::hot_gdscript	16
 addons/fc_weapons/view/aw_shared_mesh_pool.gd::_process::hot_gdscript	6
 addons/fc_weapons/view/aw_shared_mesh_pool.gd::acquire::hot_gdscript	5
 addons/fc_weapons/view/aw_shared_mesh_pool.gd::trim::hot_gdscript	9
-addons/fc_weapons/view/aw_shot_fx.gd::_advance_marks::hot_gdscript	22
-addons/fc_weapons/view/aw_shot_fx.gd::_advance_native::hot_gdscript	10
+addons/fc_weapons/view/aw_shot_fx.gd::_advance_native::hot_gdscript	8
 addons/fc_weapons/view/aw_shot_fx.gd::_advance_shells::hot_gdscript	1
-addons/fc_weapons/view/aw_shot_fx.gd::_animate::hot_gdscript	53
 addons/fc_weapons/view/aw_shot_fx.gd::_collect_bodies::hot_gdscript	6
-addons/fc_weapons/view/aw_shot_fx.gd::_follow::hot_gdscript	10
 addons/fc_weapons/view/aw_shot_fx.gd::_play_impact_sound::hot_gdscript	11
-addons/fc_weapons/view/aw_shot_fx.gd::_reseat::hot_gdscript	8
 addons/fc_weapons/view/aw_shot_fx.gd::count_of::hot_gdscript	5
 addons/fc_weapons/view/aw_shot_fx.gd::exclude_carrier::hot_gdscript	3
 addons/fc_weapons/view/aw_shot_fx.gd::lights_built::hot_gdscript	1
@@ -352,7 +348,6 @@ addons/fc_weapons/view/aw_shot_fx_materials.gd::_puff_mat::hot_gdscript	4
 addons/fc_weapons/view/aw_shot_fx_materials.gd::_quad_mesh::hot_gdscript	4
 addons/fc_weapons/view/aw_shot_fx_materials.gd::_ragged_puff::hot_gdscript	19
 addons/fc_weapons/view/aw_shot_fx_materials.gd::_rail_mat::hot_gdscript	6
-addons/fc_weapons/view/aw_shot_fx_materials.gd::_screen_width::hot_gdscript	3
 addons/fc_weapons/view/aw_shot_fx_materials.gd::_shell_mesh_unit::hot_gdscript	8
 addons/fc_weapons/view/aw_shot_fx_materials.gd::_soft_disc::hot_gdscript	13
 addons/fc_weapons/view/aw_shot_fx_materials.gd::_spark_burst::hot_gdscript	20

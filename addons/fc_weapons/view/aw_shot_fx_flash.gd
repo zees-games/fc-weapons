@@ -508,7 +508,9 @@ func _reseat() -> void:
 
 
 func _add(node: Node3D, fx: Dictionary) -> void:
-	_pick_native_fx()
+	if not _pick_native_fx():
+		_dispose(node)
+		return
 	if _live.size() >= _live_cap():
 		_tell_native_fx(&"pop_front")
 		var oldest: Dictionary = _live.pop_front()
@@ -517,7 +519,6 @@ func _add(node: Node3D, fx: Dictionary) -> void:
 			_dispose(old)
 
 	fx["node"] = node
-	fx["age"] = 0.0
 	_live.append(fx)
 	_push_native_fx(node, fx)
 	set_process(true)
