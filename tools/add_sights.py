@@ -205,6 +205,8 @@ SPECS = {
     'm2010': rail_irons(0.0735, 0.010, -0.485, sink=0.009),
     # Carl Gustaf M4 (own model): its own folding irons on the left of the tube (SIGHT_X): marks only.
     'carl_gustaf': (0.1520, -0.045, -0.335, []),
+    'm26_mass': rail_irons(0.083, 0.030, -0.215),
+    'ksg': rail_irons(0.0895, 0.110, -0.335),
 }
 
 # A model whose own sights stand beside its centre plane: the x its line, its samples and its marks take.
