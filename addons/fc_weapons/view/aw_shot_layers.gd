@@ -22,6 +22,9 @@ const GUN_PREFIX := "aw_gun_"
 ## Decibels a gun class's shot stands over the others at every distance. Goes to GSShotDef.lift_db
 ## (gain and level ceiling; not the suppressed layers). Read once, when the shot is registered.
 const LOUDER: Dictionary[StringName, float] = {&"sniper": 5.0, &"shotgun": 4.0, &"marksman": 2.5, &"autoshot": 2.5}
+## Decibels the local player's own gun stands over everybody else's, on top of [constant LOUDER] (GSShotDef.lift_db:
+## right at the muzzle every near shot sits on the level ceiling, so only the ceiling can tell yours apart).
+const OWN_LIFT_DB := 5.0
 
 ## Whose stock room tails and suppressed set a gun class without a stock shot borrows.
 const ROOM_FROM := {&"mpistol": &"smg", &"derringer": &"light", &"carbine": &"rifle", &"battle": &"heavy",
@@ -89,7 +92,7 @@ func is_ready() -> bool:
 
 
 ## Builds the manager, player and enclosure once. False when gs-audio is missing or a stock shot fails to register.
-func setup(send_bus: StringName) -> bool:
+func setup(send_bus: StringName, own_gun := false) -> bool:
 	if _ready_ok:
 		return true
 	if not available():
@@ -110,6 +113,7 @@ func setup(send_bus: StringName) -> bool:
 	add_child(enclosure)
 	player = (load(PLAYER) as GDScript).new()
 	player.set(&"manager", manager)
+	player.set(&"min_lift_db", OWN_LIFT_DB if own_gun else 0.0)  # the local gun over everybody else's
 	player.set(&"enclosure", enclosure)
 	add_child(player)
 	for weapon_class in STOCK_CLASSES:
@@ -176,11 +180,11 @@ func fire(weapon_class: StringName, at: Vector3, listener: Vector3, weapon_id: S
 	var stock_class := shot_class(weapon_class)
 	if _ready_ok and PackGuns.dirs.has(weapon_id) and not _guns.has(weapon_id):
 		_register_gun(weapon_id)
-	var own := plays_gun(weapon_id)
-	if (stock_class == &"" and not own) or not _ready_ok:
+	var has_own := plays_gun(weapon_id)
+	if (stock_class == &"" and not has_own) or not _ready_ok:
 		return false
 	manager.set(&"listener_position", listener)
-	var id: StringName = gun_shot_id(weapon_id) if own else _stock.call(&"id_of", stock_class)
+	var id: StringName = gun_shot_id(weapon_id) if has_own else _stock.call(&"id_of", stock_class)
 	var res: GSResult = player.call(&"fire", id, at, weapon_class == AwWeaponSound.SUPPRESSED)
 	return res.ok and int(res.value_or(0)) > 0
 

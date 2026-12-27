@@ -76,6 +76,16 @@ func _heavy_guns() -> void:
 			if lift <= 0.0 or (lifts and not is_equal_approx(float(AwShotLayers.gun_shot(gun).get(&"lift_db")), lift)):
 				flat.append(String(gun))
 	suite._check("their shots are lifted over the rifle's %s" % [flat], flat.is_empty())
+	if AwShotLayers.available() and AwShotLayers.gun_shot(&"rifle").get(&"lift_db") != null:
+		var lifts_by: Array[float] = []
+		for own_gun: bool in [false, true]:
+			var layers := AwShotLayers.new()
+			suite.add_child(layers)
+			layers.setup(&"Master", own_gun)
+			var shots: Dictionary = layers.player.get(&"_shots")
+			lifts_by.append(float(shots[GSAudioShotStock.id_of(&"rifle")].get(&"lift_db")))
+			layers.free()
+		suite._check("your own gun is lifted over the same gun in other hands (%.1f over %.1f)" % [lifts_by[1], lifts_by[0]], lifts_by[1] >= lifts_by[0] + 4.0)
 	suite._end()
 
 

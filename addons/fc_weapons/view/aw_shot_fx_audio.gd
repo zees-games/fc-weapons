@@ -253,7 +253,7 @@ func prewarm_layers() -> bool:
 	_layers = AwShotLayers.new()
 	add_child(_layers)
 	set_process(true)
-	if not _layers.setup(bus):
+	if not _layers.setup(bus, first_person):
 		layered_shots = false
 		return false
 	return true
@@ -372,8 +372,13 @@ func _play(stream: AudioStream, at: Vector3, extra_db: float, falloff: StringNam
 	voice.bus = bus
 	var played := _pcm_of(stream)
 	voice.stream = played
-	voice.volume_db = volume_db + extra_db + (float(_pcm.get(&"HEADROOM_DB")) if played != stream else 0.0)
+	var make_up := float(_pcm.get(&"HEADROOM_DB")) if played != stream else 0.0
+	voice.volume_db = volume_db + extra_db + make_up
 	var shape: Array = FALLOFF.get(falloff, FALLOFF[&"report"])
+	# The single-sound report of your own gun stands over the others too; voices are reused, so set both ways.
+	var own_db := AwShotLayers.OWN_LIFT_DB if first_person and falloff == &"report" else 0.0
+	voice.volume_db += own_db
+	voice.max_db = 3.0 + own_db + make_up  # the ceiling clamps after volume_db
 	voice.unit_size = float(shape[0])
 	voice.max_distance = float(shape[1])
 	# A rifle that sounds identical every shot is a metronome. Presentation, so randf.
