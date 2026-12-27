@@ -80,7 +80,8 @@ func _play(id: StringName) -> void:
 		var driver: Node = held._seq_driver
 		await get_tree().process_frame
 		driver.set_process(false)
-		var period: float = held._reload_period
+		# The library plays the real reload time; the plain path's cycle is capped at 6 s.
+		var period := maxf(float(def.reload_ticks) / float(def.authored_tick_rate if def.authored_tick_rate > 0 else AwWeaponCatalogue.TICK_RATE), 0.4)
 		var frames := ceili(period / STEP * 0.95)
 		var hand := 0.0
 		var magazine := 0.0
@@ -103,13 +104,15 @@ func _play(id: StringName) -> void:
 		driver.set_process(true)
 	held.on_reloading(false)
 	await get_tree().process_frame
-	held.advance(STEP)
-	fig.animate(0.0, STEP)
+	# The gun's plain reload dip eases out over 0.2 s, and the hand rides the gun until it has.
+	for _i in SETTLE:
+		held.advance(STEP)
+		fig.animate(0.0, STEP)
 	_check("%s: the reload closes" % id, held.sequence_share() < 0.0 and held._seq_parts.is_empty())
 	if not plain:
 		_check("%s: magazine seated again" % id, mag == null or mag.transform.is_equal_approx(mag_rest))
 		_check("%s: no parts left (%d, %d before)" % [id, held._holder.get_child_count(), held_nodes],
 			held._holder.get_child_count() <= held_nodes)
 		_check("%s: hand back on the gun (%.1f cm)" % [id, fig.support_point.distance_to(grip) * 100.0],
-			fig.support_point.distance_to(grip) < 0.02)
+			fig.support_point.distance_to(grip) < 0.02 if grip.is_finite() else not fig.support_point.is_finite())
 	fig.free()
