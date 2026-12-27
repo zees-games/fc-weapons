@@ -17,8 +17,12 @@ downloaded. A map with no larger original has no file and stays on High; nothing
 
 `source_detail_tiers.py` keeps the shipped look (recolour, edge wear, finish) and adds the detail the original
 holds above the shipped size: `bicubic(shipped) + gain * (original - upscale(downscale(original)))`. The original is
-matched to the shipped file by content. Own-work guns have no downloaded original: rebake them at 4096 with gs-weapon's
-`tools/texbake/tex_pipeline.sh` (`AW_MODE=smart` for sources without UVs) and use the extracted images as the original.
+matched to the shipped file by content.
+
+The own-work models (rifle, knife, grenades, launchers, rocket round, attachments) have no file above High. Their
+shipped maps were finished after the bake (repaints, grid removal, wear), and a plain `tex_pipeline.sh` rebake at
+twice the size did not line up with them (13 tried), so no detail could be transferred. Lifting them needs the bake and
+every finishing pass redone together, and new shipped maps at every tier.
 
 Sources go in one folder per weapon id. Credits and licences are in `CREDITS.md`.
 
