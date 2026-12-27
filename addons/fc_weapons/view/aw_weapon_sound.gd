@@ -308,10 +308,8 @@ static func class_for(id: StringName, kind: StringName) -> StringName:
 	if _classes.has(id):
 		return _classes[id]
 
-	if WEAPONS.has(id):
-		return WEAPONS[id]
-
-	return LAUNCHER if kind == GSWeaponOutcome.KIND_SPAWN else RIFLE
+	var own := AwWeaponPack.Modern.resolve(id)
+	return WEAPONS.get(own, LAUNCHER if kind == GSWeaponOutcome.KIND_SPAWN else RIFLE)
 
 
 ## The selector click for weapon [param id]: light for pistols, rifle for submachine guns and rifles, heavy for the rest.

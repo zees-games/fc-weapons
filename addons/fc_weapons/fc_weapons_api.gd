@@ -209,7 +209,8 @@ extends RefCounted
 #     types as mount "ammo", AwAttachmentPack.class_tags and art_path, ROWS "zooms". Needs gs-weapon level 101.
 # 106: a watched shot is drawn whole in gs-sim (GSSimShotCrowd, through AwFxPool.crowd_shot) where it can be: such effects
 #     are in AwShotFx's counts, not in its lists; AwShotFx.tracer_ends() and `carrier`. Additive.
-const LEVEL := 106
+# 107: the modern roster, 47 guns as rows under modern/ (AwWeaponPack.Modern, AwWeaponPack.build); each borrows a model and sound.
+const LEVEL := 107
 const OLDEST := 56
 
 ## Oldest addons this pack runs on: gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (older than GS_SIM_MIN keeps the spread tick in GDScript).

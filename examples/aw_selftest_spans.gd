@@ -22,10 +22,14 @@ func run() -> void:
 	var ref_usec := 0
 	var fast_usec := 0
 	var all := AwWeaponArt.weapon_rows("")
+	var models := {}
 	for role: StringName in all:
-		var scene := load(str((all[role] as Dictionary)["model"])) as PackedScene
-		if scene == null:
+		var path := str((all[role] as Dictionary)["model"])
+		# Stand-in rows repeat a model; each is compared once.
+		var scene := load(path) as PackedScene
+		if scene == null or models.has(path):
 			continue
+		models[path] = true
 		var model := scene.instantiate() as Node3D
 		holder.add_child(model)
 		var forward := Vector3(0, 0, -1)

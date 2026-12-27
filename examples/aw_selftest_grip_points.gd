@@ -58,7 +58,7 @@ func run() -> void:
 		var run_z := run_at(tris, grip.y, grip.z)
 		var under := run_at(tris, grip.y - UNDER, grip.z)
 		var deep := minf(run_z.y - run_z.x, under.y - under.x)
-		if run_z.z > GRIP_OFF or (role not in STOCK_WRIST and deep > HANDLE_DEEP):
+		if run_z.z > GRIP_OFF or (AwWeaponPack.Modern.resolve(role) not in STOCK_WRIST and deep > HANDLE_DEEP):
 			grips[role] = [grip, run_z]
 		var above := guard_above(tris, grip)
 		guards += int(above < INF)
@@ -71,7 +71,7 @@ func run() -> void:
 				carried[role] = [art.world_support_grip, snappedf(gap, 0.001)]
 		var fore: Vector3 = points["fore"]
 		var off := off_side(tris, Vector2(fore.z, fore.y))
-		if off > SUPPORT_OFF or (role not in BOTH_ON_THE_GRIP and grip.z - fore.z < HANDS_APART):
+		if off > SUPPORT_OFF or (AwWeaponPack.Modern.resolve(role) not in BOTH_ON_THE_GRIP and grip.z - fore.z < HANDS_APART):
 			supports[role] = [fore, snappedf(off, 0.001)]
 	suite._check("%d guns' grip points sit on a handle at most %.3f m deep (off: %s)" % [measured, HANDLE_DEEP, grips], measured > 15 and grips.is_empty())
 	suite._check("the trigger is within the firing finger's reach, at most %.3f m above the grip point, on the %d guns whose guard shows (off: %s)" % [TRIGGER_ABOVE, guards, triggers],
@@ -90,7 +90,7 @@ func _carried_all() -> void:
 	var seen := 0
 	for role: StringName in AwWeaponArt.weapon_rows(""):
 		var row: Dictionary = AwWeaponArt.weapon_rows("")[role]
-		if str(row.get("motion", "")) != "gun" or role in BOTH_ON_THE_GRIP:
+		if str(row.get("motion", "")) != "gun" or AwWeaponPack.Modern.resolve(role) in BOTH_ON_THE_GRIP:
 			continue
 		var art := AwWeaponVisual.make(role)
 		AwArtDress.apply(art, row)

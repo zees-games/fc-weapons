@@ -6,6 +6,7 @@ extends RefCounted
 ## [method weak] lists what exists but is shared or generic, so the next sound pass knows where to spend effort; it is a report, not a failure.
 
 ## Sounds [param id] lacks altogether: no recording where one is required.
+# hot-script: a coverage report a suite calls once per weapon, never during play
 static func gaps(id: StringName) -> PackedStringArray:
 	var out := PackedStringArray()
 	if id == &"knife":
@@ -14,7 +15,9 @@ static func gaps(id: StringName) -> PackedStringArray:
 		_need(out, id, "impact", GSWeaponSound.pick(&"melee_flesh") != null and GSWeaponSound.pick(&"melee_metal") != null)
 		_need(out, id, "equip", GSWeaponSound.pick_feel(&"light", &"equip") != null)
 		return out
-	if AwWeaponPack.SOUND_CLASSES.has(id):
+	var voice := AwWeaponPack.Modern.resolve(id)
+	if AwWeaponPack.SOUND_CLASSES.has(voice):
+		id = voice
 		var sound_class: StringName = AwWeaponPack.SOUND_CLASSES[id]
 		var own := ResourceLoader.exists("%s%s/attack_0.ogg" % [AwShotLayers.GUN_SOUNDS, id])
 		_need(out, id, "fire", own or GSWeaponSound.pick_class(sound_class) != null)
@@ -26,7 +29,7 @@ static func gaps(id: StringName) -> PackedStringArray:
 		return out
 	_need(out, id, "throw", GSWeaponSound.pick(&"throw") != null)
 	_need(out, id, "pin pull", GSWeaponSound.pick(&"pin_pull") != null)
-	_need(out, id, "detonation", AwGrenadeSound.count(id) > 0)
+	_need(out, id, "detonation", AwGrenadeSound.count(voice) > 0)
 	return out
 
 

@@ -51,6 +51,15 @@ const IDS: Array[StringName] = [
 	&"shotgun", &"drum_shotgun", &"marksman", &"lmg",
 	&"sniper", &"minigun", &"launcher", &"quad_launcher", &"grenade_launcher", &"beamer", &"charge_rifle",
 	&"frag", &"sticky", &"flash", &"smoke", &"incendiary",
+	# The modern roster (modern/aw_modern.gd), appended by class.
+	&"m4a1", &"ak12", &"hk416a5", &"m7", &"aug_a3", &"famas_g2", &"mcx_rattler", &"bren2", &"rfb", &"m27",
+	&"scar_h", &"g28", &"mk14_ebr", &"vss", &"sr25",
+	&"mp5a5", &"vector45", &"p90", &"mp7a2", &"vityaz", &"apc9k", &"mpx",
+	&"m249", &"m250", &"pkp", &"negev_ng7",
+	&"axmc", &"mrad", &"m107a1", &"dvl10", &"m2010",
+	&"m1014", &"m590a1", &"saiga12k", &"ksg", &"m26_mass",
+	&"m17", &"glock18c", &"five_seven", &"mk23", &"desert_eagle", &"rhino60",
+	&"carl_gustaf", &"javelin", &"stinger", &"mgl_m32", &"claymore",
 ]
 
 ## Sound class of each gun, as the names a weapon-sound table uses (gs-weapon's `GSWeaponSound.FIRE`), as plain data;
@@ -97,6 +106,8 @@ const VIEW_FEEL := {
 	&"grenade_launcher": {&"view_kick_pitch": 5.0, &"view_kick_knee": 0.35, &"view_kick_back": 0.01, &"view_kick_back_max": 0.07, &"view_kick_response": 20.0, &"view_kick_min": 10.0, &"view_kick_min_back": 0.01, &"view_camera_share": 0.35},
 }
 
+const Modern := preload("modern/aw_modern.gd")
+
 ## Carry weight in kg.
 const WEIGHTS := {
 	&"knife": 0.4, &"pistol": 1.0, &"revolver": 1.2, &"machine_pistol": 1.4, &"derringer": 0.5,
@@ -123,7 +134,18 @@ static func sound_classes(prefix: String = "") -> Dictionary:
 	var out := {}
 	for id: StringName in SOUND_CLASSES:
 		out[StringName(prefix + String(id))] = SOUND_CLASSES[id]
+	for id: StringName in Modern.ids():
+		var stand := Modern.resolve(id)
+		if SOUND_CLASSES.has(stand):
+			out[StringName(prefix + String(id))] = SOUND_CLASSES[stand]
 	return out
+
+
+## One weapon's definition by its unprefixed id, before profiles.
+static func build(id: StringName, types: Dictionary = {}) -> GSWeaponDef:
+	if Modern.has(id):
+		return Modern.build(types, id)
+	return Callable(AwWeaponPack, id).call(types)
 
 
 ## Every weapon, ids prefixed with [param prefix] (a host mixing packs passes `aw_`), tuned by the profiles.
@@ -131,13 +153,14 @@ static func weapons(types: Dictionary = {}, prefix: String = "", profiled: bool 
 	var out: Array[GSWeaponDef] = []
 
 	for id in IDS:
-		var def: GSWeaponDef = Callable(AwWeaponPack, id).call(types)
+		var def := build(id, types)
 		def.weight = float(WEIGHTS.get(id, def.weight))
 		var wall := AwWeaponArt.wall_row(id)
 		if not wall.is_empty():
 			def.params[&"ads"] = wall
 		var art: Dictionary = AwWeaponArt.WEAPONS.get(id, {})
-		def.mounts.assign(AwAttachmentSockets.mounts_of(str(art.get("model", ""))))
+		var sockets := AwAttachmentSockets.mounts_of(str(art.get("model", "")))
+		def.mounts.assign(Modern.mounts(id, sockets) if Modern.has(id) else sockets)
 		# Before the profiles, so a cfg row's own figure wins.
 		Ballistics.apply(def)
 		AwAttachmentPack.class_tags(def)

@@ -11,8 +11,11 @@ const CORE: Array[StringName] = [&"knife", &"pistol"]
 
 
 ## The group that holds this weapon's model, or "" for a core weapon (always shipped).
+# hot-script: names a download group when a match or menu lists its weapons, never per tick
 static func group_of(id: StringName) -> String:
-	return "" if CORE.has(id) or not AwWeaponArt.WEAPONS.has(id) else PREFIX + String(id)
+	# A borrowed model travels in its stand-in's group.
+	var own: StringName = preload("modern/aw_modern.gd").resolve(id) if AwWeaponArt.WEAPONS.has(id) else id
+	return "" if CORE.has(own) or not AwWeaponArt.WEAPONS.has(own) else PREFIX + String(own)
 
 
 ## The groups a client needs to draw these weapons: no duplicates, no core weapons, an unknown id skipped.

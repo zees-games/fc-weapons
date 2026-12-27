@@ -47,6 +47,55 @@ const IDS: Dictionary[StringName, Array] = {
 	&"ww2_bren_mk2": [&"lmg", {0: 745.0, 6: 0.0113}],
 	&"ww2_dp27": [&"lmg", {0: 840.0}],
 	&"ww2_mg42": [&"lmg", {0: 760.0, 6: 0.0128}],
+	# Modern rifles (docs/modern-weapons.md).
+	&"m4a1": [&"rifle", {0: 880.0, 6: 0.004}],
+	&"ak12": [&"rifle", {0: 880.0, 6: 0.0034}],
+	&"hk416a5": [&"rifle", {0: 890.0, 6: 0.004}],
+	&"m7": [&"rifle", {0: 915.0, 5: 0.75, 6: 0.009}],
+	&"aug_a3": [&"rifle", {0: 970.0, 6: 0.004}],
+	&"famas_g2": [&"rifle", {0: 925.0, 6: 0.004}],
+	&"mcx_rattler": [&"carbine", {0: 600.0, 6: 0.0081}],
+	&"bren2": [&"rifle", {0: 850.0, 6: 0.004}],
+	&"rfb": [&"rifle", {0: 840.0, 6: 0.0095}],
+	&"m27": [&"rifle", {0: 884.0, 6: 0.004}],
+	# Modern battle (docs/modern-weapons.md).
+	&"scar_h": [&"battle", {0: 710.0, 6: 0.0095}],
+	&"g28": [&"marksman", {0: 785.0, 6: 0.0095}],
+	&"mk14_ebr": [&"battle", {0: 853.0, 6: 0.0095}],
+	&"vss": [&"marksman", {0: 290.0, 5: 0.5, 6: 0.016}],
+	&"sr25": [&"marksman", {0: 840.0, 6: 0.0095}],
+	# Modern smgs (docs/modern-weapons.md).
+	&"mp5a5": [&"smg", {0: 400.0, 6: 0.008}],
+	&"vector45": [&"smg", {0: 290.0, 6: 0.0149}],
+	&"p90": [&"smg", {0: 715.0, 5: 0.3, 6: 0.002}],
+	&"mp7a2": [&"smg", {0: 735.0, 5: 0.3, 6: 0.002}],
+	&"vityaz": [&"smg", {0: 380.0, 6: 0.008}],
+	&"apc9k": [&"smg", {0: 370.0, 6: 0.008}],
+	&"mpx": [&"smg", {0: 390.0, 6: 0.008}],
+	# Modern mgs (docs/modern-weapons.md).
+	&"m249": [&"lmg", {0: 915.0, 6: 0.004}],
+	&"m250": [&"lmg", {0: 890.0, 5: 0.75, 6: 0.009}],
+	&"pkp": [&"lmg", {0: 825.0, 6: 0.0096}],
+	&"negev_ng7": [&"lmg", {0: 860.0, 6: 0.0095}],
+	# Modern snipers (docs/modern-weapons.md).
+	&"axmc": [&"sniper", {0: 900.0, 5: 2.0, 6: 0.0162}],
+	&"mrad": [&"sniper", {0: 870.0, 5: 2.0, 6: 0.0162}],
+	&"m107a1": [&"sniper", {0: 853.0, 5: 3.0, 6: 0.043}],
+	&"dvl10": [&"sniper", {0: 780.0, 6: 0.0095}],
+	&"m2010": [&"sniper", {0: 890.0, 6: 0.0123}],
+	# Modern shotguns (docs/modern-weapons.md).
+	&"m1014": [&"shotgun", {0: 408.0}],
+	&"m590a1": [&"shotgun", {0: 400.0}],
+	&"saiga12k": [&"shotgun", {0: 390.0}],
+	&"ksg": [&"shotgun", {0: 400.0}],
+	&"m26_mass": [&"shotgun", {0: 390.0}],
+	# Modern pistols (docs/modern-weapons.md).
+	&"m17": [&"pistol", {0: 375.0, 6: 0.008}],
+	&"glock18c": [&"pistol", {0: 375.0, 6: 0.008}],
+	&"five_seven": [&"pistol", {0: 650.0, 5: 0.3, 6: 0.002}],
+	&"mk23": [&"pistol", {0: 270.0, 6: 0.0149}],
+	&"desert_eagle": [&"pistol", {0: 470.0, 5: 0.35, 6: 0.0195}],
+	&"rhino60": [&"magnum", {0: 430.0, 6: 0.0102}],
 }
 
 ## The prefix a mixed host puts on this pack's ids.

@@ -32,13 +32,13 @@ func run() -> void:
 		if Ballistics.fires_bullets(def):
 			guns[def.id] = b
 			all_set = all_set and b.muzzle_velocity > 0.0 and b.bullet_mass > 0.0 and b.tracer_interval > 0
-			var bare := (Callable(AwWeaponPack, def.id).call(table) as GSWeaponDef).tuning as GSWeaponBallistics
+			var bare := AwWeaponPack.build(def.id, table).tuning as GSWeaponBallistics
 			hitscan_same = hitscan_same and b.damage == bare.damage and b.max_range == bare.max_range \
 				and b.pellets == bare.pellets and b.damage_type == bare.damage_type and bare.muzzle_velocity == 0.0
 		elif b != null:
 			others_still = others_still and b.muzzle_velocity == 0.0
 
-	suite._check("every bullet gun has a velocity, a mass and tracers", all_set and guns.size() == 16)
+	suite._check("every bullet gun has a velocity, a mass and tracers", all_set and guns.size() == 16 + 42) # 42: the modern roster less its launchers and mine
 	suite._check("rail rifle, beam, rockets, thrown and melee are left alone", others_still
 		and not guns.has(&"charge_rifle") and not guns.has(&"beamer"))
 	suite._check("damage, reach, pellets and type, which hitscan reads, are unchanged", hitscan_same)

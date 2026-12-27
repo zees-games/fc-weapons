@@ -17,6 +17,10 @@ func run() -> void:
 	var shared := ""
 	for role: StringName in AwWeaponArt.weapon_rows(""):
 		var model := str((AwWeaponArt.weapon_rows("")[role] as Dictionary)["model"])
+		# A modern gun still drawn by its stand-in shares that file on purpose.
+		var stand := AwWeaponPack.Modern.resolve(role)
+		if stand != role and model == str((AwWeaponArt.weapon_rows("")[stand] as Dictionary)["model"]):
+			continue
 		if models.has(model):
 			shared = "%s and %s" % [role, models[model]]
 		models[model] = role

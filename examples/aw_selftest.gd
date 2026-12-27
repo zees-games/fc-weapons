@@ -181,7 +181,7 @@ func _sound_classes() -> void:
 	var plain := AwWeaponPack.sound_classes("")
 	var gun_ids := 0
 	for id: StringName in AwWeaponPack.IDS:
-		if id in [&"knife", &"frag", &"sticky", &"flash", &"smoke", &"incendiary"]:
+		if id in [&"knife", &"frag", &"sticky", &"flash", &"smoke", &"incendiary", &"claymore"]:
 			continue
 		gun_ids += 1
 		if not plain.has(id):
@@ -355,7 +355,7 @@ func _download_groups() -> void:
 	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://groups.json"))
 	_check("groups.json is an object", doc is Dictionary)
 	var groups: Dictionary = doc if doc is Dictionary else {}
-	_check("one group per weapon but the two core ones", groups.size() == AwWeaponPack.IDS.size() - AwWeaponGroups.CORE.size())
+	_check("one group per weapon but the two core ones", groups.size() == AwWeaponPack.IDS.size() - AwWeaponGroups.CORE.size() - AwWeaponPack.Modern.ids().size())
 	var uncovered: Array[String] = []
 	for id: StringName in AwWeaponArt.WEAPONS:
 		var g := AwWeaponGroups.group_of(id)

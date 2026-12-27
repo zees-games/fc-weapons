@@ -44,8 +44,9 @@ func run() -> void:
 	suite._begin("every weapon is heard: local, remote, bot")
 	var classed: Array[String] = []
 	for id: StringName in AwWeaponPack.IDS:
-		if AwWeaponSound.class_for(id, &"shot") == AwWeaponSound.RIFLE and not AwWeaponSound.WEAPONS.has(id) \
-				and not AwWeaponPack.SOUND_CLASSES.has(id) and not KIND_OF.has(id):
+		var own := AwWeaponPack.Modern.resolve(id)
+		if AwWeaponSound.class_for(id, &"shot") == AwWeaponSound.RIFLE and not AwWeaponSound.WEAPONS.has(own) \
+				and not AwWeaponPack.SOUND_CLASSES.has(own) and not KIND_OF.has(own):
 			classed.append(String(id))
 	suite._check("no weapon falls to the generic rifle report by accident: %s" % ", ".join(classed), classed.is_empty())
 	var table: Array[String] = []

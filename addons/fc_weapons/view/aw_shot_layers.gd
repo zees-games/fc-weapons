@@ -65,6 +65,10 @@ static func shot_class(weapon_class: StringName) -> StringName:
 static func gun_of(weapon_id: StringName) -> StringName:
 	if AwWeaponPack.SOUND_CLASSES.has(weapon_id) or PackGuns.dirs.has(weapon_id):
 		return weapon_id
+	# A gun with no sounds of its own fires its stand-in's.
+	weapon_id = AwWeaponPack.Modern.resolve(weapon_id)
+	if AwWeaponPack.SOUND_CLASSES.has(weapon_id):
+		return weapon_id
 	var best := &""
 	for gun: StringName in AwWeaponPack.SOUND_CLASSES:
 		if String(weapon_id).ends_with("_" + String(gun)) and String(gun).length() > String(best).length():

@@ -175,7 +175,7 @@ const STICKY := &"sticky"
 ## read. The self-test asserts this list and the catalogue agree, which is the check
 ## that catches an id added to one and not the other.
 static func all() -> Array[StringName]:
-	return [
+	var out: Array[StringName] = [
 		FISTS, KNIFE, SHIV, HATCHET, MALLET, PICKAXE, SPADE,
 		PISTOL, REVOLVER, MACHINE_PISTOL, DERRINGER,
 		SMG, CARBINE, RIFLE, BULLPUP, BATTLE_RIFLE, BURST_RIFLE,
@@ -183,11 +183,15 @@ static func all() -> Array[StringName]:
 		SNIPER, MINIGUN, LAUNCHER, BEAMER, CHARGE_RIFLE,
 		FRAG, STICKY,
 	]
+	out.append_array(preload("../modern/aw_modern.gd").ids())
+	return out
 
 
 ## Every ammunition pool, for a game filling a player up or drawing a HUD.
 static func ammo_pools() -> Array[StringName]:
-	return [
+	var out: Array[StringName] = [
 		AMMO_LIGHT, AMMO_HEAVY, AMMO_SHELL, AMMO_BELT,
 		AMMO_CELL, AMMO_ORDNANCE, AMMO_GRENADE,
 	]
+	out.append_array(preload("../modern/aw_modern.gd").ammo_pools())
+	return out

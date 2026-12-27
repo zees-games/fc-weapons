@@ -42,7 +42,7 @@ func _guns_life_size() -> void:
 	var wrong := PackedStringArray()
 	for id: StringName in AwWeaponArt.WEAPONS:
 		var row := AwWeaponArt.row_of(id)
-		if String(row.get("motion", "gun")) != "gun" or id in OVERSIZED:
+		if String(row.get("motion", "gun")) != "gun" or AwWeaponPack.Modern.resolve(id) in OVERSIZED:
 			continue
 		var scale := float(row.get("world_scale", 1.0))
 		if scale < 0.75 or scale > 1.15:
