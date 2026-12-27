@@ -64,6 +64,10 @@
   "_imported/rifle_?.jpg-*"
  ],
  "weapon-bullpup": [
+  "addons/fc_weapons/assets/models/famas_g2.*",
+  "addons/fc_weapons/assets/models/famas_g2_*",
+  "_imported/famas_g2.glb-*",
+  "_imported/famas_g2_*.jpg-*",
   "addons/fc_weapons/assets/models/rfb.*",
   "addons/fc_weapons/assets/models/rfb_*",
   "_imported/rfb.glb-*",

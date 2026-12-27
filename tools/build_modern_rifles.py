@@ -115,7 +115,7 @@ RECIPES = {
     # FAMAS G2, derived from a CC BY low-poly FAMAS F1: the F1's 25-round magazine, spare magazine and loose rounds are
     # dropped, a 30-round STANAG magazine and the G2's full-hand trigger guard are modelled by famas_g2() below.
     'famas_g2': {'length': 0.757, 'muzzle': '+X', 'trigger': r'^Object_28$', 'gain': 1.0, 'pitch': 0.0,
-                 'drop': (r'^Object_(4|5|7|9|10|12|13|14)$',), 'add': 'famas_g2',
+                 'drop': (r'^Object_(4|5|7|9|10|12|13|14|26)$',), 'add': 'famas_g2',
                  'parts': {'magazine': (r'^g2_mag',), 'trigger': (r'^Object_28$',), 'charging_handle': (r'^Object_20$',)},
                  'pbr': {r'^h-190': (0.6, 0.48), r'^stell': (0.9, 0.34), r'^polymer': (0.0, 0.6), r'^mag_': (0.75, 0.46)},
                  'col': {r'^h-190': (0.024, 0.025, 0.024), r'^stell': (0.090, 0.088, 0.084), r'^polymer': GUN_BLACK,

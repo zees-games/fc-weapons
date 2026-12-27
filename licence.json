@@ -301,6 +301,13 @@
         "title": "CZ BREN 2 (Sketchfab, CC BY 4.0; split, re-materialled, rescaled and re-oriented by tools/build_modern_rifles.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/famas_g2.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "D_U",
+        "url": "https://sketchfab.com/3d-models/low-poly-famas-f1-9626ed9713654d7296daf1861f5542bf",
+        "title": "low-poly FAMAS F1 (Sketchfab, CC BY 4.0; split, re-materialled, rescaled and re-oriented by tools/build_modern_rifles.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/scar_h.glb"],
         "licence": "CC-BY-4.0",
         "author": "DU1701",

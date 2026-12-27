@@ -50,6 +50,7 @@ def rail_irons(rail, rz, fz, sink=0.003):
 
 # name -> line y, rear mark z, front mark z, parts [(node name, shape)]; numbers come from top profiles of the model itself.
 SPECS = {
+    'famas_g2': (0.152, 0.000, -0.200, []),
     'bren2': (0.148, 0.033, -0.300, []),
     'mpx': (0.119, 0.046, -0.154, []),
     'sr25': (0.141, 0.013, -0.488, []),
