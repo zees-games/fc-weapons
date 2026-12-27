@@ -126,6 +126,20 @@
         "title": "HK416 A5 (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_rifles.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/m250.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "GoldbergR",
+        "url": "https://sketchfab.com/3d-models/sig-sauer-xm250-low-poly-3742ed3c96894da69a9f6cb236f93977",
+        "title": "SIG Sauer XM250 (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/models/negev_ng7.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "GoldbergR",
+        "url": "https://sketchfab.com/3d-models/iwi-negev-ng-5-low-poly-3d4b81d541ce44c4b44fc5f7739361ea",
+        "title": "IWI Negev NG-5 (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/m27.glb"],
         "licence": "CC-BY-4.0",
         "author": "r4m",
