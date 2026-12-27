@@ -205,7 +205,9 @@ extends RefCounted
 #     cl_shotfx_barrel_smoke) and each gun's shove on its holder. Needs gs-sim's level 144 to draw. Additive.
 # 102: your own gun's shot is louder than everybody else's (AwShotLayers.own, OWN_LIFT_DB). Behaviour only.
 # 103: `assets/` textures are Medium; High is the `fc-weapon-textures-high` pack. Needs gs-fx level 26 to fetch it.
-const LEVEL := 103
+# 105: attachment mounts canted, barrel, stock, grip and ammo (AwAttachmentSockets "bare" rows), a part for each, ammunition
+#     types as mount "ammo", AwAttachmentPack.class_tags and art_path, ROWS "zooms". Needs gs-weapon level 101.
+const LEVEL := 105
 const OLDEST := 56
 
 ## Oldest addons this pack runs on: gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (older than GS_SIM_MIN keeps the spread tick in GDScript).

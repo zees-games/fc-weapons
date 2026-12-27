@@ -28,6 +28,8 @@ static func off_surface(model_path: String) -> PackedStringArray:
 		_sample(mesh, gun, mag if _under(mesh, gun, mag_name) else body)
 	gun.free()
 	for mount: StringName in AwAttachmentSockets.mounts_of(model_path):
+		if not row.has(String(mount)):
+			continue  # A bare mount: its parts only change numbers.
 		var at: Vector3 = row[String(mount)]
 		var why := ""
 		match mount:

@@ -140,6 +140,9 @@ static func weapons(types: Dictionary = {}, prefix: String = "", profiled: bool 
 		def.mounts.assign(AwAttachmentSockets.mounts_of(str(art.get("model", ""))))
 		# Before the profiles, so a cfg row's own figure wins.
 		Ballistics.apply(def)
+		AwAttachmentPack.class_tags(def)
+		if not def.mounts.is_empty() and Ballistics.fires_bullets(def) and not def.mounts.has(&"ammo"):
+			def.mounts.append(&"ammo")
 		out.append(def)
 
 	if profiled:

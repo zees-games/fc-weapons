@@ -32,6 +32,10 @@ const SCOPE_FULL := ScopeView.FULL
 var scope_mode: int = SCOPE_LENS
 
 var _zoom_level := 0
+## The dressing (`_dressed`) whose canted sight (mount `canted`) is being looked over, the gun rolled so it stands upright:
+## a new dressing (another gun, another fitting) is a new dictionary, so it starts on its main sight.
+var _canted_in: Variant = null
+const CANT_ROLL := PI / 4.0
 
 ## The scope drawn as its own body (lens view only): the gun stays up at full aim, grown about the eye until its ocular
 ## is the lens circle, and [AwScopeOverlay] draws the zoomed picture into that ocular. Off (the default) keeps the flat lens.
@@ -77,19 +81,27 @@ func aim_fov_scale() -> float:
 
 
 ## The camera multiplier of the zoom level now looked through at full aim; the scope's glass shows it at all times.
+# hot-script: a few lookups on the fitted optic of the one local view model
 func scope_zoom_scale() -> float:
 	if _art == null:
 		return 1.0
 	var base := float(_dressed.get("zoom", 0.0))  # perf-lint: allow dynamic_call Dictionary.get (_dressed is the fitted optic's row)
+	if is_canted():
+		base = float(_dressed.canted.zoom)
+		return base if base > 0.0 else 1.0
 	base = base if base > 0.0 else _art.aim_zoom
 	var zoom := base if ads_rules == null else ads_rules.zoom_for(_art.id, base)
 	return ScopeView.scale_at(zoom_scales(), _zoom_level, zoom)
 
 
 ## The camera multipliers of the equipped scope's zoom levels, widest first; empty when it has one zoom.
+# hot-script: a few lookups on the fitted optic of the one local view model
 func zoom_scales() -> PackedFloat32Array:
 	if _art == null:
 		return PackedFloat32Array()
+	# A fitted optic has its own steps (multipliers as they are), or none: the gun's built-in scope is off the gun.
+	if float(_dressed.get("zoom", 0.0)) > 0.0:  # perf-lint: allow dynamic_call Dictionary.get (_dressed is the fitted optic's row)
+		return PackedFloat32Array(_dressed.get("zooms", []))  # perf-lint: allow all the few zoom steps of the fitted optic
 	var levels: Array = _art.aim_zoom_levels
 	if ads_rules != null:
 		levels = ads_rules.zoom_levels_for(_art.id, levels)
@@ -101,17 +113,63 @@ func zoom_level() -> int:
 	return _zoom_level
 
 
-## Steps a scope with two zoom levels to the next, wrapping; returns the new level. Does nothing off a scope.
+## Steps the sight in hand: the optic's next zoom level (a scope, an LPVO, a magnifier), then the canted sight when one is
+## fitted, then back to the first. Returns the zoom level. Does nothing when [method can_cycle_sight] is false.
+# hot-script: runs on a key press
 func cycle_zoom() -> int:
-	if _art == null or not has_scope():
+	if not can_cycle_sight():
 		return _zoom_level
-	_zoom_level = ScopeView.next_level(_zoom_level, zoom_scales().size())
+	var count := zoom_scales().size()
+	if is_canted():
+		_build_canted_view(false)
+		_zoom_level = 0
+	elif _dressed.has("canted") and _zoom_level >= count - 1:
+		_build_canted_view(true)
+	else:
+		_zoom_level = ScopeView.next_level(_zoom_level, count)
 	return _zoom_level
+
+
+## Whether [method cycle_zoom] has something to step: a scope, an optic with zoom steps, or a canted sight.
+# hot-script: a few lookups on the fitted optic of the one local view model
+func can_cycle_sight() -> bool:
+	return _art != null and (is_canted() or has_scope() or _dressed.has("canted") or _dressed.has("zooms"))
+
+
+## Whether the view is over the canted sight.
+# hot-script: a few lookups on the fitted optic of the one local view model
+func is_canted() -> bool:
+	return _dressed.has("canted") and is_same(_canted_in, _dressed)
+
+
+func _build_canted_view(on: bool) -> void:
+	_canted_in = _dressed if on else null
+	_build_key = ""  # the build in hand now carries another sight: not one to keep for the next equip
+	if _sight != null:
+		_sight.queue_free()
+		_sight = null
+	var line: Dictionary = _dressed.get("line", {})  # perf-lint: allow all sight-line rows are plain dictionaries
+	if on:
+		var canted: Dictionary = _dressed.canted  # perf-lint: allow all sight-line rows are plain dictionaries
+		var mine: Dictionary = canted.get("line", line).duplicate()  # perf-lint: allow all sight-line rows are plain dictionaries
+		if not mine.is_empty():
+			mine.scoped = false
+		_dressed.line = mine
+	_fit_sight(_art)
+	_dressed.line = line
+	if on:
+		# About the camera's own axis, which the sight line lies on when aimed, so the line stays on it.
+		_sight_aim = Transform3D(Basis(Vector3.BACK, CANT_ROLL), Vector3.ZERO) * _sight_aim
+
+
+## The sight fit, in [AwViewModel].
+func _fit_sight(_built_art: AwWeaponVisual) -> void:
+	pass
 
 
 ## Whether the weapon's view is a scope: its own, unless a fitted optic replaced the built-in one, then that optic's.
 func _aim_scoped() -> bool:
-	return bool(_dressed.get("scoped", false)) or (_art.aim_scoped and not bool(_dressed.get("replaced", false)))  # perf-lint: allow dynamic_call Dictionary.get (_dressed is the fitted optic's row)
+	return not is_canted() and (bool(_dressed.get("scoped", false)) or (_art.aim_scoped and not bool(_dressed.get("replaced", false))))  # perf-lint: allow dynamic_call Dictionary.get (_dressed is the fitted optic's row)
 
 
 ## Whether the view is through a scope right now: a scoped weapon at (nearly) full aim.

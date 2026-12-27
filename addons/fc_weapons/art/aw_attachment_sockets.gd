@@ -1,25 +1,26 @@
 class_name AwAttachmentSockets
 extends RefCounted
 
+## `bare` mounts take parts that only change numbers until they get a position. Mount `ammo` is never here: a bullet gun gets it in [AwWeaponPack].
 ## Model name -> mount -> position in model space (origin at the grip, muzzle toward -Z), from tools/measure_sockets.gd; a mount a gun lacks is left out (built-in sight, pump, tube; a launcher has only `warhead`). `replaces` names parts an optic hides; `mag` is the magazine node the socket rides on, `magazine_tilt` (degrees) its floorplate slope toward the muzzle, `mag_loop` how far a pull loop hangs past that floorplate (metres; the extension encloses it).
 ## `optic_scale` is raised on a long gun until its window reads (examples/aw_selftest_ads_optics.gd); `scope_scale` is the long scope's own, where that size would put its eyepiece in the face.
 ## Rows are hand-corrected where the measured point was off the gun; examples/aw_selftest_attach_contact.gd holds every one to the surface, so check a re-measured row with it.
 const SOCKETS := {
-	&"pistol_ph": {"muzzle": Vector3(0.0, 0.058, -0.211), "optic": Vector3(0.0, 0.067, -0.072), "optic_scale": 0.65, "side": Vector3(0.014, 0.058, -0.121), "magazine": Vector3(0.0, -0.042, -0.003), "mag": "magazine", "mag_size": Vector2(0.016, 0.038)},
-	&"revolver": {"optic": Vector3(0.0, 0.041, -0.09), "optic_scale": 0.72, "side": Vector3(0.0105, 0.031, -0.135)},
-	&"machine_pistol": {"muzzle": Vector3(0.0055, 0.037, -0.308), "optic": Vector3(0.0, 0.067, 0.0), "optic_scale": 1.2, "side": Vector3(0.032, 0.042, -0.144)},
-	&"derringer": {"optic": Vector3(-0.000, 0.0248, -0.041), "optic_scale": 0.55, "side_scale": 0.5, "side": Vector3(0.007, 0.011, -0.050)},  # 0.124 long
-	&"smg": {"muzzle": Vector3(0.0, 0.0345, -0.387), "optic": Vector3(0.0, 0.114, -0.078), "optic_scale": 1.2, "underbarrel": Vector3(0.0, 0.035, -0.255), "side": Vector3(0.023, 0.049, -0.183), "magazine": Vector3(0.0, -0.122, -0.189), "mag": "magazine", "mag_size": Vector2(0.054, 0.054), "magazine_tilt": 20.0, "replaces": ["rear_base", "rear_ring", "front_tower", "front_hood", "front_post", "front_bead"]},  # 0.680 long
-	&"carbine": {"muzzle": Vector3(-0.001, 0.051, -0.477), "optic": Vector3(-0.001, 0.086, -0.036), "optic_scale": 1.1, "replaces": ["rear_base", "rear_ring"], "underbarrel": Vector3(-0.001, 0.022, -0.280), "side": Vector3(0.028, 0.051, -0.249), "magazine": Vector3(-0.001, -0.093, -0.123), "mag": "magazine", "mag_size": Vector2(0.025, 0.065)},  # 0.760 long
-	&"rifle": {"muzzle": Vector3(0.0, 0.029, -0.573), "optic": Vector3(0.0, 0.058, -0.077), "optic_scale": 1.4, "underbarrel": Vector3(0.0, 0.003, -0.330), "side": Vector3(0.017, 0.029, -0.316), "magazine": Vector3(0.0, -0.151, -0.210), "mag": "magazine", "mag_size": Vector2(0.029, 0.065), "magazine_tilt": 48.0},
-	&"bullpup": {"muzzle": Vector3(0.0075, 0.0745, -0.403), "optic": Vector3(0.010, 0.134, -0.050), "optic_scale": 1.4, "replaces": ["front_bead"], "magazine": Vector3(0.012, -0.070, 0.117), "mag": "magazine", "mag_size": Vector2(0.036, 0.066), "magazine_tilt": -10.0, "mag_loop": 0.016, "underbarrel": Vector3(0.0, 0.049, -0.286), "side": Vector3(0.034, 0.078, -0.226)},
-	&"battle_rifle": {"muzzle": Vector3(0.000, 0.062, -0.672), "optic": Vector3(0.000, 0.095, -0.078), "optic_scale": 1.35, "underbarrel": Vector3(0.000, 0.035, -0.406), "side": Vector3(0.024, 0.062, -0.365), "magazine": Vector3(0.000, -0.122, -0.167), "mag": "magazine", "mag_size": Vector2(0.028, 0.075), "magazine_tilt": 11.0},  # 1.025 long
-	&"burst_rifle": {"muzzle": Vector3(-0.000, 0.015, -0.579), "optic": Vector3(-0.000, 0.045, -0.062), "optic_scale": 1.5, "underbarrel": Vector3(-0.000, 0.004, -0.341), "side": Vector3(0.017, 0.015, -0.304), "magazine": Vector3(-0.000, -0.104, -0.070), "mag": "magazine", "mag_size": Vector2(0.026, 0.068), "magazine_tilt": 7.0},  # 0.916 long
-	&"pump_shotgun": {"muzzle": Vector3(0.0, 0.057, -0.648), "optic": Vector3(0.0, 0.070, -0.08), "optic_scale": 1.5, "side": Vector3(0.023, 0.025, -0.37), "replaces": ["rear_base", "rear_ring", "front_post", "front_bead"]},
-	&"drum_shotgun": {"muzzle": Vector3(0.0, 0.040, -0.676), "optic": Vector3(0.0, 0.111, -0.004), "optic_scale": 1.3, "underbarrel": Vector3(0.0, -0.015, -0.41), "side": Vector3(0.025, 0.040, -0.300)},
-	&"marksman": {"optic": Vector3(0.0, 0.064, -0.168), "optic_scale": 1.4, "scope_scale": 1.15, "replaces": ["own_scope"], "magazine": Vector3(0.0, -0.037, -0.189), "mag": "magazine", "mag_size": Vector2(0.025, 0.082), "muzzle": Vector3(0.0, 0.0415, -0.840), "underbarrel": Vector3(0.0, 0.004, -0.50), "side": Vector3(0.022, 0.04, -0.45)},
-	&"lmg": {"muzzle": Vector3(0.000, 0.100, -0.769), "optic": Vector3(0.000, 0.148, -0.03), "optic_scale": 1.4, "underbarrel": Vector3(0.000, 0.035, -0.38), "side": Vector3(0.025, 0.100, -0.400)},
-	&"sniper_ph": {"optic": Vector3(0.0, 0.088, -0.102), "optic_scale": 1.2, "replaces": ["scope", "scope_lens", "scope_reticle", "scope_eyecup", "scope_eyecup_lip"], "muzzle": Vector3(0.0, 0.078, -0.804), "underbarrel": Vector3(0.0, 0.042, -0.285), "side": Vector3(0.013, 0.078, -0.490)},
+	&"pistol_ph": {"bare": ["grip"], "muzzle": Vector3(0.0, 0.058, -0.211), "optic": Vector3(0.0, 0.067, -0.072), "optic_scale": 0.65, "side": Vector3(0.014, 0.058, -0.121), "magazine": Vector3(0.0, -0.042, -0.003), "mag": "magazine", "mag_size": Vector2(0.016, 0.038)},
+	&"revolver": {"bare": ["grip"], "optic": Vector3(0.0, 0.041, -0.09), "optic_scale": 0.72, "side": Vector3(0.0105, 0.031, -0.135)},
+	&"machine_pistol": {"bare": ["grip"], "muzzle": Vector3(0.0055, 0.037, -0.308), "optic": Vector3(0.0, 0.067, 0.0), "optic_scale": 1.2, "side": Vector3(0.032, 0.042, -0.144)},
+	&"derringer": {"bare": ["grip"], "optic": Vector3(-0.000, 0.0248, -0.041), "optic_scale": 0.55, "side_scale": 0.5, "side": Vector3(0.007, 0.011, -0.050)},  # 0.124 long
+	&"smg": {"bare": ["canted", "barrel", "stock", "grip"], "muzzle": Vector3(0.0, 0.0345, -0.387), "optic": Vector3(0.0, 0.114, -0.078), "optic_scale": 1.2, "underbarrel": Vector3(0.0, 0.035, -0.255), "side": Vector3(0.023, 0.049, -0.183), "magazine": Vector3(0.0, -0.122, -0.189), "mag": "magazine", "mag_size": Vector2(0.054, 0.054), "magazine_tilt": 20.0, "replaces": ["rear_base", "rear_ring", "front_tower", "front_hood", "front_post", "front_bead"]},  # 0.680 long
+	&"carbine": {"bare": ["canted", "barrel", "stock", "grip"], "muzzle": Vector3(-0.001, 0.051, -0.477), "optic": Vector3(-0.001, 0.086, -0.036), "optic_scale": 1.1, "replaces": ["rear_base", "rear_ring"], "underbarrel": Vector3(-0.001, 0.022, -0.280), "side": Vector3(0.028, 0.051, -0.249), "magazine": Vector3(-0.001, -0.093, -0.123), "mag": "magazine", "mag_size": Vector2(0.025, 0.065)},  # 0.760 long
+	&"rifle": {"bare": ["canted", "barrel", "stock", "grip"], "muzzle": Vector3(0.0, 0.029, -0.573), "optic": Vector3(0.0, 0.058, -0.077), "optic_scale": 1.4, "underbarrel": Vector3(0.0, 0.003, -0.330), "side": Vector3(0.017, 0.029, -0.316), "magazine": Vector3(0.0, -0.151, -0.210), "mag": "magazine", "mag_size": Vector2(0.029, 0.065), "magazine_tilt": 48.0},
+	&"bullpup": {"bare": ["canted", "barrel", "stock", "grip"], "muzzle": Vector3(0.0075, 0.0745, -0.403), "optic": Vector3(0.010, 0.134, -0.050), "optic_scale": 1.4, "replaces": ["front_bead"], "magazine": Vector3(0.012, -0.070, 0.117), "mag": "magazine", "mag_size": Vector2(0.036, 0.066), "magazine_tilt": -10.0, "mag_loop": 0.016, "underbarrel": Vector3(0.0, 0.049, -0.286), "side": Vector3(0.034, 0.078, -0.226)},
+	&"battle_rifle": {"bare": ["canted", "barrel", "stock", "grip"], "muzzle": Vector3(0.000, 0.062, -0.672), "optic": Vector3(0.000, 0.095, -0.078), "optic_scale": 1.35, "underbarrel": Vector3(0.000, 0.035, -0.406), "side": Vector3(0.024, 0.062, -0.365), "magazine": Vector3(0.000, -0.122, -0.167), "mag": "magazine", "mag_size": Vector2(0.028, 0.075), "magazine_tilt": 11.0},  # 1.025 long
+	&"burst_rifle": {"bare": ["canted", "barrel", "stock", "grip"], "muzzle": Vector3(-0.000, 0.015, -0.579), "optic": Vector3(-0.000, 0.045, -0.062), "optic_scale": 1.5, "underbarrel": Vector3(-0.000, 0.004, -0.341), "side": Vector3(0.017, 0.015, -0.304), "magazine": Vector3(-0.000, -0.104, -0.070), "mag": "magazine", "mag_size": Vector2(0.026, 0.068), "magazine_tilt": 7.0},  # 0.916 long
+	&"pump_shotgun": {"bare": ["stock", "grip"], "muzzle": Vector3(0.0, 0.057, -0.648), "optic": Vector3(0.0, 0.070, -0.08), "optic_scale": 1.5, "side": Vector3(0.023, 0.025, -0.37), "replaces": ["rear_base", "rear_ring", "front_post", "front_bead"]},
+	&"drum_shotgun": {"bare": ["stock", "grip"], "muzzle": Vector3(0.0, 0.040, -0.676), "optic": Vector3(0.0, 0.111, -0.004), "optic_scale": 1.3, "underbarrel": Vector3(0.0, -0.015, -0.41), "side": Vector3(0.025, 0.040, -0.300)},
+	&"marksman": {"bare": ["canted", "barrel", "stock", "grip"], "optic": Vector3(0.0, 0.064, -0.168), "optic_scale": 1.4, "scope_scale": 1.15, "replaces": ["own_scope"], "magazine": Vector3(0.0, -0.037, -0.189), "mag": "magazine", "mag_size": Vector2(0.025, 0.082), "muzzle": Vector3(0.0, 0.0415, -0.840), "underbarrel": Vector3(0.0, 0.004, -0.50), "side": Vector3(0.022, 0.04, -0.45)},
+	&"lmg": {"bare": ["canted", "barrel", "stock", "grip"], "muzzle": Vector3(0.000, 0.100, -0.769), "optic": Vector3(0.000, 0.148, -0.03), "optic_scale": 1.4, "underbarrel": Vector3(0.000, 0.035, -0.38), "side": Vector3(0.025, 0.100, -0.400)},
+	&"sniper_ph": {"bare": ["canted", "barrel", "stock", "grip"], "optic": Vector3(0.0, 0.088, -0.102), "optic_scale": 1.2, "replaces": ["scope", "scope_lens", "scope_reticle", "scope_eyecup", "scope_eyecup_lip"], "muzzle": Vector3(0.0, 0.078, -0.804), "underbarrel": Vector3(0.0, 0.042, -0.285), "side": Vector3(0.013, 0.078, -0.490)},
 	&"grenade_launcher": {"optic": Vector3(0.0, 0.1865, -0.100), "optic_scale": 1.7, "replaces": ["front_tower", "front_post", "front_bead"], "side": Vector3(0.052, 0.100, -0.410)},
 	&"plasma_rifle": {"optic": Vector3(0.0, 0.2657, -0.380), "optic_scale": 1.8, "underbarrel": Vector3(0.0, 0.025, -0.47), "side": Vector3(0.066, 0.155, -0.45)},
 	&"energy_rifle": {"optic": Vector3(0.002, 0.0915, -0.135), "optic_scale": 1.25, "scope_scale": 1.0, "replaces": ["own_scope"], "underbarrel": Vector3(0.0, 0.039, -0.45), "side": Vector3(0.012, 0.06, -0.45)},
@@ -59,7 +60,7 @@ static func magazine_scale(model_path: String) -> Vector3:
 
 ## The tip of a launcher's loaded missile: the Rocketjump goes there.
 const MOUNT_WARHEAD := &"warhead"
-const MOUNTS: Array[StringName] = [&"optic", &"muzzle", &"underbarrel", &"side", &"magazine", MOUNT_WARHEAD]
+const MOUNTS: Array[StringName] = [&"optic", &"canted", &"muzzle", &"barrel", &"underbarrel", &"side", &"magazine", &"stock", &"grip", &"ammo", MOUNT_WARHEAD]
 
 
 ## The model name a model path or a model's scene file names: `res://…/carbine.glb` -> `carbine`.
@@ -72,7 +73,7 @@ static func mounts_of(model_path: String) -> Array[StringName]:
 	var row: Dictionary = SOCKETS.get(model_key(model_path), {})
 	var out: Array[StringName] = []
 	for mount in MOUNTS:
-		if row.has(String(mount)):
+		if row.has(String(mount)) or (row.get("bare", []) as Array).has(String(mount)):
 			out.append(mount)
 	return out
 

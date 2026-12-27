@@ -56,14 +56,14 @@ func _attachments() -> void:
 	var cat := AwSpawnProvider.attachment_defs()
 	var defs := AwSpawnProvider.weapon_defs()
 	var atts := AwAttachmentPack.attachments()
-	_check("eleven attachments, each valid and its own item", cat.ids().size() == 11 and atts.all(func(a: GSWeaponAttachment) -> bool: return a.validate().ok and String(a.item()).begins_with("att_")))
-	_check("every attachment model loads; each optic has its glass", atts.all(_model_ok))
+	_check("45 attachments, each valid and its own item", cat.ids().size() == 45 and atts.all(func(a: GSWeaponAttachment) -> bool: return a.validate().ok and String(a.item()).begins_with("att_")))
+	_check("every attachment model loads; each optic has its glass", atts.filter(func(a: GSWeaponAttachment) -> bool: return a.mount != &"ammo").all(_model_ok))
 	_check("a part merged by material draws once per material, same triangles, glass and reticle kept by name", _merge_ok(&"holo"))
 
 	var rifle := _def(defs, &"aw_rifle")
 	var minigun := _def(defs, &"aw_minigun")
 	var pistol := _def(defs, &"aw_pistol")
-	_check("a rifle has all five mounts", rifle.mounts.size() == 5)
+	_check("a rifle has every mount but the warhead", rifle.mounts.size() == AwAttachmentSockets.MOUNTS.size() - 1)
 	_check("the single-missile launcher has only its warhead", _def(defs, &"aw_launcher").mounts == [AwAttachmentSockets.MOUNT_WARHEAD])
 	_check("the quad launcher, the minigun and the knife have none", [&"aw_quad_launcher", &"aw_minigun", &"aw_knife", &"aw_frag"].all(func(i: StringName) -> bool: return _def(defs, i).mounts.is_empty()))
 	var pistol_optics: Array = cat.choices_for(pistol).get(GSWeaponAttachment.MOUNT_OPTIC, [])
@@ -82,6 +82,7 @@ func _attachments() -> void:
 					applied += 1
 	_check("every offered attachment applies to its gun (%d of %d)" % [applied, offered], offered > 50 and applied == offered)
 
+	_ammo(cat, rifle, _def(defs, &"aw_shotgun"))
 	var full := GSWeaponFitting.make(rifle.id)
 	for pair: Array in [[&"optic", &"scope_6x"], [&"muzzle", &"suppressor"], [&"underbarrel", &"vertical_grip"], [&"side", &"laser"], [&"magazine", &"extended_mag"]]:
 		full.fit(pair[0], pair[1])
@@ -130,6 +131,24 @@ func _attachments() -> void:
 	_plain_tone()
 	_mounts_valid(defs, cat)
 	_end()
+
+
+## Ammunition is numbers only, and the class tags keep each type to its guns.
+func _ammo(cat: GSWeaponAttachments, rifle: GSWeaponDef, shotgun: GSWeaponDef) -> void:
+	var slug := GSWeaponFitting.make(shotgun.id)
+	slug.fit(&"ammo", &"ammo_slug")
+	var res := cat.apply(shotgun, slug)
+	_check("a slug is one ball, and only for a shotgun", res.ok and (res.value as GSWeaponDef).tuning.pellets == 1
+		and not (cat.choices_for(rifle).get(&"ammo", []) as Array).has(&"ammo_slug"))
+	var sub := GSWeaponFitting.make(rifle.id)
+	sub.fit(&"ammo", &"ammo_subsonic")
+	res = cat.apply(rifle, sub)
+	_check("subsonic rounds are slow and leave no tracer", res.ok and (res.value as GSWeaponDef).tuning.tracer_interval == 0
+		and (res.value as GSWeaponDef).tuning.muzzle_velocity < rifle.tuning.muzzle_velocity * 0.5)
+	var integral := GSWeaponFitting.make(rifle.id)
+	integral.fit(&"barrel", &"barrel_suppressed")
+	integral.fit(&"muzzle", &"compensator")
+	_check("an integrally suppressed barrel leaves no room for a muzzle part", not cat.validate_fitting(rifle, integral).ok)
 
 
 ## The reach a server reads from a gun's socket row is the one its loaded model gives, bit for bit, for every shipped gun.

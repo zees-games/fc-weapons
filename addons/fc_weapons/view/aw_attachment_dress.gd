@@ -37,11 +37,16 @@ static func apply(weapon: Node3D, fitting: GSWeaponFitting, forward: Vector3, be
 	for mount in fitting.mounts():
 		var entry := AwAttachmentArt.of(fitting.attachment_on(mount))
 		var socket := weapon.find_child(String(AwAttachmentArt.socket_name(mount)), true, false) as Node3D
+		if mount == &"canted":
+			if not entry.is_empty():
+				out.canted = {"zoom": float(entry.get("zoom", 0.0))}
+			if socket == null:
+				socket = _make_canted_socket(weapon, f)
 		var part := AwModelCache.instantiate_merged(str(entry.get("path", ""))) if socket != null else null
 		if part == null:
 			continue
 		socket.add_child(part)
-		if mount == GSWeaponAttachment.MOUNT_OPTIC:
+		if mount == GSWeaponAttachment.MOUNT_OPTIC or mount == &"canted":
 			part.scale = Vector3.ONE * AwAttachmentSockets.optic_scale(weapon.scene_file_path, entry.get("aim", &"") == &"scoped")
 		elif mount == GSWeaponAttachment.MOUNT_MAGAZINE:
 			part.scale = AwAttachmentSockets.magazine_scale(weapon.scene_file_path)
@@ -72,10 +77,15 @@ static func apply(weapon: Node3D, fitting: GSWeaponFitting, forward: Vector3, be
 			out.reach = muzzle_reach_in(weapon, part, f)
 		var aim: StringName = entry.get("aim", &"")
 		var glass := _glass_of(part)
+		if mount == GSWeaponAttachment.MOUNT_OPTIC and entry.has("zooms"):
+			out.zooms = entry.zooms
 		if aim != &"" and glass != null:
 			var box := _bounds(glass, weapon)
 			var middle := box.get_center()
 			middle -= f * middle.dot(f)
+			if mount == &"canted":
+				out.canted.line = {"rear": middle + f * _near_end(box, f), "front": middle + f * _far_end(box, f), "scoped": false}
+				continue
 			out.line = {"rear": middle + f * _near_end(box, f), "front": middle + f * _far_end(box, f)}
 			out.scoped = aim == &"scoped"
 			out.line.scoped = out.scoped
@@ -84,6 +94,18 @@ static func apply(weapon: Node3D, fitting: GSWeaponFitting, forward: Vector3, be
 				out.ocular = [rear.x, rear.y, rear.z, ocular_radius(box, f)]
 			out.zoom = float(entry.get("zoom", 0.0))
 	return out
+
+
+## A canted sight's socket, on a gun whose model has none of its own: beside the optic's, rolled outward.
+static func _make_canted_socket(weapon: Node3D, forward: Vector3) -> Node3D:
+	var optic := weapon.find_child(String(AwAttachmentArt.socket_name(GSWeaponAttachment.MOUNT_OPTIC)), true, false) as Node3D
+	if optic == null:
+		return null
+	var socket := Node3D.new()
+	socket.name = String(AwAttachmentArt.socket_name(&"canted"))
+	optic.get_parent().add_child(socket)
+	socket.transform = Transform3D(Basis(forward, PI / 4.0), optic.position + forward.cross(Vector3.UP) * 0.03)
+	return socket
 
 
 ## The magazine a reload carries on a gun dressed as [param state]: [param own], or when the fitting hid that one the fitted
