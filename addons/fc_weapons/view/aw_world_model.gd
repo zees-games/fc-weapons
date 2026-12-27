@@ -293,6 +293,7 @@ func on_fired(
 			_charge_fx.note_fired()
 		var shot := shot_transform()
 		_shot_fx().suppressed = AwAttachmentPack.suppresses(_fitting)
+		_shot_fx().flash_hidden = AwAttachmentPack.hides_flash(_fitting)
 		# The flash rides the barrel: the carry raises and kicks the gun after this, which left the flash under it. Not for a shot drawn from ahead of the eye.
 		var barrel := muzzle_transform if shot.origin.is_equal_approx(muzzle_transform().origin) else Callable()
 		_shot_fx().barrel_node = _weapon if is_visible_in_tree() else null

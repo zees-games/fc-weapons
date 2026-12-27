@@ -212,7 +212,8 @@ extends RefCounted
 # 107: the modern roster, 47 guns as rows under modern/ (AwWeaponPack.Modern, AwWeaponPack.build); each borrows a model and sound.
 # 108: each modern gun has its own fire, suppressed and handling sounds (AwShotLayers.registers_late,
 #     has_suppressed_sound; view/aw_modern_cues.gd). Additive.
-const LEVEL := 108
+# 109: AwAttachmentPack.hides_flash and the flash node's `flash_hidden`: a flash hider now hides the muzzle flash. Additive.
+const LEVEL := 109
 const OLDEST := 56
 
 ## Oldest addons this pack runs on: gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (older than GS_SIM_MIN keeps the spread tick in GDScript).

@@ -159,6 +159,15 @@ static func model_paths() -> Array[String]:
 
 
 ## Whether [param fitting] has a suppressing part on, this pack's or another's (its art entry says `suppressed`): the shot's effects then draw the small suppressed flash.
+static func hides_flash(fitting: GSWeaponFitting) -> bool:
+	if fitting == null:
+		return false
+	for id: StringName in fitting.ids():
+		if String((ROWS.get(id, {}) as Dictionary).get("params", {}).get("muzzle_flash", "")) == "none":
+			return true
+	return false
+
+
 static func suppresses(fitting: GSWeaponFitting) -> bool:
 	if fitting == null:
 		return false

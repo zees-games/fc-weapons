@@ -54,6 +54,8 @@ var first_person_flash_scale: float = 1.0
 
 ## The gun firing has a suppressor on: its flash is the suppressed class's, whatever its own. Set before every shot by whoever draws it.
 var suppressed: bool = false
+## A flash hider on the held gun: smoke, but no flash and no flash light.
+var flash_hidden: bool = false
 
 ## The drawn gun the next shot comes from, which its barrel's heat is kept by and its smoke follows. Set before every shot by
 ## whoever draws it and used up by it; with none a shot leaves its puff and heats nothing.
@@ -127,6 +129,8 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 	_pack_drew = false
 	_pack_node = null
 	_barrel_smoke(muzzle, id, first_person, follow)
+	if flash_hidden:
+		return
 	if binbun_flash and _pack_flash(muzzle, size, weapon_class, id, first_person) and not _pack_drew:
 		return
 	# A pack flash drawn still gets the core and petals below: alone it was lost on a pale barrel (renders 2026-11).
