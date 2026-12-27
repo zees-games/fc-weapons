@@ -117,7 +117,11 @@
   "addons/fc_weapons/assets/models/sniper_ph.*",
   "addons/fc_weapons/assets/models/sniper_ph_*.*",
   "_imported/sniper_ph.glb-*",
-  "_imported/sniper_ph_*.jpg-*"
+  "_imported/sniper_ph_*.jpg-*",
+  "addons/fc_weapons/assets/models/mrad.*",
+  "addons/fc_weapons/assets/models/mrad_*",
+  "_imported/mrad.glb-*",
+  "_imported/mrad_*.jpg-*"
  ],
  "weapon-minigun": [
   "addons/fc_weapons/assets/models/minigun.*",
