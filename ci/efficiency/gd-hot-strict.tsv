@@ -228,9 +228,6 @@ addons/fc_weapons/view/aw_view_lights.gd::_keep_off::unported_gdscript	7
 addons/fc_weapons/view/aw_view_lights.gd::_watch_natively::unported_gdscript	6
 addons/fc_weapons/view/aw_view_lights.gd::sweep::unported_gdscript	9
 addons/fc_weapons/view/aw_view_model.gd::_dress::unported_gdscript	11
-addons/fc_weapons/view/aw_view_model_cycle.gd::_apply_cycle_cant::unported_gdscript	9
-addons/fc_weapons/view/aw_view_model_cycle.gd::_set_bolt::unported_gdscript	20
-addons/fc_weapons/view/aw_view_model_cycle.gd::_shift_of::unported_gdscript	3
 addons/fc_weapons/view/aw_view_model_hands.gd::_bolt_hand::unported_gdscript	10
 addons/fc_weapons/view/aw_view_model_hands.gd::_cycle_hand::unported_gdscript	8
 addons/fc_weapons/view/aw_view_model_hands.gd::_eased_keep::unported_gdscript	5

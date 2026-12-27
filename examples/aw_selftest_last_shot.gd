@@ -20,8 +20,8 @@ func _init(host: Node) -> void:
 
 func run() -> void:
 	suite._begin(SECTION)
-	for native: bool in [false, true]:
-		_run_gun(native)
+	if ClassDB.class_exists(&"GSSimWeaponCycle"):
+		_run_gun()
 	_throws_a_part()
 	suite._end()
 
@@ -44,10 +44,7 @@ func _art(last_shot: Dictionary) -> AwWeaponVisual:
 	return art
 
 
-func _run_gun(native: bool) -> void:
-	var how := "native" if native else "script"
-	var was := AwViewModel.cycle_native_enabled
-	AwViewModel.cycle_native_enabled = native
+func _run_gun() -> void:
 	_thrown = 0
 	_heard.clear()
 	var view := AwViewModel.new()
@@ -59,10 +56,9 @@ func _run_gun(native: bool) -> void:
 	view.equip(art)
 	var mag := view.weapon_node().find_child(String(art.hide_during_reload), true, false) as Node3D
 	var bolt := view.weapon_node().find_child(String(art.bolt_node), true, false) as Node3D
-	suite._check("%s: the gun has its own magazine and bolt" % how, mag != null and bolt != null)
+	suite._check("the gun has its own magazine and bolt", mag != null and bolt != null)
 	if mag == null or bolt == null:
 		view.free()
-		AwViewModel.cycle_native_enabled = was
 		return
 	var rounds := Node3D.new()
 	rounds.name = "rounds"
@@ -70,33 +66,33 @@ func _run_gun(native: bool) -> void:
 	var home := bolt.position
 	view.on_reload(0.0, 0.0, 2)
 	view.on_reload(0.0, 0.0, 1)
-	suite._check("%s: with a round left nothing leaves" % how, mag.visible and _thrown == 0 and bolt.position.is_equal_approx(home))
+	suite._check("with a round left nothing leaves", mag.visible and _thrown == 0 and bolt.position.is_equal_approx(home))
 	view.on_reload(0.0, 0.0, 0)
 	_step(view, 60)
 	var open := bolt.position.distance_to(home)
-	suite._check("%s: the last round throws the magazine once, with its cue" % how, _thrown == 1 and not mag.visible and _heard.count(&"last_shot") == 1)
-	suite._check("%s: it is thrown without its rounds, which the next one has" % how, _thrown_empty and rounds.visible)
-	suite._check("%s: the bolt stays open (%.3f of %.3f m)" % [how, open, art.bolt_travel], is_equal_approx(open, art.bolt_travel))
+	suite._check("the last round throws the magazine once, with its cue", _thrown == 1 and not mag.visible and _heard.count(&"last_shot") == 1)
+	suite._check("it is thrown without its rounds, which the next one has", _thrown_empty and rounds.visible)
+	suite._check("the bolt stays open (%.3f of %.3f m)" % [open, art.bolt_travel], is_equal_approx(open, art.bolt_travel))
 	view.on_reload_begin(0, 8, 0.0, 2.0)
 	var shut_early := false
 	var seated := view._seq.seated_at()
-	suite._check("%s: the reload brings a clip and takes none out" % how, view._seq.mag_gone and not view._seq.dropped and not view._seq.charged)
+	suite._check("the reload brings a clip and takes none out", view._seq.mag_gone and not view._seq.dropped and not view._seq.charged)
 	for i in 100:
 		var f := float(i + 1) / 101.0
 		view.on_reload(f, 0.0, 0)
 		view.advance(1.0 / 60.0)
 		shut_early = shut_early or ((f < seated - 0.02 or view._seq.own_magazine_out(f)) and bolt.position.distance_to(home) < open * 0.98)
-	suite._check("%s: the bolt runs home only once the clip is seated" % how, not shut_early and bolt.position.distance_to(home) < 0.002)
+	suite._check("the bolt runs home only once the clip is seated", not shut_early and bolt.position.distance_to(home) < 0.002)
 	view.on_reload(0.0, 0.0, 8)
 	_step(view, 5)
-	suite._check("%s: reloaded, the gun is whole" % how, mag.visible and _thrown == 1 and bolt.position.distance_to(home) < 0.002)
+	suite._check("reloaded, the gun is whole", mag.visible and _thrown == 1 and bolt.position.distance_to(home) < 0.002)
 	# Cancelled: still empty, still open.
 	view.on_reload(0.0, 0.0, 0)
 	view.on_reload_begin(0, 8, 0.0, 2.0)
 	view.on_reload(0.3, 0.0, 0)
 	view.on_reload(0.0, 0.0, 0)
 	_step(view, 5)
-	suite._check("%s: a cancelled reload leaves it open and empty" % how, not mag.visible and is_equal_approx(bolt.position.distance_to(home), open))
+	suite._check("a cancelled reload leaves it open and empty", not mag.visible and is_equal_approx(bolt.position.distance_to(home), open))
 	# Put away empty, drawn empty: open, and nothing flies.
 	_thrown = 0
 	view.equip(_art({}))
@@ -105,9 +101,8 @@ func _run_gun(native: bool) -> void:
 	bolt = view.weapon_node().find_child(String(art.bolt_node), true, false) as Node3D
 	var whole := mag.visible and bolt.position.distance_to(home) < 0.002
 	view.on_reload(0.0, 0.0, 0)
-	suite._check("%s: drawn empty it stands open without throwing" % how, whole and _thrown == 0 and not mag.visible)
+	suite._check("drawn empty it stands open without throwing", whole and _thrown == 0 and not mag.visible)
 	view.free()
-	AwViewModel.cycle_native_enabled = was
 
 
 func _step(view: AwViewModel, frames: int) -> void:

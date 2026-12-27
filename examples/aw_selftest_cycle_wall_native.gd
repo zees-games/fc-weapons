@@ -1,11 +1,10 @@
 extends RefCounted
 
-## The weapon cycle, the wall push and the fed round's hand in gs-sim against the script: each runs twice from one state,
-## and must draw the same; a view model with its own version of a hook must run it.
+## The weapon cycle, the wall push and the fed round's hand in gs-sim: what each must do on every gun, and a view model with its own version of a hook must run it.
 
 const FeedKeys := preload("res://addons/fc_weapons/view/aw_feed_keys.gd")
 const WallRoom := preload("aw_selftest_wall_bound.gd")
-const SECTION := "the native cycle and wall push follow the script"
+const SECTION := "the native cycle and wall push hold"
 const SEED := 20261225
 const STEP := 1.0 / 60.0
 const WALL_FRAMES := 240
@@ -41,12 +40,12 @@ func run() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
 	var rows := AwWeaponArt.weapon_rows("")
-	_cycles_agree(camera, rows)
+	_cycles_run(camera, rows)
 	_walls_hold(camera, rows, rng)
 	_feeds_agree(rng)
 	var bolt := _held(OwnBolt.new(), camera, &"sniper", rows)
 	bolt._set_bolt(1.0)
-	suite._check("a view model with its own bolt keeps it", not bolt.cycle_native() and bolt._cycle_back == 0.5)
+	suite._check("a view model with its own bolt keeps it", bolt._cycle_back == 0.5)
 	bolt.free()
 	var wall := _held(OwnWall.new(), camera, &"rifle", rows)
 	wall.advance(STEP)
@@ -66,41 +65,33 @@ func _held(view: AwViewModel, camera: Camera3D, role: StringName, rows: Dictiona
 	return view
 
 
-func _cycles_agree(camera: Camera3D, rows: Dictionary) -> void:
-	var apart: Array[String] = []
-	var frames := 0
+## Every gun's cycle draws its part back by its whole travel, sounds both cues if it has them, and ends with the part home.
+func _cycles_run(camera: Camera3D, rows: Dictionary) -> void:
+	var wrong: Array[String] = []
 	var moved := 0
 	for role: StringName in rows:
 		if rows[role]["motion"] != "gun":
 			continue
 		var view := _held(AwViewModel.new(), camera, role, rows)
+		var part := view._weapon.find_child(String(view._art.bolt_node), true, false) as Node3D if view._art.bolt_node != &"" else null
+		var home := part.position if part != null else Vector3.ZERO
 		view._start_cycle(0.9)
-		while view._cycle_t >= 0.0:
-			var at := view._cycle_t
-			var heard := view._cycle_heard
-			var aim := view._aim_node.transform
-			AwViewModel.cycle_native_enabled = false
-			var script := _cycle_frame(view)
-			view._cycle_t = at
-			view._cycle_heard = heard
-			view._aim_node.transform = aim
-			AwViewModel.cycle_native_enabled = true
-			var native := _cycle_frame(view)
-			view._aim_node.transform = aim
-			frames += 1
-			moved += 1 if view._cycle_back > 0.0 else 0
-			if script != native and not apart.has(String(role)):
-				apart.append(String(role))
+		var ran := view._cycle_t >= 0.0
+		var most := 0.0
+		var heard := 0
+		for _i in 240:
+			if view._cycle_t < 0.0:
+				break
+			view._advance_cycle(STEP)
+			most = maxf(most, view._cycle_back)
+			heard = maxi(heard, view._cycle_heard)
+		if ran and part != null and view._art.bolt_travel > 0.0:
+			moved += 1
+			var cued := heard == 2 or not AwViewModel.CYCLE_CUES.has(view._art.cycle_style)
+			if view._cycle_t >= 0.0 or most <= 0.5 or not cued or part.position.distance_to(home) > 0.002:
+				wrong.append(String(role))
 		view.free()
-	suite._check("%d cycle frames are the same, %d with the part back %s" % [frames, moved, apart], moved > 0 and apart.is_empty())
-
-
-func _cycle_frame(view: AwViewModel) -> Array:
-	view._advance_cycle(STEP)
-	view._apply_cycle_cant()
-	var part := view._weapon.find_child(String(view._art.bolt_node), true, false) as Node3D
-	return [view._cycle_t, view._cycle_heard, view._cycle_back, view._cycle_lift, view._cycle_shift, view._cycle_cant,
-		view._aim_node.transform, part.transform if part != null else Transform3D.IDENTITY]
+	suite._check("%d guns work their part and bring it home %s" % [moved, wrong], moved > 0 and wrong.is_empty())
 
 
 func _walls_hold(camera: Camera3D, rows: Dictionary, rng: RandomNumberGenerator) -> void:
