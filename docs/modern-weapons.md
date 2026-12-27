@@ -4,7 +4,7 @@ The 47 guns in `addons/fc_weapons/modern/`, one data file per class. Figures bel
 
 Placeholders: each row's `stand` is the gun whose model, art, sounds and download group it borrows. When a gun gets its own model, add a row under its id to `AwWeaponArt._OWN`: that row wins over the stand's art. Change `stand` to borrow another gun's sounds and download group.
 
-`mp5a5` keeps `stand: smg` on purpose: it draws the `smg` files by reference, so it takes the MP5 A2 model when that swap lands, with no copy and no second download.
+`mp5a5` keeps `stand: smg` and has its own model: the `smg` gun with a sliding stock (`tools/join_part.py`).
 
 Not built: launcher lock-on and top attack (Javelin, Stinger), the Claymore's directional arc and triggers (it is a short-placed fused charge). Launcher and grenade speeds are scaled for play.
 

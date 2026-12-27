@@ -39,7 +39,26 @@ static func split(root: Node, cut: Dictionary) -> MeshInstance3D:
 			part.name = NODE_NAME + "_" + other
 			stock.add_child(part)
 			part.transform = under
+			_follow(src, part)
+			src.visibility_changed.connect(_follow.bind(src, part))
+	_take_socket(root, stock)
 	return stock
+
+
+## Shows [param part], cut off [param src], only while [param src] is shown: a fitted stock hides the gun's own.
+static func _follow(src: Node3D, part: Node3D) -> void:
+	part.visible = src.visible
+
+
+## Moves the stock mount under [param stock], so a fitted stock fades out with what it stands in for.
+static func _take_socket(root: Node, stock: Node3D) -> void:
+	var socket := root.find_child("socket_stock", true, false) as Node3D
+	if socket == null:
+		return
+	var under := _under(root, stock).affine_inverse() * _under(root, socket)
+	socket.get_parent().remove_child(socket)
+	stock.add_child(socket)
+	socket.transform = under
 
 
 ## [param node]'s transform in [param root]'s space; neither need be in the tree.

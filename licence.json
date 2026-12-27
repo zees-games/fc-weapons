@@ -49,6 +49,13 @@
         "title": "Submachine gun (Sketchfab, CC BY 4.0; maps repacked, rear sight replaced, split into nodes and rescaled by tools/build_smg.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/mp5a5.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "Gintoki1234",
+        "url": "https://sketchfab.com/3d-models/mp5-a2-0f30e92c86144d06bc42e7433376ce00",
+        "title": "MP5A5 (Sketchfab, CC BY 4.0; the smg model with its fixed stock replaced by an own sliding stock, tools/join_part.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/carbine.glb"],
         "licence": "CC-BY-4.0",
         "author": "SpatialNeglect",
@@ -1056,11 +1063,11 @@
         "title": "Low-Poly .308 Drum Magazine (Sketchfab, CC BY 4.0; drum_mag attachment, fitted by tools/build_sourced_attachments.py)"
     },
     {
-        "paths": ["addons/fc_weapons/assets/attachments/breacher.glb", "addons/fc_weapons/assets/attachments/stubby_grip.glb", "addons/fc_weapons/assets/attachments/fast_mag.glb"],
+        "paths": ["addons/fc_weapons/assets/attachments/breacher.glb", "addons/fc_weapons/assets/attachments/stubby_grip.glb", "addons/fc_weapons/assets/attachments/fast_mag.glb", "addons/fc_weapons/assets/attachments/barrel_heavy.glb", "addons/fc_weapons/assets/attachments/barrel_fluted.glb", "addons/fc_weapons/assets/attachments/barrel_suppressed.glb", "addons/fc_weapons/assets/attachments/grip_stippled.glb", "addons/fc_weapons/assets/attachments/stock_skeleton.glb", "addons/fc_weapons/assets/attachments/stock_precision.glb", "addons/fc_weapons/assets/attachments/stock_none.glb"],
         "licence": "CC0-1.0",
         "author": "FC Weapons (own work)",
         "url": "https://github.com/zees-games/fc-weapons/blob/main/tools/build_sourced_attachments.py",
-        "title": "Breacher, stubby grip and fast magazine (own work)"
+        "title": "Breacher, stubby grip, fast magazine, barrels, stocks and stippled grip (own work)"
     },
     {
         "paths": [

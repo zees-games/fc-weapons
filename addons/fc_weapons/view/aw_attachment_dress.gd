@@ -34,8 +34,11 @@ static func apply(weapon: Node3D, fitting: GSWeaponFitting, forward: Vector3, be
 		return out
 	AwAttachmentSockets.ensure(weapon)
 	var f := forward.normalized()
+	var covered: bool = weapon.find_child("socket_barrel", true, false) != null and fitting.mounts().has(&"barrel") and AwAttachmentArt.of(fitting.attachment_on(&"barrel")).get("whole_barrel", false)
 	for mount in fitting.mounts():
 		var entry := AwAttachmentArt.of(fitting.attachment_on(mount))
+		if mount == GSWeaponAttachment.MOUNT_MUZZLE and covered:
+			continue  # the full-length suppressor covers the thread
 		var socket := weapon.find_child(String(AwAttachmentArt.socket_name(mount)), true, false) as Node3D
 		if mount == &"canted":
 			if not entry.is_empty():
@@ -54,6 +57,12 @@ static func apply(weapon: Node3D, fitting: GSWeaponFitting, forward: Vector3, be
 			part.scale = AwAttachmentSockets.magazine_scale(weapon.scene_file_path)
 		elif mount == GSWeaponAttachment.MOUNT_SIDE:
 			part.scale = Vector3.ONE * AwAttachmentSockets.side_scale(weapon.scene_file_path)
+		elif mount == &"barrel":
+			part.scale = AwAttachmentSockets.barrel_scale(weapon.scene_file_path, entry.get("whole_barrel", false))
+		elif mount == &"grip":
+			part.scale = AwAttachmentSockets.grip_scale(weapon.scene_file_path)
+		elif mount == &"stock":
+			part.scale = AwAttachmentSockets.stock_scale(weapon.scene_file_path)
 		out.parts.append(part)
 		light_reticles(part)
 		if entry.get("aim", &"") == &"glass":
@@ -75,7 +84,7 @@ static func apply(weapon: Node3D, fitting: GSWeaponFitting, forward: Vector3, be
 					old.visible = false
 					out.hidden.append(old)
 					out.replaced = true
-		if mount == GSWeaponAttachment.MOUNT_MUZZLE:
+		if mount == GSWeaponAttachment.MOUNT_MUZZLE or entry.get("whole_barrel", false):
 			out.reach = muzzle_reach_in(weapon, part, f)
 		var aim: StringName = entry.get("aim", &"")
 		var glass := _glass_of(part)

@@ -421,6 +421,152 @@ def fast_mag(_src):
     return own('fast_mag', ms)
 
 
+def barrel_sleeve(name, radius, teeth=0, depth=0.0):
+    """A barrel profile over a gun's own, rear at the origin: made for a 0.010 m barrel radius and a 0.2 m bare length, both scaled
+    per gun (AwAttachmentSockets.barrel_scale)."""
+    ms = [named(kit.chamfered_tube(radius * 1.12, radius * 1.12, 0.022, 'metal', c=0.0016, segs=96), (0, 0, -0.009), name='shoulder'),
+          named(kit.chamfered_tube(radius * 1.12, radius, 0.008, 'metal', c=0.0004, segs=96), (0, 0, -0.0235), name='step'),
+          named(kit.chamfered_tube(radius, radius, 0.158, 'metal', c=0.0012, segs=192 if teeth else 96, teeth=teeth, depth=depth), (0, 0, -0.105), name='profile'),
+          named(kit.chamfered_tube(radius, radius * 0.94, 0.018, 'metal', c=0.0018, segs=96), (0, 0, -0.191), name='crown')]
+    return own(name, ms)
+
+
+def barrel_suppressed(_src):
+    # A full-length can from the handguard over the muzzle; true width (scaled only for a barrel too thick for it), 0.2 m long before scaling.
+    r = 0.0185
+    ms = [named(kit.chamfered_tube(r * 1.05, r * 1.05, 0.016, 'dark', c=0.0014, segs=160, teeth=40, depth=0.05), (0, 0, -0.007), name='collar'),
+          named(kit.chamfered_ring(r, 0.176, 0.0075, 'metal', c=0.0016, segs=96), (0, 0, -0.102), name='can'),
+          named(kit.chamfered_ring(r * 0.965, 0.011, 0.0062, 'dark', c=0.0022, segs=96), (0, 0, -0.1945), name='cap'),
+          named(kit.chamfered_tube(0.0066, 0.0066, 0.003, 'dark', segs=48), (0, 0, -0.193), name='bore')]
+    for i, z in enumerate((-0.022, -0.072, -0.122, -0.172)):
+        ms.append(named(kit.chamfered_ring(r * 1.028, 0.0035, r * 0.94, 'dark', c=0.0006, segs=96), (0, 0, z), name='band%d' % i))
+    for i in range(6):  # the end cap's wrench notches
+        a = math.tau * i / 6
+        ms.append(named(kit.box(0.0034, 0.005, 0.0026, 'metal', bevel=0.0005), (0.0135 * math.cos(a), 0.0135 * math.sin(a), -0.1995), [('z', math.degrees(a) + 90)], 'notch%d' % i))
+    return own('barrel_suppressed', ms)
+
+
+def grip_stippled(_src):
+    """A rubber sleeve round a pistol grip, its faces covered in raised dots: 0.030 wide, 0.048 deep, 0.045 tall, scaled per gun
+    (AwAttachmentSockets.grip_scale)."""
+    wide, deep, tall, cols, rows = 0.030, 0.048, 0.045, 132, 46
+    m = kit.Mesh('dark')
+    verts, faces = [], []
+
+    def ring(grow, y, dots):
+        for i in range(cols):
+            a = math.tau * i / cols
+            c, s = math.cos(a), math.sin(a)
+            x = math.copysign(abs(c) ** (2 / 2.7), c) * (wide / 2 + grow)
+            z = math.copysign(abs(s) ** (2 / 2.7), s) * (deep / 2 + grow)
+            lift = 0.0006 if dots is not None and (i + dots) % 2 == 0 else 0.0
+            verts.append((x + c * lift, y, z + s * lift))
+    ring(-0.002, tall / 2, None)
+    ring(0.0002, tall / 2, None)
+    ring(0.0012, tall / 2 - 0.0012, None)
+    for k in range(rows):  # a smooth band at both ends, dots between
+        y = tall / 2 - 0.003 - (tall - 0.006) * k / (rows - 1)
+        ring(0.0012, y, k // 1 if 1 < k < rows - 2 and k % 2 == 0 else None)
+    ring(0.0012, -tall / 2 + 0.0012, None)
+    ring(0.0002, -tall / 2, None)
+    ring(-0.002, -tall / 2, None)
+    for k in range(rows + 5):
+        for i in range(cols):
+            i2 = (i + 1) % cols
+            faces.append((k * cols + i, k * cols + i2, (k + 1) * cols + i2, (k + 1) * cols + i))
+    m.add(verts, faces)
+    return own('grip_stippled', [named(m, (0, 0, 0), name='sleeve')])
+
+
+def plate(outline, wide, mat, bevel=0.002):
+    """A flat piece cut to a side outline of (z, y) points, wide along X, its edges rounded."""
+    b = bmesh.new()
+    left = [b.verts.new((-wide / 2, y, z)) for z, y in outline]
+    right = [b.verts.new((wide / 2, y, z)) for z, y in outline]
+    b.faces.new(left)
+    b.faces.new(right[::-1])
+    for i in range(len(outline)):
+        k = (i + 1) % len(outline)
+        b.faces.new((left[k], left[i], right[i], right[k]))
+    bmesh.ops.recalc_face_normals(b, faces=list(b.faces))
+    bmesh.ops.bevel(b, geom=list(b.edges), offset=bevel, offset_type='OFFSET', segments=3, profile=0.5, affect='EDGES')
+    b.verts.ensure_lookup_table()
+    m = kit.Mesh(mat).add([tuple(v.co) for v in b.verts], [tuple(v.index for v in f.verts) for f in b.faces])
+    b.free()
+    return m
+
+
+def bar(a, b, r, mat):
+    """A round rod from a to b, both (z, y)."""
+    dz, dy = b[0] - a[0], b[1] - a[1]
+    return named(kit.chamfered_tube(r, r, math.hypot(dz, dy), mat, c=0.0008, segs=40), (0, (a[1] + b[1]) / 2, (a[0] + b[0]) / 2), [('x', -math.degrees(math.atan2(dy, dz)))], 'bar%.3f%.3f' % a)
+
+
+def butt_pad(z, y, tall, wide):
+    """A ribbed rubber pad, its front face at z."""
+    ms = [named(kit.box(wide, tall, 0.012, 'dark', bevel=0.004), (0, y, z + 0.006), name='pad')]
+    for i in range(9):
+        ms.append(named(kit.box(wide * 0.86, 0.0045, 0.0022, 'dark', bevel=0.0008), (0, y + tall * (i - 4) / 10.5, z + 0.0125), name='rib%d' % i))
+    return ms
+
+
+# The stocks start at the cut a gun's own stock leaves (tools/split_part.py), made for a cut 0.036 m wide and 0.045 m tall and
+# scaled across per gun (AwAttachmentSockets.stock_scale). Rear is +Z.
+def stock_mount(deep):
+    return [named(kit.box(0.0375, 0.0465, deep, 'metal', bevel=0.0022), (0, 0, deep / 2 - 0.001), name='mount'),
+            named(kit.screw((0.0188, 0.012, deep / 2), (1, 0, 0), 0.0028), (0, 0, 0), name='screw1'), named(kit.screw((0.0188, -0.012, deep / 2), (1, 0, 0), 0.0028), (0, 0, 0), name='screw2')]
+
+
+def stock_none(_src):
+    ms = stock_mount(0.009)
+    ms.append(named(kit.chamfered_tube(0.0125, 0.0125, 0.006, 'dark', c=0.0016, segs=64, teeth=24, depth=0.05), (0, 0.003, 0.010), name='boss'))
+    ms.append(named(kit.chamfered_ring(0.009, 0.0032, 0.0056, 'nickel', c=0.0008, segs=48), (0, -0.011, 0.013), [('y', 90)], 'sling_loop'))
+    return own('stock_none', ms)
+
+
+def stock_skeleton(_src):
+    ms = stock_mount(0.014) + [
+        bar((0.010, 0.010), (0.192, 0.010), 0.0085, 'metal'), bar((0.010, -0.012), (0.190, -0.083), 0.0062, 'metal'),
+        bar((0.118, 0.008), (0.118, -0.053), 0.0048, 'metal'),
+        named(kit.chamfered_tube(0.0125, 0.0125, 0.085, 'polymer', c=0.002, segs=64), (0, 0.010, 0.098), name='cheek_sleeve'),
+        named(plate([(0.184, 0.026), (0.197, 0.026), (0.197, -0.098), (0.187, -0.098), (0.180, -0.078), (0.180, -0.004)], 0.026, 'metal'), (0, 0, 0), name='butt')]
+    return own('stock_skeleton', ms + butt_pad(0.196, -0.036, 0.126, 0.030))
+
+
+def stock_precision(_src):
+    ms = stock_mount(0.016) + [
+        named(plate([(0.010, 0.017), (0.176, 0.017), (0.176, -0.090), (0.150, -0.096), (0.128, -0.088), (0.112, -0.052), (0.078, -0.034), (0.010, -0.021)], 0.026, 'polymer', 0.003), (0, 0, 0), name='body'),
+        named(plate([(0.052, 0.010), (0.112, 0.010), (0.112, -0.016), (0.068, -0.016)], 0.0285, 'metal', 0.0014), (0, 0, 0), name='side_plate'),
+        named(plate([(0.038, 0.026), (0.046, 0.034), (0.156, 0.034), (0.164, 0.026), (0.164, 0.019), (0.038, 0.019)], 0.033, 'dark', 0.004), (0, 0, 0), name='cheek_rest'),
+        named(kit.chamfered_tube(0.0105, 0.0105, 0.031, 'metal', c=0.001, segs=96, teeth=28, depth=0.06), (0, 0.000, 0.140), [('y', 90)], 'cheek_wheel'),
+        named(plate([(0.187, 0.030), (0.198, 0.030), (0.198, -0.100), (0.187, -0.100)], 0.029, 'metal'), (0, 0, 0), name='butt')]
+    for z in (0.062, 0.140):
+        ms.append(named(kit.chamfered_tube(0.0042, 0.0042, 0.014, 'nickel', c=0.0006, segs=32), (0, 0.017, z), [('x', 90)], 'post%.2f' % z))
+    for y in (0.006, -0.066):
+        ms.append(bar((0.170, y), (0.190, y), 0.0052, 'nickel'))
+    ms += [named(kit.screw((0.0143, 0.003, 0.064), (1, 0, 0), 0.0024), (0, 0, 0), name='screw3'), named(kit.screw((0.0143, 0.003, 0.104), (1, 0, 0), 0.0024), (0, 0, 0), name='screw4')]
+    return own('stock_precision', ms + butt_pad(0.197, -0.035, 0.132, 0.032))
+
+
+def stock_retractable(_src):
+    """The sliding stock of a roller-delayed SMG, pulled out: two flat rails beside the receiver, an end cap, a curved butt. Joined into mp5a5.glb by tools/join_part.py."""
+    ms = [named(kit.box(0.0405, 0.060, 0.024, 'metal', bevel=0.003), (0, 0.004, 0.011), name='cap'),
+          named(kit.chamfered_tube(0.0105, 0.0105, 0.006, 'dark', c=0.0014, segs=64, teeth=20, depth=0.05), (0, 0.004, 0.024), name='cap_boss'),
+          named(kit.box(0.014, 0.009, 0.013, 'dark', bevel=0.0018), (0, -0.0285, 0.012), name='release_lever')]
+    for side in (-1, 1):
+        ms.append(named(kit.box(0.0052, 0.0125, 0.262, 'metal', bevel=0.0014), (side * 0.0232, 0.004, 0.081), name='rail%d' % side))
+        ms.append(named(kit.box(0.0030, 0.0190, 0.020, 'metal', bevel=0.0010), (side * 0.0212, 0.004, 0.012), name='guide%d' % side))
+        for i in range(4):
+            ms.append(named(kit.box(0.0056, 0.0055, 0.0065, 'dark', bevel=0.0010), (side * 0.0233, -0.0012, 0.050 + 0.034 * i), name='notch%d%d' % (side, i)))
+        ms.append(named(kit.screw((side * 0.0252, 0.004, 0.203), (side, 0, 0), 0.0030), (0, 0, 0), name='butt_screw%d' % side))
+    ms.append(named(plate([(0.190, 0.024), (0.206, 0.040), (0.214, 0.040), (0.209, 0.010), (0.208, -0.030), (0.214, -0.078), (0.222, -0.092), (0.212, -0.092), (0.199, -0.074), (0.194, -0.036), (0.192, -0.012)], 0.0515, 'metal', 0.0026), (0, 0, 0), name='butt'))
+    for i in range(11):
+        y = 0.026 - 0.0095 * i
+        z = 0.2093 + 0.0042 * ((y + 0.026) / 0.052) ** 2
+        ms.append(named(kit.box(0.043, 0.0040, 0.0036, 'dark', bevel=0.0010), (0, y, z), name='butt_rib%d' % i))
+    return own('stock_retractable', ms)
+
+
 PARTS = {
     'canted_dot': canted_dot, 'holo_mag': holo_mag, 'prism_4x': prism_4x, 'lpvo_1_10': lpvo_1_10,
     'scope_7_35': scope_7_35, 'thermal': thermal, 'gl_m320': gl_m320, 'masterkey': masterkey, 'bipod': bipod,
@@ -428,6 +574,9 @@ PARTS = {
     'flash_hider': lambda src: muzzle_part(src.replace('flash_hider', 'muzzle_brake'), ('Object_11',)),
     'laser_ir': laser_ir, 'flashlight': flashlight, 'drum_mag': drum_mag,
     'breacher': breacher, 'stubby_grip': stubby_grip, 'fast_mag': fast_mag,
+    'barrel_heavy': lambda _src: barrel_sleeve('barrel_heavy', 0.0142), 'barrel_fluted': lambda _src: barrel_sleeve('barrel_fluted', 0.0136, 8, 0.2),
+    'barrel_suppressed': barrel_suppressed, 'grip_stippled': grip_stippled,
+    'stock_none': stock_none, 'stock_skeleton': stock_skeleton, 'stock_precision': stock_precision, 'stock_retractable': stock_retractable,
 }
 
 
