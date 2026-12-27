@@ -20,7 +20,7 @@
 | `vityaz` (PP-19-01 Vityaz (spare dust cover removed; split into moving parts)) | suspensy | CC BY 4.0 | https://sketchfab.com/3d-models/pp-19-01-vityaz-287f3860179e4c5ca8e7d9590b3a631b |
 | `p90` (FN P90 (sling, spare magazines and a third-party logo sticker removed; split into moving parts; rail irons added)) | selfishly_gray | CC BY 4.0 | https://sketchfab.com/3d-models/fn-p90-lowpoly-model-af2274dbed31422eb7142d354424bcba |
 | `vector45` (Kriss Vector, vertical grip removed, iron sights added) | RobinVandenberghe | CC BY 4.0 | https://sketchfab.com/3d-models/kriss-vector-47e55aeceb8d441493f77330a33d28b8 |
-| `m590a1` (M590A1 pump shotgun (receiver coat darkened; fore-end, bolt and trigger split)) | haoliu95 | CC BY 4.0 | https://sketchfab.com/3d-models/mossberg-590-mariner-dc5b2d69587344229b60b1a7dbe07a81 |
+| `m590a1` (M590A1 pump shotgun (receiver parkerised; fore-end, bolt and trigger split; ventilated heat shield, ghost ring and winged front blade built by tools)) | haoliu95 | CC BY 4.0 | https://sketchfab.com/3d-models/mossberg-590-mariner-dc5b2d69587344229b60b1a7dbe07a81 |
 | `m1014` (M1014: weapon light, cable, foregrip and stray shell removed, bolt and trigger split, scaled, sockets) | Se_Oscar_Ya | CC BY 4.0 | https://sketchfab.com/3d-models/benelli-m4-7f88ac8b30084142b74443bfd173b33d |
 | `m107a1` (Barrett M107A1; scope, carry handle and suppressor left out, muzzle brake and iron sights built here, coyote finish baked) | Harberth ("Low-poly M107A1") | CC BY 4.0 | https://sketchfab.com/3d-models/334fa3aa4659458895f2bcad40653c00 |
 | `mrad` (Barrett MRAD / Mk22, textures baked from the source materials) | OBurgosH | CC BY 4.0 | https://sketchfab.com/3d-models/barret-mk22-sniper-rifle-5c294d84a88049f2a7bb0ff5dfcc71fb |

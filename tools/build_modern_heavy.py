@@ -119,7 +119,9 @@ RECIPES = {
 		('pump', (-0.127, -0.74, 0.44), (0.127, 1.51, 0.55)),
 		('bolt', (-0.125, -0.75, 0.55), (0.125, 0.03, 0.8)),
 		('trigger', (-0.04, -1.39, 0.02), (0.04, -1.23, 0.33)),
-	], 'tint': {'m590_receiver': ((0.32, 0.32, 0.33), 0.6)}},
+	], 'tint': {'m590_receiver': ((0.68, 0.69, 0.68), 0.6)},
+	# The 590A1 ventilated heat shield: (y from, y to, barrel axis z, inner radius, outer radius) in source units.
+	'shield': (1.0, 3.75, 0.664, 0.128, 0.146)},
 	# Komrad 12 (Saiga-12) by dsamuta (CC-BY-4.0). Muzzle +X, 345 units; 0.85 m. Its light, vertical foregrip, red dot and the
 	# side rail that stands above the iron sights are dropped (all mounts). `bolt` is the carrier with its handle. The source
 	# maps are 2048 and smaller, so it is rebaked into one atlas with grain, scratches and edge wear over the source's maps.
@@ -390,10 +392,33 @@ def fittings():
 		for ob in ports:
 			ob.data.transform(turn)
 		made += ports
+	if 'shield' in R:
+		# A half sleeve over the barrel: full bands, and between them three ribs that leave two rows of long slots.
+		back, front, z, inner, outer = R['shield']
+		park = steel.copy()
+		park.name = 'fittings_parkerised'
+		bsdf = next(n for n in park.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+		bsdf.inputs['Base Color'].default_value = (0.04, 0.042, 0.041, 1.0)
+		bsdf.inputs['Metallic'].default_value = 0.7
+		bsdf.inputs['Roughness'].default_value = 0.56
+		turn = Matrix.Translation((0.0, back, z)) @ Matrix.Rotation(math.pi / 2, 4, 'Z')
+		slots, band = 6, 0.09
+		step = (front - back - band) / slots
+		parts = []
+		for i in range(slots + 1):
+			a = i * step
+			parts.append(solid('shield_band', [(a, inner), (a, outer), (a + band, outer), (a + band, inner)], 24, -0.2, math.pi + 0.4))
+			if i < slots:
+				for start, sweep in ((-0.2, 0.55), (math.pi / 2 - 0.24, 0.48), (math.pi - 0.35, 0.55)):
+					parts.append(solid('shield_rib', [(a + band, inner), (a + band, outer), (a + step, outer), (a + step, inner)], 8, start, sweep))
+		for ob in parts:
+			ob.data.transform(turn)
+			ob.data.materials.append(park)
+			ob.select_set(False)
 	for ob in made:
 		ob.data.materials.append(steel)
 		ob.select_set(False)
-	return made
+	return made + (parts if 'shield' in R else [])
 
 
 def repaint(objects, colour, rough):
