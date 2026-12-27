@@ -55,6 +55,7 @@ const SOCKETS := {
 	&"mk14_ebr": {"bare": ["canted", "barrel", "stock", "grip"], "optic": Vector3(0.000, 0.110, -0.252), "muzzle": Vector3(0.000, 0.067, -0.774), "underbarrel": Vector3(0.000, 0.037, -0.508), "side": Vector3(0.010, 0.067, -0.527), "magazine": Vector3(0.000, -0.087, -0.151), "mag": "magazine", "mag_size": Vector2(0.0256, 0.0600), "replaces": ["rear_base", "rear_ring", "front_post"]},  # 0.950 long
 	&"sr25": {"bare": ["canted", "barrel", "stock", "grip"], "optic": Vector3(0.000, 0.105, -0.119), "muzzle": Vector3(0.000, 0.071, -0.647), "underbarrel": Vector3(0.000, 0.046, -0.378), "side": Vector3(0.025, 0.071, -0.397), "magazine": Vector3(0.000, -0.088, -0.112), "mag": "magazine", "mag_size": Vector2(0.0265, 0.0600)},  # 0.960 long
 	&"mpx": {"bare": ["canted", "barrel", "stock", "grip"], "optic": Vector3(0.000, 0.120, 0.044), "muzzle": Vector3(0.000, 0.042, -0.319), "underbarrel": Vector3(0.000, 0.031, -0.134), "side": Vector3(0.009, 0.042, -0.147), "magazine": Vector3(0.000, -0.168, -0.108), "mag": "magazine", "mag_size": Vector2(0.0213, 0.0296)},  # 0.660 long
+	&"bren2": {"bare": ["canted", "barrel", "stock", "grip"], "optic": Vector3(0.000, 0.110, -0.093), "muzzle": Vector3(0.000, 0.063, -0.583), "underbarrel": Vector3(0.000, 0.038, -0.334), "side": Vector3(0.009, 0.063, -0.352), "magazine": Vector3(0.000, -0.133, -0.145), "mag": "magazine", "mag_size": Vector2(0.0246, 0.0204)},  # 0.890 long
 }
 
 ## The built-in optic nodes of [param model_path]'s gun that a fitted optic replaces (`replaces` in its row); empty for a gun without.

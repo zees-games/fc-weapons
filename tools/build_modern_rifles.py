@@ -101,7 +101,25 @@ RECIPES = {
                      r'^metal_magazine': (0.8, 0.5), r'^polymer': (0.0, 0.6), r'^material': (0.7, 0.45)},
              'col': {r'^(finish|material)': (0.024, 0.024, 0.027), r'^metal_dark': (0.040, 0.040, 0.042),
                      r'^metal_bright': (0.16, 0.155, 0.145), r'^metal_magazine': (0.055, 0.058, 0.055), r'^polymer': GUN_BLACK}},
-    'bren2': {'length': 0.89, 'muzzle': '-X', 'trigger': r'^LowerReciever_Material_0', 'gain': 1.0, 'pitch': 0.0},
+    # Bren 2 in 7.62x39: the 5.56 source with its magazine bent to the deeper curve of that cartridge. Black upper, grey
+    # polymer lower, grip and stock, black magazine, dark steel barrel.
+    'bren2': {'length': 0.89, 'muzzle': '-X', 'grip': (0.0, -0.313, 0.691), 'gain': 1.0, 'pitch': 0.0,
+              'remat': {r'^556': 'mag_polymer'}, 'bend': {'magazine': (1.5, 1.12)},
+              'parts': {'magazine': (r'^556',), 'iron_rear': (r'^Back IronSight',)},
+              'boxes': {'trigger': [(-0.009, 0.005, 0.02, 0.05, -0.013, 0.024)],
+                        'charging_handle': [(-0.04, -0.012, 0.065, 0.325, 0.045, 0.075)]},
+              'pbr': {r'^Material\.002': (0.7, 0.44), r'^Material\.003': (0.85, 0.45), r'^Material\.001': (0.6, 0.45),
+                      r'^Material$': (0.0, 0.6), r'^mag_': (0.0, 0.55)},
+              'col': {r'^Material\.00[12]': (0.022, 0.022, 0.025), r'^Material\.003': (0.050, 0.050, 0.052),
+                      r'^Material$': (0.052, 0.055, 0.045), r'^mag_': GUN_BLACK}},
+    # FAMAS G2, derived from a CC BY low-poly FAMAS F1: the F1's 25-round magazine, spare magazine and loose rounds are
+    # dropped, a 30-round STANAG magazine and the G2's full-hand trigger guard are modelled by famas_g2() below.
+    'famas_g2': {'length': 0.757, 'muzzle': '+X', 'trigger': r'^Object_28$', 'gain': 1.0, 'pitch': 0.0,
+                 'drop': (r'^Object_(4|5|7|9|10|12|13|14)$',), 'add': 'famas_g2',
+                 'parts': {'magazine': (r'^g2_mag',), 'trigger': (r'^Object_28$',), 'charging_handle': (r'^Object_20$',)},
+                 'pbr': {r'^h-190': (0.6, 0.48), r'^stell': (0.9, 0.34), r'^polymer': (0.0, 0.6), r'^mag_': (0.75, 0.46)},
+                 'col': {r'^h-190': (0.024, 0.025, 0.024), r'^stell': (0.090, 0.088, 0.084), r'^polymer': GUN_BLACK,
+                         r'^mag_': (0.085, 0.087, 0.084)}},
     # MPX: black hard-anodised receiver and handguard, black polymer furniture. The spare magazine and loose rounds are dropped.
     'mpx': {'length': 0.66, 'muzzle': '+X', 'trigger': r'^Object_21$', 'gain': 1.0, 'pitch': 0.0,
             'drop': (r'^Object_(4|8|9|10)$',),
@@ -143,11 +161,76 @@ def load(rec, src):
     for o in obs:
         o.parent = None
         o.matrix_world = Matrix.Identity(4)
+        for pat, name in rec.get('remat', {}).items():  # a part that shares a material with metal but is another finish
+            if re.search(pat, o.name):
+                m = o.data.materials[0].copy()
+                m.name = name
+                o.data.materials[0] = m
     for o in list(bpy.data.objects):
         if o not in obs:
             bpy.data.objects.remove(o, do_unlink=True)
+    obs = globals()[rec['add']](obs) if 'add' in rec else obs
     obs = cut(rec, obs) if 'cut' in rec else obs
     return rails(rec, obs) if 'rails' in rec else obs
+
+
+def sweep(name, path, half_d, half_w, mat, y=0.0, off=0.0):
+    """A chamfered bar along `path` (x, z points): `half_d` in the path's plane, `half_w` across it, shifted `off`
+    along the in-plane normal and `y` sideways."""
+    c = min(half_d, half_w) * 0.35
+    prof = [(-half_d + c, -half_w), (half_d - c, -half_w), (half_d, -half_w + c), (half_d, half_w - c),
+            (half_d - c, half_w), (-half_d + c, half_w), (-half_d, half_w - c), (-half_d, -half_w + c)]
+    bm = bmesh.new()
+    rings = []
+    for i, (x, z) in enumerate(path):
+        a, b = path[max(i - 1, 0)], path[min(i + 1, len(path) - 1)]
+        t = Vector((b[0] - a[0], 0.0, b[1] - a[1])).normalized()
+        n = Vector((-t.z, 0.0, t.x))
+        rings.append([bm.verts.new(Vector((x, y + w, z)) + n * (d + off)) for d, w in prof])
+    for a, b in zip(rings, rings[1:]):
+        for j in range(len(prof)):
+            bm.faces.new((a[j], a[(j + 1) % len(prof)], b[(j + 1) % len(prof)], b[j]))
+    bm.faces.new(rings[0])
+    bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(mat)
+    o = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+def smooth_path(pts, steps=5):
+    """Catmull-Rom through `pts`."""
+    pts = [Vector(p) for p in pts]
+    q = [pts[0]] + pts + [pts[-1]]
+    out = [pts[0]]
+    for a, b, c, d in zip(q, q[1:], q[2:], q[3:]):
+        for k in range(1, steps + 1):
+            t = k / steps
+            out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    return [(v.x, v.y) for v in out]
+
+
+def famas_g2(obs):
+    """The G2's parts in the F1 source's units (1 = 100 mm, muzzle +X, up +Z)."""
+    polymer = next(o for o in obs if o.name == 'Object_32').data.materials[0]
+    alloy = polymer.copy()
+    alloy.name = 'mag_alloy'
+    mag = smooth_path([(-1.775, 0.30), (-1.775, -0.10), (-1.773, -0.50), (-1.74, -0.90), (-1.66, -1.28), (-1.54, -1.62)])
+    parts = [sweep('g2_mag', mag, 0.315, 0.108, alloy)]
+    for side in (-1, 1):  # the two pressed stiffening ribs on each face
+        for off in (-0.13, 0.11):
+            parts.append(sweep('g2_mag_rib', mag[10:], 0.035, 0.012, alloy, y=side * 0.110, off=off))
+    (x0, z0), (x1, z1) = mag[-2], mag[-1]
+    t = Vector((x1 - x0, z1 - z0)).normalized()
+    plate = [(x1 - t.x * 0.02, z1 - t.y * 0.02), (x1 + t.x * 0.09, z1 + t.y * 0.09)]
+    parts.append(sweep('g2_mag_plate', plate, 0.345, 0.125, polymer))
+    guard = smooth_path([(-0.62, -1.00), (-0.20, -1.075), (0.30, -1.02), (0.72, -0.82), (0.99, -0.50), (1.10, -0.15), (1.13, 0.14)])
+    parts.append(sweep('g2_guard', guard, 0.042, 0.105, polymer))
+    return obs + parts
 
 
 def rails(rec, obs):
@@ -336,6 +419,28 @@ def split(rec, obs):
         ob.name = ob.data.name = node
         out.append(ob)
     return out
+
+
+def bend(o, k, widen):
+    """Curves a magazine forward along its drop (offset k * depth^2) and makes it `widen` times deeper front to back."""
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    for _ in range(3):  # enough rings along the drop to take the curve
+        long = [e for e in bm.edges if abs(e.verts[0].co.z - e.verts[1].co.z) > 0.015]
+        if long:
+            bmesh.ops.subdivide_edges(bm, edges=long, cuts=1, use_grid_fill=True)
+    top = max(v.co.z for v in bm.verts)
+    ys = [v.co.y for v in bm.verts if v.co.z > top - 0.05]
+    c = (min(ys) + max(ys)) / 2
+    for v in bm.verts:
+        d = max(0.0, top - 0.04 - v.co.z)  # straight inside the well
+        a = math.atan(2 * k * d)
+        dy = (v.co.y - c) * widen
+        v.co.y = c + dy * math.cos(a) + k * d * d
+        v.co.z += dy * math.sin(a)
+    bm.to_mesh(o.data)
+    bm.free()
+    o.data.update()
 
 
 def tris(o):
@@ -580,6 +685,14 @@ def main():
                     print('PIECE %s f=%d x %.3f %.3f y %.3f %.3f z %.3f %.3f' % (o.name[:24], len(faces), lo.x, hi.x, lo.y, hi.y, lo.z, hi.z))
         return
     obs = split(rec, obs)
+    for o in obs:
+        if o.name in rec.get('bend', {}):
+            bend(o, *rec['bend'][o.name])
+        bm = bmesh.new()  # the glTF exporter drops a mesh's tangents over one face with five or more corners
+        bm.from_mesh(o.data)
+        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+        bm.to_mesh(o.data)
+        bm.free()
     atlas(obs)
     material(gun, obs, bake(rec, gun, obs))
     root = bpy.data.objects.new(gun, None)

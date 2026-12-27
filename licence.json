@@ -294,6 +294,13 @@
         "title": "low-poly SIG Sauer MPX (Sketchfab, CC BY 4.0; split, re-materialled, rescaled and re-oriented by tools/build_modern_rifles.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/bren2.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "Dimitryoperator",
+        "url": "https://sketchfab.com/3d-models/cz-bren-2-bc62108750e5412b962e3bce3b5e9259",
+        "title": "CZ BREN 2 (Sketchfab, CC BY 4.0; split, re-materialled, rescaled and re-oriented by tools/build_modern_rifles.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/scar_h.glb"],
         "licence": "CC-BY-4.0",
         "author": "DU1701",

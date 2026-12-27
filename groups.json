@@ -46,6 +46,10 @@
   "_imported/carbine_*.jpg-*"
  ],
  "weapon-rifle": [
+  "addons/fc_weapons/assets/models/bren2.*",
+  "addons/fc_weapons/assets/models/bren2_*",
+  "_imported/bren2.glb-*",
+  "_imported/bren2_*.jpg-*",
   "addons/fc_weapons/assets/models/m7.*",
   "addons/fc_weapons/assets/models/m7_*",
   "_imported/m7.glb-*",
