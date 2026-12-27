@@ -19,6 +19,9 @@ const STOCK_CLASSES: Array[StringName] = [&"light", &"magnum", &"smg", &"rifle",
 const GUN_SOUNDS := "res://addons/fc_weapons/assets/sounds/"
 const GUN_LAYERS: Array[StringName] = [&"attack", &"body", &"tail_outdoor", &"far"]
 const GUN_PREFIX := "aw_gun_"
+## Decibels a gun class's shot stands over the others at every distance. Goes to GSShotDef.lift_db
+## (gain and level ceiling; not the suppressed layers). Read once, when the shot is registered.
+const LOUDER: Dictionary[StringName, float] = {&"sniper": 5.0, &"shotgun": 4.0, &"marksman": 2.5, &"autoshot": 2.5}
 
 ## Whose stock room tails and suppressed set a gun class without a stock shot borrows.
 const ROOM_FROM := {&"mpistol": &"smg", &"derringer": &"light", &"carbine": &"rifle", &"battle": &"heavy",
@@ -141,6 +144,7 @@ static func gun_shot(gun: StringName) -> Resource:
 			paths.append("%s%s_%d.ogg" % [dir, layer, paths.size()])
 		if not paths.is_empty():
 			def.set(layer, paths)
+	def.set(&"lift_db", LOUDER.get(weapon_class, 0.0))  # nothing on a gs-audio under API level 36
 	return def
 
 

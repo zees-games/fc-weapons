@@ -19,6 +19,8 @@ RATE = 44100
 GUNS = ["pistol", "revolver", "derringer", "machine_pistol", "smg", "carbine", "rifle", "bullpup", "burst_rifle", "battle_rifle",
         "marksman", "lmg", "sniper", "shotgun", "drum_shotgun", "minigun", "launcher", "quad_launcher", "grenade_launcher", "beamer", "charge_rifle"]
 LAYERS = ["attack", "body", "tail_outdoor", "far"]
+# The guns that must stand over the rifle, near and far: gun -> (dB louder, dB more under 150 Hz) over their loudest 200 ms.
+OVER_RIFLE = {"sniper": (5.0, 14.0), "shotgun": (5.0, 13.0), "marksman": (3.0, 10.0), "drum_shotgun": (3.5, 10.0)}
 CLIP_MAX = 3  # samples at full scale before a layer counts as clipped
 
 
@@ -47,8 +49,16 @@ def measure(x):
             "centroid": centroid, "lowhigh": 10 * np.log10(max(low, 1e-12) / max(high, 1e-12))}
 
 
+def weight(x):
+    """(level, level under 150 Hz) in dB of the loudest 200 ms."""
+    spec = np.fft.rfft(x)
+    spec[np.fft.rfftfreq(len(x), 1.0 / RATE) > 150.0] = 0.0
+    win = np.ones(int(0.2 * RATE)) / int(0.2 * RATE)
+    return tuple(db(np.sqrt(max(np.convolve(y.astype(np.float64) ** 2, win).max(), 0.0))) for y in (x, np.fft.irfft(spec, len(x))))
+
+
 def main():
-    fails, warns, rows, hashes, atk = [], [], [], {}, {}
+    fails, warns, rows, hashes, atk, heft = [], [], [], {}, {}, {}
     for gun in GUNS:
         near = {}
         for layer in LAYERS:
@@ -82,6 +92,8 @@ def main():
             for p in parts:
                 mix[: len(p)] += p
             m = measure(mix)
+            if gun == "rifle" or gun in OVER_RIFLE:
+                heft[gun] = {"near": weight(mix), "far": weight(near[("far", 0)]) if ("far", 0) in near else (-99.0, -99.0)}
             if m["centroid"] < 350:
                 warns.append("%s is dull (spectral centroid %.0f Hz, no crack)" % (gun, m["centroid"]))
             if m["lowhigh"] > 25:
@@ -94,6 +106,15 @@ def main():
             n = min(len(a), len(b))
             if n > 100 and a[:n].std() > 0 and b[:n].std() > 0 and abs(float(np.corrcoef(a[:n], b[:n])[0, 1])) > 0.95:
                 fails.append("%s and %s attacks are near-identical" % (names[i], names[j]))
+    for gun, (louder, deeper) in OVER_RIFLE.items():
+        for where in ("near", "far"):
+            if gun not in heft or "rifle" not in heft:
+                continue  # already failed for the missing layer
+            over = [a - b for a, b in zip(heft[gun][where], heft["rifle"][where])]
+            if over[0] < louder or over[1] < deeper:
+                fails.append("%s %s is %.1f dB over the rifle (needs %.1f), %.1f under 150 Hz (needs %.1f)" % (gun, where, over[0], louder, over[1], deeper))
+            elif "--quiet" not in sys.argv:
+                print("%-13s %-4s over the rifle: %5.1f dB, %5.1f dB under 150 Hz" % (gun, where, *over))
     if "--quiet" not in sys.argv:
         print("%-18s %6s %8s %8s %5s %9s %8s %8s" % ("gun", "len s", "peak dB", "rms dB", "clip", "centroid", "low/high", "end dB"))
         for gun, m in sorted(rows, key=lambda r: r[1]["rms"]):

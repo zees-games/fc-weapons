@@ -87,8 +87,8 @@ SMALL_THUMP = {"derringer": (90.0, -6.0), "revolver": (68.0, -2.0), "smg": (82.0
 LEVELS = {
     "derringer": (-23.5, -29.0), "pistol": (None, -27.0), "revolver": (-18.0, -26.0), "machine_pistol": (None, -27.0),
     "smg": (-19.0, -27.0), "carbine": (None, -26.0), "rifle": (None, -25.0), "bullpup": (None, -25.0),
-    "burst_rifle": (-18.0, -25.0), "battle_rifle": (-13.0, -21.0), "marksman": (-13.0, -21.0), "lmg": (-14.0, -22.0),
-    "sniper": (-11.0, -19.0), "shotgun": (-11.5, -20.0), "drum_shotgun": (-13.0, -21.0), "minigun": (-17.0, -24.0),
+    "burst_rifle": (-18.0, -25.0), "battle_rifle": (-13.0, -21.0), "marksman": (-12.5, -19.5), "lmg": (-14.0, -22.0),
+    "sniper": (-10.0, -16.0), "shotgun": (-10.5, -17.0), "drum_shotgun": (-12.5, -19.0), "minigun": (-17.0, -24.0),
     "launcher": (-12.0, -20.0), "quad_launcher": (-13.0, -20.0), "grenade_launcher": (-15.0, -23.0),
     "beamer": (-17.0, -25.0), "charge_rifle": (-12.5, -20.0),
 }
@@ -109,6 +109,11 @@ PUNCH = {
 }
 # Guns whose take is too bright: its high cut (Hz).
 SOFTEN = {}
+# The big guns whose report must carry real low end: gun -> (near boom dB, far boom dB, decay s), each boom's energy
+# against the layer's own 200 Hz - 3 kHz band. It replaces PUNCH's thump on the body and gives the far report one too:
+# distance takes a shot's highs first, so a far report with no low end is the wrong way round.
+WEIGHT = {"sniper": (1.5, 0.0, 0.17), "marksman": (-3.0, -4.0, 0.13), "shotgun": (0.5, -1.0, 0.15),
+          "drum_shotgun": (-2.0, -3.0, 0.11)}
 CEILING = 0.89  # -1 dBFS, the peak every layer was written at before
 MADE_ATTACK_DB = -13.5  # the made guns' first 50 ms, at the firearm takes' attack loudness (-13 to -16 LUFS)
 
@@ -120,6 +125,20 @@ def thump(n, hz, seed):
     f = hz * (1.0 + 0.6 * np.exp(-t / 0.02)) * rng.uniform(0.97, 1.03)
     y = np.sin(2 * np.pi * np.cumsum(f) / RATE) * np.exp(-t / 0.11)
     return y * L["ramp"](n, 0, int(0.003 * RATE))
+
+
+def boom(n, hz, seed, tau):
+    """thump() with a longer fall and its octave above, driven a little, so the weight is heard on speakers that
+    roll off under 80 Hz as well as felt on ones that do not. Generated here, so no licence."""
+    t = np.arange(n) / RATE
+    low = thump(n, hz, seed) * np.exp(t / 0.11 - t / tau)
+    high = thump(n, 1.9 * hz, seed + 40)
+    return np.tanh(1.6 * (low + 0.55 * high))
+
+
+def matched(layer, low, db):
+    """[param low] scaled to [param db] against [param layer]'s 200 Hz - 3 kHz energy."""
+    return low * np.sqrt(band_energy(layer, 200.0, 3000.0) / band_energy(low, 20.0, 200.0) * 10 ** (db / 10.0))
 
 
 def mid_lift(body, db):
@@ -336,23 +355,27 @@ def build(gun):
         if punch:
             x, f = voiced(x, *punch[:3]), voiced(f, punch[0], punch[1] * 0.5, punch[2])
         attack, body, late = L["split"](x)
-        if punch:
+        weight = WEIGHT.get(gun)
+        if weight:
+            body = body + matched(body, boom(len(body), hz * factor, 90 + n, weight[2]), weight[0])
+        elif punch:
             if punch[3] is not None:
-                boom = thump(len(body), hz * factor, 90 + n)
-                body = body + boom * np.sqrt(band_energy(body, 200.0, 3000.0) / band_energy(boom, 20.0, 200.0) * 10 ** (punch[3] / 10.0))
+                body = body + matched(body, thump(len(body), hz * factor, 90 + n), punch[3])
         elif hz > 0.0:
             body = mid_lift(body, MID_LIFT_DB) + 0.3 * thump(len(body), hz * factor, 90 + n)
         elif gun in SMALL_THUMP:
             t_hz, t_db = SMALL_THUMP[gun]
-            boom = thump(len(body), t_hz * factor, 90 + n)
-            body = body + boom * np.sqrt(band_energy(body, 200.0, 3000.0) / band_energy(boom, 20.0, 200.0) * 10 ** (t_db / 10.0))
+            body = body + matched(body, thump(len(body), t_hz * factor, 90 + n), t_db)
         if gun == "minigun":
             body = body + 0.12 * motor_whir(len(body), 600 + n)
         save(os.path.join(folder, "attack_%d.ogg" % n), levelled(attack, MADE_ATTACK_DB if gun in MADE else None))
         save(os.path.join(folder, "body_%d.ogg" % n), levelled(body, body_db))
         L["write"](os.path.join(folder, "tail_outdoor_%d.ogg" % n), L["outdoor_for"](x, late, 700 + n),
                    punch[4] if punch else L["OUTDOOR_DB"])
-        save(os.path.join(folder, "far_%d.ogg" % n), levelled(L["far_for"](f, 40 + n), far_db))
+        distant = L["far_for"](f, 40 + n)
+        if weight:
+            distant = distant + matched(distant, boom(len(distant), hz * factor, 140 + n, weight[2]), weight[1])
+        save(os.path.join(folder, "far_%d.ogg" % n), levelled(distant, far_db))
     print(gun, VARIANTS, "variants")
 
 

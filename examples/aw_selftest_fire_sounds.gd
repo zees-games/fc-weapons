@@ -6,6 +6,12 @@ extends RefCounted
 
 const MIN_BYTES := 2000
 const MIN_SECONDS := 0.03
+## The guns that must out-weigh the rifle, near (body) and far: gun -> (dB louder, dB more under 150 Hz) over their
+## loudest 200 ms. The whole near mix is held by tools/audit_fire_sounds.py.
+const OVER_RIFLE: Dictionary[StringName, Vector2] = {&"sniper": Vector2(5.0, 12.0), &"shotgun": Vector2(4.0, 10.0),
+	&"marksman": Vector2(3.0, 8.0), &"drum_shotgun": Vector2(3.0, 8.0)}
+const WEIGHT_WINDOW := 0.2
+const LOW_HZ := 150.0
 
 var suite: Node
 
@@ -41,8 +47,69 @@ func run() -> void:
 	suite._check("every layer loads and is not near-empty %s" % [short], short.is_empty())
 	suite._check("no two guns share a fire sample %s" % [shared], shared.is_empty())
 	suite._end()
+	_heavy_guns()
 	_other_pack()
 	_audit()
+
+
+## The big guns' reports carry real low end and play over the rifle's: the shot's lift moves the level ceiling too, as
+## gain alone does nothing near the listener.
+func _heavy_guns() -> void:
+	suite._begin("the big guns out-weigh the rifle")
+	for layer: StringName in [&"body", &"far"]:
+		var rifle := _weight(&"rifle", layer)
+		var light: Array[String] = []
+		for gun: StringName in OVER_RIFLE:
+			var over := _weight(gun, layer) - rifle
+			var least := OVER_RIFLE[gun]
+			if over.x < least.x or over.y < least.y:
+				light.append("%s %.1f/%.1f dB" % [gun, over.x, over.y])
+		suite._check("%s: louder than the rifle with more under 150 Hz %s (rifle %.1f/%.1f)" % [layer, light, rifle.x, rifle.y], rifle.x > -60.0 and light.is_empty())
+	var flat: Array[String] = []
+	if AwShotLayers.available():
+		var rifle_shot := AwShotLayers.gun_shot(&"rifle")
+		var lifts := rifle_shot.get(&"lift_db") != null  # a gs-audio before API level 36 has no lift
+		if lifts and float(rifle_shot.get(&"lift_db")) != 0.0:
+			flat.append("rifle lifted")
+		for gun: StringName in OVER_RIFLE:
+			var lift: float = AwShotLayers.LOUDER.get(AwWeaponPack.SOUND_CLASSES[gun], 0.0)
+			if lift <= 0.0 or (lifts and not is_equal_approx(float(AwShotLayers.gun_shot(gun).get(&"lift_db")), lift)):
+				flat.append(String(gun))
+	suite._check("their shots are lifted over the rifle's %s" % [flat], flat.is_empty())
+	suite._end()
+
+
+## The level and the level under [constant LOW_HZ] of the loudest [constant WEIGHT_WINDOW] of a gun's layer, in dB.
+func _weight(gun: StringName, layer: StringName) -> Vector2:
+	var stream := load("%s%s/%s_0.ogg" % [AwShotLayers.GUN_SOUNDS, gun, layer]) as AudioStream
+	if stream == null:
+		return Vector2(-100.0, -100.0)
+	var playback := stream.instantiate_playback()
+	playback.start(0.0)
+	var rate := AudioServer.get_mix_rate()
+	var frames := playback.mix_audio(1.0, int(stream.get_length() * rate))
+	var step := int(rate * WEIGHT_WINDOW / 4.0)
+	var k := 1.0 - exp(-TAU * LOW_HZ / rate)
+	var a := 0.0
+	var b := 0.0
+	var all := PackedFloat64Array()
+	var low := PackedFloat64Array()
+	var all_sum := 0.0
+	var low_sum := 0.0
+	for i in frames.size():
+		var x := frames[i].x
+		a += k * (x - a)
+		b += k * (a - b)
+		all_sum += x * x
+		low_sum += b * b
+		if (i + 1) % step == 0:
+			all.append(all_sum)
+			low.append(low_sum)
+	var best := Vector2.ZERO
+	for i in range(4, all.size()):
+		best.x = maxf(best.x, all[i] - all[i - 4])
+		best.y = maxf(best.y, low[i] - low[i - 4])
+	return Vector2(10.0 * log(maxf(best.x / (step * 4), 1e-10)) / log(10.0), 10.0 * log(maxf(best.y / (step * 4), 1e-10)) / log(10.0))
 
 
 ## A gun another pack registers plays its own layers, and takes none of this pack's attachments.

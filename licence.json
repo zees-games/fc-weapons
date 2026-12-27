@@ -144,7 +144,7 @@
         "licence": "CC0-1.0",
         "author": "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (freefirearmsfx.com)",
         "url": "https://opengameart.org/content/the-free-firearm-sound-library",
-        "title": "The Free Firearm Sound Library: per-gun reports, cut by tools/make_fire_sounds.py (see CREDITS.md)"
+        "title": "The Free Firearm Sound Library: per-gun reports, cut by tools/make_fire_sounds.py, which layers its own synthesized low end under the heavy guns, near and far (no recording; see CREDITS.md)"
     },
     {
         "paths": ["addons/fc_weapons/assets/sounds/launcher/", "addons/fc_weapons/assets/sounds/quad_launcher/"],
