@@ -141,6 +141,11 @@ RECIPES = {
 		'drop': ['LAM', 'Suppressor', 'Bullet_1.', 'Bullet_2.', 'MK23_Frame.', 'MK23_Slide.', 'MK23_Trigger.', 'MK23_Barrel.',
 			'MK23_Magazine.', 'MK23_MagRelease.', 'MK23_SlideStop.', 'MK23_Hammer.', 'MK23_CockingLever.', 'MK23_Safety.'],
 		'magazine': ['MK23_Magazine_', 'Bullet_1_', 'Bullet_2_'], 'slide': ['MK23_Slide_'], 'trigger': ['MK23_Trigger_']}},
+	# Desert Eagle by ELIZION (CC-BY-4.0): muzzle -Y, 273 mm. The barrel and its front sight are fixed (only the rear
+	# assembly slides, as on the real gun); the loose cartridge is left out.
+	'desert_eagle': {'length': 0.273, 'muzzle': '-Y', 'grip': (0.0, 10.2, 18.0), 'parts': {
+		'drop': ['Bullet'], 'magazine': ['Magazine_', 'MagazineBase_', 'BaseInside_'],
+		'slide': ['Slide_', 'Safety_', 'BoltMain_', 'BoltAdd_', 'BoltButton_', 'BoltBack_', 'RearSight_'], 'trigger': ['Trigger_']}},
 	# Kriss Vector by RobinVandenberghe (CC-BY-4.0): muzzle -X, stock out, 620 mm. The vertical grip is an
 	# underbarrel mount (left out); `bolt` is the folding charging handle on the left.
 	'vector45': {'length': 0.62, 'muzzle': '-X', 'grip': (93.0, -0.7, 18.0), 'parts': {
