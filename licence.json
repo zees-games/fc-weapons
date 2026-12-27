@@ -168,6 +168,13 @@
         "title": "Mossberg 590 Mariner (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/m17.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "haoliu95",
+        "url": "https://sketchfab.com/3d-models/p320-xcarry-pro-8232818a45964df5a2bad1c8f145beff",
+        "title": "P320 XCarry Pro (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/pump_shotgun.glb"],
         "licence": "CC-BY-4.0",
         "author": "8sianDude",

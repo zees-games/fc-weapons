@@ -7,6 +7,7 @@ their loose pieces; a piece wholly inside a box (source units) goes to that node
 The first box that holds a piece wins. `parts` gives a whole mesh, by name prefix, to a node. The rest is `body`.
 A mirrored source has its geometry flipped, its u coordinate and textures flipped with it (every shell keeps its winding, so
 later skins read the right way round) and the normal map's X negated.
+`detail` bakes over the source's roughness, metal and normal maps instead of replacing them.
 `bake` is for a source painted in flat colours: every part is unwrapped into one new atlas (no overlap, nothing mirrored) and
 base colour (the source's colour with grain, blotches and worn edges), roughness, metal and normal are baked from procedural
 materials with Cycles. `tint` recolours a source texture set by name prefix: (base colour multiplier, metalness multiplier),
@@ -84,6 +85,18 @@ RECIPES = {
 		('bolt', (-0.125, -0.75, 0.55), (0.125, 0.03, 0.8)),
 		('trigger', (-0.04, -1.39, 0.02), (0.04, -1.23, 0.33)),
 	], 'tint': {'m590_receiver': ((0.32, 0.32, 0.33), 0.6)}},
+	# Komrad 12 (Saiga-12) by dsamuta (CC-BY-4.0). Muzzle +X, 345 units; 0.85 m. Its light, vertical foregrip, red dot and the
+	# side rail that stands above the iron sights are dropped (all mounts). `bolt` is the carrier with its handle. The source
+	# maps are 2048 and smaller, so it is rebaked into one atlas with grain, scratches and edge wear over the source's maps.
+	'saiga12k': {'length': 0.85, 'muzzle': '+X', 'grip': (-63.0, 0.0, -14.0), 'bake': True, 'detail': True, 'parts': {
+		'drop': ['lamp', 'handle2', 'skope', 'kronshteyn'], 'magazine': ['skore1'], 'bolt': ['gate'], 'trigger': ['trigger'],
+	}},
+	# The source lies along -Y with two spare magazines and loose rounds beside it (dropped). `paint` turns the black slide
+	# and frame into the M17's coyote coating; the controls, barrel and magazine stay black.
+	'm17': {'length': 0.203, 'muzzle': '-Y', 'grip': (0.0, 1.1, 0.55), 'parts': {
+		'drop': ['magazine_sig', 'mag_empty.001', 'bullets', 'bullet_chamber'], 'magazine': ['mag_empty_'],
+		'slide': ['slide_low'], 'trigger': ['trigger'],
+	}, 'paint': (['slide_low', 'frame'], (0.53, 0.42, 0.29), 0.2)},
 }
 
 args = sys.argv[sys.argv.index('--') + 1:]
@@ -154,7 +167,7 @@ def only(o, faces):
 	return copy
 
 
-def bake(parts, finish):
+def bake(parts, finish, detail):
 	"""One new atlas over every part, then base colour, roughness/metal and normal baked into it."""
 	scene = bpy.context.scene
 	scene.render.engine = 'CYCLES'
@@ -198,6 +211,13 @@ def bake(parts, finish):
 		source = colour.links[0].from_node if colour.links else None
 		flat = tuple(colour.default_value)
 		image = source.image if source is not None and source.type == 'TEX_IMAGE' else None
+		mr_image = normal_image = None
+		if detail:
+			bsdf_in = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED').inputs
+			if bsdf_in['Roughness'].links:
+				mr_image = bsdf_in['Roughness'].links[0].from_node.inputs[0].links[0].from_node.image
+			if bsdf_in['Normal'].links:
+				normal_image = bsdf_in['Normal'].links[0].from_node.inputs['Color'].links[0].from_node.image
 		t.nodes.clear()
 
 		def node(kind, **props):
@@ -285,11 +305,32 @@ def bake(parts, finish):
 		put(orm.inputs[1], rough)
 		put(orm.inputs[2], metal)
 
+		surface = bevel.outputs[0]
+		if detail:
+			# The source's own maps carry its shape and finish; only the fine grain, scratches and wear are added.
+			def sampled(img):
+				tex = node('ShaderNodeTexImage', image=img)
+				put(tex.inputs['Vector'], node('ShaderNodeUVMap', uv_map=m['old_uv']).outputs[0])
+				return tex.outputs['Color']
+
+			src = node('ShaderNodeSeparateColor')
+			put(src.inputs['Color'], sampled(mr_image) if mr_image else (1.0, 0.6, 0.0, 1.0))
+			is_metal = src.outputs['Blue']
+			put(scaled.inputs[0], base)
+			put(scaled.inputs['Scale'], add(1.0, mul(grain, 0.22), mul(blotch, 0.25)))
+			albedo = mix(scaled.outputs[0], mix((0.09, 0.085, 0.08, 1.0), (0.30, 0.28, 0.26, 1.0), is_metal), mul(wear, 0.8))
+			rough = math_('ADD', add(src.outputs['Green'], mul(blotch, 0.2), mul(grain, 0.14)), mul(wear, -0.2), True)
+			put(orm.inputs[1], rough)
+			put(orm.inputs[2], is_metal)
+			if normal_image:
+				mapped = node('ShaderNodeNormalMap', uv_map=m['old_uv'])
+				put(mapped.inputs['Color'], sampled(normal_image))
+				surface = mapped.outputs[0]
 		bump = node('ShaderNodeBump')
 		bump.inputs['Strength'].default_value = 0.55
 		bump.inputs['Distance'].default_value = 0.0006
 		put(bump.inputs['Height'], add(mul(grain, add(0.35, mul(polymer, 0.65))), mul(wear, -0.6)))
-		put(bump.inputs['Normal'], bevel.outputs[0])
+		put(bump.inputs['Normal'], surface)
 		lit = node('ShaderNodeBsdfPrincipled')
 		put(lit.inputs['Normal'], bump.outputs[0])
 		wiring[m] = (albedo, orm.outputs[0], node('ShaderNodeEmission'), lit, node('ShaderNodeOutputMaterial'),
@@ -335,6 +376,47 @@ def bake(parts, finish):
 			me.uv_layers.remove(me.uv_layers[name])
 		me.attributes.remove(me.attributes['finish'])
 
+
+def rewritten(img, px, suffix):
+	"""A new image holding `px`: the exporter writes the imported file's bytes for one edited in place."""
+	new = bpy.data.images.new(img.name.rsplit('.', 1)[0] + suffix, img.size[0], img.size[1], alpha=False)
+	new.colorspace_settings.name = img.colorspace_settings.name
+	new.pixels.foreach_set(px)
+	# Saved and reloaded: the exporter cannot copy a generated image that was only packed.
+	new.filepath_raw, new.file_format = f'{OUT.rsplit("/", 1)[0]}/{new.name}.png', 'PNG'
+	new.save()
+	new.source = 'FILE'
+	return new
+
+
+def paint(prefixes, colour, metal):
+	"""Recolour the objects named by `prefixes`, on copies of their materials, keeping the source's light and dark."""
+	done = {}
+	for o in [o for o in meshes if o.name.startswith(tuple(prefixes))]:
+		for slot, source in enumerate(o.data.materials):
+			if source not in done:
+				mat = done[source] = source.copy()
+				mat.name = source.name + '_paint'
+				for n in [n for n in mat.node_tree.nodes if n.type == 'TEX_IMAGE']:
+					base, orm = 'baseColor' in n.image.name, 'metallicRoughness' in n.image.name
+					if not base and not orm:
+						continue
+					px = np.empty(n.image.size[0] * n.image.size[1] * 4, dtype=np.float32)
+					n.image.pixels.foreach_get(px)
+					rgb = px.reshape(-1, 4)[:, :3]
+					if base:
+						light = rgb.mean(axis=1)
+						shade = np.clip((light / max(float(np.median(light)), 0.01)) ** 0.45, 0.45, 1.6)
+						rgb[:] = np.clip(shade[:, None] * np.array(colour, dtype=np.float32), 0.0, 1.0)
+					else:
+						rgb[:, 2] *= metal
+					n.image = rewritten(n.image, px, '_paint')
+			o.data.materials[slot] = done[source]
+	print('PAINT', [m.name for m in done.values()])
+
+
+if 'paint' in R:
+	paint(*R['paint'])
 
 groups = {}
 for o in meshes:
@@ -397,13 +479,7 @@ for prefix, (mult, metal) in R.get('tint', {}).items():
 		px = np.empty(img.size[0] * img.size[1] * 4, dtype=np.float32)
 		img.pixels.foreach_get(px)
 		px.reshape(-1, 4)[:, :3] *= mult if 'baseColor' in kind else (1.0, 1.0, metal)
-		new = bpy.data.images.new(img.name.rsplit('.', 1)[0] + '_tint', img.size[0], img.size[1], alpha=False)
-		new.colorspace_settings.name = img.colorspace_settings.name
-		new.pixels.foreach_set(px)
-		# Saved and reloaded: the exporter cannot copy a generated image that was only packed.
-		new.filepath_raw, new.file_format = f'{OUT.rsplit("/", 1)[0]}/{new.name}.png', 'PNG'
-		new.save()
-		new.source = 'FILE'
+		new = rewritten(img, px, '_tint')
 		for m in bpy.data.materials:
 			for n in m.node_tree.nodes if m.use_nodes else []:
 				if n.type == 'TEX_IMAGE' and n.image == img:
@@ -441,7 +517,7 @@ if R.get('bake'):
 	for name, lo, hi in R.get('finish', []):
 		a, b = to_gun @ Vector(lo), to_gun @ Vector(hi)
 		finish.append((name, [min(a[i], b[i]) for i in range(3)], [max(a[i], b[i]) for i in range(3)]))
-	bake(list(root.children), finish)
+	bake(list(root.children), finish, R.get('detail', False))
 
 bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', export_image_format='JPEG', export_jpeg_quality=92,
 	export_yup=True, export_apply=True)
