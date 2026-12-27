@@ -86,12 +86,17 @@ Weapons: 0 PASS, 68 FAIL, 6 not run. Clips: 422 of 695 pass.
 
 ## Shared causes
 
+Judged by eye, gun by gun, in [weapon-review.md](weapon-review.md).
+
 | cause | state |
 |---|---|
-| rifles/SMGs had no `cycle_style` | fixed for 13 rows (d09136dc) |
+| rifles/SMGs had no `cycle_style` | fixed for 13 rows (d09136dc) and 9 more (scar_h, mpx, sr25, mk14_ebr, mcx_rattler, m7, m1014, saiga12k, m107a1) |
 | laser dot counted in the gun's box ("fills the view") | fixed in the game (ef833589) |
-| hand off grip, finger/arm jumps on draw and holster | open (first-person arms lane) |
-| gun held too far out in melee | open (arms lane to confirm) |
+| hand off grip, finger and arm jumps on draw and holster | draw fixed in the arms library (gs-sim 7d1f257, from its next tag); late in the holster ten guns still fail by 0.10-0.17 m, a deeper stow is being tried |
+| finger jumps as the hand takes and leaves the magazine | eased in the arms library, from its next tag; to be captured again |
+| laser clips "drawn without arms; second mesh Arm" | a false fail: the run used an arms library older than the game needs (v0.2.59 is the least); run them again |
+| gun held too far out in melee and inspect | open for apc9k's inspect (1.01 m of 1.0 allowed); the others to be captured again |
+| six hand weapons not run | not a gap: the game retired them and gives the knife |
 | stand-in weapon art and attachment models | open (modelling) |
-| no action cycle: aug_a3, rfb (bolt node is the charging handle), others listed above | open (model bolt nodes) |
-| no reload part motion: shotguns, revolver, launchers, LMGs | open |
+| no action cycle: the model has no separate bolt (aug_a3, rfb, famas_g2, bren2, machine_pistol, bullpup, battle_rifle, drum_shotgun, lmg, vss) | open (modelling) |
+| no reload part motion | revolver and derringer done; shotguns, launchers and machine guns open |

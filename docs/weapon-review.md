@@ -5,8 +5,7 @@ for every weapon with its own art. It sits beside [anim-review-results.md](anim-
 measured clips. A weapon is **ready** only when its frames are from the present art, no defect is left in its row and
 three fresh judge passes find nothing.
 
-`frames`: **first** = first run of 2026-12-27 (weapons 85ed4a57); **old art** = the first run showed a stand-in that
-has been replaced since, so nothing is judged. TP is the player's own shown body, not a remote player.
+`frames`: **first** = first run of 2026-12-27 (weapons 85ed4a57); **second** = run of the afternoon of 2026-12-27. TP is the player's own shown body, not a remote player.
 
 No weapon is ready yet.
 
@@ -14,13 +13,15 @@ No weapon is ready yet.
 
 | defect | seen on | state |
 |---|---|---|
-| hands leave the grip and jump on draw and holster | nearly every two-handed gun, knife, grenades | fixed in the arms library (gs-sim 7d1f257), ships with its next tag |
+| hands leave the grip and jump on draw and holster | nearly every two-handed gun, knife, grenades | fixed in the arms library, which ships with its next tag: the draw, and a deeper stow for the end of the holster (on ten guns the hand left the grip by 0.10-0.17 m; in a run with the stow none does) |
+| both elbows jump 0.08 m late in the draw | bren2 | the lean of the arms turned at once; now it turns as gently as it grows; to be seen in a new capture |
 | laser clips: pale bare arms, green net sleeves, "mesh Arm" | every `fit_*` and laser clip of the first run | not art: the capture ran an arms library too old for the game; frames invalid |
-| fingertips through the pistol grip, hands too high or low | five_seven, mk23, desert_eagle, rhino60 | grip sockets measured again; to be seen in a new capture |
-| TP inspect lifts a long gun across the face | nearly every long gun | keys lowered to the chest; to be seen in a new capture |
-| TP aim leaves a scoped rifle at the hip | sniper, marksman, mrad, charge_rifle | fixed in the game's figure; to be seen in a new capture |
-| TP draw: the free arm is held straight out, empty | most long guns, all pistols | open |
-| metal, sights and dark polymer washed pale blue-white | see rows | open; the torch's whitening was fixed since, to be judged again |
+| fingertips through the pistol grip, hands too high or low | five_seven, mk23, desert_eagle, rhino60 | grip sockets measured again; seen good |
+| firing hand beside the grip: the art row gave no grip point, so it was guessed from the outline | m17, m590a1, mrad, m107a1, saiga12k | grip points measured from the model; to be seen in a new capture |
+| TP inspect lifts a long gun across the face | nearly every long gun | fixed: at the chest on all six guns of the second run |
+| TP aim leaves a scoped rifle at the hip | sniper, marksman, mrad, charge_rifle | fixed in the game's figure; seen shouldered on sniper |
+| TP draw and holster: the free arm is held straight out, empty | most long guns, all pistols | fixed in the figure's support hand; to be seen in a new capture |
+| metal, sights and dark polymer washed pale blue-white | see rows | the view's own light is white under a blue sky; a warmer light is in test |
 | a puff of the own shot floats in the view | smg, carbine, m249, apc9k, vss, vector45, vityaz, mp5a5, minigun | fixed in the capture tool; to be seen in a new capture |
 | no bolt or slide motion on a shot | scar_h, mpx, sr25, mk14_ebr, mcx_rattler, m7, m1014, saiga12k, m107a1 | cycle added, checked by the self-test |
 | no bolt or slide motion: the model has no moving bolt | aug_a3, rfb, famas_g2, bren2, machine_pistol, bullpup, battle_rifle, drum_shotgun, lmg, vss | open: model work |
@@ -30,7 +31,7 @@ No weapon is ready yet.
 
 | weapon | frames | good | defects |
 |---|---|---|---|
-| rifle | first | wood, magazine change | receiver light grey, should be near black; support thumb beside the rear sight in ADS |
+| rifle | second | hands in idle, draw, inspect and reload; TP hold and shouldered ADS | receiver light grey, should be near black; support thumb beside the sight in ADS; support hand jumps 0.03 m as it takes and leaves the magazine |
 | battle_rifle | first | reload, hands | metal slightly washed out; no bolt |
 | ak12 | first | finish, ADS picture, TP hold | glove large at the bottom centre in ADS; gun jumps in sprint |
 | hk416a5 | first | finish, magazine change | bright blue-white patches on the stock tube and lower |
@@ -39,45 +40,54 @@ No weapon is ready yet.
 | carbine | first | receiver, TP hold | buffer tube and castle nut blue-white; rear ring not readable in ADS; magazine pale |
 | bullpup | first | detail, finish | blue rail patches; fingertips through the grip loop; small sight picture |
 | burst_rifle | first | ADS, magazine change | receiver plain mid-grey; white mark on the stock; front sight pale |
+| m27 | none | | own model landed after the runs; no moving bolt |
 | rfb | first | finish, TP hold | sights pale blue; stock back fills ADS; support hand out of view through the reload; no bolt |
 | charge_rifle | first | panel detail, scope picture | receiver pale lavender |
-| scar_h, bren2, famas_g2, mk14_ebr, mcx_rattler, m7 | old art | | |
+| scar_h | second | tan and black finish, both hands, ADS, TP hold | hand leaves the grip late in the holster (0.165 m); support arm steps as it takes the magazine |
+| bren2 | second | dark finish, silhouette, TP | firing hand loose on the grip; ADS metal blue-grey; hand off the grip late in the holster; no moving bolt; support hand steps in the reload |
+| famas_g2 | second | silhouette, ADS, TP | firing fingers stand open; hand off the grip late in the holster; no moving bolt |
+| mk14_ebr | second | chassis, TP hold and ADS | support hand too far forward, over the top by the front sight; firing hand open below the grip; hand off the grip late in the holster; cases large |
+| mcx_rattler | second | tan and black finish, short outline, TP ADS | support hand low by the magazine well; finger jumps in holster and reload |
+| m7 | second | tan finish, TP hold and ADS | support hand too far forward, over the top by the front sight; sights and buffer tube pale blue; cases large; hand off the grip late in the holster |
 
 ## Marksman and sniper rifles
 
 | weapon | frames | good | defects |
 |---|---|---|---|
-| sniper | first | scope picture, bolt worked by hand | TP hold low |
+| sniper | second | hands, scope picture, bolt worked by hand, loading by cartridge, TP ADS |  |
 | marksman | first | stock, scope picture | in the bolt cycle the hand holds the bolt handle away from the receiver |
-| vss | first | thumbhole hold | wood too yellow; receiver blue-grey; trigger glove covers the lower centre in ADS, rear sight not readable; no bolt |
-| g28 | first | ADS, magazine change | receiver yellow-gold against a cream stock, should be one green-brown; rear sight pale blue |
-| sr25, mrad, m107a1 | old art | | |
+| vss | first | thumbhole hold; yellow laminated wood matches the photo | receiver blue-grey, black in the photo; trigger glove covers the lower centre in ADS, rear sight not readable; no bolt |
+| g28 | first | ADS, magazine change | stock cream, tan-brown in the photo (the golden receiver matches it); rear sight pale blue |
+| sr25 | second | hands wrap the grip, TP ADS shouldered | body crushed to near black with pale edge lines; no suppressor, the reference has one; TP idle holds it across the hips, not at the chest; finger jumps in holster, ADS and reload |
+| mrad | second | tan chassis, long outline, TP ADS shouldered | firing hand crosses over the stock in ADS; sights blue; TP idle low at the hips; support hand steps in the reload |
+| m107a1 | second | size and brake read right, TP | receiver fills ADS and there is no scope on the base gun; one bipod leg blue and mesh-like; TP idle low at the hips; support hand steps in the reload |
 
 ## Submachine guns
 
 | weapon | frames | good | defects |
 |---|---|---|---|
-| smg | old finish | ADS ring and post | too far out; mottled light grey |
+| smg | second | ADS ring and post, TP ADS | pale grey, should be dark; support hand off to the side at the front in ADS; hand off the grip late in the holster |
 | mp5a5 | first | ADS ring and post | fixed stock where the A5 has a sliding one; pale receiver |
 | mp7a2 | first | body, ADS, flash and cases | rails, pins and magazine bright silver; sights pale blue |
-| apc9k | first | receiver, ADS ring | sights pale blue; stock to be compared with a photo |
+| apc9k | second | hands, black receiver, ADS ring, TP hold, ADS and inspect | sights pale blue; TP support arm stretched past the gun in the reload; inspect holds the gun 1.01 m out; stock to be compared with a photo |
 | vityaz | first | receiver, hands | too much white edge wear on the stock; small cluttered sight picture |
 | vector45 | first | finish, hands, ADS | sights pale blue; bright muzzle device |
 | p90 | first | support hold, flash | whole body pale grey-blue, should be black |
-| machine_pistol | first | foregrip hold | receiver grey-blue; receiver back hides the hands in ADS; gun jumps on holster; no bolt |
-| mpx | old art | | |
+| machine_pistol | second | foregrip hold, TP ADS | receiver pale blue-grey; no moving bolt |
+| mpx | second | outline, TP ADS | very dark with pale edges; support hand low by the magazine; hand off the grip late in the holster |
 
 ## Pistols
 
 | weapon | frames | good | defects |
 |---|---|---|---|
-| pistol | first | TP hold | only an invalid laser clip looked at |
-| five_seven | first | TP hold | slide teal, frame navy, should be black; white speckles; hands |
-| mk23 | first | finish, dot sights, reload | hands; slide back huge in ADS |
-| desert_eagle | first | TP aim | whole gun pale blue-white and glassy; hands |
-| revolver | first | | metal pale; open knuckles; support hand floats beside the grip in ADS; cylinder stayed shut (swings out now, not seen yet) |
-| rhino60 | first | metal, wood, loading | hands hold the bottom of the grip; no hands in ADS |
-| derringer | first | steel, grip, two-hand hold | sights hard to read; barrels stayed shut (tip open now, not seen yet) |
+| pistol | second | two-hand hold, TP hold and ADS | pale silver; support hand steps in the reload |
+| five_seven | second | dark finish, hands on the grip, TP hold, ADS and reload | support hand jumps in the reload and holster; stands large in the view (hip size lowered, to be seen) |
+| mk23 | second | finish, dot sights, reload, TP | black grip merges with the glove; support hand steps in the reload |
+| desert_eagle | second | TP hold and ADS, reload | whole gun blue-white and glassy; support hand steps in the reload |
+| m17 | second | | drawn about twice as large as the other pistols, firing hand off the grip, support hand in the air at the front; frame glossy pink-tan, should be matt coyote |
+| revolver | second | grip, ADS picture, cylinder opens and rounds ride it | support hand a little left of the grip in ADS |
+| rhino60 | second | metal, wood, cylinder reload, all clips pass | wood grip fills the bottom centre of ADS; forearm crosses the view in the reload |
+| derringer | second | breaks open and is loaded, two-hand hold, TP | pale silver; sights hard to read; fingers jump in the holster (0.095 m) |
 
 ## Shotguns
 
@@ -85,18 +95,22 @@ No weapon is ready yet.
 |---|---|---|---|
 | shotgun | first | ADS, shells by hand | receiver and barrel very pale; trigger hand behind the grip; pump held by the fingertips |
 | drum_shotgun | first | foregrip hold, drum change, cases | mottled green-grey receiver; trigger hand open, not on the grip; no bolt |
-| m1014, saiga12k | old art | | |
+| m1014 | second | both hands, TP hold and ADS | dark receiver and stock fill the lower half of ADS; hand off the grip late in the holster |
+| m590a1 | second | pump hold, TP ADS | firing hand hangs open beside and below the stock wrist; sights pale translucent blue; receiver fills ADS |
+| saiga12k | second | hands, reload, TP, all clips pass | top cover blocks much of ADS |
 
 ## Machine guns and heavy weapons
 
 | weapon | frames | good | defects |
 |---|---|---|---|
-| m249 | first | cover, belt and box change, TP | blue-white mottled receiver; cluttered sight picture |
+| m249 | second | hands, cover, belt, cases and links, TP | blue-white mottled receiver; carry handle and rear sight clutter ADS; gun low with the support hand barely on it late in the draw |
 | pkp | first | cover, box and belt change | saturated green box; bright rear sight; index finger straight out, hand off the grip; arm smeared in reload and inspect; close parts fill ADS |
 | minigun | first | finish, TP hip hold | both hands meet at one point under the gun; pale box; a handle blocks the centre in ADS; TP draw hangs the gun at the feet |
 | launcher | first | wood, tube, rocket loaded by hand, TP | ADS looks up the open tube with no sight picture; TP front hand beside the tube |
 | beamer | first | shell detail | rear housing fills ADS; stray blue glow at the lower left; TP draw hangs the gun at the leg |
-| lmg, quad_launcher, grenade_launcher | none | | |
+| lmg | second | cover opens and the belt is handled, hands wrap the grip, TP | receiver sides pale grey; belt does not move as it feeds; lower sleeve greenish; no moving bolt |
+| m250, negev_ng7 | none | | own models landed after the runs |
+| quad_launcher, grenade_launcher | none | | |
 
 ## Hand weapons
 
