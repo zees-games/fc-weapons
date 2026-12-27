@@ -58,6 +58,9 @@ RECIPES = {
 		# The box carries lettering in its texture: it becomes a plain olive-drab box (the source normal map stays) with
 		# pressed ribs on its two broad faces.
 		'repaint': ('magazine', (0.22, 0.23, 0.16), 0.66),
+		# Legs folded back under the handguard, as carried and fired from the shoulder. The source paint is near black
+		# (median 18 of 255); parkerized steel reads near 50.
+		'fold': 'bipod', 'tint': {'m249_diy_2_1_': (3.0, 1.0)},
 		'ribs': [((0.0886, 0.115, z), (0.0904, 0.265, z + 0.007)) for z in (0.035, 0.062, 0.089)]
 			+ [((0.0266, 0.115, z), (0.0284, 0.265, z + 0.007)) for z in (0.035, 0.062, 0.089)]},
 	# PKP Pecheneg by chipmunkman (CC-BY-4.0). Muzzle -Y, 21.72 units; 1.16 m real. Right-handed already. The source's scope
@@ -382,6 +385,46 @@ def only(o, faces):
 	bm.to_mesh(copy.data)
 	bm.free()
 	return copy
+
+
+def fold_bipod(ob, body):
+	"""Each leg is brought in from its splay, then both swing back about their top hinge until they lie under the
+	handguard. Gun frame: +Y is the muzzle, +Z up."""
+	sides = []
+	for faces in islands(ob.data, 1e-4):
+		ids = {v for f in faces for v in ob.data.polygons[f].vertices}
+		verts = [ob.data.vertices[i] for i in ids]
+		if max(v.co.z for v in verts) - min(v.co.z for v in verts) > 0.1:
+			sides.append(verts)
+	hinge_z = max(v.co.z for v in ob.data.vertices) - 0.008
+	for verts in sides:
+		low = min(v.co.z for v in verts)
+		top = [v.co for v in verts if v.co.z > hinge_z - 0.02]
+		foot = [v.co for v in verts if v.co.z < low + 0.02]
+		at = sum(top, Vector()) / len(top)
+		to = sum(foot, Vector()) / len(foot)
+		side = 1.0 if to.x > at.x else -1.0
+		# About +Y, a positive angle takes a hanging leg toward -X.
+		splay = math.atan2(to.x - (at.x + side * 0.012), at.z - to.z)
+		turn = Matrix.Translation(at) @ Matrix.Rotation(splay, 4, 'Y') @ Matrix.Translation(-at)
+		for v in verts:
+			v.co = turn @ v.co
+	hinge = Vector((0.0, sum(v.co.y for v in ob.data.vertices if v.co.z > hinge_z) / max(1, sum(v.co.z > hinge_z for v in ob.data.vertices)), hinge_z))
+	swing = Matrix.Translation(hinge) @ Matrix.Rotation(-math.pi / 2, 4, 'X') @ Matrix.Translation(-hinge)
+	leg_verts = {v.index for verts in sides for v in verts}
+	for v in ob.data.vertices:
+		if v.index in leg_verts:
+			v.co = swing @ v.co
+	# Seat the folded legs just under the handguard they cross.
+	legs = [ob.data.vertices[i].co for i in leg_verts]
+	span = (min(c.y for c in legs) + 0.04, max(c.y for c in legs) - 0.04)
+	under = [v.co.z for o in body for v in o.data.vertices if span[0] < v.co.y < hinge.y - 0.04 and abs(v.co.x) < 0.03]
+	drop = min(0.0, min(under) - max(c.z for c in legs if c.y < hinge.y - 0.04)) if under else 0.0
+	for i in leg_verts:
+		if ob.data.vertices[i].co.y < hinge.y - 0.02:
+			ob.data.vertices[i].co.z += drop
+	ob.data.update()
+	print('FOLD legs', len(sides), 'drop', round(drop, 4))
 
 
 def bake(parts, finish, detail):
@@ -799,6 +842,11 @@ for part, objs in sorted(groups.items()):
 			for d in layer.uv:
 				d.vector.x = 1.0 - d.vector.x
 	ob.parent = root
+	if part == R.get('fold'):
+		# Parts are joined in name order, so `body` is already in the gun frame. `bipod` would be swung a second time by the
+		# carried-model fold, and `bipod_*` names are stripped by add_sights.py.
+		fold_bipod(ob, [o for o in root.children if o.name == 'body'])
+		ob.name = ob.data.name = 'folded_bipod'
 	vs = [v.co for v in ob.data.vertices]
 	print('NODE', part, 'tris', sum(len(p.vertices) - 2 for p in ob.data.polygons),
 		'bounds', [round(min(v[i] for v in vs), 3) for i in range(3)], [round(max(v[i] for v in vs), 3) for i in range(3)])
@@ -812,7 +860,9 @@ for prefix, (mult, metal) in R.get('tint', {}).items():
 		px = np.empty(img.size[0] * img.size[1] * 4, dtype=np.float32)
 		img.pixels.foreach_get(px)
 		px.reshape(-1, 4)[:, :3] *= mult if 'baseColor' in kind else (1.0, 1.0, metal)
-		new = rewritten(img, px, '_tint')
+		# No suffix: the exporter names the image after this file, and the importer's extracted files and their originals
+		# must keep the source's names.
+		new = rewritten(img, px, '')
 		for m in bpy.data.materials:
 			for n in m.node_tree.nodes if m.use_nodes else []:
 				if n.type == 'TEX_IMAGE' and n.image == img:
