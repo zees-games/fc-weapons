@@ -19,6 +19,23 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 RECIPES = {
+	# H&K MP7 by Trinitite_Studio (CC-BY-4.0). Muzzle -X; 0.415 m with the stock in. The source is an A1: the A2 is the same
+	# gun with a plain lower rail where the folding foregrip was, so the foregrip is left out. The suppressor, weapon light
+	# and its wire, the holographic sight and the folded irons are left out too (mounts; add_sights builds the irons).
+	'mp7a2': {'scale': 0.351, 'muzzle': '-X', 'grip': (0.10, -0.097, 0.50), 'parts': {
+		'drop': ['polySurface114_Supp', 'pCylinder72_Supp', 'polySurface82_Handle', 'polySurface83_Handle', 'pDisc1_',
+			'polySurface84_', 'polySurface85_', 'pPlane12_', 'pPlane13_', 'pCube11_', 'pCylinder89_', 'pCylinder90_',
+			'pCylinder91_', 'pCube5_', 'pCylinder103_', 'pCylinder104_', 'pCylinder105_', 'pCylinder106_', 'pCylinder107_',
+			'pCylinder108_', 'pCylinder109_', 'pCylinder110_', 'pCylinder111_', 'pCube14_', 'pCube15_', 'polySurface147_',
+			'pSphere7_', 'pPlane16_', 'polySurface151_', 'Glass_Eotech', 'Sight_Eotech', 'polySurface104_', 'pCube4_',
+			'polySurface137_', 'pCube10_', 'polySurface138_', 'pCylinder74_', 'pCylinder76_', 'pCylinder55_', 'pCylinder73_',
+			'pCylinder77_', 'MP7_assembly_pCylinder57', 'pCylinder86_', 'pCylinder87_', 'pCylinder88_'],
+		'magazine': ['polySurface65_'], 'bolt': ['Crossplate3_ORANGE', 'Crossplate7_ORANGE'], 'trigger': ['polySurface39_']}},
+	# B&T APC9K by Falxxx (CC-BY-4.0). Muzzle +Y; 0.57 m with the stock out. Its red dot and vertical grip are left out
+	# (both mounts). The source is the first APC9K, not the Pro.
+	'apc9k': {'length': 0.57, 'muzzle': '+Y', 'grip': (0.0, -0.7, -0.9), 'parts': {
+		'drop': ['Cylinder.003_Test_0', 'Cylinder.002_Test_0'], 'magazine': ['Cube.006_Test_0'],
+		'trigger': ['Cube.004_Test_0'], 'bolt': ['Cube.011_Test_0']}},
 	# M249 (Para stock, railed handguard) from "M249 DIY builds (2)" by Nortenko Dmytro (CC-BY-4.0): two dressed builds in one
 	# file, the first one used. Muzzle +X, metres, presented nose-up on its bipod (`pitch` levels it). Its holographic sight,
 	# magnifier, suppressor and vertical grip are left out (all mounts); a slotted flash hider and the rear aperture sight are

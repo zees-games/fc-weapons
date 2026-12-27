@@ -120,6 +120,8 @@ SPECS = {
     'g28': rail_irons(0.1122, 0.000, -0.560, sink=0.0115),  # deep rail slots
     'aug_a3': rail_irons(0.0967, 0.040, -0.170),
     'vector45': rail_irons(0.0680, 0.020, -0.255, sink=0.010),
+    'mp7a2': rail_irons(0.1010, 0.11, -0.13, sink=0.004),
+    'apc9k': rail_irons(0.1228, -0.02, -0.24, sink=0.004),
     'p90': rail_irons(0.1158, -0.015, -0.142, sink=0.006),
     # Own front post and own rear tangent leaf: marks only.
     'vityaz': (0.0940, -0.192, -0.356, []),

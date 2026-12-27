@@ -189,6 +189,20 @@
         "title": "PP-19-01 Vityaz (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/apc9k.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "Falxxx",
+        "url": "https://sketchfab.com/3d-models/apc9k-3249d52f8a6a445b9d434615bf700805",
+        "title": "APC9K (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/models/mp7a2.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "Trinitite_Studio",
+        "url": "https://sketchfab.com/3d-models/hk-mp7-a1-27cd4b48fb14451c86adad4c559082d6",
+        "title": "HK MP7 (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/m17.glb"],
         "licence": "CC-BY-4.0",
         "author": "haoliu95",
