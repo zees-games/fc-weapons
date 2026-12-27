@@ -27,6 +27,17 @@ const SIDE_SHARE_MAX := 0.27
 const HOUSING_MAX := 0.18
 
 
+## 40 mm buckshot turns the launcher's grenade into one spread of pellets, and leaves the launcher as it was.
+func _buckshot(cat: GSWeaponAttachments, mgl: GSWeaponDef) -> void:
+	var fitting := GSWeaponFitting.make(mgl.id)
+	fitting.fit(&"ammo", &"ammo_buck40")
+	var res := cat.apply(mgl, fitting)
+	var shot: GSWeaponDef = res.value if res.ok else null
+	_check("40 mm buckshot fires pellets, not a grenade", shot != null and shot.behaviour_path.ends_with("gs_weapon_hitscan.gd")
+		and (shot.tuning as GSWeaponBallistics).pellets == 27 and (shot.tuning as GSWeaponBallistics).splash_damage == 0.0)
+	_check("the launcher's own def still throws grenades", mgl.behaviour_path.ends_with("gs_weapon_projectile.gd") and (mgl.tuning as GSWeaponBallistics).splash_damage > 0.0)
+
+
 ## A row's third-person hold: a launcher level with its rear grip in the hand, a gun without one on the bare grip. The tube's lift
 ## is the game's shoulder carry's, not the row's: a row tipped up stands a launcher without a row nose down in that carry.
 func _prewarm_lists_parts() -> void:
@@ -149,6 +160,7 @@ func _ammo(cat: GSWeaponAttachments, rifle: GSWeaponDef, shotgun: GSWeaponDef) -
 	integral.fit(&"barrel", &"barrel_suppressed")
 	integral.fit(&"muzzle", &"compensator")
 	_check("an integrally suppressed barrel leaves no room for a muzzle part", not cat.validate_fitting(rifle, integral).ok)
+	_buckshot(cat, _def(AwSpawnProvider.weapon_defs(), &"aw_mgl_m32"))
 
 
 ## The reach a server reads from a gun's socket row is the one its loaded model gives, bit for bit, for every shipped gun.

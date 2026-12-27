@@ -10,6 +10,10 @@ const MODEL_DIR := "res://addons/fc_weapons/assets/attachments/"
 const ITEM_PREFIX := "att_"
 ## A gun of another pack that carries this tag takes only the parts made for it, never these.
 const TAG_OWN_PARTS := &"own_parts"
+const Buckshot40 := preload("aw_buckshot_40mm.gd")
+const GSWeaponApi := preload("res://addons/gs_weapon/gs_weapon_api.gd")
+## The gs-weapon level that builds the behaviour an attachment names; an older one keeps the grenade.
+const REFIT_LEVEL := 106
 
 ## id -> {name, mount, scale (def or tuning field -> multiplier), add, params, excludes, fits (tags; any), blocks,
 ## aim, zoom, zooms, sway, stand_in, true_size, overlap}. `zoom` is the field-of-view multiplier at full aim (0.33 is a 3x sight), `zooms`
@@ -96,7 +100,7 @@ static func attachments(rocket_rules: AwRocketRules = null) -> Array[GSWeaponAtt
 	var out: Array[GSWeaponAttachment] = []
 	for id: StringName in ROWS:
 		var row: Dictionary = ROWS[id]
-		var a := GSWeaponAttachment.new()
+		var a: GSWeaponAttachment = Buckshot40.new() if id == &"ammo_buck40" and GSWeaponApi.LEVEL >= REFIT_LEVEL else GSWeaponAttachment.new()
 		a.id = id
 		a.display_name = str(row["name"])
 		a.mount = row["mount"]
