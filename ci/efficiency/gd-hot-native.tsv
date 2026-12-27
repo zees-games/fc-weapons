@@ -12,7 +12,6 @@ addons/fc_weapons/aw_rocket_jump.gd::launch_velocity::hot_gdscript	18
 addons/fc_weapons/aw_rocket_jump.gd::self_damage_scale::hot_gdscript	1
 addons/fc_weapons/aw_rocket_rules.gd::prefix::hot_gdscript	1
 addons/fc_weapons/aw_weapon_groups.gd::all_groups::hot_gdscript	1
-addons/fc_weapons/aw_weapon_groups.gd::group_of::hot_gdscript	1
 addons/fc_weapons/behaviour/aw_weapon_bash.gd::_shot_id::hot_gdscript	1
 addons/fc_weapons/behaviour/aw_weapon_bash.gd::_strike_type::hot_gdscript	3
 addons/fc_weapons/behaviour/aw_weapon_bash.gd::_use::hot_gdscript	26
@@ -389,7 +388,6 @@ addons/fc_weapons/view/aw_sight_front_job.gd::_nearest_inside::hot_gdscript	22
 addons/fc_weapons/view/aw_sight_front_job.gd::_span::hot_gdscript	14
 addons/fc_weapons/view/aw_sight_front_job.gd::_work::hot_gdscript	43
 addons/fc_weapons/view/aw_sound_coverage.gd::_need::hot_gdscript	2
-addons/fc_weapons/view/aw_sound_coverage.gd::gaps::hot_gdscript	21
 addons/fc_weapons/view/aw_view_arms.gd::_arm_transform::hot_gdscript	6
 addons/fc_weapons/view/aw_view_arms.gd::_find_named::hot_gdscript	7
 addons/fc_weapons/view/aw_view_arms.gd::_hands_for::hot_gdscript	20
@@ -523,7 +521,6 @@ addons/fc_weapons/view/aw_view_model_scope.gd::_set_clear::hot_gdscript	4
 addons/fc_weapons/view/aw_view_model_scope.gd::_show_own_scope::hot_gdscript	6
 addons/fc_weapons/view/aw_view_model_scope.gd::aim_fov_scale::hot_gdscript	3
 addons/fc_weapons/view/aw_view_model_scope.gd::arms_hidden_by_scope::hot_gdscript	3
-addons/fc_weapons/view/aw_view_model_scope.gd::cycle_zoom::hot_gdscript	4
 addons/fc_weapons/view/aw_view_model_scope.gd::has_scope::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_scope.gd::is_scoped::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_scope.gd::resolve_scope_mode::hot_gdscript	3
@@ -536,11 +533,9 @@ addons/fc_weapons/view/aw_view_model_scope.gd::scope_is_lens::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_scope.gd::scope_lens_scale::hot_gdscript	4
 addons/fc_weapons/view/aw_view_model_scope.gd::scope_ocular_points::hot_gdscript	7
 addons/fc_weapons/view/aw_view_model_scope.gd::scope_picture_up::hot_gdscript	1
-addons/fc_weapons/view/aw_view_model_scope.gd::scope_zoom_scale::hot_gdscript	6
 addons/fc_weapons/view/aw_view_model_scope.gd::swing_playing::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_scope.gd::view_fov_scale::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_scope.gd::zoom_level::hot_gdscript	1
-addons/fc_weapons/view/aw_view_model_scope.gd::zoom_scales::hot_gdscript	6
 addons/fc_weapons/view/aw_view_model_state.gd::_grip_works_bolt::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_state.gd::bolt_reach::hot_gdscript	3
 addons/fc_weapons/view/aw_view_model_state.gd::cycle_reach::hot_gdscript	4
@@ -663,7 +658,7 @@ addons/fc_weapons/view/aw_weapon_sound.gd::_feel::hot_gdscript	8
 addons/fc_weapons/view/aw_weapon_sound.gd::_pole::hot_gdscript	1
 addons/fc_weapons/view/aw_weapon_sound.gd::bake::hot_gdscript	60
 addons/fc_weapons/view/aw_weapon_sound.gd::charge_whine::hot_gdscript	18
-addons/fc_weapons/view/aw_weapon_sound.gd::class_for::hot_gdscript	12
+addons/fc_weapons/view/aw_weapon_sound.gd::class_for::hot_gdscript	11
 addons/fc_weapons/view/aw_weapon_sound.gd::dry_stream::hot_gdscript	1
 addons/fc_weapons/view/aw_weapon_sound.gd::equip_stream::hot_gdscript	1
 addons/fc_weapons/view/aw_weapon_sound.gd::far_for::hot_gdscript	3
