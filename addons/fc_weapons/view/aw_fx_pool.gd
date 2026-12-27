@@ -191,7 +191,7 @@ static func shot_crowd(fx: AwShotFx) -> ShotCrowd:
 
 ## Makes the shot crowd once, with [member shared_meshes] quads over its looks and [member shared_lights] lights ready.
 func _build_shot_crowd(fx: AwShotFx) -> void:
-	if _shot_crowd != null or not ClassDB.class_exists(&"GSSimShotCrowd"):
+	if _shot_crowd != null or not ClassDB.class_has_method(&"GSSimShotCrowd", &"set_impacts"):
 		return
 	_shot_crowd = ShotCrowd.new()
 	_shot_crowd.name = "ShotCrowd"

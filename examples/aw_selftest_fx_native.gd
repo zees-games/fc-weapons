@@ -117,7 +117,7 @@ func _crowd() -> void:
 ## Watched shots drawn whole in the library: the same effects, tracers and marks as the script's own way, and nothing left.
 func _shots() -> void:
 	suite._begin("a watched shot drawn in the library matches the script's")
-	var there := ClassDB.class_exists(&"GSSimShotCrowd")
+	var there := ClassDB.class_has_method(&"GSSimShotCrowd", &"set_impacts")
 	var pool := AwFxPool.new()
 	suite.add_child(pool)
 	var camera := Camera3D.new()
@@ -179,7 +179,7 @@ func _shots() -> void:
 func _rides(pool: AwFxPool, gun: Node3D) -> void:
 	var before := _flash_at(pool)
 	gun.position += Vector3(0.0, 0.5, 0.0)
-	pool._shot_crowd._place()
+	pool._shot_crowd._crowd.call(&"place")
 	var moved := _flash_at(pool) - before
 	suite._check("the flash rides its gun (%s)" % moved, moved.is_equal_approx(Vector3(0.0, 0.5, 0.0)))
 	gun.position = Vector3.ZERO

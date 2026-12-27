@@ -396,6 +396,12 @@ static func ogg_starts_slow() -> bool:
 	return _ogg_slow == 1
 
 
+## How much louder a decoded copy plays than its recording, decibels; 0 without gs-audio.
+static func load_pcm_headroom_db() -> float:
+	var _probe := _pcm_of(null)
+	return float(_pcm.get(&"HEADROOM_DB")) if _pcm != null else 0.0
+
+
 ## True when a remote impact sound at [param at] should be skipped because Ogg starts are slow here.
 func _skip_slow_impact(at: Vector3) -> bool:
 	if first_person or not ogg_starts_slow():

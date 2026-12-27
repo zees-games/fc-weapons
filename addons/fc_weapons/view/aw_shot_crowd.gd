@@ -2,7 +2,7 @@ extends Node
 
 ## Draws and steps the shots of every watched shooter: one GSSimShotCrowd call a shot (flash, light, ray, streak, impact and
 ## mark) and one a frame for all of them. [AwFxPool] makes one when the library has the class; [method AwShotFx.play_remote]
-## asks it. The sounds and the pack flash stay with the shooter.
+## asks it. The report and the pack flash stay with the shooter.
 
 ## How much of the light budget a flash takes, seconds, as [method AwShotFx._flash_light] does.
 const LIGHT_SECS := 0.06
@@ -14,7 +14,6 @@ var _crowd: RefCounted = ClassDB.instantiate(&"GSSimShotCrowd")
 ## The flash and round rows by sound class, as GSSimShotCrowd.shot reads them.
 var _flashes: Dictionary[StringName, PackedFloat64Array] = {}
 var _rounds: Dictionary[StringName, PackedFloat64Array] = {}
-var _place_queued := false
 
 
 func _ready() -> void:
@@ -30,6 +29,7 @@ func dress(fx: AwShotFx, trim_secs: float, quads: int, lights: int) -> void:
 			fx._hit_mat(), fx._mist_mat(), fx._mark_mat()]
 	_crowd.call(&"set_looks", self, fx._quad_mesh(), fx._streak_mesh(), looks, GSFxLightBudget.try_take.bind(LIGHT_SECS), trim_secs)  # perf-lint: allow dynamic_call GSSimShotCrowd is made through ClassDB (optional library)
 	_crowd.call(&"warm", quads, lights)  # perf-lint: allow dynamic_call GSSimShotCrowd is made through ClassDB (optional library)
+	_crowd.call(&"set_impacts", _impact_takes, AwShotFx.make_surface_lookup(), AwShotFx._pcm_of, AwShotFx.load_pcm_headroom_db())  # perf-lint: allow dynamic_call GSSimShotCrowd is made through ClassDB (optional library)
 
 
 ## One shot of [param fx] from [param muzzle] along [param direction], drawn whole. [param carrier] with [param barrel], its
@@ -55,10 +55,10 @@ func fire(fx: AwShotFx, muzzle: Transform3D, direction: Vector3, weapon_class: S
 	var lights := mini(fx.max_flash_lights, rules.remote_lights) if fx._lights != null else 0
 	var numbers := PackedFloat64Array([fx._live_cap(), rules.mark_cap(false, AwShotFx.MAX_MARKS), fx.miss_distance, fx.flash_light_scale,
 			lights, rules.light_distance, rules.fx_distance, fx.incoming_clear, fx.collision_mask])
+	if fx.sounds:
+		numbers.append_array(PackedFloat64Array([fx.volume_db, rules.voice_distance, fx._voice_cap(), 1.0 if AwShotFx.ogg_starts_slow() else 0.0]))
 	var landed: Array = _crowd.call(&"shot", fx, muzzle, direction, size, flash, _rounds[weapon_class], numbers, fx.exclude, fx.body_trace, carrier, barrel, fx._pack_node)  # perf-lint: allow dynamic_call,untyped_array GSSimShotCrowd is made through ClassDB (optional library)
 	set_process(true)
-	if carrier != null:
-		_queue_place()
 	if landed.is_empty():
 		return
 	var at: Vector3 = landed[0]
@@ -66,7 +66,18 @@ func fire(fx: AwShotFx, muzzle: Transform3D, direction: Vector3, weapon_class: S
 	if body and landed[4]:
 		fx._last_body_at = at
 		fx._last_body_msec = Time.get_ticks_msec()
-	fx._play_impact_sound(at, AwShotFx.IMPACT_BODY if body else AwShotFx.IMPACT_WORLD, landed[2], landed[3])
+
+
+## Every recording of the stock impact [param sound], else of the plain one, else the pack's own; asked once per sound.
+static func _impact_takes(sound: StringName) -> Array[AudioStream]:
+	var takes: Array[AudioStream] = []
+	for id: StringName in [sound, &"impact"]:
+		for i in GSWeaponSound.count(id):
+			takes.append(GSWeaponSound.pick(id, i))
+		if not takes.is_empty():
+			return takes
+	takes.append(AwWeaponSound.stream(AwWeaponSound.IMPACT))
+	return takes
 
 
 static func _flash_row(weapon_class: StringName) -> PackedFloat64Array:
@@ -80,28 +91,6 @@ func _process(delta: float) -> void:
 	var riding: int = _crowd.call(&"advance", delta, AwShotFx.MARK_LIFE)  # perf-lint: allow dynamic_call GSSimShotCrowd is made through ClassDB (optional library)
 	if riding < 0:
 		set_process(false)
-	elif riding > 0:
-		_queue_place()
-
-
-## Behind the skeletons' own deferred update, once a frame: the guns are only posed then.
-# hot-script: queues the frame's one native place()
-func _queue_place() -> void:
-	if _place_queued:
-		return
-	_place_queued = true
-	_place_later.call_deferred()
-
-
-# hot-script: one deferral of the frame's one native place()
-func _place_later() -> void:
-	_place.call_deferred()
-
-
-# native-twin: GSSimShotCrowd.place
-func _place() -> void:
-	_place_queued = false
-	_crowd.call(&"place")  # perf-lint: allow dynamic_call GSSimShotCrowd is made through ClassDB (optional library)
 
 
 ## Ages [param fx]'s shots alone, for one stepped by hand ([method AwShotFx.advance]).

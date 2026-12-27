@@ -191,8 +191,6 @@ addons/fc_weapons/view/aw_scope_housing.gd::_part::unported_gdscript	7
 addons/fc_weapons/view/aw_scope_overlay.gd::_draw_lens::unported_gdscript	1
 addons/fc_weapons/view/aw_scope_overlay.gd::_sync_full_size::unported_gdscript	9
 addons/fc_weapons/view/aw_scope_overlay.gd::lens_picture::unported_gdscript	3
-addons/fc_weapons/view/aw_shot_crowd.gd::_place_later::unported_gdscript	1
-addons/fc_weapons/view/aw_shot_crowd.gd::_queue_place::unported_gdscript	4
 addons/fc_weapons/view/aw_shot_fx.gd::_join_marks::unported_gdscript	5
 addons/fc_weapons/view/aw_shot_fx.gd::advance::unported_gdscript	34
 addons/fc_weapons/view/aw_shot_fx.gd::is_idle::unported_gdscript	2

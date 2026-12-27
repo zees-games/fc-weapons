@@ -47,6 +47,8 @@ const SURFACE_IMPACTS := {&"metal": &"impact_metal", &"wood": &"impact_wood"}
 
 ## Read by path, so the pack needs no gs-audio; without it every surface sounds the same.
 const SURFACE_PROBE := "res://addons/gs_audio/runtime/gs_audio_footsteps.gd"
+## The names that probe reads, for the native crowd.
+const SURFACE_NAMES := "res://addons/gs_audio/core/gs_audio_stock.gd"
 
 
 ## What a shot landing on [param collider] is drawn as: [constant IMPACT_BODY] for a character,
@@ -96,6 +98,13 @@ static func impact_stream(kind: StringName, collider: Object = null, shape: int 
 		else SURFACE_IMPACTS.get(surface_of(collider, shape), &"impact")
 	var picked := GSWeaponSound.pick(sound, randi())
 	return picked if picked != null else GSWeaponSound.pick(&"impact", randi())
+
+
+## gs-audio's reading of a node name as a surface, or an invalid Callable without gs-audio.
+static func make_surface_lookup() -> Callable:
+	if not ResourceLoader.exists(SURFACE_NAMES):
+		return Callable()
+	return Callable(load(SURFACE_NAMES) as Script, &"surface_of")
 
 
 ## What [param collider] is made of as gs-audio names it (metal, wood, ...), empty without gs-audio or a tag.
