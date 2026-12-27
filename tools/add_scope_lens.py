@@ -52,7 +52,7 @@ def band(c, profile):
             n += [nrm, nrm]
         for i in range(SIDES):
             a, b, c2, d = base + 2 * i, base + 2 * i + 1, base + 2 * ((i + 1) % SIDES), base + 2 * ((i + 1) % SIDES) + 1
-            idx += [a, b, d, a, d, c2]
+            idx += [a, d, b, a, c2, d]  # counter-clockwise from outside, as the normals: the other way the cup is inside out
     return v, n, idx
 
 
