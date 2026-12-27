@@ -213,6 +213,8 @@ extends RefCounted
 # 108: each modern gun has its own fire, suppressed and handling sounds (AwShotLayers.registers_late,
 #     has_suppressed_sound; view/aw_modern_cues.gd). Additive.
 # 109: AwAttachmentPack.hides_flash and the flash node's `flash_hidden`: a flash hider now hides the muzzle flash. Additive.
+#     The star of petals is placed by gs-sim 170 (GSSimShotCrowd.petals; core and light only without it); 40 mm
+#     smoke and illumination rounds name their projectile_id; a claymore lies where it is set until tripped.
 const LEVEL := 109
 const OLDEST := 56
 

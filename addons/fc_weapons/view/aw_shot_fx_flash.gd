@@ -160,26 +160,13 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 	# is read as fire leaving the muzzle rather than as a light on the gun. How many, and how
 	# long, is the class's: a shotgun's is a fat star, a sniper's two long tongues.
 	var petals: Array[MeshInstance3D] = []
-	var count: int = int(profile["petals"])
-	for i in count:
-		var turn := PI * float(i) / float(count)
-		var petal := _mesh(_quad_mesh(), _petal_mat(first_person))
-		var length := 0.16 * size * float(profile["length"]) * randf_range(0.85, 1.2)
-		if first_person:
-			length = minf(length, 0.45 if weapon_class == AwWeaponSound.SNIPER else 0.2) * first_person_flash_scale
-		if not first_person:
-			length = minf(length, 0.22 if weapon_class == AwWeaponSound.SNIPER else 0.14)
-		var width := 0.05 * size
-		# The length cap alone leaves a launcher's four petals 14 cm wide half a metre from the eye, a disc a quarter of the
-		# screen over its sight. A shotgun's 8 cm is the widest that still reads as streaks.
-		if first_person:
-			width = minf(width, FIRST_PERSON_PETAL_WIDE) * first_person_flash_scale
-		var x := forward.cross(Vector3.UP if absf(forward.dot(Vector3.UP)) < 0.98 else Vector3.RIGHT).normalized()
-		x = x.rotated(forward, turn)
-		# The quad lies in its X/Y plane: Y along the barrel, X across it.
-		petal.global_transform = Transform3D(Basis(x * width, forward * length, x.cross(forward)),
-			muzzle.origin + forward * (length * 0.5))
-		petals.append(petal)
+	# gs-sim places the whole star in one call (API 169); without it the flash is its core and light.
+	if ClassDB.class_has_method(&"GSSimShotCrowd", &"petals"):
+		for placed: Transform3D in ClassDB.class_call_static(&"GSSimShotCrowd", &"petals", muzzle, int(profile["petals"]), size,
+				float(profile["length"]), weapon_class == AwWeaponSound.SNIPER, first_person, first_person_flash_scale):
+			var petal := _mesh(_quad_mesh(), _petal_mat(first_person))
+			petal.global_transform = placed
+			petals.append(petal)
 	if first_person:
 		_fan_petals(petals, muzzle, forward, size, profile)
 		_on_view_layer(node)

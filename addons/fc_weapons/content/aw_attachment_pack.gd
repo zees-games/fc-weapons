@@ -62,8 +62,8 @@ const ROWS := {
 	&"ammo_dragon": {"name": "Dragon's Breath", "mount": &"ammo", "scale": {"damage": 0.6, "falloff_start": 0.6, "max_range": 0.3, "penetration": 0.2}, "params": {"ammo": "dragon", "ignite": true}, "fits": [&"shotgun"]},
 	&"ammo_flechette": {"name": "Flechette", "mount": &"ammo", "scale": {"damage": 0.8, "spread": 0.6, "spread_moving": 0.7, "penetration": 2.5, "drag": 0.6, "falloff_start": 1.4}, "params": {"ammo": "flechette"}, "fits": [&"shotgun"]},
 	&"ammo_heat": {"name": "HEAT", "mount": &"ammo", "scale": {"damage": 1.6, "splash_radius": 0.6, "penetration": 3.0}, "params": {"ammo": "heat", "round": "heat"}, "fits": [&"recoilless"]},
-	&"ammo_smoke": {"name": "Smoke", "mount": &"ammo", "scale": {"damage": 0.1, "splash_damage": 0.001}, "params": {"ammo": "smoke", "round": "smoke"}, "fits": [&"launcher_40mm", &"recoilless"]},
-	&"ammo_illum": {"name": "Illumination", "mount": &"ammo", "scale": {"damage": 0.1, "splash_damage": 0.001}, "params": {"ammo": "illum", "round": "illum"}, "fits": [&"launcher_40mm", &"recoilless"]},
+	&"ammo_smoke": {"name": "Smoke", "mount": &"ammo", "scale": {"damage": 0.1, "splash_damage": 0.001}, "params": {"ammo": "smoke", "round": "smoke", "projectile_id": "smoke"}, "fits": [&"launcher_40mm", &"recoilless"]},
+	&"ammo_illum": {"name": "Illumination", "mount": &"ammo", "scale": {"damage": 0.1, "splash_damage": 0.001}, "params": {"ammo": "illum", "round": "illum", "projectile_id": "illum_round"}, "fits": [&"launcher_40mm", &"recoilless"]},
 	&"ammo_buck40": {"name": "40 mm Buckshot", "mount": &"ammo", "params": {"ammo": "buck40", "round": "buck40"}, "fits": [&"launcher_40mm"]},
 	# Its damage cut is the sv_rocket_jump_damage_scale cvar, so [method attachments] sets it from the rules.
 	&"rocketjump": {"name": "Rocketjump", "mount": &"warhead", "params": {"rocketjump": true}},

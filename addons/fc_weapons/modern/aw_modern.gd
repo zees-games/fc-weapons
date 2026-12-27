@@ -194,13 +194,18 @@ static func _launcher(t: Dictionary, id: StringName, row: Dictionary, interval: 
 	return def
 
 
-## Placed short and left to its fuse, in every direction: a tripwire or clacker and the 60 degree arc are not built.
+## Seconds a set mine lies before it goes off by itself.
+const MINE_LIES_SECONDS := 86400.0
+
+## Set down short, where it lies until a game trips or clears it: the arc and the trip are the game's.
 static func _mine(t: Dictionary, id: StringName, row: Dictionary) -> GSWeaponDef:
 	var def := AwWeaponPack._thrown(t, id, row["name"], 3.0)
 	def.reserve = int(row["reserve"])
 	var b := def.tuning as GSWeaponBallistics
-	b.speed = 5.0
-	b.min_speed = 5.0
+	b.speed = 3.0
+	b.min_speed = 3.0
+	b.life_ticks = AwWeaponPack.sec_ticks(MINE_LIES_SECONDS)
+	def.params[&"fuse_ticks"] = b.life_ticks
 	b.gravity_scale = 1.0
 	b.splash_radius = float(row["splash"])
 	b.splash_damage = float(row["splash_damage"])
