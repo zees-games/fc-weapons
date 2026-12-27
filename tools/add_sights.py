@@ -123,6 +123,8 @@ SPECS = {
     # AUG A3 and RFB: flat top rails, their scopes dropped.
     # VSS: its own leaf (notch 0.0755 at z -0.30) and front post (0.0767 at z -0.557): marks only.
     'vss': (0.0770, -0.300, -0.557, []),
+    # M1014: its own ghost ring (centre 0.0832 at z -0.070) and own front post between ears (tip 0.0838 at z -0.665): marks only.
+    'm1014': (0.0833, -0.070, -0.665, []),
     'g28': rail_irons(0.1122, 0.000, -0.560, sink=0.0115),  # deep rail slots
     'aug_a3': rail_irons(0.0967, 0.040, -0.170),
     'vector45': rail_irons(0.0680, 0.020, -0.255, sink=0.010),

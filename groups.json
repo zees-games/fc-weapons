@@ -97,7 +97,11 @@
   "addons/fc_weapons/assets/models/pump_shotgun.*",
   "addons/fc_weapons/assets/models/pump_shotgun_*",
   "_imported/pump_shotgun.glb-*",
-  "_imported/pump_shotgun_*.jpg-*"
+  "_imported/pump_shotgun_*.jpg-*",
+  "addons/fc_weapons/assets/models/m1014.*",
+  "addons/fc_weapons/assets/models/m1014_*",
+  "_imported/m1014.glb-*",
+  "_imported/m1014_*.jpg-*"
  ],
  "weapon-drum_shotgun": [
   "addons/fc_weapons/assets/models/drum_shotgun.*",
