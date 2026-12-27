@@ -43,6 +43,13 @@ SOURCES = {
     795318: ("https://cdn.freesound.org/previews/795/795318_2825355-hq.ogg", "Remington 1875 revolver cylinder", "Guy_Personface"),
     725402: ("https://cdn.freesound.org/previews/725/725402_7157894-hq.ogg", "Ruger 10/22 dry fire", "serøutōnin--deprivəd"),
     239959: ("https://cdn.freesound.org/previews/239/239959_1241452-hq.ogg", "Gun drawn from a leather holster", "huddwink"),
+    444402: ("https://cdn.freesound.org/previews/444/444402_7231443-hq.ogg", "A magazine hitting a surface", "MootMcnoodles"),
+    171620: ("https://cdn.freesound.org/previews/171/171620_968159-hq.ogg", "A magazine dropped on a table", "Pjkasinski3"),
+    536231: ("https://cdn.freesound.org/previews/536/536231_4921277-hq.ogg", "A velcro flap pulled", "Rudmer_Rotteveel"),
+    722902: ("https://cdn.freesound.org/previews/722/722902_15683404-hq.ogg", "A break-open revolver reload", "tkane0512"),
+    177863: ("https://cdn.freesound.org/previews/177/177863_1046667-hq.ogg", "A revolver reload", "Dredile"),
+    693125: ("https://cdn.freesound.org/previews/693/693125_7157894-hq.ogg", "A .22 revolver ejecting its cases", "serøutōnin--deprivəd"),
+    508248: ("https://cdn.freesound.org/previews/508/508248_8644110-hq.ogg", "A Mosin-Nagant loaded with a stripper clip", "shelbyshark"),
 }
 
 # A take: (source id, start s, end s, how: "" whole, "a" first stroke, "b" second stroke, pitch factor).
@@ -70,6 +77,8 @@ SETS = {
         "rack_back": [t(442560, 0.915, 1.17), t(442560, 0.915, 1.17, pitch=0.95)],
         "rack_fwd": [t(442560, 1.185, 1.45), t(442560, 1.185, 1.45, pitch=0.95)],
         "dry": [t(589848, 0.03, 0.42), t(589848, 1.84, 2.22), t(589848, 3.74, 4.12)],
+        "charge_back": [t(442560, 0.915, 1.17, pitch=1.04), t(442560, 0.915, 1.17, pitch=0.97)],
+        "charge_fwd": [t(442560, 1.185, 1.45, pitch=1.04), t(442560, 1.185, 1.45, pitch=0.97)],
         "draw": [t(239959, 0.49, 1.72)],
     },
     # Bolt guns: a Mosin-Nagant's bolt lifted, drawn back, pushed forward and turned down, three cycles.
@@ -86,6 +95,23 @@ SETS = {
         "pump_fwd": [t(755495, 0.09, 0.64, "b"), t(755495, 1.31, 1.91, "b"), t(755495, 3.64, 4.20, "b")],
         "dry": [t(725402, 0.0, 0.26, pitch=0.9)],
     },
+    # Whatever a gun's own cues and family set lack: AwGunCues falls back to these for every weapon.
+    "common": {
+        "mag_release": [t(589845, 0.055, 0.44, pitch=0.92), t(589845, 1.615, 1.87, pitch=0.92)],
+        "mag_out": [t(263513, 0.205, 0.50, pitch=0.93), t(263513, 2.195, 2.46, pitch=0.93)],
+        "mag_slide_in": [t(263513, 1.025, 1.20, pitch=0.93)],
+        "mag_seat": [t(263513, 1.545, 1.80, pitch=0.93), t(263513, 2.835, 3.11, pitch=0.93)],
+        "mag_drop": [t(171620, 0.02, 0.50), t(444402, 0.01, 0.33)],
+        "pouch": [t(536231, 0.04, 0.64), t(536231, 0.04, 0.64, pitch=0.92)],
+        "charge_back": [t(263513, 3.435, 3.90, "a", 0.92)],
+        "charge_fwd": [t(263513, 4.23, 4.46, pitch=0.92)],
+        "cyl_open": [t(722902, 0.14, 0.27), t(177863, 0.41, 0.53)],
+        "cyl_dump": [t(693125, 0.0, 0.36), t(693125, 0.82, 1.23)],
+        "cyl_close": [t(722902, 1.43, 1.58), t(177863, 2.02, 2.13)],
+        "speedloader_in": [t(177863, 0.75, 0.92), t(177863, 0.75, 0.92, pitch=0.95)],
+        "clip_in": [t(508248, 12.47, 12.60), t(508248, 16.24, 16.33)],
+        "clip_press": [t(508248, 19.89, 20.08), t(508248, 20.68, 20.80)],
+    },
     # Revolvers: a Remington 1875's cylinder turning a chamber at a time.
     "revolver": {
         "cyl_twist": [t(795318, 0.655, 0.80), t(795318, 2.45, 2.60)],
@@ -97,6 +123,9 @@ SETS = {
 
 
 def fetch(src):
+    kept = "/home/gamedev/scratch/fcw-modern-src/_sounds/%d/sound.ogg" % src
+    if os.path.exists(kept):
+        return kept
     path = os.path.join(SRC, "%d.ogg" % src)
     if not os.path.exists(path):
         os.makedirs(SRC, exist_ok=True)

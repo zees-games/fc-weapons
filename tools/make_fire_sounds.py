@@ -7,7 +7,9 @@ Heavy guns are voiced for crack before splitting (PUNCH).
 
 The launchers and energy guns have no firearm recording: the rocket launchers layer a pitched-down shotgun blast with a
 generated thump and two CC0 OpenGameArt rocket recordings (fetched into tools/sound_sources/, which is not committed);
-the grenade launcher's tube pop, the plasma bolt and the rail shot are generated here over library takes. Bodies and
+the grenade launcher is a real M203 report
+over a library take; the plasma bolt and the rail shot
+are generated here over library takes. Bodies and
 far reports are then levelled to a per-gun loudness (LEVELS) under a soft limiter, so a gun's weight no longer hangs
 on its take's crest factor.
 
@@ -43,10 +45,11 @@ import audit_weapon_audio  # noqa: E402  (gs-audio's loudness meter, the one its
 from scipy import signal  # noqa: E402
 
 SRC = os.path.join(HERE, "sound_sources")
-# name: (url, file inside the download); both CC0 on OpenGameArt (licence.json, CREDITS.md)
+# name: (url, file inside the download); all CC0, on OpenGameArt and Freesound (licence.json, CREDITS.md)
 FETCH = {
     "missile": ("https://opengameart.org/sites/default/files/missile.wav", "missile.wav"),
     "launch": ("https://opengameart.org/sites/default/files/launch.7z", "launch/launch.wav"),
+    "m203": ("https://cdn.freesound.org/previews/162/162402_71257-hq.ogg", "162402_71257-hq.ogg"),
 }
 
 # gun: (library folder, near take, mid-distance take, thump Hz or 0, variant 1 pitch)
@@ -72,7 +75,7 @@ GUNS = {
 MADE = {
     "launcher": ("rocket", 0.95),
     "quad_launcher": ("quad_rocket", 0.96),
-    "grenade_launcher": ("tube_pop", 0.94),
+    "grenade_launcher": ("m203", 0.94),
     "beamer": ("plasma", 0.94),
     "charge_rifle": ("rail", 0.95),
 }
@@ -102,7 +105,7 @@ PUNCH = {
     "battle_rifle": (-11.0, 9.0, 2.2, -6.0, -13.0),
     "marksman": (-10.0, 8.0, 2.0, -6.0, -12.0),
     "lmg": (-11.0, 8.0, 2.2, -6.0, -14.0),
-    "grenade_launcher": (-8.0, 5.0, 1.8, None, -15.0),
+    "grenade_launcher": (-3.0, 3.0, 1.4, None, -15.0),
     "launcher": (-6.0, 2.0, 1.8, None, -13.0),
     "quad_launcher": (-6.0, 2.0, 1.6, None, -14.0),
     "charge_rifle": (-7.0, 2.0, 1.6, None, -13.0),
@@ -278,21 +281,15 @@ def quad_rocket(factor, n_var):
     return norm(x), norm(far)
 
 
-def tube_pop(factor, n_var):
-    """A 40 mm grenade launcher's hollow "thoomp": a low falling bloop from the tube, a short dull puff of gas, and a
-    pump gun's report filtered to its low body for the mechanism. No supersonic crack: the grenade is slow."""
+def m203(factor, n_var):
+    """A 40 mm grenade launcher: the real M203 report (CC0, Freesound 162402), played lower, as the six-shot
+    revolver's heavier barrel (and so it is not mgl_m32's M203 report over again), over a pump gun's report filtered to
+    its low body. The far report is the same with its highs taken by the distance."""
     n = int(1.6 * RATE)
-    rng = np.random.default_rng(320 + n_var)
-    t = np.arange(n) / RATE
-    f = (95.0 + 90.0 * np.exp(-t / 0.025)) * factor
-    bloop = np.sin(2 * np.pi * np.cumsum(f) / RATE) * decay(n, 0.09, 0.003)
-    puff = band(rng.standard_normal(n), 200.0, 1400.0) * decay(n, 0.04, 0.001)
-    gun = lowpass(fit(pitched(norm(take("Model 12", "K_22P")), 0.9 * factor), n), 1600.0, 3)
-    # A short high tick of the mechanism and the gas leaving, so the pop is not all low end (it had no highs at all).
-    tick = band(rng.standard_normal(n), 2200.0, 7000.0) * decay(n, 0.012, 0.0005)
-    x = 0.8 * norm(bloop) + 0.7 * norm(puff) + 0.6 * norm(gun) + 0.9 * norm(tick)
-    far = norm(bloop) + 0.5 * norm(lowpass(fit(pitched(norm(take("Model 12", "K_17P")), 0.9 * factor), n), 500.0, 3))
-    return norm(x), norm(far)
+    shot = norm(fit(pitched(norm(L["trim"](source("m203"))), 0.85 * factor), n))
+    low = norm(lowpass(fit(pitched(norm(take("Model 12", "K_22P")), 0.9 * factor), n), 1200.0, 3))
+    x = shot + 0.6 * low
+    return norm(x), norm(lowpass(x, 900.0, 2))
 
 
 def plasma(factor, n_var):
