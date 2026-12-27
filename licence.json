@@ -105,6 +105,20 @@
         "title": "PKP_pecheneg (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/m4a1.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "Firewarden",
+        "url": "https://sketchfab.com/3d-models/m4a1-40d8ef818c7549a896371cbb1f64fec6",
+        "title": "M4A1 (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_rifles.py)"
+    },
+    {
+        "paths": ["addons/fc_weapons/assets/models/ak12.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "ICEDICE",
+        "url": "https://sketchfab.com/3d-models/ak-12-low-poly-game-ready-4k-hd-pbr-2773c2d8528241488e8e384cd151c41e",
+        "title": "AK-12 (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_rifles.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/pump_shotgun.glb"],
         "licence": "CC-BY-4.0",
         "author": "8sianDude",
