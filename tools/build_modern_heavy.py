@@ -146,6 +146,11 @@ RECIPES = {
 	'desert_eagle': {'length': 0.273, 'muzzle': '-Y', 'grip': (0.0, 10.2, 18.0), 'parts': {
 		'drop': ['Bullet'], 'magazine': ['Magazine_', 'MagazineBase_', 'BaseInside_'],
 		'slide': ['Slide_', 'Safety_', 'BoltMain_', 'BoltAdd_', 'BoltButton_', 'BoltBack_', 'RearSight_'], 'trigger': ['Trigger_']}},
+	# Chiappa Rhino 60DS by Sasima (CC-BY-4.0): muzzle -Y, metres. The barrel is in line with the bottom chamber, as on the
+	# real gun. `cylinder` is the drum with its crane and ejector, which swings out left about the crane pin.
+	'rhino60': {'scale': 1.0, 'muzzle': '-Y', 'grip': (0.0, 0.088, -0.005), 'parts': {
+		'cylinder': ['magazine_', 'Cylinder_', 'CylinderAram_', 'CylinderRotationAxle_', 'CylinderHook_', 'CylinderPin_',
+			'ExtractorRodHead_', 'ExtractorPlunger_', 'Extractor_'], 'trigger': ['trigger_']}},
 	# Kriss Vector by RobinVandenberghe (CC-BY-4.0): muzzle -X, stock out, 620 mm. The vertical grip is an
 	# underbarrel mount (left out); `bolt` is the folding charging handle on the left.
 	'vector45': {'length': 0.62, 'muzzle': '-X', 'grip': (93.0, -0.7, 18.0), 'parts': {

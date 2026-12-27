@@ -129,6 +129,7 @@ SPECS = {
     'mk23': (0.0660, 0.025, -0.172, []),
     # Own front blade on the fixed barrel and own rear notch on the slide: marks only.
     'desert_eagle': (0.0811, 0.010, -0.200, []),
+    'rhino60': (0.0697, -0.022, -0.200, []),
     # Own front post and own rear tangent leaf: marks only.
     'vityaz': (0.0940, -0.192, -0.356, []),
     'rfb': rail_irons(0.1012, -0.010, -0.200),

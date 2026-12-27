@@ -292,6 +292,10 @@ func _revolver(eject: int, missing: int) -> void:
 	else:
 		# The loader leaves with the hand at the twist: dropped at the cylinder it read as a second cylinder beside the gun's own.
 		props.append({"part": &"speedloader", "segments": [[_mid(&"fetch"), _t1(&"twist"), "hand", Vector3.ZERO, 0]]})
+	# A gun with a `drum` swings its cylinder out on the crane (`swing` degrees about the drum's axis) and shuts it at the close.
+	if _spec.has("drum"):
+		var swing := float((_spec.drum as Dictionary).get("swing", 90.0))
+		drum_keys = [[_t0(&"open"), 0.0], [_t1(&"open"), swing], [_t0(&"close"), swing], [_t1(&"close"), 0.0]]
 
 
 func _launcher(eject: int, count: int) -> void:
