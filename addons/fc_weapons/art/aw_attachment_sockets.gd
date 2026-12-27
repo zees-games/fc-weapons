@@ -40,6 +40,11 @@ const SOCKETS := {
 	&"plasma_rifle": {"optic": Vector3(0.0, 0.2657, -0.380), "optic_scale": 1.8, "underbarrel": Vector3(0.0, 0.025, -0.47), "side": Vector3(0.066, 0.155, -0.45)},
 	&"energy_rifle": {"optic": Vector3(0.002, 0.0915, -0.135), "optic_scale": 1.25, "scope_scale": 1.0, "replaces": ["own_scope"], "underbarrel": Vector3(0.0, 0.039, -0.45), "side": Vector3(0.012, 0.06, -0.45)},
 	&"rocket_launcher": {"warhead": Vector3(0.0, 0.086, -0.406)},
+	&"vector45": {"bare": ["canted", "barrel", "stock", "grip"], "optic": Vector3(0.000, 0.068, -0.033), "muzzle": Vector3(0.000, 0.018, -0.374), "underbarrel": Vector3(0.000, -0.007, -0.200), "side": Vector3(0.019, 0.018, -0.213), "magazine": Vector3(0.000, -0.197, -0.094), "mag": "magazine", "mag_size": Vector2(0.0312, 0.0353), "replaces": ["rear_base", "rear_ring", "front_post"]},  # 0.620 long
+	&"p90": {"bare": ["canted", "magazine"], "optic": Vector3(0.000, 0.064, 0.080), "muzzle": Vector3(0.000, 0.027, -0.195), "side": Vector3(0.013, 0.027, -0.065), "replaces": ["rear_base", "rear_ring", "front_post"]},  # 0.500 long
+	&"vityaz": {"bare": ["canted", "barrel", "stock", "grip"], "optic": Vector3(0.000, 0.088, -0.022), "muzzle": Vector3(0.000, 0.046, -0.407), "underbarrel": Vector3(0.000, 0.017, -0.211), "side": Vector3(0.017, 0.046, -0.225), "magazine": Vector3(0.000, -0.171, -0.165), "mag": "magazine", "mag_size": Vector2(0.0335, 0.0330)},  # 0.700 long
+	&"apc9k": {"bare": ["canted", "stock"], "optic": Vector3(0.000, 0.123, 0.011), "muzzle": Vector3(0.000, 0.080, -0.303), "underbarrel": Vector3(0.000, 0.010, -0.143), "side": Vector3(0.013, 0.080, -0.155), "magazine": Vector3(0.000, -0.116, -0.124), "mag": "magazine", "mag_size": Vector2(0.0156, 0.0352), "replaces": ["rear_base", "rear_ring", "front_post"]},  # 0.570 long
+	&"mp7a2": {"bare": ["canted", "barrel", "stock", "grip"], "optic": Vector3(0.000, 0.101, -0.017), "muzzle": Vector3(0.000, 0.052, -0.245), "underbarrel": Vector3(0.000, 0.025, -0.129), "side": Vector3(0.024, 0.052, -0.137), "magazine": Vector3(0.000, -0.151, -0.006), "mag": "magazine", "mag_size": Vector2(0.0236, 0.0494), "replaces": ["rear_base", "rear_ring", "front_post"]},  # 0.415 long
 }
 
 ## The built-in optic nodes of [param model_path]'s gun that a fitted optic replaces (`replaces` in its row); empty for a gun without.
