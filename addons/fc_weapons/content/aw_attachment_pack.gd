@@ -39,7 +39,7 @@ const ROWS := {
 	&"muzzle_brake": {"name": "Muzzle Brake", "mount": &"muzzle", "scale": {"recoil_pitch": 0.65, "recoil_yaw": 0.9}, "params": {"loud": true}, "excludes": [&"shotgun"]},
 	&"flash_hider": {"name": "Flash Hider", "mount": &"muzzle", "scale": {"recoil_pitch": 0.95}, "params": {"muzzle_flash": "none"}, "excludes": [&"shotgun"]},
 	&"breacher": {"name": "Breacher", "mount": &"muzzle", "params": {"breacher": true}, "fits": [&"shotgun"]},
-	&"barrel_short": {"name": "Short Barrel", "mount": &"barrel", "sway": 1.1, "scale": {"deploy_ticks": 0.85, "weight": 0.95, "recoil_pitch": 1.12, "falloff_start": 0.8, "muzzle_velocity": 0.9}, "excludes": [&"sidearm", &"shotgun"]},
+	&"barrel_short": {"name": "Short Barrel", "art": false, "mount": &"barrel", "sway": 1.1, "scale": {"deploy_ticks": 0.85, "weight": 0.95, "recoil_pitch": 1.12, "falloff_start": 0.8, "muzzle_velocity": 0.9}, "excludes": [&"sidearm", &"shotgun"]},
 	&"barrel_heavy": {"name": "Heavy Barrel", "mount": &"barrel", "sway": 0.85, "scale": {"deploy_ticks": 1.15, "weight": 1.08, "falloff_start": 1.2, "muzzle_velocity": 1.1}, "excludes": [&"sidearm", &"shotgun"]},
 	# Integrally suppressed and locked to subsonic, so it takes the muzzle and the ammunition with it.
 	&"barrel_suppressed": {"name": "Integral Suppressor", "mount": &"barrel", "blocks": [&"muzzle", &"ammo"], "scale": {"damage": 0.85, "recoil_pitch": 0.85, "muzzle_velocity": 0.4, "falloff_start": 0.7}, "add": {"tracer_interval": -1000}, "params": {"suppressed": true, "subsonic": true}, "excludes": [&"sidearm", &"shotgun"], "whole_barrel": true},
@@ -133,10 +133,10 @@ static func catalogue(rocket_rules: AwRocketRules = null) -> GSWeaponAttachments
 
 
 ## The scene that draws [param id]: its own `<id>.tscn` once there is one, else its `stand_in`'s; empty for
-## ammunition and for an id this pack does not have.
+## ammunition, a part that only changes numbers (`art` false) and for an id this pack does not have.
 static func art_path(id: StringName) -> String:
 	var row: Dictionary = ROWS.get(id, {})
-	if row.is_empty() or row["mount"] == &"ammo":
+	if row.is_empty() or row["mount"] == &"ammo" or not row.get("art", true):
 		return ""
 	var own := MODEL_DIR + String(id) + ".tscn"
 	return own if ResourceLoader.exists(own) or not row.has("stand_in") else MODEL_DIR + String(row["stand_in"]) + ".tscn"

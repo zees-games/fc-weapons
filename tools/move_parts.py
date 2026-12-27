@@ -4,6 +4,8 @@
   bore:<mesh>:x0,y0,z0:x1,y1,z1:cx,cy:r             the same pieces' vertices nearer than r to the axis along z through c pushed out to r
   drop:<mesh>:x0,y0,z0:x1,y1,z1[:x0,y0,z0:x1,y1,z1]  the same pieces taken off the gun (a modelled optic nobody fitted);
                                           pieces inside the second box stay
+  give:<mesh>:x0,y0,z0:x1,y1,z1:<to>      the same pieces moved into the mesh <to>, where they hide and move with it (both nodes
+                                          must sit at the same place, and <to> must draw a surface of the same material)
   material:<mesh>:<name>                  <mesh>'s surfaces drawn by a copy of their material under a name of its own, so the art
                                           row can tint it apart from the rest of the gun
   shift:dx,dy,dz                          every mesh and every empty (sight marks, muzzle_bore) moves by d: a re-origin, so the
@@ -142,6 +144,38 @@ def drop_part(j, binb, name, lo, hi, keep_lo=None, keep_hi=None):
     meshes[0]['primitives'] = left
 
 
+def give_part(j, binb, name, lo, hi, to):
+    def node(which):
+        n = next((n for n in j['nodes'] if 'mesh' in n and j['meshes'][n['mesh']].get('name') == which), None)
+        return n if n is not None else sys.exit('no mesh %s' % which)
+    a, b = node(name), node(to)
+    if any(a.get(k) != b.get(k) for k in ('translation', 'rotation', 'scale', 'matrix')):
+        sys.exit('%s and %s do not sit at the same place' % (name, to))
+    for p in j['meshes'][a['mesh']]['primitives']:
+        P = g.accessor(j, binb, p['attributes']['POSITION']).astype(np.float64)
+        T = g.accessor(j, binb, p['indices']).reshape(-1, 3)
+        ids = pieces(P, T.reshape(-1))
+        inside = [r for r in np.unique(ids[T]) if (P[ids == r] >= lo).all() and (P[ids == r] <= hi).all()]
+        T = T[np.isin(ids[T[:, 0]], inside)]
+        if not len(T):
+            continue
+        q = next((q for q in j['meshes'][b['mesh']]['primitives'] if q.get('material') == p.get('material')), None)
+        if q is None or set(q['attributes']) != set(p['attributes']):
+            sys.exit('%s has no surface like the pieces of %s' % (to, name))
+        keep, at = np.unique(T, return_inverse=True)
+        old = g.accessor(j, binb, q['attributes']['POSITION'])
+        I = g.accessor(j, binb, q['indices']).reshape(-1)
+        joined = np.concatenate([I.astype(np.uint32), (at.reshape(-1) + len(old)).astype(np.uint32)])
+        for key, idx in q['attributes'].items():
+            rows = np.concatenate([g.accessor(j, binb, idx), g.accessor(j, binb, p['attributes'][key])[keep]])
+            append_view(j, binb, idx, np.ascontiguousarray(rows))
+            if key == 'POSITION':
+                j['accessors'][idx].update(min=[float(x) for x in rows.min(0)], max=[float(x) for x in rows.max(0)])
+        append_view(j, binb, q['indices'], joined)
+        j['accessors'][q['indices']]['componentType'] = 5125
+    drop_part(j, binb, name, lo, hi)
+
+
 def append_view(j, binb, idx, rows):
     while len(binb) % 4:
         binb.append(0)
@@ -197,6 +231,9 @@ def main():
             bore_part(j, binb, f[1], vec(f[2]), vec(f[3]), vec(f[4]), float(f[5]))
         elif f[0] == 'drop':
             drop_part(j, binb, f[1], *[vec(v) for v in f[2:]])
+            binb = g.compact(j, binb)
+        elif f[0] == 'give':
+            give_part(j, binb, f[1], vec(f[2]), vec(f[3]), f[4])
             binb = g.compact(j, binb)
         elif f[0] == 'material':
             own_material(j, f[1], f[2])
