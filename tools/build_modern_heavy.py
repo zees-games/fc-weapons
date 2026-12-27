@@ -128,6 +128,19 @@ RECIPES = {
 		'drop': ['magazine_sig', 'mag_empty.001', 'bullets', 'bullet_chamber'], 'magazine': ['mag_empty_'],
 		'slide': ['slide_low'], 'trigger': ['trigger'],
 	}, 'paint': (['slide_low', 'frame'], (0.53, 0.42, 0.29), 0.2)},
+	# FN Five-seveN by simon_fischer (CC-BY-4.0). Muzzle +X, 208 mm. The source has no magazine body inside the grip, so one
+	# is added under the floorplate (`blocks`: node, lo, hi, x lean per unit of height) to be seen when it drops.
+	'five_seven': {'length': 0.208, 'muzzle': '+X', 'grip': (-24.0, 2.09, 50.0), 'boxes': [
+		('magazine', (-48.0, -9.0, 4.0), (-12.0, 13.0, 15.0)),
+		('slide', (-49.0, -8.0, 64.0), (67.0, 12.0, 85.0)),
+		('trigger', (-4.0, -1.5, 44.0), (6.0, 5.5, 58.0)),
+	], 'blocks': [('magazine', (-42.0, -3.0, 12.0), (-18.0, 7.0, 60.0), 0.17)]},
+	# H&K Mk 23 by Firewarden (CC-BY-4.0). Muzzle +Y, metres, 245 mm. The file holds a second, laid-out copy (`.0`) and loose
+	# rounds, both left out with the LAM and suppressor (mounts).
+	'mk23': {'scale': 1.0, 'muzzle': '+Y', 'grip': (0.0, -0.055, 0.084), 'parts': {
+		'drop': ['LAM', 'Suppressor', 'Bullet_1.', 'Bullet_2.', 'MK23_Frame.', 'MK23_Slide.', 'MK23_Trigger.', 'MK23_Barrel.',
+			'MK23_Magazine.', 'MK23_MagRelease.', 'MK23_SlideStop.', 'MK23_Hammer.', 'MK23_CockingLever.', 'MK23_Safety.'],
+		'magazine': ['MK23_Magazine_', 'Bullet_1_', 'Bullet_2_'], 'slide': ['MK23_Slide_'], 'trigger': ['MK23_Trigger_']}},
 	# Kriss Vector by RobinVandenberghe (CC-BY-4.0): muzzle -X, stock out, 620 mm. The vertical grip is an
 	# underbarrel mount (left out); `bolt` is the folding charging handle on the left.
 	'vector45': {'length': 0.62, 'muzzle': '-X', 'grip': (93.0, -0.7, 18.0), 'parts': {
@@ -728,6 +741,20 @@ if 'repaint' in R:
 			uv.data[i].uv = (co.y * 4.0, co.z * 4.0)
 		rib.select_set(False)
 		groups[node].append(rib)
+for node, lo, hi, lean in R.get('blocks', []):
+	ob = block('added', lo, hi, bevel=(hi[1] - lo[1]) * 0.15)
+	for v in ob.data.vertices:
+		v.co.x += lean * (v.co.z - lo[2])
+	steel = bpy.data.materials.new('added_steel')
+	steel.use_nodes = True
+	bsdf = next(n for n in steel.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+	bsdf.inputs['Base Color'].default_value = (0.016, 0.016, 0.018, 1.0)
+	bsdf.inputs['Metallic'].default_value = 0.7
+	bsdf.inputs['Roughness'].default_value = 0.45
+	ob.data.materials.append(steel)
+	ob.data.uv_layers.new(name=groups[node][0].data.uv_layers[0].name)
+	ob.select_set(False)
+	groups.setdefault(node, []).append(ob)
 to_gun = Matrix.Scale(scale, 4) @ turn @ Matrix.Translation(-Vector(R['grip']))
 mirror = R.get('mirror', False)
 if mirror:

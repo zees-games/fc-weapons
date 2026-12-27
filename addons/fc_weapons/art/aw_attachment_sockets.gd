@@ -45,6 +45,7 @@ const SOCKETS := {
 	&"vityaz": {"bare": ["canted", "barrel", "stock", "grip"], "optic": Vector3(0.000, 0.088, -0.022), "muzzle": Vector3(0.000, 0.046, -0.407), "underbarrel": Vector3(0.000, 0.017, -0.211), "side": Vector3(0.017, 0.046, -0.225), "magazine": Vector3(0.000, -0.171, -0.165), "mag": "magazine", "mag_size": Vector2(0.0335, 0.0330)},  # 0.700 long
 	&"apc9k": {"bare": ["canted", "stock"], "optic": Vector3(0.000, 0.123, 0.011), "muzzle": Vector3(0.000, 0.080, -0.303), "underbarrel": Vector3(0.000, 0.010, -0.143), "side": Vector3(0.013, 0.080, -0.155), "magazine": Vector3(0.000, -0.116, -0.124), "mag": "magazine", "mag_size": Vector2(0.0156, 0.0352), "replaces": ["rear_base", "rear_ring", "front_post"]},  # 0.570 long
 	&"mp7a2": {"bare": ["canted", "barrel", "stock", "grip"], "optic": Vector3(0.000, 0.101, -0.017), "muzzle": Vector3(0.000, 0.052, -0.245), "underbarrel": Vector3(0.000, 0.025, -0.129), "side": Vector3(0.024, 0.052, -0.137), "magazine": Vector3(0.000, -0.151, -0.006), "mag": "magazine", "mag_size": Vector2(0.0236, 0.0494), "replaces": ["rear_base", "rear_ring", "front_post"]},  # 0.415 long
+	&"five_seven": {"bare": ["grip", "barrel"], "optic": Vector3(0.000, 0.054, -0.048), "muzzle": Vector3(0.000, 0.040, -0.162), "underbarrel": Vector3(0.000, 0.012, -0.104), "magazine": Vector3(0.000, -0.081, 0.011), "mag": "magazine", "mag_size": Vector2(0.0383, 0.0600), "optic_scale": 0.65},  # 0.208 long
 }
 
 ## The built-in optic nodes of [param model_path]'s gun that a fitted optic replaces (`replaces` in its row); empty for a gun without.

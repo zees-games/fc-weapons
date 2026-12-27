@@ -203,6 +203,13 @@
         "title": "HK MP7 (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/five_seven.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "simon_fischer",
+        "url": "https://sketchfab.com/3d-models/fn-five-seven-4583bf36ff2644e2800b6719fac274dc",
+        "title": "FN Five-seveN (Sketchfab, CC BY 4.0; split, rescaled and re-oriented by tools/build_modern_heavy.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/m17.glb"],
         "licence": "CC-BY-4.0",
         "author": "haoliu95",
