@@ -78,15 +78,16 @@ func _regrown(hides: bool, at: float) -> float:
 	return lerpf(_action_back_scale, 1.0, smoothstep(_action_back, 1.0, at))
 
 ## Looking the gun over, as a watcher sees it, timed to the first-person inspect's fraction (AwWeaponPose's INSPECT_KEYS):
-## lifted toward the face and rolled further than those, since at twenty metres a 30 degree wrist reads as the gun at rest.
+## rolled further than those, since at twenty metres a 30 degree wrist reads as the gun at rest, and kept level at the chest: lifted
+## 0.09 m with the muzzle 20 degrees up, a rifle crossed its owner's face.
 ## Turned about the grip, so the hand stays on it and the support hand follows the fore-end round.
 const INSPECT_KEYS := [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
-	[0.16, Vector3(0.0, 0.07, 0.05), Vector3(14.0, 22.0, -55.0)],
-	[0.42, Vector3(0.0, 0.09, 0.06), Vector3(20.0, 28.0, -70.0)],
-	[0.56, Vector3(0.0, 0.06, 0.04), Vector3(8.0, 6.0, -10.0)],
-	[0.72, Vector3(0.0, 0.07, 0.05), Vector3(10.0, -20.0, 55.0)],
-	[0.86, Vector3(0.0, 0.06, 0.04), Vector3(8.0, -18.0, 48.0)],
+	[0.16, Vector3(0.0, 0.03, 0.0), Vector3(2.0, 22.0, -55.0)],
+	[0.42, Vector3(0.0, 0.035, 0.0), Vector3(3.0, 28.0, -70.0)],
+	[0.56, Vector3(0.0, 0.03, 0.0), Vector3(2.0, 6.0, -10.0)],
+	[0.72, Vector3(0.0, 0.03, 0.0), Vector3(2.0, -20.0, 55.0)],
+	[0.86, Vector3(0.0, 0.025, 0.0), Vector3(1.0, -18.0, 48.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 

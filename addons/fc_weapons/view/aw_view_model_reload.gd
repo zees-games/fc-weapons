@@ -290,7 +290,7 @@ var _drum_rest := Transform3D.IDENTITY
 
 func _turn_drum(degrees: float) -> void:
 	if _drum != null and is_instance_valid(_drum):
-		Tubes.turn(_drum, _drum_rest, _art.reload.drum.axis, degrees)
+		Tubes.turn(_drum, _drum_rest, _art.reload.drum, degrees)
 
 
 func _end_sequence() -> void:

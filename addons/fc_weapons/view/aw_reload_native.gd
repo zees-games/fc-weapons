@@ -124,7 +124,7 @@ func _send() -> void:
 func _head() -> PackedFloat64Array:
 	var out := own_out.size() == 2
 	var drum: Dictionary = _spec.get("drum", {})
-	var turns := not drum.is_empty()
+	var turns := drum.has("axis")
 	var right: Vector3 = _anchors.get(&"right", Vector3.RIGHT)
 	var aim: Transform3D = _anchors.get(&"to_aim", Transform3D.IDENTITY)
 	var b := aim.basis

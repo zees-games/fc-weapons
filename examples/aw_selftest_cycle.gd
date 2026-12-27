@@ -134,8 +134,8 @@ func run() -> void:
 			var off := _part_adrift(id)
 			if off != "":
 				adrift.append("%s %s" % [id, off])
-	suite._check("every gun's bolt, pump or slide stays on its gun through a whole cycle, never adrift beside it (adrift: %s)" % [adrift],
-		adrift.is_empty())
+	suite._check("every gun's bolt, pump or slide stays on its gun through a whole cycle, never adrift beside it (adrift: %s)" % [adrift], adrift.is_empty())
+	_check_dead_bolts()
 	var marksman_scope := _aim_through_cycle(&"marksman")
 	suite._check("the marksman leaves its scope while it works the bolt and looks through it again after (aim %.2f in, %.2f cycling, %.2f after)" % marksman_scope,
 		marksman_scope[0] > 0.99 and marksman_scope[1] < 0.5 and marksman_scope[2] > 0.99)
@@ -156,6 +156,43 @@ func run() -> void:
 	suite._check("each scope body's tube is at most 1.45 lens radii wide and its lens fills 0.45 to 0.55 of the screen height (tube %s, lens %s)" % [widest, shares],
 		not widest.is_empty() and widest.values().all(func(r: float) -> bool: return r <= 1.45) and shares.values().all(func(c: float) -> bool: return c >= 0.45 and c <= 0.55))
 	suite._end()
+
+
+## A row can name its bolt and still never move it: seven new rifles and shotguns fired with a dead bolt. The two belt-feds
+## fire from an open bolt that their feed works; a separate charging handle stays put on a shot.
+func _check_dead_bolts() -> void:
+	var dead: Array = []
+	for id: StringName in AwWeaponArt.weapon_rows(""):
+		var row := AwWeaponArt.row_of(id)
+		if str(row.get("bolt_node", "")) in ["bolt", "slide"] and str(row.get("cycle_style", "")) == "" and id not in [&"m249", &"pkp"]:
+			dead.append(id)
+	suite._check("every gun with a bolt or slide throws it on a shot (dead: %s)" % [dead], dead.is_empty())
+	_check_opening(&"derringer", "barrels")
+	_check_opening(&"revolver", "cylinder")
+
+
+## A break-open or swing-out gun opens for its rounds (its part [param node] turns well off its seat) and is shut again at the end.
+func _check_opening(id: StringName, node: String) -> void:
+	var view := AwViewModel.new()
+	view.show_arms = false
+	suite.add_child(view)
+	var art := AwWeaponVisual.make(id)
+	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[id])
+	view.equip(art)
+	var part := view.weapon_node().find_child(node, true, false) as Node3D
+	var rest := part.transform.basis if part != null else Basis.IDENTITY
+	var most := 0.0
+	for _i in 80:
+		view._process(0.02)
+	view.on_reload_begin(0, 2 if id == &"derringer" else 6, 0.0, 2.0)
+	for i in 21:
+		view.on_reload(i / 20.0)
+		view._process(1.0 / 60.0)
+		if part != null:
+			most = maxf(most, rad_to_deg((rest.inverse() * part.transform.basis).get_rotation_quaternion().get_angle()))
+	var home := part != null and part.transform.basis.is_equal_approx(rest)
+	suite._check("the %s's %s opens for its rounds (%.0f degrees) and shuts after" % [id, node, most], most > 60.0 and home)
+	view.free()
 
 
 ## The aim fraction of a held scoped gun ([param id]) just before a shot, during its bolt cycle and after it.

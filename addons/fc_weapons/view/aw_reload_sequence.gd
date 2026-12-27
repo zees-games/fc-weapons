@@ -312,6 +312,9 @@ func _launcher(eject: int, count: int) -> void:
 	_add(&"close", 0.10, &"cant", &"breech", Vector3(0.0, 0.05, 0.0))
 	_add(&"return", 0.08, &"settle", &"fore")
 	_add(&"rest", 0.04, &"rest", &"fore")
+	# Barrels that break open (`drum` with a `hinge`) tip up with the hand and shut with it.
+	if _spec.has("drum"):
+		drum_keys = [[_t0(&"open"), 0.0], [_t1(&"open"), _spec.drum.swing], [_t0(&"close"), _spec.drum.swing], [_t1(&"close"), 0.0]]
 	_eject_cases(StringName(str(_spec.get("case", "grenade_case"))), eject, &"eject", &"breech")
 	for i in count:
 		props.append({"part": StringName(str(_spec.get("round", "grenade"))), "segments": [[_mid(StringName("fetch_%d" % i)), _t1(StringName("load_%d" % i)), "hand", Vector3.ZERO, 0]]})

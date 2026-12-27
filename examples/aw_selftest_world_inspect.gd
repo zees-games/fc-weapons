@@ -35,7 +35,8 @@ func run() -> void:
 	var looked: Transform3D = held._holder.transform
 	var rolled := rad_to_deg(rest.basis.get_rotation_quaternion().angle_to(looked.basis.get_rotation_quaternion()))
 	suite._check("at the left-side key the gun is rolled well past a wrist's twitch (%.1f degrees)" % rolled, rolled > 45.0)
-	suite._check("and lifted toward the face (%.3f m)" % (looked.origin.y - rest.origin.y), looked.origin.y > rest.origin.y + 0.03)
+	var lift := looked.origin.y - rest.origin.y
+	suite._check("and lifted a little, staying at the chest rather than across the face (%.3f m)" % lift, lift > 0.03 and lift < 0.06)
 	suite._check("the fraction reads back", is_equal_approx(held.inspect_fraction(), 0.42))
 	held.on_inspect(0.72)
 	held.advance(STEP)

@@ -165,14 +165,17 @@ static func drum_angle(seq: RefCounted, f: float) -> float:
 ## A point [param at] of the gun, on chamber [param k] as the drum stands at [param f], in Aim space (the point itself without a drum).
 static func on_drum(seq: RefCounted, at: Vector3, k: int, f: float) -> Vector3:
 	var drum: Dictionary = seq._spec.get("drum", {})
-	if not drum.is_empty():
+	if drum.has("axis"):
 		var pivot := Vector3(float(drum.axis[0]), float(drum.axis[1]), at.z)
 		at = pivot + Basis(Vector3.BACK, deg_to_rad(drum_angle(seq, f) - STEP * k)) * (at - pivot)
 	return _aim(seq) * at
 
 
-## Turns [param node], at rest [param rest] in the gun, [param degrees] about the row's drum axis.
-static func turn(node: Node3D, rest: Transform3D, axis: Array, degrees: float) -> void:  # perf-lint: allow untyped_array a row of the art table
-	var pivot := Vector3(float(axis[0]), float(axis[1]), 0.0)
-	var spin := Basis(Vector3.BACK, deg_to_rad(degrees))
+## Turns [param node], at rest [param rest] in the gun, [param degrees] as the row's [param drum] says: about `axis` [x, y] along the
+## bore, or for barrels that break open about `hinge` [y, z] across the gun, muzzle up.
+static func turn(node: Node3D, rest: Transform3D, drum: Dictionary, degrees: float) -> void:
+	var breaks := drum.has("hinge")
+	var line: Array = drum.hinge if breaks else drum.axis
+	var pivot := Vector3(0.0, float(line[0]), float(line[1])) if breaks else Vector3(float(line[0]), float(line[1]), 0.0)
+	var spin := Basis(Vector3.RIGHT if breaks else Vector3.BACK, deg_to_rad(degrees))
 	node.transform = Transform3D(spin, pivot - spin * pivot) * rest

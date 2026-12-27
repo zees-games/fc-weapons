@@ -185,7 +185,7 @@ func _turn_round_drum(share: Vector2) -> void:
 	var step := 0.0
 	if share.x >= 0.0:
 		step = _rounds - share.x - smoothstep(0.0, ROUND_UP, share.y)
-	Tubes.turn(_round_drum, _round_drum_rest, _art.reload.drum.axis, Tubes.STEP * step)
+	Tubes.turn(_round_drum, _round_drum_rest, _art.reload.drum, Tubes.STEP * step)
 
 
 ## The support palm as the person's skeleton is posed now, in the world; INF for a person with no such bones. The round is
