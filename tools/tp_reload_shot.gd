@@ -16,6 +16,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	get_window().size = SIZE
 	AwAttachmentPack.register_art()
+	AwWeaponCatalogue.add_source(&"tp_reload_shot", Callable(AwSpawnProvider, &"weapon_defs"))
 	AwWeaponPose.breathing = false
 	_stage()
 	for id in args[args.find("--ids") + 1].split(",", false):

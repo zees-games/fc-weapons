@@ -23,10 +23,12 @@ func _ready() -> void:
 	if not ClassDB.class_exists(&"GSSimWorldReload"):
 		_check("the library brings GSSimWorldReload", false)
 	else:
-		var ids: Array = AwWeaponArt.WEAPONS.keys()
+		AwWeaponCatalogue.add_source(&"aw_selftest_world_reload", Callable(AwSpawnProvider, &"weapon_defs"))
+		var ids: Array = Array(AwWeaponCatalogue.shared().ids())
 		ids.sort()
 		for id: StringName in ids:
 			await _play(id)
+		AwWeaponCatalogue.remove_source(&"aw_selftest_world_reload")
 		for style: StringName in [&"magazine", &"pistol", &"revolver", &"tube", &"bolt", &"belt"]:
 			_check("a %s gun was played (%d)" % [style, _styles.get(style, 0)], _styles.get(style, 0) > 0)
 	print("%d checks, %d failures, styles %s" % [_checks, _failures, _styles])
