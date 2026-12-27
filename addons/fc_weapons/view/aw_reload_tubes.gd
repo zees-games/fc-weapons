@@ -40,6 +40,10 @@ static func rear_tube(seq: RefCounted, count: int, left: int) -> void:
 	seq.phases.back().left = seq.phases[-2].left
 	seq._add(&"return", 0.09, &"settle", &"fore")
 	seq._add(&"rest", 0.04, &"rest", &"fore")
+	# A row with a `drum` hinges its breech: open as the gun comes round, shut on the way home.
+	if row.has("drum"):
+		var swing := float((row.drum as Dictionary).get("swing", 90.0))
+		seq.drum_keys = [[seq._t0(&"turn"), 0.0], [seq._t1(&"turn"), swing], [seq._t0(&"return"), swing], [seq._t1(&"return"), 0.0]]
 
 
 static func cylinder(seq: RefCounted, eject: int, count: int) -> void:

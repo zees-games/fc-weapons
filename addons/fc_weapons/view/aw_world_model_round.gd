@@ -66,7 +66,8 @@ func _ensure_round() -> bool:
 	add_child(_round)
 	_rounds = maxi((_art.reload.get("bores", []) as Array).size(), 1)  # perf-lint: allow untyped_array a row of the art table
 	_round_drum = null
-	if _art.reload.has("drum"):
+	# A hinged breech (`rear_tube`) has a `drum` too, and is not a cylinder to index round.
+	if _art.reload.has("drum") and _round_style != &"rear_tube":
 		_rounds = int(360.0 / Tubes.STEP)
 		_round_drum = _weapon.find_child(String(_art.reload.drum.node), true, false) as Node3D
 		_round_drum_rest = _round_drum.transform if _round_drum != null else Transform3D.IDENTITY
