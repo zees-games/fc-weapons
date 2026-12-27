@@ -25,5 +25,5 @@ static func shared(tree: SceneTree) -> Node:
 	return _shared
 
 
-func _process(delta: float) -> void:
+func _process(delta: float) -> void:  # native-twin: GSSimWorldReload.step
 	core.call(&"step", delta)
