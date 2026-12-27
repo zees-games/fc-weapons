@@ -5,6 +5,14 @@ extends "aw_weapon_pose_native.gd"
 ## Pure arithmetic with no Node, viewport or clock, so a headless suite can assert it settles, never makes a NaN and returns to where it started.
 ## Not part of the netcode contract: it runs on render frames and never writes to anything the simulation reads.
 
+## The most the drawn kick moves a gun held at the sight, degrees and metres (GSSimWeaponPose's twin): the camera's recoil moves the aim.
+const ADS_KICK_PITCH := 1.2
+const ADS_KICK_YAW := 0.6
+const ADS_KICK_ROLL := 1.5
+const ADS_KICK_BACK := 0.008
+const ADS_KICK_CAP := Vector3(ADS_KICK_PITCH, ADS_KICK_YAW, ADS_KICK_ROLL) * (PI / 180.0)
+
+
 static func make(p_weight: float = 1.0) -> AwWeaponPose:
 	var pose := AwWeaponPose.new()
 	pose.weight = p_weight
@@ -395,10 +403,11 @@ func offset(kicked: bool = true) -> Transform3D:
 	var trail_kept := lerpf(1.0, clampf(rules.ads_strafe, 0.0, 1.0), _aim) * gun_aim
 	var bob_kept := lerpf(1.0, clampf(rules.ads_bob, 0.0, 1.0), _aim) * gun_aim
 	# The charge draw pulls the gun back at the hip only: aimed, it slid a scope's housing into the eye until its tube filled the screen.
+	var back := (_kick + _extra_back) * maxf(0.0, rules.kick) * float(kicked)
 	var position := Vector3(
 		_sway.x * rules.sway * steady_x + trail * trail_kept,
 		_sway.y * rules.sway * steady - _landing * rules.landing,
-		(_kick + _extra_back) * maxf(0.0, rules.kick) * float(kicked) + _charge * tunables.charge_pull * (1.0 - _aim)
+		lerpf(back, back / (1.0 + absf(back) / ADS_KICK_BACK), _aim) + _charge * tunables.charge_pull * (1.0 - _aim)
 	)
 
 	var bob := _bob_offset() * rules.bob
@@ -443,7 +452,8 @@ func offset(kicked: bool = true) -> Transform3D:
 	# kicking weapon around, rather than the kick being taken about wherever sway left it.
 	# Aimed, most of the turn stays (mp_vm_ads_kick): the front sight climbs and settles on every shot.
 	var held := lerpf(1.0, clampf(rules.ads_kick, 0.0, 1.0), _aim) * maxf(0.0, rules.kick) * float(kicked)
-	var kick := Basis.from_euler(Vector3(_kick_rotation.x + _extra_pitch, _kick_rotation.y, _kick_rotation.z) * deg_to_rad(held))
+	var turned := Vector3(_kick_rotation.x + _extra_pitch, _kick_rotation.y, _kick_rotation.z) * deg_to_rad(held)
+	var kick := Basis.from_euler(turned.lerp(turned / (Vector3.ONE + turned.abs() / ADS_KICK_CAP), _aim))
 	var about_grip := Transform3D(Basis.IDENTITY, pivot) * Transform3D(hand * kick, Vector3.ZERO) * Transform3D(Basis.IDENTITY, -pivot)
 
 	return Transform3D(basis, position * lens_share) * about_grip

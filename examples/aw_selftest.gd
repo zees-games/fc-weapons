@@ -5,7 +5,7 @@ extends "aw_selftest_sight.gd"
 
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
-const CHECKS := 2336  ## NATIVE_CHECKS: the ones that need a class of gs-sim's.
+const CHECKS := 2338  ## NATIVE_CHECKS: the ones that need a class of gs-sim's.
 const NATIVE_CHECKS: Dictionary[StringName, int] = {&"GSSimWorldSettled": 3, &"GSSimGunWall": 3, &"GSSimWeaponPose": 5,
 	&"GSSimReloadSequence": 4, &"GSSimViewHands": 5, &"GSSimWeaponCycle": 6, &"GSSimWeaponShow": 6,
 	&"GSSimViewLights": 2, &"GSSimBarrelSmoke": 8, &"GSSimShotCrowd": 2, &"GSSimWorldAwake": 5}
@@ -134,7 +134,6 @@ func _gear_checks() -> void:
 	_person_carry()
 
 
-## Born-asleep, marks, person carry and the world holds, then equip, idle and the tail.
 func _state_checks() -> void:
 	preload("aw_selftest_world_inspect.gd").new(self).run()
 	await preload("aw_selftest_wall_bound.gd").new(self).run()
@@ -142,6 +141,7 @@ func _state_checks() -> void:
 	await preload("aw_selftest_central_tick.gd").new(self).run()
 	preload("aw_selftest_fx_native.gd").new(self).run()
 	preload("aw_selftest_pose_native.gd").new(self).run()
+	preload("aw_selftest_ads_kick.gd").new(self).run()
 	preload("aw_selftest_reload_native.gd").new(self).run()
 	preload("aw_selftest_hands_native.gd").new(self).run()
 	preload("aw_selftest_show_native.gd").new(self).run()

@@ -104,7 +104,8 @@ func _kick() -> void:
 			pose.advance(STEP, Vector2.ZERO, 0.0, true)
 			peak = maxf(peak, absf(pose.offset().basis.get_euler().x))
 		climbs.append(peak)
-	_check("aimed, the drawn kick keeps about the mp_vm_ads_kick share", climbs[0] > 0.0 and absf(climbs[1] / climbs[0] - 0.8) < 0.08, "%.4f against %.4f rad" % [climbs[1], climbs[0]])
+	var cap := deg_to_rad(AwWeaponPose.ADS_KICK_PITCH)
+	_check("aimed, the drawn kick climbs less than the hip's and stays under its clamp", climbs[1] > 0.0 and climbs[1] < climbs[0] and climbs[1] <= cap, "%.4f against %.4f rad" % [climbs[1], climbs[0]])
 
 
 func _scope() -> void:
