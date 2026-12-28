@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Evens the finish of five first-person guns in their own albedo, for what a tint cannot reach.
   python3 -I tools/view_finish_bake.py pistol|revolver|bullpup|derringer|m249 ...   (numpy + PIL; asset.extras.aw_view_finish marks a model done)
+  python3 -I tools/view_finish_bake.py --high-m249 <unbaked 4096 base colour>
 pistol: the frame and magazine were baked in chalky white clouds; their broad tone settles at the slide's, the grain and the wood stay.
 revolver: the metal was baked near white, so no light left a highlight on it; it goes to blued steel, the walnut stays.
 bullpup: the butt pad was a diamond mesh round a black hole; it is ribbed rubber with a steel sling socket now.
@@ -170,21 +171,35 @@ def derringer(gltf, binc):
 
 def m249(gltf, binc):
     index = source(gltf, 0, 'baseColorTexture')
-    rgb = np.asarray(image(gltf, binc, index), np.float32) / 255.0
+    return {index: to_image(frost(np.asarray(image(gltf, binc, index), np.float32) / 255.0))}
+
+
+def frost(rgb, texel=1.0):
+    """The M249's finish on its base colour; `texel` scales the blur widths, set for the 1024 map, to a larger one."""
     top = rgb.max(-1)
     brass = ((top - rgb.min(-1)) / np.maximum(top, 1e-3) > BRASS_SATURATION) & (top > STEEL_TONE)
     lum = rgb @ LUMA
     over = np.maximum(lum - STEEL_TONE, 0)
     # Only what stands out of its surroundings is an edge; a panel that was frosted all over is bare steel again.
-    broad = d.gaussian_filter(over, CLOUD)
-    edge = np.maximum(d.gaussian_filter(over, 0.7) - broad, 0)
+    broad = d.gaussian_filter(over, CLOUD * texel)
+    edge = np.maximum(d.gaussian_filter(over, 0.7 * texel) - broad, 0)
     worn = STEEL_TONE + WEAR_MOST * np.tanh((edge + 0.12 * broad) / WEAR_MOST)
     new = np.where(over > 0, worn, lum)
     out = rgb * (STEEL_LIFT * new / np.maximum(lum, 1e-3))[..., None]
-    return {index: to_image(np.where(brass[..., None], rgb, out))}
+    return np.where(brass[..., None], rgb, out)
+
+
+def high_m249(unbaked):
+    """The High original from the 4096 base colour that has not had the finish (git history has it): originals/ only."""
+    out = os.path.join(HERE, '..', 'originals', 'fc_weapons', 'models', 'm249_m249_diy_2_1_baseColor.jpg')
+    rgb = np.asarray(Image.open(unbaked).convert('RGB'), np.float32) / 255.0
+    to_image(frost(rgb, rgb.shape[1] / 1024)).save(out, 'JPEG', quality=93)
+    print('m249 High written', rgb.shape[1])
 
 
 def main():
+    if sys.argv[1] == '--high-m249':
+        return high_m249(sys.argv[2])
     for name in sys.argv[1:]:
         path = os.path.normpath(os.path.join(MODELS, {'pistol': 'pistol_ph'}.get(name, name) + '.glb'))
         gltf, binc = d.read_glb(path)
