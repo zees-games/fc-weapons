@@ -4,6 +4,9 @@ extends RefCounted
 ## decoded copy otherwise): the glove reads the same colours, and the bounds come from the same pass.
 ## Split out of aw_selftest_fx.gd for file size; reports through the suite's `_check`, inside the section that calls it.
 
+const EquipCache := preload("res://addons/fc_weapons/view/aw_equip_cache.gd")
+const SightCut := preload("res://addons/fc_weapons/view/aw_sight_cut.gd")
+
 var suite: Node
 
 
@@ -84,8 +87,78 @@ func _trim(path: String) -> void:
 	if again != null:
 		again.free()
 	view.free()
+	_recut(rows)
+	_pins()
 	AwModelCache.keep_scenes = keep
 	AwModelCache.clear()
+
+
+## A cut whose model was trimmed is put back from [member AwSightCut.geometry], the same mesh, and holds nothing meanwhile.
+func _recut(rows: Dictionary) -> void:
+	var view := AwViewModel.new()
+	view.cache_equips = false
+	suite.add_child(view)
+	AwModelCache.keep_scenes = 0
+	var art: AwWeaponVisual = null
+	for id: Variant in rows:
+		var row := AwWeaponVisual.make(id)
+		AwArtDress.apply(row, rows[id])
+		if not row.has_model() or not AwModelCache.exists(row.model_path):
+			continue
+		SightCut.cache.clear()
+		SightCut.geometry.clear()
+		view.equip(row)
+		if _cut_shape(view).size() > 0:
+			art = row
+			break
+	var before := _cut_shape(view)
+	var kept := SightCut.geometry.size()
+	view.clear()
+	var other := AwWeaponVisual.make(&"other")
+	other.model_path = "res://addons/fc_weapons/assets/models/combat_knife.glb"
+	view.equip(other)
+	view.clear()
+	AwModelCache.keep_scenes = 1
+	AwModelCache.trim(other.model_path)
+	var others := SightCut.geometry.size()
+	var held := 0
+	for key: String in SightCut.cache:
+		var mesh: Mesh = SightCut.cache[key].mesh
+		if art != null and SightCut.source_of(mesh).resource_path.begins_with(art.model_path + "::"):
+			held += 1
+	if art != null:
+		view.equip(art)
+	suite._check("a trimmed model's cuts are let go and put back from their arrays", art != null and kept > 0 and held == 0
+		and _cut_shape(view) == before and SightCut.geometry.size() == others)
+	view.free()
+
+
+## [surface count, vertex count of each] of every cut mesh the view wears.
+func _cut_shape(view: AwViewModel) -> Array:
+	var out: Array = []
+	if view.weapon_node() == null:
+		return out
+	for n in view.weapon_node().find_children("*", "MeshInstance3D", true, false):
+		var mesh := (n as MeshInstance3D).mesh
+		if mesh == null or not mesh.has_meta(SightCut.SOURCE_META):
+			continue
+		for s in mesh.get_surface_count():
+			out.append((mesh as ArrayMesh).surface_get_array_len(s))
+	return out
+
+
+## A pinned weapon is never the one pushed out of the built store, and goes like any other once unpinned.
+func _pins() -> void:
+	var store := EquipCache.new()
+	store.limit = 1
+	AwViewModel.register_loadout([&"held"] as Array[StringName])
+	store.put("held", {"id": &"held", "roots": []})
+	store.put("other", {"id": &"other", "roots": []})
+	store.put("third", {"id": &"third", "roots": []})
+	var kept: bool = store.has("held")
+	AwViewModel.register_loadout([] as Array[StringName])
+	store.put("fourth", {"id": &"fourth", "roots": []})
+	suite._check("a loadout weapon stays built past the limit until unpinned", kept and not store.has("held"))
 
 
 ## The widest texture side on any material under [param root].

@@ -23,6 +23,11 @@ static var cache: Dictionary = {}
 ## How many cuts [member cache] keeps (0 keeps every one); the least recently used is dropped first. A cut mesh is a de-indexed copy of
 ## a whole gun part (several MB for a 40k-triangle rifle), and every fitting of every gun is a cut of its own.
 static var cache_limit: int = 128
+## The same cuts as plain arrays, keyed by the mesh's file path, holding no mesh, material or texture: a model let go
+## ([method AwModelCache.trim]) and read again is put back from these instead of being cut again (115-330 ms a weapon).
+static var geometry: Dictionary = {}
+## The most cuts [member geometry] keeps, least recently used dropped first. 0 keeps every one.
+static var geometry_limit: int = 512
 static var _tree: Dictionary = {}
 static var _spans: Dictionary = {}
 static var _warned: Dictionary = {}
@@ -118,6 +123,62 @@ static func remember(key: String, done: Dictionary) -> void:
 	cache[key] = done
 	while cache_limit > 0 and cache.size() > cache_limit:
 		cache.erase(cache.keys()[0])
+
+
+## The cut of [param source]: put back from its kept arrays, else made by [param make] now and kept.
+static func build_cut(key: String, source: Mesh, make: Callable) -> Dictionary:
+	var done := build_kept(key, source)
+	if done.is_empty():
+		done = await make.call()
+		register_geometry(key, source, done)
+	return done
+
+
+## Keeps what a cut of [param source] built, as arrays. A mesh made at run time has no file path and is not kept.
+static func register_geometry(key: String, source: Mesh, done: Dictionary) -> void:
+	if source.resource_path.is_empty():
+		return
+	var surfaces: Array = []
+	if int(done.removed) > 0:
+		var out: ArrayMesh = done.mesh
+		var taken: ArrayMesh = done.plug
+		for s in out.get_surface_count():
+			surfaces.append([out.surface_get_primitive_type(s), out.surface_get_arrays(s), out.surface_get_format(s), taken.surface_get_arrays(s)])
+	geometry.erase(key)
+	geometry[key] = [surfaces, done.removed, done.near, done.far]
+	while geometry_limit > 0 and geometry.size() > geometry_limit:
+		geometry.erase(geometry.keys()[0])
+
+
+## The cut kept under [param key] put back together with [param source]'s materials; empty when there is none.
+static func build_kept(key: String, source: Mesh) -> Dictionary:
+	if not geometry.has(key):
+		return {}
+	var held: Array = geometry[key]
+	geometry.erase(key)
+	geometry[key] = held
+	if int(held[1]) == 0:
+		return {"mesh": source, "plug": null, "removed": 0, "near": 0.0, "far": 0.0}
+	var out := ArrayMesh.new()
+	var taken := ArrayMesh.new()
+	var surfaces: Array = held[0]
+	for s in surfaces.size():
+		var surface: Array = surfaces[s]
+		out.add_surface_from_arrays(surface[0], surface[1], [], {}, surface[2])
+		taken.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface[3])
+		out.surface_set_material(s, source.surface_get_material(s))
+		taken.surface_set_material(s, source.surface_get_material(s))
+	out.set_meta(SOURCE_META, source)
+	return {"mesh": out, "plug": taken, "removed": held[1], "near": held[2], "far": held[3]}
+
+
+## Drops the built cuts of the meshes read from [param path], which hold their textures; [member geometry] stays.
+static func let_go(path: String) -> void:
+	var prefix := path + "::"
+	for key: String in cache.keys():
+		var mesh: Mesh = (cache[key] as Dictionary).get("mesh")
+		if mesh != null and source_of(mesh).resource_path.begins_with(prefix):
+			cache.erase(key)
 
 
 ## A mesh's collision-style triangle tree, built natively once: [method short_of_front] asks it one segment instead of walking every triangle in script.

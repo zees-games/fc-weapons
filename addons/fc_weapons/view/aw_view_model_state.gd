@@ -62,6 +62,14 @@ static var prewarm_keep_limit: int = 18:
 static var keep_prewarmed := true
 
 
+## The weapons [param ids] (a player's loadout) stay built once built, past every limit, until another call names others;
+## an empty list pins none.
+static func register_loadout(ids: Array[StringName]) -> void:
+	EquipCache.pinned.clear()
+	for id in ids:
+		EquipCache.pinned[id] = true
+
+
 ## Made on first use, not at load: a script that holds an instance from load cannot be reloaded, which the parse pass does.
 static var _prewarm_store: RefCounted = null
 

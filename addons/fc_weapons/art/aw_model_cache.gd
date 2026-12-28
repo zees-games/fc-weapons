@@ -377,6 +377,7 @@ static func trim(in_use: String = "") -> int:
 					materials[part.get_active_material(s)] = true
 		model.free()
 		AwModelSpares.forget(path)
+		load("res://addons/fc_weapons/view/aw_sight_cut.gd").let_go(path)
 		_scenes.erase(path)
 		_merged.erase(path)
 		gone += 1
