@@ -61,7 +61,7 @@ m1014	own	own	own	pump_back=own pump_fwd=own	own	own	-	-	-
 m590a1	own	own	own	pump_back=own pump_fwd=own	own	own	pump_back=own pump_fwd=own	-	-
 saiga12k	own	own	own	mag_release=family mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own charge_back=own charge_fwd=own	own	own	-	-	-
 ksg	own	own	-	pump_back=own pump_fwd=own	own	own	pump_back=own pump_fwd=own	-	-
-m26_mass	own	own	own	mag_release=family mag_out=family mag_drop=family pouch=family mag_slide_in=family mag_seat=family charge_back=family charge_fwd=family	own	own	bolt_back=family bolt_fwd=family	-	-
+m26_mass	own	own	own	mag_release=family mag_out=family mag_drop=family pouch=family mag_slide_in=family mag_seat=family charge_back=family charge_fwd=family	own	own	pump_back=own pump_fwd=own	-	-
 m17	own	own	own	mag_release=own mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own rack_back=own rack_fwd=own	own	own	-	-	-
 glock18c	own	own	own	mag_release=own mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own rack_back=own rack_fwd=own	own	own	-	-	-
 five_seven	standin	standin	standin	mag_release=own mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own rack_back=own rack_fwd=own	own	own	-	-	-
