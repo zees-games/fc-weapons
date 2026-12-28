@@ -22,50 +22,35 @@ static func share_at(seq: RefCounted, f: float) -> float:
 	return reload.answer(f)[ReloadNative.COVER] if reload != null else 0.0
 
 
-## Draws the cover of [param weapon] [param share] open by [param row] (`material`, `hinge` in model metres, `open` degrees; the
-## hinge runs across the gun and the rear end lifts). At 0 every mesh it changed is back.
-static func swing(weapon: Node3D, row: Dictionary, share: float) -> void:
+## Takes the cover of [param weapon] off its seat, a node of its own named by [param row] (`material`): the library swings it
+## about the row's `hinge` and carries the optic from the place kept here.
+static func lift(weapon: Node3D, row: Dictionary) -> void:
 	if weapon == null or row.is_empty():
 		return
+	var material := String(row.get("material", ""))
 	var made := weapon.find_child(NODE_NAME, true, false) as MeshInstance3D
-	if share <= 0.0:
-		if made != null and made.visible:
-			made.visible = false
-			_carry_optic(weapon, made)
-			_reseat(made.get_parent() as MeshInstance3D)
-		return
 	if made == null:
-		made = _make(weapon, String(row.get("material", "")))
+		made = _make(weapon, material)
 		if made == null:
 			return
 	if not made.visible:
 		made.visible = true
-		_unseat(made.get_parent() as MeshInstance3D, String(row.get("material", "")))
-	var at: Array = row.get("hinge", [0.0, 0.0, 0.0])
-	var pivot := Vector3(float(at[0]), float(at[1]), float(at[2]))
-	var turn := Basis(Vector3.RIGHT, -deg_to_rad(float(row.get("open", 0.0))) * minf(share, 1.0))
-	made.transform = Transform3D(turn, pivot - turn * pivot)
-	_carry_optic(weapon, made)
-
-
-## Holds the optic mount of [param weapon] where the cover [param made] carries it; back at its own place once the cover is seated.
-static func _carry_optic(weapon: Node3D, made: MeshInstance3D) -> void:
+		_unseat(made.get_parent() as MeshInstance3D, material)
 	var socket := weapon.find_child(OPTIC, true, false) as Node3D
-	if socket == null:
-		return
-	if not socket.has_meta(OPTIC_REST):
+	if socket != null and not socket.has_meta(OPTIC_REST):
 		socket.set_meta(OPTIC_REST, socket.transform)
-	var rest: Transform3D = socket.get_meta(OPTIC_REST)
-	if not made.visible:
-		socket.transform = rest
+
+
+## Shuts the cover of [param weapon]: every mesh it changed is back and the optic stands where it was.
+static func seat(weapon: Node3D) -> void:
+	var made := weapon.find_child(NODE_NAME, true, false) as MeshInstance3D if weapon != null else null
+	if made == null or not made.visible:
 		return
-	var body := Transform3D.IDENTITY
-	var up := made.get_parent()
-	while up != null and up != weapon:
-		if up is Node3D:
-			body = (up as Node3D).transform * body
-		up = up.get_parent()
-	socket.transform = body * made.transform * body.affine_inverse() * rest
+	made.visible = false
+	var socket := weapon.find_child(OPTIC, true, false) as Node3D
+	if socket != null and socket.has_meta(OPTIC_REST):
+		socket.transform = socket.get_meta(OPTIC_REST)
+	_reseat(made.get_parent() as MeshInstance3D)
 
 
 ## How far the cover stands open now, in degrees; 0 seated or none.

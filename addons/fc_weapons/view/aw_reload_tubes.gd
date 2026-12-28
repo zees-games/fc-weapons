@@ -160,11 +160,10 @@ static func on_drum(seq: RefCounted, at: Vector3, k: int, f: float) -> Vector3:
 	return _aim(seq) * at
 
 
+static var _step: Object = GSNativeHooks.make(&"GSSimViewReloadStep", "a drum does not turn in a reload")
+
 ## Turns [param node], at rest [param rest] in the gun, [param degrees] as the row's [param drum] says: about `axis` [x, y] along the
 ## bore, or for barrels that break open about `hinge` [y, z] across the gun, muzzle up.
 static func turn(node: Node3D, rest: Transform3D, drum: Dictionary, degrees: float) -> void:
-	var breaks := drum.has("hinge")
-	var line: Array = drum.hinge if breaks else drum.axis
-	var pivot := Vector3(0.0, float(line[0]), float(line[1])) if breaks else Vector3(float(line[0]), float(line[1]), 0.0)
-	var spin := Basis(Vector3.RIGHT if breaks else Vector3.BACK, deg_to_rad(degrees))
-	node.transform = Transform3D(spin, pivot - spin * pivot) * rest
+	if _step != null:
+		_step.call(&"turn_drum", node, rest, drum, degrees)  # perf-lint: allow dynamic_call one native call does the whole step

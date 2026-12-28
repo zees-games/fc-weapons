@@ -373,8 +373,7 @@ func _process(delta: float) -> void:
 		var fresh := AwWeaponArtTable.upgraded(again)
 		if fresh != null or _late_failed:
 			equip(fresh if fresh != null else again)
-	smooth_reload()
-	smooth_deploy()
+	smooth()
 	advance(delta)
 
 

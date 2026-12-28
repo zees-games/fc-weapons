@@ -91,7 +91,7 @@ func _hand_over_cover(core: RefCounted) -> void:
 	var row: Dictionary = _art.reload
 	if not row.has("cover"):
 		return
-	SequenceCover.swing(_weapon, row, 0.0001)
+	SequenceCover.lift(_weapon, row.cover)
 	var lid := _weapon.find_child(SequenceCover.NODE_NAME, true, false) as Node3D
 	if lid == null:
 		return
@@ -123,7 +123,7 @@ func _close_sequence() -> void:
 			node.queue_free()
 	_seq_parts.clear()
 	if _seq_covered and is_instance_valid(_weapon):
-		SequenceCover.swing(_weapon, _art.reload, 0.0)
+		SequenceCover.seat(_weapon)
 	_seq_covered = false
 	if _awake_by != null:
 		_awake_by.awake.call(&"set_reload_hand", _awake_slot, false)

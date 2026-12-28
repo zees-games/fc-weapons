@@ -469,8 +469,6 @@ addons/fc_weapons/view/aw_view_model_materials.gd::prepared_materials::hot_gdscr
 addons/fc_weapons/view/aw_view_model_reload.gd::_apply_reload::hot_gdscript	13
 addons/fc_weapons/view/aw_view_model_reload.gd::_default_reload_keys::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_reload.gd::_in_holder::hot_gdscript	7
-addons/fc_weapons/view/aw_view_model_reload.gd::_swing_cover::hot_gdscript	5
-addons/fc_weapons/view/aw_view_model_reload.gd::_turn_drum::hot_gdscript	2
 addons/fc_weapons/view/aw_view_model_reload.gd::has_reload_cues::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_reload.gd::reload_cue_plan::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_reload.gd::reload_magazines_visible::hot_gdscript	3
@@ -478,9 +476,6 @@ addons/fc_weapons/view/aw_view_model_reload.gd::reload_parts_shown::hot_gdscript
 addons/fc_weapons/view/aw_view_model_reload.gd::reload_sequence::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_reload.gd::set_rounds_in::hot_gdscript	2
 addons/fc_weapons/view/aw_view_model_reload.gd::set_spent::hot_gdscript	1
-addons/fc_weapons/view/aw_view_model_reload.gd::smooth_deploy::hot_gdscript	2
-addons/fc_weapons/view/aw_view_model_reload.gd::smooth_reload::hot_gdscript	2
-addons/fc_weapons/view/aw_view_model_reload.gd::sub_tick::hot_gdscript	4
 addons/fc_weapons/view/aw_view_model_scope.gd::_aim_scoped::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_scope.gd::_fade_ads_stock::hot_gdscript	8
 addons/fc_weapons/view/aw_view_model_scope.gd::_fade_rear_rings::hot_gdscript	11

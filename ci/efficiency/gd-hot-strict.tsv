@@ -216,9 +216,6 @@ addons/fc_weapons/view/aw_view_model_hands.gd::_support_hand::unported_gdscript	
 addons/fc_weapons/view/aw_view_model_hands.gd::barrel_node::unported_gdscript	1
 addons/fc_weapons/view/aw_view_model_materials.gd::_own_magazine::unported_gdscript	4
 addons/fc_weapons/view/aw_view_model_materials.gd::_reveal_caps::unported_gdscript	8
-addons/fc_weapons/view/aw_view_model_reload.gd::_show_empty_bores::unported_gdscript	6
-addons/fc_weapons/view/aw_view_model_reload.gd::_show_loaded_round::unported_gdscript	8
-addons/fc_weapons/view/aw_view_model_reload.gd::empty_bores::unported_gdscript	3
 addons/fc_weapons/view/aw_view_model_scope.gd::can_cycle_sight::unported_gdscript	1
 addons/fc_weapons/view/aw_view_model_scope.gd::cycle_zoom::unported_gdscript	11
 addons/fc_weapons/view/aw_view_model_scope.gd::flash_scale::unported_gdscript	3

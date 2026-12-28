@@ -35,6 +35,7 @@ var _aimer: RefCounted = GSNativeHooks.make(&"GSSimViewAim", "the first-person g
 var _puller: RefCounted = GSNativeHooks.make(&"GSSimViewPull", "the first-person gun is not pulled out of walls")
 var _pusher: RefCounted = GSNativeHooks.make(&"GSSimViewPush", "a wall does not push the first-person gun")
 var _magazine_mover: RefCounted = GSNativeHooks.make(&"GSSimViewMagazine", "the magazine stays in the first-person gun in a reload")
+var _reload_step: RefCounted = GSNativeHooks.make(&"GSSimViewReloadStep", "a first-person reload shows nothing")
 
 ## Weapons put away, built and ready ([code]aw_equip_cache.gd[/code]); [member cache_equips] says whether switching keeps them.
 const EquipCache := preload("aw_equip_cache.gd")

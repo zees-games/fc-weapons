@@ -10,8 +10,6 @@ signal part_thrown(part: Node3D, velocity: Vector3, spin: Vector3)
 
 const THROW := Vector3(0.6, 2.6, 0.5)
 const THROW_SPIN := Vector3(9.0, 2.0, 4.0)
-## The share of the reload the held bolt takes to run home once the fresh magazine is seated.
-const CLOSE_SHARE := 0.03
 
 ## The round count the gun in hand was last drawn for; -1 until the rig says.
 var _shot_rounds := -1
@@ -78,13 +76,6 @@ func on_reload_begin(left: int, magazine: int, start_share: float = 0.0, seconds
 	if _art != null and not _art.last_shot.is_empty() and _seq == null:
 		set_rounds_in(left)
 	super(left, magazine, start_share, seconds)
-
-
-func _apply_reload(f: float) -> void:
-	if _bolt_hold > 0.0 and _seq != null and _seq.held_open and f > 0.0:
-		var seated: float = _seq.seated_at()
-		_bolt_hold = maxf(1.0 - smoothstep(seated, seated + CLOSE_SHARE, f), 0.0001)
-	super(f)
 
 
 func _end_sequence() -> void:
