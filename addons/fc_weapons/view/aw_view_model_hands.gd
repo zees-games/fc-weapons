@@ -78,10 +78,9 @@ var _cycle_grip: float = 0.0
 ## their shoulders ([code]arms.global_transform = hands_kick() * arms.global_transform[/code]) so the arm rides the kick.
 ## Taken in the anchor's place when asked, else arms ticking first carry last frame's camera and drift off the gun.
 func hands_kick() -> Transform3D:
-	if _hands_anchor == null or not is_instance_valid(_hands_anchor) or _hands_carry.is_equal_approx(Transform3D.IDENTITY):
+	if Stow.native == null:
 		return Transform3D.IDENTITY
-	var at := _hands_anchor.global_transform
-	return at * _hands_carry * at.affine_inverse()
+	return Stow.native.kick(self)  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## Whether [member _arms] has a `cycle_grip` field (AwViewArms has none; a game's subclass may), asked once per arms node.
