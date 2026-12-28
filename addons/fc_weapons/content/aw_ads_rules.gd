@@ -78,10 +78,10 @@ const SPECS := {
 	"hit_flinch_multiplier": {"default": 1.0, "min": 0.0, "max": 5.0},
 	"sight_dot": {"default": 0.15, "min": 0.0, "max": 1.0},
 	"sight_cut": {"default": 2.0, "min": 0.0, "max": 15.0},
-	# The hole's angular radius for a marked iron sight (its own rear and front), -1 = `sight_cut`. The cut takes every
+	# The hole's angular radius for a gun's own iron sight (marked, or measured off its mesh), -1 = `sight_cut`. The cut takes every
 	# triangle it touches: 2 degrees took the rifle's whole rear leaf, the LMG's ladder and its carry handle's legs, and
 	# left the grip and a side lever floating.
-	"iron_cut": {"default": -1.0, "min": -1.0, "max": 15.0},
+	"iron_cut": {"default": 0.25, "min": -1.0, "max": 15.0},
 	# Metres of the model past the rear mark where an iron sight's hole begins (-1: at the eye): keeps the rear sight's stem.
 	"iron_cut_past": {"default": -1.0, "min": -1.0, "max": 1.0},
 	# Metres from the eye to the rear sight when aimed at this size, where the art's own relief lets the back end fill
