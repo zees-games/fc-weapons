@@ -220,7 +220,10 @@ extends RefCounted
 # 111: AwWeaponVisual.cycle_node: the bolt a shot throws where the charging handle stays put. Additive.
 # 112: AwViewModel.reticle_ray (set by gs-sim's GSSimReticle), the ray through the reticle of an aimed scope or optic, for the game to fire along.
 #     Additive.
-const LEVEL := 112
+# 113: built weapons and their models are let go: AwViewModel.prewarm_keep_limit defaults to 18 (was 0, keep every one),
+#     AwModelCache.keep_scenes (default 24, 0 = keep all) and trim() drop the models held longest ago with their view
+#     materials, only while the built views are capped no higher than that. A game that sets its own cap keeps what it had.
+const LEVEL := 113
 const OLDEST := 56
 
 ## Oldest addons this pack runs on: gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (older than GS_SIM_MIN keeps the spread tick in GDScript).

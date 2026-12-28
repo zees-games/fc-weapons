@@ -190,6 +190,55 @@ func _view_material(source: Material) -> Material:
 	_view_sources.append(source)
 	return material
 
+## Drops the view copies made from [param sources] (a model [method AwModelCache.trim] is dropping), and the copies painted
+## from their textures, so both are freed once no built gun uses them.
+static func clear_sources(sources: Dictionary[Material, bool]) -> void:
+	var all := sources.duplicate()
+	for source: Material in sources:
+		var restyled := OpticMaterials.clear_source(source)
+		if restyled != null:
+			all[restyled] = true
+		load("res://addons/fc_weapons/view/aw_attachment_dress.gd").clear_toned(source)
+	var textures: Dictionary[int, bool] = {}
+	for source: Material in all:
+		var base := source as BaseMaterial3D
+		if base == null:
+			continue
+		for slot in BaseMaterial3D.TEXTURE_MAX:
+			var texture := base.get_texture(slot)
+			if texture != null:
+				textures[texture.get_instance_id()] = true
+	# The finish's remapped and painted copies of those textures, and the copies made from those copies.
+	for key: String in AwWeaponFinish._remapped.keys():
+		if textures.has(key.get_slice("|", 0).to_int()):
+			if AwWeaponFinish._remapped[key] != null:
+				textures[AwWeaponFinish._remapped[key].get_instance_id()] = true
+			AwWeaponFinish._remapped.erase(key)
+	for key: String in AwWeaponFinish._painted.keys():
+		if textures.has(key.get_slice("|", 0).to_int()):
+			AwWeaponFinish._painted.erase(key)
+	var views: Dictionary[int, bool] = {}
+	for source: Material in all:
+		var prefix := "%d|" % source.get_instance_id()  # perf-lint: allow string_build once per dropped model
+		for key: String in _view_materials.keys():
+			if key.begins_with(prefix):
+				var view: Material = _view_materials[key]
+				_view_materials.erase(key)
+				# A shader material is its own view copy; the source dictionary holds it until here.
+				views[view.get_instance_id()] = true
+				_view_made.erase(view)
+				_reveal_passes.erase(view)
+	for key: String in _part_materials.keys():
+		if views.has(key.get_slice("|", 0).to_int()):
+			var part: Material = _part_materials[key]
+			_view_made.erase(part)
+			_reveal_passes.erase(part)
+			_part_materials.erase(key)
+	for i in range(_view_sources.size() - 1, -1, -1):
+		if _view_sources[i] != null and all.has(_view_sources[i]):
+			_view_sources.remove_at(i)
+
+
 ## Every view material made so far, for a loading cover to draw once so their shaders compile
 ## under it.
 static func prepared_materials() -> Array:

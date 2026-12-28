@@ -118,6 +118,7 @@ static func vertical_from_horizontal_4_3(horizontal: float) -> float:
 
 func _init() -> void:
 	add_to_group(&"gs_view_model")
+	connect(&"model_ready", _clear_unused_models)
 
 
 func _ready() -> void:

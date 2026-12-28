@@ -52,8 +52,9 @@ static var prewarmed: RefCounted:
 			_prewarm_store = EquipCache.new()
 			_prewarm_store.limit = prewarm_keep_limit
 		return _prewarm_store
-## How many prewarmed builds are kept (0 keeps every one); the oldest goes first.
-static var prewarm_keep_limit: int = 0:
+## How many prewarmed builds are kept (0 keeps every one); the oldest goes first. A build holds its textures, so keeping
+## every one kept every weapon's textures loaded for the whole run.
+static var prewarm_keep_limit: int = 18:
 	set(value):
 		prewarm_keep_limit = maxi(value, 0)
 		prewarmed.limit = prewarm_keep_limit
@@ -333,3 +334,10 @@ static func cycle_reach(f: float, lead: float) -> float:
 		return 0.0
 	var rise := smoothstep(-lead, 0.05, f)
 	return rise * (1.0 - smoothstep(0.8, 1.0, f))
+
+
+## Frees model scenes past [member AwModelCache.keep_scenes] once a weapon is up (a switch or a prewarm, never a frame).
+## Only while the built views are capped too: a game that keeps every build (FC's prewarm) keeps its models.
+func _clear_unused_models(_weapon_id: StringName, weapon: Node3D) -> void:
+	if weapon != null and prewarm_keep_limit > 0 and prewarm_keep_limit <= AwModelCache.keep_scenes:
+		AwModelCache.trim(_art.model_path)

@@ -244,6 +244,14 @@ static func is_window(material: Material) -> bool:
 	return material is ShaderMaterial and (material as ShaderMaterial).shader == _shaders.get("")
 
 
+## Drops what was made from [param source] and returns its restyled copy, or null.
+static func clear_source(source: Material) -> Material:
+	var made: Material = _restyled.get(source)
+	_restyled.erase(source)
+	_markers.erase(source)
+	return made
+
+
 ## The gun models' own lenses and tritium beads, by material name, on [param root]'s meshes: baked glass gets the pane, a
 ## `sight_bead` glows faintly (tritium: paint by day, a point of light at night).
 # hot-script: runs as a model is instantiated (an equip or a build), never per frame

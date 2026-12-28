@@ -47,6 +47,43 @@ func run(path: String) -> void:
 	AwModelCache.shrink_textures_headless = was
 	AwViewArms.albedo_cache = cached
 	AwModelCache.clear()
+	_trim(path)
+
+
+## [method AwModelCache.trim]: past [member AwModelCache.keep_scenes] the least recently used scene and its view materials go.
+func _trim(path: String) -> void:
+	var keep := AwModelCache.keep_scenes
+	AwModelCache.keep_scenes = 0
+	var rows := AwSpawnProvider.art_rows()
+	var other := ""
+	for id: Variant in rows:
+		var row := AwWeaponVisual.make(id)
+		AwArtDress.apply(row, rows[id])
+		if row.model_path != path and AwModelCache.exists(row.model_path):
+			other = row.model_path
+			break
+	var view := AwViewModel.new()
+	suite.add_child(view)
+	var art := AwWeaponVisual.make(&"first")
+	art.model_path = path
+	view.equip(art)
+	var one := AwViewModel._view_materials.size()
+	var second := AwWeaponVisual.make(&"second")
+	second.model_path = other
+	view.equip(second)
+	var two := AwViewModel._view_materials.size()
+	var unlimited: bool = AwModelCache.trim() == 0 and AwModelCache.describe().scenes == 2
+	AwModelCache.keep_scenes = 1
+	var gone := AwModelCache.trim()
+	suite._check("trim drops the least recently used model and its view materials", unlimited and other != "" and two > one and gone == 1
+		and AwModelCache.describe().scenes == 1 and AwViewModel._view_materials.size() == two - one and AwModelCache._scenes.has(other))
+	var again := AwModelCache.instantiate(path)
+	suite._check("a dropped model loads again", again != null)
+	if again != null:
+		again.free()
+	view.free()
+	AwModelCache.keep_scenes = keep
+	AwModelCache.clear()
 
 
 ## The widest texture side on any material under [param root].
