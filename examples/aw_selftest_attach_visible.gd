@@ -90,7 +90,6 @@ func _ready() -> void:
 						(fails.dot as PackedStringArray).append("%s (fp): %s" % [tag, dot])
 				view.queue_free()
 				var held := AwWorldModel.new()
-				held._own_tick = true
 				add_child(held)
 				held.equip(art)
 				held.set_fitting(fit)

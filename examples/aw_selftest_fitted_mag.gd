@@ -112,7 +112,6 @@ func _third_person() -> void:
 	var person := Person.new()
 	suite.add_child(person)
 	var held := AwWorldModel.new()
-	held._own_tick = true
 	person.add_child(held)
 	held.equip(suite._dressed(GUN))
 	held.set_ticking(false)

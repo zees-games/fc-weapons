@@ -42,7 +42,6 @@ func run() -> void:
 	var person := Person.new()
 	suite.add_child(person)
 	var held := AwWorldModel.new()
-	held._own_tick = true
 	person.add_child(held)
 	held.equip(suite._dressed(&"rifle"))
 	held.set_ticking(false)
@@ -107,7 +106,6 @@ func _welded(id: StringName) -> void:
 	var person := Person.new()
 	suite.add_child(person)
 	var held := AwWorldModel.new()
-	held._own_tick = true
 	person.add_child(held)
 	var art: AwWeaponVisual = suite._dressed(id)
 	MagCarve.forget(art.model_path)

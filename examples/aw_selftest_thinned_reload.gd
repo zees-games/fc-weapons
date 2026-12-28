@@ -1,7 +1,7 @@
 extends RefCounted
 
 ## Thinned-reload section: a game stops a far body's gun with `set_ticking(false)`; one stopped with a reload under way
-## still plays it out and seats its magazine before stopping, on its own `_process` and on the ticker. Frames are real.
+## still plays it out and seats its magazine before stopping. Frames are real.
 
 const Person := preload("aw_selftest_world_mag.gd").Person
 const MIN_OUT := preload("aw_selftest_world_mag.gd").MIN_OUT
@@ -17,20 +17,14 @@ func _init(host: Node) -> void:
 
 func run() -> void:
 	suite._begin("a thinned body's gun finishes its reload")
-	var was := AwWorldModel.central_tick
-	AwWorldModel.central_tick = false
-	await _reload(true, "on its own _process")
-	AwWorldModel.central_tick = true
-	await _reload(false, "on the ticker")
-	AwWorldModel.central_tick = was
+	await _reload()
 	suite._end()
 
 
-func _reload(own: bool, how: String) -> void:
+func _reload() -> void:
 	var person := Person.new()
 	suite.add_child(person)
 	var held := AwWorldModel.new()
-	held._own_tick = own
 	person.add_child(held)
 	held.equip(suite._dressed(&"rifle"))
 	for _i in 5:
@@ -43,22 +37,21 @@ func _reload(own: bool, how: String) -> void:
 	while _at(held, mag).distance_to(seat) <= MIN_OUT and Time.get_ticks_msec() < until:
 		await suite.get_tree().process_frame
 	var out := _at(held, mag).distance_to(seat)
-	suite._check("%s, stopped as the reload starts, its magazine still leaves the well (%.3f m)" % [how, out], out > MIN_OUT)
+	suite._check("stopped as the reload starts, its magazine still leaves the well (%.3f m)" % out, out > MIN_OUT)
 	held.set_ticking(false)
 	held.on_reloading(false)
 	until = Time.get_ticks_msec() + WAIT_MSEC
 	while (held._mag != null or held.is_ticking()) and Time.get_ticks_msec() < until:
 		await suite.get_tree().process_frame
 	var off := _at(held, mag).distance_to(seat)
-	suite._check("%s, the magazine is seated (%.4f m off) and the gun stopped again (ticking %s)" % [how, off, held.is_ticking()],
+	suite._check("the magazine is seated (%.4f m off) and the gun stopped again (ticking %s)" % [off, held.is_ticking()],
 		held._mag == null and off < 0.002 and not held.is_ticking())
-	if not own:
-		held.on_reloading(true)
-		held.visible = false
-		var hidden := held.is_ticking()
-		held.visible = true
-		suite._check("a stopped gun runs its reload only while shown (hidden %s, shown %s)" % [hidden, held.is_ticking()],
-			not hidden and held.is_ticking())
+	held.on_reloading(true)
+	held.visible = false
+	var hidden := held.is_ticking()
+	held.visible = true
+	suite._check("a stopped gun runs its reload only while shown (hidden %s, shown %s)" % [hidden, held.is_ticking()],
+		not hidden and held.is_ticking())
 	person.queue_free()
 	await suite.get_tree().process_frame
 

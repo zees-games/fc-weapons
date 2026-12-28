@@ -19,7 +19,6 @@ func _notification(what: int) -> void:
 		_draws_own_epoch = -1
 		_owner_ok = false
 		_wall_carrier_known = false
-		_wall_from = Vector3.INF
 		_wake()
 		if what == NOTIFICATION_ENTER_TREE:
 			_run_stopped()  # a build deferred while the gun was out of the tree
@@ -29,19 +28,6 @@ func _notification(what: int) -> void:
 		if _seq_slot >= 0 and is_instance_valid(_seq_driver):
 			_seq_driver.core.call(&"close", _seq_slot)
 			_seq_slot = -1
-		if _batch_slot >= 0 and _batch != null:
-			_batch.call(&"close", _batch_slot)
-			_batch_slot = -1
-
-
-func _wants_central() -> bool:
-	if central_tick:
-		return true
-	if not native_hold:
-		return false
-	if _batch_known < 0:
-		_batch_known = int(ClassDB.class_exists(&"GSSimWorldHoldBatch"))
-	return _batch_known == 1
 
 
 func _ready() -> void:
@@ -123,8 +109,7 @@ func equip(art: AwWeaponVisual) -> GSResult:
 	_holder.transform = _rest()
 	_support_local = Vector3.INF
 	_eject_local = Vector3.INF
-	_wall_from = Vector3.INF
-	_two_known = false
+	_two_art = false
 
 	if not art.has_model():
 		return GSResult.success(null)
@@ -220,8 +205,7 @@ func _build_deferred() -> void:
 		_holder.transform = _rest()
 		_support_local = Vector3.INF
 		_eject_local = Vector3.INF
-		_wall_from = Vector3.INF
-		_two_known = false
+		_two_art = false
 	var _res := _build_noted(_art)
 	if fitting != null:
 		set_fitting(fitting)
@@ -237,7 +221,7 @@ func clear() -> void:
 	if _art != null and _art.changed.is_connected(_on_art_changed):
 		_art.changed.disconnect(_on_art_changed)
 	_art = null
-	_two_known = false
+	_two_art = false
 	_id = &""
 
 
@@ -394,8 +378,6 @@ func _start_action(keys: Array, seconds: float, hides: bool) -> void:
 	else:
 		_wake()
 	_action_keys = keys
-	_hold_keys_dirty = true
-	_batch_keys_dirty = true
 	_action_seconds = seconds
 	_action_hides = hides
 	_action_release = THROW_RELEASE
@@ -436,7 +418,7 @@ func on_reloading(reloading: bool) -> void:
 		_close_sequence()
 		_rest_support()
 	if reloading != _reloading:
-		if _awake_by != null and _tick_wanted and _awake_reloads():
+		if _awake_by != null:
 			_awake_by.awake.call(&"set_reloading", _awake_slot, reloading, _reload_period)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); as a reload starts or ends
 		else:
 			_wake()
@@ -468,56 +450,18 @@ var _late_failed := false
 var _replace_kept := false
 
 
-## One frame of the gun however it is ticked.
-func _tick(delta: float) -> void:
+## What a frame does before the guns' own: the spare models are topped up.
+func _awake_frame() -> void:
 	if _budget_frame != Engine.get_process_frames() or _budget_spent == 0:
 		var _topped := AwModelSpares.pump()
-	if _late_wait and not AwModelCache.late_pending():
-		# The group is mounted now.
-		_late_wait = false
-		var fresh := AwWeaponArtTable.upgraded(_art)
-		if fresh != null:
-			equip(fresh)
-		elif _late_failed:
-			_deferred = _art != null
-	if _deferred:
-		_build_deferred()
-	# Hidden (the local player's own, a switch), one frame lets go of the support hand, then the
-	# time is banked and spent in one step when it shows: every step clamps or converges, and a
-	# hidden gun was still probing walls and asking the body for its sprint every frame.
-	if not visible:
-		if _hidden_for >= 0.0:
-			_hidden_for += delta
-			return
-		_hidden_for = 0.0
-		advance(delta)
-		return
-	if _hidden_for > 0.0:
-		delta += _hidden_for
-	_hidden_for = -1.0
-	advance(delta)
 
 
-## What a frame does before any gun's own, for a ticker whose guns are all at rest; false when a switch they stand on
-## went off.
-func _settle_frame() -> bool:
-	if _budget_frame != Engine.get_process_frames() or _budget_spent == 0:
-		var _topped := AwModelSpares.pump()
-	return _settle_allowed()
+## The library's hold on this gun for [method advance]; made by the first call.
+var _by_hand: WorldTicks = null
+var _only_self: Array[Node] = []
 
 
-## [method _settle_frame] for the guns the library animates.
-func _awake_frame() -> bool:
-	if _budget_frame != Engine.get_process_frames() or _budget_spent == 0:
-		var _topped := AwModelSpares.pump()
-	return _awake_allowed()
-
-
-## Seconds banked while hidden; below zero while shown.
-var _hidden_for := -1.0
-
-
-## One frame of the hand, [param delta] seconds long. [method _tick] calls it; a tool that
+## One frame of the hand, [param delta] seconds long, outside the tree's own frames. A tool that
 ## freezes processing (`tools/world_sheet.gd`) calls it with a fixed step, so a frame is the
 ## same picture on every machine.
 func advance(delta: float) -> void:
@@ -525,240 +469,67 @@ func advance(delta: float) -> void:
 		return
 	if not is_finite(delta) or delta < 0.0:
 		return
-	_wake()
-
-	# Run by the ticker with its native batch: the support hand and the pose go into a row (see _post_row).
-	var via: Node = _batch_via if native_hold else null
-	_row_flags = 0
-	_reload_blend = move_toward(_reload_blend, 1.0 if _reloading else 0.0, delta / 0.2)
-	_reload_time += delta
-	_follow_person(via != null)
-	_advance_wall(delta)
-	_latch_wall()
-	var told := _inspect_told
-	_inspect_told = false
-	var looked := _inspect_turn(delta, told)
-	var looking := _inspect_shown > 0.0
-	if not _wall_was and _kick <= 0.00001 and _action >= 1.0 and _sprint <= 0.0 and not _sprint_was_on and _reload_blend <= 0.0 \
-			and not _reloading and not looking and not _inspect_was_on:
-		if _row_flags != 0:
-			_post_row(via, looked, false)
-		if _mag != null:
-			_finish_parts()  # the reload is over: seat the magazine and merge it back
-		_ask_rest()
-		return
-	_inspect_was_on = looking
-	_sprint_was_on = _sprint > 0.0
-
-	# Decayed rather than sprung. A watcher cannot see an overshoot at twenty metres, so
-	# the spring the view model runs would be arithmetic nobody ever sees the result of.
-	_kick = move_toward(_kick, 0.0, _kick * 12.0 * delta + 0.0002)
-
-	var acting := _action < 1.0
-	if acting:
-		_action = minf(1.0, _action + delta / maxf(_action_seconds, 0.01))
-	if via != null:
-		_show_in_hand(not (_action_hides and _action >= _action_release and _action < _action_back))
-		_row_flags |= ROW_POSE | (ROW_ACTING if acting else 0) | (ROW_LOOKING if looking else 0)
-		_post_row(via, looked, true)
-		return
-	if native_hold and _hold_kernel() != null:
-		_show_in_hand(not (_action_hides and _action >= _action_release and _action < _action_back))
-		_holder.transform = _hold_natively(acting, looking, looked)
-		_finish_frame()
-		return
-
-	var turn := Basis.IDENTITY
-	var moved := Vector3.ZERO
-	if acting:
-		var at := AwWeaponPose.sample_keys(_action_keys, _action)
-		moved = at[0]
-		var degrees: Vector3 = at[1]
-		turn = Basis.from_euler(Vector3(
-			deg_to_rad(degrees.x), deg_to_rad(degrees.y), deg_to_rad(degrees.z)
-		))
-	elif looking:
-		moved = looked[0]
-		var looked_degrees: Vector3 = looked[1]
-		turn = Basis.from_euler(Vector3(
-			deg_to_rad(looked_degrees.x), deg_to_rad(looked_degrees.y), deg_to_rad(looked_degrees.z)
-		))
-	_show_in_hand(not (_action_hides and _action >= _action_release and _action < _action_back))
-	var grown := _regrown(_action_hides, _action)
-	if grown < 1.0:
-		turn = turn.scaled(Vector3.ONE * grown)
-	if _reload_blend > 0.0 and _carry == null:
-		var share := smoothstep(0.0, 1.0, _reload_blend)
-		moved += RELOAD_DIP * share
-		turn = turn * Basis.from_euler(RELOAD_TURN * share * (PI / 180.0))
-
-	# About the grip, which is where the hand is: the rest transform's origin.
-	var rest := _rest()
-	_sprint_carry()
-	var low := Basis.from_euler(Vector3(-deg_to_rad(_wall_amount * wall_tilt_per_m), 0.0, 0.0))
-	_holder.transform = Transform3D(
-		low * _sprint_turn * turn * rest.basis, rest.origin + moved + _sprint_offset + Vector3(0.0, 0.0, _kick + _wall_amount)
-	)
-	_finish_frame()
+	if _by_hand == null:
+		_make_by_hand()
+	_by_hand.advance_all(_only_self, delta)
 
 
-## Keeps the wall pull-back counted as on until the gun is back out and its kick is spent.
-func _latch_wall() -> void:
-	if _wall_amount <= 0.0 and _wall_was and _kick <= 0.00001:
-		_wall_was = false
-	elif _wall_amount > 0.0:
-		_wall_was = true
+func _make_by_hand() -> void:
+	_only_self = [self]
+	_by_hand = WorldTicks.new()
+	_by_hand.by_hand = true
+	_by_hand.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(_by_hand, false, Node.INTERNAL_MODE_BACK)
 
 
-## The kernel when [member native_hold] may use it: made once through [ClassDB], null without the library.
-func _hold_kernel() -> Object:
-	if _hold_native == null and not _hold_tried:
-		_hold_tried = true
-		if ClassDB.class_exists(&"GSSimWorldHold"):
-			_hold_native = ClassDB.instantiate(&"GSSimWorldHold")
-	return _hold_native
+## A gun still waiting for its late addon group: built again once that has settled.
+func _finish_parts(ticks: Node) -> void:
+	if _late_wait and AwModelCache.late_pending():
+		ticks.post(self)
+	elif _late_wait:
+		_late_wait = false
+		var fresh := AwWeaponArtTable.upgraded(_art)
+		if fresh != null:
+			equip(fresh)
+		elif _late_failed:
+			_deferred = _art != null
 
 
-## The holder's transform from the kernel, given what the script settled this frame; the same inputs the script path reads.
-func _hold_natively(acting: bool, looking: bool, looked: Array[Vector3]) -> Transform3D:
-	if _hold_keys_dirty:
-		_hold_keys_dirty = false
-		_hold_native.call(&"set_keys", _key_rows(_action_keys))  # perf-lint: allow dynamic_call GSSimWorldHold is made through ClassDB (optional library); keys change per action
-	var sprint := _sprint if _art != null else 0.0
-	var sprint_offset := Vector3.ZERO
-	var sprint_degrees := Vector3.ZERO
-	if sprint > 0.0:
-		var carry := _sprint_world()
-		sprint_offset = carry[0]
-		sprint_degrees = carry[1]
-	return _hold_native.call(&"hold", acting, _action, looking, looked[0], looked[1],  # perf-lint: allow dynamic_call GSSimWorldHold is made through ClassDB (optional library)
-		_reload_blend if _carry == null else 0.0, _rest(), sprint, sprint_offset, sprint_degrees,
-		_wall_amount * wall_tilt_per_m, _kick + _wall_amount)
+## The shared frame ([param ticks]) lists the gun again while its build waits.
+func _wants_central(ticks: Node) -> bool:
+	return not _tick(ticks)
+
+
+## Gives the gun to the library ([param ticks] holds it from here), or to rest. True once no frame of it is left to run
+## in script; false while a build waits for its frame.
+func _tick(ticks: Node) -> bool:
+	_finish_parts(ticks)
+	if _deferred:
+		_build_deferred()
+		if _deferred:
+			return false
+	if not _built or _holder == null or _weapon == null:
+		return _go_idle()
+	var person := _person()
+	if person != null:
+		_tell_carry(person)
+	else:
+		_carry = null
+	if _lies_idle():
+		return _go_idle()
+	if ticks.take_awake(self):
+		return true
+	_holder.transform = _rest()
+	return _go_idle()
 
 
 ## The art said it changed ([signal Resource.changed]; an edit that should show live calls its
-## [method Resource.emit_changed], since plain property sets do not): the batch slot gets the rest pose and sprint
-## carry again on the next row. The script and single-kernel holds read the art every frame already.
+## [method Resource.emit_changed], since plain property sets do not): the gun is handed to the library again.
 func _on_art_changed() -> void:
-	_wake()
-	_batch_art_set = false
-	_two_known = false
-
-
-## Posts this frame's row to the ticker [param via]: the support hand when [member _row_flags] asks for it, and the
-## holder's pose when [param posed] (the same inputs [method _hold_natively] passes). The slot is told about a new
-## person, art, support point or action keys first. The ticker's step runs it and calls [method _finish_frame].
-func _post_row(via: Variant, looked: Array[Vector3], posed: bool) -> void:
-	var batch: Object = via.batch
-	if _batch_slot < 0 or batch != _batch:
-		_batch = batch
-		_batch_slot = batch.call(&"open", _holder)  # perf-lint: allow dynamic_call GSSimWorldHoldBatch is optional (ClassDB); once per slot
-		_batch_person = null
-		_batch_art_set = false
-		_batch_keys_dirty = true
-		_hold_row.resize(ROW_SIZE)
-		if not via.support_keys_set:
-			via.support_keys_set = true
-			batch.call(&"set_support_keys", _key_rows(RELOAD_SUPPORT_KEYS))  # perf-lint: allow dynamic_call once per batch
-	if _row_flags & ROW_SUPPORT and _owner_cache != _batch_person:
-		_batch_person = _owner_cache
-		batch.call(&"set_person", _batch_slot, _owner_cache)  # perf-lint: allow dynamic_call only when the person changes
-	if not _batch_art_set or _art != _batch_art or _support_local != _batch_support:
-		_batch_art_set = true
-		_batch_art = _art
-		_batch_support = _support_local
-		var carry: Array[Vector3] = _sprint_world() if _art != null else _NO_CARRY
-		batch.call(&"set_art", _batch_slot, _rest(), carry[0], carry[1], _support_local)  # perf-lint: allow dynamic_call only when the art changes
-	if posed and _batch_keys_dirty:
-		_batch_keys_dirty = false
-		batch.call(&"set_keys", _batch_slot, _key_rows(_action_keys))  # perf-lint: allow dynamic_call only when the action keys change
-	_hold_row[0] = _batch_slot
-	_hold_row[1] = _row_flags
-	if posed:
-		var moved: Vector3 = looked[0]
-		var degrees: Vector3 = looked[1]
-		_hold_row[2] = _action
-		_hold_row[3] = moved.x
-		_hold_row[4] = moved.y
-		_hold_row[5] = moved.z
-		_hold_row[6] = degrees.x
-		_hold_row[7] = degrees.y
-		_hold_row[8] = degrees.z
-		_hold_row[9] = _reload_blend if _carry == null else 0.0
-		_hold_row[10] = _sprint if _art != null else 0.0
-		_hold_row[11] = _wall_amount * wall_tilt_per_m
-		_hold_row[12] = _kick + _wall_amount
-	_hold_row[13] = _reload_blend
-	_hold_row[14] = _reload_time
-	_hold_row[15] = _reload_period
-	via.post(self, _hold_row, posed)
-
-
-## The frame's end on either path: the magazine follows the hand, and goes back into the gun once the reload is over.
-func _finish_frame() -> void:
-	_carry_reload_pose()
-	_finish_parts()
-
-
-## The loose parts' share of a frame's end; all of it for a gun the library posed, which has the reload pose already.
-func _finish_parts() -> void:
-	_move_magazine()
-	_carry_round()
-	if _mag != null and _reload_blend <= 0.0 and not _reloading:
-		# Seated again and the reload over: the gun is one mesh once more (its own node put back on its seat).
-		if _mag_own and is_instance_valid(_mag):
-			_mag.transform = _mag_local
-		else:
-			MagCarve.merge_back(_mag)
-		_mag = null
-		_mag_own = false
-
-
-## Follows the support hand while it has the magazine: out of the well at a quarter of the cycle, down to the belt and back up with the fresh one, seated at three quarters.
-## In the hand, not under the gun: dropped straight down from the well, the magazine hung in the air beside the hand meant to hold it.
-## Its middle goes to the support hand's point as the hand leaves the well.
-func _move_magazine() -> void:
-	if _seq_slot >= 0 or _mag == null or not is_instance_valid(_mag):
-		return
-	_mag.transform = _mag_local
-	var f := _reload_at()
-	if f < 0.25 or f >= 0.75 or not _reloading:
-		return
-	var at: Vector3 = AwWeaponPose.sample_keys(RELOAD_SUPPORT_KEYS, f)[0]
-	var mesh := _mag as MeshInstance3D
-	var middle := _mag.global_transform * (mesh.mesh.get_aabb().get_center() if mesh != null and mesh.mesh != null else Vector3.ZERO)
-	var w := smoothstep(0.0, 0.3, clampf(at.y, 0.0, 1.0))
-	_mag.global_position += (_support_world() - middle) * w
-	# Out of the well it hangs long side down in the hand: kept at its seated turn, a gun tipped for the reload held the SMG's
-	# magazine level beside the barrel, and the gun read as double-barrelled (FC judge rm14 smg D3).
-	if mesh == null or mesh.mesh == null or w <= 0.0:
-		return
-	var box := mesh.mesh.get_aabb()
-	var axis := Vector3.UP if box.size.y >= maxf(box.size.x, box.size.z) else (Vector3.RIGHT if box.size.x >= box.size.z else Vector3.BACK)
-	var long := (_mag.global_basis * axis).normalized()
-	var down := Vector3.DOWN if long.dot(Vector3.DOWN) >= 0.0 else Vector3.UP
-	if long.dot(down) > 0.9999:
-		return
-	var turn := Basis(Quaternion.IDENTITY.slerp(Quaternion(long, down), w))
-	var centre := _mag.global_transform * box.get_center()
-	var g := _mag.global_transform
-	_mag.global_transform = Transform3D(turn * g.basis, centre + turn * (g.origin - centre))
-
-
-## A carried gun's reload pose (the person's carry holds the gun): lowered off the shoulder and rolled a little about its own barrel, with no
-## pitch. The hand's own reload turn pitches the muzzle down about the grip, which lifts the rear: a launcher's flared bell went up onto
-## the head (FC judge rm14 launcher D3). Added after the hold on either path, so the native and the script hold stay the same.
-const CARRY_RELOAD_DIP := Vector3(0.0, -0.06, 0.02)
-const CARRY_RELOAD_ROLL := 20.0
-
-
-func _carry_reload_pose() -> void:
-	if _carry == null or _reload_blend <= 0.0 or _holder == null:
-		return
-	var share := smoothstep(0.0, 1.0, _reload_blend)
-	_holder.transform = Transform3D(
-		_holder.transform.basis * Basis(Vector3(0.0, 0.0, 1.0), deg_to_rad(CARRY_RELOAD_ROLL) * share),
-		_holder.transform.origin + (ROUND_RELOAD_DIP if _carries_round() else CARRY_RELOAD_DIP) * share)
+	if _weapon == null:
+		_wake()
+	else:
+		_support_changed()
 
 
 func _clear_models() -> void:

@@ -28,7 +28,6 @@ func run() -> void:
 	var person := Person.new()
 	suite.add_child(person)
 	var held := AwWorldModel.new()
-	held._own_tick = true
 	person.add_child(held)
 	held.equip(suite._dressed(&"marksman"))
 	var legs := MeshInstance3D.new()

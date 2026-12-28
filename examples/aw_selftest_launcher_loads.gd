@@ -146,7 +146,6 @@ func _third_person(id: StringName, gun: Dictionary) -> void:
 	person.carry = Launchers.Carry.new()
 	suite.add_child(person)
 	var held := AwWorldModel.new()
-	held._own_tick = true
 	person.add_child(held)
 	held.equip(suite._dressed(id))
 	held.set_ticking(false)

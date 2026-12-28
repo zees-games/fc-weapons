@@ -46,7 +46,10 @@ const RECOIL_SHARE := 0.35
 		wall_max_pull = v
 		_wake()
 ## Degrees the muzzle drops per metre of pull-back.
-@export_range(0.0, 400.0, 1.0) var wall_tilt_per_m: float = 150.0
+@export_range(0.0, 400.0, 1.0) var wall_tilt_per_m: float = 150.0:
+	set(v):
+		wall_tilt_per_m = v
+		_wake()
 ## Smoothing rate of the response, per second.
 @export_range(0.5, 40.0, 0.5) var wall_rate: float = 12.0:
 	set(v):
@@ -62,7 +65,6 @@ static var _budget_spent := 0
 
 const WALL_ARM := 0.45
 const WALL_MARGIN := 0.04
-const WALL_PROBE_EVERY := 0.05
 
 var _wall_amount: float = 0.0
 var _wall_target: float = 0.0
@@ -105,41 +107,11 @@ var _carry_seen_ok := false
 ## The reload and switch flags last written to [member _carry]; -1 unknown.
 var _told_reloading := -1
 var _told_switching := -1
-## [method _sprint_carry]'s offset and turn for this frame.
-var _sprint_offset := Vector3.ZERO
-var _sprint_turn := Basis.IDENTITY
 var _sprint: float = 0.0
-## Whether [method advance] hands the holder's pose arithmetic (the action keys, the Euler turns, the reload dip, the sprint carry,
-## the wall tilt and the compose) to GameSpice Sim's `GSSimWorldHold` when the library is loaded. Bit for bit the script's answer;
-## off (or without the library) the script does it. Reached through [ClassDB] by name only.
+## Does nothing: GameSpice Sim always poses the held guns. Kept for tools and settings that still set it.
 static var native_hold := true
-## This model's `GSSimWorldHold`, made on first use; [member _hold_tried] stops a second lookup without the library.
-var _hold_native: Object = null
-var _hold_tried := false
-## The action keys changed since the kernel was last given them.
-var _hold_keys_dirty := true
 var _support_sent: bool = false
 var _sprint_was_on: bool = false
-## Whether `GSSimWorldHoldBatch` exists, looked up once: with it and [member native_hold], every gun joins the
-## ticker ([code]aw_world_ticks.gd[/code]), which poses all holders in one native call a frame.
-static var _batch_known := -1
-## This frame's row for the ticker's batch (see [code]GSSimWorldHoldBatch.step[/code] for the layout) and its flags.
-const ROW_SIZE := 16
-const ROW_ACTING := 1
-const ROW_LOOKING := 2
-const ROW_POSE := 4
-const ROW_SUPPORT := 8
-var _hold_row := PackedFloat64Array()
-var _row_flags := 0
-## The batch holding this gun's slot (-1 none), and what the slot was last given: the person, the
-## art (rest, sprint carry) and support point, the action keys.
-var _batch: Object = null
-var _batch_slot := -1
-var _batch_person: Object = null
-var _batch_art: Object = null
-var _batch_support := Vector3.INF
-var _batch_art_set := false
-var _batch_keys_dirty := true
 
 ## The person's gun-arm carry (gs-player-char API 22's `GSHumanoidFigure.carry`, duck-typed), the weapon id its class was last set for, and whether the character is mid-switch.
 ## While there is one it draws the kick, the reload roll and the sprint. Whether a held gun hands them to it (off: the model's own kick and reload dip, the clip's arms):

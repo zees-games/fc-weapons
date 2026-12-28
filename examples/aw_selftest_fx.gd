@@ -612,16 +612,6 @@ func _idle_sleep() -> void:
 	_check("past the window it sleeps again", not charge.is_processing())
 	charge.set_charge(0.5)
 	_check("a draw wakes it", charge.is_processing() and charge.visible)
-
-	var held := AwWorldModel.new()
-	holder.add_child(held)
-	held.visible = false
-	held._process(0.1)
-	held._process(0.25)
-	_check("a hidden held gun banks its time (%.2f)" % held._hidden_for, is_equal_approx(held._hidden_for, 0.25))
-	held.visible = true
-	held._process(0.1)
-	_check("and spends it when it shows", held._hidden_for < 0.0)
 	holder.free()
 	_end()
 

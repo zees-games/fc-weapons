@@ -180,7 +180,6 @@ func _held_sheet(id: StringName, row: Dictionary, picks: Array, out: String) -> 
 	var held := AwWorldModel.new()
 	held.sounds = false
 	held.effects = false
-	held._own_tick = true
 	held.attach_to(fig)
 	held.equip(art)
 	held.set_ticking(false)

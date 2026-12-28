@@ -50,7 +50,6 @@ func _pass(cached: bool) -> Array:
 	var person := Holder.new()
 	suite.add_child(person)
 	var held := AwWorldModel.new()
-	held._own_tick = true
 	person.add_child(held)
 	held.equip(suite._dressed(&"rifle"))
 	held.set_ticking(false)

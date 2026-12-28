@@ -52,7 +52,6 @@ func _play(id: StringName) -> void:
 	fig.build(GSHumanoidLook.stock(1), 1.8)
 	fig.set_hold(GSHumanoidFigure.Hold.GUN)
 	var held := AwWorldModel.new()
-	held._own_tick = true
 	held.attach_to(fig)
 	held.equip(art)
 	held.set_ticking(false)

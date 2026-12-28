@@ -6,7 +6,7 @@ extends "aw_selftest_sight.gd"
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
 const CHECKS := 2204  ## NATIVE_CHECKS: the ones that need a class of gs-sim's.
-const NATIVE_CHECKS: Dictionary[StringName, int] = {&"GSSimWorldSettled": 3, &"GSSimGunWall": 1, &"GSSimGunSpring": 1, &"GSSimWeaponPose": 5,
+const NATIVE_CHECKS: Dictionary[StringName, int] = {&"GSSimGunWall": 1, &"GSSimGunSpring": 1, &"GSSimWeaponPose": 5,
 	&"GSSimReloadSequence": 4, &"GSSimViewHands": 4, &"GSSimWeaponCycle": 16, &"GSSimWeaponShow": 6,
 	&"GSSimViewLights": 2, &"GSSimBarrelSmoke": 8, &"GSSimShotCrowd": 2, &"GSSimWorldAwake": 5}
 const TierChecks := preload("aw_selftest_texture_tiers.gd")
@@ -650,8 +650,9 @@ func _person_carry() -> void:
 	held.on_reloading(true)
 	held.advance(0.4)
 	var dipped := held._holder.position.distance_to(held._rest().origin)
-	_check("a reload is the carry's, with only a modest dip of the model's own (%.3f m, the carry's own %.3f; rm14 launcher D1)" % [dipped, AwWorldModel.CARRY_RELOAD_DIP.length()], carry.reloading
-		and dipped > 0.002 and dipped < AwWorldModel.CARRY_RELOAD_DIP.length() + 0.005)
+	var carried := Vector3(0.0, -0.06, 0.02).length()
+	_check("a reload is the carry's, with only a modest dip of the model's own (%.3f m, the carry's own %.3f; rm14 launcher D1)" % [dipped, carried], carry.reloading
+		and dipped > 0.002 and dipped < carried + 0.005)
 	held.on_reloading(false)
 	held.on_switching(true)
 	held.on_aiming(true)

@@ -19,38 +19,32 @@ func _init(host: Node) -> void:
 
 func run() -> void:
 	suite._begin("a thinned body's deferred gun is built")
-	var was := AwWorldModel.central_tick
 	var budget := AwWorldModel.equip_budget_usec
 	var spares := AwModelSpares.enabled
 	AwModelSpares.clear()
 	AwModelSpares.enabled = false  # a waiting spare would skip the budget
 	AwWorldModel.equip_budget_usec = 1
-	AwWorldModel.central_tick = false
-	await _builds(true, "on its own _process")
-	AwWorldModel.central_tick = true
-	await _builds(false, "on the ticker")
-	AwWorldModel.central_tick = was
+	await _builds()
 	AwWorldModel.equip_budget_usec = budget
 	AwModelSpares.enabled = spares
 	suite._end()
 
 
-func _builds(own: bool, how: String) -> void:
+func _builds() -> void:
 	var person := Person.new()
 	suite.add_child(person)
 	var held := AwWorldModel.new()
-	held._own_tick = own
 	person.add_child(held)
 
 	_defer(held, &"rifle")
 	held.set_ticking(false)
 	await _wait(held)
-	suite._check("%s, stopped with its build waiting, it builds and stops again" % how, _done(held))
+	suite._check("stopped with its build waiting, it builds and stops again", _done(held))
 
 	await _frames(3)
 	_defer(held, &"shotgun")
 	await _wait(held)
-	suite._check("%s, equipped while stopped past the budget, it builds and stops again" % how, _done(held))
+	suite._check("equipped while stopped past the budget, it builds and stops again", _done(held))
 
 	await _frames(3)
 	person.visible = false
@@ -59,38 +53,38 @@ func _builds(own: bool, how: String) -> void:
 	var waited := held._weapon == null and not held.is_ticking()
 	person.visible = true
 	await _wait(held)
-	suite._check("%s, equipped hidden it waits (%s) and builds once shown" % [how, waited], waited and _done(held))
+	suite._check("equipped hidden it waits (%s) and builds once shown" % waited, waited and _done(held))
 
 	await _frames(3)
 	person.remove_child(held)
 	_defer(held, &"shotgun")
 	person.add_child(held)
 	await _wait(held)
-	suite._check("%s, equipped outside the tree, it builds once back in" % how, _done(held))
-	await _late_builds(held, person, how)
+	suite._check("equipped outside the tree, it builds once back in", _done(held))
+	await _late_builds(held, person)
 	person.queue_free()
 	await suite.get_tree().process_frame
 
 
 ## A gun left with nothing while its addon group is on the way, stopped, draws it once the group is mounted.
-func _late_builds(held: AwWorldModel, person: Node3D, how: String) -> void:
+func _late_builds(held: AwWorldModel, person: Node3D) -> void:
 	await _pend(held, true)
 	held.equip(_late_art())
 	held.set_ticking(false)
 	await _mount(held)
-	suite._check("%s, stopped while its group is on the way, it draws once mounted and stops" % how, _done(held))
+	suite._check("stopped while its group is on the way, it draws once mounted and stops", _done(held))
 
 	await _pend(held, false)
 	held.equip(_late_art())
 	await _mount(held)
-	suite._check("%s, equipped while stopped with its group on the way, it draws once mounted" % how, _done(held))
+	suite._check("equipped while stopped with its group on the way, it draws once mounted", _done(held))
 
 	await _pend(held, false)
 	AwWorldModel._budget_frame = Engine.get_process_frames()
 	AwWorldModel._budget_spent = 10
 	held.equip(_late_art())
 	await _mount(held)
-	suite._check("%s, a build put off that found no model draws once mounted" % how, _done(held))
+	suite._check("a build put off that found no model draws once mounted", _done(held))
 
 	await _pend(held, false)
 	person.visible = false
@@ -99,7 +93,7 @@ func _late_builds(held: AwWorldModel, person: Node3D, how: String) -> void:
 	var waited := held._weapon == null
 	person.visible = true
 	await _wait(held)
-	suite._check("%s, mounted while hidden, it draws once shown" % how, waited and _done(held))
+	suite._check("mounted while hidden, it draws once shown", waited and _done(held))
 	AwModelCache._scenes.erase(LATE_PATH)
 
 

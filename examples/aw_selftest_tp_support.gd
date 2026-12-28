@@ -118,7 +118,6 @@ func _measure(id: StringName) -> Vector2:
 	fig.build(GSHumanoidLook.stock(1), 1.8)
 	fig.set_hold(GSHumanoidFigure.Hold.GUN)
 	var held := AwWorldModel.new()
-	held._own_tick = true
 	held.attach_to(fig)
 	held.equip(art)
 	held.set_ticking(false)
@@ -158,7 +157,6 @@ func _measure_loose(id: StringName) -> Vector2:
 	fig.build(GSHumanoidLook.stock(1), 1.8)
 	fig.set_hold(GSHumanoidFigure.Hold.MELEE if melee else GSHumanoidFigure.Hold.NONE)
 	var held := AwWorldModel.new()
-	held._own_tick = true
 	held.attach_to(fig)
 	held.equip(art)
 	held.set_ticking(false)
@@ -187,7 +185,6 @@ func _face_hits(id: StringName, optic: StringName = &"", style: GSHumanoidCarry 
 	if style != null:
 		fig.carry.class_styles[style.id] = style
 	var held := AwWorldModel.new()
-	held._own_tick = true
 	held.attach_to(fig)
 	held.equip(art)
 	held.set_ticking(false)
@@ -221,7 +218,6 @@ func _fitted(id: StringName, mount: StringName, attachment: StringName) -> Array
 	fig.build(GSHumanoidLook.stock(1), 1.8)
 	fig.set_hold(GSHumanoidFigure.Hold.GUN)
 	var held := AwWorldModel.new()
-	held._own_tick = true
 	held.attach_to(fig)
 	held.equip(art)
 	held.set_ticking(false)

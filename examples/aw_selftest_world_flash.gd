@@ -56,7 +56,6 @@ func _model(id: StringName) -> Array:
 	var person := Person.new()
 	suite.add_child(person)
 	var held := AwWorldModel.new()
-	held._own_tick = true
 	held.sounds = false
 	person.add_child(held)
 	held.equip(suite._dressed(id))

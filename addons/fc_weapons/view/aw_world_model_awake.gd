@@ -17,6 +17,8 @@ const ROUND_RELOAD_DIP := Vector3(0.0, -0.015, 0.005)
 var _late_wait := false
 ## Whether [method _tell_parts] last asked for the frame's end.
 var _parts_told := false
+## The loose magazine the native side was given, so it is told once per reload.
+var _mag_told: Node3D = null
 
 
 ## The art [member _round_style] was read from.
@@ -24,27 +26,8 @@ var _round_for: AwWeaponVisual = null
 var _round_style := &""
 
 
-## The switches an awake gun stands on; the ticker asks one gun a frame, so turning any off hands every gun back.
-func _awake_allowed() -> bool:
-	return native_awake and _hand_over_allowed()
-
-
 func _waits_late() -> bool:
 	return _late_wait
-
-
-func _can_awake() -> bool:
-	if _awake_known < 0:
-		_awake_known = int(ClassDB.class_exists(&"GSSimWorldAwake"))
-		_awake_dips = _awake_known == 1 and ClassDB.class_has_method(&"GSSimWorldAwake", &"set_reload_dip")
-	if (_reloading or _reload_blend > 0.0) and not _awake_reloads():
-		return false
-	return _awake_known == 1 and _art != null and not _late_wait and _wall_amount == 0.0 and not _wall_was and _can_hand_over()
-
-
-## Whether the library may run this gun's reload: a launcher's needs its own dip there (its round stays the script's).
-func _awake_reloads() -> bool:
-	return _awake_dips or not _carries_round()
 
 
 ## Whether a launcher's reload is under way, its last blend back to the carry included.
@@ -66,7 +49,7 @@ func _runs_stopped() -> bool:
 func set_ticking(on: bool) -> void:
 	if not on and _awake_by != null and _tick_wanted:
 		_pull_awake()
-		if not (_nothing_moves() and _at_rest()):
+		if not (_nothing_moves() and _wall_target == 0.0 and _carry_wall == 0.0 and _wall_amount == 0.0):
 			_leave_awake()
 	super(on)
 
@@ -91,23 +74,32 @@ func _open_awake(native: Object) -> int:
 	var two := _two_art and _person_grips
 	var slot := int(native.call(&"open", self, _holder, _weapon, person, _carry, two,  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); once as a gun starts to animate
 		_support_local if two else Vector3.ZERO, _support_sent))
+	if _carry == null:
+		native.call(&"set_free_hand", slot, wall_tilt_per_m, _wall_amount, _wall_was)  # perf-lint: allow dynamic_call once as a gun starts to animate
+	if person != null and not person.has_signal(&"sprint_shown_changed"):
+		native.call(&"set_polled", slot)  # perf-lint: allow dynamic_call once as a gun starts to animate
 	_open_arm(native, slot, person, two)
+	_open_bipod(native, slot)
 	var sprint := _sprint_world()
 	native.call(&"set_art", slot, _rest(), sprint[0], sprint[1])  # perf-lint: allow dynamic_call once as a gun starts to animate
-	if _awake_dips and _carries_round():
+	if _carries_round():
 		native.call(&"set_reload_dip", slot, ROUND_RELOAD_DIP)  # perf-lint: allow dynamic_call once as a launcher starts to animate
 	var state := PackedFloat64Array([_action, _action_seconds, float(_action_hides), _kick, float(_reloading), _reload_blend,
 		_reload_time, _reload_period, _inspect, _inspect_shown, float(_inspect_told), float(_inspect_was_on), _sprint,
-		float(_sprint_was_on), float(wall_response), wall_rate, _wall_clock, _wall_target, _carry_wall, _action_release,
+		float(_sprint_was_on), float(wall_response), wall_rate, _wall_clock, _wall_target, _carry_wall if _carry != null else _wall_amount, _action_release,
 		_action_back, _action_back_scale])
 	native.call(&"set_state", slot, state, _key_rows(_action_keys))  # perf-lint: allow dynamic_call once as a gun starts to animate
 	_parts_told = false
+	_mag_told = null
 	return slot
 
 
 ## The state back from the library, in [method _open_awake]'s order. The keys, the reload flag and the wall's settings
 ## are the script's own writes, so they are current here already.
-func _take_state(state: PackedFloat64Array, support_sent: bool) -> void:
+func _take_state(state: PackedFloat64Array, support_sent: bool, left := false) -> void:
+	if left:
+		_awake_by = null
+		_awake_slot = -1
 	if state.is_empty():
 		return
 	_action = state[0]
@@ -122,24 +114,50 @@ func _take_state(state: PackedFloat64Array, support_sent: bool) -> void:
 	_sprint_was_on = state[13] != 0.0
 	_wall_clock = state[16]
 	_wall_target = state[17]
-	_carry_wall = state[18]
+	if _carry != null:
+		_carry_wall = state[18]
+	else:
+		_wall_amount = state[18]
+		_wall_was = _wall_amount > 0.0
+		_carry_wall = 0.0
 	_support_sent = support_sent
 
 
-## The library's wall probe, [param clock] seconds after the last with the carry pulled in by [param pull] metres.
-func _awake_probe(clock: float, pull: float) -> float:
-	_wall_still += clock
-	_carry_wall = pull
-	_wall_target = _probe_wall()
-	return _wall_target
+## The wall is found natively for every gun, so there is nothing for a script to add.
+func _awake_probe(_clock: float, _pull: float) -> float:
+	return 0.0
 
 
 ## Tells the library whether this gun has a magazine out or a round on its way, which the script moves after each pose.
+# native-twin: GSSimWorldAwake.set_parts
 func _tell_parts() -> void:
-	var on := _mag != null or _round_moves()
+	if _mag != null and _mag != _mag_told and _seq_slot < 0:
+		_mag_told = _mag
+		_awake_by.awake.call(&"set_magazine", _awake_slot, _mag, _mag_local)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); once per reload
+	var on := _round_moves()
 	if on != _parts_told:
 		_parts_told = on
 		_awake_by.awake.call(&"set_parts", _awake_slot, on)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); as a reload starts or ends
+
+
+## A two-handed gun whose holder's arm could not be measured yet is asked again now and then.
+# native-twin: GSSimWorldAwake.set_arm
+func _tell_arm(native: Object, slot: int) -> void:
+	var person := _person()
+	if person != null and _arm_reach(person) > 0.0:
+		native.call(&"set_arm", slot, _arm_skeleton, _arm_bones[0], _arm_rest)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); twice a second at most, until it is measured
+
+
+## The reload is over and the magazine is back where it was taken from.
+func _clear_magazine() -> void:
+	if _mag == null:
+		return
+	if _mag_own and is_instance_valid(_mag):
+		_mag.transform = _mag_local
+	else:
+		MagCarve.merge_back(_mag)
+	_mag = null
+	_mag_own = false
 
 
 ## The art's sprint carry at full blend: its own offset and degrees, or its pose's. Needs [member _art].

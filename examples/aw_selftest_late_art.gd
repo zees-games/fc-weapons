@@ -104,11 +104,11 @@ func _run_models() -> void:
 	AwWorldModel.equip_budget_usec = 1
 	AwWorldModel._budget_frame = Engine.get_process_frames()
 	AwWorldModel._budget_spent = 10
-	world._tick(0.0)
+	world.advance(0.0)
 	var kept := world._weapon != null and world._weapon == shown_before and world._deferred
 	AwWorldModel._budget_frame = -1
 	AwWorldModel._budget_spent = 0
-	world._tick(0.0)
+	world.advance(0.0)
 	AwWorldModel.equip_budget_usec = budget
 	var rebuilt := world._weapon != null and world._weapon != shown_before and not world._deferred
 	suite._check("mounted, the view model uses the real model", view._art.model_path == real)

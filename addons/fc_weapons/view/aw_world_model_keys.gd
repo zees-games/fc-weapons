@@ -70,13 +70,6 @@ static func _ask_release(person: Node) -> void:
 		person.call(&"swing", &"slash")  # perf-lint: allow dynamic_call duck-typed person, once per throw
 
 
-## The size the next thrown weapon up is drawn at, [param at] through a throw that [param hides] it: grown in
-## from [member _action_back_scale] after [member _action_back], else full size.
-func _regrown(hides: bool, at: float) -> float:
-	if not hides or _action_back_scale >= 1.0 or at < _action_back or at >= 1.0:
-		return 1.0
-	return lerpf(_action_back_scale, 1.0, smoothstep(_action_back, 1.0, at))
-
 ## Looking the gun over, as a watcher sees it, timed to the first-person inspect's fraction (AwWeaponPose's INSPECT_KEYS):
 ## rolled further than those, since at twenty metres a 30 degree wrist reads as the gun at rest, and kept level at the chest: lifted
 ## 0.09 m with the muzzle 20 degrees up, a rifle crossed its owner's face.
@@ -91,14 +84,8 @@ const INSPECT_KEYS := [
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 
-## Seconds the watcher's inspect takes to let go when it is cut short (a shot, a switch): the first-person
-## inspect's cancel ease.
-const INSPECT_RELEASE_SECONDS := 0.2
-
-## A watcher's reload, in the hand's frame like the swing: the gun dipped and rolled so its well faces the support
-## hand, which goes from the fore-end to the well, down to the belt and back once per cycle (one reload, or one round).
-const RELOAD_DIP := Vector3(0.0, -0.05, 0.03)
-const RELOAD_TURN := Vector3(-18.0, 12.0, 38.0)
+## A watcher's reload, in the hand's frame like the swing: the library dips and rolls the gun so its well faces the
+## support hand, which goes from the fore-end to the well, down to the belt and back once per cycle (one reload, or one round).
 const RELOAD_SUPPORT_KEYS := [
 	[0.0, Vector3(0.0, 0.0, 0.0), Vector3.ZERO],
 	[0.25, Vector3(1.0, 0.0, 0.0), Vector3.ZERO],
