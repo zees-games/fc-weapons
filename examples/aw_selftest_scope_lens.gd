@@ -197,6 +197,9 @@ static func blocked_rays(model: Node3D) -> Array:
 			var a := mesh.global_transform * faces[t]
 			var b := mesh.global_transform * faces[t + 1]
 			var c := mesh.global_transform * faces[t + 2]
+			# A triangle with no area seen down the sight covers nothing, and Geometry2D calls every point inside one.
+			if absf((Vector2(b.x, b.y) - Vector2(a.x, a.y)).cross(Vector2(c.x, c.y) - Vector2(a.x, a.y))) < 1e-12:
+				continue
 			for r in rays.size():
 				if Geometry2D.point_is_inside_triangle(rays[r], Vector2(a.x, a.y), Vector2(b.x, b.y), Vector2(c.x, c.y)):
 					hit[r] = true
