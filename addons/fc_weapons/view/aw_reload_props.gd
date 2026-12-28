@@ -5,10 +5,11 @@ extends Node3D
 
 const ReloadParts := preload("aw_reload_parts.gd")
 const HandReach := preload("aw_hand_reach.gd")
-const ReloadNative := preload("aw_reload_native.gd")
 
 ## Called on every part built, so it draws as the view model does (no shadow, sorted over the world).
 var on_top: Callable
+## The tracks of the sequence these parts are of ([member AwReloadSequence.props]).
+var tracks: Array = []
 var _nodes: Dictionary = {}
 var _own: Node3D = null
 var _own_local := Transform3D.IDENTITY
@@ -37,42 +38,24 @@ func restore_own() -> void:
 		_own.visible = true
 
 
-## Places every track of [param seq] at [param f]; [param to_holder] takes Aim space to this node's, [param size] scales the parts.
+## Places every track of [param seq], a sequence with its own samplers, at [param f]; [param to_holder] takes Aim space to this
+## node's, [param size] scales the parts. The pack's own sequences are stood by [code]GSSimReloadSequence.show[/code].
 func show_at(seq: RefCounted, f: float, to_holder: Transform3D, size: float) -> void:
-	var reload := seq as ReloadNative
-	var own_moving := _show_script(seq, f, to_holder, size) if reload == null or reload.stands_own_parts() \
-			else _show_placed(reload, reload.placed(f, to_holder, size, _own != null, _own_seat))
+	var own_moving := _show_script(seq, f, to_holder, size)
 	if _own != null and not own_moving:
 		# In its well until the hand pulls it, out of sight while the hand fetches the next, in its well again.
 		_own.transform = _own_local
 		_own.visible = not bool(seq.call(&"own_magazine_out", f))
 
 
-## Stands the parts where the native side placed them; true when the gun's own magazine is one of them.
-# native-twin: GSSimReloadSequence.place
-func _show_placed(seq: ReloadNative, placed: Array) -> bool:  # perf-lint: allow untyped_array a Transform3D or null a part
-	var own_moving := false
-	for k in placed.size():
-		var prop: Dictionary = seq.props[k]  # perf-lint: allow untyped_array the prop row a weapon was written with
-		var is_own: bool = _own != null and prop.get("own", false)
-		if placed[k] == null:
-			var gone: Node3D = null if is_own else _nodes.get(k)
-			if gone != null:
-				gone.visible = false
-			continue
-		var at: Transform3D = placed[k]
-		if is_own:
-			own_moving = _move_own(at) or own_moving
-			continue
-		var node := _part(k, prop.part)
-		if node != null:
-			node.transform = at
-			node.visible = at.origin.is_finite()
-	return own_moving
+## The part of track [param index], for the native side the first time it is in sight.
+# hot-script: builds a part once
+func _build(index: int) -> Node3D:
+	return _part(index, tracks[index].part)
 
 
-## [method _show_placed] for a reload that runs in script.
-# native-twin: GSSimReloadSequence.place
+## Stands the parts where the sequence's own script says; true when the gun's own magazine is one of them.
+# hot-script: hook a game's sequence may place its parts itself
 func _show_script(seq: RefCounted, f: float, to_holder: Transform3D, size: float) -> bool:
 	var own_moving := false
 	for e: Dictionary in seq.call(&"props_at", f):  # perf-lint: allow dynamic_call a game may bring its own sequence

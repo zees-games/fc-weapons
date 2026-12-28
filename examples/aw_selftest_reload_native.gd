@@ -80,7 +80,7 @@ func _difference(seq: ReloadSequence) -> float:
 			if not is_finite(value):
 				return INF
 		var shown := _placed_by_script(seq, f, to_holder, own)
-		var placed := seq.placed(f, to_holder, 1.2, true, own)
+		var placed: Array = seq.native_sequence().place(f, to_holder, 1.2, true, own)
 		if placed.size() != shown.size():
 			return INF
 		for k in placed.size():

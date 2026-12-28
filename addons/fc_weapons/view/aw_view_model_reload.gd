@@ -237,6 +237,7 @@ func on_reload_begin(left: int, magazine: int, start_share: float = 0.0, seconds
 	var props := ReloadProps.new()
 	props.name = "ReloadProps"
 	props.on_top = _set_on_top
+	props.tracks = seq.props
 	if own != null:
 		props.use_own(own, _in_holder(own))
 	_holder.add_child(props)

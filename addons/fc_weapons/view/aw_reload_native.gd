@@ -90,12 +90,14 @@ func native_sequence() -> RefCounted:
 	return null if stands_own_parts() else _native
 
 
-## Each part's transform at [param f] in the holder's space, null out of sight, as aw_reload_props.gd stands them;
-## with [param own_moves] the gun's own magazine stands on [param own].
-# native-twin: GSSimReloadSequence.place
-func placed(f: float, to_holder: Transform3D, size: float, own_moves: bool, own: Transform3D) -> Array:  # perf-lint: allow untyped_array a Transform3D or null a part
-	answer(f)
-	return _native.place(f, to_holder, size, own_moves, own) if _native != null else []  # perf-lint: allow dynamic_call the optional library has no script type
+## Draws [param view]'s frame of this reload at [param f] in one native call: the magazine in the gun, the parts in hand and the
+## bolt. False when this script has its own samplers, so the view model must ask them.
+func show_in(view: Node3D, f: float) -> bool:
+	if stands_own_parts():
+		return false
+	if _native != null:
+		_native.show(view, f)  # perf-lint: allow dynamic_call one native call does the whole step
+	return true
 
 
 ## A new composition starts: nothing sent before counts.

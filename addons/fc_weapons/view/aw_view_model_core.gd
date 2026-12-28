@@ -403,6 +403,8 @@ func _carve_at(art: AwWeaponVisual, box: AABB) -> void:
 	if _carved != null:
 		_set_on_top(_carved)
 
+## The reload of a sequence with its own samplers, which only its script can answer; the pack's own go through
+## [method AwReloadNative.show_in].
 func _animate_sequence(f: float) -> void:
 	var out: bool = _seq.own_magazine_out(f)
 	if _magazine != null:
@@ -464,7 +466,8 @@ func drive(look: Vector2, speed: float, on_floor: bool, crouched: bool = false, 
 ## Drops the magazine out and slides a fresh one in, if there is one to animate.
 func _animate_magazine(fraction: float) -> void:
 	if _seq != null:
-		_animate_sequence(clampf(fraction, 0.0, 1.0))
+		if not _seq.show_in(self, clampf(fraction, 0.0, 1.0)):
+			_animate_sequence(clampf(fraction, 0.0, 1.0))
 	elif _magazine != null and _art != null and _magazine_mover != null:
 		var own := _own_magazine() if _art.hide_during_reload != &"" and _weapon != null else null
 		_magazine_mover.call(&"place", self, fraction, _art.magazine_transform(), own)  # perf-lint: allow dynamic_call one native call does the whole step
