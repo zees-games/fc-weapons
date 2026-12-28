@@ -20,18 +20,18 @@ const MAPPED := &"mapped"
 const MAPPED_ROUGH := 0.55
 ## Scales the metal cap of a mapped material: a dark metal texel at the full cap mirrored the world sky, so the pump shotgun's
 ## steel went from silver to navy as the view pitched (FC judge, shotgun D4). Less metal reads from the key light instead.
-const MAPPED_METAL_SCALE := 0.25
+const MAPPED_METAL_SCALE := 0.4
 ## The range a mapped material's own roughness map is stretched into (its 10th to 90th percentile): never under
 ## [constant MAPPED_ROUGH]'s floor of glossiness, so no texel draws chrome, yet worn steel still reads from a matte grip.
-const MAPPED_ROUGH_LOW := 0.5
-const MAPPED_ROUGH_HIGH := 0.92
+const MAPPED_ROUGH_LOW := 0.38
+const MAPPED_ROUGH_HIGH := 0.9
 ## The side the stretched roughness copy is made at: roughness is low frequency, and the copy is a per-byte loop once per texture.
 const MAPPED_ROUGH_SIZE := 1024
 ## The side the percentiles are counted on; the stretch itself is native [Image] work, so the drawn map keeps its detail.
 const MAPPED_SAMPLE_SIZE := 256
 const MAPPED_SAMPLE_TEXELS := MAPPED_SAMPLE_SIZE * MAPPED_SAMPLE_SIZE
 ## A flat grey blended over the stretched copy, squeezing 0..1 into the roughness range: alpha 1 - (HIGH - LOW), LOW / alpha.
-const MAPPED_VEIL := Color(0.8621, 0.8621, 0.8621, 0.58)
+const MAPPED_VEIL := Color(0.7917, 0.7917, 0.7917, 0.52)
 
 
 ## Which kind a material name is, or an empty name when it is not one of these.
@@ -87,7 +87,7 @@ static func apply(
 		MAPPED:
 			# Only capped: the map keeps telling bare steel from the grip, and the painted albedo is not lifted.
 			material.metallic = minf(material.metallic, clampf(metal_amount, 0.0, 1.0) * MAPPED_METAL_SCALE)
-			material.metallic_specular = minf(material.metallic_specular, 0.25)
+			material.metallic_specular = minf(material.metallic_specular, 0.4)
 			# Its own roughness map, stretched into [MAPPED_ROUGH_LOW, MAPPED_ROUGH_HIGH]: dropped for one constant, every
 			# judged gun drew as one even matte slab (FC judge rm14, "flat-shaded prototype"); kept raw it drew mirror chrome.
 			var rough := material.roughness_texture
