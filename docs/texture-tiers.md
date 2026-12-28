@@ -26,10 +26,9 @@ texture, put the new full-size file under `assets/` and run `tools/texture_tiers
 holds above the shipped size: `bicubic(shipped) + gain * (original - upscale(downscale(original)))`. The original is
 matched to the shipped file by content.
 
-The own-work models (rifle, knife, grenades, launchers, rocket round, attachments) have no file above High. Their
-shipped maps were finished after the bake (repaints, grid removal, wear), and a plain `tex_pipeline.sh` rebake at
-twice the size did not line up with them (13 tried), so no detail could be transferred. Lifting them needs the bake and
-every finishing pass redone together, and new shipped maps at every tier.
+The own-work models (rifle, knife, the five grenades, grenade and quad launchers, rocket round, 11 textured
+attachments) are baked at 4096 with every finishing pass redone, so their originals reach Ultra and `--pack` covers
+them. The other 16 attachments have no texture map.
 
 Sources go in one folder per weapon id. Credits and licences are in `CREDITS.md`.
 
