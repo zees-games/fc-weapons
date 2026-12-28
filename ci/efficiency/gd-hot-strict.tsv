@@ -211,7 +211,6 @@ addons/fc_weapons/view/aw_sight_cut.gd::plugs::unported_gdscript	6
 addons/fc_weapons/view/aw_sight_cut.gd::source_of::unported_gdscript	4
 addons/fc_weapons/view/aw_sight_cut.gd::to_space_of::unported_gdscript	7
 addons/fc_weapons/view/aw_sight_cut.gd::warn_whole_surface::unported_gdscript	3
-addons/fc_weapons/view/aw_sight_fit.gd::_dot::unported_gdscript	19
 addons/fc_weapons/view/aw_sight_fit.gd::fade::unported_gdscript	21
 addons/fc_weapons/view/aw_sight_fit.gd::red_of::unported_gdscript	6
 addons/fc_weapons/view/aw_sight_fit.gd::roots::unported_gdscript	14

@@ -103,8 +103,12 @@ func _place_hands() -> void:
 	# perf-lint: allow dynamic_call the optional library has no script type
 	var placed: Array = native.place(flags, _hand_numbers, _hand_points, transform, _animated.transform,  # perf-lint: allow untyped_array one native answer, fifteen mixed values
 		_aim_node.transform, _holder.transform, weapon, turned, carry)
-	if placed.size() != _ANSWER:
-		return
+	if placed.size() == _ANSWER:
+		_take_hands(placed, carry, in_seq)
+
+
+# hot-script: hook tells hands_reached listeners and the arms, which a game may subclass, where the hands were placed
+func _take_hands(placed: Array, carry: Transform3D, in_seq: bool) -> void:  # perf-lint: allow untyped_array one native answer, fifteen mixed values
 	_bolt_fwd = placed[10]
 	_bolt_up = placed[11]
 	_cycle_grip = placed[12]

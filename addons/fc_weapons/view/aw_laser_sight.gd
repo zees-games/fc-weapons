@@ -27,8 +27,8 @@ var _first_person := false
 var _camera: Camera3D = null
 var _beam: MeshInstance3D = null
 var _dot: MeshInstance3D = null
-var _query: PhysicsRayQueryParameters3D = null
-var _space: PhysicsDirectSpaceState3D = null
+## Aims and places the beam and dot (`GSSimLaserSight`); null without the library, and then no beam is shown.
+var _drawn: RefCounted = GSNativeHooks.make(&"GSSimLaserSight", "a laser sight shows no beam")
 ## Where the last update put the dot, and whether the ray hit something (read by the self-test and capture tools).
 var hit := false
 var hit_point := Vector3.ZERO
@@ -52,7 +52,6 @@ static func make(at: Vector3) -> Node3D:
 
 
 func _enter_tree() -> void:
-	_space = null
 	var up := get_parent()
 	_first_person = false
 	_camera = null
@@ -71,70 +70,16 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if _beam == null:
-		return
-	if not is_visible_in_tree():
-		# Placed again before it next shows: a body shown after this frame's update drew the beam where it last was.
-		_beam.visible = false
-		_dot.visible = false
-		return
-	if _space == null:
-		_space = get_world_3d().direct_space_state  # perf-lint: allow singleton_lookup once per entering the tree
-	var from := global_position
-	var forward := -global_basis.z.normalized()
-	# One ray: from the eye along the aim when the gun points that way, else from the emitter along the barrel.
-	var origin := from
-	var aim := forward
-	if _camera != null:
-		var look := -_camera.global_basis.z.normalized()
-		if forward.dot(look) > converge_cos:
-			origin = _camera.global_position
-			aim = look
-	_query.from = origin
-	_query.to = origin + aim * reach
-	var found := _space.intersect_ray(_query)
-	var target := _query.to
-	var normal := Vector3.ZERO
-	var landed := not found.is_empty()
-	if landed:
-		target = found.position  # perf-lint: allow dynamic_call Dictionary reads of the ray's result, once a frame
-		normal = found.normal  # perf-lint: allow dynamic_call Dictionary reads of the ray's result, once a frame
-	place(from, from.direction_to(target), from.distance_to(target), normal, landed)
-	# A wall nearer the eye than the emitter: the dot is right, a beam back toward the eye is not.
-	if (target - from).dot(aim) <= 0.0:
-		_beam.visible = false
+	if _beam != null and _drawn != null:
+		_drawn.call(&"step", self, _camera, _first_person)  # perf-lint: allow dynamic_call optional native class, one call per laser a frame
 
 
 ## Draws the beam from [param from] along [param forward] for [param distance] metres and, on a hit, the dot there facing [param normal].
 ## Does nothing before [method build].
+# native-twin: GSSimLaserSight.place
 func place(from: Vector3, forward: Vector3, distance: float, normal: Vector3, landed: bool) -> void:
-	if _beam == null:
-		return
-	hit = landed
-	hit_point = from + forward * distance
-	var shown := minf(distance, first_person_beam) if _first_person else distance
-	var side := forward.cross(Vector3.UP)
-	if side.length_squared() < 0.0001:
-		side = forward.cross(Vector3.RIGHT)
-	side = side.normalized()
-	var up := side.cross(forward).normalized()
-	_beam.global_transform = Transform3D(Basis(side * beam_radius, up * beam_radius, -forward * shown), from)
-	_beam.visible = true
-	_dot.visible = landed
-	if landed:
-		var size := maxf(dot_min, distance * dot_per_metre)
-		# Flat on the surface and off it by a little: a spot facing the eye sank half into a wall seen at a slant.
-		_dot.global_transform = Transform3D(_facing(normal) * Basis.from_scale(Vector3.ONE * size), hit_point + normal * 0.01)
-
-
-## A basis whose +Z (the quad's face) is [param normal].
-static func _facing(normal: Vector3) -> Basis:
-	var z := normal.normalized() if normal.length_squared() > 0.0001 else Vector3.BACK
-	var x := Vector3.UP.cross(z)
-	if x.length_squared() < 0.0001:
-		x = Vector3.RIGHT.cross(z)
-	x = x.normalized()
-	return Basis(x, z.cross(x), z)
+	if _beam != null and _drawn != null:
+		_drawn.call(&"place", self, _first_person, from, forward, distance, normal, landed)  # perf-lint: allow dynamic_call optional native class, used by tests and tools
 
 
 ## Makes the beam, the dot and the ray query; once (later calls do nothing).
@@ -153,10 +98,12 @@ func build() -> void:
 	_dot.material_override = _dot_material
 	_hang(_beam, layers)
 	_hang(_dot, world_layers if _first_person else layers)
-	_query = PhysicsRayQueryParameters3D.new()
-	_query.collision_mask = mask
-	_query.collide_with_areas = false
-	_query.hit_from_inside = false
+	var query := PhysicsRayQueryParameters3D.new()
+	query.collision_mask = mask
+	query.collide_with_areas = false
+	query.hit_from_inside = false
+	if _drawn != null:
+		_drawn.call(&"hold", _beam, _dot, query)  # perf-lint: allow dynamic_call optional native class, once per laser
 
 
 func _hang(node: MeshInstance3D, layers: int) -> void:
