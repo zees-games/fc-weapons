@@ -19,22 +19,27 @@ var _shell_pool: Array[MeshInstance3D] = []
 var _native_shells: RefCounted = ClassDB.instantiate(&"GSSimShells") if ClassDB.class_exists(&"GSSimShells") else null
 
 
-## Cases still in a moving gun ([method AwShotFx.play_eject]'s `follow`): {shell, follow, vel (in the port's own frame), wait}.
+## Cases still in a moving gun ([method AwShotFx.play_eject]'s `follow`): {shell, follow, vel (in the port's own frame), due (on [member _waited])}.
 var _waiting: Array[Dictionary] = []
+## Seconds since the first of [member _waiting] was held, and when the next of them is due.
+var _waited := 0.0
+var _next_due := INF
 
 
 ## Holds [param shell], thrown from a port turned [param port], until its delay is up.
 func _wait_shell(shell: Dictionary, follow: Callable, port: Basis) -> void:
-	_waiting.append({"shell": shell, "follow": follow, "vel": port.inverse() * (shell["vel"] as Vector3), "wait": shell["delay"]})
+	if _waiting.is_empty():
+		_waited = 0.0
+		_next_due = INF
+	var due := _waited + float(shell["delay"])
+	_next_due = minf(_next_due, due)
+	_waiting.append({"shell": shell, "follow": follow, "vel": port.inverse() * (shell["vel"] as Vector3), "due": due})
 
 
-## Counts the delays down and, when a case is due, asks for [method _launch_waiting] behind the skeleton's update.
+## Moves the clock of the held cases on and, when a case is due, asks for [method _launch_waiting] behind the skeleton's update.
 func _tick_waiting(delta: float) -> void:
-	var due := false
-	for held: Dictionary in _waiting:
-		held["wait"] = float(held["wait"]) - delta
-		due = due or float(held["wait"]) <= 0.0
-	if due:
+	_waited += delta
+	if _waited >= _next_due:
 		_queue_reseat()
 
 
@@ -43,9 +48,13 @@ func _tick_waiting(delta: float) -> void:
 ## True when one left.
 func _launch_waiting() -> bool:
 	var launched := false
+	if _waited < _next_due:
+		return false
+	_next_due = INF
 	var write := 0
 	for held: Dictionary in _waiting:
-		if float(held["wait"]) > 0.0:
+		if float(held["due"]) > _waited:
+			_next_due = minf(_next_due, float(held["due"]))
 			_waiting[write] = held
 			write += 1
 			continue
