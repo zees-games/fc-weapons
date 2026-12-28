@@ -2,14 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://c650jml0akybo"
+path.s3tc="res://.godot/imported/lpvo_1_10_MAIN_body_metallicRoughness.jpg-20ed4b153d592507610ce82488cb23ae.s3tc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/attachments/lpvo_1_10_MAIN_body_metallicRoughness.jpg"
+dest_files=["res://.godot/imported/lpvo_1_10_MAIN_body_metallicRoughness.jpg-20ed4b153d592507610ce82488cb23ae.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

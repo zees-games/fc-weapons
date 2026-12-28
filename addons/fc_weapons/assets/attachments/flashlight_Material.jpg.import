@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bqhaaer84u63u"
-path="res://.godot/imported/flashlight_Material.jpg-ed9658336fd3d2b0b72e6c05db458d15.ctex"
+path.s3tc="res://.godot/imported/flashlight_Material.jpg-ed9658336fd3d2b0b72e6c05db458d15.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7493ba262b9720e56c96c70b7f019a01"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/attachments/flashlight_Material.jpg"
-dest_files=["res://.godot/imported/flashlight_Material.jpg-ed9658336fd3d2b0b72e6c05db458d15.ctex"]
+dest_files=["res://.godot/imported/flashlight_Material.jpg-ed9658336fd3d2b0b72e6c05db458d15.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

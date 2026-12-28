@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cqy08volq0i3v"
-path="res://.godot/imported/vityaz_pp19a_metallicRoughness.jpg-ffbc209b712dc7fa316916733e380a7a.ctex"
+path.s3tc="res://.godot/imported/vityaz_pp19a_metallicRoughness.jpg-ffbc209b712dc7fa316916733e380a7a.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d54a68e075fb621f39885d9ed698d83f"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/vityaz_pp19a_metallicRoughness.jpg"
-dest_files=["res://.godot/imported/vityaz_pp19a_metallicRoughness.jpg-ffbc209b712dc7fa316916733e380a7a.ctex"]
+dest_files=["res://.godot/imported/vityaz_pp19a_metallicRoughness.jpg-ffbc209b712dc7fa316916733e380a7a.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

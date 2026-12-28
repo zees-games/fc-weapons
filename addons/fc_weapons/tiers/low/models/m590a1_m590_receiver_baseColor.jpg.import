@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c3jf8aix2d7y7"
-path="res://.godot/imported/m590a1_m590_receiver_baseColor.jpg-3f77501a176ae52f41208f25888995c6.ctex"
+path.s3tc="res://.godot/imported/m590a1_m590_receiver_baseColor.jpg-3f77501a176ae52f41208f25888995c6.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/m590a1_m590_receiver_baseColor.jpg"
-dest_files=["res://.godot/imported/m590a1_m590_receiver_baseColor.jpg-3f77501a176ae52f41208f25888995c6.ctex"]
+dest_files=["res://.godot/imported/m590a1_m590_receiver_baseColor.jpg-3f77501a176ae52f41208f25888995c6.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

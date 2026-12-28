@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://capat76kn847m"
-path="res://.godot/imported/javelin_missile_1.jpg-a8d2444f90dfb7be64bd2bd140d712dc.ctex"
+path.s3tc="res://.godot/imported/javelin_missile_1.jpg-a8d2444f90dfb7be64bd2bd140d712dc.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "01203aa2a6fca53bfaa03d960f1b1cf7"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/javelin_missile_1.jpg"
-dest_files=["res://.godot/imported/javelin_missile_1.jpg-a8d2444f90dfb7be64bd2bd140d712dc.ctex"]
+dest_files=["res://.godot/imported/javelin_missile_1.jpg-a8d2444f90dfb7be64bd2bd140d712dc.s3tc.ctex"]
 
 [params]
 

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4w2mut3igubf"
-path="res://.godot/imported/ksg_ksg_albedo.jpg-e76f7c2296203cec6a9fd1825ea3e757.ctex"
+path.s3tc="res://.godot/imported/ksg_ksg_albedo.jpg-e76f7c2296203cec6a9fd1825ea3e757.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f1f785d7a1ebde18eaf7e59f588f2ae8"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/ksg_ksg_albedo.jpg"
-dest_files=["res://.godot/imported/ksg_ksg_albedo.jpg-e76f7c2296203cec6a9fd1825ea3e757.ctex"]
+dest_files=["res://.godot/imported/ksg_ksg_albedo.jpg-e76f7c2296203cec6a9fd1825ea3e757.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

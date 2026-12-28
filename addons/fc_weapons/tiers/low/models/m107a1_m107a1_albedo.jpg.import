@@ -2,14 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://cvwpt20kh6m86"
+path.s3tc="res://.godot/imported/m107a1_m107a1_albedo.jpg-264e85447494806a84647cb892e4d760.s3tc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/m107a1_m107a1_albedo.jpg"
+dest_files=["res://.godot/imported/m107a1_m107a1_albedo.jpg-264e85447494806a84647cb892e4d760.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

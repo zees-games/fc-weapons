@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c3lsm44trnckg"
-path="res://.godot/imported/stinger_STG_T_baseColor.jpg-7f11ea5cd471e467cd9e87e454136279.ctex"
+path.s3tc="res://.godot/imported/stinger_STG_T_baseColor.jpg-7f11ea5cd471e467cd9e87e454136279.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/stinger_STG_T_baseColor.jpg"
-dest_files=["res://.godot/imported/stinger_STG_T_baseColor.jpg-7f11ea5cd471e467cd9e87e454136279.ctex"]
+dest_files=["res://.godot/imported/stinger_STG_T_baseColor.jpg-7f11ea5cd471e467cd9e87e454136279.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

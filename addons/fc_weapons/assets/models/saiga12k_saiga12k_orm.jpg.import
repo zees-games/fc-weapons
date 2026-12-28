@@ -3,22 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cku5kwed20ypf"
-path="res://.godot/imported/saiga12k_saiga12k_orm.jpg-8abb5aeea2646addff73f4f2a726683d.ctex"
+path.s3tc="res://.godot/imported/saiga12k_saiga12k_orm.jpg-8abb5aeea2646addff73f4f2a726683d.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "569b630bf003ae277155753bb5e6c57a"
+"md5": "26d75232397cc8e1c2405d7c2cddc77c"
 }
 
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/saiga12k_saiga12k_orm.jpg"
-dest_files=["res://.godot/imported/saiga12k_saiga12k_orm.jpg-8abb5aeea2646addff73f4f2a726683d.ctex"]
+dest_files=["res://.godot/imported/saiga12k_saiga12k_orm.jpg-8abb5aeea2646addff73f4f2a726683d.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

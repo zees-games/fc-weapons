@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://l76teqt3v8od"
-path="res://.godot/imported/mgl_m32_Scene_-_Root_metallicRoughness.jpg-87f23624fe2ec71dabc2319443b7e2c2.ctex"
+path.s3tc="res://.godot/imported/mgl_m32_Scene_-_Root_metallicRoughness.jpg-87f23624fe2ec71dabc2319443b7e2c2.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "fa523b5c0de2c6b5871580662c757ace"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/mgl_m32_Scene_-_Root_metallicRoughness.jpg"
-dest_files=["res://.godot/imported/mgl_m32_Scene_-_Root_metallicRoughness.jpg-87f23624fe2ec71dabc2319443b7e2c2.ctex"]
+dest_files=["res://.godot/imported/mgl_m32_Scene_-_Root_metallicRoughness.jpg-87f23624fe2ec71dabc2319443b7e2c2.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

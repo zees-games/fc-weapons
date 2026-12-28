@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bj66eya0l5y88"
-path="res://.godot/imported/desert_eagle_Magazine_baseColor.jpg-a04fb224784b0d7284271b51fc47664b.ctex"
+path.s3tc="res://.godot/imported/desert_eagle_Magazine_baseColor.jpg-a04fb224784b0d7284271b51fc47664b.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "fab0934930f4f6012658086e483709f1"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/desert_eagle_Magazine_baseColor.jpg"
-dest_files=["res://.godot/imported/desert_eagle_Magazine_baseColor.jpg-a04fb224784b0d7284271b51fc47664b.ctex"]
+dest_files=["res://.godot/imported/desert_eagle_Magazine_baseColor.jpg-a04fb224784b0d7284271b51fc47664b.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

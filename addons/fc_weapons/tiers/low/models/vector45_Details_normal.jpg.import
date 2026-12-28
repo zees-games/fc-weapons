@@ -3,25 +3,26 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bvt5d6e0w0b2n"
-path="res://.godot/imported/vector45_Details_normal.jpg-674975a92c132eb2673bd480c96f3f5e.ctex"
+path.s3tc="res://.godot/imported/vector45_Details_normal.jpg-674975a92c132eb2673bd480c96f3f5e.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/vector45_Details_normal.jpg"
-dest_files=["res://.godot/imported/vector45_Details_normal.jpg-674975a92c132eb2673bd480c96f3f5e.ctex"]
+dest_files=["res://.godot/imported/vector45_Details_normal.jpg-674975a92c132eb2673bd480c96f3f5e.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

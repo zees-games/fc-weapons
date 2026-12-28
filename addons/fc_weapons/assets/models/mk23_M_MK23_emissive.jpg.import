@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bsstxial1oln3"
-path="res://.godot/imported/mk23_M_MK23_emissive.jpg-e13a20800916028627d888d58332d18a.ctex"
+path.s3tc="res://.godot/imported/mk23_M_MK23_emissive.jpg-e13a20800916028627d888d58332d18a.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "95acf91c43f52a8e433df6fd4a08345c"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/mk23_M_MK23_emissive.jpg"
-dest_files=["res://.godot/imported/mk23_M_MK23_emissive.jpg-e13a20800916028627d888d58332d18a.ctex"]
+dest_files=["res://.godot/imported/mk23_M_MK23_emissive.jpg-e13a20800916028627d888d58332d18a.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

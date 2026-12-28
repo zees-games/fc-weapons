@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bnqgbu73dxsgd"
-path="res://.godot/imported/glock18c_glock18c_orm.jpg-04733de5f2738a2628c3bf17ad488ebe.ctex"
+path.s3tc="res://.godot/imported/glock18c_glock18c_orm.jpg-04733de5f2738a2628c3bf17ad488ebe.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/glock18c_glock18c_orm.jpg"
-dest_files=["res://.godot/imported/glock18c_glock18c_orm.jpg-04733de5f2738a2628c3bf17ad488ebe.ctex"]
+dest_files=["res://.godot/imported/glock18c_glock18c_orm.jpg-04733de5f2738a2628c3bf17ad488ebe.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -2,14 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://dgv1rj1w6e4ft"
+path.s3tc="res://.godot/imported/prism_4x_ACOG_metallicRoughness.jpg-e9b9baca00c1c96931609c6130f116e5.s3tc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/attachments/prism_4x_ACOG_metallicRoughness.jpg"
+dest_files=["res://.godot/imported/prism_4x_ACOG_metallicRoughness.jpg-e9b9baca00c1c96931609c6130f116e5.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

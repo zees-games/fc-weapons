@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bejqjt82gosa2"
-path="res://.godot/imported/thermal_Scope_baseColor.jpg-8d4dfea3f26af8a95386752465b9d35f.ctex"
+path.s3tc="res://.godot/imported/thermal_Scope_baseColor.jpg-8d4dfea3f26af8a95386752465b9d35f.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a9c48bba28d0d71c8351ba88dba2694f"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/attachments/thermal_Scope_baseColor.jpg"
-dest_files=["res://.godot/imported/thermal_Scope_baseColor.jpg-8d4dfea3f26af8a95386752465b9d35f.ctex"]
+dest_files=["res://.godot/imported/thermal_Scope_baseColor.jpg-8d4dfea3f26af8a95386752465b9d35f.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://qdhylbkgt6pl"
-path="res://.godot/imported/hk416a5_baseColor.jpg-3ffdbab8eeb4f0bb8d19edd6fcc9e79c.ctex"
+path.s3tc="res://.godot/imported/hk416a5_baseColor.jpg-3ffdbab8eeb4f0bb8d19edd6fcc9e79c.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/hk416a5_baseColor.jpg"
-dest_files=["res://.godot/imported/hk416a5_baseColor.jpg-3ffdbab8eeb4f0bb8d19edd6fcc9e79c.ctex"]
+dest_files=["res://.godot/imported/hk416a5_baseColor.jpg-3ffdbab8eeb4f0bb8d19edd6fcc9e79c.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

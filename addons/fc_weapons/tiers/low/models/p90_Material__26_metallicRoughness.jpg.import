@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://w6b33san6qhk"
-path="res://.godot/imported/p90_Material__26_metallicRoughness.jpg-fe8c076545db23d61336debb0e0e644f.ctex"
+path.s3tc="res://.godot/imported/p90_Material__26_metallicRoughness.jpg-fe8c076545db23d61336debb0e0e644f.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/p90_Material__26_metallicRoughness.jpg"
-dest_files=["res://.godot/imported/p90_Material__26_metallicRoughness.jpg-fe8c076545db23d61336debb0e0e644f.ctex"]
+dest_files=["res://.godot/imported/p90_Material__26_metallicRoughness.jpg-fe8c076545db23d61336debb0e0e644f.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

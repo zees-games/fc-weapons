@@ -3,28 +3,29 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://do0wch60xburs"
-path="res://.godot/imported/m590a1_m590_furniture_normal.jpg-9b6c0bdb1486bdd25123c97e9bffa4bd.ctex"
+path.s3tc="res://.godot/imported/m590a1_m590_furniture_normal.jpg-9b6c0bdb1486bdd25123c97e9bffa4bd.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "968d9cf06abddf8eec89445d1eaa67e6"
+"md5": "f95d8a9c504feb4b02f8a80e83e7ebe3"
 }
 
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/m590a1_m590_furniture_normal.jpg"
-dest_files=["res://.godot/imported/m590a1_m590_furniture_normal.jpg-9b6c0bdb1486bdd25123c97e9bffa4bd.ctex"]
+dest_files=["res://.godot/imported/m590a1_m590_furniture_normal.jpg-9b6c0bdb1486bdd25123c97e9bffa4bd.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

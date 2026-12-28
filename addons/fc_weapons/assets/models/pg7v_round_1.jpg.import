@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bu3pjbmk5njx2"
-path="res://.godot/imported/pg7v_round_1.jpg-43342b3394bddb1a32863e4a2838d342.ctex"
+path.s3tc="res://.godot/imported/pg7v_round_1.jpg-43342b3394bddb1a32863e4a2838d342.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f6433455710362d2461d2b1ac622ae52"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/pg7v_round_1.jpg"
-dest_files=["res://.godot/imported/pg7v_round_1.jpg-43342b3394bddb1a32863e4a2838d342.ctex"]
+dest_files=["res://.godot/imported/pg7v_round_1.jpg-43342b3394bddb1a32863e4a2838d342.s3tc.ctex"]
 
 [params]
 

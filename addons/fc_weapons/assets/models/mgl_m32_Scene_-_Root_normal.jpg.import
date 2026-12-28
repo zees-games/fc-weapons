@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dmjhipaq7rpca"
-path="res://.godot/imported/mgl_m32_Scene_-_Root_normal.jpg-8e89d872b9d80040672fc3985688f038.ctex"
+path.s3tc="res://.godot/imported/mgl_m32_Scene_-_Root_normal.jpg-8e89d872b9d80040672fc3985688f038.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "2adf1735cc517b30900e767c5c11d522"
@@ -14,17 +15,17 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/mgl_m32_Scene_-_Root_normal.jpg"
-dest_files=["res://.godot/imported/mgl_m32_Scene_-_Root_normal.jpg-8e89d872b9d80040672fc3985688f038.ctex"]
+dest_files=["res://.godot/imported/mgl_m32_Scene_-_Root_normal.jpg-8e89d872b9d80040672fc3985688f038.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

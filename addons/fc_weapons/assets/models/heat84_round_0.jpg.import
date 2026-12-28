@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cqde1nho2igu6"
-path="res://.godot/imported/heat84_round_0.jpg-7c53f1f780bf9c81513941ef07fa73bf.ctex"
+path.s3tc="res://.godot/imported/heat84_round_0.jpg-7c53f1f780bf9c81513941ef07fa73bf.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "fa578119d6296f2a5fdf010b79b7be16"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/heat84_round_0.jpg"
-dest_files=["res://.godot/imported/heat84_round_0.jpg-7c53f1f780bf9c81513941ef07fa73bf.ctex"]
+dest_files=["res://.godot/imported/heat84_round_0.jpg-7c53f1f780bf9c81513941ef07fa73bf.s3tc.ctex"]
 
 [params]
 

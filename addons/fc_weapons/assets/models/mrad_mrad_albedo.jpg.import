@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ckwepj46t6usq"
-path="res://.godot/imported/mrad_mrad_albedo.jpg-b76f648636db4c6dfc842ae2b32828b5.ctex"
+path.s3tc="res://.godot/imported/mrad_mrad_albedo.jpg-b76f648636db4c6dfc842ae2b32828b5.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "cf580aff1f70c0f2ac31cbd8b7dbce13"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/mrad_mrad_albedo.jpg"
-dest_files=["res://.godot/imported/mrad_mrad_albedo.jpg-b76f648636db4c6dfc842ae2b32828b5.ctex"]
+dest_files=["res://.godot/imported/mrad_mrad_albedo.jpg-b76f648636db4c6dfc842ae2b32828b5.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

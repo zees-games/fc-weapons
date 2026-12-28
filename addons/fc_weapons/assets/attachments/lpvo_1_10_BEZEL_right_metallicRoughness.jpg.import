@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://g0jimim4k4sw"
-path="res://.godot/imported/lpvo_1_10_BEZEL_right_metallicRoughness.jpg-887ca70defb90d0a1eb949358245b4c2.ctex"
+path.s3tc="res://.godot/imported/lpvo_1_10_BEZEL_right_metallicRoughness.jpg-887ca70defb90d0a1eb949358245b4c2.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f05b54a58b4b881ff4873b1611a90827"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/attachments/lpvo_1_10_BEZEL_right_metallicRoughness.jpg"
-dest_files=["res://.godot/imported/lpvo_1_10_BEZEL_right_metallicRoughness.jpg-887ca70defb90d0a1eb949358245b4c2.ctex"]
+dest_files=["res://.godot/imported/lpvo_1_10_BEZEL_right_metallicRoughness.jpg-887ca70defb90d0a1eb949358245b4c2.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

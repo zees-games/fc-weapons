@@ -3,25 +3,26 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cccasqvpsxvb0"
-path="res://.godot/imported/vityaz_pp19mag_normal.jpg-593f1012b5a3d60b07f233fd9d06de15.ctex"
+path.s3tc="res://.godot/imported/vityaz_pp19mag_normal.jpg-593f1012b5a3d60b07f233fd9d06de15.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/vityaz_pp19mag_normal.jpg"
-dest_files=["res://.godot/imported/vityaz_pp19mag_normal.jpg-593f1012b5a3d60b07f233fd9d06de15.ctex"]
+dest_files=["res://.godot/imported/vityaz_pp19mag_normal.jpg-593f1012b5a3d60b07f233fd9d06de15.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

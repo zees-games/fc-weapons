@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cvynwitat66a7"
-path="res://.godot/imported/mpx_baseColor.jpg-8d6e6d321b027be25589abbe5410232b.ctex"
+path.s3tc="res://.godot/imported/mpx_baseColor.jpg-8d6e6d321b027be25589abbe5410232b.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/mpx_baseColor.jpg"
-dest_files=["res://.godot/imported/mpx_baseColor.jpg-8d6e6d321b027be25589abbe5410232b.ctex"]
+dest_files=["res://.godot/imported/mpx_baseColor.jpg-8d6e6d321b027be25589abbe5410232b.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://kcfndvw1y6vq"
-path="res://.godot/imported/javelin_M_Javelin_metallicRoughness.jpg-165ed031fed321c4663720629fc7db80.ctex"
+path.s3tc="res://.godot/imported/javelin_M_Javelin_metallicRoughness.jpg-165ed031fed321c4663720629fc7db80.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/javelin_M_Javelin_metallicRoughness.jpg"
-dest_files=["res://.godot/imported/javelin_M_Javelin_metallicRoughness.jpg-165ed031fed321c4663720629fc7db80.ctex"]
+dest_files=["res://.godot/imported/javelin_M_Javelin_metallicRoughness.jpg-165ed031fed321c4663720629fc7db80.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

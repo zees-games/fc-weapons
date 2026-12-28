@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cvtgxs6jr2x61"
-path="res://.godot/imported/mp7a2_GREEN_MAT_normal.jpg-95ac9feedd8b698a31f7e15be2ed9aae.ctex"
+path.s3tc="res://.godot/imported/mp7a2_GREEN_MAT_normal.jpg-95ac9feedd8b698a31f7e15be2ed9aae.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "2e9ca72e92f1b3f1d7da7f246134c0f6"
@@ -14,17 +15,17 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/mp7a2_GREEN_MAT_normal.jpg"
-dest_files=["res://.godot/imported/mp7a2_GREEN_MAT_normal.jpg-95ac9feedd8b698a31f7e15be2ed9aae.ctex"]
+dest_files=["res://.godot/imported/mp7a2_GREEN_MAT_normal.jpg-95ac9feedd8b698a31f7e15be2ed9aae.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

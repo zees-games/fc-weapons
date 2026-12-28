@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://gq8uu2b4fvch"
-path="res://.godot/imported/sr25_baseColor.jpg-b80bdcd31d0163beca59e61b39de2655.ctex"
+path.s3tc="res://.godot/imported/sr25_baseColor.jpg-b80bdcd31d0163beca59e61b39de2655.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "118d7ed7ececa0bb7d14df252b9f24f9"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/sr25_baseColor.jpg"
-dest_files=["res://.godot/imported/sr25_baseColor.jpg-b80bdcd31d0163beca59e61b39de2655.ctex"]
+dest_files=["res://.godot/imported/sr25_baseColor.jpg-b80bdcd31d0163beca59e61b39de2655.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

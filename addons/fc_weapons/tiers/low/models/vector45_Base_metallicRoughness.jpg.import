@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1x3ascekylai"
-path="res://.godot/imported/vector45_Base_metallicRoughness.jpg-b16c181610c63b9f10f1e03f0969ab26.ctex"
+path.s3tc="res://.godot/imported/vector45_Base_metallicRoughness.jpg-b16c181610c63b9f10f1e03f0969ab26.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/vector45_Base_metallicRoughness.jpg"
-dest_files=["res://.godot/imported/vector45_Base_metallicRoughness.jpg-b16c181610c63b9f10f1e03f0969ab26.ctex"]
+dest_files=["res://.godot/imported/vector45_Base_metallicRoughness.jpg-b16c181610c63b9f10f1e03f0969ab26.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

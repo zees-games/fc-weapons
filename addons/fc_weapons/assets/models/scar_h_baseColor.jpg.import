@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dfd2vpcoagtrp"
-path="res://.godot/imported/scar_h_baseColor.jpg-d171e4330755e24532b0068701174cee.ctex"
+path.s3tc="res://.godot/imported/scar_h_baseColor.jpg-d171e4330755e24532b0068701174cee.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0d166b453e5cdcc3d829dfb6e1fd762d"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/scar_h_baseColor.jpg"
-dest_files=["res://.godot/imported/scar_h_baseColor.jpg-d171e4330755e24532b0068701174cee.ctex"]
+dest_files=["res://.godot/imported/scar_h_baseColor.jpg-d171e4330755e24532b0068701174cee.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

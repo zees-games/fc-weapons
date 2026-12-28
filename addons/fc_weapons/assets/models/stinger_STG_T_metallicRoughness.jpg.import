@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c723ux8ioi6y3"
-path="res://.godot/imported/stinger_STG_T_metallicRoughness.jpg-85514d43b4992a5c54c97df8424b3319.ctex"
+path.s3tc="res://.godot/imported/stinger_STG_T_metallicRoughness.jpg-85514d43b4992a5c54c97df8424b3319.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "ac143932cbf3716f0d9a86d118d3a15d"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/stinger_STG_T_metallicRoughness.jpg"
-dest_files=["res://.godot/imported/stinger_STG_T_metallicRoughness.jpg-85514d43b4992a5c54c97df8424b3319.ctex"]
+dest_files=["res://.godot/imported/stinger_STG_T_metallicRoughness.jpg-85514d43b4992a5c54c97df8424b3319.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

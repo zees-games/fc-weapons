@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bow3cay5pjigl"
-path="res://.godot/imported/dvl10_dvl10_normal.jpg-364c6db01e25349a4b5d9678e7e3a1ab.ctex"
+path.s3tc="res://.godot/imported/dvl10_dvl10_normal.jpg-364c6db01e25349a4b5d9678e7e3a1ab.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "9a88ff1ae9ce30ed9421e75b7b5b26e4"
@@ -14,17 +15,17 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/dvl10_dvl10_normal.jpg"
-dest_files=["res://.godot/imported/dvl10_dvl10_normal.jpg-364c6db01e25349a4b5d9678e7e3a1ab.ctex"]
+dest_files=["res://.godot/imported/dvl10_dvl10_normal.jpg-364c6db01e25349a4b5d9678e7e3a1ab.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

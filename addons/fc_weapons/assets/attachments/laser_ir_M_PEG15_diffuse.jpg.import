@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ckhynsydbm51a"
-path="res://.godot/imported/laser_ir_M_PEG15_diffuse.jpg-1391e49e95ede6454b471cea740bb2e0.ctex"
+path.s3tc="res://.godot/imported/laser_ir_M_PEG15_diffuse.jpg-1391e49e95ede6454b471cea740bb2e0.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0348f288514a6982ad1147d09ebca2f3"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/attachments/laser_ir_M_PEG15_diffuse.jpg"
-dest_files=["res://.godot/imported/laser_ir_M_PEG15_diffuse.jpg-1391e49e95ede6454b471cea740bb2e0.ctex"]
+dest_files=["res://.godot/imported/laser_ir_M_PEG15_diffuse.jpg-1391e49e95ede6454b471cea740bb2e0.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

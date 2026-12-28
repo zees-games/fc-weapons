@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://csom82hb50iom"
-path="res://.godot/imported/javelin_M_Javelin_baseColor.jpg-36e7979cd4bb338956b1791d42ce33aa.ctex"
+path.s3tc="res://.godot/imported/javelin_M_Javelin_baseColor.jpg-36e7979cd4bb338956b1791d42ce33aa.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "64e13f655b899b325df4a3c66800920a"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/javelin_M_Javelin_baseColor.jpg"
-dest_files=["res://.godot/imported/javelin_M_Javelin_baseColor.jpg-36e7979cd4bb338956b1791d42ce33aa.ctex"]
+dest_files=["res://.godot/imported/javelin_M_Javelin_baseColor.jpg-36e7979cd4bb338956b1791d42ce33aa.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
