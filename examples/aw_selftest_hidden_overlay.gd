@@ -215,13 +215,13 @@ func _first_frame() -> void:
 	port.update(true, camera)
 	suite._check("a second update before that frame is drawn keeps it so", _mode(port) == SubViewport.UPDATE_ALWAYS)
 	# A headless run draws no frames, so the count of drawn frames is moved by hand.
-	port._fresh_from -= 1
+	port._drawn.fresh_from -= 1
 	port.update(true, camera)
 	suite._check("once drawn, the port stops with the viewport that shows it", _mode(port) == SubViewport.UPDATE_WHEN_VISIBLE)
 	port.update(false, null)
 	port.update(true, camera)
 	suite._check("live again, its first frame is drawn too", _mode(port) == SubViewport.UPDATE_ALWAYS)
-	port._fresh_from -= 1
+	port._drawn.fresh_from -= 1
 	port.update(true, camera)
 	host.size = Vector2i(400, 250)
 	port.update(true, camera)

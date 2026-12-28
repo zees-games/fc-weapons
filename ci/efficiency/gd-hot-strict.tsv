@@ -240,8 +240,6 @@ addons/fc_weapons/view/aw_view_model_state.gd::lifted_stroke::unported_gdscript	
 addons/fc_weapons/view/aw_view_model_state.gd::pump_back::unported_gdscript	7
 addons/fc_weapons/view/aw_view_model_state.gd::slide_back::unported_gdscript	5
 addons/fc_weapons/view/aw_view_model_wall.gd::_drawn_gun_world_share::unported_gdscript	15
-addons/fc_weapons/view/aw_view_overlay.gd::_follow_sharpness::unported_gdscript	8
-addons/fc_weapons/view/aw_view_overlay.gd::_go_live::unported_gdscript	4
 addons/fc_weapons/view/aw_view_stow.gd::weight::unported_gdscript	3
 addons/fc_weapons/view/aw_wall_slam.gd::packed::unported_gdscript	18
 addons/fc_weapons/view/aw_wall_slam.gd::prober::unported_gdscript	5

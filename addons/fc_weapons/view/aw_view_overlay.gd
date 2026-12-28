@@ -10,14 +10,8 @@ var _rect: TextureRect
 var _viewport: SubViewport
 var _camera: Camera3D
 var _layer_mask: int = 0
-var _idle_since_ms: int = -1
-var _env_source: Environment = null
-var _env_copy: Environment = null
-var _was_live := false
-## [method Engine.get_frames_drawn] when the port last went live or was resized, and its size then: until a frame is drawn after that, the
-## target holds no picture of now.
-var _fresh_from: int = -1
-var _fresh_size := Vector2i.ZERO
+## Follows the screen's camera; without the library there is no pass.
+var _drawn: RefCounted = GSNativeHooks.make(&"GSSimViewOverlay", "a wall can cut the first-person gun")
 
 ## Multiplies the port's size (0.25 to 1): a host that draws the view model into a picture smaller than the window (or accepts a softer
 ## gun for the memory) sets it. 1 is the window's 3D picture.
@@ -41,8 +35,9 @@ static var size_to_picture: bool = true
 
 static var _full: Array[AwViewOverlay] = []
 
-## A SubViewport is never smaller than this (a 1x1 request becomes 2x2): at or under it a port holds no real target.
-const _MIN_SIDE := 2
+## Answers of [code]GSSimViewOverlay.update[/code] that need a word from here.
+const _WANTS_ROOM := 2
+const _GAVE_BACK := 3
 
 ## Ports holding a full-size render target now.
 static func full_port_count() -> int:
@@ -52,7 +47,7 @@ static func full_port_count() -> int:
 ## no linear-to-sRGB step, so arms come out flat white and the gun black. It would also run nearly all the time: a narrow
 ## hands_fov with full hands_depth_comp draws the gun past where the floor meets the bottom of the screen.
 static func supported() -> bool:
-	return not OS.has_feature("web")
+	return not OS.has_feature("web") and ClassDB.class_exists(&"GSSimViewOverlay")
 
 ## Builds the nodes under [param host], showing render layer [param layer] (1 to 20).
 func setup(host: Node, layer: int) -> void:
@@ -82,113 +77,36 @@ func setup(host: Node, layer: int) -> void:
 	_canvas.add_child(_rect)
 	_canvas.add_child(_viewport)
 	host.add_child(_canvas)
+	if _drawn != null:
+		_drawn.limited = true
+		_drawn.hold(_canvas, _viewport, _camera)
 
 ## True while the second pass is drawn.
 func is_active() -> bool:
 	return _canvas != null and _canvas.visible
 
-## Turns the pass on or off and, while on, copies [param source]'s view into it.
+## Turns the pass on or off and, while on, copies [param source]'s view into it. Only the camera the screen is drawn from gets one.
+# native-twin: GSSimViewOverlay.update
 func update(active: bool, source: Camera3D) -> void:
-	if _canvas == null:
+	if _drawn == null:
 		return
-	# Only from the camera on screen: from any other it draws the view layer (the shown gun) small, somewhere in the world.
-	if not active or source == null or not source.is_inside_tree() or not source.current:
-		_canvas.visible = false
-		_was_live = false
-		_set_mode(SubViewport.UPDATE_DISABLED)
-		_release_when_idle()
-		return
-	_idle_since_ms = -1
-	var vp := source.get_viewport()
-	var size := _picture_size(vp)
-	if size.x > 0 and size.y > 0 and _viewport.size != size:
-		if not _take_full_slot(size):
-			_canvas.visible = false
-			_set_mode(SubViewport.UPDATE_DISABLED)
-			return
-		_viewport.size = size
-	_follow_sharpness(vp)
-	_camera.projection = source.projection
-	_camera.fov = source.fov
-	_camera.size = source.size
-	_camera.near = source.near
-	_camera.far = source.far
-	_camera.keep_aspect = source.keep_aspect
-	_camera.h_offset = source.h_offset
-	_camera.v_offset = source.v_offset
-	if not _was_live:
-		_env_source = null
-	_camera.environment = _environment_for(source.environment)
-	_was_live = true
-	_camera.attributes = source.attributes
-	_camera.global_transform = source.global_transform
-	_camera.current = true
-	_canvas.visible = true
-	_go_live()
-
-## WHEN_VISIBLE also stops with the viewport this canvas draws into, but it leaves a port no canvas has used yet undrawn for its first live
-## frame, which then shows whatever that memory held (measured: another gun over this one). So that frame is ALWAYS.
-# hot-script: two engine getters and a compare a frame, nothing to compute natively
-func _go_live() -> void:
-	if _viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED or _viewport.size != _fresh_size:
-		_fresh_from = Engine.get_frames_drawn()
-		_fresh_size = _viewport.size
-	_set_mode(SubViewport.UPDATE_ALWAYS if Engine.get_frames_drawn() == _fresh_from else SubViewport.UPDATE_WHEN_VISIBLE)
-
-## Samples the gun's textures as [param vp] does, or a gun that touches a wall turns sharper or softer. A viewport with a 3D scale under 1
-## biases its mips by log2 of it; this port is that small itself, so it is told.
-# hot-script: engine getters copied to engine setters, nothing to compute natively
-func _follow_sharpness(vp: Viewport) -> void:
-	_viewport.msaa_3d = vp.msaa_3d
-	var bias := vp.texture_mipmap_bias
-	if size_to_picture and vp.scaling_3d_scale < 1.0:
-		bias += log(clampf(vp.scaling_3d_scale, 0.25, 1.0)) / log(2.0)
-	if not is_equal_approx(_viewport.texture_mipmap_bias, bias):
-		_viewport.texture_mipmap_bias = bias
-	if _viewport.anisotropic_filtering_level != vp.anisotropic_filtering_level:
-		_viewport.anisotropic_filtering_level = vp.anisotropic_filtering_level
-
-## Sets the port's update mode only when it changes (the setter calls the rendering server every time).
-func _set_mode(mode: SubViewport.UpdateMode) -> void:
-	if _viewport.render_target_update_mode != mode:
-		_viewport.render_target_update_mode = mode
-
-## Shrinks an idle full-size port to 1x1 once it has been off for [member release_idle_sec]; [method update] sizes it again on the
-## next frame it is live. Time-gated so a gun that touches a wall now and then does not reallocate its target each time.
-func _release_when_idle() -> void:
-	if release_idle_sec <= 0.0 or _viewport.size.x <= _MIN_SIDE:
-		return
-	var now := Time.get_ticks_msec()
-	if _idle_since_ms < 0:
-		_idle_since_ms = now
-	elif now - _idle_since_ms >= int(release_idle_sec * 1000.0):
-		_shrink()
+	var state: int = _drawn.update(active, source, size_scale, size_to_picture, strip_post_fx, release_idle_sec)  # perf-lint: allow dynamic_call optional native class, one call per frame
+	if state == _GAVE_BACK:
+		_full.erase(self)
+	elif state == _WANTS_ROOM and _take_full_slot():
+		_drawn.grant()  # perf-lint: allow dynamic_call optional native class, only when the pass grows
+		_drawn.update(active, source, size_scale, size_to_picture, strip_post_fx, release_idle_sec)  # perf-lint: allow dynamic_call optional native class, only when the pass grows
 
 
 func _shrink() -> void:
-	_viewport.size = Vector2i(1, 1)
-	_idle_since_ms = -1
+	if _drawn != null:
+		_drawn.shrink()  # perf-lint: allow dynamic_call optional native class, when a pass gives its target back
 	_full.erase(self)
-
-
-## The size this port draws at: the 3D picture of [param vp] ([member size_to_picture]) times [member size_scale].
-func _picture_size(vp: Viewport) -> Vector2i:
-	var window := vp.get_visible_rect().size
-	var factor := clampf(size_scale, 0.25, 1.0)
-	if size_to_picture:
-		factor *= clampf(vp.scaling_3d_scale, 0.25, 1.0)
-	if factor < 1.0:
-		window = (window * factor).round()
-	return Vector2i(window)
 
 
 ## Makes room for this port to be full-size: with [member max_full_ports] reached, the longest-idle other port gives its target back.
 ## False when every other full-size port is live.
-func _take_full_slot(size: Vector2i) -> bool:
-	if _viewport.size.x > _MIN_SIDE:
-		return true
-	if size.x <= _MIN_SIDE:
-		return true
+func _take_full_slot() -> bool:
 	if max_full_ports > 0:
 		for i in range(_full.size() - 1, -1, -1):
 			if not is_instance_valid(_full[i]):
@@ -198,29 +116,14 @@ func _take_full_slot(size: Vector2i) -> bool:
 			for other in _full:
 				if other.is_active():
 					continue
-				if oldest == null or other._idle_since_ms < oldest._idle_since_ms:
+				if oldest == null or other._drawn.idle_since < oldest._drawn.idle_since:
 					oldest = other
 			if oldest == null:
 				return false
 			oldest._shrink()
-	_full.append(self)
+	if not _full.has(self):
+		_full.append(self)
 	return true
-
-
-## The environment the gun pass draws with: [param source], or with [member strip_post_fx] a copy of it without glow, SSAO and SSR.
-## The copy is made again when the source is another environment and each time the pass goes live, so a setting changed meanwhile shows.
-func _environment_for(source_env: Environment) -> Environment:
-	if source_env == null or not strip_post_fx or not (source_env.glow_enabled or source_env.ssao_enabled or source_env.ssr_enabled):
-		_env_source = null
-		_env_copy = null
-		return source_env
-	if _env_source != source_env or _env_copy == null:
-		_env_source = source_env
-		_env_copy = source_env.duplicate() as Environment # perf-lint: allow alloc cached per source environment, rebuilt only when the source changes
-		_env_copy.glow_enabled = false
-		_env_copy.ssao_enabled = false
-		_env_copy.ssr_enabled = false
-	return _env_copy
 
 
 func _exit_tree() -> void:
