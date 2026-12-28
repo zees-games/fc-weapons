@@ -56,6 +56,8 @@ const KIND_SPAWN := 3
 const KIND_BEAM := 4
 const KIND_THROW := 5
 
+static var _pull: Object = GSNativeHooks.make(&"GSSimWeaponPull", "a rig's weapon is not sent")
+
 
 ## The fields this adds, on top of [method GSWeaponNetSync.specs].
 static func specs() -> Array[Dictionary]:
@@ -137,23 +139,8 @@ static func estimated_bits() -> int:
 ##
 ## Call it on the authority, once per tick, after the arsenal has simulated.
 static func pull(rig: Object, target: Object) -> void:
-	if rig == null or target == null:
-		return
-
-	var typed := rig as AwWeaponRig
-	var arsenal: Variant = typed.arsenal if typed != null else rig.get(&"arsenal")  # perf-lint: allow dynamic_call duck-typed rig, the typed rig takes the branch before it
-	var fire_seq: int = typed.fire_seq if typed != null else int(rig.get(&"fire_seq"))  # perf-lint: allow dynamic_call duck-typed rig fallback
-	var fire_kind: int = typed.fire_kind if typed != null else int(rig.get(&"fire_kind"))  # perf-lint: allow dynamic_call duck-typed rig fallback
-	var charge: float = typed.charge_shown if typed != null else float(rig.get(&"charge_shown"))  # perf-lint: allow dynamic_call duck-typed rig fallback
-
-	if arsenal is GSWeaponArsenal:
-		GSWeaponNetSync.pull(arsenal, target)
-		target.set(&"net_reloading", (arsenal as GSWeaponArsenal).is_reloading())
-		target.set(&"net_switching", (arsenal as GSWeaponArsenal).is_switching())
-
-	target.set(&"net_fire_seq", fire_seq % FIRE_SEQ_WRAP)
-	target.set(&"net_fire_kind", fire_kind)
-	target.set(&"net_charge", roundi(clampf(charge, 0.0, 1.0) * CHARGE_MAX))
+	if _pull != null:
+		_pull.call(&"rig", rig, target)  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 # --- Receiving --------------------------------------------------------------
