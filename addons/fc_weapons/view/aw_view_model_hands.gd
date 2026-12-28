@@ -223,21 +223,6 @@ func _build_feed_keys(art: AwWeaponVisual) -> Array:
 	keys.append([1.0, _fore_at, Vector3.ZERO])
 	return keys
 
-## A fed round in the hand: where it is this frame in the holder's (model) space, and whether
-## it is drawn; Vector3.INF when it is in the gun or not yet fetched.
-func _fed_round(fraction: float) -> Vector3:
-	var count := maxi(1, _art.load_count)
-	var span := (FEED_END - FEED_START) / float(count)
-	var into := fraction - FEED_START
-	if into < 0.0 or fraction >= FEED_END:
-		return Vector3.INF
-	var local := fmod(into, span) / span
-	if local >= FEED_AT_SEAT:
-		return Vector3.INF
-	var hand := _support_hand() + FEED_CARRY
-	var at := _holder.transform.affine_inverse() * hand
-	return at if at.is_finite() else Vector3.INF
-
 ## Where the muzzle is right now in world space, for a flash, a tracer and a shell; the simulation never reads it.
 func muzzle_transform() -> Transform3D:
 	if _weapon == null:

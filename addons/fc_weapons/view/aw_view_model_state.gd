@@ -33,6 +33,8 @@ var _sight_plugs: Array[MeshInstance3D] = []
 var _aimer: RefCounted = GSNativeHooks.make(&"GSSimViewAim", "the first-person gun stays at the hip")
 ## Keeps the drawn gun out of the world, off the near plane and off the eye. One per view.
 var _puller: RefCounted = GSNativeHooks.make(&"GSSimViewPull", "the first-person gun is not pulled out of walls")
+var _pusher: RefCounted = GSNativeHooks.make(&"GSSimViewPush", "a wall does not push the first-person gun")
+var _magazine_mover: RefCounted = GSNativeHooks.make(&"GSSimViewMagazine", "the magazine stays in the first-person gun in a reload")
 
 ## Weapons put away, built and ready ([code]aw_equip_cache.gd[/code]); [member cache_equips] says whether switching keeps them.
 const EquipCache := preload("aw_equip_cache.gd")

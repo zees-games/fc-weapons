@@ -465,57 +465,9 @@ func drive(look: Vector2, speed: float, on_floor: bool, crouched: bool = false, 
 func _animate_magazine(fraction: float) -> void:
 	if _seq != null:
 		_animate_sequence(clampf(fraction, 0.0, 1.0))
-		return
-	if _magazine == null or _art == null:
-		return
-
-	var f := clampf(fraction, 0.0, 1.0)
-	var rest := _art.magazine_transform()
-
-	# The gun's own magazine node is out of the gun from when the hand pulls it (0.20) to the seat.
-	if _art.hide_during_reload != &"" and _weapon != null:
-		var own := _own_magazine()
-		if own != null:
-			own.visible = not (f >= 0.20 and f < 0.58)
-
-	# Timed to the reload keys (AwWeaponPose.RELOAD_KEYS_*) and `_support_hand`: out while the gun rolls onto its side (0.10-0.28),
-	# in the hand from 0.36, seated with the jolt at 0.58. Visible throughout it reads as the gun shaking; rising from nothing, as a hand reaching for air.
-	var shown := true
-	var at := rest.origin
-	var basis := rest.basis
-
-	if _feeds:
-		# Fetched, carried to where its push starts and pushed home (_build_feed_keys).
-		var fed := _fed_round(f)
-		shown = fed.is_finite()
-		if shown:
-			at = fed
-	elif _art.magazine_loose:
-		# A round fed by hand: in sight only while it is carried in.
-		shown = f >= 0.36 and f < 0.58
-		if shown and _holder != null:
-			# Held up between the fingertips, higher than a magazine: a round inside the fist
-			# is a hand that fetched nothing.
-			var carried := _holder.transform.affine_inverse() * (_support_hand() + Vector3(0.0, 0.065, 0.0))
-			at = carried if carried.is_finite() else rest.origin
-	elif f >= 0.10 and f < 0.28:
-		var drop := (f - 0.10) / 0.18
-		# Falls, faster as it goes, and tips forward off the hand's line.
-		at = rest.origin + Vector3(0.0, -0.40 * drop * drop - 0.04 * drop, 0.02 * drop)
-		basis = rest.basis * Basis(Vector3.RIGHT, deg_to_rad(-35.0 * drop))
-	elif f >= 0.28 and f < 0.36:
-		shown = false
-	elif f >= 0.36 and f < 0.58 and _holder != null:
-		# Where the support hand is, a little above the palm, in the holder's (model) space.
-		var settle := clampf((f - 0.36) / 0.22, 0.0, 1.0)
-		var carry := _art.magazine_carry.lerp(Vector3(0.0, 0.035, 0.0), settle * settle * settle)
-		var hand := _support_hand() + carry
-		var held := _holder.transform.affine_inverse() * hand
-		at = held if held.is_finite() else rest.origin
-		basis = rest.basis * Basis(Vector3.RIGHT, deg_to_rad(-20.0 * (1.0 - settle)))
-
-	_magazine.visible = shown
-	_magazine.transform = Transform3D(basis, at)
+	elif _magazine != null and _art != null and _magazine_mover != null:
+		var own := _own_magazine() if _art.hide_during_reload != &"" and _weapon != null else null
+		_magazine_mover.call(&"place", self, fraction, _art.magazine_transform(), own)  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 func _add_part(path: String, at: Transform3D) -> Node3D:
