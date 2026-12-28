@@ -476,9 +476,12 @@ def _band(r, y0, y1, mat, part='warhead'):
 
 def pg7v_round():
     """RPG-7's PG-7V: an 85 mm double-cone warhead on a 40 mm booster tube, with a probe fuze and unfolded tail knives."""
+    wide = 1.5   # the launcher model's tube is thicker than the real one: at true calibre the warhead read as a small knob
     ms = [('warhead', y_solid([(0.0050, 0.432), (0.0068, 0.428), (0.0068, 0.408), (0.0100, 0.404)], 'steel', 32))]
     ms.append(('warhead', y_solid(_ogive(0.0100, 0.404, 0.0425, 0.322, 0.9) + [(0.0425, 0.308), (0.0200, 0.232), (0.0200, 0.212)], 'od', 48)))
     ms += [_band(0.0425, 0.309, 0.321, 'steel'), _band(0.0200, 0.216, 0.228, 'steel')]
+    for _part, mesh in ms:
+        mesh.v = [(p[0] * wide, p[1], p[2] * wide) for p in mesh.v]
     ms.append(('motor', y_solid([(0.0200, 0.212), (0.0200, 0.050), (0.0150, 0.040), (0.0150, 0.006), (0.0180, 0.000)], 'park', 40)))
     ms += [_band(0.0200, 0.168, 0.176, 'yellow', 'motor'), _band(0.0200, 0.092, 0.098, 'steel', 'motor')]
     for k in range(6):   # gas ports round the motor
