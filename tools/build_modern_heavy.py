@@ -14,7 +14,8 @@ materials with Cycles. `tint` recolours a source texture set by name prefix: (ba
 for a coating the source painted as bare metal. `finish` boxes (source units, by face centre) say what a surface is made of: `steel` or `polymer`; the
 rest is coated alloy. Steel is blacked.
 Frame written: muzzle -Z, up +Y, origin at the top of the pistol grip.
-After a rebuild run `python3 -I tools/seat_floating_parts.py <name>`: it seats the few pieces the source leaves hanging in the air."""
+After a rebuild run `python3 -I tools/seat_floating_parts.py <name>`: it seats the few pieces the source leaves hanging in the air.
+Run tools/atlas_pad.py on every baked gun afterwards: it paints the unused and unbaked texels of the new atlas."""
 import bpy, bmesh, sys, math
 import numpy as np
 from mathutils import Matrix, Vector
