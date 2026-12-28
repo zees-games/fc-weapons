@@ -211,7 +211,7 @@ func scope_style() -> Dictionary:
 	if _style_art != _art or not is_same(ocular, _style_ocular):
 		_style_art = _art
 		_style_ocular = ocular
-		_style = _art.scope_style.merged({"ocular": ocular})
+		_style = _art.scope_style.merged({"ocular": ocular}, true)
 	return _style
 
 
