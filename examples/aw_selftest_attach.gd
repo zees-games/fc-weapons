@@ -13,7 +13,8 @@ var _section_started_msec := 0
 var _watchdog: Thread
 var _watchdog_stop := false
 ## A section that makes no progress for this long is a hang: fail loudly and name it instead of waiting for a kill.
-const SECTION_TIMEOUT_SEC := 120
+## Sections that walk every gun and optic pair run well past two minutes on a loaded box without being hung.
+const SECTION_TIMEOUT_SEC := 900
 
 
 
