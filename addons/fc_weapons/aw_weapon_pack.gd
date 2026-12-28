@@ -98,6 +98,8 @@ const VIEW_FEEL := {
 	&"shotgun": {&"view_kick_pitch": 6.0, &"view_kick_knee": 0.3, &"view_kick_back": 0.0125, &"view_kick_back_max": 0.105, &"view_kick_response": 12.0, &"view_camera_share": 0.35, &"view_kick_roll": 2.5},
 	&"marksman": {&"view_kick_pitch": 6.5, &"view_kick_knee": 0.3, &"view_kick_back": 0.0095, &"view_kick_back_max": 0.095, &"view_kick_response": 12.0, &"view_kick_min": 5.0, &"view_kick_min_back": 0.016, &"view_camera_share": 0.35, &"view_kick_roll": 2.5},
 	&"sniper": {&"view_kick_pitch": 6.2, &"view_kick_knee": 0.25, &"view_kick_back": 0.012, &"view_kick_back_max": 0.12, &"view_kick_response": 11.0, &"view_kick_min": 4.0, &"view_kick_min_back": 0.02, &"view_camera_share": 0.35, &"view_kick_roll": 2.5},
+	## The AXMC (.338) alone: the whole gun rears and shoves back, and the camera takes most of it.
+	&"axmc": {&"view_kick_pitch": 9.0, &"view_kick_knee": 0.2, &"view_kick_back": 0.024, &"view_kick_back_max": 0.17, &"view_kick_response": 8.0, &"view_kick_min": 9.0, &"view_kick_min_back": 0.05, &"view_kick_max": 10.0, &"view_camera_share": 0.9, &"view_kick_roll": 3.5},
 	&"charge_rifle": {&"view_kick_pitch": 6.5, &"view_kick_knee": 0.25, &"view_kick_back": 0.012, &"view_kick_back_max": 0.09, &"view_kick_response": 9.0, &"view_kick_min": 5.0, &"view_kick_min_back": 0.02, &"view_camera_share": 0.35},
 	## The belt gun fires for seconds: the automatics' kick with a small yaw and roll, so the bore stays near its rest cant (32 deg) while firing.
 	&"lmg": {&"view_kick_pitch": 3.0, &"view_kick_min": 1.2, &"view_kick_max": AUTO_KICK_MAX, &"view_camera_share": 0.12, &"view_kick_yaw": 1.0, &"view_kick_roll": 0.3, &"view_kick_back": 0.09, &"view_kick_back_max": 0.065, &"view_kick_min_back": 0.03},

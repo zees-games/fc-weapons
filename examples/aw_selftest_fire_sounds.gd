@@ -111,7 +111,7 @@ func _heavy_guns() -> void:
 		if lifts and float(rifle_shot.get(&"lift_db")) != 0.0:
 			flat.append("rifle lifted")
 		for gun: StringName in OVER_RIFLE:
-			var lift: float = AwShotLayers.LOUDER.get(AwWeaponPack.SOUND_CLASSES[gun], 0.0)
+			var lift: float = AwShotLayers.LOUDER.get(gun, AwShotLayers.LOUDER.get(AwWeaponPack.SOUND_CLASSES[gun], 0.0))
 			if lift <= 0.0 or (lifts and not is_equal_approx(float(AwShotLayers.gun_shot(gun).get(&"lift_db")), lift)):
 				flat.append(String(gun))
 	suite._check("their shots are lifted over the rifle's %s" % [flat], flat.is_empty())

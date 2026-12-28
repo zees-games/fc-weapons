@@ -25,7 +25,7 @@ const SUPPRESSED_LAYERS: Array[StringName] = [&"suppressed_body", &"suppressed_f
 const GUN_PREFIX := "aw_gun_"
 ## Decibels a gun class's shot stands over the others at every distance. Goes to GSShotDef.lift_db
 ## (gain and level ceiling; not the suppressed layers). Read once, when the shot is registered.
-const LOUDER: Dictionary[StringName, float] = {&"sniper": 5.0, &"shotgun": 4.0, &"marksman": 2.5, &"autoshot": 2.5}
+const LOUDER: Dictionary[StringName, float] = {&"sniper": 5.0, &"shotgun": 4.0, &"marksman": 2.5, &"autoshot": 2.5, &"axmc": 9.0}
 ## Decibels the local player's own gun stands over everybody else's, on top of [constant LOUDER] (GSShotDef.lift_db:
 ## right at the muzzle every near shot sits on the level ceiling, so only the ceiling can tell yours apart).
 const OWN_LIFT_DB := 5.0
@@ -176,7 +176,7 @@ static func gun_shot(gun: StringName) -> Resource:
 			paths.append("%s%s_%d.ogg" % [dir, layer, paths.size()])
 		if not paths.is_empty():
 			def.set(layer, paths)
-	def.set(&"lift_db", LOUDER.get(weapon_class, 0.0))  # nothing on a gs-audio under API level 36
+	def.set(&"lift_db", LOUDER.get(gun, LOUDER.get(weapon_class, 0.0)))  # nothing on a gs-audio under API level 36
 	return def
 
 

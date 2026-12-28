@@ -118,6 +118,7 @@ static func build(t: Dictionary, id: StringName) -> GSWeaponDef:
 	# The stand-in's kick, so a single-shot gun moves like the model that draws it.
 	if def.params.has(&"view_kick_pitch"):
 		def.params.merge(AwWeaponPack.VIEW_FEEL.get(row["stand"], {}), true)
+		def.params.merge(AwWeaponPack.VIEW_FEEL.get(id, {}), true)  # a gun's own row over its stand's
 	# A long gun drawn by a sidearm's model climbs like a long gun.
 	if row["fire"] == &"auto" and kind != &"pistol" and def.params.has(&"view_kick_max"):
 		def.params[&"view_kick_max"] = minf(float(def.params[&"view_kick_max"]), AwWeaponPack.AUTO_KICK_MAX)

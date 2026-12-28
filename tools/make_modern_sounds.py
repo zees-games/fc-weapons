@@ -278,7 +278,9 @@ def build_fire(gun):
         attack, body, late = L["split"](x)
         if punch and punch[3] is not None:
             body = body + F["matched"](body, F["thump"](len(body), hz * factor, 90 + n), punch[3])
-        if cls == "fifty" or gun == "mrad":  # the Mk22's .300 Norma: its muzzle brake throws a heavy thud
+        if gun == "axmc":  # "bam": a long deep boom under the report, far past the other bolt guns
+            body = body + F["matched"](body, F["boom"](len(body), hz, 90 + n, 0.3), 4.0)
+        elif cls == "fifty" or gun == "mrad":  # the Mk22's .300 Norma: its muzzle brake throws a heavy thud
             body = body + F["matched"](body, F["boom"](len(body), hz, 90 + n, 0.22), 0.0)
         parts = {
             "attack": F["levelled"](attack, None),
