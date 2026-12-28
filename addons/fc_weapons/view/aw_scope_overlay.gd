@@ -113,6 +113,21 @@ func lens_picture() -> Texture2D:
 	return _port.get_texture()
 
 
+## Where the glass is on this overlay this frame: centre x, y and radius, in the overlay's units; zero radius with no scope
+## up. For a game effect that belongs inside the sight only (a thermal picture).
+# hot-script: hud one circle for the one local scope
+func glass_circle() -> Vector3:
+	if fraction <= 0.0:
+		return Vector3.ZERO
+	var body := _body_lens() if mode == 1 else {}
+	if not body.is_empty():
+		return Vector3(body["centre"].x, body["centre"].y, body["radius"])
+	var share := lens_circle if mode == 1 else circle
+	var base := minf(size.x, size.y) * 0.5 * lens_scale
+	var centre := size * 0.5 + motion * base * share
+	return Vector3(centre.x, centre.y, base * share)
+
+
 ## The shared flat lens, drawn here so it waits for its picture too.
 # hot-script: one canvas draw call
 func _draw_lens() -> void:
