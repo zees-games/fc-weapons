@@ -132,6 +132,7 @@ static var cache_values := true
 ## Weapon id -> key -> resolved value, valid for [member _cache_rev]; and weapon id -> [method wall_for]'s numbers.
 var _cache: Dictionary[StringName, Dictionary] = {}
 var _wall_cache: Dictionary[StringName, Dictionary] = {}
+var _aim_rows: Dictionary[StringName, Array] = {}
 var _cache_rev := -1
 
 
@@ -212,6 +213,7 @@ func value_for(id: StringName, key: String) -> Variant:
 	if _cache_rev != revision:
 		_cache.clear()
 		_wall_cache.clear()
+		_aim_rows.clear()
 		_cache_rev = revision
 	var row: Dictionary = _cache.get(id, _NO_ROW)
 	if row.is_empty():
@@ -499,6 +501,20 @@ func wall_for(id: StringName) -> Dictionary:
 		out[_WALL_KEYS[i]] = float(value_for(id, _WALL_FIELDS[i]))
 	if cache_values:
 		_wall_cache[id] = out
+	return out
+
+
+## What a tick of a rig reads for [param id], for gs-sim's [code]GSSimRigTurn[/code]: `[numbers, wall]` with the numbers
+## enabled, aim time (0 = the art's), move speed, spread, recoil, quickscope fire minimum, view scale and wall shot, and
+## [method wall_for]. Kept per [member revision] and weapon: callers read it and must not change it.
+func aim_row_for(id: StringName) -> Array:
+	if cache_values and _cache_rev == revision and _aim_rows.has(id):
+		return _aim_rows[id]
+	var numbers := PackedFloat64Array([float(enabled_for(id)), aim_time_for(id, 0.0), move_speed_for(id), spread_for(id),
+		recoil_for(id), quickscope_fire_min_for(id), view_scale_for(id), float(wall_shot_for(id))])
+	var out := [numbers, wall_for(id)]
+	if cache_values:
+		_aim_rows[id] = out
 	return out
 
 

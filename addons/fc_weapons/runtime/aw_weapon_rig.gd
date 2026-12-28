@@ -67,17 +67,9 @@ static func native_spread_active() -> bool:
 ## sub-spans, the bench); [member phase_calls] counts the idle and the full ticks they cover.
 ## They only read clocks: a joined batch entry still joins, and the host times the batch call.
 const PHASES: Array[StringName] = [&"idle_pre", &"idle_arsenal", &"aim", &"arsenal", &"use", &"bash", &"present", &"copy"]
-enum { PH_IDLE_PRE, PH_IDLE_ARSENAL, PH_AIM, PH_ARSENAL, PH_USE, PH_BASH, PH_PRESENT, PH_COPY }
 static var phase_us := PackedInt64Array([0, 0, 0, 0, 0, 0, 0, 0])
 static var phase_calls := PackedInt64Array([0, 0])
 static var phase_timers := false
-static var _lap_at := 0
-
-
-static func _lap(phase: int) -> void:
-	var now := Time.get_ticks_usec()
-	phase_us[phase] += now - _lap_at
-	_lap_at = now
 
 
 ## One tick of one command: the arsenal, then the bash, then the picture.
@@ -90,63 +82,22 @@ func simulate_tick(
 ) -> GSWeaponOutcome:
 	if not _ready_for_use:
 		return GSWeaponOutcome.nothing("setup() has not been called.")
+	if _turn == null:
+		return GSWeaponOutcome.nothing("gs-sim is not loaded.")
+	var out: GSWeaponOutcome = _turn.call(&"tick", self, command, tick, ctx, GSWeaponBehaviour.idle_gate != 0,
+		AwWallSlam.bound_first, phase_timers)  # perf-lint: allow dynamic_call one native call runs the whole step
+	if phase_timers:
+		_take_phases()
+	return out if out != null else GSWeaponOutcome.nothing("The tick did not run.")
 
-	_last_tick = tick
-	var prof := phase_timers
-	if prof:
-		_lap_at = Time.get_ticks_usec()
 
-	# A shooter with nothing pressed and nothing under way: no context to build, no command to copy.
-	if ctx == null and arsenal.is_idle_for(command, _previous_command):
-		if prof:
-			phase_calls[0] += 1
-		return _idle_tick(command, tick, prof)
-
-	var context := ctx if ctx != null else _context_for(tick)
-	context.tick = tick
-	context.authority = authority
-	if _view != null:
-		_view.set_sprinting(context.sprinting)
-	_aim_along_sprint_barrel(context)
-	# The wall turns an aim only a use, a release or a bash reads: a trigger held inside the cadence has none of them, so no ray is cast.
-	if not _aim_unread(command, context):
-		_aim_along_wall_barrel(context)
-
-	_notice_holster(tick)
-	if prof:
-		phase_calls[1] += 1
-		_lap(PH_AIM)
-
-	var outcome := _simulate_aimed(command, context)
-	if prof:
-		_lap(PH_ARSENAL)
-
-	_notice_switch_end()
-
-	if outcome.used:
-		_record_use(outcome)
-	if prof:
-		_lap(PH_USE)
-
-	var bash_outcome := _advance_bash(command, context, tick)
-
-	if bash_outcome != null and bash_outcome.used:
-		_record_use(bash_outcome)
-		bashed.emit(bash_outcome)
-		outcome = bash_outcome
-	if prof:
-		_lap(PH_BASH)
-
-	_advance_charge(command, tick)
-	_trigger_down = command.is_pressed(GSWeaponCommand.BUTTON_ATTACK)
-	_update_presentation(tick)
-	if prof:
-		_lap(PH_PRESENT)
-
-	_keep_previous(command)
-	if prof:
-		_lap(PH_COPY)
-	return outcome
+## Adds the native tick's part times to [member phase_us] and [member phase_calls].
+static func _take_phases() -> void:
+	var taken: PackedInt64Array = _turn.call(&"take_phases")
+	for i in phase_us.size():
+		phase_us[i] += taken[i]
+	for i in phase_calls.size():
+		phase_calls[i] += taken[phase_us.size() + i]
 
 
 ## Cvar [code]fc_weapon_empty_hands[/code]: 1 lets [method simulate_empty] take a carrier with nothing in hand; 0 makes
@@ -158,116 +109,33 @@ static var empty_hands := true
 ## pressed: the same rig state without a context, which nothing in that tick reads (no aim, bash, charge or use without
 ## a weapon). Null, with nothing done, when the hands are not empty; the host then ticks as before (API 60).
 func simulate_empty(command: GSWeaponCommand, tick: int) -> GSWeaponOutcome:
-	if not empty_hands or not _ready_for_use or arsenal == null or arsenal.disabled or arsenal.current() != null \
-			or arsenal.is_switching() or arsenal.is_reloading() or not arsenal.slots().is_empty():
-		# Something carried but not in hand: a slot or next/previous press would start a draw; simulate_tick does it.
+	if not empty_hands or not _ready_for_use or arsenal == null or _turn == null:
 		return null
-	_last_tick = tick
-	# simulate_tick's view sprint and holster notice, and _simulate_aimed's reset for no weapon.
-	_idle_before(tick)
-	_notice_switch_end()
-	_charge_started = -1
-	_trigger_down = command.is_pressed(GSWeaponCommand.BUTTON_ATTACK)
-	_update_presentation(tick)
-	_keep_previous(command)
-	return GSWeaponOutcome.nothing("Nothing in hand.")
+	return _turn.call(&"empty", self, command, tick)  # perf-lint: allow dynamic_call one native call runs the whole step
 
 
 ## [method simulate_tick] with no context, for a host whose [method would_idle] just answered true for this
 ## command: the same idle tick without asking the arsenal a second time. Call it only then.
 func simulate_idle(command: GSWeaponCommand, tick: int) -> GSWeaponOutcome:
-	_last_tick = tick
-	var prof := phase_timers
-	if prof:
-		_lap_at = Time.get_ticks_usec()
-		phase_calls[0] += 1
-	return _idle_tick(command, tick, prof)
+	return simulate_idle_row(command, tick, PackedFloat64Array(), false)
 
 
 ## [method simulate_idle] with the arsenal's [member GSWeaponArsenal.idle_posture] context handed in as a row and its [member GSWeaponArsenal.idle_still] answer as [param still] (both what those callables would say this tick), so a native weapon takes the whole idle tick in one call (gs-weapon API 44, [method GSWeaponArsenal.idle_tick_row]).
-## With an older gs-weapon it is [method simulate_idle]. Same result either way.
 func simulate_idle_row(command: GSWeaponCommand, tick: int, row: PackedFloat64Array, still: bool) -> GSWeaponOutcome:
-	_last_tick = tick
-	var prof := phase_timers
-	if prof:
-		_lap_at = Time.get_ticks_usec()
-		phase_calls[0] += 1
-	return _idle_tick(command, tick, prof, row, still)
-
-
-## What [method simulate_tick] does when [method GSWeaponArsenal.is_idle_for] holds: with no button
-## down there is no aim, bash or use, so only the bookkeeping that every tick does is left.
-func _idle_tick(command: GSWeaponCommand, tick: int, prof: bool = false, row := PackedFloat64Array(), still := false) -> GSWeaponOutcome:
-	_idle_before(tick)
-	if prof:
-		_lap(PH_IDLE_PRE)
-	var outcome: GSWeaponOutcome
-	if not row.is_empty():
-		outcome = arsenal.idle_tick_row(row, still)
-	else:
-		outcome = arsenal.idle_tick()
-	if prof:
-		_lap(PH_IDLE_ARSENAL)
-	_idle_after(command, tick, prof)
-	return outcome
-
-
-## The idle tick's bookkeeping before the arsenal's step.
-func _idle_before(tick: int) -> void:
-	# Sprinting is just movement: no button is down, so this is the path a sprint usually takes.
-	if _view != null and _player != null:
-		_view.set_sprinting(GSWeaponPlayerBridge.posture_for(_player, tick).sprinting)
-	_notice_holster(tick)
-	_ads_move = 1.0
-	_ads_progress = 0.0
-	_aim_ticks = 0
-
-
-## The idle tick's bookkeeping after the arsenal's step.
-func _idle_after(command: GSWeaponCommand, tick: int, prof: bool = false) -> void:
-	_notice_switch_end()
-	_advance_charge(command, tick)
-	_trigger_down = command.is_pressed(GSWeaponCommand.BUTTON_ATTACK)
-	_update_presentation(tick)
-	if prof:
-		_lap(PH_PRESENT)
-
-	# The previous command is only read for its buttons and slot; copy it only when they differ.
-	if _previous_command == null or _previous_command.buttons != command.buttons or _previous_command.slot != command.slot:
-		_keep_previous(command)
-	if prof:
-		_lap(PH_COPY)
+	if _turn == null:
+		return GSWeaponOutcome.nothing("gs-sim is not loaded.")
+	var out: GSWeaponOutcome = _turn.call(&"idle_tick", self, command, tick, row, still, phase_timers)  # perf-lint: allow dynamic_call one native call runs the whole step
+	if phase_timers:
+		_take_phases()
+	return out
 
 
 ## [method simulate_tick] for a command [method would_cool] just answered true for, with the arsenal's
 ## [member GSWeaponArsenal.idle_posture] as [param row] (as [method simulate_idle_row] takes it): one native idle-row call.
 func simulate_cooling_row(command: GSWeaponCommand, tick: int, row: PackedFloat64Array) -> GSWeaponOutcome:
-	_last_tick = tick
-	_cool_before(tick)
-	var outcome := arsenal.cooling_tick_row(tick, row)
-	_cool_after(command, tick)
-	return outcome
-
-
-## What [method simulate_tick] does around the arsenal on a cooling tick: no aim (the aim button is up), no use, no bash.
-func _cool_before(tick: int) -> void:
-	if _view != null and _player != null:
-		_view.set_sprinting(GSWeaponPlayerBridge.posture_for(_player, tick).sprinting)
-	_notice_holster(tick)
-	_ads_move = 1.0
-	_ads_progress = 0.0
-	var def := arsenal.current_def()
-	if def != null and ads_rules != null:
-		ads_rules.set_def_row(def.id, def.params.get("ads"))
-	_aim_ticks = 0
-
-
-func _cool_after(command: GSWeaponCommand, tick: int) -> void:
-	_notice_switch_end()
-	_advance_charge(command, tick)
-	_trigger_down = true
-	_update_presentation(tick)
-	_keep_previous(command)
+	if _turn == null:
+		return GSWeaponOutcome.nothing("gs-sim is not loaded.")
+	return _turn.call(&"cooling_tick", self, command, tick, row)  # perf-lint: allow dynamic_call one native call runs the whole step
 
 
 ## Copies [param command] into the rig's own previous command: nothing outside the rig holds that object, so it is
@@ -296,43 +164,6 @@ func end_replay() -> void:
 
 func is_replaying() -> bool:
 	return _replaying
-
-
-## The alt-fire, simulated here because gs-weapon's arsenal routes one button (see [AwWeaponBash]).
-## The cooldown lives in [member _bash_ready_tick], travels in [method snapshot] and rolls back, so a correction cannot bash twice.
-func _advance_bash(
-	command: GSWeaponCommand, context: GSWeaponContext, tick: int
-) -> GSWeaponOutcome:
-	if _bash == null or not allow_bash:
-		return null
-
-	if not command.just_pressed(GSWeaponCommand.BUTTON_ALT, _previous_command):
-		return null
-
-	if arsenal.is_switching() or tick < _bash_ready_tick:
-		return null
-
-	var def := arsenal.current_def()
-
-	if not AwWeaponBash.can_bash(def):
-		return null
-
-	_bash.for_def(def)
-
-	# A bash interrupts a reload, the same as firing does. Unlike firing, it can always
-	# afford to: a bash spends nothing, so there is no order-of-operations trap here of
-	# the kind that made gs-weapon's `_try_use` check payment before cancelling.
-	arsenal.cancel_reload()
-	_reload_started = -1
-
-	var outcome := _bash.use(context)
-
-	if outcome.used:
-		# The bash's cooldown is in the row's ticks, like any outcome's; the arsenal does not
-		# see this outcome, so the rig scales it by the same rule the arsenal would.
-		_bash_ready_tick = tick + maxi(1, arsenal.ticks_for(def, outcome.cooldown_ticks))
-
-	return outcome
 
 
 ## Everything the player sees, from state the simulation has already settled.

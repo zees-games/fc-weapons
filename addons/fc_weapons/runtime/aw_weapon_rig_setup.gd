@@ -21,6 +21,11 @@ const GSWeaponApi := preload("res://addons/gs_weapon/gs_weapon_api.gd")
 			_view.wall_mask = _fx.collision_mask | v
 
 
+## Parts of the tick that gs-sim's [code]GSSimRigTurn[/code] runs; an override of one is never called.
+const _MOVED: PackedStringArray = ["_simulate_aimed", "_can_aim", "_aim_along_sprint_barrel", "_aim_along_wall_barrel",
+	"_advance_bash", "_idle_tick", "_idle_before", "_idle_after", "_cool_before", "_cool_after"]
+
+
 ## Builds everything and validates the catalogue. Safe to call twice.
 func setup() -> GSResult:
 	if _ready_for_use:
@@ -52,6 +57,7 @@ func setup() -> GSResult:
 	_resolve_presentation()
 	_connect_arsenal()
 
+	GSNativeHooks.moved(self, GSNativeHooks.stock(self, "aw_weapon_rig.gd"), _MOVED, "weapon rig", "_record_use, _advance_charge or _update_presentation")
 	_ready_for_use = true
 	return GSResult.success(null)
 

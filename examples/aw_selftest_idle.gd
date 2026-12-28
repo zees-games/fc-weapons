@@ -18,7 +18,27 @@ func _idle_parity(r2: AwWeaponRig, cat: GSWeaponCatalogue, cmd: GSWeaponCommand)
 			same = same and b != null and a.used == b.used and a.kind == b.kind and a.refusal == b.refusal \
 				and r2.arsenal.current().behaviour.state == r3.arsenal.current().behaviour.state
 	_check("simulate_idle after would_idle matches simulate_tick with no context", same)
+	_aim_ramp(r3)
 	r3.queue_free()
+
+
+## Holding the aim button walks the rig's aim to 1 one tick at a time and leaves the tuning as it was.
+func _aim_ramp(rig: AwWeaponRig) -> void:
+	if not ClassDB.class_exists(&"GSSimRigTurn"):
+		return
+	rig.ads_rules = AwAdsRules.new()
+	var aim := GSWeaponCommand.new()
+	aim.buttons = rig.ads_button
+	var tuning := rig.current_def().tuning as GSWeaponBallistics
+	var before: Array = [tuning.spread, tuning.spread_aim, tuning.recoil_pitch] if tuning != null else []
+	var last := 0.0
+	var rising := before.size() == 3
+	for tick in range(200, 200 + rig.tick_rate * 2):
+		rig.simulate_tick(aim, tick, GSWeaponContext.new())
+		rising = rising and rig.ads_progress() >= last
+		last = rig.ads_progress()
+	_check("holding aim raises the rig's aim to 1 and puts the tuning back", rising and last == 1.0
+		and before == [tuning.spread, tuning.spread_aim, tuning.recoil_pitch])
 
 
 ## With nothing in hand, simulate_empty leaves the rig where simulate_tick with a context does, tick by tick over attack,
