@@ -66,6 +66,8 @@ SPECS = {
     # Folding irons for the lane W guns: DVL10 on the receiver rail, MGL M32 on the flat top rail, Stinger on the tube's sight rail.
     'dvl10': rail_irons(0.0860, -0.085, -0.200),
     'mgl_m32': rail_irons(0.1140, -0.100, -0.232),
+    # Javelin: the command launch unit has no open sight and its eyepiece is solid: a ring and an eared post on stalks over the unit.
+    'javelin': tall_irons(0.4755, 0.5050, -0.028, -0.072, sink=0.008),
     'stinger': tall_irons(0.1500, 0.2550, 0.070, -0.170),
     # M590A1 ghost ring on the receiver (top 0.0629) and a winged front blade over the barrel end (top 0.0587).
     'm590a1': (0.0810, -0.105, -0.694, [
@@ -228,7 +230,7 @@ SPECS = {
 }
 
 # A model whose own sights stand beside its centre plane: the x its line, its samples and its marks take.
-SIGHT_X = {'carl_gustaf': -0.060, 'rocket_launcher': -0.036, 'bullpup': 0.0100, 'machine_pistol': 0.0063, 'revolver': 0.0014, 'm249': 0.0018}
+SIGHT_X = {'javelin': 0.100, 'carl_gustaf': -0.060, 'rocket_launcher': -0.036, 'bullpup': 0.0100, 'machine_pistol': 0.0063, 'revolver': 0.0014, 'm249': 0.0018}
 
 
 def load(path):
