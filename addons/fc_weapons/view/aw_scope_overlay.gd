@@ -45,6 +45,13 @@ var _shade_clear := 0.0
 const _Glass := preload("aw_scope_glass.gd")
 var _lens_armed := -1
 
+# The full aim's picture size from the first frame, and no shadow atlas: the lens would redraw every lit caster into
+# it for a picture a few hundred pixels across.
+func _init() -> void:
+	lens_full_size = true
+	lens_shadows = false
+
+
 ## A new camera changes the lens's zoom, so the next [method follow] takes everything again, even with the scope down.
 func bind_camera(camera: Camera3D, hide_layers: int = 0) -> void:
 	super.bind_camera(camera, hide_layers)
@@ -89,28 +96,10 @@ func follow(view: Object) -> void:
 		queue_redraw()
 
 
-## The shared lens, without the omni and spot shadow atlas a new SubViewport carries: the lens would redraw
-## every lit caster into it for a picture a few hundred pixels across.
-func _sync_lens() -> void:
-	_sync_full_size()
-	if _port != null and _port.positional_shadow_atlas_size != 0:
-		_port.positional_shadow_atlas_size = 0
-
-
-## The shared sync, with the full aim's picture size from the first frame: the shared one grows with [member fraction], a new
-## and undrawn target on nearly every frame of the raise.
-# hot-script: wraps the shared overlay's viewport sync, engine calls with nothing to compute natively
-func _sync_full_size() -> void:
-	var live := lens_active()
-	var before := _port.size if _port != null else Vector2i.ZERO
-	var raised := fraction
-	if live:
-		fraction = 1.0
-	super._sync_lens()
-	fraction = raised
-	# Kept while the scope is down: the target keeps its last picture, so the next raise has one on its first frame.
-	if live and (_lens_armed < 0 or _port.size != before):
-		_lens_armed = _Glass.drawn_frame()
+## The lens frame reads this when it allocates a new target; kept while the scope is down, so the next raise has a
+## picture on its first frame.
+func _lens_now() -> int:
+	return _Glass.drawn_frame()
 
 
 ## The lens's picture, or null until the target it is in has been rendered: before that it shows whatever the memory held.

@@ -138,7 +138,7 @@ func _run_overlay() -> void:
 	for step in 42:
 		var up := maxf(0.0, 1.0 - absf(step % 21 - 10.0) / 10.0)
 		overlay.fraction = up
-		overlay._sync_lens()
+		overlay._lens.call(&"sync", overlay)
 		if up > 0.0:
 			sizes[overlay._port.size.x] = true
 			if overlay._port.size != last:
