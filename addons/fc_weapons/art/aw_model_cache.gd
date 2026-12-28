@@ -7,6 +7,7 @@ extends RefCounted
 
 const TextureTiers := preload("res://addons/fc_weapons/art/aw_texture_tiers.gd")
 const CHANNEL := "aw.models"
+const OpticMaterials := preload("res://addons/fc_weapons/view/aw_optic_materials.gd")
 
 ## Path -> PackedScene.
 static var _scenes: Dictionary = {}
@@ -317,7 +318,7 @@ static func instantiate(path: String) -> Node3D:
 	var made: Node = (res.value as PackedScene).instantiate()
 
 	if made is Node3D:
-		return made
+		return OpticMaterials.make_restyled(made)
 
 	# A .glb always instantiates as a Node3D. A .tscn a game substituted might not, and
 	# adding a Control to a 3D rig is a crash several frames later rather than here.

@@ -15,6 +15,9 @@ const CutJob := preload("aw_sight_cut_job.gd")
 const DOT_COLOR := Color(0.75, 1.0, 0.35)
 const GLOW_NODE_NAME := "SightDot"
 const DOT_FADE_FROM := 0.6
+const HALO_SIZE := 3.4
+const OpticMaterials := preload("res://addons/fc_weapons/view/aw_optic_materials.gd")
+static var _halo_shader: Shader
 const RED_DOT_NAME := "RedDot"
 ## The red dot's reticle and lens tint show from this aim fraction on, as the sight comes to the eye; its housing (tube,
 ## mount and turrets round the window) and rim show at every fraction, filling the hole the window cuts in the gun.
@@ -37,7 +40,6 @@ const HOUSING_FRONT := 0.12
 const HOUSING_SIDES := 40
 ## The red dot's lens: a faint tint, and the thin rim round it as a share of the window's radius.
 # Fully clear: even alpha 0.035 washed the sight picture blue (render_weapons see-through: bullpup lens tinted 3823 of 11828 px). The dot, rim and housing carry the look.
-const LENS_COLOR := Color(0.55, 0.85, 1.0, 0.0)
 const RIM_COLOR := Color(0.06, 0.06, 0.07)
 const RIM_SHARE := 0.07
 
@@ -364,7 +366,9 @@ static func _red_dot(cone: Dictionary, depth: float, red: Dictionary) -> Node3D:
 	lens.name = LENS_NAME
 	lens.mesh = _part("lens")
 	lens.scale = Vector3.ONE * window
-	lens.material_override = _part("lens_material")
+	# Real glass: the disc lies across the aim (+Y), its eye side -Y, the root's +Z up.
+	lens.material_override = OpticMaterials.make_window(AABB(Vector3(-1.0, 0.0, -1.0), Vector3(2.0, 0.0, 2.0)),
+		OpticMaterials.Reticle.NONE, 0.03, Vector3.DOWN, Vector3.BACK, false)
 	root.add_child(lens)
 	var rim := MeshInstance3D.new()
 	rim.name = "Rim"
@@ -381,6 +385,19 @@ static func _red_dot(cone: Dictionary, depth: float, red: Dictionary) -> Node3D:
 	glow_color.a = 1.0
 	dot.material_override = _glow(glow_color)
 	dot.set_meta(&"glow", float(red.brightness))
+	var halo := MeshInstance3D.new()
+	halo.name = "Halo"
+	halo.mesh = dot.mesh
+	halo.scale = Vector3.ONE * HALO_SIZE
+	if _halo_shader == null:
+		_halo_shader = Shader.new()
+		_halo_shader.code = OpticMaterials.HALO_CODE
+	var soft := ShaderMaterial.new()
+	soft.shader = _halo_shader
+	soft.set_shader_parameter(&"colour", red.color as Color)
+	soft.render_priority = Material.RENDER_PRIORITY_MAX
+	halo.material_override = soft
+	dot.add_child(halo)
 	root.add_child(dot)
 	return root
 
@@ -473,8 +490,6 @@ static func _part(part: String) -> Resource:
 				sphere.radial_segments = 12
 				sphere.rings = 6
 				_parts[part] = sphere
-			"lens_material":
-				_parts[part] = _flat(LENS_COLOR, true)
 			"rim_material":
 				_parts[part] = _flat(RIM_COLOR, false)
 			"housing_tube":

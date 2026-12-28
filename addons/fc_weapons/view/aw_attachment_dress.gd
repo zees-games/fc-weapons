@@ -4,6 +4,7 @@ extends RefCounted
 ## The state it returns is a Dictionary: `parts` and `hidden` (nodes to undo), `magazine` (the fitted part that stands in for the gun's own magazine, or null), `reach` (the muzzle's end along the gun's forward),
 ## `scoped` and `zoom` (an optic's), `ocular` ([x, y, z, radius] of a scoped optic's eye end in the gun's space, for the scope body view), and `line` (`rear` and `front` through an optic's glass in the gun's space, and `scoped`).
 
+const OpticMaterials := preload("res://addons/fc_weapons/view/aw_optic_materials.gd")
 const Laser := preload("res://addons/fc_weapons/view/aw_laser_sight.gd")
 
 
@@ -65,9 +66,9 @@ static func apply(weapon: Node3D, fitting: GSWeaponFitting, forward: Vector3, be
 			part.scale = AwAttachmentSockets.stock_scale(weapon.scene_file_path)
 		out.parts.append(part)
 		light_reticles(part)
-		if entry.get("aim", &"") == &"glass":
-			clear_lenses(part)
+		OpticMaterials.glaze(part, String(entry.path).get_file().get_basename(), entry.get("aim", &""), _glass_of(part), reticle_material())
 		tone_to_gun(part)
+		OpticMaterials.light_lamps(part, String(entry.path).get_file().get_basename())
 		if entry.has("beam"):
 			part.add_child(Laser.make(entry["beam"]))
 		for hide: StringName in entry.get("hides", []):
@@ -175,41 +176,6 @@ static func light_reticles(part: Node3D) -> int:
 				mesh.set_surface_override_material(s, reticle_material())
 				lit += 1
 	return lit
-
-
-## The faint blue of a sight's window. Unshaded: as glossy glass it mirrored a bright sky into a solid cyan pane when aimed.
-const LENS_TINT := Color(0.45, 0.7, 0.8, 0.16)
-
-static var _lens: StandardMaterial3D
-
-
-## The one window material a see-through sight's glass draws with (named `lens_clear`: "glass" would make the view finish gloss it).
-# hot-script: built once and cached, only when an optic is fitted or its gun equipped (apply), never per frame
-static func lens_material() -> StandardMaterial3D:
-	if _lens == null:
-		var m := StandardMaterial3D.new()
-		m.resource_name = "lens_clear"
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.albedo_color = LENS_TINT
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.disable_receive_shadows = true
-		_lens = m
-	return _lens
-
-
-## Gives every glass surface of [param part] the clear window, the same at the hip and aimed. Returns how many it set.
-static func clear_lenses(part: Node3D) -> int:
-	var done := 0
-	for node in part.get_children():
-		var mesh := node as MeshInstance3D
-		if mesh == null or mesh.mesh == null:
-			continue
-		for s in mesh.mesh.get_surface_count():
-			var mat := mesh.get_active_material(s)
-			if mat != null and mat.resource_name.to_lower().contains("glass"):
-				mesh.set_surface_override_material(s, lens_material())
-				done += 1
-	return done
 
 
 ## How much of its albedo a fitted attachment keeps before the view finish lifts it: the lift (1.4) is tuned for the guns' dark

@@ -359,6 +359,7 @@ func _part_checks() -> void:
 	AwAttachmentPack.register_art()
 	var unseen: PackedStringArray = []
 	var dull: PackedStringArray = []
+	var bare: PackedStringArray = []
 	for id: StringName in AwAttachmentPack.ROWS:
 		var row: Dictionary = AwAttachmentPack.ROWS[id]
 		if AwAttachmentArt.of(id).get("path", "") == "":
@@ -374,6 +375,7 @@ func _part_checks() -> void:
 		var parts: Array = view._dressed.get("parts", [])
 		var seen := false
 		var lit := false
+		var windowed := false
 		for part: Node3D in parts:
 			for mesh: MeshInstance3D in part.find_children("*", "MeshInstance3D", true, false):
 				if mesh.name == &"Beam" or mesh.name == &"Dot":
@@ -385,6 +387,11 @@ func _part_checks() -> void:
 					if mat != null and mat.resource_name == "reticle_lit" and mat.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED \
 							and mat.render_priority > 0:
 						lit = true
+					var pane := mesh.get_active_material(s) as ShaderMaterial
+					if pane != null and pane.resource_name == "optic_glass" and int(pane.get_shader_parameter(&"reticle")) > 0:
+						windowed = true
+		if row.get("aim", &"") == &"glass" and not windowed:
+			bare.append(String(id))
 		if not seen:
 			unseen.append(String(id))
 		if row.get("aim", &"") == &"glass" and not lit:
@@ -392,6 +399,7 @@ func _part_checks() -> void:
 		view.free()
 	suite._check("every attachment draws a visible mesh on its socket (unseen: %s)" % ", ".join(unseen), unseen.is_empty())
 	suite._check("every glass sight's reticle is lit, unshaded and above its glass (dull: %s)" % ", ".join(dull), dull.is_empty())
+	suite._check("every glass sight's window draws its collimated reticle (none: %s)" % ", ".join(bare), bare.is_empty())
 
 
 ## Every drawn mesh under [param root] that reads as a scope tube, as [AABB]s in the view model's holder space: long along the bore (Z), at least

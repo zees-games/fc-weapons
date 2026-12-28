@@ -6,6 +6,7 @@ extends "aw_view_model_wall_native.gd"
 ## How far past the usual distance a view model keeps its full mesh (GeometryInstance3D.lod_bias, 1 = the engine's choice).
 const TextureTiers := preload("res://addons/fc_weapons/art/aw_texture_tiers.gd")
 const VIEW_LOD_BIAS := 128.0
+const OpticMaterials := preload("res://addons/fc_weapons/view/aw_optic_materials.gd")
 const DressUndo := preload("aw_attachment_dress.gd")
 
 ## The magazine split out of a one-mesh model (MagCarve), a node of the weapon; null when the model has its own or none.
@@ -158,8 +159,17 @@ func _view_material(source: Material) -> Material:
 		finish_grain, finish_grain_scale, finish_detail, finish_detail_scale]
 	if _view_materials.has(key):
 		return _view_materials[key]
-	var material: Material = (source as StandardMaterial3D).duplicate() \
-		if source is StandardMaterial3D else StandardMaterial3D.new()
+	var material: Material = null
+	if source is ShaderMaterial:
+		# A shader of its own (an optic's glass) is kept as it is; on the web the glass gets the wall pass too.
+		material = source
+		if _reveal and OpticMaterials.is_window(source):
+			material = OpticMaterials.revealed(source as ShaderMaterial)
+			var behind := material.get_meta(&"hidden_pass") as Material
+			_reveal_passes[material] = behind
+			material.next_pass = behind if _reveal_on else null
+	else:
+		material = (source as StandardMaterial3D).duplicate() if source is StandardMaterial3D else StandardMaterial3D.new()
 	if material is BaseMaterial3D:
 		var base := material as BaseMaterial3D
 		base.disable_receive_shadows = true
@@ -221,7 +231,7 @@ static func _set_reveal(on: bool) -> void:
 	if on == _reveal_on:
 		return
 	_reveal_on = on
-	for base: BaseMaterial3D in _reveal_passes:
+	for base: Material in _reveal_passes:
 		base.next_pass = _reveal_passes[base] if on else null
 
 
