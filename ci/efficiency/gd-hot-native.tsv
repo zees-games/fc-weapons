@@ -273,9 +273,6 @@ addons/fc_weapons/view/aw_scope_overlay.gd::_to_overlay::hot_gdscript	4
 addons/fc_weapons/view/aw_scope_overlay.gd::follow::hot_gdscript	31
 addons/fc_weapons/view/aw_scope_overlay.gd::lens_fov_share::hot_gdscript	4
 addons/fc_weapons/view/aw_scope_overlay.gd::shade_mesh::hot_gdscript	16
-addons/fc_weapons/view/aw_shared_mesh_pool.gd::_process::hot_gdscript	6
-addons/fc_weapons/view/aw_shared_mesh_pool.gd::acquire::hot_gdscript	5
-addons/fc_weapons/view/aw_shared_mesh_pool.gd::trim::hot_gdscript	9
 addons/fc_weapons/view/aw_shot_fx.gd::_advance_native::hot_gdscript	8
 addons/fc_weapons/view/aw_shot_fx.gd::_advance_shells::hot_gdscript	1
 addons/fc_weapons/view/aw_shot_fx.gd::_collect_bodies::hot_gdscript	6

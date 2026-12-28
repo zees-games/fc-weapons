@@ -160,12 +160,6 @@ addons/fc_weapons/view/aw_reload_props.gd::_show_placed::unported_gdscript	18
 addons/fc_weapons/view/aw_reload_props.gd::_show_script::unported_gdscript	19
 addons/fc_weapons/view/aw_reload_props.gd::use_own::unported_gdscript	6
 addons/fc_weapons/view/aw_reload_sequence.gd::_pose_of::unported_gdscript	3
-addons/fc_weapons/view/aw_reload_sequence.gd::bolt_stroke::unported_gdscript	4
-addons/fc_weapons/view/aw_reload_sequence.gd::handle_reach::unported_gdscript	1
-addons/fc_weapons/view/aw_reload_sequence.gd::holds_magazine::unported_gdscript	1
-addons/fc_weapons/view/aw_reload_sequence.gd::left_hand::unported_gdscript	2
-addons/fc_weapons/view/aw_reload_sequence.gd::own_magazine_out::unported_gdscript	1
-addons/fc_weapons/view/aw_reload_sequence.gd::right_offset::unported_gdscript	2
 addons/fc_weapons/view/aw_reload_sequence.gd::seated_at::unported_gdscript	1
 addons/fc_weapons/view/aw_reload_tubes.gd::_aim::unported_gdscript	1
 addons/fc_weapons/view/aw_reload_tubes.gd::drum_angle::unported_gdscript	2
@@ -219,10 +213,8 @@ addons/fc_weapons/view/aw_sleeve_cloth.gd::tone::unported_gdscript	7
 addons/fc_weapons/view/aw_sound_coverage.gd::gaps::unported_gdscript	23
 addons/fc_weapons/view/aw_view_lights.gd::sweep::unported_gdscript	5
 addons/fc_weapons/view/aw_view_model.gd::_dress::unported_gdscript	11
-addons/fc_weapons/view/aw_view_model_hands.gd::_cycle_hand::unported_gdscript	8
 addons/fc_weapons/view/aw_view_model_hands.gd::_support_hand::unported_gdscript	13
 addons/fc_weapons/view/aw_view_model_hands.gd::barrel_node::unported_gdscript	1
-addons/fc_weapons/view/aw_view_model_hands.gd::seq_edge_weight::unported_gdscript	1
 addons/fc_weapons/view/aw_view_model_materials.gd::_own_magazine::unported_gdscript	4
 addons/fc_weapons/view/aw_view_model_materials.gd::_reveal_caps::unported_gdscript	8
 addons/fc_weapons/view/aw_view_model_reload.gd::_show_empty_bores::unported_gdscript	6
@@ -234,11 +226,6 @@ addons/fc_weapons/view/aw_view_model_scope.gd::flash_scale::unported_gdscript	3
 addons/fc_weapons/view/aw_view_model_scope.gd::is_canted::unported_gdscript	1
 addons/fc_weapons/view/aw_view_model_scope.gd::scope_zoom_scale::unported_gdscript	9
 addons/fc_weapons/view/aw_view_model_scope.gd::zoom_scales::unported_gdscript	8
-addons/fc_weapons/view/aw_view_model_state.gd::_stroke_f::unported_gdscript	1
-addons/fc_weapons/view/aw_view_model_state.gd::cycle_back::unported_gdscript	7
-addons/fc_weapons/view/aw_view_model_state.gd::lifted_stroke::unported_gdscript	4
-addons/fc_weapons/view/aw_view_model_state.gd::pump_back::unported_gdscript	7
-addons/fc_weapons/view/aw_view_model_state.gd::slide_back::unported_gdscript	5
 addons/fc_weapons/view/aw_view_model_wall.gd::_drawn_gun_world_share::unported_gdscript	15
 addons/fc_weapons/view/aw_view_stow.gd::weight::unported_gdscript	3
 addons/fc_weapons/view/aw_wall_slam.gd::packed::unported_gdscript	18

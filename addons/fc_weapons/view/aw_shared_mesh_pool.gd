@@ -8,54 +8,47 @@ extends GSFxMeshPool
 var idle_limit := 0
 
 
-## Returns a quad for reuse, hidden; frees it instead when more than [member idle_limit] already wait.
-func release(m: MeshInstance3D) -> void:
-	if not is_instance_valid(m) or _free.has(m):
-		return
-	m.visible = false
-	if idle_limit > 0 and _free.size() >= idle_limit:
-		_all.erase(m)
-		m.queue_free()
-		return
-	_free.append(m)
-
-
 ## Seconds between trims: each one frees the idle quads past the most that were in use at once since the last, so a crowd's one
 ## wild burst does not hold its quads (and the buffers they drew into) for the rest of the match. 0 never trims.
-var trim_secs := 0.0
+var trim_secs := 0.0:
+	set(value):
+		trim_secs = value
+		_arm()
 ## Quads a trim never goes below (the ones built ahead).
-var floor_count := 0
+var floor_count := 0:
+	set(value):
+		floor_count = value
+		if _n != null:
+			_n.set(&"floor_count", value)
 
-var _peak_used := 0
-var _window := 0.0
-
-
-## A quad for [param mesh], reused when one is idle; tracks the most in use at once for [method trim].
-func acquire(mesh: Mesh, xform: Transform3D, material: Material = null) -> MeshInstance3D:
-	var m := super.acquire(mesh, xform, material)
-	var used := _all.size() - _free.size()
-	if used > _peak_used:
-		_peak_used = used
-	return m
+var _clock: Timer = null
 
 
-func _process(delta: float) -> void:
-	if trim_secs <= 0.0:
+func _ready() -> void:
+	_arm()
+
+
+func _arm() -> void:
+	if not is_inside_tree():
 		return
-	_window += delta
-	if _window >= trim_secs:
-		_window = 0.0
-		trim()
+	if _clock == null:
+		_clock = Timer.new()
+		_clock.timeout.connect(trim)
+		add_child(_clock)
+	if trim_secs > 0.0:
+		_clock.start(trim_secs)
+	else:
+		_clock.stop()
+
+
+## Returns a quad for reuse, hidden; frees it instead when more than [member idle_limit] already wait.
+# native-twin: GSSimFxMeshPool.release
+func release(m: MeshInstance3D) -> void:
+	if _n != null:
+		_n.call(&"release", m, idle_limit if idle_limit > 0 else -1)  # perf-lint: allow dynamic_call the pool is native
 
 
 ## Frees idle quads past the busiest moment since the last trim (and [member floor_count]). Returns how many it freed.
+# native-twin: GSSimFxMeshPool.trim
 func trim() -> int:
-	var keep := maxi(_peak_used, floor_count)
-	var freed := 0
-	while _all.size() > keep and not _free.is_empty():
-		var m: MeshInstance3D = _free.pop_back()
-		_all.erase(m)
-		m.queue_free()
-		freed += 1
-	_peak_used = _all.size() - _free.size()
-	return freed
+	return _n.call(&"trim") if _n != null else 0  # perf-lint: allow dynamic_call the pool is native
