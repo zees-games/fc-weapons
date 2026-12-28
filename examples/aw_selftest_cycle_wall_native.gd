@@ -120,8 +120,9 @@ func _feeds_agree(rng: RandomNumberGenerator) -> void:
 	var keys := [[0.0, Vector3(0.0, 0.02, -0.3), Vector3.ZERO], [0.2, Vector3(0.04, -0.2, -0.1), Vector3.ZERO],
 		[0.55, Vector3(0.01, 0.05, -0.02), Vector3.ZERO], [0.7, Vector3(0.0, 0.03, 0.06), Vector3.ZERO], [1.0, Vector3(0.0, 0.02, -0.3), Vector3.ZERO]]
 	var flat := FeedKeys.rows(keys)
+	var reload: Object = ClassDB.instantiate(&"GSSimViewReload")
 	var differ := 0
 	for i in 200:
 		var t := rng.randf_range(-0.1, 1.1)
-		differ += 1 if FeedKeys.hand(flat, t) != AwWeaponPose.sample_field(keys, t, 1) else 0
+		differ += 1 if reload.feed_hand(flat, t) != AwWeaponPose.sample_field(keys, t, 1) else 0
 	suite._check("the fed round's hand is the same (%d differ)" % differ, differ == 0)

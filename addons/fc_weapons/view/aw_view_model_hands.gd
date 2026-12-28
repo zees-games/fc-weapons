@@ -93,23 +93,11 @@ var _arms_cycle_grip: bool:
 var _arms_cycle_of: Object = null
 var _arms_cycle_known := false
 
-## Where the support hand is this frame: on the fore-end or the cycled part (GSSimViewHands), or, through a reload of a weapon with a magazine, to the well, down with
-## the old magazine and out of sight, back up with the next one, and back to the fore-end. Keys in the same shape as the gun's, so the two agree.
-## A subclass may override it.
+## Where the support hand is this frame (GSSimViewHands): on the fore-end or the cycled part, or, through a reload of a
+## weapon with a magazine, to the well, down with the old magazine and out of sight, back up with the next one, and back to
+## the fore-end. Keys in the same shape as the gun's, so the two agree. A subclass may override it.
 func _support_hand() -> Vector3:
-	var f := _reload_fraction
-	var at: Vector3 = Stow.native.support(self) if Stow.native != null else _fore_at
-	var in_seq := _seq != null and f > 0.0 and f < 1.0
-	var cycles := _cycle_t >= 0.0 and _art != null and _art.cycle_style != &"slide" and not _grip_works_bolt()
-	if in_seq or cycles or not _has_well or f <= 0.0 or f >= 1.0:
-		return at
-	if _feeds:
-		return AwFeedKeys.hand(_feed_rows, f)
-	# gs-player-char's magazine change on this pack's timings (_animate_magazine); the hand holds the
-	# magazine GENERIC_GRAB below the well, where the fresh one is drawn from the hand to its seat.
-	_generic_reload.well = _well + Vector3.UP * (_generic_reload.length * 0.55 - GENERIC_GRAB)
-	_generic_reload.sample(f, at)
-	return _generic_reload.hand
+	return Stow.native.support(self) if Stow.native != null else _fore_at  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## Whether the support hand has a magazine closed in it this frame, for a game's hand pose ([constant GSViewHandPoses.MAGAZINE]):
@@ -126,8 +114,9 @@ func support_holds_magazine() -> bool:
 	return false
 
 
-## The generic reload's support hand ([GSViewReload]): its grab below the well, and marks on this pack's magazine
-## timings (on the magazine at 0.16, fetched by 0.36, seated at 0.58, home by 0.78).
+## The generic reload's support hand ([GSViewReload]): marks on this pack's magazine timings (on the magazine at 0.16,
+## fetched by 0.36, seated at 0.58, home by 0.78). GSSimViewHands reads it each frame of a magazine change, and grabs
+## the magazine GENERIC_GRAB below the well, where the fresh one is drawn from the hand to its seat.
 const GENERIC_GRAB := 0.035
 var _generic_reload := _make_generic_reload()
 
