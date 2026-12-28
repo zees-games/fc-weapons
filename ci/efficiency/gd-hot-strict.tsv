@@ -116,7 +116,6 @@ addons/fc_weapons/content/aw_weapon_ids.gd::thrown_slot::unported_gdscript	1
 addons/fc_weapons/modern/aw_modern.gd::ids::unported_gdscript	1
 addons/fc_weapons/modern/aw_modern.gd::mounts::unported_gdscript	5
 addons/fc_weapons/modern/aw_modern.gd::rows::unported_gdscript	9
-addons/fc_weapons/runtime/aw_weapon_rig.gd::_update_presentation::unported_gdscript	41
 addons/fc_weapons/runtime/aw_weapon_rig_reload.gd::draws_shots::unported_gdscript	5
 addons/fc_weapons/runtime/aw_weapon_rig_setup.gd::_resolve_presentation::unported_gdscript	26
 addons/fc_weapons/view/aw_attachment_dress.gd::_measure_reach::unported_gdscript	21

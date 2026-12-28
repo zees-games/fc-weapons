@@ -379,7 +379,7 @@ def build(gun):
     print(gun, VARIANTS, "variants")
 
 
-SPIN_UP_SEC, SPIN_LOOP_SEC, SPIN_DOWN_SEC = 0.61, 3.2, 1.0  # AwMinigunSpin.UP_SEC / DOWN_SEC; the loop's length
+SPIN_UP_SEC, SPIN_LOOP_SEC, SPIN_DOWN_SEC = 0.61, 3.2, 1.0  # UP_SEC / DOWN_SEC in gs-sim's gs-sim-weapon spin.rs; the loop's length
 
 
 def spin_whir(speed):

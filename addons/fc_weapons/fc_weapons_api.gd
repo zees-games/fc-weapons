@@ -191,8 +191,8 @@ extends RefCounted
 #     the bolt held open on the last round. Additive.
 # 98: AwWorldModel.native_wall_probe: a held gun in gs-sim's loops probes for walls there too (`set_wall_probe`) where it can;
 #     a model with a script of its own keeps `_probe_wall`. Additive.
-# 99: AwWeaponRig.native_show (static, default true): with gs-sim's weapon_show a presentation tick that would tell the models
-#     the same resting numbers is skipped; AwViewModel.rig_told says whether it has them. The view
+# 99: a presentation tick that would tell the models the same resting numbers is skipped (the native_show switch this
+#     level added is gone: gs-sim's rig_picture always tells them); AwViewModel.rig_told says whether it has them. The view
 #     model's light watch runs in gs-sim's view_lights (aw_view_lights.gd, native_watch). Additive.
 # 100: model textures follow the `texture_quality` setting live (gs-fx GSFxTextureTiers; `tiers/low/` files).
 #     Nothing to call.

@@ -1,11 +1,11 @@
 extends RefCounted
 
-## The rig's presentation tick with gs-sim's weapon_show against the plain one: two first-person rigs run the same
-## commands (idle, shots, a reload, switches, a reset, a gun drawn anew) and their view models must hold the same
-## numbers after every tick, while the native one is told far less often. Reports through the suite's `_begin`, `_end`.
+## The rig's presentation tick (gs-sim's rig_picture): two first-person rigs run the same commands (idle, shots, a reload,
+## switches, a reset, a gun drawn anew), one made to tell its models everything each tick, and their view models must hold
+## the same numbers after every tick, while the other is told far less often. Reports through the suite's `_begin`, `_end`.
 
 const SECTION := "a resting weapon's presentation is skipped, not changed"
-const CLASS := &"GSSimWeaponShow"
+const CLASS := &"GSSimRigPicture"
 const TICKS := 900
 
 
@@ -43,7 +43,6 @@ func run() -> void:
 	if not ClassDB.class_exists(CLASS):
 		return
 	suite._begin(SECTION)
-	var was := AwWeaponRig.native_show
 	AwPackSource.register(&"aw_show_native", AwSpawnProvider, Callable(AwSpawnProvider, &"weapon_defs"))
 	var cat := GSWeaponCatalogue.new()
 	for def: GSWeaponDef in AwWeaponPack.weapons(AwWeaponDamage.table(), AwSpawnProvider.id_prefix):
@@ -81,7 +80,8 @@ func run() -> void:
 		elif tick % 300 == 190:
 			cmd.buttons = GSWeaponCommand.BUTTON_RELOAD
 		for i: int in 2:
-			AwWeaponRig.native_show = i == 1
+			if i == 0:
+				rigs[i]._picture.forget()
 			var ctx := GSWeaponContext.new()
 			ctx.tick = tick
 			rigs[i].simulate_tick(cmd, tick, ctx)
@@ -91,10 +91,9 @@ func run() -> void:
 		if apart == "" and (views[0].told != views[1].told or views[0]._shot_rounds != views[1]._shot_rounds
 				or rigs[0].charge_shown != rigs[1].charge_shown):
 			apart = "tick %d: %s against %s" % [tick, views[0].told, views[1].told]
-	AwWeaponRig.native_show = was
 	suite._check("the view model holds the same numbers after each of %d ticks %s" % [TICKS, apart], apart == "")
 	suite._check("the run moved the numbers (%d different sets)" % seen.size(), seen.size() > 20)
-	suite._check("the native rig told its model less (%d against %d)" % [views[1].calls, views[0].calls],
+	suite._check("the resting rig told its model less (%d against %d)" % [views[1].calls, views[0].calls],
 		views[1].calls < views[0].calls * 0.7)
 	for rig: AwWeaponRig in rigs:
 		rig._view = null

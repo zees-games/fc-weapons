@@ -23,7 +23,9 @@ const GSWeaponApi := preload("res://addons/gs_weapon/gs_weapon_api.gd")
 
 ## Parts of the tick that gs-sim's [code]GSSimRigTurn[/code] runs; an override of one is never called.
 const _MOVED: PackedStringArray = ["_simulate_aimed", "_can_aim", "_aim_along_sprint_barrel", "_aim_along_wall_barrel",
-	"_advance_bash", "_idle_tick", "_idle_before", "_idle_after", "_cool_before", "_cool_after"]
+	"_advance_bash", "_idle_tick", "_idle_before", "_idle_after", "_cool_before", "_cool_after", "_quiet_tick",
+	"_spent", "_deploy_fraction", "_deploy_per_tick", "_reload_fraction", "_charge_fraction", "_strain_fraction",
+	"_per_round_sound", "_spin_sound"]
 
 
 ## Builds everything and validates the catalogue. Safe to call twice.

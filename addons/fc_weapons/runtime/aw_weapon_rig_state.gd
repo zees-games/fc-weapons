@@ -122,9 +122,8 @@ var _cued_reload := false
 var _cue_weapon: StringName = &""
 var _reload_ticks: int = 0
 
-## The current weapon's magazine last tick of a per-round reload, to hear each shell go in; -1 otherwise.
-var _rounds_seen: int = -1
-var _spin := AwMinigunSpin.new()
+## What this rig last told its models, and the minigun's spin; one per rig.
+var _picture: RefCounted = GSNativeHooks.make(&"GSSimRigPicture", "weapon models do not follow the rig")
 var _trigger_down := false
 
 ## False until the first presentation tick, so the weapon a carrier spawns with is not an "equip".

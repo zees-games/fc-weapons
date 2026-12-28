@@ -31,12 +31,9 @@ addons/fc_weapons/runtime/aw_weapon_input.gd::_event_for::hot_gdscript	10
 addons/fc_weapons/runtime/aw_weapon_input.gd::sample::hot_gdscript	13
 addons/fc_weapons/runtime/aw_weapon_input.gd::set_aim::hot_gdscript	2
 addons/fc_weapons/runtime/aw_weapon_rig.gd::_advance_charge::hot_gdscript	9
-addons/fc_weapons/runtime/aw_weapon_rig.gd::_charge_fraction::hot_gdscript	3
 addons/fc_weapons/runtime/aw_weapon_rig.gd::_context_for::hot_gdscript	8
 addons/fc_weapons/runtime/aw_weapon_rig.gd::_cool_after::hot_gdscript	5
 addons/fc_weapons/runtime/aw_weapon_rig.gd::_cool_before::hot_gdscript	9
-addons/fc_weapons/runtime/aw_weapon_rig.gd::_deploy_fraction::hot_gdscript	6
-addons/fc_weapons/runtime/aw_weapon_rig.gd::_deploy_per_tick::hot_gdscript	1
 addons/fc_weapons/runtime/aw_weapon_rig.gd::_idle_after::hot_gdscript	10
 addons/fc_weapons/runtime/aw_weapon_rig.gd::_idle_before::hot_gdscript	6
 addons/fc_weapons/runtime/aw_weapon_rig.gd::_idle_tick::hot_gdscript	12
@@ -44,10 +41,7 @@ addons/fc_weapons/runtime/aw_weapon_rig.gd::_keep_previous::hot_gdscript	7
 addons/fc_weapons/runtime/aw_weapon_rig.gd::_lap::hot_gdscript	3
 addons/fc_weapons/runtime/aw_weapon_rig.gd::_notice_holster::hot_gdscript	7
 addons/fc_weapons/runtime/aw_weapon_rig.gd::_notice_switch_end::hot_gdscript	3
-addons/fc_weapons/runtime/aw_weapon_rig.gd::_reload_fraction::hot_gdscript	3
 addons/fc_weapons/runtime/aw_weapon_rig.gd::_show_fitting::hot_gdscript	10
-addons/fc_weapons/runtime/aw_weapon_rig.gd::_spent::hot_gdscript	3
-addons/fc_weapons/runtime/aw_weapon_rig.gd::_strain_fraction::hot_gdscript	6
 addons/fc_weapons/runtime/aw_weapon_rig.gd::begin_replay::hot_gdscript	2
 addons/fc_weapons/runtime/aw_weapon_rig.gd::drive_view::hot_gdscript	4
 addons/fc_weapons/runtime/aw_weapon_rig.gd::end_replay::hot_gdscript	2
@@ -84,9 +78,7 @@ addons/fc_weapons/runtime/aw_weapon_rig_aim.gd::wall_barrel::hot_gdscript	14
 addons/fc_weapons/runtime/aw_weapon_rig_reload.gd::_empty_hand_art::hot_gdscript	5
 addons/fc_weapons/runtime/aw_weapon_rig_reload.gd::_empty_hand_shown::hot_gdscript	1
 addons/fc_weapons/runtime/aw_weapon_rig_reload.gd::_listen_at::hot_gdscript	1
-addons/fc_weapons/runtime/aw_weapon_rig_reload.gd::_per_round_sound::hot_gdscript	7
 addons/fc_weapons/runtime/aw_weapon_rig_reload.gd::_reload_sound::hot_gdscript	6
-addons/fc_weapons/runtime/aw_weapon_rig_reload.gd::_spin_sound::hot_gdscript	12
 addons/fc_weapons/runtime/aw_weapon_rig_reload.gd::_stop_spin::hot_gdscript	3
 addons/fc_weapons/runtime/aw_weapon_rig_reload.gd::reload_motion_ticks::hot_gdscript	4
 addons/fc_weapons/runtime/aw_weapon_rig_setup.gd::_connect_arsenal::hot_gdscript	5
@@ -180,10 +172,6 @@ addons/fc_weapons/view/aw_mag_carve_job.gd::_split::hot_gdscript	55
 addons/fc_weapons/view/aw_mag_carve_job.gd::_whole_parts::hot_gdscript	50
 addons/fc_weapons/view/aw_mag_carve_job.gd::_work::hot_gdscript	5
 addons/fc_weapons/view/aw_mag_carve_job.gd::step::hot_gdscript	9
-addons/fc_weapons/view/aw_minigun_spin.gd::_enter::hot_gdscript	3
-addons/fc_weapons/view/aw_minigun_spin.gd::active::hot_gdscript	1
-addons/fc_weapons/view/aw_minigun_spin.gd::step::hot_gdscript	20
-addons/fc_weapons/view/aw_minigun_spin.gd::stop::hot_gdscript	4
 addons/fc_weapons/view/aw_own_sight.gd::_profile::hot_gdscript	1
 addons/fc_weapons/view/aw_own_sight.gd::cache_key_of::hot_gdscript	1
 addons/fc_weapons/view/aw_own_sight.gd::job::hot_gdscript	4

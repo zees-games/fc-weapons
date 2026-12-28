@@ -7,7 +7,7 @@ const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
 const CHECKS := 2201  ## NATIVE_CHECKS: the ones that need a class of gs-sim's.
 const NATIVE_CHECKS: Dictionary[StringName, int] = {&"GSSimGunWall": 1, &"GSSimGunSpring": 1, &"GSSimWeaponPose": 5,
-	&"GSSimReloadSequence": 4, &"GSSimViewHands": 4, &"GSSimWeaponCycle": 16, &"GSSimWeaponShow": 6,
+	&"GSSimReloadSequence": 4, &"GSSimViewHands": 4, &"GSSimWeaponCycle": 16, &"GSSimRigPicture": 6,
 	&"GSSimViewLights": 2, &"GSSimBarrelSmoke": 8, &"GSSimShotCrowd": 2, &"GSSimWorldAwake": 5, &"GSSimRigTurn": 1,
 	&"GSSimViewAim": 2}
 const TierChecks := preload("aw_selftest_texture_tiers.gd")
@@ -211,27 +211,27 @@ func _sound_coverage() -> void:
 ## The minigun's spin voice, the stock handling cues, and that nothing under assets-src ships.
 func _sound_hooks() -> void:
 	_begin("sound hooks")
-	var spin := AwMinigunSpin.new()
+	var spin: RefCounted = ClassDB.instantiate(&"GSSimRigPicture")
 	var dt := 1.0 / float(AwWeaponPack.TICK_RATE)
-	_check("an idle minigun with the trigger up plays nothing", spin.step(false, dt) == &"" and not spin.active())
-	_check("the trigger going down starts the spin up", spin.step(true, dt) == &"spin_up" and spin.active())
-	var started := &""
+	_check("an idle minigun with the trigger up plays nothing", spin.spin_step(false, dt) == &"" and not spin.spin_active())
+	_check("the trigger going down starts the spin up", spin.spin_step(true, dt) == &"spin_up" and spin.spin_active())
+	var started: StringName = &""
 	var ticks := 0
 	while started == &"" and ticks < 200:
-		started = spin.step(true, dt)
+		started = spin.spin_step(true, dt)
 		ticks += 1
-	_check("the loop follows the start after its length (%d ticks)" % ticks, started == &"spin_loop" and absf(float(ticks) * dt - AwMinigunSpin.UP_SEC) < 0.05)
-	_check("held on, the loop plays on without restarting", spin.step(true, dt) == &"")
-	_check("letting go winds down", spin.step(false, dt) == &"spin_down")
+	_check("the loop follows the start after its length (%d ticks)" % ticks, started == &"spin_loop" and absf(float(ticks) * dt - 0.61) < 0.05)
+	_check("held on, the loop plays on without restarting", spin.spin_step(true, dt) == &"")
+	_check("letting go winds down", spin.spin_step(false, dt) == &"spin_down")
 	var idle_ticks := 0
-	while spin.active() and idle_ticks < 200:
-		spin.step(false, dt)
+	while spin.spin_active() and idle_ticks < 200:
+		spin.spin_step(false, dt)
 		idle_ticks += 1
-	_check("the wind-down ends in silence (%d ticks)" % idle_ticks, not spin.active() and absf(float(idle_ticks) * dt - AwMinigunSpin.DOWN_SEC) < 0.05)
-	spin.step(true, dt)
-	_check("letting go before it is up to speed winds down at once", spin.step(false, dt) == &"spin_down")
-	_check("squeezing again in the wind-down spins up again", spin.step(true, dt) == &"spin_up")
-	_check("a drop, switch or death stops it dead, once", spin.stop() and not spin.active() and not spin.stop())
+	_check("the wind-down ends in silence (%d ticks)" % idle_ticks, not spin.spin_active() and absf(float(idle_ticks) * dt - 1.0) < 0.05)
+	spin.spin_step(true, dt)
+	_check("letting go before it is up to speed winds down at once", spin.spin_step(false, dt) == &"spin_down")
+	_check("squeezing again in the wind-down spins up again", spin.spin_step(true, dt) == &"spin_up")
+	_check("a drop, switch or death stops it dead, once", spin.spin_stop() and not spin.spin_active() and not spin.spin_stop())
 	_check("the loop recording loops and the start and end do not", AwGunCues.spin_stream(&"spin_loop").get(&"loop") == true and AwGunCues.spin_stream(&"spin_up").get(&"loop") == false and AwGunCues.spin_stream(&"spin_down").get(&"loop") == false)
 	var holder := Node3D.new()
 	add_child(holder)
@@ -245,10 +245,10 @@ func _sound_hooks() -> void:
 	var rig := AwWeaponRig.new()
 	rig._fx = fx
 	holder.add_child(rig)
-	rig._spin.step(true, dt)
+	rig._picture.spin_step(true, dt)
 	fx.play_spin(&"spin_loop", Vector3.ZERO)
 	rig.on_reset()
-	_check("a reset stops the rig's spin and its voice", not rig._spin.active() and not fx.spin_playing())
+	_check("a reset stops the rig's spin and its voice", not rig._picture.spin_active() and not fx.spin_playing())
 	fx.play_spin(&"spin_loop", Vector3.ZERO)
 	holder.remove_child(fx)
 	_check("a shot fx leaving the tree takes its loop with it", not fx.spin_playing())

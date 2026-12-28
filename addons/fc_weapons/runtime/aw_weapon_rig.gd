@@ -166,69 +166,38 @@ func is_replaying() -> bool:
 	return _replaying
 
 
-## Everything the player sees, from state the simulation has already settled.
-## Skipped during a replay: the simulation re-runs after a correction, a model rebuild, punch and sound must not.
-# hot-script: runs only when gs-sim's weapon_show finds something moved; then it is calls on models a game may extend
+## Everything the player sees, from state the simulation has already settled: gs-sim's [code]GSSimRigPicture[/code] tells
+## both models what changed and plays the shell and spin sounds. Nothing on a server or a replayed tick.
 func _update_presentation(tick: int) -> void:
-	if _replaying or role == Role.SERVER or _quiet_tick():
-		return
+	if _picture != null:
+		_picture.tell(self, tick)  # perf-lint: allow dynamic_call optional native class, one call per frame
 
-	var def := arsenal.current_def()
-	var id := def.id if def != null else &""
 
-	if id != _shown:
-		_shown = id
-		var art: AwWeaponVisual = AwWeaponArtTable.table().get(id, null)
-		# A profile's `extra: art:` overrides the table's art, as a figure's held gun does.
-		if art != null and def != null and def.params.get("art") is Dictionary:
-			art = art.with_overrides(def.params["art"])
-		var view_art := art
-		if view_art == null and _empty_hand_shown():
-			view_art = _empty_hand_art()
+## The weapon to show has changed (called by gs-sim, before the tick's numbers): both models take its art.
+func _weapon_shown(id: StringName, def: GSWeaponDef) -> void:
+	_shown = id
+	var art: AwWeaponVisual = AwWeaponArtTable.table().get(id, null)
+	# A profile's `extra: art:` overrides the table's art, as a figure's held gun does.
+	if art != null and def != null and def.params.get("art") is Dictionary:
+		art = art.with_overrides(def.params["art"])
+	var view_art := art
+	if view_art == null and _empty_hand_shown():
+		view_art = _empty_hand_art()
 
-		if def != null and ads_rules != null:
-			ads_rules.set_def_row(def.id, def.params.get("ads"))
-
-		if _view != null:
-			_view.equip(view_art)
-			_view.set_kick_params(def.params if def != null else {})
-
-		if _world != null:
-			_world.equip(art)
-
-		_shown_fit = ""
-		equipped.emit(id)
-		if _fx != null and _fx_origin_known and id != &"":
-			_fx.play_equip(_listen_at(), def != null and AwWeaponIds.TAG_THROWN in def.tags, id)
-
-	_show_fitting()
-	_fx_origin_known = true
-	_per_round_sound()
-	_spin_sound()
-
-	var spent := role == Role.LOCAL and _spent(def)
+	if def != null and ads_rules != null:
+		ads_rules.set_def_row(def.id, def.params.get("ads"))
 
 	if _view != null:
-		_view.set_spent(spent)
-		_view.on_deploy(_deploy_fraction(tick), _deploy_per_tick())
-		var held := arsenal.current()
-		_view.on_reload(_reload_fraction(tick), 1.0 / float(maxi(_reload_ticks, 1)), held.magazine if held != null else -1)
-		charge_shown = _charge_fraction(tick, def)
-		_view.on_charge(charge_shown, _strain_fraction(tick, def))
+		_view.equip(view_art)
+		_view.set_kick_params(def.params if def != null else {})
 
 	if _world != null:
-		_world.set_spent(spent)
-		_world.on_switching(arsenal.is_switching())
-		_world.on_reloading(arsenal.is_reloading())
-	if _view != null:
-		_view.rig_told = true
+		_world.equip(art)
 
-
-## A thrown weapon with none left: its slot stays in hand until something else is picked, so it is not drawn.
-func _spent(def: GSWeaponDef) -> bool:
-	if def == null or AwWeaponIds.TAG_THROWN not in def.tags or not def.uses_ammo() or def.uses_magazine():
-		return false
-	return not def.infinite_reserve and not arsenal.ammo().has(def.ammo_type, def.cost_per_use)
+	_shown_fit = ""
+	equipped.emit(id)
+	if _fx != null and _fx_origin_known and id != &"":
+		_fx.play_equip(_listen_at(), def != null and AwWeaponIds.TAG_THROWN in def.tags, id)
 
 
 ## Tells both models what is fitted to the weapon in hand, when that changes.
@@ -277,7 +246,8 @@ func on_reset() -> void:
 	_bare_after_throw = false
 	_trigger_down = false
 	_stop_spin()
-	_tell_again()
+	if _picture != null:
+		_picture.forget()
 	if _fx != null:
 		_fx.stop_flashes()
 	if _view != null:
@@ -327,51 +297,14 @@ func muzzle_transform() -> Transform3D:
 	return Transform3D.IDENTITY
 
 
-# Counted here, not read off the arsenal: it keeps reload progress private, and exposing a fraction would tie
-# the simulation's interface to one animation. The rig listens to the signals and counts ticks itself.
-
+## How far the weapon is up, 0 to 1: down through a holster, back up through a deploy, 1 at rest.
 func _deploy_fraction(tick: int) -> float:
-	if _switch_started < 0 or _switch_ticks <= 0:
-		return 1.0
-
-	var through := clampf(
-		float(tick - _switch_started) / float(_switch_ticks), 0.0, 1.0
-	)
-
-	# A holster runs the animation down and a deploy runs it back up. One number for
-	# both is why this is a fraction rather than a flag.
-	return through if _switch_deploying else 1.0 - through
+	return _picture.deploy_fraction(self, tick) if _picture != null else 1.0  # perf-lint: allow dynamic_call optional native class, one call per frame
 
 
-func _deploy_per_tick() -> float:
-	return 0.0 if _switch_started < 0 or _switch_ticks <= 0 else (1.0 if _switch_deploying else -1.0) / float(_switch_ticks)
-
-
+## How far the running reload is, 0 to 1; 0 with none.
 func _reload_fraction(tick: int) -> float:
-	# The arsenal decides whether a reload runs; this rig only times it. Firing, a switch, a drop and a rollback end a reload
-	# without announcing it, so a start tick kept past its end would play the reload pose for ever.
-	if _reload_started < 0 or _reload_ticks <= 0 or not arsenal.is_reloading():
-		return 0.0
-
-	return fposmod(float(tick - _reload_started) / float(_reload_ticks), 1.0)
-
-
-func _charge_fraction(tick: int, def: GSWeaponDef) -> float:
-	if _charge_started < 0 or def == null or not def.is_charged():
-		return 0.0
-
-	return arsenal.charge_for(def, tick - _charge_started)
-
-
-## How near a held charge is to letting go, 0 to 1: of the max hold when the weapon has one, else of the draw.
-func _strain_fraction(tick: int, def: GSWeaponDef) -> float:
-	if _charge_started < 0 or def == null or not def.is_charged():
-		return 0.0
-	# By name: gs-weapon older than API 93 has no max hold, and a direct call stops every script here compiling.
-	var hold: int = arsenal.call(&"max_hold_ticks", def) if arsenal.has_method(&"max_hold_ticks") else 0  # perf-lint: allow dynamic_call charged guns only; a direct call does not compile on the shipped gs-weapon (API 91)
-	if hold <= 0:
-		return arsenal.charge_for(def, tick - _charge_started)
-	return clampf(float(tick - _charge_started) / float(hold), 0.0, 1.0)
+	return _picture.reload_fraction(self, tick) if _picture != null else 0.0  # perf-lint: allow dynamic_call optional native class, one call per frame
 
 
 ## Tracks a charged weapon's draw, so the view model can pull the weapon back. The arsenal's own where it says (gs-weapon

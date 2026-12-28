@@ -27,7 +27,6 @@ addons/fc_weapons/view/aw_gun_cues.gd
 addons/fc_weapons/view/aw_hand_reach.gd
 addons/fc_weapons/view/aw_hands_frame.gd
 addons/fc_weapons/view/aw_hip_hold.gd
-addons/fc_weapons/view/aw_minigun_spin.gd
 addons/fc_weapons/view/aw_own_sight.gd
 addons/fc_weapons/view/aw_pose_breath.gd
 addons/fc_weapons/view/aw_reload_cues.gd
