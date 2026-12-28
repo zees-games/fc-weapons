@@ -279,7 +279,12 @@ func on_fired(
 		return
 	match kind:
 		AwWeaponNet.KIND_SWING:
-			swing()
+			# A gun a carry holds is driven by the carry's bash, hands and all: the model's own swing on top turned it out of them.
+			var holder := _person_carry() if carry_class(_art) != null else null
+			if holder != null and holder.has_method(&"bashed"):  # perf-lint: allow dynamic_call an older gs-player-char has no gun bash
+				holder.call(&"bashed")  # perf-lint: allow dynamic_call once per strike
+			else:
+				swing()
 		AwWeaponNet.KIND_THROW:
 			throw()
 		_:
