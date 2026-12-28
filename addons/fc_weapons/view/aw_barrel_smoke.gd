@@ -1,7 +1,7 @@
 extends Node
 
 ## Barrel smoke for every [AwShotFx] that shares this node: a puff a shot, and a wisp off a barrel fired hot that hangs on
-## after the trigger is let go. GSSimBarrelSmoke counts the heat, moves the puffs and writes both draws; one call a shot and
+## after the trigger is let go; a barrel fired very hot glows red. GSSimBarrelSmoke counts the heat, moves the puffs and writes both draws; one call a shot and
 ## one a frame go to it, and none once every barrel is cold. [AwFxPool] shares one between all shooters.
 
 const Heat := preload("../content/aw_barrel_heat.gd")
@@ -16,6 +16,8 @@ const REACH := 16384.0
 var _smoke: RefCounted = ClassDB.instantiate(NATIVE)
 var _view: MultiMeshInstance3D = null
 var _world: MultiMeshInstance3D = null
+var _view_glow: MultiMeshInstance3D = null
+var _world_glow: MultiMeshInstance3D = null
 ## Weapon id to its row in the library, -1 for none.
 var _rows: Dictionary[StringName, int] = {}
 var _tuned: Array = []
@@ -28,6 +30,8 @@ func _ready() -> void:
 	_world = _draw_node("WorldSmoke")
 	_smoke.call(&"configure", Heat.figures())  # perf-lint: allow dynamic_call GSSimBarrelSmoke is made through ClassDB (optional library)
 	_smoke.call(&"bind", _view.multimesh, _world.multimesh)  # perf-lint: allow dynamic_call GSSimBarrelSmoke is made through ClassDB (optional library)
+	if ClassDB.class_has_method(NATIVE, &"bind_glow"):
+		_bind_glow()
 	set_process(false)
 
 
@@ -45,6 +49,29 @@ func _draw_node(title: String) -> MultiMeshInstance3D:
 	out.custom_aabb = AABB(Vector3.ONE * -REACH, Vector3.ONE * REACH * 2.0)
 	add_child(out)
 	return out
+
+
+## The two draws of red-hot barrels, which the library fills with the smoke's.
+func _bind_glow() -> void:
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.vertex_color_use_as_albedo = true
+	material.albedo_texture = AwShotFx._soft_disc()
+	_view_glow = _draw_node("ViewGlow")
+	_world_glow = _draw_node("WorldGlow")
+	_view_glow.material_override = material
+	_world_glow.material_override = material
+	_smoke.call(&"bind_glow", _view_glow.multimesh, _world_glow.multimesh)  # perf-lint: allow dynamic_call GSSimBarrelSmoke is made through ClassDB (optional library)
+
+
+# hot-script: hook two node properties, set with the shot that names the layer
+func _set_layer(layer: int) -> void:
+	_view.layers = 1 << (layer - 1) if layer > 0 else 1
+	if _view_glow != null:
+		_view_glow.layers = _view.layers
 
 
 ## A shot from [param muzzle] (down -Z). [param gun]: the drawn gun the smoke stays on, null for a puff alone.
@@ -67,7 +94,7 @@ func fired(def: GSWeaponDef, gun: Node3D, muzzle: Transform3D, layer: int, size:
 		_tuned = tuned
 		_smoke.call(&"tune", amount, rules.smoke_limit, AwShotFx.smoke_wind)  # perf-lint: allow dynamic_call GSSimBarrelSmoke is made through ClassDB (optional library)
 	if layer >= 0:
-		_view.layers = 1 << (layer - 1) if layer > 0 else 1
+		_set_layer(layer)
 	_smoke.call(&"fired", gun, muzzle, row, layer >= 0, size, seated)  # perf-lint: allow dynamic_call GSSimBarrelSmoke is made through ClassDB (optional library)
 	set_process(true)
 
