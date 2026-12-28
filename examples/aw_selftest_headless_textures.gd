@@ -64,6 +64,8 @@ func _trim(path: String) -> void:
 			break
 	var view := AwViewModel.new()
 	suite.add_child(view)
+	# Earlier sections leave view materials behind; the count below is of these two models' alone.
+	AwViewModel._view_materials.clear()
 	var art := AwWeaponVisual.make(&"first")
 	art.model_path = path
 	view.equip(art)
