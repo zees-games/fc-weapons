@@ -131,7 +131,7 @@ var kick_pitch: float = 4.0
 ## How hard large recoil is compressed: climb is [code]kick_pitch * r / (1 + r * kick_knee)[/code]. The behaviours' recoil runs from 0.12 (minigun) to 4.0 (sniper),
 ## right for a camera; fed linearly into a view model and times the weapon's weight, one minigun shot moved the gun 0.6 degrees and one sniper shot 17 degrees.
 ## Compressed, the same pack runs from about one degree to about six, the range a hand can hold.
-var kick_knee: float = 0.45
+var kick_knee: float = 0.3
 
 ## Degrees of sideways kick per degree of recoil yaw, compressed by the same curve.
 var kick_yaw: float = 3.0
@@ -143,7 +143,7 @@ var kick_roll: float = 1.5
 var kick_back: float = 0.008
 
 ## The most a single shot may push the weapon back, in metres.
-var kick_back_max: float = 0.045
+var kick_back_max: float = 0.08
 
 ## The least a shot may lift the drawn weapon, in degrees, however small its recoil: the
 ## automatics' recoil is tuned for the camera and was under a degree on screen. Drawn
