@@ -34,31 +34,12 @@ func advance(
 ) -> void:
 	if not is_finite(delta) or delta <= 0.0:
 		return
-	var twin := _twin()
-	if twin != null:
-		_take_state(twin.advance(_row, delta, look_delta, speed, on_floor, crouched, strafe))  # perf-lint: allow dynamic_call the optional library has no script type
+	var pose := _twin()
+	if pose == null:
+		_action = 1.0  # nothing moves without the library, so no action or inspect may stay half played
+		_inspect = 1.0
 		return
-
-	# Capped rather than trusted: a frame after a level load can be a whole second long,
-	# and an exponential smoothing step with a one-second delta overshoots past its
-	# target and comes back, which reads as the weapon snapping.
-	var step := minf(delta, 0.1)
-
-	_breath_time = fposmod(_breath_time + step, 1000.0)
-	_advance_sway(step, look_delta)
-	_advance_strafe(step, strafe if on_floor else 0.0)
-	_advance_bob(step, speed, on_floor, crouched)
-	_advance_kick(step)
-	_advance_landing(step)
-	if _action < 1.0:
-		_action = minf(1.0, _action + step / maxf(0.05, _action_seconds))
-	_advance_inspect(step)
-	_advance_windup(step)
-	_charge = lerpf(_charge, _charge_target, _smoothing(step, tunables.charge_release)) if _charge > _charge_target else _charge_target
-	_ready_w += (_deploy - _ready_w) * _smoothing(step, AwReadyHold.EASE_RATE)
-	# The shake quickens as well as grows.
-	if _strain > 0.0:
-		_strain_time = fposmod(_strain_time + step * (1.0 + _strain), TAU * 100.0)
+	_take_state(pose.advance(_row, delta, look_delta, speed, on_floor, crouched, strafe))  # perf-lint: allow dynamic_call the optional library has no script type
 
 
 ## Adds recoil. [param recoil] is the pitch and yaw in degrees a behaviour asked for.
@@ -173,11 +154,6 @@ func run_amount() -> float:
 	return _run_shown * (1.0 - _aim)
 
 
-## The sprint carry that shows. A player may aim while sprinting, and a carried gun at the sight turns the sight picture off the crosshair.
-func _carry() -> float:
-	return _sprint * (1.0 - _aim)
-
-
 ## How far through the swing or throw playing, 0 to 1; 1 when none is.
 func action_fraction() -> float:
 	return _action
@@ -224,22 +200,6 @@ func inspect_fraction() -> float:
 
 func _at_rest_for_inspect() -> bool:
 	return _deploy >= 1.0 and _reload <= 0.0 and _aim <= 0.0 and _sprint <= 0.05 and _action >= 1.0
-
-
-func _advance_inspect(step: float) -> void:
-	if _inspect >= 1.0:
-		return
-	if _inspect_weight >= 1.0 and not _at_rest_for_inspect():
-		cancel_inspect()
-	if _inspect_weight >= 1.0:
-		_inspect = minf(1.0, _inspect + step / maxf(0.1, tunables.inspect_seconds))
-	else:
-		# Easing out holds the place it was cancelled at and fades it, rather than playing on.
-		_inspect_weight = maxf(0.0, _inspect_weight - step / maxf(0.01, tunables.inspect_cancel_seconds))
-		if _inspect_weight <= 0.0:
-			_inspect = 1.0
-	if _inspect >= 1.0:
-		_inspect_weight = 0.0
 
 
 func _start_action(keys: Array, seconds: float, out: Vector2 = Vector2.ZERO) -> void:
@@ -323,13 +283,6 @@ func strain_shake() -> Vector3:
 	return moved * (tunables.strain_shake * _strain_amount() / 1.5)
 
 
-## The same shake's turn, in degrees of pitch, yaw and roll.
-func strain_twist() -> Vector3:
-	var t := _strain_time
-	var turned := Vector3(sin(t * 53.0), sin(t * 71.0 + 1.0), sin(t * 43.0 + 2.0))
-	return turned * (tunables.strain_shake_degrees * _strain_amount())
-
-
 func _strain_amount() -> float:
 	return pow(_strain, 1.7) * lerpf(1.0, 0.4, _aim) * clampf(feel, 0.0, 1.0)
 
@@ -372,81 +325,8 @@ func reset() -> void:
 ## Everything above, as one transform to apply on top of the weapon's resting place; with [param kicked] off, the same without the recoil (its turn and its push back).
 # native-twin: GSSimWeaponPose.offset
 func offset(kicked: bool = true) -> Transform3D:
-	var twin := _twin()
-	if twin != null:
-		return twin.offset(_row, kicked)  # perf-lint: allow dynamic_call the optional library has no script type
-	var holstered := 1.0 - _deploy
-
-	# Aiming steadies what the hands add, and leaves what the weapon does (kick, reload,
-	# deploy) alone: a reload at full aim still has to be seen to happen.
-	var steady := (1.0 - _aim * clampf(rules.aim_steadiness, 0.0, 1.0)) * lerpf(1.0, clampf(aim_sway_scale, 0.0, 1.0), _aim)
-	var carried := maxf(0.1, weight) * maxf(0.0, feel)
-
-	# The trail behind a strafe: opposite the move, so a step right leaves the gun to the left.
-	var trail := -_strafe * tunables.strafe_slide * carried * _strafe_rule(&"tilt", rules.strafe_tilt)
-	# [b]Sideways, aim holds nearly dead still.[/b] The sight is on the crosshair only while the
-	# gun is on the view axis, and a quarter of the look lag, the strafe trail and the bob's
-	# sideways swing (centimetres, at a half metre's range) slid the whole sight picture off the
-	# crosshair, left and right, in a fight: "when aimed in the gun slides to the left or right".
-	var steady_x := steady * (1.0 - _aim * 0.8)
-	# The trail and the bob's rise have their own aimed shares (mp_vm_ads_strafe, mp_vm_ads_bob):
-	# held dead still, aiming on the move read as the gun glued to the screen.
-	var gun_aim := lerpf(1.0, clampf(aim_sway_scale, 0.0, 1.0), _aim)
-	var trail_kept := lerpf(1.0, clampf(rules.ads_strafe, 0.0, 1.0), _aim) * gun_aim
-	var bob_kept := lerpf(1.0, clampf(rules.ads_bob, 0.0, 1.0), _aim) * gun_aim
-	# The charge draw pulls the gun back at the hip only: aimed, it slid a scope's housing into the eye until its tube filled the screen.
-	var position := Vector3(
-		_sway.x * rules.sway * steady_x + trail * trail_kept,
-		_sway.y * rules.sway * steady - _landing * rules.landing,
-		(_kick + _extra_back) * maxf(0.0, rules.kick) * float(kicked) + _charge * tunables.charge_pull * (1.0 - _aim)
-	)
-
-	var bob := _bob_offset() * rules.bob
-	position += Vector3(bob.x * steady_x, bob.y * bob_kept, bob.z * bob_kept)
-	position += aim_shift * _aim
-
-	# Roll is steadied too: at the sight a rolling gun is the sight picture tipping, and it was the one motion aim left whole.
-	# Counter-clockwise is positive, so a strafe right (the top leaning left) is a positive roll.
-	# Roll and yaw of a strafe have their own aimed share (mp_vm_strafe_aimed) instead of steady_x.
-	var strafe_hold := lerpf(1.0, clampf(_strafe_rule(&"aimed", rules.strafe_aimed), 0.0, 1.0), _aim)
-	var roll := _roll * rules.sway * steady_x \
-		+ _strafe * tunables.strafe_roll * carried * _strafe_rule(&"tilt", rules.strafe_tilt) * strafe_hold
-	var basis := Basis.from_euler(Vector3(0.0, 0.0, deg_to_rad(roll)))
-
-	_sum_keys(holstered)
-	var keyed_pos := _keyed_pos
-	var keyed_rot := _keyed_rot
-	# Idle breath: the weapon drifts slowly at the hip (a see-through lens shows the world moving behind it); aiming hands it to the view.
-	var stance := clampf(_ready_w, 0.0, 1.0) * (1.0 - _sprint) * (1.0 - _aim)
-	var drift: Vector2 = breath() * lerpf(1.0, tunables.ready_breath, stance) * (1.0 - _aim) * clampf(rules.sway, 0.0, 2.0) * maxf(0.0, feel)
-	var acted: Vector3 = keyed_rot + tunables.ready_rotation * stance + tunables.sprint_rotation * _carry() + Vector3(drift.y, drift.x, 0.0) * Breath.HIP_DEGREES
-	# A strafe right drags the muzzle left (positive yaw, about the grip).
-	acted.y += _strafe * tunables.strafe_yaw * carried * _strafe_rule(&"tilt", rules.strafe_tilt) * _strafe_rule(&"yaw", rules.strafe_yaw) * strafe_hold
-	acted.z += sin(_bob_distance * tunables.bob_per_metre * PI) * tunables.sprint_bob_roll * _carry() * _bob_amount
-	# The walk's turn: the same figure of eight as the bob's travel, in degrees. Muzzle dips as the weight lands, the gun rolls with the sway.
-	if tunables.bob_amount > 0.0:
-		var stepped := bob / tunables.bob_amount
-		acted.x -= stepped.y * 2.0 * tunables.bob_pitch * bob_kept
-		acted.z += stepped.x / maxf(0.1, tunables.bob_lateral) * tunables.bob_roll * steady_x
-	position += keyed_pos + tunables.ready_offset * stance + tunables.sprint_offset * _carry() + Vector3(drift.x, drift.y, 0.0) * Breath.HIP_REACH
-	if _strain > 0.0:
-		position += strain_shake()
-		acted += strain_twist()
-	var stride := TAU * run_phase()
-	# Forward and up together, back and down: the running arm's arc.
-	position += Vector3(0.0, sin(stride), -sin(stride)) * tunables.sprint_pump * run_amount()
-	var hand := Basis.from_euler(Vector3(
-		lens_turn(deg_to_rad(acted.x), lens_share), lens_turn(deg_to_rad(acted.y), lens_share), deg_to_rad(acted.z)
-	))
-
-	# The kick turns about the grip, inside everything else: sway and bob carry the
-	# kicking weapon around, rather than the kick being taken about wherever sway left it.
-	# Aimed, most of the turn stays (mp_vm_ads_kick): the front sight climbs and settles on every shot.
-	var held := lerpf(1.0, clampf(rules.ads_kick, 0.0, 1.0), _aim) * maxf(0.0, rules.kick) * float(kicked)
-	var kick := Basis.from_euler(Vector3(_kick_rotation.x + _extra_pitch, _kick_rotation.y, _kick_rotation.z) * deg_to_rad(held))
-	var about_grip := Transform3D(Basis.IDENTITY, pivot) * Transform3D(hand * kick, Vector3.ZERO) * Transform3D(Basis.IDENTITY, -pivot)
-
-	return Transform3D(basis, position * lens_share) * about_grip
+	var pose := _twin()
+	return pose.offset(_row, kicked) if pose != null else Transform3D.IDENTITY  # perf-lint: allow dynamic_call the optional library has no script type
 
 
 ## The recoil's share of [method offset], in the weapon's own space ([code]offset() == offset(false) * kick_carry()[/code]): arms carried by it keep their pose on the gun through a shot.
@@ -454,10 +334,8 @@ func offset(kicked: bool = true) -> Transform3D:
 func kick_carry() -> Transform3D:
 	if is_zero_approx(_kick) and is_zero_approx(_extra_back) and _kick_rotation.is_zero_approx() and is_zero_approx(_extra_pitch):
 		return Transform3D.IDENTITY
-	var twin := _twin()
-	if twin != null:
-		return twin.kick_carry(_row)  # perf-lint: allow dynamic_call the optional library has no script type
-	return offset(false).affine_inverse() * offset()
+	var pose := _twin()
+	return pose.kick_carry(_row) if pose != null else Transform3D.IDENTITY  # perf-lint: allow dynamic_call the optional library has no script type
 
 
 ## [param angle] (radians) turned so the muzzle swings as far on screen under a lens magnifying [code]1 / share[/code] as the angle did
@@ -473,27 +351,8 @@ static func lens_turn(angle: float, share: float) -> float:
 ## mp_vm_scope_sway and mp_vm_scope_shake; zero at rest.
 # native-twin: GSSimWeaponPose.scope_offset
 func scope_offset() -> Vector2:
-	var twin := _twin()
-	if twin != null:
-		return twin.scope_offset(_row)  # perf-lint: allow dynamic_call the optional library has no script type
-	var carried := maxf(0.1, weight) * maxf(0.0, feel)
-	var x := -_strafe * SCOPE_STRAFE_REACH * carried * maxf(0.0, rules.scope_sway)
-	var shake := maxf(0.0, rules.scope_shake)
-	var y := 0.0
-	# The look's lag (_advance_sway): turning right leaves the lens on the left, looking up leaves it low.
-	var full := tunables.sway_amount * maxf(0.1, weight) * maxf(0.0, feel)
-	if full > 0.0:
-		var lag := _sway / full * SCOPE_LOOK_REACH * maxf(0.0, rules.scope_sway) * maxf(0.0, rules.sway)
-		x += lag.x
-		y -= lag.y
-	if tunables.bob_amount > 0.0:
-		var bob := _bob_offset() / tunables.bob_amount
-		x += bob.x * SCOPE_BOB_REACH * 0.5 * shake * maxf(0.0, rules.bob)
-		y += bob.y * SCOPE_BOB_REACH * shake * maxf(0.0, rules.bob)
-	# The climb lifts the lens: the arms are hidden at the scope, so this is the shot being seen.
-	y -= clampf((_kick_rotation.x + _extra_pitch) * SCOPE_KICK_PER_DEGREE, -0.3, 0.3) * shake * maxf(0.0, rules.kick)
-	var shown := Vector2(clampf(x, -0.3, 0.3), clampf(y, -0.3, 0.3))
-	return shown if shown.is_finite() else Vector2.ZERO
+	var pose := _twin()
+	return pose.scope_offset(_row) if pose != null else Vector2.ZERO  # perf-lint: allow dynamic_call the optional library has no script type
 
 
 ## The slow idle breath, each axis in [-1, 1] (x right, y up) ([method Breath.wave]); zero while [member breathing] is off.

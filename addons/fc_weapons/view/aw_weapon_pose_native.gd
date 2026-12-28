@@ -1,28 +1,14 @@
 extends "aw_weapon_pose_internals.gd"
 
-## [AwWeaponPose]'s way into gs-sim's [code]GSSimWeaponPose[/code]: the fields here stay the truth, and each call hands
-## them over as one row of numbers. Off, without the library, or for a script that overrides one of [constant HOOKS],
-## the script below in [AwWeaponPose] runs instead and gives the same pose.
+## [AwWeaponPose]'s way into gs-sim's [code]GSSimWeaponPose[/code], which does all the pose's maths: the fields here
+## stay the truth, and each call hands them over as one row of numbers. Without the library the gun is held still.
 
 const NATIVE_CLASS := &"GSSimWeaponPose"
-const HOOKS_PATH := "res://addons/gs_core/core/gs_native_hooks.gd"
-const POSE_PATH := "res://addons/fc_weapons/view/aw_weapon_pose.gd"
-## What a subclass may override; any one of them keeps its whole pose in script.
-const HOOKS: PackedStringArray = [
-	"advance", "offset", "kick_carry", "scope_offset", "run_phase", "run_amount", "_carry", "strain_shake",
-	"strain_twist", "_strain_amount", "_at_rest_for_inspect", "cancel_inspect", "_advance_inspect", "_advance_sway",
-	"_strafe_rule", "_advance_strafe", "_advance_bob", "_bob_offset", "_advance_kick", "_cap_pitch", "_critical", "_omega",
-	"_compress", "_advance_landing", "_smoothing", "_advance_windup", "_windup_shown", "_windup_sample", "_sum_keys",
-	"windup_fraction", "breath", "lens_turn", "sample_field",
-]
 ## The row's length and how much of its front is the state [code]advance[/code] gives back.
 const ROW := 65
 const STATE := 30
 
-## Off runs every pose in script (a suite compares the two).
-static var native_enabled := true
-
-## This pose's native twin; null where it runs in script. It holds only the tunables and the key tables.
+## This pose's native half; null without the library. It holds only the tunables and the key tables.
 var _native: RefCounted = null
 var _native_asked := false
 var _row := PackedFloat64Array()
@@ -30,19 +16,16 @@ var _row := PackedFloat64Array()
 var _sent_tunables: RefCounted = null
 var _sent_revision := -1
 var _sent_keys: Array[Array] = [[], [], [], [], [], []]
-## A key table the native side cannot read keeps this pose in script until it changes.
-var _keys_fit: Array[bool] = [true, true, true, true, true, true]
 
 
-## The twin, brought up to date and with the row filled; null runs the script.
+## The twin, brought up to date and with the row filled; null without the library.
 func _twin() -> RefCounted:
-	if not native_enabled:
-		return null
 	if not _native_asked:
 		_native_asked = true
 		_native = _make_twin()
-	if _native == null or not _send_tables():
+	if _native == null:
 		return null
+	_send_tables()
 	_fill_row()
 	return _native
 
@@ -51,17 +34,12 @@ func _twin() -> RefCounted:
 func _make_twin() -> RefCounted:
 	if not ClassDB.class_exists(NATIVE_CLASS):
 		return null
-	var pose: Script = load(POSE_PATH)
-	# gs-core is optional; without it only the plain pose takes the twin.
-	if get_script() != pose and (not ResourceLoader.exists(HOOKS_PATH) \
-			or load(HOOKS_PATH).overridden(self, pose, HOOKS, "weapon pose")):
-		return null
 	_row.resize(ROW)
 	return ClassDB.instantiate(NATIVE_CLASS)
 
 
 ## Hands over the tunables and key tables that changed. A table edited in place is not seen: assign it again.
-func _send_tables() -> bool:
+func _send_tables() -> void:
 	var t := tunables
 	if not is_same(t, _sent_tunables) or t.revision != _sent_revision:
 		_sent_tunables = t
@@ -74,9 +52,9 @@ func _send_tables() -> bool:
 		_send_keys(4, t.windup_keys)
 	if not is_same(_action_keys, _sent_keys[5]):
 		_send_keys(5, _action_keys)
-	return not _keys_fit.has(false)
 
 
+## A table with a row that is not [time, Vector3, Vector3] is sent empty: it moves nothing.
 # hot-script: runs only when a table changed
 func _send_keys(table: int, keys: Array) -> void:  # perf-lint: allow untyped_array key rows mix a float and Vectors
 	if is_same(keys, _sent_keys[table]):
@@ -86,12 +64,11 @@ func _send_keys(table: int, keys: Array) -> void:  # perf-lint: allow untyped_ar
 	for key: Variant in keys:
 		if not (key is Array and key.size() >= 3 and (key[0] is float or key[0] is int) \
 				and key[1] is Vector3 and key[2] is Vector3):
-			_keys_fit[table] = false
-			return
+			rows.clear()
+			break
 		var pos: Vector3 = key[1]
 		var rot: Vector3 = key[2]
 		rows.append_array([float(key[0]), pos.x, pos.y, pos.z, rot.x, rot.y, rot.z])
-	_keys_fit[table] = true
 	_native.set_keys(table, rows)  # perf-lint: allow dynamic_call the optional library has no script type
 
 

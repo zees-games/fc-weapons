@@ -585,9 +585,7 @@ addons/fc_weapons/view/aw_weapon_finish.gd::kind_of::hot_gdscript	16
 addons/fc_weapons/view/aw_weapon_finish.gd::paint_regions::hot_gdscript	8
 addons/fc_weapons/view/aw_weapon_finish.gd::tint::hot_gdscript	4
 addons/fc_weapons/view/aw_weapon_finish.gd::wood::hot_gdscript	5
-addons/fc_weapons/view/aw_weapon_pose.gd::_advance_inspect::hot_gdscript	12
 addons/fc_weapons/view/aw_weapon_pose.gd::_at_rest_for_inspect::hot_gdscript	1
-addons/fc_weapons/view/aw_weapon_pose.gd::_carry::hot_gdscript	1
 addons/fc_weapons/view/aw_weapon_pose.gd::_start_action::hot_gdscript	6
 addons/fc_weapons/view/aw_weapon_pose.gd::_strain_amount::hot_gdscript	1
 addons/fc_weapons/view/aw_weapon_pose.gd::_tap_keys::hot_gdscript	5
@@ -613,7 +611,6 @@ addons/fc_weapons/view/aw_weapon_pose.gd::set_sprint::hot_gdscript	1
 addons/fc_weapons/view/aw_weapon_pose.gd::set_strain::hot_gdscript	1
 addons/fc_weapons/view/aw_weapon_pose.gd::set_windup::hot_gdscript	1
 addons/fc_weapons/view/aw_weapon_pose.gd::strain_shake::hot_gdscript	3
-addons/fc_weapons/view/aw_weapon_pose.gd::strain_twist::hot_gdscript	3
 addons/fc_weapons/view/aw_weapon_pose.gd::swing::hot_gdscript	1
 addons/fc_weapons/view/aw_weapon_pose.gd::swing_playing::hot_gdscript	1
 addons/fc_weapons/view/aw_weapon_pose.gd::thrown_out::hot_gdscript	1

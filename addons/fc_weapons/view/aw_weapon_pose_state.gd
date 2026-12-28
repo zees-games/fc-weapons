@@ -58,10 +58,9 @@ var _bob_amount: float = 0.0
 ## How far the ready hold ([member Tunables.ready_rotation]) is taken up, 0 to 1: it follows the draw, so a drawn blade settles into its hold rather than snapping to it.
 var _ready_w: float = 0.0
 
-## The running hand's stride as shown: follows the sprint and bob at once going up, but lets go at most
-## [constant RUN_FALL_PER_SECOND] a second, so the free fist settles rather than snapping out of view.
+## The running hand's stride as shown: follows the sprint and bob at once going up, but lets go
+## slowly, so the free fist settles rather than snapping out of view.
 var _run_shown: float = 0.0
-const RUN_FALL_PER_SECOND := 3.5
 
 ## Recoil offset in metres (z back) and its velocity.
 var _kick: float = 0.0
@@ -133,7 +132,3 @@ var aim_sway_scale: float = 1.0
 
 ## This gun's own strafe sway (keys tilt, yaw, aimed, response; from its ads profile). An absent key uses the server's rules.
 var gun_strafe: Dictionary = {}
-
-## The authored keys summed this frame by [method _sum_keys].
-var _keyed_pos := Vector3.ZERO
-var _keyed_rot := Vector3.ZERO
