@@ -78,7 +78,8 @@ SPECS = {
         ('front_ear1', box(0.0042, 0.0062, 0.0655, 0.0855, -0.697, -0.691)),
         ('front_post', taper((-0.0012, 0.0012, -0.696, -0.692, 0.0655), (-0.0009, 0.0009, -0.695, -0.692, 0.0788))),
         ('front_bead', taper((-0.0009, 0.0009, -0.695, -0.692, 0.0786), (-0.0008, 0.0008, -0.695, -0.692, 0.0810)))]),
-    'famas_g2': (0.152, 0.000, -0.200, []),
+    # FAMAS G2: the source F1 lost its sights with the rebuild; a ring and an eared post on stalks from the carry handle's channel (0.113).
+    'famas_g2': tall_irons(0.112, 0.152, 0.000, -0.200),
     'bren2': (0.148, 0.033, -0.300, []),
     'mpx': (0.119, 0.046, -0.154, []),
     # The M27's own flip-up irons.
