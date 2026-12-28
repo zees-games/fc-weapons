@@ -39,7 +39,26 @@ static func split(root: Node, cut: Dictionary) -> MeshInstance3D:
 			part.name = NODE_NAME + "_" + other
 			stock.add_child(part)
 			part.transform = under
+			_follow(src, part)
+			src.visibility_changed.connect(_follow.bind(src, part))
+	_take_socket(root, stock)
 	return stock
+
+
+## Shows [param part], cut off [param src], only while [param src] is shown: a fitted stock hides the gun's own.
+static func _follow(src: Node3D, part: Node3D) -> void:
+	part.visible = src.visible
+
+
+## Moves the stock mount under [param stock], so a fitted stock fades out with what it stands in for.
+static func _take_socket(root: Node, stock: Node3D) -> void:
+	var socket := root.find_child("socket_stock", true, false) as Node3D
+	if socket == null:
+		return
+	var under := _under(root, stock).affine_inverse() * _under(root, socket)
+	socket.get_parent().remove_child(socket)
+	stock.add_child(socket)
+	socket.transform = under
 
 
 ## [param node]'s transform in [param root]'s space; neither need be in the tree.
@@ -99,7 +118,7 @@ static func _deal(mesh: Mesh, z: float, clip: bool, grip_y: float, grip_z: float
 	for s in mesh.get_surface_count():
 		var arrays := mesh.surface_get_arrays(s)
 		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var index: PackedInt32Array = PackedInt32Array() if arrays[Mesh.ARRAY_INDEX] == null else arrays[Mesh.ARRAY_INDEX]
 		if index.is_empty():
 			index.resize(verts.size())
 			for i in verts.size():

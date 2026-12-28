@@ -168,6 +168,8 @@ func on_reload_begin(left: int, magazine: int, start_share: float = 0.0, seconds
 	if seq.phases.is_empty():
 		return
 	_seq = seq
+	if not seq.held_open:
+		_worked = _art.bolt_node
 	if _art.reload.has("drum"):
 		_drum = _weapon.find_child(String(_art.reload.drum.node), true, false) as Node3D
 		_drum_rest = _drum.transform if _drum != null else Transform3D.IDENTITY
@@ -241,6 +243,7 @@ func _end_sequence() -> void:
 		_drum.transform = _drum_rest
 	_drum = null
 	_seq = null
+	_worked = _art.cycle_node if _art != null else &""
 	_cue_plan = []
 	_cue_next = 0
 	_seq_ran = false

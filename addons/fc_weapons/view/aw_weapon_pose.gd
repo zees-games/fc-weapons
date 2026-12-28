@@ -146,7 +146,7 @@ func set_windup(fraction: float) -> void:
 
 ## Where in the running stride the hand is, 0 to 1 a stride (two steps), for an empty hand to pump against.
 func run_phase() -> float:
-	return fposmod(_bob_distance * tunables.bob_per_metre * 0.5, 1.0)
+	return fposmod(_bob_distance * 0.5, 1.0)
 
 
 ## How much of the running stride shows: the sprint blend times the bob's, none of it at the sight.

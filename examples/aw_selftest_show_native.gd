@@ -101,3 +101,4 @@ func run() -> void:
 	camera.queue_free()
 	AwPackSource.unregister(&"aw_show_native")
 	suite._end()
+	preload("aw_selftest_reticle_ray.gd").new(suite).run()

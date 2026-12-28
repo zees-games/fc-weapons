@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cgxaakvprjoet"
-path="res://.godot/imported/m26_mass_m26_mass_albedo.jpg-3d9085d36025d07b6fc0eeba6bf0cb23.ctex"
+path.s3tc="res://.godot/imported/m26_mass_m26_mass_albedo.jpg-3d9085d36025d07b6fc0eeba6bf0cb23.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "453d913981dee6eaff34d54a9e8db0f8"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/m26_mass_m26_mass_albedo.jpg"
-dest_files=["res://.godot/imported/m26_mass_m26_mass_albedo.jpg-3d9085d36025d07b6fc0eeba6bf0cb23.ctex"]
+dest_files=["res://.godot/imported/m26_mass_m26_mass_albedo.jpg-3d9085d36025d07b6fc0eeba6bf0cb23.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -265,6 +265,10 @@ static var _dress_script: Script = null
 ## How far [member bolt_node] travels back when charged, in the model's own metres.
 @export var bolt_travel: float = 0.0
 
+## The part a shot throws and an empty gun holds back, when that is not [member bolt_node]: a rifle whose charging handle
+## stays put while its bolt runs. It travels [member bolt_travel] too. A row without one gets its `bolt_node`.
+@export var cycle_node: StringName = &""
+
 ## The action after each shot: `&"bolt"`, `&"pump"`, `&"slide"` (blown back and sprung home, no hand), or empty (not shown).
 ## [member bolt_node] moves; the support hand works a pump or straight-pull bolt, the firing hand a turn-bolt (one with a
 ## [member bolt_lift]) while the support hand keeps the fore-end (see [member cycle_at]).

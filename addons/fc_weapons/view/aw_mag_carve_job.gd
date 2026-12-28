@@ -314,6 +314,7 @@ func _loop_from(start: Vector3, next: Dictionary, seen: Dictionary) -> Array[Vec
 	return loop
 
 
+## Leaves out the custom arrays (a model's third UV set and up): adding them needs format flags, and no gun shader reads them.
 func _add_surface(into: ArrayMesh, from: Mesh, s: int, arrays: Array, idx: PackedInt32Array) -> void:
 	if idx.is_empty():
 		# Nothing of this material here; the slot is not needed, a mesh with no surface for it draws the same.
@@ -336,7 +337,7 @@ func _add_surface(into: ArrayMesh, from: Mesh, s: int, arrays: Array, idx: Packe
 	for k in out.size():
 		if k == Mesh.ARRAY_INDEX or out[k] == null:
 			continue
-		out[k] = await _pick(out[k], order, k)
+		out[k] = null if k >= Mesh.ARRAY_CUSTOM0 and k <= Mesh.ARRAY_CUSTOM3 else await _pick(out[k], order, k)
 	out[Mesh.ARRAY_INDEX] = fresh
 	into.add_surface_from_arrays(from.surface_get_primitive_type(s), out)
 	into.surface_set_material(into.get_surface_count() - 1, from.surface_get_material(s))

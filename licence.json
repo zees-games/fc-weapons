@@ -49,6 +49,13 @@
         "title": "Submachine gun (Sketchfab, CC BY 4.0; maps repacked, rear sight replaced, split into nodes and rescaled by tools/build_smg.py)"
     },
     {
+        "paths": ["addons/fc_weapons/assets/models/mp5a5.glb"],
+        "licence": "CC-BY-4.0",
+        "author": "Gintoki1234",
+        "url": "https://sketchfab.com/3d-models/mp5-a2-0f30e92c86144d06bc42e7433376ce00",
+        "title": "MP5A5 (Sketchfab, CC BY 4.0; the smg model with its fixed stock replaced by an own sliding stock, tools/join_part.py)"
+    },
+    {
         "paths": ["addons/fc_weapons/assets/models/carbine.glb"],
         "licence": "CC-BY-4.0",
         "author": "SpatialNeglect",
@@ -446,6 +453,96 @@
         "author": "TMC",
         "url": "https://github.com/zees-games/fc-weapons",
         "title": "Attachment models (own work, primitives built by tools/make_attachments.gd; see CREDITS.md)"
+    },
+    {
+        "paths": [
+            "addons/fc_weapons/assets/sounds/handling/common/"
+        ],
+        "licence": "CC0-1.0",
+        "author": "Pjkasinski3",
+        "url": "https://freesound.org/s/171620/",
+        "title": "A magazine dropped on a table (Freesound 171620, CC0): handling cues common/cue_mag_drop, cut by tools/make_handling_sounds.py"
+    },
+    {
+        "paths": [
+            "addons/fc_weapons/assets/sounds/handling/common/"
+        ],
+        "licence": "CC0-1.0",
+        "author": "MootMcnoodles",
+        "url": "https://freesound.org/s/444402/",
+        "title": "A magazine hitting a surface (Freesound 444402, CC0): handling cues common/cue_mag_drop, cut by tools/make_handling_sounds.py"
+    },
+    {
+        "paths": [
+            "addons/fc_weapons/assets/sounds/handling/common/"
+        ],
+        "licence": "CC0-1.0",
+        "author": "Rudmer_Rotteveel",
+        "url": "https://freesound.org/s/536231/",
+        "title": "A velcro flap pulled (Freesound 536231, CC0): handling cues common/cue_pouch, cut by tools/make_handling_sounds.py"
+    },
+    {
+        "paths": [
+            "addons/fc_weapons/assets/sounds/handling/common/"
+        ],
+        "licence": "CC0-1.0",
+        "author": "tkane0512",
+        "url": "https://freesound.org/s/722902/",
+        "title": "A break-open revolver reload (Freesound 722902, CC0): handling cues common/cue_cyl_open, cue_cyl_close, cut by tools/make_handling_sounds.py"
+    },
+    {
+        "paths": [
+            "addons/fc_weapons/assets/sounds/handling/common/"
+        ],
+        "licence": "CC0-1.0",
+        "author": "Dredile",
+        "url": "https://freesound.org/s/177863/",
+        "title": "A revolver reload (Freesound 177863, CC0): handling cues common/cue_cyl_open, cue_cyl_close, cue_speedloader_in, cut by tools/make_handling_sounds.py"
+    },
+    {
+        "paths": [
+            "addons/fc_weapons/assets/sounds/handling/common/"
+        ],
+        "licence": "CC0-1.0",
+        "author": "serøutōnin--deprivəd",
+        "url": "https://freesound.org/s/693125/",
+        "title": "A .22 revolver ejecting its cases (Freesound 693125, CC0): handling cues common/cue_cyl_dump, cut by tools/make_handling_sounds.py"
+    },
+    {
+        "paths": [
+            "addons/fc_weapons/assets/sounds/handling/common/"
+        ],
+        "licence": "CC0-1.0",
+        "author": "shelbyshark",
+        "url": "https://freesound.org/s/508248/",
+        "title": "A Mosin-Nagant loaded with a stripper clip (Freesound 508248, CC0): handling cues common/cue_clip_in, cue_clip_press, cut by tools/make_handling_sounds.py"
+    },
+    {
+        "paths": [
+            "addons/fc_weapons/assets/sounds/handling/common/"
+        ],
+        "licence": "CC0-1.0",
+        "author": "NoonerBear",
+        "url": "https://freesound.org/s/589845/",
+        "title": "Taurus G2c magazine release (Freesound 589845, CC0): handling cues in common/, cut by tools/make_handling_sounds.py"
+    },
+    {
+        "paths": [
+            "addons/fc_weapons/assets/sounds/handling/common/"
+        ],
+        "licence": "CC0-1.0",
+        "author": "wadaltmon",
+        "url": "https://freesound.org/s/263513/",
+        "title": "AR15 Various Sounds (Freesound 263513, CC0): handling cues in common/, cut by tools/make_handling_sounds.py"
+    },
+    {
+        "paths": [
+            "addons/fc_weapons/assets/sounds/grenade_launcher/"
+        ],
+        "licence": "CC0-1.0",
+        "author": "qubodup",
+        "url": "https://freesound.org/s/162402/",
+        "title": "M203 Grenade Launcher 1 (Freesound 162402, CC0): the grenade launcher's report, by tools/make_fire_sounds.py"
     },
     {
         "paths": ["addons/fc_weapons/assets/sounds/handling/ar15/", "addons/fc_weapons/assets/sounds/handling/pistol/"],
@@ -966,11 +1063,11 @@
         "title": "Low-Poly .308 Drum Magazine (Sketchfab, CC BY 4.0; drum_mag attachment, fitted by tools/build_sourced_attachments.py)"
     },
     {
-        "paths": ["addons/fc_weapons/assets/attachments/breacher.glb", "addons/fc_weapons/assets/attachments/stubby_grip.glb", "addons/fc_weapons/assets/attachments/fast_mag.glb"],
+        "paths": ["addons/fc_weapons/assets/attachments/breacher.glb", "addons/fc_weapons/assets/attachments/stubby_grip.glb", "addons/fc_weapons/assets/attachments/fast_mag.glb", "addons/fc_weapons/assets/attachments/barrel_heavy.glb", "addons/fc_weapons/assets/attachments/barrel_fluted.glb", "addons/fc_weapons/assets/attachments/barrel_suppressed.glb", "addons/fc_weapons/assets/attachments/grip_stippled.glb", "addons/fc_weapons/assets/attachments/stock_skeleton.glb", "addons/fc_weapons/assets/attachments/stock_precision.glb", "addons/fc_weapons/assets/attachments/stock_none.glb"],
         "licence": "CC0-1.0",
         "author": "FC Weapons (own work)",
         "url": "https://github.com/zees-games/fc-weapons/blob/main/tools/build_sourced_attachments.py",
-        "title": "Breacher, stubby grip and fast magazine (own work)"
+        "title": "Breacher, stubby grip, fast magazine, barrels, stocks and stippled grip (own work)"
     },
     {
         "paths": [

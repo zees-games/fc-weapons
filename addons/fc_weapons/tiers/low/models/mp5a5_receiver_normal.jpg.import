@@ -2,29 +2,26 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ck864q38elyyf"
-path="res://.godot/imported/m590a1_m590_receiver_metallicRoughness_tint.jpg-0bc44ef26ddc034d93eb7b702c39647b.ctex"
+path.s3tc="res://.godot/imported/mp5a5_receiver_normal.jpg-6c5eaac53e2728b19e23b708fa4b4a6e.s3tc.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "4347f054d8d57011b2c4ed1234185aff"
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://addons/fc_weapons/assets/models/m590a1_m590_receiver_metallicRoughness_tint.jpg"
-dest_files=["res://.godot/imported/m590a1_m590_receiver_metallicRoughness_tint.jpg-0bc44ef26ddc034d93eb7b702c39647b.ctex"]
+source_file="res://addons/fc_weapons/tiers/low/models/mp5a5_receiver_normal.jpg"
+dest_files=["res://.godot/imported/mp5a5_receiver_normal.jpg-6c5eaac53e2728b19e23b708fa4b4a6e.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

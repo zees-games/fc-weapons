@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bb5le7fu75ksy"
-path="res://.godot/imported/laser_ir_M_PEG15_specularGlossiness.jpg-c263251d4978b2f47ea388babdfc8075.ctex"
+path.s3tc="res://.godot/imported/laser_ir_M_PEG15_specularGlossiness.jpg-c263251d4978b2f47ea388babdfc8075.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "63e818160fe4ebced6ab8bc715e6ec29"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/attachments/laser_ir_M_PEG15_specularGlossiness.jpg"
-dest_files=["res://.godot/imported/laser_ir_M_PEG15_specularGlossiness.jpg-c263251d4978b2f47ea388babdfc8075.ctex"]
+dest_files=["res://.godot/imported/laser_ir_M_PEG15_specularGlossiness.jpg-c263251d4978b2f47ea388babdfc8075.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

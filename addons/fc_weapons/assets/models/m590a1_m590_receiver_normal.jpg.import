@@ -3,28 +3,29 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://r7td6sjei0vo"
-path="res://.godot/imported/m590a1_m590_receiver_normal.jpg-80062866022f7bce1d0133e901739108.ctex"
+path.s3tc="res://.godot/imported/m590a1_m590_receiver_normal.jpg-80062866022f7bce1d0133e901739108.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "5caa08ff1bab5db8f2b291fcc5aab5b3"
+"md5": "790d77e049b5d6b769c42fd48c73ed9f"
 }
 
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/m590a1_m590_receiver_normal.jpg"
-dest_files=["res://.godot/imported/m590a1_m590_receiver_normal.jpg-80062866022f7bce1d0133e901739108.ctex"]
+dest_files=["res://.godot/imported/m590a1_m590_receiver_normal.jpg-80062866022f7bce1d0133e901739108.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cy0yuffp3ca8h"
-path="res://.godot/imported/vityaz_pp19stock_baseColor.jpg-3e6c9a5c2d66720d2b06557a440f5b99.ctex"
+path.s3tc="res://.godot/imported/vityaz_pp19stock_baseColor.jpg-3e6c9a5c2d66720d2b06557a440f5b99.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "1b3d8e2baf7e36baa9f2a6ce33053ed6"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/vityaz_pp19stock_baseColor.jpg"
-dest_files=["res://.godot/imported/vityaz_pp19stock_baseColor.jpg-3e6c9a5c2d66720d2b06557a440f5b99.ctex"]
+dest_files=["res://.godot/imported/vityaz_pp19stock_baseColor.jpg-3e6c9a5c2d66720d2b06557a440f5b99.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

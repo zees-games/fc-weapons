@@ -37,7 +37,7 @@ func _fire(id: StringName, interval: float) -> Dictionary:
 	view.equip(art)
 	_cues.clear()
 	view.cycle_cue.connect(_on_cue)
-	var part := view.weapon_node().find_child(String(art.bolt_node), true, false) as Node3D if art.bolt_node != &"" else null
+	var part := view.weapon_node().find_child(String(art.cycle_node), true, false) as Node3D if art.cycle_node != &"" else null
 	var home := part.position if part != null else Vector3.ZERO
 	view.advance(1.0 / 60.0)
 	var rest_hand := _working_hand(view)
@@ -162,6 +162,12 @@ func run() -> void:
 	suite._end()
 
 
+## Guns that fired with nothing moving, each now with a bolt of its own (tools/split_bolts.py). Not the rfb: it throws its cases
+## forward out of a closed receiver, so no moving bolt shows on the real rifle either.
+const SELF_LOADING: Array[StringName] = [&"aug_a3", &"famas_g2", &"bren2", &"machine_pistol", &"bullpup", &"battle_rifle",
+	&"drum_shotgun", &"lmg", &"vss", &"m27", &"m250"]
+
+
 ## A row can name its bolt and still never move it: seven new rifles and shotguns fired with a dead bolt. The two belt-feds
 ## fire from an open bolt that their feed works; a separate charging handle stays put on a shot.
 func _check_dead_bolts() -> void:
@@ -171,6 +177,27 @@ func _check_dead_bolts() -> void:
 		if str(row.get("bolt_node", "")) in ["bolt", "slide"] and str(row.get("cycle_style", "")) == "" and id not in [&"m249", &"pkp"]:
 			dead.append(id)
 	suite._check("every gun with a bolt or slide throws it on a shot (dead: %s)" % [dead], dead.is_empty())
+	var still: Array = []
+	var stuck: Array = []
+	for id: StringName in SELF_LOADING:
+		var row := AwWeaponArt.row_of(id)
+		if str(row.get("bolt_node", "")) == "" or str(row.get("cycle_style", "")) == "":
+			still.append(id)
+			continue
+		var fired := _fire(id, 0.12)
+		if float(fired.part) < float(row.get("bolt_travel", 0.0)) * 0.5:
+			stuck.append(id)
+	suite._check("each self-loading gun with a bolt to see names it and its cycle (still %s)" % [still], still.is_empty())
+	suite._check("and a shot throws that bolt at least half its travel (stuck %s)" % [stuck], stuck.is_empty())
+	var ignored: Array = []
+	for id: StringName in AwWeaponArt.weapon_rows(""):
+		var offset: Variant = AwWeaponArt.row_of(id).get("belt_offset")
+		if offset is Vector3:
+			var art := AwWeaponVisual.make(id)
+			AwArtDress.apply(art, AwWeaponArt.row_of(id))
+			if art.belt_offset != offset:
+				ignored.append(id)
+	suite._check("a row's belt offset reaches the gun, so its belt ends at the tray (ignored %s)" % [ignored], ignored.is_empty())
 	_check_opening(&"derringer", "barrels")
 	_check_opening(&"revolver", "cylinder")
 
@@ -241,7 +268,7 @@ func _string_of_shots(id: StringName, defs: Array) -> Dictionary:
 	var art := AwWeaponVisual.make(id)
 	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[id])
 	view.equip(art)
-	var part := view.weapon_node().find_child(String(art.bolt_node), true, false) as Node3D
+	var part := view.weapon_node().find_child(String(art.cycle_node), true, false) as Node3D
 	var home := part.position
 	var travel: Array[float] = []
 	var idle: Array[bool] = []
@@ -271,10 +298,10 @@ func _part_adrift(id: StringName) -> String:
 	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[id])
 	view.equip(art)
 	var gun := view.weapon_node()
-	var part := gun.find_child(String(art.bolt_node), true, false) as Node3D
+	var part := gun.find_child(String(art.cycle_node), true, false) as Node3D
 	if part == null:
 		view.queue_free()
-		return "has no %s node" % art.bolt_node
+		return "has no %s node" % art.cycle_node
 	var loose := {}
 	var meshes: Array = part.find_children("*", "MeshInstance3D", true, false)
 	if part is MeshInstance3D:
@@ -340,7 +367,7 @@ func _lift_through_cycle() -> Dictionary:
 	var art := AwWeaponVisual.make(&"sniper")
 	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[&"sniper"])
 	view.equip(art)
-	var bolt := view.weapon_node().find_child(String(art.bolt_node), true, false) as Node3D
+	var bolt := view.weapon_node().find_child(String(art.cycle_node), true, false) as Node3D
 	var rest := bolt.transform
 	var shot := GSWeaponOutcome.of(GSWeaponOutcome.KIND_SHOT)
 	shot.used = true
@@ -384,7 +411,7 @@ func _shown_after_shot() -> Dictionary:
 	var art := AwWeaponVisual.make(&"sniper")
 	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[&"sniper"])
 	view.equip(art)
-	var bolt := view.weapon_node().find_child(String(art.bolt_node), true, false) as Node3D
+	var bolt := view.weapon_node().find_child(String(art.cycle_node), true, false) as Node3D
 	var rest := bolt.transform
 	view.advance(1.0 / 60.0)
 	var gun_rest: Vector3 = view._aim_node.transform.origin
@@ -560,7 +587,7 @@ func _knob_miss(id: StringName) -> float:
 	var art := AwWeaponVisual.make(id)
 	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[id])
 	view.equip(art)
-	var bolt := view.weapon_node().find_child(String(art.bolt_node), true, false) as Node3D
+	var bolt := view.weapon_node().find_child(String(art.cycle_node), true, false) as Node3D
 	var to_holder := view._holder.global_transform.affine_inverse()
 	var points := PackedVector3Array()
 	var meshes: Array = bolt.find_children("*", "MeshInstance3D", true, false)
@@ -610,7 +637,7 @@ func _check_pump_legible() -> void:
 		var art := AwWeaponVisual.make(&"shotgun")
 		AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[&"shotgun"])
 		view.equip(art)
-		var part := view.weapon_node().find_child(String(art.bolt_node), true, false) as Node3D
+		var part := view.weapon_node().find_child(String(art.cycle_node), true, false) as Node3D
 		var home := part.position
 		travel = art.bolt_travel
 		view.advance(1.0 / 60.0)

@@ -2,14 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://mbwkiedde4d2"
+path.s3tc="res://.godot/imported/flashlight_Material_1.jpg-1df61afecd24b6e89bb7d12793ba0ffc.s3tc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/attachments/flashlight_Material_1.jpg"
+dest_files=["res://.godot/imported/flashlight_Material_1.jpg-1df61afecd24b6e89bb7d12793ba0ffc.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

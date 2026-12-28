@@ -2,23 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bmg73jfd5ly8e"
-path="res://.godot/imported/m590a1_m590_receiver_baseColor_tint.jpg-917ff791b914de7ea7d86d263207b074.ctex"
+uid="uid://cn517rbvbubvk"
+path.s3tc="res://.godot/imported/mp5a5_receiver_baseColor.jpg-911306446139636152a0ace314f5cecb.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "7ce2ac7dbf50ca92ea4658f5a29b5c43"
+"md5": "63d1fe32ccead47748b370c06cc67b41"
 }
 
 [deps]
 
-source_file="res://addons/fc_weapons/assets/models/m590a1_m590_receiver_baseColor_tint.jpg"
-dest_files=["res://.godot/imported/m590a1_m590_receiver_baseColor_tint.jpg-917ff791b914de7ea7d86d263207b074.ctex"]
+source_file="res://addons/fc_weapons/assets/models/mp5a5_receiver_baseColor.jpg"
+dest_files=["res://.godot/imported/mp5a5_receiver_baseColor.jpg-911306446139636152a0ace314f5cecb.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

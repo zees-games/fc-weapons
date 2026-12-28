@@ -24,7 +24,8 @@ def main():
     if ex.get('aw_lift'):
         print('already done')
         return
-    index = j['textures'][j['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index']]['source']
+    albedo = next(m['pbrMetallicRoughness']['baseColorTexture'] for m in j['materials'] if 'baseColorTexture' in m.get('pbrMetallicRoughness', {}))
+    index = j['textures'][albedo['index']]['source']
     v = j['bufferViews'][j['images'][index]['bufferView']]
     o = v.get('byteOffset', 0)
     c = np.asarray(Image.open(io.BytesIO(bytes(b[o:o + v['byteLength']]))).convert('RGB'), np.float32) / 255.0

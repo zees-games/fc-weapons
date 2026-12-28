@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b86p57g62e15l"
-path="res://.godot/imported/m590a1_m590_furniture_metallicRoughness.jpg-31c430d717f43d3d8e54bbe5b551b70d.ctex"
+path.s3tc="res://.godot/imported/m590a1_m590_furniture_metallicRoughness.jpg-31c430d717f43d3d8e54bbe5b551b70d.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/m590a1_m590_furniture_metallicRoughness.jpg"
-dest_files=["res://.godot/imported/m590a1_m590_furniture_metallicRoughness.jpg-31c430d717f43d3d8e54bbe5b551b70d.ctex"]
+dest_files=["res://.godot/imported/m590a1_m590_furniture_metallicRoughness.jpg-31c430d717f43d3d8e54bbe5b551b70d.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

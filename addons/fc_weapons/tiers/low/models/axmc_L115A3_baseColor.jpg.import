@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://o1ghb6sle232"
-path="res://.godot/imported/axmc_L115A3_baseColor.jpg-df26f952a6292305330c39cc7caa66ae.ctex"
+path.s3tc="res://.godot/imported/axmc_L115A3_baseColor.jpg-df26f952a6292305330c39cc7caa66ae.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/axmc_L115A3_baseColor.jpg"
-dest_files=["res://.godot/imported/axmc_L115A3_baseColor.jpg-df26f952a6292305330c39cc7caa66ae.ctex"]
+dest_files=["res://.godot/imported/axmc_L115A3_baseColor.jpg-df26f952a6292305330c39cc7caa66ae.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

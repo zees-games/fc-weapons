@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dfk5mrq8nwgmt"
-path="res://.godot/imported/mp7a2_Handle_MAT_baseColor.jpg-1989d6e798c4d957c8ac9a950484a709.ctex"
+path.s3tc="res://.godot/imported/mp7a2_Handle_MAT_baseColor.jpg-1989d6e798c4d957c8ac9a950484a709.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "65d3be9638d79e48e70c4082ade8cebe"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/mp7a2_Handle_MAT_baseColor.jpg"
-dest_files=["res://.godot/imported/mp7a2_Handle_MAT_baseColor.jpg-1989d6e798c4d957c8ac9a950484a709.ctex"]
+dest_files=["res://.godot/imported/mp7a2_Handle_MAT_baseColor.jpg-1989d6e798c4d957c8ac9a950484a709.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

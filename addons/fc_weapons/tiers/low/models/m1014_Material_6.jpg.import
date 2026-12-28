@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cjjvhwqg28iup"
-path="res://.godot/imported/m1014_Material_6.jpg-2413dcce70752d198f3c78c3c591343e.ctex"
+path.s3tc="res://.godot/imported/m1014_Material_6.jpg-2413dcce70752d198f3c78c3c591343e.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/m1014_Material_6.jpg"
-dest_files=["res://.godot/imported/m1014_Material_6.jpg-2413dcce70752d198f3c78c3c591343e.ctex"]
+dest_files=["res://.godot/imported/m1014_Material_6.jpg-2413dcce70752d198f3c78c3c591343e.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

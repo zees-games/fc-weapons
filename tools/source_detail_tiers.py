@@ -17,7 +17,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from texture_tiers import import_text, originals_of, pack_project  # noqa: E402
+from texture_tiers import PACK_PX, import_text, originals_of, pack_project  # noqa: E402
 
 Image.MAX_IMAGE_PIXELS = None
 CAP = 4096
@@ -194,7 +194,9 @@ def main(argv):
                 for tier in TIERS:
                     if tier == "very_high" and kind == "orm":
                         continue
-                    write_tier(out, out_root, tier, path, "/".join((os.path.basename(pack), folder, f)))
+                    cut = min(1.0, PACK_PX[tier] / max(out.size))
+                    sized = out if cut == 1.0 else out.resize((round(out.width * cut), round(out.height * cut)), Image.LANCZOS)
+                    write_tier(sized, out_root, tier, path, "/".join((os.path.basename(pack), folder, f)))
         rows.append("\t".join(str(v) for v in (f, kind, max(s_im.size), side or biggest, "%.2f" % score, "%.2f" % cover,
                                                 made or "-", os.path.relpath(cand, src_root) if cand else "-")))
         print(rows[-1], flush=True)

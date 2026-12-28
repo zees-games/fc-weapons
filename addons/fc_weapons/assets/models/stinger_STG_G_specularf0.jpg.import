@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://mtkfahj2diwe"
-path="res://.godot/imported/stinger_STG_G_specularf0.jpg-fd7b47460800b4db40c3846c87cd667b.ctex"
+path.s3tc="res://.godot/imported/stinger_STG_G_specularf0.jpg-fd7b47460800b4db40c3846c87cd667b.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "498e23c82ca78a4bcd7ba88e5243b6fc"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/stinger_STG_G_specularf0.jpg"
-dest_files=["res://.godot/imported/stinger_STG_G_specularf0.jpg-fd7b47460800b4db40c3846c87cd667b.ctex"]
+dest_files=["res://.godot/imported/stinger_STG_G_specularf0.jpg-fd7b47460800b4db40c3846c87cd667b.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

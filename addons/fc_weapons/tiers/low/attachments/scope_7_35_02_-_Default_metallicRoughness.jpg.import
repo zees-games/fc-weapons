@@ -2,14 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://d2oy6yvl2j2tf"
+path.s3tc="res://.godot/imported/scope_7_35_02_-_Default_metallicRoughness.jpg-87f92dc39f0a16c8ba440aadcf36a827.s3tc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/attachments/scope_7_35_02_-_Default_metallicRoughness.jpg"
+dest_files=["res://.godot/imported/scope_7_35_02_-_Default_metallicRoughness.jpg-87f92dc39f0a16c8ba440aadcf36a827.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

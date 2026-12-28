@@ -3,22 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://0pmp4eaimaw1"
-path="res://.godot/imported/m1014_Material_3.jpg-a4a6761f1a0f4a047842e6141dad2dd3.ctex"
+path.s3tc="res://.godot/imported/m1014_Material_3.jpg-a4a6761f1a0f4a047842e6141dad2dd3.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "b07df06145c053e5a47ec5d5e215660f"
+"md5": "f22756693990036ed8dbacbb7af43e1b"
 }
 
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/m1014_Material_3.jpg"
-dest_files=["res://.godot/imported/m1014_Material_3.jpg-a4a6761f1a0f4a047842e6141dad2dd3.ctex"]
+dest_files=["res://.godot/imported/m1014_Material_3.jpg-a4a6761f1a0f4a047842e6141dad2dd3.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -10,6 +10,13 @@ const MODEL_DIR := "res://addons/fc_weapons/assets/attachments/"
 const ITEM_PREFIX := "att_"
 ## A gun of another pack that carries this tag takes only the parts made for it, never these.
 const TAG_OWN_PARTS := &"own_parts"
+const Buckshot40 := preload("aw_buckshot_40mm.gd")
+const GSWeaponApi := preload("res://addons/gs_weapon/gs_weapon_api.gd")
+## The gs-weapon level that builds the behaviour an attachment names; an older one keeps the grenade.
+const REFIT_LEVEL := 106
+## What a `loud` part and a `subsonic` one do to the volume of the report.
+const LOUD_SCALE := 1.4
+const SUBSONIC_SCALE := 0.7
 
 ## id -> {name, mount, scale (def or tuning field -> multiplier), add, params, excludes, fits (tags; any), blocks,
 ## aim, zoom, zooms, sway, stand_in, true_size, overlap}. `zoom` is the field-of-view multiplier at full aim (0.33 is a 3x sight), `zooms`
@@ -32,11 +39,11 @@ const ROWS := {
 	&"muzzle_brake": {"name": "Muzzle Brake", "mount": &"muzzle", "scale": {"recoil_pitch": 0.65, "recoil_yaw": 0.9}, "params": {"loud": true}, "excludes": [&"shotgun"]},
 	&"flash_hider": {"name": "Flash Hider", "mount": &"muzzle", "scale": {"recoil_pitch": 0.95}, "params": {"muzzle_flash": "none"}, "excludes": [&"shotgun"]},
 	&"breacher": {"name": "Breacher", "mount": &"muzzle", "params": {"breacher": true}, "fits": [&"shotgun"]},
-	&"barrel_short": {"name": "Short Barrel", "mount": &"barrel", "sway": 1.1, "scale": {"deploy_ticks": 0.85, "weight": 0.95, "recoil_pitch": 1.12, "falloff_start": 0.8, "muzzle_velocity": 0.9}, "excludes": [&"sidearm", &"shotgun"], "stand_in": &"compensator"},
-	&"barrel_heavy": {"name": "Heavy Barrel", "mount": &"barrel", "sway": 0.85, "scale": {"deploy_ticks": 1.15, "weight": 1.08, "falloff_start": 1.2, "muzzle_velocity": 1.1}, "excludes": [&"sidearm", &"shotgun"], "stand_in": &"compensator"},
+	&"barrel_short": {"name": "Short Barrel", "art": false, "mount": &"barrel", "sway": 1.1, "scale": {"deploy_ticks": 0.85, "weight": 0.95, "recoil_pitch": 1.12, "falloff_start": 0.8, "muzzle_velocity": 0.9}, "excludes": [&"sidearm", &"shotgun"]},
+	&"barrel_heavy": {"name": "Heavy Barrel", "mount": &"barrel", "sway": 0.85, "scale": {"deploy_ticks": 1.15, "weight": 1.08, "falloff_start": 1.2, "muzzle_velocity": 1.1}, "excludes": [&"sidearm", &"shotgun"]},
 	# Integrally suppressed and locked to subsonic, so it takes the muzzle and the ammunition with it.
-	&"barrel_suppressed": {"name": "Integral Suppressor", "mount": &"barrel", "blocks": [&"muzzle", &"ammo"], "scale": {"damage": 0.85, "recoil_pitch": 0.85, "muzzle_velocity": 0.4, "falloff_start": 0.7}, "add": {"tracer_interval": -1000}, "params": {"suppressed": true, "subsonic": true}, "excludes": [&"sidearm", &"shotgun"], "stand_in": &"suppressor"},
-	&"barrel_fluted": {"name": "Fluted Barrel", "mount": &"barrel", "sway": 0.92, "scale": {"falloff_start": 1.08, "muzzle_velocity": 1.04, "weight": 0.98}, "excludes": [&"sidearm", &"shotgun"], "stand_in": &"compensator"},
+	&"barrel_suppressed": {"name": "Integral Suppressor", "mount": &"barrel", "blocks": [&"muzzle", &"ammo"], "scale": {"damage": 0.85, "recoil_pitch": 0.85, "muzzle_velocity": 0.4, "falloff_start": 0.7}, "add": {"tracer_interval": -1000}, "params": {"suppressed": true, "subsonic": true}, "excludes": [&"sidearm", &"shotgun"], "whole_barrel": true},
+	&"barrel_fluted": {"name": "Fluted Barrel", "mount": &"barrel", "sway": 0.92, "scale": {"falloff_start": 1.08, "muzzle_velocity": 1.04, "weight": 0.98}, "excludes": [&"sidearm", &"shotgun"]},
 	&"vertical_grip": {"sway": 0.65, "name": "Vertical Grip", "mount": &"underbarrel", "scale": {"recoil_pitch": 0.8}},
 	&"angled_grip": {"sway": 0.75, "name": "Angled Grip", "mount": &"underbarrel", "scale": {"recoil_yaw": 0.7, "spread_moving": 0.85}},
 	&"stubby_grip": {"sway": 0.85, "name": "Stubby Grip", "mount": &"underbarrel", "scale": {"deploy_ticks": 0.85, "spread_moving": 0.75}},
@@ -50,10 +57,10 @@ const ROWS := {
 	&"extended_mag": {"sway": 1.1, "name": "Extended Magazine", "mount": &"magazine", "scale": {"magazine": 1.5, "reload_ticks": 1.15}, "overlap": 0.018},
 	&"drum_mag": {"sway": 1.2, "name": "Drum Magazine", "mount": &"magazine", "scale": {"magazine": 2.4, "reload_ticks": 1.45, "weight": 1.12}, "excludes": [&"sidearm", &"sniper"], "true_size": true},
 	&"fast_mag": {"name": "Fast Magazine", "mount": &"magazine", "scale": {"reload_ticks": 0.75}},
-	&"stock_skeleton": {"name": "Skeleton Stock", "mount": &"stock", "sway": 1.12, "scale": {"weight": 0.92, "deploy_ticks": 0.85, "recoil_pitch": 1.1}, "excludes": [&"sidearm"], "stand_in": &"angled_grip"},
-	&"stock_precision": {"name": "Precision Stock", "mount": &"stock", "sway": 0.7, "scale": {"weight": 1.1, "deploy_ticks": 1.15, "recoil_pitch": 0.85}, "excludes": [&"sidearm"], "stand_in": &"angled_grip"},
-	&"stock_none": {"name": "No Stock", "mount": &"stock", "sway": 1.3, "scale": {"weight": 0.85, "deploy_ticks": 0.75, "recoil_pitch": 1.4, "recoil_yaw": 1.3, "spread_moving": 0.8}, "excludes": [&"sidearm"], "stand_in": &"angled_grip"},
-	&"grip_stippled": {"name": "Stippled Grip", "mount": &"grip", "scale": {"deploy_ticks": 0.88, "recoil_yaw": 0.88}, "stand_in": &"angled_grip"},
+	&"stock_skeleton": {"name": "Skeleton Stock", "mount": &"stock", "sway": 1.12, "scale": {"weight": 0.92, "deploy_ticks": 0.85, "recoil_pitch": 1.1}, "excludes": [&"sidearm"], "hides": [&"stock", &"stock_wrap"]},
+	&"stock_precision": {"name": "Precision Stock", "mount": &"stock", "sway": 0.7, "scale": {"weight": 1.1, "deploy_ticks": 1.15, "recoil_pitch": 0.85}, "excludes": [&"sidearm"], "hides": [&"stock", &"stock_wrap"]},
+	&"stock_none": {"name": "No Stock", "mount": &"stock", "sway": 1.3, "scale": {"weight": 0.85, "deploy_ticks": 0.75, "recoil_pitch": 1.4, "recoil_yaw": 1.3, "spread_moving": 0.8}, "excludes": [&"sidearm"], "hides": [&"stock", &"stock_wrap"]},
+	&"grip_stippled": {"name": "Stippled Grip", "mount": &"grip", "scale": {"deploy_ticks": 0.88, "recoil_yaw": 0.88}},
 	&"ammo_ap": {"name": "Armour-Piercing", "mount": &"ammo", "scale": {"damage": 0.92, "penetration": 1.8, "drag": 0.9}, "params": {"ammo": "ap"}, "excludes": [&"shotgun", &"launcher_40mm", &"recoilless"]},
 	&"ammo_jhp": {"name": "Hollow Point", "mount": &"ammo", "scale": {"damage": 1.2, "penetration": 0.35, "drag": 1.15}, "params": {"ammo": "jhp"}, "excludes": [&"shotgun", &"lmg", &"launcher_40mm", &"recoilless"]},
 	&"ammo_subsonic": {"name": "Subsonic", "mount": &"ammo", "scale": {"damage": 0.88, "muzzle_velocity": 0.4, "falloff_start": 0.75, "recoil_pitch": 0.9}, "add": {"tracer_interval": -1000}, "params": {"ammo": "subsonic", "subsonic": true}, "excludes": [&"shotgun", &"lmg", &"launcher_40mm", &"recoilless"]},
@@ -86,7 +93,7 @@ const CREDITS: Array[Dictionary] = [
 	{"id": "sketchfab-att-laser_ir", "model": "laser_ir", "author": "martintruong", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/peq-15-10297c09417949e8ac10ea6ededee68b"},
 	{"id": "sketchfab-att-flashlight", "model": "flashlight", "author": "mbvisuals1", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/surefire-m600df-game-ready-flashlight-c04c7a9b2f8346bd90c3938b0af8024a"},
 	{"id": "sketchfab-att-drum_mag", "model": "drum_mag", "author": "notcplkerry", "licence": "CC-BY-4.0", "url": "https://sketchfab.com/3d-models/low-poly-308-drum-magazine-4acf799d7ec04383ae664937224d3537"},
-	{"id": "fc-weapons-attachments-2", "model": "breacher, stubby_grip, fast_mag", "author": "FC Weapons (own work, tools/build_sourced_attachments.py)", "licence": "CC0-1.0", "url": "https://github.com/zees-games/fc-weapons/blob/main/tools/build_sourced_attachments.py"},
+	{"id": "fc-weapons-attachments-2", "model": "breacher, stubby_grip, fast_mag, barrel_heavy, barrel_fluted, barrel_suppressed, grip_stippled, stock_skeleton, stock_precision, stock_none", "author": "FC Weapons (own work, tools/build_sourced_attachments.py)", "licence": "CC0-1.0", "url": "https://github.com/zees-games/fc-weapons/blob/main/tools/build_sourced_attachments.py"},
 ]
 
 
@@ -96,7 +103,7 @@ static func attachments(rocket_rules: AwRocketRules = null) -> Array[GSWeaponAtt
 	var out: Array[GSWeaponAttachment] = []
 	for id: StringName in ROWS:
 		var row: Dictionary = ROWS[id]
-		var a := GSWeaponAttachment.new()
+		var a: GSWeaponAttachment = Buckshot40.new() if id == &"ammo_buck40" and GSWeaponApi.LEVEL >= REFIT_LEVEL else GSWeaponAttachment.new()
 		a.id = id
 		a.display_name = str(row["name"])
 		a.mount = row["mount"]
@@ -126,10 +133,10 @@ static func catalogue(rocket_rules: AwRocketRules = null) -> GSWeaponAttachments
 
 
 ## The scene that draws [param id]: its own `<id>.tscn` once there is one, else its `stand_in`'s; empty for
-## ammunition and for an id this pack does not have.
+## ammunition, a part that only changes numbers (`art` false) and for an id this pack does not have.
 static func art_path(id: StringName) -> String:
 	var row: Dictionary = ROWS.get(id, {})
-	if row.is_empty() or row["mount"] == &"ammo":
+	if row.is_empty() or row["mount"] == &"ammo" or not row.get("art", true):
 		return ""
 	var own := MODEL_DIR + String(id) + ".tscn"
 	return own if ResourceLoader.exists(own) or not row.has("stand_in") else MODEL_DIR + String(row["stand_in"]) + ".tscn"
@@ -141,8 +148,8 @@ static func art_of(id: StringName) -> Dictionary:
 	if path == "":
 		return {}
 	var row: Dictionary = ROWS[id]
-	var out := {"path": path, "hides": [], "aim": row.get("aim", &""), "zoom": float(row.get("zoom", 0.0))}
-	for key: String in ["beam", "zooms", "true_size", "overlap"]:
+	var out := {"path": path, "hides": row.get("hides", []), "aim": row.get("aim", &""), "zoom": float(row.get("zoom", 0.0))}
+	for key: String in ["beam", "zooms", "true_size", "overlap", "whole_barrel"]:
 		if row.has(key):
 			out[key] = row[key]
 	return out
@@ -190,6 +197,20 @@ static func suppresses(fitting: GSWeaponFitting) -> bool:
 		if bool((ROWS.get(part, {}) as Dictionary).get("params", {}).get(GSWeaponAttachment.PARAM_SUPPRESSED, false)) or bool(AwAttachmentArt.of(part).get("suppressed", false)):
 			return true
 	return false
+
+
+## How loud [param fitting] makes the gun's report, 1 its own: louder with a `loud` part, quieter with a `subsonic` one.
+static func report_scale_for(fitting: GSWeaponFitting) -> float:
+	var scale := 1.0
+	if fitting == null:
+		return scale
+	for part: StringName in fitting.ids():
+		var params: Dictionary = (ROWS.get(part, {}) as Dictionary).get("params", {})
+		if bool(params.get("loud", false)):
+			scale *= LOUD_SCALE
+		if bool(params.get("subsonic", false)):
+			scale *= SUBSONIC_SCALE
+	return scale
 
 
 ## The sound class a fitted gun fires with: [constant AwWeaponSound.SUPPRESSED] when its def says so, else [param base].

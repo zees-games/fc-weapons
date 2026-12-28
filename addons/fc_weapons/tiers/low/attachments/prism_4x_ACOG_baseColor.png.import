@@ -2,14 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://d1vtrds05v2yw"
+path.s3tc="res://.godot/imported/prism_4x_ACOG_baseColor.png-5594f8849032fc7c3e4fa7e36c2cdd72.s3tc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/attachments/prism_4x_ACOG_baseColor.png"
+dest_files=["res://.godot/imported/prism_4x_ACOG_baseColor.png-5594f8849032fc7c3e4fa7e36c2cdd72.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

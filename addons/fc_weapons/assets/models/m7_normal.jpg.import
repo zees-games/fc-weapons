@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dwndcfso8pe1n"
-path="res://.godot/imported/m7_normal.jpg-c26e8bb03c8853dc3715c6e0c3ed9d30.ctex"
+path.s3tc="res://.godot/imported/m7_normal.jpg-c26e8bb03c8853dc3715c6e0c3ed9d30.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "2a6269b85511173091fce9d8dc11de7a"
@@ -14,17 +15,17 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/m7_normal.jpg"
-dest_files=["res://.godot/imported/m7_normal.jpg-c26e8bb03c8853dc3715c6e0c3ed9d30.ctex"]
+dest_files=["res://.godot/imported/m7_normal.jpg-c26e8bb03c8853dc3715c6e0c3ed9d30.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

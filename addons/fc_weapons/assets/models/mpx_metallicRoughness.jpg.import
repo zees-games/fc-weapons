@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bp7ixq0pdv6u6"
-path="res://.godot/imported/mpx_metallicRoughness.jpg-066df7a169f2d142ebbb5d347ecfd1b4.ctex"
+path.s3tc="res://.godot/imported/mpx_metallicRoughness.jpg-066df7a169f2d142ebbb5d347ecfd1b4.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "88181d4798ecdcbf8c45dae781ecbf80"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/mpx_metallicRoughness.jpg"
-dest_files=["res://.godot/imported/mpx_metallicRoughness.jpg-066df7a169f2d142ebbb5d347ecfd1b4.ctex"]
+dest_files=["res://.godot/imported/mpx_metallicRoughness.jpg-066df7a169f2d142ebbb5d347ecfd1b4.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

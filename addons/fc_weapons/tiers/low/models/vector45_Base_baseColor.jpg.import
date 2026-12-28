@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://3tbhfj6kknvj"
-path="res://.godot/imported/vector45_Base_baseColor.jpg-fb57da71105a05f51b1117793520b69c.ctex"
+path.s3tc="res://.godot/imported/vector45_Base_baseColor.jpg-fb57da71105a05f51b1117793520b69c.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/vector45_Base_baseColor.jpg"
-dest_files=["res://.godot/imported/vector45_Base_baseColor.jpg-fb57da71105a05f51b1117793520b69c.ctex"]
+dest_files=["res://.godot/imported/vector45_Base_baseColor.jpg-fb57da71105a05f51b1117793520b69c.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -9,10 +9,18 @@ const SIZE := Vector2i(640, 360)
 const FP_STATES: Array[StringName] = [&"idle", &"sway", &"ads", &"fire", &"reload25", &"reload50", &"reload75", &"draw", &"inspect", &"sprint"]
 const TP_STATES: Array[StringName] = [&"idle", &"aim", &"fire", &"reload25", &"reload50", &"reload75", &"side", &"front"]
 const STEP := 1.0 / 60.0
+const HandReach := preload("res://addons/fc_weapons/view/aw_hand_reach.gd")
 ## With `--reload`: the empty reload at four moments and at the bolt/handle step, then a partial one.
 const RELOAD_STATES: Array[StringName] = [&"reload15", &"reload35", &"reload55", &"reload68", &"chamber25", &"chamber75", &"partial50", &"partial80"]
 
+## With `--bolt`: the gun at rest, then the bolt part way back, furthest back and home again after one shot. `--left` shows the feed side.
+const BOLT_STATES: Array[StringName] = [&"idle", &"bolt50", &"bolt95", &"home"]
+
+## With `--ads`: the settled aim alone, one full frame per gun.
+const ADS_STATES: Array[StringName] = [&"ads"]
+
 var _camera: Camera3D
+var _side: Camera3D
 
 
 func _ready() -> void:
@@ -22,7 +30,7 @@ func _ready() -> void:
 	_stage()
 	for id in args[args.find("--ids") + 1].split(",", false):
 		await _first_person(id, out)
-		if not "--reload" in args:
+		if not ("--reload" in args or "--bolt" in args or "--ads" in args):
 			await _third_person(id, out)
 		print("ANIMSHOT ", id)
 	get_tree().quit()
@@ -45,6 +53,12 @@ func _stage() -> void:
 	_camera.fov = 70.0
 	_camera.near = 0.01
 	add_child(_camera)
+	_side = Camera3D.new()
+	_side.fov = 34.0
+	_side.near = 0.01
+	_side.position = Vector3(1.0, 0.0, -0.45)
+	_side.rotation = Vector3(0.0, PI / 2.0, 0.0)
+	add_child(_side)
 	_camera.make_current()
 
 
@@ -56,9 +70,11 @@ func _art(id: String) -> AwWeaponVisual:
 
 func _first_person(id: String, out: String) -> void:
 	var reload := "--reload" in OS.get_cmdline_user_args()
-	var states := RELOAD_STATES if reload else FP_STATES
-	var columns := 4 if reload else 5
-	var sheet := Image.create(SIZE.x * columns, SIZE.y * 2, false, Image.FORMAT_RGBA8)
+	var bolt := "--bolt" in OS.get_cmdline_user_args()
+	var ads := "--ads" in OS.get_cmdline_user_args()
+	var states := ADS_STATES if ads else BOLT_STATES if bolt else RELOAD_STATES if reload else FP_STATES
+	var columns := 1 if ads else 4 if reload or bolt else 5
+	var sheet := Image.create(SIZE.x * columns, SIZE.y * ceili(float(states.size()) / columns), false, Image.FORMAT_RGBA8)
 	for index in states.size():
 		var state := states[index]
 		# A fresh view per state, so one animation never leaks into the next shot.
@@ -89,6 +105,9 @@ func _first_person(id: String, out: String) -> void:
 				view.on_reload_begin(0, 100)
 				view.on_reload(0.01)
 				view.on_reload(_chamber_at(view, float(String(state).right(2)) / 100.0))
+			&"bolt50", &"bolt95", &"home":
+				_shoot(view, 2.0 if state == &"home" else float(String(state).right(2)) / 100.0)
+				frames = 0
 			&"draw":
 				frames = 8
 			&"inspect":
@@ -98,11 +117,24 @@ func _first_person(id: String, out: String) -> void:
 				view.set_sprinting(true)
 				frames = 50
 		await _run(view, frames)
+		if bolt:
+			_look_from_side(view)
 		await _cell(sheet, index, columns)
 		_camera.rotation = Vector3.ZERO
 		view.queue_free()
 		await get_tree().process_frame
 	sheet.save_png(out.path_join(id + "_fp.png"))
+
+
+## One shot, stopped once the part it throws is [param back] (0..1) of its way back, or after half a second.
+func _shoot(view: AwViewModel, back: float) -> void:
+	var shot := GSWeaponOutcome.of(GSWeaponOutcome.KIND_SHOT)
+	shot.used = true
+	view.on_used(shot)
+	for _i in 120:
+		view.advance(1.0 / 240.0)
+		if view._cycle_back >= back:
+			return
 
 
 ## [param share] of the way through whatever runs the bolt home: the release press, else the handle or slide pull.
@@ -166,9 +198,23 @@ func _run(model: Node3D, frames: int) -> void:
 		await get_tree().process_frame
 
 
+## Puts the side camera level with the gun in [param view], whole gun in frame: its right side, or with `--left` the feed side.
+func _look_from_side(view: AwViewModel) -> void:
+	var gun := view.weapon_node()
+	var box := HandReach.bounds_in(gun, gun)
+	var side := -1.0 if "--left" in OS.get_cmdline_user_args() else 1.0
+	var reach := (gun.global_transform.basis * box.size).length()
+	_side.global_position = gun.global_transform * box.get_center() + Vector3(side * maxf(reach, 0.2), 0.0, 0.0)
+	_side.rotation = Vector3(0.0, side * PI / 2.0, 0.0)
+
+
 func _cell(sheet: Image, index: int, columns: int) -> void:
+	if "--bolt" in OS.get_cmdline_user_args():
+		# The port is on the gun's right: look at that side, not over the stock.
+		_side.make_current()
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
+	_camera.make_current()
 	image.convert(Image.FORMAT_RGBA8)
 	image.resize(SIZE.x, SIZE.y)
 	sheet.blit_rect(image, Rect2i(Vector2i.ZERO, SIZE), Vector2i(index % columns, index / columns) * SIZE)

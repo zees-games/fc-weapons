@@ -53,3 +53,4 @@ func run() -> void:
 	suite._check("every gun is heard coming out with its own draw: %s" % ", ".join(mute), mute.is_empty())
 	suite._check("the launchers and energy guns play their own reload cues", AwGunCues.stream(&"aw_launcher", &"shell_load", 1) != null and AwGunCues.stream(&"aw_beamer", &"cell_out", 1) != null)
 	suite._end()
+	preload("aw_selftest_sound_audit.gd").new(suite).run()

@@ -34,6 +34,10 @@ var pivot := Vector3.ZERO
 ## gun bigger ([method AwViewModel.lens_move_share]); depth too, or a sprint carry pulled the grip onto the shoulder. Pitch and yaw: [method lens_turn].
 var lens_share: float = 1.0
 
+## Where the eye is along the view's z, in the pose's space; gs-sim's aim sets it and shrinks aimed motion with it.
+var sight_eye: float = 0.0
+
+
 # State
 
 ## Sway, in metres, x right and y up. Lags the look direction.

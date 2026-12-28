@@ -120,7 +120,7 @@ func _reload(id: StringName) -> void:
 			was = Vector3.INF
 			continue
 		frames += 1
-		var middle := held._round.global_transform * Vector3(0.0, held.ROUND_HELD_ROCKET if held._round_part == &"rocket" else held.ROUND_HELD_GRENADE, 0.0)
+		var middle := held._round.global_transform * Vector3(0.0, held.ROUND_HELD_ROCKET if AwMissileArt.is_rocket(held._round_part) else held.ROUND_HELD_GRENADE, 0.0)
 		# The palm slides from the middle to the tail as it pushes, so it is on the round's body, not at one point of it.
 		loose = maxf(loose, Geometry3D.get_closest_point_to_segment(person.grip, held._round.global_position, middle).distance_to(person.grip))
 		# Along its way since the last frame: a push covers more than AT_MOUTH in one.

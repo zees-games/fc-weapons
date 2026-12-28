@@ -256,7 +256,8 @@ class Parts:
 
 # name: (linear base colour, metallic, roughness)
 MATERIALS = {
-    'part_steel': ([0.30, 0.30, 0.31], 1.0, 0.38),
+    'part_steel': ([0.31, 0.30, 0.285], 1.0, 0.38),
+    'part_bolt': ([0.135, 0.13, 0.122], 0.9, 0.42),     # a phosphated bolt carrier: darker than bare steel, still metal
     'part_blued': ([0.05, 0.05, 0.05], 0.3, 0.6),     # untextured: neutral and barely metal, or it mirrors the sky as a flat blue slab
     'part_black': ([0.03, 0.03, 0.032], 0.0, 0.55),
     'part_brass': ([0.62, 0.40, 0.14], 1.0, 0.30),

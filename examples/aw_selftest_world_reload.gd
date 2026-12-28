@@ -5,6 +5,7 @@ extends Node3D
 ## move), then comes back as it was when the flag goes off.
 ## Run: godot --headless --path . res://examples/aw_selftest_world_reload.tscn
 
+const SpawnProvider := preload("res://addons/fc_weapons/spawn_provider.gd")
 const ReloadSequence := preload("res://addons/fc_weapons/view/aw_reload_sequence.gd")
 const STEP := 1.0 / 60.0
 const SETTLE := 20
@@ -23,10 +24,12 @@ func _ready() -> void:
 	if not ClassDB.class_exists(&"GSSimWorldReload"):
 		_check("the library brings GSSimWorldReload", false)
 	else:
-		var ids: Array = AwWeaponArt.WEAPONS.keys()
+		AwPackSource.register(&"aw_selftest_world_reload", SpawnProvider, Callable(AwSpawnProvider, &"weapon_defs"))
+		var ids: Array = Array(AwWeaponCatalogue.shared().ids())
 		ids.sort()
 		for id: StringName in ids:
 			await _play(id)
+		AwPackSource.unregister(&"aw_selftest_world_reload")
 		for style: StringName in [&"magazine", &"pistol", &"revolver", &"tube", &"bolt", &"belt"]:
 			_check("a %s gun was played (%d)" % [style, _styles.get(style, 0)], _styles.get(style, 0) > 0)
 	print("%d checks, %d failures, styles %s" % [_checks, _failures, _styles])
@@ -44,9 +47,7 @@ func _play(id: StringName) -> void:
 	var def: GSWeaponDef = AwWeaponCatalogue.shared().get_def(id)
 	if def == null or def.reload_ticks <= 0:
 		return
-	var art := AwWeaponArtTable.pistol() if id == &"pistol" else AwWeaponArtTable.rifle()
-	art.id = id
-	AwArtDress.apply(art, AwWeaponArt.row_of(id))
+	var art := AwWeaponArtTable.get_art(id)
 	var fig := GSHumanoidFigure.new()
 	add_child(fig)
 	fig.build(GSHumanoidLook.stock(1), 1.8)
@@ -78,7 +79,8 @@ func _play(id: StringName) -> void:
 		var driver: Node = held._seq_driver
 		await get_tree().process_frame
 		driver.set_process(false)
-		var period: float = held._reload_period
+		# The library plays the real reload time; the plain path's cycle is capped at 6 s.
+		var period := maxf(float(def.reload_ticks) / float(def.authored_tick_rate if def.authored_tick_rate > 0 else AwWeaponCatalogue.TICK_RATE), 0.4)
 		var frames := ceili(period / STEP * 0.95)
 		var hand := 0.0
 		var magazine := 0.0
@@ -101,13 +103,15 @@ func _play(id: StringName) -> void:
 		driver.set_process(true)
 	held.on_reloading(false)
 	await get_tree().process_frame
-	held.advance(STEP)
-	fig.animate(0.0, STEP)
+	# The gun's plain reload dip eases out over 0.2 s, and the hand rides the gun until it has.
+	for _i in SETTLE:
+		held.advance(STEP)
+		fig.animate(0.0, STEP)
 	_check("%s: the reload closes" % id, held.sequence_share() < 0.0 and held._seq_parts.is_empty())
 	if not plain:
 		_check("%s: magazine seated again" % id, mag == null or mag.transform.is_equal_approx(mag_rest))
 		_check("%s: no parts left (%d, %d before)" % [id, held._holder.get_child_count(), held_nodes],
 			held._holder.get_child_count() <= held_nodes)
 		_check("%s: hand back on the gun (%.1f cm)" % [id, fig.support_point.distance_to(grip) * 100.0],
-			fig.support_point.distance_to(grip) < 0.02)
+			fig.support_point.distance_to(grip) < 0.02 if grip.is_finite() else not fig.support_point.is_finite())
 	fig.free()

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://de5ys88atrtbn"
-path="res://.godot/imported/ksg_ksg_orm.jpg-6c76f105af14fdcbe975879a219166bc.ctex"
+path.s3tc="res://.godot/imported/ksg_ksg_orm.jpg-6c76f105af14fdcbe975879a219166bc.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a2a9f803d303a43c65fe74ae52c040f2"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/ksg_ksg_orm.jpg"
-dest_files=["res://.godot/imported/ksg_ksg_orm.jpg-6c76f105af14fdcbe975879a219166bc.ctex"]
+dest_files=["res://.godot/imported/ksg_ksg_orm.jpg-6c76f105af14fdcbe975879a219166bc.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -5,11 +5,11 @@ extends "aw_selftest_sight.gd"
 
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
-const CHECKS := 2197  ## NATIVE_CHECKS: the ones that need a class of gs-sim's.
+const CHECKS := 2300  ## NATIVE_CHECKS: the ones that need a class of gs-sim's.
 const NATIVE_CHECKS: Dictionary[StringName, int] = {&"GSSimGunWall": 1, &"GSSimGunSpring": 1, &"GSSimWeaponPose": 5,
 	&"GSSimReloadSequence": 4, &"GSSimViewHands": 4, &"GSSimWeaponCycle": 19, &"GSSimRigPicture": 6,
 	&"GSSimViewLights": 2, &"GSSimBarrelSmoke": 8, &"GSSimShotCrowd": 2, &"GSSimWorldAwake": 5, &"GSSimRigTurn": 1,
-	&"GSSimViewAim": 2}
+	&"GSSimViewAim": 2, &"GSSimReticle": 3}
 const TierChecks := preload("aw_selftest_texture_tiers.gd")
 
 ## The knife's hold and the sleeve's cloth: how the arm looks, not where it points.
@@ -135,7 +135,6 @@ func _gear_checks() -> void:
 	_person_carry()
 
 
-## Born-asleep, marks, person carry and the world holds, then equip, idle and the tail.
 func _state_checks() -> void:
 	preload("aw_selftest_world_inspect.gd").new(self).run()
 	await preload("aw_selftest_wall_bound.gd").new(self).run()
@@ -143,6 +142,7 @@ func _state_checks() -> void:
 	await preload("aw_selftest_central_tick.gd").new(self).run()
 	preload("aw_selftest_fx_native.gd").new(self).run()
 	preload("aw_selftest_pose_native.gd").new(self).run()
+	preload("aw_selftest_ads_kick.gd").new(self).run()
 	preload("aw_selftest_reload_native.gd").new(self).run()
 	preload("aw_selftest_hands_native.gd").new(self).run()
 	preload("aw_selftest_show_native.gd").new(self).run()
@@ -204,7 +204,7 @@ func _sound_coverage() -> void:
 		unlisted += absi(extra)
 	_check("no gun folder holds a cue file the manifest does not list (%d)" % unlisted, unlisted == 0)
 	_check("the minigun's spin up, loop and down exist", AwGunCues.SPIN.all(func(part: StringName) -> bool: return AwGunCues.spin_stream(part) != null))
-	_check("a gun with no cues of its own falls back to stock", AwGunCues.stream(&"aw_rifle", &"bolt_back", 0) == null and AwGunCues.stream(&"aw_sniper", &"mag_out", 0) == null)
+	_check("a cue no set of a gun has falls back to the common recordings, and past those to stock", AwGunCues.stream(&"aw_sniper", &"mag_out", 0) != null and AwGunCues.stream(&"aw_rifle", &"bolt_back", 0) == null)
 	_end()
 
 
@@ -256,7 +256,7 @@ func _sound_hooks() -> void:
 	rig.free()
 	fx.free()
 	holder.queue_free()
-	_check("the shotgun loads its own recorded shells; the AK's mag release, which no recording has, plays the stock cue", AwGunCues.stream(&"aw_shotgun", &"shell_load", 3) != null and AwGunCues.stream(&"aw_rifle", &"mag_release", 0) == null and GSWeaponSound.count(&"cue_mag_release") > 0)
+	_check("the shotgun loads its own recorded shells; the AK's mag release, which none of its own has, plays the common recording", AwGunCues.stream(&"aw_shotgun", &"shell_load", 3) != null and AwGunCues.stream(&"aw_rifle", &"mag_release", 0) == AwGunCues.stream(&"aw_sniper", &"mag_release", 0) and AwGunCues.stream(&"aw_rifle", &"mag_release", 0) != null)
 	var publish := FileAccess.get_file_as_string("res://tools/publish.sh")
 	_check("publish.sh keeps assets-src (the raw recordings) out of the pack", publish.contains("--exclude-dir assets-src"))
 	var shipped_from_src := 0

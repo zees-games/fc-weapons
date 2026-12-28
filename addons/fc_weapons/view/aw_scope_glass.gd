@@ -26,8 +26,18 @@ uniform vec4 tint : source_color = vec4(0.82, 0.95, 0.9, 1.0);
 uniform vec4 reticle_colour : source_color = vec4(0.02, 0.02, 0.02, 0.95);
 uniform vec4 reticle_halo : source_color = vec4(0.92, 0.94, 0.96, 0.55);
 uniform float vignette = 0.5;
+uniform float radius = 0.02;
 varying vec2 uv_at;
-void vertex() { uv_at = UV; }
+// How far the eye sits off the tube's axis, in lens radii (the disc's right and up).
+varying vec2 eye_off;
+void vertex() {
+	uv_at = UV;
+	vec3 centre = (MODELVIEW_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+	vec3 right = (MODELVIEW_MATRIX * vec4(1.0, 0.0, 0.0, 0.0)).xyz;
+	vec3 up = (MODELVIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+	float size = max(length(right), 0.000001);
+	eye_off = vec2(dot(-centre, right), dot(-centre, up)) / (size * size * radius);
+}
 void fragment() {
 	vec2 p = (uv_at - 0.5) * 2.0;
 	float r = length(p);
@@ -55,6 +65,15 @@ void fragment() {
 	// Glass: a soft diagonal glint across the upper left (large lens only) and a dark metal lip at the edge, thin on the small lens.
 	float glint = smoothstep(0.35, 0.0, abs(p.x * 0.7 + p.y * 0.7 + 0.45)) * (1.0 - smoothstep(0.7, 0.95, r)) * 0.22 * (1.0 - small);
 	col += vec3(0.85, 0.95, 1.0) * glint;
+	// Eyepiece depth: the field stop lies behind the ocular, so it slides with the eye and casts the scope's crescent shadow.
+	vec2 q = vec2(p.x, -p.y);
+	vec2 slide = eye_off / max(1.0, length(eye_off));
+	col *= 1.0 - (1.0 - small) * smoothstep(0.74, 1.08, length(q - slide * 0.8));
+	// The coating: a faint sheen on the glass itself, green on the axis turning violet off it, with a second reflection low on the right.
+	vec3 coat = mix(vec3(0.16, 0.5, 0.38), vec3(0.42, 0.2, 0.6), clamp(length(q * 0.6 + slide), 0.0, 1.0));
+	float ghost = smoothstep(0.45, 0.0, length(q - vec2(0.35, -0.42) + slide * 0.3));
+	float streak = smoothstep(0.2, 0.0, abs(q.x * 0.55 + q.y * 0.83 - 0.58 + slide.y * 0.3)) * (1.0 - smoothstep(0.7, 0.95, r));
+	col += coat * (0.16 * r * r * r + 0.14 * ghost + 0.1 * streak) * (1.0 - small);
 	col = mix(col, vec3(0.03, 0.04, 0.05), smoothstep(mix(0.86, 0.94, small), 0.98, r));
 	ALBEDO = col;
 }
@@ -122,6 +141,7 @@ static func build(style: Dictionary, view_layer: int) -> Node3D:
 	var material := ShaderMaterial.new()
 	material.shader = _shader
 	material.set_shader_parameter("picture", port.get_texture())
+	material.set_shader_parameter("radius", radius)
 	disc.material_override = material
 	if view_layer > 0:
 		disc.layers = 1 << (view_layer - 1)

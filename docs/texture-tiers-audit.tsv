@@ -1,0 +1,589 @@
+addon	model	map	role	low	medium	high	very_high	ultra
+fc_weapons	angled_grip	angled_grip_0.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.3	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	angled_grip	angled_grip_1.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 7.0	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	angled_grip	angled_grip_2.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 2.4	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	barrel_fluted	-	-	MISSING no map	MISSING no map	MISSING no map	MISSING no map	MISSING no map
+fc_weapons	barrel_heavy	-	-	MISSING no map	MISSING no map	MISSING no map	MISSING no map	MISSING no map
+fc_weapons	barrel_suppressed	-	-	MISSING no map	MISSING no map	MISSING no map	MISSING no map	MISSING no map
+fc_weapons	bipod	-	-	MISSING no map	MISSING no map	MISSING no map	MISSING no map	MISSING no map
+fc_weapons	breacher	-	-	MISSING no map	MISSING no map	MISSING no map	MISSING no map	MISSING no map
+fc_weapons	canted_dot	-	-	MISSING no map	MISSING no map	MISSING no map	MISSING no map	MISSING no map
+fc_weapons	compensator	compensator_0.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.4	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	compensator	compensator_1.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 9.8	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	compensator	compensator_2.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 3.7	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	drum_mag	-	-	MISSING no map	MISSING no map	MISSING no map	MISSING no map	MISSING no map
+fc_weapons	extended_mag	extended_mag_0.jpg	color	512x512 tiers/low 	1024x1024 assets rms 3.6	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	extended_mag	extended_mag_1.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 7.4	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	extended_mag	extended_mag_2.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 4.2	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	fast_mag	-	-	MISSING no map	MISSING no map	MISSING no map	MISSING no map	MISSING no map
+fc_weapons	flash_hider	-	-	MISSING no map	MISSING no map	MISSING no map	MISSING no map	MISSING no map
+fc_weapons	flashlight	flashlight_Material.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.7	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	flashlight	flashlight_Material_1.jpg	color	512x512 tiers/low 	1024x1024 assets rms 7.9	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	flashlight	flashlight_Material_10.jpg	color	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 0.1	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	flashlight	flashlight_Material_11.jpg	color	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 0.1	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	flashlight	flashlight_Material_12.jpg	color	512x512 tiers/low 	1024x1024 assets rms 0.0	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	flashlight	flashlight_Material_13.jpg	color	512x512 tiers/low 	1024x1024 assets rms 0.0	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	flashlight	flashlight_Material_14.jpg	color	512x512 tiers/low 	1024x1024 assets rms 8.9	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	flashlight	flashlight_Material_15.jpg	color	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 1.0	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	flashlight	flashlight_Material_16.jpg	color	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 0.2	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	flashlight	flashlight_Material_2.jpg	color	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 0.4	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	flashlight	flashlight_Material_3.jpg	color	512x512 tiers/low 	1024x1024 assets rms 0.0	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	flashlight	flashlight_Material_4.jpg	color	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 0.3	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	flashlight	flashlight_Material_5.jpg	color	512x512 tiers/low 	1024x1024 assets rms 10.4	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	flashlight	flashlight_Material_6.jpg	color	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 1.0	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	flashlight	flashlight_Material_7.jpg	color	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 0.1	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	flashlight	flashlight_Material_8.jpg	color	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 0.2	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	flashlight	flashlight_Material_9.jpg	color	512x512 tiers/low 	1024x1024 assets rms 0.0	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	gl_m320	-	-	MISSING no map	MISSING no map	MISSING no map	MISSING no map	MISSING no map
+fc_weapons	grip_stippled	-	-	MISSING no map	MISSING no map	MISSING no map	MISSING no map	MISSING no map
+fc_weapons	holo	holo_0.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.5	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	holo	holo_1.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 9.0	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	holo	holo_2.jpg	normal	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 1.8	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	holo_mag	holo_mag_G33.jpg	color	512x512 tiers/low 	1024x1024 assets rms 7.1	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	holo_mag	holo_mag_G33_1.jpg	color	512x512 tiers/low 	1024x1024 assets rms 3.3	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	holo_mag	holo_mag_G33_2.jpg	color	512x512 tiers/low 	1024x1024 assets rms 2.6	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	holo_mag	holo_mag_Image_0.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.5	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	holo_mag	holo_mag_Image_1.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 9.0	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	holo_mag	holo_mag_Image_2.jpg	normal	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 1.8	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	laser	laser_0.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.1	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	laser	laser_1.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 7.7	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	laser	laser_2.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 2.3	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	laser_ir	laser_ir_M_PEG15_diffuse.jpg	color	512x512 tiers/low 	1024x1024 assets rms 10.0	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	laser_ir	laser_ir_M_PEG15_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 7.5	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	laser_ir	laser_ir_M_PEG15_specularGlossiness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.1	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	laser_ir	laser_ir_M_PEG15_specularGlossiness_3.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 3.3	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	lpvo_1_10	lpvo_1_10_BEZEL_right_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 1.5	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	lpvo_1_10	lpvo_1_10_BEZEL_right_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 1.2	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	lpvo_1_10	lpvo_1_10_BEZEL_right_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 0.9	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	lpvo_1_10	lpvo_1_10_BEZEL_top_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 1.8	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	lpvo_1_10	lpvo_1_10_BEZEL_top_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 1.3	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	lpvo_1_10	lpvo_1_10_BEZEL_top_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 1.0	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	lpvo_1_10	lpvo_1_10_MAIN_body_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 1.3	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	lpvo_1_10	lpvo_1_10_MAIN_body_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 3.0	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	lpvo_1_10	lpvo_1_10_MAIN_body_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 0.6	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	masterkey	masterkey_Masterkey_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 7.4	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	masterkey	masterkey_Masterkey_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 3.8	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	masterkey	masterkey_Masterkey_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 3.1	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	muzzle_brake	-	-	MISSING no map	MISSING no map	MISSING no map	MISSING no map	MISSING no map
+fc_weapons	prism_3x	prism_3x_0.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.9	2048x2048 pack high rms 4.2	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	prism_3x	prism_3x_1.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.5	2048x2048 pack high rms 8.5	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	prism_3x	prism_3x_2.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 3.2	2048x2048 pack high rms 2.6	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	prism_4x	prism_4x_ACOG_baseColor.png	color	512x512 tiers/low 	1024x1024 assets rms 3.0	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	prism_4x	prism_4x_ACOG_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 2.1	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	prism_4x	prism_4x_ACOG_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 0.4	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	red_dot	red_dot_0.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.6	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	red_dot	red_dot_1.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 10.1	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	red_dot	red_dot_2.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 2.5	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	rocketjump	rocketjump_0.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.7	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	rocketjump	rocketjump_1.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 9.0	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	rocketjump	rocketjump_2.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 4.2	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	scope_6x	scope_6x_0.jpg	color	512x512 tiers/low 	1024x1024 assets rms 6.2	2048x2048 pack high rms 5.8	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	scope_6x	scope_6x_1.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.7	2048x2048 pack high rms 9.2	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	scope_6x	scope_6x_2.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 3.0	2048x2048 pack high rms 2.4	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	scope_7_35	scope_7_35_02_-_Default_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 11.5	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	scope_7_35	scope_7_35_02_-_Default_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 6.4	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	scope_7_35	scope_7_35_02_-_Default_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 7.5	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	stock_none	-	-	MISSING no map	MISSING no map	MISSING no map	MISSING no map	MISSING no map
+fc_weapons	stock_precision	-	-	MISSING no map	MISSING no map	MISSING no map	MISSING no map	MISSING no map
+fc_weapons	stock_skeleton	-	-	MISSING no map	MISSING no map	MISSING no map	MISSING no map	MISSING no map
+fc_weapons	stubby_grip	-	-	MISSING no map	MISSING no map	MISSING no map	MISSING no map	MISSING no map
+fc_weapons	suppressor	suppressor_0.jpg	color	512x512 tiers/low 	1024x1024 assets rms 6.2	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	suppressor	suppressor_1.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 10.4	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	suppressor	suppressor_2.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 2.2	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	thermal	thermal_Scope_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 6.7	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	thermal	thermal_Scope_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.9	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	thermal	thermal_Scope_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 7.0	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	vertical_grip	vertical_grip_0.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.9	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	vertical_grip	vertical_grip_1.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 8.6	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	vertical_grip	vertical_grip_2.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 2.0	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	ak12	ak12_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 10.4	2048x2048 pack high rms 6.5	3072x3072 pack very_high rms 3.4	4096x4096 pack ultra rms 2.4
+fc_weapons	ak12	ak12_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 15.2	2048x2048 pack high rms 10.6	3072x3072 pack very_high rms 6.0	4096x4096 pack ultra rms 5.7
+fc_weapons	ak12	ak12_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 8.0	2048x2048 pack high rms 5.0	3072x3072 pack very_high rms 3.5	4096x4096 pack ultra rms 3.1
+fc_weapons	apc9k	apc9k_Test_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 6.2	2048x2048 pack high rms 6.5	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	apc9k	apc9k_Test_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.0	2048x2048 pack high rms 4.9	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	apc9k	apc9k_Test_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 3.1	2048x2048 pack high FAKE upscale rms 1.4	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	aug_a3	aug_a3_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 16.2	2048x2048 pack high rms 11.2	3072x3072 pack very_high rms 6.2	4096x4096 pack ultra rms 4.9
+fc_weapons	aug_a3	aug_a3_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 15.5	2048x2048 pack high rms 11.2	3072x3072 pack very_high rms 6.0	4096x4096 pack ultra rms 5.0
+fc_weapons	aug_a3	aug_a3_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 7.0	2048x2048 pack high rms 4.5	3072x3072 pack very_high rms 2.6	4096x4096 pack ultra rms 2.1
+fc_weapons	axmc	axmc_L115A3_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.5	2048x2048 pack high rms 3.6	3072x3072 pack very_high rms 2.6	4096x4096 pack ultra rms 2.4
+fc_weapons	axmc	axmc_L115A3_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 10.0	2048x2048 pack high rms 7.7	3072x3072 pack very_high rms 5.3	4096x4096 pack ultra rms 5.7
+fc_weapons	axmc	axmc_L115A3_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 0.0	2048x2048 pack high FAKE upscale rms 0.0	3072x3072 pack very_high FAKE upscale rms 0.0	4096x4096 pack ultra FAKE upscale rms 0.0
+fc_weapons	battle_rifle	battle_rifle_0.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.0	1536x1536 pack high rms 3.2	1536x1536 pack high MISSING	1536x1536 pack high MISSING
+fc_weapons	battle_rifle	battle_rifle_1.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 3.6	1536x1536 pack high rms 2.2	1536x1536 pack high MISSING	1536x1536 pack high MISSING
+fc_weapons	battle_rifle	battle_rifle_2.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 3.7	1536x1536 pack high rms 2.3	1536x1536 pack high MISSING	1536x1536 pack high MISSING
+fc_weapons	bren2	bren2_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 13.0	2048x2048 pack high rms 7.7	3072x3072 pack very_high rms 4.2	4096x4096 pack ultra rms 3.0
+fc_weapons	bren2	bren2_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 19.3	2048x2048 pack high rms 12.8	3072x3072 pack very_high rms 7.1	4096x4096 pack ultra rms 6.0
+fc_weapons	bren2	bren2_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 8.3	2048x2048 pack high rms 5.3	3072x3072 pack very_high rms 3.3	4096x4096 pack ultra rms 2.4
+fc_weapons	bullpup	bullpup_01___Default_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 3.3	2048x2048 pack high FAKE upscale rms 1.5	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	bullpup	bullpup_02___Default_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.1	2048x2048 pack high rms 6.5	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	bullpup	bullpup_03___Default_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.2	2048x2048 pack high FAKE upscale rms 1.9	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	bullpup	bullpup_03___Default_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 23.2	1024x1024 assets MISSING	1024x1024 assets MISSING	2048x2048 pack ultra rms 3.4
+fc_weapons	bullpup	bullpup_03___Default_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 1.2	2048x2048 pack high FAKE upscale rms 1.0	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	bullpup	bullpup_04___Default_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.6	2048x2048 pack high rms 5.0	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	bullpup	bullpup_04___Default_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.7	1024x1024 assets MISSING	1024x1024 assets MISSING	2048x2048 pack ultra rms 3.7
+fc_weapons	bullpup	bullpup_04___Default_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 3.3	2048x2048 pack high rms 2.1	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	bullpup	bullpup_04___Default_specularf0.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 0.0	2048x2048 pack high rms 0.0	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	burst_rifle	burst_rifle_howa_type89_mags_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 3.5	2048x2048 pack high rms 2.9	4096x4096 pack very_high rms 2.2	4096x4096 pack ultra MISSING
+fc_weapons	burst_rifle	burst_rifle_howa_type89_mags_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.4	2048x2048 pack high rms 3.6	2048x2048 pack high MISSING	4096x4096 pack ultra rms 1.8
+fc_weapons	burst_rifle	burst_rifle_howa_type89_mags_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 5.3	2048x2048 pack high rms 4.0	4096x4096 pack very_high rms 2.3	4096x4096 pack ultra MISSING
+fc_weapons	burst_rifle	burst_rifle_type89_lower_bipod_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 3.1	2048x2048 pack high rms 2.2	4096x4096 pack very_high FAKE upscale rms 1.8	4096x4096 pack ultra MISSING
+fc_weapons	burst_rifle	burst_rifle_type89_lower_bipod_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.4	2048x2048 pack high rms 3.6	2048x2048 pack high MISSING	4096x4096 pack ultra rms 2.0
+fc_weapons	burst_rifle	burst_rifle_type89_lower_bipod_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 5.7	2048x2048 pack high rms 4.8	4096x4096 pack very_high rms 3.5	4096x4096 pack ultra MISSING
+fc_weapons	burst_rifle	burst_rifle_type89_upper_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.6	2048x2048 pack high rms 3.6	4096x4096 pack very_high rms 3.0	4096x4096 pack ultra MISSING
+fc_weapons	burst_rifle	burst_rifle_type89_upper_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 5.0	2048x2048 pack high rms 4.1	2048x2048 pack high MISSING	4096x4096 pack ultra rms 2.5
+fc_weapons	burst_rifle	burst_rifle_type89_upper_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 6.6	2048x2048 pack high rms 5.5	4096x4096 pack very_high rms 4.0	4096x4096 pack ultra MISSING
+fc_weapons	carbine	carbine_material_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.4	2048x2048 pack high rms 3.0	4096x4096 pack very_high FAKE upscale rms 1.8	4096x4096 pack ultra MISSING
+fc_weapons	carbine	carbine_material_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.0	2048x2048 pack high rms 2.3	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	carbine	carbine_material_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 7.4	2048x2048 pack high rms 5.4	4096x4096 pack very_high rms 4.2	4096x4096 pack ultra MISSING
+fc_weapons	carl_gustaf	carl_gustaf_carl_gustaf_albedo.jpg	color	512x512 tiers/low 	1024x1024 assets rms 11.3	2048x2048 pack high rms 8.3	3072x3072 pack very_high rms 4.4	4096x4096 pack ultra rms 3.2
+fc_weapons	carl_gustaf	carl_gustaf_carl_gustaf_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 5.2	2048x2048 pack high rms 4.4	3072x3072 pack very_high rms 2.8	4096x4096 pack ultra rms 2.0
+fc_weapons	carl_gustaf	carl_gustaf_carl_gustaf_orm.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 19.9	2048x2048 pack high rms 15.4	3072x3072 pack very_high rms 7.9	4096x4096 pack ultra rms 6.3
+fc_weapons	claymore	claymore_initialShadingGroup_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 3.0	2048x2048 pack high rms 3.1	3072x3072 pack very_high rms 2.3	4096x4096 pack ultra rms 2.1
+fc_weapons	claymore	claymore_initialShadingGroup_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 3.8	2048x2048 pack high rms 3.1	3072x3072 pack very_high rms 2.0	4096x4096 pack ultra rms 1.7
+fc_weapons	claymore	claymore_initialShadingGroup_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 2.6	2048x2048 pack high rms 2.5	3072x3072 pack very_high FAKE upscale rms 1.1	4096x4096 pack ultra FAKE upscale rms 0.7
+fc_weapons	combat_knife	combat_knife_0.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.9	2048x2048 pack high rms 3.6	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	combat_knife	combat_knife_1.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 5.1	2048x2048 pack high rms 7.8	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	combat_knife	combat_knife_2.png	normal	512x512 tiers/low 	1024x1024 assets rms 6.7	2048x2048 pack high rms 3.4	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	derringer	derringer_M_GUN1_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 7.2	2048x2048 pack high rms 12.2	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	derringer	derringer_M_GUN1_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.0	2048x2048 pack high rms 3.7	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	derringer	derringer_M_GUN1_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 3.7	2048x2048 pack high rms 4.3	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	derringer	derringer_M_GUN2_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 3.6	2048x2048 pack high rms 3.7	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	derringer	derringer_M_GUN2_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 6.5	2048x2048 pack high rms 6.5	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	derringer	derringer_M_GUN2_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 3.6	2048x2048 pack high rms 2.7	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	desert_eagle	desert_eagle_Magazine_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 8.9	2048x2048 pack high rms 11.4	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	desert_eagle	desert_eagle_Magazine_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 2.6	2048x2048 pack high rms 4.5	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	desert_eagle	desert_eagle_Magazine_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 5.2	2048x2048 pack high rms 3.8	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	desert_eagle	desert_eagle_MainBody_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 7.5	2048x2048 pack high rms 8.4	3072x3072 pack very_high rms 7.2	4096x4096 pack ultra rms 8.5
+fc_weapons	desert_eagle	desert_eagle_MainBody_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.5	2048x2048 pack high rms 3.6	3072x3072 pack very_high rms 3.9	4096x4096 pack ultra rms 4.5
+fc_weapons	desert_eagle	desert_eagle_MainBody_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 8.9	2048x2048 pack high rms 7.2	3072x3072 pack very_high rms 4.7	4096x4096 pack ultra rms 4.0
+fc_weapons	desert_eagle	desert_eagle_Slide_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 14.3	2048x2048 pack high rms 11.4	3072x3072 pack very_high rms 8.9	4096x4096 pack ultra rms 10.5
+fc_weapons	desert_eagle	desert_eagle_Slide_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 1.7	2048x2048 pack high rms 1.7	3072x3072 pack very_high rms 1.6	4096x4096 pack ultra rms 1.5
+fc_weapons	desert_eagle	desert_eagle_Slide_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 7.1	2048x2048 pack high rms 5.5	3072x3072 pack very_high rms 3.5	4096x4096 pack ultra rms 3.2
+fc_weapons	drum_shotgun	drum_shotgun_aa12_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 3.0	2048x2048 pack high rms 2.5	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	drum_shotgun	drum_shotgun_aa12_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 2.4	2048x2048 pack high rms 2.0	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	drum_shotgun	drum_shotgun_aa12_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 4.7	2048x2048 pack high rms 7.9	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	dvl10	dvl10_dvl10_albedo.jpg	color	512x512 tiers/low 	1024x1024 assets rms 13.7	2048x2048 pack high rms 9.1	3072x3072 pack very_high rms 4.9	4096x4096 pack ultra rms 3.3
+fc_weapons	dvl10	dvl10_dvl10_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 1.4	2048x2048 pack high FAKE upscale rms 1.4	3072x3072 pack very_high FAKE upscale rms 1.4	4096x4096 pack ultra FAKE upscale rms 0.9
+fc_weapons	dvl10	dvl10_dvl10_orm.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 19.5	2048x2048 pack high rms 15.1	3072x3072 pack very_high rms 7.9	4096x4096 pack ultra rms 6.5
+fc_weapons	energy_rifle	energy_rifle_Detals_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 7.1	2048x2048 pack high rms 6.1	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	energy_rifle	energy_rifle_Detals_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 5.7	2048x2048 pack high rms 4.2	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	energy_rifle	energy_rifle_Detals_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 7.0	2048x2048 pack high rms 5.6	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	energy_rifle	energy_rifle_Rifle_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.2	2048x2048 pack high rms 4.4	4096x4096 pack very_high rms 4.1	4096x4096 pack ultra MISSING
+fc_weapons	energy_rifle	energy_rifle_Rifle_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.8	2048x2048 pack high rms 4.0	2048x2048 pack high MISSING	4096x4096 pack ultra rms 2.7
+fc_weapons	energy_rifle	energy_rifle_Rifle_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 5.7	2048x2048 pack high rms 4.4	4096x4096 pack very_high rms 2.7	4096x4096 pack ultra MISSING
+fc_weapons	famas_g2	famas_g2_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 10.7	2048x2048 pack high rms 7.1	3072x3072 pack very_high rms 4.1	4096x4096 pack ultra rms 3.3
+fc_weapons	famas_g2	famas_g2_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 21.3	2048x2048 pack high rms 15.0	3072x3072 pack very_high rms 8.5	4096x4096 pack ultra rms 7.9
+fc_weapons	famas_g2	famas_g2_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 7.4	2048x2048 pack high rms 5.3	3072x3072 pack very_high rms 3.2	4096x4096 pack ultra rms 2.4
+fc_weapons	five_seven	five_seven_Scene_-_Root_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 3.2	2048x2048 pack high rms 2.7	3072x3072 pack very_high FAKE upscale rms 1.8	4096x4096 pack ultra FAKE upscale rms 1.4
+fc_weapons	five_seven	five_seven_Scene_-_Root_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 6.5	2048x2048 pack high rms 5.0	3072x3072 pack very_high rms 3.2	4096x4096 pack ultra rms 2.8
+fc_weapons	five_seven	five_seven_Scene_-_Root_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 10.3	2048x2048 pack high rms 11.0	3072x3072 pack very_high rms 7.3	4096x4096 pack ultra rms 5.4
+fc_weapons	flash_grenade	flash_grenade_0.jpg	color	512x512 tiers/low 	1024x1024 assets rms 6.4	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	flash_grenade	flash_grenade_1.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 10.9	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	flash_grenade	flash_grenade_2.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 2.0	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	frag_grenade	frag_grenade_0.jpg	color	512x512 tiers/low 	1024x1024 assets rms 8.0	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	frag_grenade	frag_grenade_1.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 10.9	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	frag_grenade	frag_grenade_2.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 2.6	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	frag_grenade_alt	frag_grenade_alt_0.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.6	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	frag_grenade_alt	frag_grenade_alt_1.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 9.9	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	frag_grenade_alt	frag_grenade_alt_2.jpg	normal	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 2.0	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	g28	g28_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 19.9	2048x2048 pack high rms 12.8	3072x3072 pack very_high rms 7.0	4096x4096 pack ultra rms 5.4
+fc_weapons	g28	g28_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 25.7	2048x2048 pack high rms 16.1	3072x3072 pack very_high rms 8.7	4096x4096 pack ultra rms 7.2
+fc_weapons	g28	g28_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 5.5	2048x2048 pack high rms 3.4	3072x3072 pack very_high rms 2.1	4096x4096 pack ultra FAKE upscale rms 1.6
+fc_weapons	glock18c	glock18c_glock18c_albedo.jpg	color	512x512 tiers/low 	1024x1024 assets rms 11.9	2048x2048 pack high rms 8.4	3072x3072 pack very_high rms 4.3	4096x4096 pack ultra rms 2.8
+fc_weapons	glock18c	glock18c_glock18c_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 6.8	2048x2048 pack high rms 6.4	3072x3072 pack very_high rms 4.6	4096x4096 pack ultra rms 3.6
+fc_weapons	glock18c	glock18c_glock18c_orm.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 22.5	2048x2048 pack high rms 16.7	3072x3072 pack very_high rms 8.3	4096x4096 pack ultra rms 5.9
+fc_weapons	grenade_launcher	grenade_launcher_0.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.8	2048x2048 pack high rms 5.3	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	grenade_launcher	grenade_launcher_1.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 7.3	2048x2048 pack high rms 5.6	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	grenade_launcher	grenade_launcher_2.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 4.6	2048x2048 pack high rms 2.3	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	heat84_round	heat84_round_0.jpg	color	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons	heat84_round	heat84_round_1.jpg	orm	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons	heat84_round	heat84_round_2.jpg	normal	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons	hk416a5	hk416a5_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 10.4	2048x2048 pack high rms 7.3	3072x3072 pack very_high rms 4.2	4096x4096 pack ultra rms 3.3
+fc_weapons	hk416a5	hk416a5_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 15.0	2048x2048 pack high rms 10.5	3072x3072 pack very_high rms 6.0	4096x4096 pack ultra rms 5.2
+fc_weapons	hk416a5	hk416a5_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 9.2	2048x2048 pack high rms 6.1	3072x3072 pack very_high rms 3.7	4096x4096 pack ultra rms 3.0
+fc_weapons	incendiary_grenade	incendiary_grenade_0.jpg	color	512x512 tiers/low 	1024x1024 assets rms 6.1	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	incendiary_grenade	incendiary_grenade_1.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.3	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	incendiary_grenade	incendiary_grenade_2.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 3.3	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	javelin	javelin_M_Javelin_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 8.9	2048x2048 pack high rms 8.9	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	javelin	javelin_M_Javelin_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 3.9	2048x2048 pack high rms 3.8	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	javelin	javelin_M_Javelin_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 3.9	2048x2048 pack high rms 3.6	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	javelin_missile	javelin_missile_0.jpg	color	1024x1024 assets 	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	javelin_missile	javelin_missile_1.jpg	orm	1024x1024 assets 	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	javelin_missile	javelin_missile_2.jpg	normal	1024x1024 assets 	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	ksg	ksg_ksg_albedo.jpg	color	512x512 tiers/low 	1024x1024 assets rms 12.5	2048x2048 pack high rms 7.7	3072x3072 pack very_high rms 4.1	4096x4096 pack ultra rms 2.8
+fc_weapons	ksg	ksg_ksg_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 6.3	2048x2048 pack high rms 6.1	3072x3072 pack very_high rms 5.2	4096x4096 pack ultra rms 4.5
+fc_weapons	ksg	ksg_ksg_orm.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 22.1	2048x2048 pack high rms 16.2	3072x3072 pack very_high rms 7.9	4096x4096 pack ultra rms 5.8
+fc_weapons	lmg	lmg_M60_BIBolts_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 2.3	2048x2048 pack high FAKE upscale rms 1.5	4096x4096 pack very_high FAKE upscale rms 1.3	4096x4096 pack ultra MISSING
+fc_weapons	lmg	lmg_M60_BIBolts_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 2.3	2048x2048 pack high rms 2.0	2048x2048 pack high MISSING	4096x4096 pack ultra rms 1.6
+fc_weapons	lmg	lmg_M60_BIBolts_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 6.8	2048x2048 pack high rms 4.7	4096x4096 pack very_high rms 2.2	4096x4096 pack ultra MISSING
+fc_weapons	lmg	lmg_M60_GrillBullet_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.4	2048x2048 pack high rms 3.3	4096x4096 pack very_high rms 3.0	4096x4096 pack ultra MISSING
+fc_weapons	lmg	lmg_M60_GrillBullet_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 2.8	2048x2048 pack high rms 2.1	2048x2048 pack high MISSING	4096x4096 pack ultra rms 1.7
+fc_weapons	lmg	lmg_M60_GrillBullet_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 6.1	2048x2048 pack high rms 3.8	4096x4096 pack very_high rms 2.0	4096x4096 pack ultra MISSING
+fc_weapons	lmg	lmg_M60_Inside_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.2	2048x2048 pack high rms 2.9	4096x4096 pack very_high rms 2.4	4096x4096 pack ultra MISSING
+fc_weapons	lmg	lmg_M60_Inside_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 2.5	2048x2048 pack high rms 1.4	2048x2048 pack high MISSING	4096x4096 pack ultra rms 0.9
+fc_weapons	lmg	lmg_M60_Inside_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 7.0	2048x2048 pack high rms 4.6	4096x4096 pack very_high FAKE upscale rms 2.0	4096x4096 pack ultra MISSING
+fc_weapons	lmg	lmg_M60_Long_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.2	2048x2048 pack high rms 2.8	4096x4096 pack very_high rms 2.5	4096x4096 pack ultra MISSING
+fc_weapons	lmg	lmg_M60_Long_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 1.9	2048x2048 pack high rms 1.6	2048x2048 pack high MISSING	4096x4096 pack ultra rms 1.2
+fc_weapons	lmg	lmg_M60_Long_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 7.5	2048x2048 pack high rms 4.4	4096x4096 pack very_high FAKE upscale rms 1.9	4096x4096 pack ultra MISSING
+fc_weapons	lmg	lmg_M60_TopCover_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.7	2048x2048 pack high rms 3.6	4096x4096 pack very_high FAKE upscale rms 1.9	4096x4096 pack ultra MISSING
+fc_weapons	lmg	lmg_M60_TopCover_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 2.2	2048x2048 pack high rms 1.8	2048x2048 pack high MISSING	4096x4096 pack ultra rms 1.2
+fc_weapons	lmg	lmg_M60_TopCover_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 4.8	2048x2048 pack high rms 2.9	4096x4096 pack very_high FAKE upscale rms 1.2	4096x4096 pack ultra MISSING
+fc_weapons	lmg	lmg_M60_bodyBi_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 3.8	2048x2048 pack high rms 2.7	4096x4096 pack very_high rms 2.2	4096x4096 pack ultra MISSING
+fc_weapons	lmg	lmg_M60_bodyBi_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 1.3	2048x2048 pack high rms 1.4	2048x2048 pack high MISSING	4096x4096 pack ultra rms 1.2
+fc_weapons	lmg	lmg_M60_bodyBi_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 6.3	2048x2048 pack high rms 3.6	4096x4096 pack very_high FAKE upscale rms 1.5	4096x4096 pack ultra MISSING
+fc_weapons	lmg	lmg_M60_grip_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 3.0	2048x2048 pack high rms 2.3	4096x4096 pack very_high FAKE upscale rms 1.8	4096x4096 pack ultra MISSING
+fc_weapons	lmg	lmg_M60_grip_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 2.3	2048x2048 pack high rms 1.6	2048x2048 pack high MISSING	4096x4096 pack ultra rms 1.0
+fc_weapons	lmg	lmg_M60_grip_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 3.3	2048x2048 pack high FAKE upscale rms 1.8	4096x4096 pack very_high FAKE upscale rms 0.8	4096x4096 pack ultra MISSING
+fc_weapons	lmg	lmg_M60_plastic_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.3	2048x2048 pack high rms 4.1	4096x4096 pack very_high rms 3.2	4096x4096 pack ultra MISSING
+fc_weapons	lmg	lmg_M60_plastic_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 2.6	2048x2048 pack high rms 2.2	2048x2048 pack high MISSING	4096x4096 pack ultra rms 1.5
+fc_weapons	lmg	lmg_M60_plastic_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 6.4	2048x2048 pack high rms 2.8	4096x4096 pack very_high FAKE upscale rms 1.1	4096x4096 pack ultra MISSING
+fc_weapons	m1014	m1014_Material.jpg	color	512x512 tiers/low 	1024x1024 assets rms 7.5	2048x2048 pack high rms 5.4	3072x3072 pack very_high rms 3.0	4096x4096 pack ultra rms 2.2
+fc_weapons	m1014	m1014_Material_1.jpg	color	512x512 tiers/low 	1024x1024 assets rms 3.9	2048x2048 pack high rms 2.9	3072x3072 pack very_high FAKE upscale rms 1.8	4096x4096 pack ultra FAKE upscale rms 1.4
+fc_weapons	m1014	m1014_Material_2.jpg	color	512x512 tiers/low 	1024x1024 assets rms 2.8	2048x2048 pack high rms 2.4	3072x3072 pack very_high FAKE upscale rms 1.5	4096x4096 pack ultra FAKE upscale rms 1.0
+fc_weapons	m1014	m1014_Material_3.jpg	color	512x512 tiers/low 	1024x1024 assets rms 10.3	2048x2048 pack high rms 7.3	3072x3072 pack very_high rms 4.1	4096x4096 pack ultra rms 3.2
+fc_weapons	m1014	m1014_Material_4.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.4	2048x2048 pack high rms 4.2	3072x3072 pack very_high rms 2.7	4096x4096 pack ultra rms 2.7
+fc_weapons	m1014	m1014_Material_5.jpg	color	512x512 tiers/low 	1024x1024 assets rms 3.6	2048x2048 pack high rms 2.9	3072x3072 pack very_high FAKE upscale rms 1.9	4096x4096 pack ultra FAKE upscale rms 1.7
+fc_weapons	m1014	m1014_Material_6.jpg	color	512x512 tiers/low 	1024x1024 assets rms 7.0	2048x2048 pack high rms 5.0	3072x3072 pack very_high rms 2.8	4096x4096 pack ultra rms 2.2
+fc_weapons	m1014	m1014_Material_7.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.0	2048x2048 pack high rms 3.1	3072x3072 pack very_high FAKE upscale rms 1.9	4096x4096 pack ultra FAKE upscale rms 1.6
+fc_weapons	m1014	m1014_Material_8.jpg	color	512x512 tiers/low 	1024x1024 assets rms 3.3	2048x2048 pack high rms 2.6	3072x3072 pack very_high FAKE upscale rms 1.8	4096x4096 pack ultra FAKE upscale rms 1.5
+fc_weapons	m107a1	m107a1_m107a1_albedo.jpg	color	512x512 tiers/low 	1024x1024 assets rms 21.0	2048x2048 pack high rms 13.8	3072x3072 pack very_high rms 7.2	4096x4096 pack ultra rms 4.5
+fc_weapons	m107a1	m107a1_m107a1_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 5.5	2048x2048 pack high rms 3.7	3072x3072 pack very_high rms 2.2	4096x4096 pack ultra FAKE upscale rms 1.7
+fc_weapons	m107a1	m107a1_m107a1_orm.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 25.0	2048x2048 pack high rms 16.4	3072x3072 pack very_high rms 8.5	4096x4096 pack ultra rms 5.7
+fc_weapons	m17	m17_main_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.1	2048x2048 pack high rms 4.2	3072x3072 pack very_high rms 2.6	4096x4096 pack ultra rms 2.3
+fc_weapons	m17	m17_main_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.5	2048x2048 pack high rms 3.6	3072x3072 pack very_high rms 2.3	4096x4096 pack ultra rms 1.9
+fc_weapons	m17	m17_main_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 7.4	2048x2048 pack high rms 5.3	3072x3072 pack very_high rms 3.0	4096x4096 pack ultra rms 2.1
+fc_weapons	m2010	m2010_m2010_albedo.jpg	color	512x512 tiers/low 	1024x1024 assets rms 14.1	2048x2048 pack high rms 9.9	3072x3072 pack very_high rms 5.6	4096x4096 pack ultra rms 4.5
+fc_weapons	m2010	m2010_m2010_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 6.2	2048x2048 pack high rms 4.5	3072x3072 pack very_high rms 3.0	4096x4096 pack ultra rms 2.5
+fc_weapons	m2010	m2010_m2010_orm.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 22.2	2048x2048 pack high rms 17.0	3072x3072 pack very_high rms 9.4	4096x4096 pack ultra rms 7.7
+fc_weapons	m249	m249_m249_diy_2_1_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 6.9	2048x2048 pack high rms 10.8	3072x3072 pack very_high rms 9.3	4096x4096 pack ultra rms 11.6
+fc_weapons	m249	m249_m249_diy_2_1_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 9.6	2048x2048 pack high rms 7.2	3072x3072 pack very_high rms 5.6	4096x4096 pack ultra rms 7.4
+fc_weapons	m249	m249_m249_diy_2_1_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 8.4	2048x2048 pack high rms 5.8	3072x3072 pack very_high rms 3.7	4096x4096 pack ultra rms 3.3
+fc_weapons	m249	m249_plain_box_baseColor_paint.jpg	color	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons	m250	m250_m250_albedo.jpg	color	512x512 tiers/low 	1024x1024 assets rms 20.1	2048x2048 pack high rms 15.2	3072x3072 pack very_high rms 7.9	4096x4096 pack ultra rms 4.9
+fc_weapons	m250	m250_m250_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 6.2	2048x2048 pack high rms 4.4	3072x3072 pack very_high rms 2.8	4096x4096 pack ultra rms 2.4
+fc_weapons	m250	m250_m250_orm.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 20.0	2048x2048 pack high rms 14.8	3072x3072 pack very_high rms 7.6	4096x4096 pack ultra rms 4.9
+fc_weapons	m26_mass	m26_mass_m26_mass_albedo.jpg	color	512x512 tiers/low 	1024x1024 assets rms 12.3	2048x2048 pack high rms 7.7	3072x3072 pack very_high rms 4.0	4096x4096 pack ultra rms 2.7
+fc_weapons	m26_mass	m26_mass_m26_mass_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 6.4	2048x2048 pack high rms 6.1	3072x3072 pack very_high rms 4.9	4096x4096 pack ultra rms 4.1
+fc_weapons	m26_mass	m26_mass_m26_mass_orm.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 20.3	2048x2048 pack high rms 15.1	3072x3072 pack very_high rms 7.6	4096x4096 pack ultra rms 5.4
+fc_weapons	m27	m27_Sights_baseColor.jpg	color	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons	m27	m27_Sights_metallicRoughness.jpg	orm	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons	m27	m27_Sights_normal.jpg	normal	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons	m27	m27_material_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 7.9	2048x2048 pack high rms 7.2	3072x3072 pack very_high rms 5.1	4096x4096 pack ultra rms 5.1
+fc_weapons	m27	m27_material_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 5.4	2048x2048 pack high rms 5.0	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	m27	m27_material_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 8.5	2048x2048 pack high rms 6.6	3072x3072 pack very_high rms 4.2	4096x4096 pack ultra rms 3.9
+fc_weapons	m4a1	m4a1_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 15.7	2048x2048 pack high rms 10.3	3072x3072 pack very_high rms 5.6	4096x4096 pack ultra rms 4.2
+fc_weapons	m4a1	m4a1_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 16.8	2048x2048 pack high rms 11.8	3072x3072 pack very_high rms 6.5	4096x4096 pack ultra rms 5.3
+fc_weapons	m4a1	m4a1_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 9.1	2048x2048 pack high rms 5.3	3072x3072 pack very_high rms 3.2	4096x4096 pack ultra rms 2.5
+fc_weapons	m590a1	m590a1_m590_furniture_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 1.8	2048x2048 pack high FAKE upscale rms 1.1	3072x3072 pack very_high FAKE upscale rms 0.6	4096x4096 pack ultra FAKE upscale rms 0.3
+fc_weapons	m590a1	m590a1_m590_furniture_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.6	2048x2048 pack high rms 3.4	3072x3072 pack very_high rms 2.3	4096x4096 pack ultra rms 1.6
+fc_weapons	m590a1	m590a1_m590_furniture_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 5.5	2048x2048 pack high rms 4.8	3072x3072 pack very_high rms 4.4	4096x4096 pack ultra rms 5.0
+fc_weapons	m590a1	m590a1_m590_receiver_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 2.7	2048x2048 pack high rms 2.1	3072x3072 pack very_high FAKE upscale rms 1.3	4096x4096 pack ultra FAKE upscale rms 0.8
+fc_weapons	m590a1	m590a1_m590_receiver_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.8	2048x2048 pack high rms 3.7	3072x3072 pack very_high rms 2.2	4096x4096 pack ultra rms 1.8
+fc_weapons	m590a1	m590a1_m590_receiver_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 6.8	2048x2048 pack high rms 4.9	3072x3072 pack very_high rms 2.8	4096x4096 pack ultra rms 2.2
+fc_weapons	m7	m7_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 15.2	2048x2048 pack high rms 10.3	3072x3072 pack very_high rms 5.6	4096x4096 pack ultra rms 4.2
+fc_weapons	m7	m7_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 18.3	2048x2048 pack high rms 12.3	3072x3072 pack very_high rms 6.7	4096x4096 pack ultra rms 5.4
+fc_weapons	m7	m7_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 9.6	2048x2048 pack high rms 6.4	3072x3072 pack very_high rms 3.9	4096x4096 pack ultra rms 3.0
+fc_weapons	m74_round	m74_round_0.jpg	color	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons	m74_round	m74_round_1.jpg	orm	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons	m74_round	m74_round_2.jpg	normal	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons	machine_pistol	machine_pistol_pm_9_grip_mag_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 2.9	2048x2048 pack high FAKE upscale rms 1.8	4096x4096 pack very_high FAKE upscale rms 1.2	4096x4096 pack ultra MISSING
+fc_weapons	machine_pistol	machine_pistol_pm_9_grip_mag_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.8	2048x2048 pack high rms 3.7	2048x2048 pack high MISSING	4096x4096 pack ultra rms 1.9
+fc_weapons	machine_pistol	machine_pistol_pm_9_grip_mag_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 4.5	2048x2048 pack high rms 3.6	4096x4096 pack very_high rms 2.8	4096x4096 pack ultra MISSING
+fc_weapons	machine_pistol	machine_pistol_pm_9_main_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.2	2048x2048 pack high rms 3.3	4096x4096 pack very_high rms 2.7	4096x4096 pack ultra MISSING
+fc_weapons	machine_pistol	machine_pistol_pm_9_main_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 5.2	2048x2048 pack high rms 4.2	2048x2048 pack high MISSING	4096x4096 pack ultra rms 2.6
+fc_weapons	machine_pistol	machine_pistol_pm_9_main_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 5.2	2048x2048 pack high rms 4.0	4096x4096 pack very_high rms 2.6	4096x4096 pack ultra MISSING
+fc_weapons	marksman	marksman_leupold_scope_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.5	2048x2048 pack high rms 2.3	4096x4096 pack very_high FAKE upscale rms 1.0	4096x4096 pack ultra MISSING
+fc_weapons	marksman	marksman_leupold_scope_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.1	2048x2048 pack high rms 3.0	4096x4096 pack very_high rms 1.1	4096x4096 pack ultra MISSING
+fc_weapons	marksman	marksman_leupold_scope_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 3.3	2048x2048 pack high rms 2.4	4096x4096 pack very_high FAKE upscale rms 1.6	4096x4096 pack ultra MISSING
+fc_weapons	marksman	marksman_magazine_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 3.1	2048x2048 pack high rms 2.1	4096x4096 pack very_high FAKE upscale rms 1.8	4096x4096 pack ultra MISSING
+fc_weapons	marksman	marksman_magazine_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.4	2048x2048 pack high rms 3.3	4096x4096 pack very_high rms 1.3	4096x4096 pack ultra MISSING
+fc_weapons	marksman	marksman_magazine_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 3.7	2048x2048 pack high rms 2.9	4096x4096 pack very_high rms 2.5	4096x4096 pack ultra MISSING
+fc_weapons	marksman	marksman_spr_a3g_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.7	2048x2048 pack high rms 4.5	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	marksman	marksman_spr_a3g_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.1	2048x2048 pack high rms 2.7	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	marksman	marksman_spr_a3g_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 6.5	2048x2048 pack high rms 6.1	4096x4096 pack very_high rms 3.0	4096x4096 pack ultra MISSING
+fc_weapons	mcx_rattler	mcx_rattler_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 15.0	2048x2048 pack high rms 10.2	3072x3072 pack very_high rms 5.7	4096x4096 pack ultra rms 4.7
+fc_weapons	mcx_rattler	mcx_rattler_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 16.7	2048x2048 pack high rms 11.4	3072x3072 pack very_high rms 6.4	4096x4096 pack ultra rms 5.3
+fc_weapons	mcx_rattler	mcx_rattler_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 9.5	2048x2048 pack high rms 6.7	3072x3072 pack very_high rms 4.3	4096x4096 pack ultra rms 3.4
+fc_weapons	mgl_m32	mgl_m32_Scene_-_Root_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 7.0	2048x2048 pack high rms 5.5	3072x3072 pack very_high rms 3.7	4096x4096 pack ultra rms 3.5
+fc_weapons	mgl_m32	mgl_m32_Scene_-_Root_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.2	2048x2048 pack high rms 3.8	3072x3072 pack very_high rms 2.4	4096x4096 pack ultra rms 2.0
+fc_weapons	mgl_m32	mgl_m32_Scene_-_Root_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 4.8	2048x2048 pack high rms 4.3	3072x3072 pack very_high rms 2.4	4096x4096 pack ultra FAKE upscale rms 1.5
+fc_weapons	minigun	minigun_Minigun_Mtl_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 6.3	2048x2048 pack high rms 5.2	4096x4096 pack very_high rms 4.7	4096x4096 pack ultra MISSING
+fc_weapons	minigun	minigun_Minigun_Mtl_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 3.3	2048x2048 pack high rms 2.6	2048x2048 pack high MISSING	4096x4096 pack ultra rms 1.5
+fc_weapons	minigun	minigun_Minigun_Mtl_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 7.8	2048x2048 pack high rms 6.4	4096x4096 pack very_high rms 6.2	4096x4096 pack ultra MISSING
+fc_weapons	mk14_ebr	mk14_ebr_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 14.1	2048x2048 pack high rms 9.0	3072x3072 pack very_high rms 4.8	4096x4096 pack ultra rms 3.7
+fc_weapons	mk14_ebr	mk14_ebr_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 17.5	2048x2048 pack high rms 12.4	3072x3072 pack very_high rms 6.9	4096x4096 pack ultra rms 5.7
+fc_weapons	mk14_ebr	mk14_ebr_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 8.3	2048x2048 pack high rms 5.0	3072x3072 pack very_high rms 3.3	4096x4096 pack ultra rms 2.7
+fc_weapons	mk23	mk23_M_MK23_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.2	2048x2048 pack high rms 4.3	3072x3072 pack very_high rms 2.8	4096x4096 pack ultra rms 2.7
+fc_weapons	mk23	mk23_M_MK23_emissive.jpg	color	512x512 tiers/low 	1024x1024 assets rms 0.0	2048x2048 pack high rms 0.0	3072x3072 pack very_high rms 0.0	4096x4096 pack ultra rms 0.0
+fc_weapons	mk23	mk23_M_MK23_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 3.8	2048x2048 pack high rms 3.0	3072x3072 pack very_high rms 1.8	4096x4096 pack ultra rms 1.6
+fc_weapons	mk23	mk23_M_MK23_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 7.6	2048x2048 pack high rms 6.5	3072x3072 pack very_high rms 4.2	4096x4096 pack ultra rms 4.4
+fc_weapons	mp5a5	mp5a5_furniture_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.1	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	mp5a5	mp5a5_furniture_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 5.5	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	mp5a5	mp5a5_furniture_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 6.3	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	mp5a5	mp5a5_receiver_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 2.5	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	mp5a5	mp5a5_receiver_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.6	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	mp5a5	mp5a5_receiver_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 4.2	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	mp7a2	mp7a2_BLUE_MAT_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 0.8	2048x2048 pack high FAKE upscale rms 0.6	3072x3072 pack very_high FAKE upscale rms 0.4	4096x4096 pack ultra FAKE upscale rms 0.2
+fc_weapons	mp7a2	mp7a2_BLUE_MAT_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 0.8	2048x2048 pack high rms 0.7	3072x3072 pack very_high rms 0.5	4096x4096 pack ultra rms 0.3
+fc_weapons	mp7a2	mp7a2_BLUE_MAT_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 6.0	2048x2048 pack high rms 4.1	3072x3072 pack very_high rms 2.4	4096x4096 pack ultra rms 2.0
+fc_weapons	mp7a2	mp7a2_GREEN_MAT_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 7.7	2048x2048 pack high rms 4.9	3072x3072 pack very_high rms 2.2	4096x4096 pack ultra FAKE upscale rms 1.2
+fc_weapons	mp7a2	mp7a2_GREEN_MAT_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 3.9	2048x2048 pack high rms 2.4	3072x3072 pack very_high rms 1.2	4096x4096 pack ultra rms 0.9
+fc_weapons	mp7a2	mp7a2_GREEN_MAT_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 7.0	2048x2048 pack high rms 5.2	3072x3072 pack very_high rms 3.3	4096x4096 pack ultra rms 3.0
+fc_weapons	mp7a2	mp7a2_Handle_MAT_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 0.5	2048x2048 pack high FAKE upscale rms 0.3	3072x3072 pack very_high FAKE upscale rms 0.2	4096x4096 pack ultra FAKE upscale rms 0.0
+fc_weapons	mp7a2	mp7a2_Handle_MAT_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.8	2048x2048 pack high rms 4.4	3072x3072 pack very_high rms 3.5	4096x4096 pack ultra rms 3.0
+fc_weapons	mp7a2	mp7a2_Handle_MAT_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 5.7	2048x2048 pack high rms 4.3	3072x3072 pack very_high FAKE upscale rms 1.7	4096x4096 pack ultra FAKE upscale rms 1.1
+fc_weapons	mp7a2	mp7a2_ORANGE_MAT_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 2.5	2048x2048 pack high FAKE upscale rms 1.7	3072x3072 pack very_high FAKE upscale rms 0.9	4096x4096 pack ultra FAKE upscale rms 0.4
+fc_weapons	mp7a2	mp7a2_ORANGE_MAT_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 3.4	2048x2048 pack high rms 2.4	3072x3072 pack very_high rms 1.4	4096x4096 pack ultra rms 0.9
+fc_weapons	mp7a2	mp7a2_ORANGE_MAT_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 5.9	2048x2048 pack high rms 3.8	3072x3072 pack very_high rms 2.2	4096x4096 pack ultra FAKE upscale rms 1.6
+fc_weapons	mpx	mpx_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 12.7	2048x2048 pack high rms 7.6	3072x3072 pack very_high rms 4.1	4096x4096 pack ultra rms 2.7
+fc_weapons	mpx	mpx_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 17.9	2048x2048 pack high rms 12.7	3072x3072 pack very_high rms 6.9	4096x4096 pack ultra rms 5.2
+fc_weapons	mpx	mpx_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 8.6	2048x2048 pack high rms 5.3	3072x3072 pack very_high rms 3.2	4096x4096 pack ultra rms 2.5
+fc_weapons	mrad	mrad_mrad_albedo.jpg	color	512x512 tiers/low 	1024x1024 assets rms 17.9	2048x2048 pack high rms 13.0	3072x3072 pack very_high rms 7.0	4096x4096 pack ultra rms 5.2
+fc_weapons	mrad	mrad_mrad_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 5.0	2048x2048 pack high rms 3.9	3072x3072 pack very_high rms 2.6	4096x4096 pack ultra rms 2.5
+fc_weapons	mrad	mrad_mrad_orm.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 21.8	2048x2048 pack high rms 15.8	3072x3072 pack very_high rms 8.2	4096x4096 pack ultra rms 6.2
+fc_weapons	negev_ng7	negev_ng7_negev_ng7_albedo.jpg	color	512x512 tiers/low 	1024x1024 assets rms 15.3	2048x2048 pack high rms 9.8	3072x3072 pack very_high rms 5.2	4096x4096 pack ultra rms 3.3
+fc_weapons	negev_ng7	negev_ng7_negev_ng7_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 4.3	2048x2048 pack high rms 2.9	3072x3072 pack very_high FAKE upscale rms 1.8	4096x4096 pack ultra FAKE upscale rms 1.1
+fc_weapons	negev_ng7	negev_ng7_negev_ng7_orm.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 23.9	2048x2048 pack high rms 15.4	3072x3072 pack very_high rms 8.2	4096x4096 pack ultra rms 5.5
+fc_weapons	p90	p90_Material__26_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.9	2048x2048 pack high rms 4.2	3072x3072 pack very_high rms 2.9	4096x4096 pack ultra rms 3.0
+fc_weapons	p90	p90_Material__26_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.3	2048x2048 pack high rms 2.9	3072x3072 pack very_high rms 1.6	4096x4096 pack ultra rms 1.4
+fc_weapons	p90	p90_Material__26_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 7.4	2048x2048 pack high rms 10.7	3072x3072 pack very_high rms 17.7	4096x4096 pack ultra rms 20.7
+fc_weapons	pg7v_round	pg7v_round_0.jpg	color	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons	pg7v_round	pg7v_round_1.jpg	orm	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons	pg7v_round	pg7v_round_2.jpg	normal	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons	pistol_ph	pistol_ph_0.jpg	color	512x512 tiers/low 	1024x1024 assets rms 6.9	2048x2048 pack high rms 7.1	4096x4096 pack very_high rms 8.0	4096x4096 pack ultra MISSING
+fc_weapons	pistol_ph	pistol_ph_1.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 7.0	2048x2048 pack high rms 6.7	4096x4096 pack very_high rms 7.2	4096x4096 pack ultra MISSING
+fc_weapons	pistol_ph	pistol_ph_2.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 8.4	2048x2048 pack high rms 5.2	4096x4096 pack very_high rms 2.3	4096x4096 pack ultra MISSING
+fc_weapons	pkp	pkp_blinn1_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 6.7	2048x2048 pack high rms 5.7	3072x3072 pack very_high rms 4.4	4096x4096 pack ultra rms 4.6
+fc_weapons	pkp	pkp_blinn1_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.6	2048x2048 pack high rms 3.7	3072x3072 pack very_high rms 2.4	4096x4096 pack ultra rms 1.8
+fc_weapons	pkp	pkp_blinn1_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 7.9	2048x2048 pack high rms 5.2	3072x3072 pack very_high FAKE upscale rms 1.9	4096x4096 pack ultra FAKE upscale rms 1.4
+fc_weapons	plasma_rifle	plasma_rifle_material_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 8.7	2048x2048 pack high rms 8.1	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	plasma_rifle	plasma_rifle_material_emissive.jpg	color	512x512 tiers/low 	1024x1024 assets rms 0.0	2048x2048 pack high rms 0.0	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	plasma_rifle	plasma_rifle_material_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 6.9	2048x2048 pack high rms 6.7	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	plasma_rifle	plasma_rifle_material_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 3.6	2048x2048 pack high rms 2.8	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	pump_shotgun	pump_shotgun_R870_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.2	2048x2048 pack high rms 3.0	4096x4096 pack very_high FAKE upscale rms 1.2	4096x4096 pack ultra MISSING
+fc_weapons	pump_shotgun	pump_shotgun_R870_emissive.jpg	color	512x512 tiers/low 	1024x1024 assets rms 0.0	2048x2048 pack high rms 0.0	4096x4096 pack very_high rms 0.0	4096x4096 pack ultra MISSING
+fc_weapons	pump_shotgun	pump_shotgun_R870_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.6	2048x2048 pack high rms 3.5	2048x2048 pack high MISSING	4096x4096 pack ultra rms 2.1
+fc_weapons	pump_shotgun	pump_shotgun_R870_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 6.7	2048x2048 pack high rms 5.2	4096x4096 pack very_high rms 3.5	4096x4096 pack ultra MISSING
+fc_weapons	quad_rocket_launcher	quad_rocket_launcher_Image_0.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.1	2048x2048 pack high rms 4.1	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	quad_rocket_launcher	quad_rocket_launcher_Image_1.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.1	2048x2048 pack high rms 3.1	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	quad_rocket_launcher	quad_rocket_launcher_Image_2.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 2.3	2048x2048 pack high FAKE upscale rms 1.9	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	revolver	revolver_revolver_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 8.1	2048x2048 pack high rms 10.5	4096x4096 pack very_high rms 13.2	4096x4096 pack ultra MISSING
+fc_weapons	revolver	revolver_revolver_emissive.jpg	color	512x512 tiers/low 	1024x1024 assets rms 6.7	2048x2048 pack high rms 7.8	4096x4096 pack very_high rms 9.3	4096x4096 pack ultra MISSING
+fc_weapons	revolver	revolver_revolver_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.4	2048x2048 pack high rms 3.8	2048x2048 pack high MISSING	4096x4096 pack ultra rms 3.3
+fc_weapons	revolver	revolver_revolver_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 1.3	2048x2048 pack high FAKE upscale rms 1.4	4096x4096 pack very_high FAKE upscale rms 0.7	4096x4096 pack ultra MISSING
+fc_weapons	rfb	rfb_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 12.1	2048x2048 pack high rms 8.2	3072x3072 pack very_high rms 4.4	4096x4096 pack ultra rms 3.3
+fc_weapons	rfb	rfb_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 16.9	2048x2048 pack high rms 12.2	3072x3072 pack very_high rms 6.9	4096x4096 pack ultra rms 5.9
+fc_weapons	rfb	rfb_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 9.5	2048x2048 pack high rms 5.7	3072x3072 pack very_high rms 3.7	4096x4096 pack ultra rms 2.9
+fc_weapons	rhino60	rhino60_Material.jpg	color	512x512 tiers/low 	1024x1024 assets rms 8.4	2048x2048 pack high rms 5.8	3072x3072 pack very_high rms 3.1	4096x4096 pack ultra rms 2.0
+fc_weapons	rhino60	rhino60_Material_1.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.4	2048x2048 pack high rms 4.1	3072x3072 pack very_high rms 2.4	4096x4096 pack ultra FAKE upscale rms 1.8
+fc_weapons	rhino60	rhino60_Material_2.jpg	color	512x512 tiers/low 	1024x1024 assets rms 2.4	2048x2048 pack high FAKE upscale rms 1.6	3072x3072 pack very_high FAKE upscale rms 0.9	4096x4096 pack ultra FAKE upscale rms 0.5
+fc_weapons	rifle	rifle_0.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.6	1536x1536 pack high rms 3.4	1536x1536 pack high MISSING	1536x1536 pack high MISSING
+fc_weapons	rifle	rifle_1.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.2	1536x1536 pack high rms 2.7	1536x1536 pack high MISSING	1536x1536 pack high MISSING
+fc_weapons	rifle	rifle_2.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 2.5	1536x1536 pack high FAKE upscale rms 1.9	1536x1536 pack high MISSING	1536x1536 pack high MISSING
+fc_weapons	rocket_launcher	rocket_launcher_VR_DefaultMaterial_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 3.6	2048x2048 pack high rms 2.9	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	rocket_launcher	rocket_launcher_VR_DefaultMaterial_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 3.7	2048x2048 pack high rms 3.9	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	rocket_launcher	rocket_launcher_VR_DefaultMaterial_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 7.2	2048x2048 pack high rms 5.8	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	rocket_round	rocket_round_0.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.2	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	rocket_round	rocket_round_1.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 10.8	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	rocket_round	rocket_round_2.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 2.5	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	saiga12k	saiga12k_saiga12k_albedo.jpg	color	512x512 tiers/low 	1024x1024 assets rms 10.5	2048x2048 pack high rms 6.6	3072x3072 pack very_high rms 3.5	4096x4096 pack ultra rms 2.7
+fc_weapons	saiga12k	saiga12k_saiga12k_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 4.6	2048x2048 pack high rms 3.5	3072x3072 pack very_high rms 2.2	4096x4096 pack ultra FAKE upscale rms 1.6
+fc_weapons	saiga12k	saiga12k_saiga12k_orm.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 15.7	2048x2048 pack high rms 11.2	3072x3072 pack very_high rms 6.2	4096x4096 pack ultra rms 5.6
+fc_weapons	scar_h	scar_h_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 16.7	2048x2048 pack high rms 11.3	3072x3072 pack very_high rms 6.2	4096x4096 pack ultra rms 5.0
+fc_weapons	scar_h	scar_h_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 21.6	2048x2048 pack high rms 13.9	3072x3072 pack very_high rms 7.5	4096x4096 pack ultra rms 6.2
+fc_weapons	scar_h	scar_h_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 8.4	2048x2048 pack high rms 5.6	3072x3072 pack very_high rms 3.6	4096x4096 pack ultra rms 2.9
+fc_weapons	smg	smg_furniture_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.1	2048x2048 pack high rms 3.1	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	smg	smg_furniture_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 5.5	2048x2048 pack high rms 9.2	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	smg	smg_furniture_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 6.3	2048x2048 pack high rms 8.1	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	smg	smg_receiver_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 2.5	2048x2048 pack high FAKE upscale rms 1.4	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	smg	smg_receiver_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.6	2048x2048 pack high rms 7.3	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	smg	smg_receiver_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 4.2	2048x2048 pack high rms 5.0	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	smoke_grenade	smoke_grenade_0.jpg	color	512x512 tiers/low 	1024x1024 assets rms 6.8	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	smoke_grenade	smoke_grenade_1.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 9.8	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	smoke_grenade	smoke_grenade_2.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 2.6	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	sniper_ph	sniper_ph_bolt_action_rifle_7_62_accesories_diff.jpg	color	512x512 tiers/low 	1024x1024 assets rms 13.9	2048x2048 pack high rms 9.9	4096x4096 pack very_high rms 7.1	4096x4096 pack ultra MISSING
+fc_weapons	sniper_ph	sniper_ph_bolt_action_rifle_7_62_accesories_metal-bolt_action_rifle_7_62_.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 7.9	2048x2048 pack high rms 6.3	2048x2048 pack high MISSING	4096x4096 pack ultra rms 3.2
+fc_weapons	sniper_ph	sniper_ph_bolt_action_rifle_7_62_accesories_nor_gl.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 12.3	2048x2048 pack high rms 13.4	4096x4096 pack very_high rms 14.5	4096x4096 pack ultra MISSING
+fc_weapons	sniper_ph	sniper_ph_bolt_action_rifle_7_62_diff.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.3	2048x2048 pack high rms 4.9	4096x4096 pack very_high rms 5.0	4096x4096 pack ultra MISSING
+fc_weapons	sniper_ph	sniper_ph_bolt_action_rifle_7_62_metal-bolt_action_rifle_7_62_rough.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 7.3	2048x2048 pack high rms 5.9	2048x2048 pack high MISSING	4096x4096 pack ultra rms 3.9
+fc_weapons	sniper_ph	sniper_ph_bolt_action_rifle_7_62_nor_gl.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 8.6	2048x2048 pack high rms 6.5	4096x4096 pack very_high rms 3.7	4096x4096 pack ultra MISSING
+fc_weapons	sr25	sr25_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 15.8	2048x2048 pack high rms 9.5	3072x3072 pack very_high rms 5.0	4096x4096 pack ultra rms 3.5
+fc_weapons	sr25	sr25_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 26.6	2048x2048 pack high rms 16.6	3072x3072 pack very_high rms 9.0	4096x4096 pack ultra rms 7.3
+fc_weapons	sr25	sr25_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 6.9	2048x2048 pack high rms 4.0	3072x3072 pack very_high rms 2.6	4096x4096 pack ultra FAKE upscale rms 1.8
+fc_weapons	stinger	stinger_STG_G_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 10.3	2048x2048 pack high rms 7.1	3072x3072 pack very_high rms 4.2	4096x4096 pack ultra rms 4.4
+fc_weapons	stinger	stinger_STG_G_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 13.4	2048x2048 pack high rms 13.5	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	stinger	stinger_STG_G_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 6.9	2048x2048 pack high rms 4.9	3072x3072 pack very_high rms 3.3	4096x4096 pack ultra rms 3.1
+fc_weapons	stinger	stinger_STG_G_specularf0.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 0.0	2048x2048 pack high rms 0.0	3072x3072 pack very_high rms 0.0	4096x4096 pack ultra rms 0.0
+fc_weapons	stinger	stinger_STG_T_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 10.2	2048x2048 pack high rms 6.6	3072x3072 pack very_high rms 4.1	4096x4096 pack ultra rms 4.5
+fc_weapons	stinger	stinger_STG_T_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 16.0	2048x2048 pack high rms 16.2	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	stinger	stinger_STG_T_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 6.4	2048x2048 pack high rms 5.1	3072x3072 pack very_high rms 3.0	4096x4096 pack ultra rms 2.4
+fc_weapons	stinger_missile	stinger_missile_0.jpg	color	1024x1024 assets 	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	stinger_missile	stinger_missile_1.jpg	orm	1024x1024 assets 	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	stinger_missile	stinger_missile_2.jpg	normal	1024x1024 assets 	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	vector45	vector45_Base_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 11.7	2048x2048 pack high rms 7.7	3072x3072 pack very_high rms 4.2	4096x4096 pack ultra rms 3.4
+fc_weapons	vector45	vector45_Base_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.9	2048x2048 pack high rms 3.8	3072x3072 pack very_high rms 2.8	4096x4096 pack ultra rms 2.2
+fc_weapons	vector45	vector45_Base_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 8.4	2048x2048 pack high rms 6.2	3072x3072 pack very_high rms 3.5	4096x4096 pack ultra rms 2.6
+fc_weapons	vector45	vector45_Details_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 16.1	2048x2048 pack high rms 11.3	3072x3072 pack very_high rms 7.4	4096x4096 pack ultra rms 7.1
+fc_weapons	vector45	vector45_Details_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 6.5	2048x2048 pack high rms 4.6	3072x3072 pack very_high rms 2.8	4096x4096 pack ultra rms 2.6
+fc_weapons	vector45	vector45_Details_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 9.2	2048x2048 pack high rms 6.5	3072x3072 pack very_high rms 3.6	4096x4096 pack ultra rms 2.9
+fc_weapons	vector45	vector45_Extensions_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 11.1	2048x2048 pack high rms 9.1	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	vector45	vector45_Extensions_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 3.9	2048x2048 pack high rms 3.1	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	vector45	vector45_Extensions_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 5.1	2048x2048 pack high rms 3.8	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	vityaz	vityaz_pp19a_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 7.2	2048x2048 pack high rms 7.0	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	vityaz	vityaz_pp19a_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.1	2048x2048 pack high rms 4.5	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	vityaz	vityaz_pp19a_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 5.1	2048x2048 pack high rms 2.9	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons	vityaz	vityaz_pp19b_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 6.4	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	vityaz	vityaz_pp19b_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 3.9	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	vityaz	vityaz_pp19b_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 3.4	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	vityaz	vityaz_pp19hg_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.6	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	vityaz	vityaz_pp19hg_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 3.2	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	vityaz	vityaz_pp19hg_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 3.9	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	vityaz	vityaz_pp19mag_baseColor.jpg	color	512x256 tiers/low 	1024x512 assets rms 5.1	1024x512 assets MISSING	1024x512 assets MISSING	1024x512 assets MISSING
+fc_weapons	vityaz	vityaz_pp19mag_metallicRoughness.jpg	orm	512x256 tiers/low 	1024x512 assets rms 3.1	1024x512 assets MISSING	1024x512 assets MISSING	1024x512 assets MISSING
+fc_weapons	vityaz	vityaz_pp19mag_normal.jpg	normal	512x256 tiers/low 	1024x512 assets rms 4.0	1024x512 assets MISSING	1024x512 assets MISSING	1024x512 assets MISSING
+fc_weapons	vityaz	vityaz_pp19stock_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 6.2	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	vityaz	vityaz_pp19stock_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 3.3	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	vityaz	vityaz_pp19stock_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 3.4	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons	vss	vss_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 15.4	2048x2048 pack high rms 11.9	3072x3072 pack very_high rms 7.0	4096x4096 pack ultra rms 5.2
+fc_weapons	vss	vss_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 20.8	2048x2048 pack high rms 15.2	3072x3072 pack very_high rms 8.9	4096x4096 pack ultra rms 8.4
+fc_weapons	vss	vss_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 6.2	2048x2048 pack high rms 3.8	3072x3072 pack very_high rms 2.4	4096x4096 pack ultra FAKE upscale rms 1.8
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_Grip-metal_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 3.9	1024x1024 assets MISSING	2048x2048 pack very_high rms 7.3	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_Grip-metal_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 5.0	1024x1024 assets MISSING	1024x1024 assets MISSING	2048x2048 pack ultra rms 8.1
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_Grip-metal_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 2.2	1024x1024 assets MISSING	2048x2048 pack very_high FAKE upscale rms 1.4	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_Grip-wood_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.9	1024x1024 assets MISSING	2048x2048 pack very_high rms 8.7	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_Grip-wood_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 0.0	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_Grip-wood_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 3.6	1024x1024 assets MISSING	2048x2048 pack very_high rms 2.1	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_Magazine_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.6	1024x1024 assets MISSING	2048x2048 pack very_high rms 10.3	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_Magazine_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 8.1	1024x1024 assets MISSING	1024x1024 assets MISSING	2048x2048 pack ultra rms 12.3
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_Magazine_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 1.6	1024x1024 assets MISSING	2048x2048 pack very_high FAKE upscale rms 0.9	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_Material_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 2.5	1024x1024 assets MISSING	2048x2048 pack very_high rms 5.0	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_Material_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 3.0	1024x1024 assets MISSING	1024x1024 assets MISSING	2048x2048 pack ultra rms 4.0
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_Material_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 1.4	1024x1024 assets MISSING	2048x2048 pack very_high FAKE upscale rms 1.0	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_Reciever_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.2	1024x1024 assets MISSING	2048x2048 pack very_high rms 4.1	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_Reciever_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 0.9	1024x1024 assets MISSING	1024x1024 assets MISSING	2048x2048 pack ultra rms 0.7
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_Reciever_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 0.4	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_Trigger_baseColor.jpg	color	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_Trigger_metallicRoughness.jpg	orm	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_Trigger_normal.jpg	normal	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_bipod_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 3.2	1024x1024 assets MISSING	2048x2048 pack very_high rms 6.3	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_bipod_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 3.2	1024x1024 assets MISSING	1024x1024 assets MISSING	2048x2048 pack ultra rms 6.0
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_bipod_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 2.8	1024x1024 assets MISSING	2048x2048 pack very_high rms 2.1	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_body-metal-stock_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 6.2	1024x1024 assets MISSING	4096x4096 pack very_high rms 7.8	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_body-metal-stock_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 1.2	1024x1024 assets MISSING	1024x1024 assets MISSING	4096x4096 pack ultra rms 1.0
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_body-metal-stock_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 0.5	1024x1024 assets MISSING	4096x4096 pack very_high FAKE upscale rms 0.3	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_body-metal_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 2.4	1024x1024 assets MISSING	4096x4096 pack very_high rms 4.0	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_body-metal_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 2.9	1024x1024 assets MISSING	1024x1024 assets MISSING	4096x4096 pack ultra rms 4.5
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_body-metal_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 4.6	1024x1024 assets MISSING	4096x4096 pack very_high rms 4.3	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_body-wood_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 3.5	1024x1024 assets MISSING	4096x4096 pack very_high rms 8.1	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_body-wood_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 0.0	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_body-wood_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 4.6	1024x1024 assets MISSING	4096x4096 pack very_high rms 5.8	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_sight_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 3.4	1024x1024 assets MISSING	2048x2048 pack very_high rms 9.2	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_sight_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.5	1024x1024 assets MISSING	1024x1024 assets MISSING	2048x2048 pack ultra rms 10.9
+fc_weapons_ww2	ww2_bar_m1918a2	ww2_bar_m1918a2_sight_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 3.3	1024x1024 assets MISSING	2048x2048 pack very_high rms 2.2	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_bar_m1918a2_stripped	-	-	MISSING no map	MISSING no map	MISSING no map	MISSING no map	MISSING no map
+fc_weapons_ww2	ww2_bazooka_m1	ww2_bazooka_m1_Bazooka_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 9.5	2048x2048 pack high rms 8.5	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons_ww2	ww2_bazooka_m1	ww2_bazooka_m1_Bazooka_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 8.0	2048x2048 pack high rms 6.8	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons_ww2	ww2_bazooka_m1	ww2_bazooka_m1_Bazooka_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 13.3	2048x2048 pack high rms 16.1	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons_ww2	ww2_bazooka_m1_round	ww2_bazooka_m1_round_Rocket_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 1.5	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons_ww2	ww2_bazooka_m1_round	ww2_bazooka_m1_round_Rocket_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 1.5	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons_ww2	ww2_bazooka_m1_round	ww2_bazooka_m1_round_Rocket_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 7.5	1024x1024 assets MISSING	2048x2048 pack very_high rms 6.8	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_bren_mk2	ww2_bren_mk2_Bren_Magazine_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 3.3	1024x1024 assets MISSING	4096x4096 pack very_high rms 8.1	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_bren_mk2	ww2_bren_mk2_Bren_Magazine_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.6	1024x1024 assets MISSING	1024x1024 assets MISSING	4096x4096 pack ultra rms 9.0
+fc_weapons_ww2	ww2_bren_mk2	ww2_bren_mk2_Bren_Magazine_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 2.5	1024x1024 assets MISSING	4096x4096 pack very_high FAKE upscale rms 1.6	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_bren_mk2	ww2_bren_mk2_Bren_Main_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 3.5	2048x2048 pack high rms 3.4	4096x4096 pack very_high rms 4.7	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_bren_mk2	ww2_bren_mk2_Bren_Main_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 5.3	2048x2048 pack high rms 5.6	2048x2048 pack high MISSING	4096x4096 pack ultra rms 6.7
+fc_weapons_ww2	ww2_bren_mk2	ww2_bren_mk2_Bren_Main_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 5.0	2048x2048 pack high rms 3.9	4096x4096 pack very_high rms 2.5	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_bren_mk2	ww2_bren_mk2_Bren_rear_sight_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.0	1024x1024 assets MISSING	2048x2048 pack very_high rms 10.1	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_bren_mk2	ww2_bren_mk2_Bren_rear_sight_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 6.9	1024x1024 assets MISSING	1024x1024 assets MISSING	2048x2048 pack ultra rms 10.9
+fc_weapons_ww2	ww2_bren_mk2	ww2_bren_mk2_Bren_rear_sight_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 1.9	1024x1024 assets MISSING	2048x2048 pack very_high FAKE upscale rms 1.2	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_bren_mk2	ww2_bren_mk2_Bren_wood_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 3.6	2048x2048 pack high rms 4.5	4096x4096 pack very_high rms 7.6	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_bren_mk2	ww2_bren_mk2_Bren_wood_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 0.0	2048x2048 pack high rms 0.0	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons_ww2	ww2_bren_mk2	ww2_bren_mk2_Bren_wood_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 5.5	2048x2048 pack high rms 6.3	4096x4096 pack very_high rms 3.6	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_bren_mk2_drum100	-	-	MISSING no map	MISSING no map	MISSING no map	MISSING no map	MISSING no map
+fc_weapons_ww2	ww2_dp27	ww2_dp27_dp_27_low_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 15.5	2048x2048 pack high rms 14.1	4096x4096 pack very_high rms 12.7	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_dp27	ww2_dp27_dp_27_low_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 10.6	2048x2048 pack high rms 9.1	2048x2048 pack high MISSING	4096x4096 pack ultra rms 6.8
+fc_weapons_ww2	ww2_dp27	ww2_dp27_dp_27_low_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 5.5	2048x2048 pack high rms 4.7	4096x4096 pack very_high rms 2.2	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_entrenching_spade	ww2_entrenching_spade_lambert1_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 9.8	1024x1024 assets MISSING	2048x2048 pack very_high rms 9.8	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_entrenching_spade	ww2_entrenching_spade_lambert1_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 3.4	1024x1024 assets MISSING	1024x1024 assets MISSING	2048x2048 pack ultra rms 2.4
+fc_weapons_ww2	ww2_entrenching_spade	ww2_entrenching_spade_lambert1_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 14.1	1024x1024 assets MISSING	2048x2048 pack very_high rms 7.9	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_luger_p08	ww2_luger_p08_UV_P08Luger_Barrel_Standard_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 1.3	2048x2048 pack high FAKE upscale rms 0.7	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons_ww2	ww2_luger_p08	ww2_luger_p08_UV_P08Luger_Barrel_Standard_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 1.1	1024x1024 assets MISSING	1024x1024 assets MISSING	2048x2048 pack ultra rms 0.7
+fc_weapons_ww2	ww2_luger_p08	ww2_luger_p08_UV_P08Luger_Barrel_Standard_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 1.0	1024x1024 assets MISSING	2048x2048 pack very_high FAKE upscale rms 0.6	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_luger_p08	ww2_luger_p08_UV_P08Luger_Body_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 6.9	2048x2048 pack high rms 2.8	4096x4096 pack very_high rms 2.0	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_luger_p08	ww2_luger_p08_UV_P08Luger_Body_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 2.8	1024x1024 assets MISSING	1024x1024 assets MISSING	4096x4096 pack ultra rms 1.8
+fc_weapons_ww2	ww2_luger_p08	ww2_luger_p08_UV_P08Luger_Body_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 10.2	1024x1024 assets MISSING	4096x4096 pack very_high rms 4.7	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_luger_p08_snail	ww2_luger_p08_snail_blued.jpg	color	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons_ww2	ww2_m1911a1	ww2_m1911a1_1911frame_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 10.5	2048x2048 pack high rms 6.9	4096x4096 pack very_high rms 5.6	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_m1911a1	ww2_m1911a1_1911frame_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 1.5	1024x1024 assets MISSING	1024x1024 assets MISSING	4096x4096 pack ultra rms 1.1
+fc_weapons_ww2	ww2_m1911a1	ww2_m1911a1_1911frame_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 4.8	1024x1024 assets MISSING	4096x4096 pack very_high rms 3.5	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_m1911a1	ww2_m1911a1_1911magazine_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 6.0	2048x2048 pack high rms 5.0	4096x4096 pack very_high rms 3.6	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_m1911a1	ww2_m1911a1_1911magazine_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 2.8	1024x1024 assets MISSING	1024x1024 assets MISSING	4096x4096 pack ultra rms 1.3
+fc_weapons_ww2	ww2_m1911a1	ww2_m1911a1_1911magazine_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 17.7	1024x1024 assets MISSING	4096x4096 pack very_high rms 9.3	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_m1911a1	ww2_m1911a1_1911slide_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 11.0	2048x2048 pack high rms 6.9	4096x4096 pack very_high rms 5.3	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_m1911a1	ww2_m1911a1_1911slide_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 2.8	1024x1024 assets MISSING	1024x1024 assets MISSING	4096x4096 pack ultra rms 2.2
+fc_weapons_ww2	ww2_m1911a1	ww2_m1911a1_1911slide_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 6.4	1024x1024 assets MISSING	4096x4096 pack very_high rms 4.0	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_m1_garand	ww2_m1_garand_Bullets_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.1	2048x2048 pack high rms 6.3	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons_ww2	ww2_m1_garand	ww2_m1_garand_Bullets_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 3.4	2048x2048 pack high rms 2.8	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons_ww2	ww2_m1_garand	ww2_m1_garand_Bullets_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 4.2	2048x2048 pack high rms 3.2	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons_ww2	ww2_m1_garand	ww2_m1_garand_M1_Garand_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 2.9	2048x2048 pack high rms 2.5	4096x4096 pack very_high rms 3.8	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_m1_garand	ww2_m1_garand_M1_Garand_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 3.8	2048x2048 pack high rms 3.0	2048x2048 pack high MISSING	4096x4096 pack ultra rms 2.1
+fc_weapons_ww2	ww2_m1_garand	ww2_m1_garand_M1_Garand_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 7.2	2048x2048 pack high rms 5.3	4096x4096 pack very_high rms 3.9	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_m1_garand_bayonet	-	-	MISSING no map	MISSING no map	MISSING no map	MISSING no map	MISSING no map
+fc_weapons_ww2	ww2_m1_garand_m84	-	-	MISSING no map	MISSING no map	MISSING no map	MISSING no map	MISSING no map
+fc_weapons_ww2	ww2_m3_greasegun	ww2_m3_greasegun_DefaultMaterial_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 6.1	2048x2048 pack high rms 6.3	4096x4096 pack very_high rms 8.2	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_m3_greasegun	ww2_m3_greasegun_DefaultMaterial_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 3.2	1024x1024 assets MISSING	1024x1024 assets MISSING	4096x4096 pack ultra rms 5.3
+fc_weapons_ww2	ww2_m3_greasegun	ww2_m3_greasegun_DefaultMaterial_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 6.2	1024x1024 assets MISSING	4096x4096 pack very_high rms 5.0	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_m3_greasegun_suppressor	ww2_m3_greasegun_suppressor_bore.jpg	color	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons_ww2	ww2_m3_greasegun_suppressor	ww2_m3_greasegun_suppressor_parkerised.jpg	color	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons_ww2	ww2_mg42	ww2_mg42_A.jpg	color	512x512 tiers/low 	1024x1024 assets rms 8.1	2048x2048 pack high rms 5.5	4096x4096 pack very_high rms 4.2	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_mg42	ww2_mg42_A_1.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.6	2048x2048 pack high rms 4.9	4096x4096 pack very_high rms 3.6	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_mg42	ww2_mg42_A_2.jpg	color	512x512 tiers/low 	1024x1024 assets rms 2.9	2048x2048 pack high rms 2.5	4096x4096 pack very_high rms 3.1	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_mg42	ww2_mg42_B.jpg	color	512x512 tiers/low 	1024x1024 assets rms 7.7	2048x2048 pack high rms 5.7	4096x4096 pack very_high rms 4.1	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_mg42	ww2_mg42_B_4.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.6	2048x2048 pack high rms 4.4	4096x4096 pack very_high rms 2.9	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_mg42	ww2_mg42_B_5.jpg	color	512x512 tiers/low 	1024x1024 assets rms 2.9	2048x2048 pack high rms 2.3	4096x4096 pack very_high rms 3.0	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_mg42	ww2_mg42_drum_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.4	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons_ww2	ww2_mg42	ww2_mg42_drum_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 2.2	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons_ww2	ww2_mk2_grenade	ww2_mk2_grenade_MK2_Grant_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 9.8	1024x1024 assets MISSING	2048x2048 pack very_high rms 9.7	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_mk2_grenade	ww2_mk2_grenade_MK2_Grant_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 2.5	1024x1024 assets MISSING	1024x1024 assets MISSING	2048x2048 pack ultra rms 1.7
+fc_weapons_ww2	ww2_mk2_grenade	ww2_mk2_grenade_MK2_Grant_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 4.1	1024x1024 assets MISSING	2048x2048 pack very_high rms 2.5	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_molotov	ww2_molotov_material_1_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets FAKE upscale rms 1.9	1024x1024 assets MISSING	2048x2048 pack very_high FAKE upscale rms 1.5	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_molotov	ww2_molotov_material_1_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 1.9	1024x1024 assets MISSING	1024x1024 assets MISSING	2048x2048 pack ultra rms 1.2
+fc_weapons_ww2	ww2_molotov	ww2_molotov_material_1_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 0.0	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons_ww2	ww2_molotov	ww2_molotov_material_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 3.4	1024x1024 assets MISSING	2048x2048 pack very_high rms 3.7	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_molotov	ww2_molotov_material_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 0.2	1024x1024 assets MISSING	1024x1024 assets MISSING	1024x1024 assets MISSING
+fc_weapons_ww2	ww2_mp40	ww2_mp40_MP40_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 8.3	2048x2048 pack high rms 7.6	4096x4096 pack very_high rms 8.0	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_mp40	ww2_mp40_MP40_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 4.2	1024x1024 assets MISSING	1024x1024 assets MISSING	4096x4096 pack ultra rms 3.2
+fc_weapons_ww2	ww2_mp40	ww2_mp40_MP40_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 5.5	1024x1024 assets MISSING	4096x4096 pack very_high rms 4.1	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_panzerschreck	ww2_panzerschreck_Main_001_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 9.0	2048x2048 pack high rms 8.1	4096x4096 pack very_high rms 12.8	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_panzerschreck	ww2_panzerschreck_Main_001_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 2.5	2048x2048 pack high rms 1.5	2048x2048 pack high MISSING	4096x4096 pack ultra rms 0.8
+fc_weapons_ww2	ww2_panzerschreck	ww2_panzerschreck_Main_001_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 4.8	2048x2048 pack high rms 3.1	4096x4096 pack very_high FAKE upscale rms 1.4	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_panzerschreck_round	ww2_panzerschreck_round_Rocket_001_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 8.0	1024x1024 assets MISSING	2048x2048 pack very_high rms 7.7	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_panzerschreck_round	ww2_panzerschreck_round_Rocket_001_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 1.0	1024x1024 assets MISSING	1024x1024 assets MISSING	2048x2048 pack ultra rms 0.7
+fc_weapons_ww2	ww2_panzerschreck_round	ww2_panzerschreck_round_Rocket_001_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 0.4	1024x1024 assets MISSING	2048x2048 pack very_high rms 0.3	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_ppsh41	ww2_ppsh41_Material.jpg	color	512x512 tiers/low 	1024x1024 assets rms 6.4	1024x1024 assets MISSING	4096x4096 pack very_high rms 4.2	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_ppsh41	ww2_ppsh41_Material_1.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.7	1024x1024 assets MISSING	4096x4096 pack very_high rms 4.3	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_ppsh41	ww2_ppsh41_Material_2.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.3	2048x2048 pack high rms 3.4	4096x4096 pack very_high rms 3.2	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_ppsh41_stick	ww2_ppsh41_stick_parkerised.jpg	color	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons_ww2	ww2_sten_mk2	ww2_sten_mk2_Sten_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 10.3	2048x2048 pack high rms 9.0	4096x4096 pack very_high rms 8.8	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_sten_mk2	ww2_sten_mk2_Sten_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 2.1	1024x1024 assets MISSING	1024x1024 assets MISSING	4096x4096 pack ultra rms 2.3
+fc_weapons_ww2	ww2_sten_mk2	ww2_sten_mk2_Sten_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 7.4	1024x1024 assets MISSING	4096x4096 pack very_high rms 6.0	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_sten_mk2_bayonet	ww2_sten_mk2_bayonet_parkerised.jpg	color	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons_ww2	ww2_sten_mk2_suppressor	ww2_sten_mk2_suppressor_blued.jpg	color	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons_ww2	ww2_sten_mk2_suppressor	ww2_sten_mk2_suppressor_bore.jpg	color	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons_ww2	ww2_sten_mk2_suppressor	ww2_sten_mk2_suppressor_canvas.jpg	color	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons_ww2	ww2_stielhandgranate	ww2_stielhandgranate_Scene_-_Root_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.0	1024x1024 assets MISSING	4096x4096 pack very_high rms 7.7	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_stielhandgranate	ww2_stielhandgranate_Scene_-_Root_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 3.1	1024x1024 assets MISSING	1024x1024 assets MISSING	4096x4096 pack ultra rms 2.6
+fc_weapons_ww2	ww2_stielhandgranate	ww2_stielhandgranate_Scene_-_Root_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 9.4	1024x1024 assets MISSING	4096x4096 pack very_high rms 9.3	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_thompson_m1a1	ww2_thompson_m1a1_M1A1_Thompson_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.1	2048x2048 pack high rms 4.1	4096x4096 pack very_high rms 3.4	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_thompson_m1a1	ww2_thompson_m1a1_M1A1_Thompson_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 5.4	1024x1024 assets MISSING	1024x1024 assets MISSING	4096x4096 pack ultra rms 5.9
+fc_weapons_ww2	ww2_thompson_m1a1	ww2_thompson_m1a1_M1A1_Thompson_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 3.9	1024x1024 assets MISSING	4096x4096 pack very_high rms 3.5	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_thompson_m1a1_box30	ww2_thompson_m1a1_box30_blued.jpg	color	512x512 assets 	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING	512x512 assets MISSING
+fc_weapons_ww2	ww2_trench_knife	ww2_trench_knife_DefaultMaterial_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 9.3	1024x1024 assets MISSING	2048x2048 pack very_high rms 8.5	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_trench_knife	ww2_trench_knife_DefaultMaterial_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 5.5	1024x1024 assets MISSING	1024x1024 assets MISSING	2048x2048 pack ultra rms 4.0
+fc_weapons_ww2	ww2_trench_knife	ww2_trench_knife_DefaultMaterial_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 5.8	1024x1024 assets MISSING	2048x2048 pack very_high rms 4.1	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_tt33	ww2_tt33_TT_checker_4096x4096_UV_GRID_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 5.2	2048x2048 pack high rms 4.0	2048x2048 pack high MISSING	2048x2048 pack high MISSING
+fc_weapons_ww2	ww2_tt33	ww2_tt33_TT_checker_4096x4096_UV_GRID_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 8.3	1024x1024 assets MISSING	1024x1024 assets MISSING	2048x2048 pack ultra rms 5.0
+fc_weapons_ww2	ww2_tt33	ww2_tt33_TT_checker_4096x4096_UV_GRID_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 6.1	1024x1024 assets MISSING	2048x2048 pack very_high rms 3.6	2048x2048 pack ultra MISSING
+fc_weapons_ww2	ww2_walther_p38	ww2_walther_p38_MA_1_WaltherP38_baseColor.jpg	color	512x512 tiers/low 	1024x1024 assets rms 4.5	2048x2048 pack high rms 3.7	4096x4096 pack very_high rms 3.0	4096x4096 pack ultra MISSING
+fc_weapons_ww2	ww2_walther_p38	ww2_walther_p38_MA_1_WaltherP38_metallicRoughness.jpg	orm	512x512 tiers/low 	1024x1024 assets rms 2.2	1024x1024 assets MISSING	1024x1024 assets MISSING	4096x4096 pack ultra rms 2.1
+fc_weapons_ww2	ww2_walther_p38	ww2_walther_p38_MA_1_WaltherP38_normal.jpg	normal	512x512 tiers/low 	1024x1024 assets rms 6.3	1024x1024 assets MISSING	4096x4096 pack very_high rms 5.0	4096x4096 pack ultra MISSING

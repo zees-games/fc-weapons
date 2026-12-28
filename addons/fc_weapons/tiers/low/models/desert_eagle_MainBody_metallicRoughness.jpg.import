@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://laa50oph7n83"
-path="res://.godot/imported/desert_eagle_MainBody_metallicRoughness.jpg-4d07257d18c28627a4fc43a8a38a5bb6.ctex"
+path.s3tc="res://.godot/imported/desert_eagle_MainBody_metallicRoughness.jpg-4d07257d18c28627a4fc43a8a38a5bb6.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/desert_eagle_MainBody_metallicRoughness.jpg"
-dest_files=["res://.godot/imported/desert_eagle_MainBody_metallicRoughness.jpg-4d07257d18c28627a4fc43a8a38a5bb6.ctex"]
+dest_files=["res://.godot/imported/desert_eagle_MainBody_metallicRoughness.jpg-4d07257d18c28627a4fc43a8a38a5bb6.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

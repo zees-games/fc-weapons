@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxbvbu61lnsr1"
-path="res://.godot/imported/mp7a2_BLUE_MAT_baseColor.jpg-1a78cbf341213487aea9d7e6dbc92596.ctex"
+path.s3tc="res://.godot/imported/mp7a2_BLUE_MAT_baseColor.jpg-1a78cbf341213487aea9d7e6dbc92596.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "fc00dc1db96030a5f8e275e4f7f9477e"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/mp7a2_BLUE_MAT_baseColor.jpg"
-dest_files=["res://.godot/imported/mp7a2_BLUE_MAT_baseColor.jpg-1a78cbf341213487aea9d7e6dbc92596.ctex"]
+dest_files=["res://.godot/imported/mp7a2_BLUE_MAT_baseColor.jpg-1a78cbf341213487aea9d7e6dbc92596.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

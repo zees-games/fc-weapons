@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bnq2pbifaupaq"
-path="res://.godot/imported/rhino60_Material.jpg-a6392bdf75c5e43357b6b6f94252dbc0.ctex"
+path.s3tc="res://.godot/imported/rhino60_Material.jpg-a6392bdf75c5e43357b6b6f94252dbc0.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "cd6f3e7f82c027294cfc27e9ac3ca374"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/rhino60_Material.jpg"
-dest_files=["res://.godot/imported/rhino60_Material.jpg-a6392bdf75c5e43357b6b6f94252dbc0.ctex"]
+dest_files=["res://.godot/imported/rhino60_Material.jpg-a6392bdf75c5e43357b6b6f94252dbc0.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

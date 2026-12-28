@@ -447,6 +447,14 @@ static func _is_reticle(mat: Material) -> bool:
 	return mat != null and mat.resource_name.to_lower().begins_with("reticle")
 
 
+## Whether [param mat] lets the view through: a transparent standard material, or an optic's glass pane thin enough.
+static func see_through(mat: Material) -> bool:
+	if mat is ShaderMaterial:
+		var density: Variant = (mat as ShaderMaterial).get_shader_parameter(&"density")
+		return density != null and float(density) <= LENS_ALPHA
+	return mat is BaseMaterial3D and (mat as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
+
+
 ## "surface@depth" for every opaque gun, sight or arm surface a centre ray meets.
 static func centre_blockers(view: AwViewModel, wide: bool, window := 0.0) -> Array[String]:
 	var tris: Array[TriangleMesh] = []
@@ -457,7 +465,7 @@ static func centre_blockers(view: AwViewModel, wide: bool, window := 0.0) -> Arr
 			continue
 		for s in mi.mesh.get_surface_count():
 			var mat := mi.get_active_material(s)
-			if _is_reticle(mat) or (mat is BaseMaterial3D and (mat as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED):
+			if _is_reticle(mat) or see_through(mat):
 				continue
 			var tm := _surface_triangles(mi.mesh, s)
 			if tm != null:
@@ -527,11 +535,12 @@ static func opaque_lens(view: AwViewModel) -> String:
 	for part: Node3D in view._dressed.get("parts", []):
 		for mi: MeshInstance3D in part.find_children("*", "MeshInstance3D", true, false):
 			for s in mi.mesh.get_surface_count():
-				var mat := mi.get_active_material(s) as BaseMaterial3D
+				var mat := mi.get_active_material(s)
 				if mat == null or not (mat.resource_name.to_lower().contains("glass") or mat.resource_name.begins_with("lens")):
 					continue
-				if mat.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED or mat.albedo_color.a > LENS_ALPHA:
-					return "%s alpha %.2f" % [mat.resource_name, mat.albedo_color.a]
+				var alpha := (mat as BaseMaterial3D).albedo_color.a if mat is BaseMaterial3D else 0.0
+				if not see_through(mat) or alpha > LENS_ALPHA:
+					return "%s is not see-through (alpha %.2f)" % [mat.resource_name, alpha]
 	return ""
 
 

@@ -47,8 +47,12 @@ static var _pcm_probed := false
 
 var _spin_voice: AudioStreamPlayer3D = null
 
-## Replaces the stock report and tail: `func(id: StringName, kind: StringName, at: Vector3, indoors: bool) -> bool`, e.g. wrapping a GSShotPlayer's `fire`. Return true when it played the shot; false falls back to the stock sound. Unset keeps the stock sound.
+## Replaces the stock report and tail: `func(id: StringName, kind: StringName, at: Vector3, indoors: bool) -> bool`, e.g. wrapping a GSShotPlayer's `fire`. Return true when it played the shot; false falls back to the stock sound. Unset keeps the stock sound. The host reads [member report_scale] for its loudness.
 var shot_sound: Callable = Callable()
+
+## How loud the firing gun's report is, 1 its own: a muzzle brake raises it, subsonic rounds lower it
+## ([method AwAttachmentPack.report_scale_for]). Set before every shot by whoever draws it.
+var report_scale: float = 1.0
 
 var _layers: AwShotLayers = null
 ## True when [member _layers] is [AwFxPool]'s, which probes the room itself.
@@ -215,7 +219,7 @@ func _report(id: StringName, kind: StringName, at: Vector3) -> void:
 	if kind == GSWeaponOutcome.KIND_SHOT:
 		var quiet := AwWeaponSound.override_for(id, AwWeaponSound.SUPPRESSED)
 		if quiet != null and (bool(get(&"suppressed")) or AwWeaponSound.class_for(id, kind) == AwWeaponSound.SUPPRESSED):
-			_play(quiet, at, 0.0)
+			_play(quiet, at, linear_to_db(report_scale))
 			return
 	if shot_sound.is_valid() and bool(shot_sound.call(id, kind, at, roof != null and bool(roof.get(&"roofed")))):
 		return
@@ -227,7 +231,7 @@ func _report(id: StringName, kind: StringName, at: Vector3) -> void:
 	if camera != null and camera.global_position.distance_to(at) > FAR_METRES:
 		heard = AwWeaponSound.far_for(id, kind)
 
-	_play(heard if heard != null else AwWeaponSound.stream_for(id, kind), at, 0.0)
+	_play(heard if heard != null else AwWeaponSound.stream_for(id, kind), at, linear_to_db(report_scale))
 	_play_tail(id, kind, at)
 
 
@@ -272,7 +276,7 @@ func _layered(id: StringName, kind: StringName, at: Vector3) -> bool:
 		return false
 	var camera := get_viewport().get_camera_3d() if get_viewport() != null else null
 	var listener := camera.global_position if camera != null else at
-	if not _layers.fire(AwWeaponSound.class_for(id, kind), at, listener, id if own else &""):
+	if not _layers.fire(AwWeaponSound.class_for(id, kind), at, listener, id if own else &"", report_scale):
 		return false
 	heard.emit(AwWeaponSound.stream_for(id, kind))
 	return true
@@ -284,9 +288,10 @@ func _play_tail(id: StringName, kind: StringName, at: Vector3) -> void:
 	var tail := GSWeaponSound.pick_tail(AwWeaponSound.class_for(id, kind), indoors, randi())
 	if tail == null or not is_inside_tree():
 		return
+	var gain := linear_to_db(report_scale)
 	await get_tree().create_timer(GSWeaponSound.TAIL_DELAY).timeout
 	if is_instance_valid(self) and is_inside_tree():
-		_play(tail, at, GSWeaponSound.TAIL_GAIN_DB)
+		_play(tail, at, GSWeaponSound.TAIL_GAIN_DB + gain)
 
 
 ## True when this is somebody else's gun and [param at] is farther than [param limit] metres from the camera (0 never).
@@ -378,7 +383,7 @@ func _play(stream: AudioStream, at: Vector3, extra_db: float, falloff: StringNam
 	# The single-sound report of your own gun stands over the others too; voices are reused, so set both ways.
 	var own_db := AwShotLayers.OWN_LIFT_DB if first_person and falloff == &"report" else 0.0
 	voice.volume_db += own_db
-	voice.max_db = 3.0 + own_db + make_up  # the ceiling clamps after volume_db
+	voice.max_db = 3.0 + own_db + make_up + maxf(extra_db, 0.0)  # the ceiling clamps after volume_db
 	voice.unit_size = float(shape[0])
 	voice.max_distance = float(shape[1])
 	# A rifle that sounds identical every shot is a metronome. Presentation, so randf.

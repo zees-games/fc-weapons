@@ -50,6 +50,28 @@ static func register(material: BaseMaterial3D) -> void:
 		tiers.call(&"register", material)
 
 
+## Marks a repainted or remapped copy so it is made again from each tier's texture; gs-fx below level 27 keeps it.
+# hot-script: hook texture tier change, once per copy on model load or a settings change
+static func derived(result: Texture2D, source: Texture2D, make: Callable) -> Texture2D:
+	var tiers := module()
+	if tiers != null and tiers.has_method(&"derived"):
+		tiers.call(&"derived", result, source, make)
+	return result
+
+
+## The largest side such a copy keeps on the wanted tier; [param base] at Medium and below. The copy is uncompressed
+## (4096 is about 85 MB), so only Ultra keeps the full source.
+# hot-script: hook texture tier change, once per copy on model load or a settings change
+static func copy_side(base: int) -> int:
+	var tiers := module()
+	match str(tiers.get(&"wanted")) if tiers != null else "":  # perf-lint: allow string_build once per copy
+		"ultra":
+			return base * 4
+		"high", "very_high":
+			return base * 2
+	return base
+
+
 ## Every material of a freshly loaded model, and the settings and cloud services as soon as they exist.
 static func follow(root: Node) -> void:
 	var tiers := module()

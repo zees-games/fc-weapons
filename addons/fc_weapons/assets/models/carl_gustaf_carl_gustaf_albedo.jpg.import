@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://1aorv7e87rgb"
-path="res://.godot/imported/carl_gustaf_carl_gustaf_albedo.jpg-745da464a5ce38b861252c4b27b94157.ctex"
+path.s3tc="res://.godot/imported/carl_gustaf_carl_gustaf_albedo.jpg-745da464a5ce38b861252c4b27b94157.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a13182d5ae4324be26fff6eb63abf3d6"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/carl_gustaf_carl_gustaf_albedo.jpg"
-dest_files=["res://.godot/imported/carl_gustaf_carl_gustaf_albedo.jpg-745da464a5ce38b861252c4b27b94157.ctex"]
+dest_files=["res://.godot/imported/carl_gustaf_carl_gustaf_albedo.jpg-745da464a5ce38b861252c4b27b94157.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

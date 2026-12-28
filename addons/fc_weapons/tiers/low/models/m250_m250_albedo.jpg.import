@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cbqenqduxd115"
-path="res://.godot/imported/m250_m250_albedo.jpg-5013a128b4694c1b937477f33ea8b873.ctex"
+path.s3tc="res://.godot/imported/m250_m250_albedo.jpg-5013a128b4694c1b937477f33ea8b873.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/m250_m250_albedo.jpg"
-dest_files=["res://.godot/imported/m250_m250_albedo.jpg-5013a128b4694c1b937477f33ea8b873.ctex"]
+dest_files=["res://.godot/imported/m250_m250_albedo.jpg-5013a128b4694c1b937477f33ea8b873.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

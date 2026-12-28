@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ditbvj1brjlwm"
-path="res://.godot/imported/carl_gustaf_carl_gustaf_normal.jpg-283187600a7d43a37733b6dd7e2af6a6.ctex"
+path.s3tc="res://.godot/imported/carl_gustaf_carl_gustaf_normal.jpg-283187600a7d43a37733b6dd7e2af6a6.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d69d65abe93a793e1f4c3fe98f81b7b0"
@@ -14,17 +15,17 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/carl_gustaf_carl_gustaf_normal.jpg"
-dest_files=["res://.godot/imported/carl_gustaf_carl_gustaf_normal.jpg-283187600a7d43a37733b6dd7e2af6a6.ctex"]
+dest_files=["res://.godot/imported/carl_gustaf_carl_gustaf_normal.jpg-283187600a7d43a37733b6dd7e2af6a6.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

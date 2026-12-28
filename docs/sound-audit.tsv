@@ -1,0 +1,75 @@
+id	fire	distant	suppressed	reload	draw	dry	cycle	projectile	explosion
+knife	stock	-	-	-	stock	-	-	-	-
+pistol	own	own	stock	mag_release=family mag_out=family mag_drop=family pouch=family mag_slide_in=family mag_seat=family rack_back=family rack_fwd=family	own	family	-	-	-
+revolver	standin	standin	stock	cyl_open=family cyl_dump=family pouch=family speedloader_in=family cyl_twist=family cyl_close=family	own	family	-	-	-
+machine_pistol	own	own	stock	mag_release=family mag_out=family mag_drop=family pouch=family mag_slide_in=family mag_seat=family rack_back=family rack_fwd=family	own	family	-	-	-
+derringer	own	own	stock	break_open=own case_eject=own shell_load=own break_close=own	own	family	-	-	-
+smg	own	own	stock	mag_release=family mag_out=family mag_drop=family pouch=family mag_slide_in=family mag_seat=family charge_back=family charge_fwd=family	own	family	-	-	-
+carbine	own	own	stock	mag_release=family mag_out=family mag_drop=family pouch=family mag_slide_in=family mag_seat=family charge_back=family charge_fwd=family	own	family	-	-	-
+rifle	own	own	stock	mag_release=family mag_out=family mag_drop=family pouch=family mag_slide_in=family mag_seat=family charge_back=family charge_fwd=family	own	family	-	-	-
+bullpup	own	own	stock	mag_release=family mag_out=family mag_drop=family pouch=family mag_slide_in=family mag_seat=family charge_back=family charge_fwd=family	own	family	-	-	-
+battle_rifle	own	own	stock	mag_release=family mag_out=family mag_drop=family pouch=family mag_slide_in=family mag_seat=family charge_back=family charge_fwd=family	own	family	-	-	-
+burst_rifle	own	own	stock	mag_release=family mag_out=family mag_drop=family pouch=family mag_slide_in=family mag_seat=family charge_back=family charge_fwd=family	own	family	-	-	-
+shotgun	own	own	stock	pump_back=family pump_fwd=family	own	family	pump_back=family pump_fwd=family	-	-
+drum_shotgun	own	own	stock	mag_release=family mag_out=own mag_drop=family pouch=family mag_slide_in=family mag_seat=own charge_back=family charge_fwd=family	own	family	-	-	-
+marksman	own	own	stock	mag_release=family mag_out=family mag_drop=family pouch=family mag_slide_in=family mag_seat=family charge_back=family charge_fwd=family	own	family	bolt_back=family bolt_fwd=family	-	-
+lmg	own	own	stock	cover_open=own box_out=own box_in=own belt_lay=own cover_close=own cover_slap=own charge_back=family charge_fwd=family	own	family	-	-	-
+sniper	own	own	stock	bolt_lift=family bolt_back=family clip_in=family clip_press=family bolt_fwd=family bolt_down=family	own	family	bolt_back=family bolt_fwd=family	-	-
+minigun	own	own	-	cover_open=own box_out=own box_in=own belt_lay=own cover_close=own cover_slap=own charge_back=family charge_fwd=family	own	family	-	-	-
+launcher	own	own	-	pouch=family shell_load=own break_close=own	own	stock	-	MISSING	stock
+quad_launcher	own	own	-	pouch=family shell_load=own break_close=own	own	stock	-	MISSING	stock
+grenade_launcher	own	own	-	cyl_open=own case_eject=own shell_load=own cyl_close=own	own	stock	-	MISSING	stock
+beamer	synth	synth	-	cell_out=own pouch=family cell_in=own	own	stock	-	-	-
+charge_rifle	synth	synth	-	cell_out=own pouch=family cell_in=own	own	stock	-	-	-
+frag	stock	-	-	-	stock	-	-	-	own
+sticky	stock	-	-	-	stock	-	-	-	own
+flash	stock	-	-	-	stock	-	-	-	own
+smoke	stock	-	-	-	stock	-	-	-	own
+incendiary	stock	-	-	-	stock	-	-	-	own
+m4a1	own	own	own	mag_release=family mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own charge_back=own charge_fwd=own	own	own	-	-	-
+ak12	standin	standin	standin	mag_release=family mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own charge_back=own charge_fwd=own	own	own	-	-	-
+hk416a5	own	own	own	mag_release=family mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own charge_back=own charge_fwd=own	own	own	-	-	-
+m7	standin	standin	standin	mag_release=family mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own charge_back=own charge_fwd=own	own	own	-	-	-
+aug_a3	own	own	own	mag_release=family mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own charge_back=own charge_fwd=own	own	own	-	-	-
+famas_g2	own	own	own	mag_release=family mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own charge_back=own charge_fwd=own	own	own	-	-	-
+mcx_rattler	own	own	own	mag_release=family mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own charge_back=own charge_fwd=own	own	own	-	-	-
+bren2	own	own	own	mag_release=family mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own charge_back=own charge_fwd=own	own	own	-	-	-
+rfb	standin	standin	standin	mag_release=family mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own charge_back=own charge_fwd=own	own	own	-	-	-
+m27	own	own	own	mag_release=family mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own charge_back=own charge_fwd=own	own	own	-	-	-
+scar_h	standin	standin	standin	mag_release=family mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own charge_back=own charge_fwd=own	own	own	-	-	-
+g28	standin	standin	standin	mag_release=family mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own charge_back=own charge_fwd=own	own	own	-	-	-
+mk14_ebr	standin	standin	standin	mag_release=family mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own charge_back=own charge_fwd=own	own	own	-	-	-
+vss	standin	standin	standin	mag_release=family mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own charge_back=own charge_fwd=own	own	own	-	-	-
+sr25	standin	standin	standin	mag_release=family mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own charge_back=own charge_fwd=own	own	own	-	-	-
+mp5a5	own	own	own	mag_release=family mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own charge_back=own charge_fwd=own	own	own	-	-	-
+vector45	own	own	own	mag_release=family mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own charge_back=own charge_fwd=own	own	own	-	-	-
+p90	standin	standin	standin	mag_release=family mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own charge_back=own charge_fwd=own	own	own	-	-	-
+mp7a2	standin	standin	standin	mag_release=own mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own charge_back=family charge_fwd=family	own	own	-	-	-
+vityaz	own	own	own	mag_release=family mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own charge_back=own charge_fwd=own	own	own	-	-	-
+apc9k	own	own	own	mag_release=own mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own charge_back=family charge_fwd=family	own	own	-	-	-
+mpx	own	own	own	mag_release=family mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own charge_back=own charge_fwd=own	own	own	-	-	-
+m249	own	own	own	cover_open=own box_out=own box_in=own belt_lay=own cover_close=own cover_slap=own charge_back=own charge_fwd=own	own	own	-	-	-
+m250	standin	standin	standin	cover_open=own box_out=own box_in=own belt_lay=own cover_close=own cover_slap=own charge_back=own charge_fwd=own	own	own	-	-	-
+pkp	own	own	stock	cover_open=own box_out=own box_in=own belt_lay=own cover_close=own cover_slap=own charge_back=own charge_fwd=own	own	own	-	-	-
+negev_ng7	standin	standin	standin	cover_open=own box_out=own box_in=own belt_lay=own cover_close=own cover_slap=own charge_back=own charge_fwd=own	own	own	-	-	-
+axmc	standin	standin	standin	mag_release=family mag_out=family mag_drop=family pouch=family mag_slide_in=family mag_seat=family charge_back=family charge_fwd=family	own	own	bolt_back=own bolt_fwd=own	-	-
+mrad	standin	standin	standin	mag_release=family mag_out=family mag_drop=family pouch=family mag_slide_in=family mag_seat=family charge_back=family charge_fwd=family	own	own	bolt_back=own bolt_fwd=own	-	-
+m107a1	own	own	own	mag_release=family mag_out=family mag_drop=family pouch=family mag_slide_in=family mag_seat=family charge_back=family charge_fwd=family	own	own	-	-	-
+dvl10	standin	standin	standin	mag_release=family mag_out=family mag_drop=family pouch=family mag_slide_in=family mag_seat=family charge_back=family charge_fwd=family	own	own	bolt_back=own bolt_fwd=own	-	-
+m2010	standin	standin	standin	mag_release=family mag_out=family mag_drop=family pouch=family mag_slide_in=family mag_seat=family charge_back=family charge_fwd=family	own	own	bolt_back=own bolt_fwd=own	-	-
+m1014	own	own	own	pump_back=own pump_fwd=own	own	own	-	-	-
+m590a1	own	own	own	pump_back=own pump_fwd=own	own	own	pump_back=own pump_fwd=own	-	-
+saiga12k	own	own	own	mag_release=family mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own charge_back=own charge_fwd=own	own	own	-	-	-
+ksg	own	own	-	pump_back=own pump_fwd=own	own	own	pump_back=own pump_fwd=own	-	-
+m26_mass	own	own	own	mag_release=family mag_out=family mag_drop=family pouch=family mag_slide_in=family mag_seat=family charge_back=family charge_fwd=family	own	own	bolt_back=family bolt_fwd=family	-	-
+m17	own	own	own	mag_release=own mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own rack_back=own rack_fwd=own	own	own	-	-	-
+glock18c	own	own	own	mag_release=own mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own rack_back=own rack_fwd=own	own	own	-	-	-
+five_seven	standin	standin	standin	mag_release=own mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own rack_back=own rack_fwd=own	own	own	-	-	-
+mk23	own	own	own	mag_release=own mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own rack_back=own rack_fwd=own	own	own	-	-	-
+desert_eagle	own	own	own	mag_release=own mag_out=own mag_drop=family pouch=family mag_slide_in=own mag_seat=own rack_back=own rack_fwd=own	own	own	-	-	-
+rhino60	standin	standin	-	cyl_open=family cyl_dump=family pouch=family speedloader_in=family cyl_twist=own cyl_close=family	own	own	-	-	-
+carl_gustaf	standin	standin	-	pouch=family shell_load=own break_close=own	own	own	-	MISSING	stock
+javelin	standin	standin	-	mag_release=family mag_out=family mag_drop=family pouch=family mag_slide_in=family mag_seat=family charge_back=family charge_fwd=family	own	own	-	MISSING	stock
+stinger	standin	standin	-	mag_release=family mag_out=family mag_drop=family pouch=family mag_slide_in=family mag_seat=family charge_back=family charge_fwd=family	own	own	-	MISSING	stock
+mgl_m32	own	own	-	cyl_open=own case_eject=own shell_load=own cyl_close=own	own	own	-	MISSING	stock
+claymore	-	-	-	-	own	-	-	-	stock

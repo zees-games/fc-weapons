@@ -27,6 +27,17 @@ const SIDE_SHARE_MAX := 0.27
 const HOUSING_MAX := 0.18
 
 
+## 40 mm buckshot turns the launcher's grenade into one spread of pellets, and leaves the launcher as it was.
+func _buckshot(cat: GSWeaponAttachments, mgl: GSWeaponDef) -> void:
+	var fitting := GSWeaponFitting.make(mgl.id)
+	fitting.fit(&"ammo", &"ammo_buck40")
+	var res := cat.apply(mgl, fitting)
+	var shot: GSWeaponDef = res.value if res.ok else null
+	_check("40 mm buckshot fires pellets, not a grenade", shot != null and shot.behaviour_path.ends_with("gs_weapon_hitscan.gd")
+		and (shot.tuning as GSWeaponBallistics).pellets == 27 and (shot.tuning as GSWeaponBallistics).splash_damage == 0.0)
+	_check("the launcher's own def still throws grenades", mgl.behaviour_path.ends_with("gs_weapon_projectile.gd") and (mgl.tuning as GSWeaponBallistics).splash_damage > 0.0)
+
+
 ## A row's third-person hold: a launcher level with its rear grip in the hand, a gun without one on the bare grip. The tube's lift
 ## is the game's shoulder carry's, not the row's: a row tipped up stands a launcher without a row nose down in that carry.
 func _prewarm_lists_parts() -> void:
@@ -56,8 +67,8 @@ func _attachments() -> void:
 	var cat := AwSpawnProvider.attachment_defs()
 	var defs := AwSpawnProvider.weapon_defs()
 	var atts := AwAttachmentPack.attachments()
-	_check("45 attachments, each valid and its own item", cat.ids().size() == 45 and atts.all(func(a: GSWeaponAttachment) -> bool: return a.validate().ok and String(a.item()).begins_with("att_")))
-	_check("every attachment model loads; each optic has its glass", atts.filter(func(a: GSWeaponAttachment) -> bool: return a.mount != &"ammo").all(_model_ok))
+	_check("46 attachments, each valid and its own item", cat.ids().size() == 46 and atts.all(func(a: GSWeaponAttachment) -> bool: return a.validate().ok and String(a.item()).begins_with("att_")))
+	_attachment_models(atts)
 	_check("a part merged by material draws once per material, same triangles, glass and reticle kept by name", _merge_ok(&"holo"))
 
 	var rifle := _def(defs, &"aw_rifle")
@@ -133,6 +144,13 @@ func _attachments() -> void:
 	_end()
 
 
+## Every attachment that names a model draws it; the ones with none are known by name.
+func _attachment_models(atts: Array[GSWeaponAttachment]) -> void:
+	var plain := atts.filter(func(a: GSWeaponAttachment) -> bool: return a.model == "" and a.mount != &"ammo").map(func(a: GSWeaponAttachment) -> StringName: return a.id)
+	_check("only ammunition and the short barrel have no model (%s)" % [plain], plain == [&"barrel_short"])
+	_check("every attachment model loads; each optic has its glass", atts.filter(func(a: GSWeaponAttachment) -> bool: return a.model != "").all(_model_ok))
+
+
 ## Ammunition is numbers only, and the class tags keep each type to its guns.
 func _ammo(cat: GSWeaponAttachments, rifle: GSWeaponDef, shotgun: GSWeaponDef) -> void:
 	var slug := GSWeaponFitting.make(shotgun.id)
@@ -149,6 +167,7 @@ func _ammo(cat: GSWeaponAttachments, rifle: GSWeaponDef, shotgun: GSWeaponDef) -
 	integral.fit(&"barrel", &"barrel_suppressed")
 	integral.fit(&"muzzle", &"compensator")
 	_check("an integrally suppressed barrel leaves no room for a muzzle part", not cat.validate_fitting(rifle, integral).ok)
+	_buckshot(cat, _def(AwSpawnProvider.weapon_defs(), &"aw_mgl_m32"))
 
 
 ## The reach a server reads from a gun's socket row is the one its loaded model gives, bit for bit, for every shipped gun.

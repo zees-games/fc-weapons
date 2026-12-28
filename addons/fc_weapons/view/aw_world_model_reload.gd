@@ -78,9 +78,15 @@ func _open_sequence() -> bool:
 	_hand_over_cover(core)
 	if _art.reload.has("drum"):
 		var drum := _weapon.find_child(String(_art.reload.drum.node), true, false) as Node3D
-		var axis: Array = _art.reload.drum.axis
+		# As `AwReloadTubes.turn`: about `axis` [x, y] along the bore, or for break-open barrels `hinge` [y, z] across the gun.
+		var breaks: bool = _art.reload.drum.has("hinge")
+		var line: Array = _art.reload.drum.hinge if breaks else _art.reload.drum.axis
+		var first := float(line[0])
+		var second := float(line[1])
 		if drum != null:
-			core.call(&"set_drum", _seq_slot, drum, drum.transform, Vector3(float(axis[0]), float(axis[1]), 0.0))
+			core.call(&"set_drum", _seq_slot, drum, drum.transform,
+				Vector3(0.0, first, second) if breaks else Vector3(first, second, 0.0),
+				Vector3.RIGHT if breaks else Vector3.BACK)
 	if _awake_by != null:
 		_awake_by.awake.call(&"set_reload_hand", _awake_slot, true)
 	return true

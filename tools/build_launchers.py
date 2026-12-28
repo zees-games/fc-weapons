@@ -26,7 +26,9 @@ rocket_launcher: one tube on the replaced model's bore line (y -0.0154), muzzle 
   controls     trigger housing, raked pistol grip, guard and trigger, cocking lever, folding foregrip
 rocket_round: the round a reload slides into a tube (view/aw_reload_parts.gd), 0.43 m along +Y, nose up, nozzle at y 0:
   warhead      steel fuse probe, olive ogive and body with a dark band, tapering to the motor
-  motor        steel collar, dark booster tube, four steel fins, a flared steel nozzle with a dark throat"""
+  motor        steel collar, dark booster tube, four steel fins, a flared steel nozzle with a dark throat
+pg7v_round, heat84_round, m74_round, javelin_missile, stinger_missile: each launcher's own missile, flown and loaded, nose +Y,
+nozzle at y 0, parts "warhead" and "motor" (the game shows the warhead alone in a loaded tube)."""
 import bpy, sys, os, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -457,8 +459,89 @@ def rocket_round():
     return ms
 
 
+def _ogive(r0, y0, r1, y1, power=1.25, n=10):
+    """Nose profile from (r0, y0) at the tip down to the full body radius (r1, y1)."""
+    return [(r0 + (r1 - r0) * math.sin(i / n * math.pi / 2) ** power, y0 + (y1 - y0) * i / n) for i in range(n + 1)]
+
+
+def _fins(count, inner, span, y, chord, mat, turn=45.0, thick=0.0024):
+    """`count` flat fins of `span` beyond the `inner` radius, centred on height `y`."""
+    return [('motor' if y < 0.2 else 'warhead', box(span, chord, thick, mat, 0.0006).xf(None, (inner + span * 0.5, y, 0)).xf([('y', turn + 360 / count * k)]))
+            for k in range(count)]
+
+
+def _band(r, y0, y1, mat, part='warhead'):
+    return (part, y_solid([(r, y1), (r + 0.0003, y1 - 0.0008), (r + 0.0003, y0 + 0.0008), (r, y0)], mat, 40))
+
+
+def pg7v_round():
+    """RPG-7's PG-7V: an 85 mm double-cone warhead on a 40 mm booster tube, with a probe fuze and unfolded tail knives."""
+    ms = [('warhead', y_solid([(0.0050, 0.432), (0.0068, 0.428), (0.0068, 0.408), (0.0100, 0.404)], 'steel', 32))]
+    ms.append(('warhead', y_solid(_ogive(0.0100, 0.404, 0.0425, 0.322, 0.9) + [(0.0425, 0.308), (0.0200, 0.232), (0.0200, 0.212)], 'od', 48)))
+    ms += [_band(0.0425, 0.309, 0.321, 'steel'), _band(0.0200, 0.216, 0.228, 'steel')]
+    ms.append(('motor', y_solid([(0.0200, 0.212), (0.0200, 0.050), (0.0150, 0.040), (0.0150, 0.006), (0.0180, 0.000)], 'park', 40)))
+    ms += [_band(0.0200, 0.168, 0.176, 'yellow', 'motor'), _band(0.0200, 0.092, 0.098, 'steel', 'motor')]
+    for k in range(6):   # gas ports round the motor
+        a = math.radians(60 * k)
+        ms.append(('motor', box(0.0030, 0.012, 0.0060, 'core', 0.0008).xf([('y', -60 * k)], (0.0198 * math.cos(a), 0.064, 0.0198 * math.sin(a)))))
+    ms += _fins(4, 0.014, 0.030, 0.030, 0.036, 'steel', 0.0)
+    ms.append(('motor', y_solid([(0.0120, 0.0005), (0.0120, -0.0020)], 'core', 32)))
+    return ms
+
+
+def heat84_round():
+    """Carl Gustaf's 84 mm HEAT round: a standoff probe, long ogive, full-calibre body with a driving band and a boat tail with fins."""
+    ms = [('warhead', y_solid([(0.0060, 0.432), (0.0100, 0.426), (0.0100, 0.386), (0.0130, 0.382)], 'steel', 32))]
+    ms.append(('warhead', y_solid(_ogive(0.0130, 0.384, 0.0415, 0.270, 1.1) + [(0.0415, 0.130), (0.0400, 0.110)], 'od', 48)))
+    ms += [_band(0.0415, 0.248, 0.262, 'yellow'), _band(0.0415, 0.180, 0.186, 'steel'), _band(0.0415, 0.136, 0.156, 'brass')]
+    ms.append(('motor', y_solid([(0.0400, 0.110), (0.0270, 0.060), (0.0220, 0.004), (0.0180, 0.000)], 'park', 40)))
+    ms += _fins(6, 0.020, 0.021, 0.034, 0.052, 'steel', 0.0)
+    ms.append(('motor', y_solid([(0.0110, 0.0005), (0.0110, -0.0020)], 'core', 32)))
+    return ms
+
+
+def m74_round():
+    """The quad launcher's 66 mm M74 rocket: a blunt aluminium nose on a slim full-length body with six folding fins."""
+    ms = [('warhead', y_solid([(0.0060, 0.400), (0.0180, 0.394), (0.0270, 0.381), (0.0315, 0.362), (0.0320, 0.345)], 'steel', 40))]
+    ms.append(('warhead', y_solid([(0.0320, 0.345), (0.0320, 0.170)], 'od', 40)))
+    ms += [_band(0.0320, 0.318, 0.328, 'yellow'), _band(0.0320, 0.186, 0.192, 'steel')]
+    ms.append(('motor', y_solid([(0.0300, 0.170), (0.0300, 0.040), (0.0220, 0.022), (0.0180, 0.000)], 'park', 40)))
+    ms += [_band(0.0300, 0.110, 0.118, 'white', 'motor')]
+    ms += _fins(6, 0.020, 0.028, 0.034, 0.048, 'steel', 0.0, 0.0018)
+    ms.append(('motor', y_solid([(0.0110, 0.0005), (0.0110, -0.0020)], 'core', 32)))
+    return ms
+
+
+def javelin_missile():
+    """FGM-148 Javelin, 1.08 m by 127 mm: a domed imaging seeker, long body, four mid wings and four tail control fins."""
+    ms = [('warhead', y_solid([(0.0050, 1.080), (0.0240, 1.073), (0.0390, 1.060), (0.0475, 1.042), (0.0500, 1.022)], 'tip', 48))]
+    ms.append(('warhead', y_solid([(0.0530, 1.024), (0.0560, 1.012), (0.0590, 0.985), (0.0635, 0.900), (0.0635, 0.420)], 'od', 48)))
+    ms += [_band(0.0560, 0.998, 1.012, 'steel'), _band(0.0635, 0.820, 0.846, 'brass'), _band(0.0635, 0.700, 0.712, 'yellow')]
+    ms.append(('motor', y_solid([(0.0635, 0.420), (0.0635, 0.050), (0.0520, 0.012), (0.0420, 0.000)], 'od', 48)))
+    ms += [_band(0.0635, 0.300, 0.310, 'steel', 'motor'), _band(0.0635, 0.150, 0.170, 'park', 'motor')]
+    ms += _fins(4, 0.060, 0.092, 0.520, 0.130, 'park', 45.0, 0.0040)
+    ms += _fins(4, 0.055, 0.072, 0.080, 0.080, 'park', 45.0, 0.0034)
+    ms.append(('motor', y_solid([(0.0300, 0.0005), (0.0300, -0.0030)], 'core', 32)))
+    return ms
+
+
+def stinger_missile():
+    """FIM-92 Stinger, 1.52 m by 70 mm: a glass seeker dome, four nose canards, banded body and four folding tail fins."""
+    ms = [('warhead', y_solid([(0.0040, 1.520), (0.0160, 1.514), (0.0250, 1.503), (0.0300, 1.488), (0.0310, 1.474)], 'tip', 40))]
+    ms.append(('warhead', y_solid([(0.0330, 1.475), (0.0345, 1.455), (0.0350, 1.400), (0.0350, 0.700)], 'od', 40)))
+    ms += [_band(0.0345, 1.450, 1.466, 'steel'), _band(0.0350, 1.180, 1.210, 'yellow'), _band(0.0350, 0.900, 0.925, 'brass')]
+    ms.append(('motor', y_solid([(0.0350, 0.700), (0.0350, 0.050), (0.0300, 0.012), (0.0260, 0.000)], 'park', 40)))
+    ms += [_band(0.0350, 0.560, 0.575, 'steel', 'motor'), _band(0.0350, 0.300, 0.330, 'od', 'motor')]
+    ms += _fins(4, 0.033, 0.030, 1.340, 0.042, 'steel', 0.0)
+    ms += _fins(4, 0.030, 0.052, 0.060, 0.074, 'steel', 45.0)
+    ms.append(('motor', y_solid([(0.0180, 0.0005), (0.0180, -0.0030)], 'core', 32)))
+    return ms
+
+
 MODELS = {'grenade_launcher': grenade_launcher, 'quad_rocket_launcher': quad_rocket_launcher, 'rocket_launcher': rocket_launcher,
-          'rocket_round': rocket_round}
+          'rocket_round': rocket_round,
+          'pg7v_round': pg7v_round, 'heat84_round': heat84_round, 'm74_round': m74_round, 'javelin_missile': javelin_missile,
+          'stinger_missile': stinger_missile}
 
 
 def main():

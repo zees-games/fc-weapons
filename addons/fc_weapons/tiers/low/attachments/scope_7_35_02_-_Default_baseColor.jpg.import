@@ -2,14 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://c7w7xobxa3epb"
+path.s3tc="res://.godot/imported/scope_7_35_02_-_Default_baseColor.jpg-27fdcde8013047a44fd4d95a6319214f.s3tc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/attachments/scope_7_35_02_-_Default_baseColor.jpg"
+dest_files=["res://.godot/imported/scope_7_35_02_-_Default_baseColor.jpg-27fdcde8013047a44fd4d95a6319214f.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

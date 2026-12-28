@@ -43,7 +43,7 @@ func _set_bolt(back: float, lift: float = -1.0) -> void:
 	if not is_instance_valid(_cycle_part):
 		_cycle_part = null
 	# perf-lint: allow dynamic_call the optional library has no script type
-	_cycle_part = _cycle_twin.worked_part(_weapon, _cycle_part, _art.bolt_node)
+	_cycle_part = _cycle_twin.worked_part(_weapon, _cycle_part, _worked)
 	var part := _cycle_part
 	if part == null:
 		return

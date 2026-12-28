@@ -3,22 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://7obsyba2kgrf"
-path="res://.godot/imported/m249_m249_diy_2_1_baseColor.jpg-9ad31ad4ad5fa8ef0b6bcee35a98c5eb.ctex"
+path.s3tc="res://.godot/imported/m249_m249_diy_2_1_baseColor.jpg-9ad31ad4ad5fa8ef0b6bcee35a98c5eb.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "e515d9d11e0f86b5368fcbddf01eeac3"
+"md5": "0345a5330343a7653b464d4aa47c343e"
 }
 
 [deps]
 
 source_file="res://addons/fc_weapons/assets/models/m249_m249_diy_2_1_baseColor.jpg"
-dest_files=["res://.godot/imported/m249_m249_diy_2_1_baseColor.jpg-9ad31ad4ad5fa8ef0b6bcee35a98c5eb.ctex"]
+dest_files=["res://.godot/imported/m249_m249_diy_2_1_baseColor.jpg-9ad31ad4ad5fa8ef0b6bcee35a98c5eb.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

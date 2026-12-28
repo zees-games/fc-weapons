@@ -210,7 +210,12 @@ extends RefCounted
 # 109: AwAttachmentPack.hides_flash and the flash node's `flash_hidden`: a flash hider now hides the muzzle flash. Additive.
 #     The star of petals is placed by gs-sim 170 (GSSimShotCrowd.petals; core and light only without it); 40 mm
 #     smoke and illumination rounds name their projectile_id; a claymore lies where it is set until tripped.
-const LEVEL := 109
+# 110: a muzzle brake is louder and subsonic rounds quieter: AwAttachmentPack.report_scale_for, the shot effects'
+#     `report_scale` and AwShotLayers.fire's volume_scale. Additive.
+# 111: AwWeaponVisual.cycle_node: the bolt a shot throws where the charging handle stays put. Additive.
+# 112: AwViewModel.reticle_ray (set by gs-sim's GSSimReticle), the ray through the reticle of an aimed scope or optic, for the game to fire along.
+#     Additive.
+const LEVEL := 112
 const OLDEST := 56
 
 ## Oldest addons this pack runs on: gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (older than GS_SIM_MIN keeps the spread tick in GDScript).

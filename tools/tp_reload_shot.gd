@@ -1,8 +1,9 @@
 extends Node3D
 ## One sheet per id in `--out` of another player as a watcher sees them (a real humanoid figure holding the world
-## model): top row from the front right, bottom row from behind the right shoulder; columns are ready, aiming, and the
+## model): top row from the front left (the support hand's side), bottom row from the right side; columns are ready, aiming, and the
 ## reload at 20, 40, 60 and 80 percent. Run on a GPU box: tools/tp_reload_shot.tscn -- --out DIR --ids lmg,m249
 
+const SpawnProvider := preload("res://addons/fc_weapons/spawn_provider.gd")
 const SIZE := Vector2i(400, 450)
 const STATES: Array[float] = [-1.0, -2.0, 0.2, 0.4, 0.6, 0.8]
 const STEP := 1.0 / 60.0
@@ -16,6 +17,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	get_window().size = SIZE
 	AwAttachmentPack.register_art()
+	AwPackSource.register(&"tp_reload_shot", SpawnProvider, Callable(AwSpawnProvider, &"weapon_defs"))
 	AwWeaponPose.breathing = false
 	_stage()
 	for id in args[args.find("--ids") + 1].split(",", false):
@@ -47,9 +49,7 @@ func _shoot(id: StringName, out: String) -> void:
 	var sheet := Image.create(SIZE.x * STATES.size(), SIZE.y * 2, false, Image.FORMAT_RGBA8)
 	for column in STATES.size():
 		var state := STATES[column]
-		var art := AwWeaponArtTable.pistol() if id == &"pistol" else AwWeaponArtTable.rifle()
-		art.id = id
-		AwArtDress.apply(art, AwWeaponArt.row_of(id))
+		var art := AwWeaponArtTable.get_art(id)
 		var fig := GSHumanoidFigure.new()
 		add_child(fig)
 		fig.build(GSHumanoidLook.stock(1), 1.8)
@@ -73,11 +73,14 @@ func _shoot(id: StringName, out: String) -> void:
 			fig.animate(0.0, STEP)
 			await get_tree().process_frame
 		for row in 2:
-			_camera.position = Vector3(1.0, 1.55, -1.7) if row == 0 else Vector3(1.1, 1.8, 1.5)
-			_camera.look_at(Vector3(0.0, 1.25, -0.2))
+			_camera.position = Vector3(-1.5, 1.6, -2.1) if row == 0 else Vector3(2.6, 1.35, -0.3)
+			_camera.look_at(Vector3(0.0, 1.1, -0.2))
 			await RenderingServer.frame_post_draw
 			var image := get_viewport().get_texture().get_image()
 			image.convert(Image.FORMAT_RGBA8)
+			# The middle of the viewport at the cell's shape, whatever size the window came out: resizing the whole frame squashed it.
+			var wide := mini(image.get_width(), image.get_height() * SIZE.x / SIZE.y)
+			image = image.get_region(Rect2i((image.get_width() - wide) / 2, 0, wide, image.get_height()))
 			image.resize(SIZE.x, SIZE.y)
 			sheet.blit_rect(image, Rect2i(Vector2i.ZERO, SIZE), Vector2i(column * SIZE.x, row * SIZE.y))
 		fig.free()

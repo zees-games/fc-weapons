@@ -122,7 +122,7 @@ func _rocket_muzzle(rows: Dictionary) -> void:
 	var shown_at_end := false
 	for k in range(0, 401):
 		for e: Dictionary in seq.props_at(float(k) / 400.0):
-			if e.part == &"rocket" and e.shown:
+			if AwMissileArt.is_rocket(e.part) and e.shown:
 				seen_round = true
 				shown_at_end = k > 380
 	suite._check("the RPG reloads from the muzzle, level, round carried from the pouch to the muzzle (style %s, pitch %.1f, muzzle reach %.3f, pouch reach %.3f, cues %s, round shown %s, gone at end %s)" % [seq.style, pitch, nearest, pouch, str(names), seen_round, not shown_at_end],
@@ -135,7 +135,7 @@ func _rocket_muzzle(rows: Dictionary) -> void:
 	var off_bore := 0.0
 	for k in range(0, 401):
 		for e: Dictionary in seq.props_at(float(k) / 400.0):
-			if e.part != &"rocket" or not e.shown:
+			if not AwMissileArt.is_rocket(e.part) or not e.shown:
 				continue
 			var nose := Basis.from_euler((e.turn as Vector3) * (PI / 180.0)) * Vector3.UP
 			if nose.z > -0.9:
@@ -175,7 +175,7 @@ func _rear_tube(rows: Dictionary) -> void:
 	var shown_at_end := false
 	for k in range(0, 401):
 		for e: Dictionary in seq.props_at(float(k) / 400.0):
-			if e.part == &"rocket" and e.shown:
+			if AwMissileArt.is_rocket(e.part) and e.shown:
 				seen_round = true
 				shown_at_end = k > 380
 	suite._check("the quad launcher reloads at the rear, bores level, round carried from the pouch to the tubes' back (style %s, pitch %.1f, rear reach %.3f, pouch reach %.3f, cues %s, round shown %s, gone at end %s)" % [seq.style, pitch, nearest, pouch, str(names), seen_round, not shown_at_end],

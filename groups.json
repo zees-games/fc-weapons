@@ -1,11 +1,23 @@
 {
  "weapon-revolver": [
+  "addons/fc_weapons/assets/models/rhino60.*",
+  "addons/fc_weapons/assets/models/rhino60_*",
+  "_imported/rhino60.glb-*",
+  "_imported/rhino60_*.jpg-*",
   "addons/fc_weapons/assets/models/revolver.*",
   "addons/fc_weapons/assets/models/revolver_*",
   "_imported/revolver.glb-*",
   "_imported/revolver_*.jpg-*"
  ],
  "weapon-machine_pistol": [
+  "addons/fc_weapons/assets/models/mp7a2.*",
+  "addons/fc_weapons/assets/models/mp7a2_*",
+  "_imported/mp7a2.glb-*",
+  "_imported/mp7a2_*.jpg-*",
+  "addons/fc_weapons/assets/models/apc9k.*",
+  "addons/fc_weapons/assets/models/apc9k_*",
+  "_imported/apc9k.glb-*",
+  "_imported/apc9k_*.jpg-*",
   "addons/fc_weapons/assets/models/machine_pistol.*",
   "addons/fc_weapons/assets/models/machine_pistol_*",
   "_imported/machine_pistol.glb-*",
@@ -18,6 +30,22 @@
   "_imported/derringer_*.jpg-*"
  ],
  "weapon-smg": [
+  "addons/fc_weapons/assets/models/mp5a5.*",
+  "addons/fc_weapons/assets/models/mp5a5_*",
+  "_imported/mp5a5.glb-*",
+  "_imported/mp5a5_*.jpg-*",
+  "addons/fc_weapons/assets/models/vityaz.*",
+  "addons/fc_weapons/assets/models/vityaz_*",
+  "_imported/vityaz.glb-*",
+  "_imported/vityaz_*.jpg-*",
+  "addons/fc_weapons/assets/models/vector45.*",
+  "addons/fc_weapons/assets/models/vector45_*",
+  "_imported/vector45.glb-*",
+  "_imported/vector45_*.jpg-*",
+  "addons/fc_weapons/assets/models/p90.*",
+  "addons/fc_weapons/assets/models/p90_*",
+  "_imported/p90.glb-*",
+  "_imported/p90_*.jpg-*",
   "addons/fc_weapons/assets/models/mpx.*",
   "addons/fc_weapons/assets/models/mpx_*",
   "_imported/mpx.glb-*",
@@ -46,6 +74,10 @@
   "_imported/carbine_*.jpg-*"
  ],
  "weapon-rifle": [
+  "addons/fc_weapons/assets/models/m27.*",
+  "addons/fc_weapons/assets/models/m27_*",
+  "_imported/m27.glb-*",
+  "_imported/m27_*.jpg-*",
   "addons/fc_weapons/assets/models/bren2.*",
   "addons/fc_weapons/assets/models/bren2_*",
   "_imported/bren2.glb-*",
@@ -174,6 +206,10 @@
   "_imported/pkp_*.jpg-*"
  ],
  "weapon-sniper": [
+  "addons/fc_weapons/assets/models/dvl10.*",
+  "addons/fc_weapons/assets/models/dvl10_*",
+  "_imported/dvl10.glb-*",
+  "_imported/dvl10_*.jpg-*",
   "addons/fc_weapons/assets/models/m2010.*",
   "addons/fc_weapons/assets/models/m2010_*",
   "_imported/m2010.glb-*",
@@ -202,6 +238,14 @@
   "_imported/minigun_*.jpg-*"
  ],
  "weapon-launcher": [
+  "addons/fc_weapons/assets/models/stinger.*",
+  "addons/fc_weapons/assets/models/stinger_*",
+  "_imported/stinger.glb-*",
+  "_imported/stinger_*.jpg-*",
+  "addons/fc_weapons/assets/models/javelin.*",
+  "addons/fc_weapons/assets/models/javelin_*",
+  "_imported/javelin.glb-*",
+  "_imported/javelin_*.jpg-*",
   "addons/fc_weapons/assets/models/carl_gustaf.*",
   "addons/fc_weapons/assets/models/carl_gustaf_*",
   "_imported/carl_gustaf.glb-*",
@@ -218,6 +262,10 @@
   "_imported/quad_rocket_launcher_*.jpg-*"
  ],
  "weapon-grenade_launcher": [
+  "addons/fc_weapons/assets/models/mgl_m32.*",
+  "addons/fc_weapons/assets/models/mgl_m32_*",
+  "_imported/mgl_m32.glb-*",
+  "_imported/mgl_m32_*.jpg-*",
   "addons/fc_weapons/assets/models/grenade_launcher.*",
   "addons/fc_weapons/assets/models/grenade_launcher_?.*",
   "_imported/grenade_launcher.glb-*",
@@ -236,6 +284,10 @@
   "_imported/energy_rifle_*.jpg-*"
  ],
  "weapon-frag": [
+  "addons/fc_weapons/assets/models/claymore.*",
+  "addons/fc_weapons/assets/models/claymore_*",
+  "_imported/claymore.glb-*",
+  "_imported/claymore_*.jpg-*",
   "addons/fc_weapons/assets/models/frag_grenade.*",
   "addons/fc_weapons/assets/models/frag_grenade_?.*",
   "_imported/frag_grenade.glb-*",

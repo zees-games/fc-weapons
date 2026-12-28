@@ -32,3 +32,6 @@ func _end_cycle() -> void:
 
 ## The least [method _set_bolt] draws the bolt back: 1 while a gun that locks open is empty (aw_view_model_last_shot.gd).
 var _bolt_hold := 0.0
+
+## The share of a grenade's cook by which the hand is all the way back.
+const COOK_COCKED_AT := 0.1

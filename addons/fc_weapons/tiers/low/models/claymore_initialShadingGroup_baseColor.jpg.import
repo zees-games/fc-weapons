@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cqh88n4gtw3l1"
-path="res://.godot/imported/claymore_initialShadingGroup_baseColor.jpg-a7fcde635cde9b7947f9d2be4b72147b.ctex"
+path.s3tc="res://.godot/imported/claymore_initialShadingGroup_baseColor.jpg-a7fcde635cde9b7947f9d2be4b72147b.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/claymore_initialShadingGroup_baseColor.jpg"
-dest_files=["res://.godot/imported/claymore_initialShadingGroup_baseColor.jpg-a7fcde635cde9b7947f9d2be4b72147b.ctex"]
+dest_files=["res://.godot/imported/claymore_initialShadingGroup_baseColor.jpg-a7fcde635cde9b7947f9d2be4b72147b.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

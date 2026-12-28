@@ -315,7 +315,7 @@ func _build_belt(art: AwWeaponVisual) -> void:
 	var tray := Vector3(box.position.x * 0.8, box.position.y + box.size.y * 0.62, box.position.z + box.size.z * 0.5) + art.belt_offset
 	# The run comes up from under the receiver (where the box hangs) to the tray on its left side: started out past the
 	# side instead, it is a row of rounds hanging in the air beside the gun.
-	var from := Vector3(box.position.x * 0.35, box.position.y + box.size.y * 0.2, tray.z) + art.belt_offset
+	var from := Vector3(box.position.x * 0.35, box.position.y + box.size.y * 0.2, tray.z - art.belt_offset.z) + art.belt_offset
 	_belt = BeltFeed.new()
 	_belt.name = "BeltFeed"
 	_weapon.add_child(_belt)

@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxoyw60t4qvq7"
-path="res://.godot/imported/ksg_ksg_orm.jpg-74903712e8cea06fb0c6457836cef00e.ctex"
+path.s3tc="res://.godot/imported/ksg_ksg_orm.jpg-74903712e8cea06fb0c6457836cef00e.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://addons/fc_weapons/tiers/low/models/ksg_ksg_orm.jpg"
-dest_files=["res://.godot/imported/ksg_ksg_orm.jpg-74903712e8cea06fb0c6457836cef00e.ctex"]
+dest_files=["res://.godot/imported/ksg_ksg_orm.jpg-74903712e8cea06fb0c6457836cef00e.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
