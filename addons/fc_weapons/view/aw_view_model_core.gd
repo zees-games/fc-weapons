@@ -442,7 +442,7 @@ static func _ease(x: float) -> float:
 	return x * x * (3.0 - 2.0 * x)
 
 
-## Whether the carrier is sprinting: the weapon lowers and swings to the side, blended over [constant SPRINT_SECONDS].
+## Whether the carrier is sprinting: the weapon lowers and swings to the side, blended by gs-sim over 0.6 s.
 func set_sprinting(on: bool) -> void:
 	_sprinting = on
 

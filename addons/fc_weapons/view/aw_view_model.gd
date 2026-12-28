@@ -392,15 +392,9 @@ func advance(delta: float) -> void:
 	_strafe_now = carried.z
 	_advance_cycle(delta)
 	_pose.advance(delta, Vector2(carried.x, carried.y), _speed, _on_floor, _crouched, _strafe_now)
-	_sprint = move_toward(_sprint, 1.0 if _sprinting and sprint_pose else 0.0, delta / SPRINT_SECONDS)
-	_pose.set_sprint(_ease(_sprint))
 	_advance_aim(delta)
-	_pose.lens_share = lens_move_share()
-	_animated.transform = _pose.offset()
-	_stow_w = Stow.weight(_pose.deploy_fraction()) if _art != null else 0.0
-	if _stow_w > 0.0:
-		var below := _aim_node.transform * _holder.transform * (_weapon.transform if _weapon != null else Transform3D.IDENTITY)
-		_animated.transform = Stow.animated(_animated.transform, below, _stow_w)
+	if _aimer != null:
+		_aimer.call(&"rest", self, _pose.offset(), _pose.deploy_fraction())  # perf-lint: allow dynamic_call one native call does the whole step
 	var in_world := _wall_and_pull(delta)
 	if _overlay != null:
 		_overlay.update(in_world and is_visible_in_tree(), get_parent() as Camera3D)
@@ -446,7 +440,7 @@ func is_aim_held() -> bool:
 	return _aim_held
 
 
-## One frame of the aim, in gs-sim: the fraction, the gun's place between its hold and its sights, and what fades with it.
+## One frame of the aim, in gs-sim: the sprint carry, the lens's share of the pose, the fraction, the gun's place between its hold and its sights, and what fades with it.
 func _advance_aim(delta: float) -> void:
 	if _aimer == null:
 		return

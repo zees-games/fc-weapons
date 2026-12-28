@@ -18,9 +18,7 @@ static var native: Object = ClassDB.instantiate(NATIVE_CLASS) if ClassDB.class_e
 
 ## How much of the stow at [param deploy]: 1 at 0, easing to 0 at [constant BAND].
 static func weight(deploy: float) -> float:
-	if not is_finite(deploy):
-		return 0.0
-	return 1.0 - smoothstep(0.0, BAND, clampf(deploy, 0.0, 1.0))
+	return native.stow_weight(deploy) if native != null else 0.0  # perf-lint: allow dynamic_call the optional library has no script type
 
 
 static func pose() -> Transform3D:

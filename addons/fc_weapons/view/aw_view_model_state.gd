@@ -199,19 +199,11 @@ const REFERENCE_DEPTH := GSViewLens.REFERENCE_DEPTH
 ## a narrow [member hands_fov] drawn near ([member hands_depth_comp] 0) magnifies the gun and each move with it, and a
 ## sprint or wall move sent the gun off the screen and pulled the arms out straight. 1 with full depth compensation.
 func lens_move_share() -> float:
-	if not get_parent() is Camera3D:
-		return 1.0
-	var size := GSViewLens.lens_scale(REFERENCE_FOV, hands_fov)
-	if size == 1.0:
-		return 1.0
-	var depth := REFERENCE_DEPTH + maxf((size - 1.0) * REFERENCE_DEPTH * hands_depth_comp, -GSViewLens.MAX_PULL_IN)
-	return depth / (REFERENCE_DEPTH * size)
+	return _aimer.call(&"lens_share", self) if _aimer != null else 1.0  # perf-lint: allow dynamic_call one native answer
+
 
 ## The most the hands are drawn closer than authored, in metres.
 const MAX_PULL_IN := GSViewLens.MAX_PULL_IN
-
-## Seconds to blend the sprint carry in or out (smoothstepped); 0.2 hopped 0.2 m in three frames at 15 fps; 0.4 left sprint_fp view_pop at 0.189 (limit 0.15), 0.6 reads 0.124.
-const SPRINT_SECONDS := 0.6
 
 ## Whether sprinting changes the pose (a game's cvar to turn it off).
 var sprint_pose: bool = true
