@@ -66,22 +66,7 @@ func _empty_parity(cat: GSWeaponCatalogue) -> void:
 		x.queue_free()
 
 
-## On a server rig with an idle posture, idle_batch plus one native GSSimWeaponIdleBatch run leaves the rig, the outcome and
-## the weapon's state where simulate_idle_row does, over moving and settled postures (skipped without that gs-sim class).
-## Run with [member AwWeaponRig.idle_batch_lean] on and off: the straight bookkeeping writes and the helpers it stands for agree.
-func _batch_parity(cat: GSWeaponCatalogue, slot: int) -> void:
-	if not ClassDB.class_exists(&"GSSimWeaponIdleBatch") or preload("res://addons/gs_weapon/gs_weapon_api.gd").LEVEL < 58:
-		_check("skip: GSSimWeaponIdleBatch or gs-weapon API 58 missing", true)
-		_check("skip: GSSimWeaponIdleBatch or gs-weapon API 58 missing", true)
-		return
-	var was := AwWeaponRig.idle_batch_lean
-	for lean in [true, false]:
-		AwWeaponRig.idle_batch_lean = lean
-		_batch_parity_run(cat, slot, lean)
-	AwWeaponRig.idle_batch_lean = was
-
-
-## The rig's idle bookkeeping fields, for [method _batch_parity_run].
+## The rig's idle bookkeeping fields, for the parity runs.
 func _rig_fields(r: AwWeaponRig) -> Array:
 	var prev: GSWeaponCommand = r.get(&"_previous_command")
 	var out := [r.get(&"_last_tick"), prev.slot if prev != null else -9, prev.buttons if prev != null else -9]
@@ -90,8 +75,13 @@ func _rig_fields(r: AwWeaponRig) -> Array:
 	return out
 
 
-func _batch_parity_run(cat: GSWeaponCatalogue, slot: int, lean: bool) -> void:
-	var batch: Object = ClassDB.instantiate(&"GSSimWeaponIdleBatch")
+## On a server rig with an idle posture, one GSSimRigIdle.run leaves the rig, the outcome and the weapon's state where
+## simulate_idle_row does, over moving and settled postures (skipped without that gs-sim class).
+func _batch_parity(cat: GSWeaponCatalogue, slot: int) -> void:
+	if not ClassDB.class_exists(&"GSSimRigIdle"):
+		_check("skip: GSSimRigIdle missing", true)
+		return
+	var batch: Object = ClassDB.instantiate(&"GSSimRigIdle")
 	var ctx := GSWeaponContext.new()
 	var still := [false]
 	var rigs: Array[AwWeaponRig] = []
@@ -118,26 +108,22 @@ func _batch_parity_run(cat: GSWeaponCatalogue, slot: int, lean: bool) -> void:
 		still[0] = ctx.speed == 0.0
 		var row := PackedFloat64Array([ctx.speed, 0.0, 1.0 if ctx.crouched else 0.0, 0.0, 0.0, 0.0, 0.0, tick, ctx.hurt_tick])
 		var a := rigs[0].simulate_idle_row(cmd, tick, row, still[0])
-		var entries: Array = []
-		var b := rigs[1].idle_batch(cmd, tick, entries, 0)
+		row.append(1.0 if still[0] else 0.0)
+		var outs: Array = batch.call(&"run", [rigs[1]], [cmd], PackedInt64Array([tick]), PackedByteArray([0]), row, 10, GSWeaponBehaviour.idle_gate != 0)
+		var b: GSWeaponOutcome = outs[0]
 		if b == null:
-			b = rigs[1].simulate_idle_row(cmd, tick, row, still[0])
+			b = rigs[1].simulate_idle_row(cmd, tick, row.slice(0, 9), still[0])
 		else:
 			joined += 1
-			var rows := row.duplicate()
-			rows.append(1.0 if still[0] else 0.0)
-			var declined: PackedInt32Array = batch.call(&"run", entries, rows, 10)
-			if not declined.is_empty():
-				rigs[1].idle_batch_declined()
 		same = same and a.used == b.used and a.kind == b.kind and a.refusal == b.refusal \
 			and rigs[0].arsenal.current().behaviour.state == rigs[1].arsenal.current().behaviour.state \
 			and rigs[0].arsenal.snapshot() == rigs[1].arsenal.snapshot() and _rig_fields(rigs[0]) == _rig_fields(rigs[1])
-	_check("idle_batch (lean %s) plus one native batch run matches simulate_idle_row on a server rig, rig fields too (%d of 80 ticks joined)" % [lean, joined], same and joined > 40)
+	_check("GSSimRigIdle.run matches simulate_idle_row on a server rig, rig fields too (%d of 80 ticks joined)" % joined, same and joined > 40)
 	for r in rigs:
 		r.queue_free()
 
 
-## On a server rig, would_cool then simulate_cooling_row (or cooling_batch plus one native GSSimWeaponIdleBatch run) leaves
+## On a server rig, would_cool then simulate_cooling_row (or one GSSimRigIdle.run) leaves
 ## the outcome, the weapon's state, the arsenal's snapshot and the rig's fields where simulate_tick with the same posture
 ## does, over every carried weapon, a trigger held and let go, aimed now and then (skipped before gs-weapon API 59).
 func _cool_parity(cat: GSWeaponCatalogue) -> void:
@@ -146,10 +132,10 @@ func _cool_parity(cat: GSWeaponCatalogue) -> void:
 		_check("skip: gs-weapon API 59 missing", true)
 		return
 	_cool_parity_run(cat, false)
-	if ClassDB.class_exists(&"GSSimWeaponIdleBatch"):
+	if ClassDB.class_exists(&"GSSimRigIdle"):
 		_cool_parity_run(cat, true)
 	else:
-		_check("skip: GSSimWeaponIdleBatch missing", true)
+		_check("skip: GSSimRigIdle missing", true)
 
 
 func _cool_posture(tick: int) -> GSWeaponContext:
@@ -162,7 +148,7 @@ func _cool_posture(tick: int) -> GSWeaponContext:
 
 
 func _cool_parity_run(cat: GSWeaponCatalogue, batched: bool) -> void:
-	var batch: Object = ClassDB.instantiate(&"GSSimWeaponIdleBatch") if batched else null
+	var batch: Object = ClassDB.instantiate(&"GSSimRigIdle") if batched else null
 	var rigs: Array[AwWeaponRig] = []
 	var same := true
 	for i in 2:
@@ -201,13 +187,9 @@ func _cool_parity_run(cat: GSWeaponCatalogue, batched: bool) -> void:
 				cooled += 1
 				var row := PackedFloat64Array([post.speed, 1.0 if post.airborne else 0.0, 1.0 if post.crouched else 0.0, 0.0, 0.0, 0.0, 0.0, tick, post.hurt_tick])
 				if batched:
-					var entries: Array = []
-					b = rigs[1].cooling_batch(cmd, tick, entries, 0)
-					if b != null:
-						row.append(1.0 if post.speed == 0.0 else 0.0)
-						var declined: PackedInt32Array = batch.call(&"run", entries, row, 10)
-						if not declined.is_empty():
-							rigs[1].idle_batch_declined()
+					row.append(1.0 if post.speed == 0.0 else 0.0)
+					var outs: Array = batch.call(&"run", [rigs[1]], [cmd], PackedInt64Array([tick]), PackedByteArray([1]), row, 10, GSWeaponBehaviour.idle_gate != 0)
+					b = outs[0]
 				if b == null:
 					b = rigs[1].simulate_cooling_row(cmd, tick, row.slice(0, 9))
 			else:
@@ -219,7 +201,7 @@ func _cool_parity_run(cat: GSWeaponCatalogue, batched: bool) -> void:
 				detail = "slot %d tick %d buttons %d" % [slot, tick, cmd.buttons]
 			same = same and ok
 	_check("would_cool then %s matches simulate_tick on a server rig, rig fields too (%d cooled ticks)" \
-		% ["cooling_batch and one native batch run" if batched else "simulate_cooling_row", cooled] + ("; first differs at " + detail if detail != "" else ""), same and cooled > 100)
+		% ["one GSSimRigIdle.run" if batched else "simulate_cooling_row", cooled] + ("; first differs at " + detail if detail != "" else ""), same and cooled > 100)
 	for r in rigs:
 		r.queue_free()
 

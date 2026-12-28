@@ -239,74 +239,12 @@ func _idle_after(command: GSWeaponCommand, tick: int, prof: bool = false) -> voi
 		_lap(PH_COPY)
 
 
-## [method simulate_idle_row] on a server with its native idle call batched (gs-weapon API 57): appends to [param entries] for
-## [code]GSSimWeaponIdleBatch.run[/code] (row [param k], still flag [code][9][/code]) and does the rest of the idle tick. Null
-## if it cannot join (then call simulate_idle_row). Run the batch before reading state; declined: [method idle_batch_declined].
-func idle_batch(command: GSWeaponCommand, tick: int, entries: Array, k: int) -> GSWeaponOutcome:
-	if role != Role.SERVER:
-		return null
-	# Typed calls, not call(&"...") (GS_WEAPON_MIN is past every level these need): one dispatch less per join.
-	var outcome := arsenal.idle_batch_add(entries, k)
-	if outcome == null:
-		return null
-	_batch_cooling = false
-	_last_tick = tick
-	if not idle_batch_lean or _view != null or command.buttons != 0:
-		_idle_before(tick)
-		_idle_after(command, tick)
-		return outcome
-	# _idle_before and _idle_after for a joined server weapon: would_idle held this tick, so no button is down now or in
-	# the previous command and no switch or charge is under way; what they would do comes down to these writes.
-	_was_switching = false
-	_switch_started = -1
-	_ads_move = 1.0
-	_ads_progress = 0.0
-	_aim_ticks = 0
-	_charge_started = -1
-	_trigger_down = false
-	if _previous_command == null or _previous_command.buttons != command.buttons or _previous_command.slot != command.slot:
-		_keep_previous(command)
-	return outcome
-
-
-## Whether [method idle_batch] writes its bookkeeping straight (true) or through [method _idle_before] and
-## [method _idle_after] (false: the fallback, same result). A game cvar may set it.
-static var idle_batch_lean := true
-
-
-## The script step for an entry [method idle_batch] or [method cooling_batch] joined and the batch declined (a decline
-## changed nothing).
-func idle_batch_declined() -> void:
-	if _batch_cooling:
-		arsenal.cooling_batch_declined()
-	else:
-		arsenal.idle_tick()
-
-
-## Whether the entry this rig last joined to a batch was a cooling one ([method cooling_batch]), for [method idle_batch_declined].
-var _batch_cooling := false
-
-
 ## [method simulate_tick] for a command [method would_cool] just answered true for, with the arsenal's
 ## [member GSWeaponArsenal.idle_posture] as [param row] (as [method simulate_idle_row] takes it): one native idle-row call.
 func simulate_cooling_row(command: GSWeaponCommand, tick: int, row: PackedFloat64Array) -> GSWeaponOutcome:
 	_last_tick = tick
 	_cool_before(tick)
 	var outcome := arsenal.cooling_tick_row(tick, row)
-	_cool_after(command, tick)
-	return outcome
-
-
-## [method simulate_cooling_row] joined to a GSSimWeaponIdleBatch like [method idle_batch] (same entries and rows; call
-## [method idle_batch_declined] for a declined entry). Null when it cannot join (a reload finishing, a
-## weapon with no twin): then [method simulate_cooling_row].
-func cooling_batch(command: GSWeaponCommand, tick: int, entries: Array, k: int) -> GSWeaponOutcome:
-	var outcome := arsenal.cooling_batch_add(entries, k, tick)
-	if outcome == null:
-		return null
-	_batch_cooling = true
-	_last_tick = tick
-	_cool_before(tick)
 	_cool_after(command, tick)
 	return outcome
 

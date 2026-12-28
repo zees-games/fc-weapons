@@ -13,9 +13,7 @@ addons/fc_weapons/runtime/aw_weapon_input.gd::describe::untyped_array	1
 addons/fc_weapons/runtime/aw_weapon_input.gd::make::untyped_array	1
 addons/fc_weapons/runtime/aw_weapon_rig.gd::_cool_before::dynamic_call	1
 addons/fc_weapons/runtime/aw_weapon_rig.gd::_update_presentation::dynamic_call	2
-addons/fc_weapons/runtime/aw_weapon_rig.gd::cooling_batch::untyped_array	1
 addons/fc_weapons/runtime/aw_weapon_rig.gd::describe::untyped_array	1
-addons/fc_weapons/runtime/aw_weapon_rig.gd::idle_batch::untyped_array	1
 addons/fc_weapons/runtime/aw_weapon_rig.gd::restore::untyped_array	1
 addons/fc_weapons/runtime/aw_weapon_rig.gd::snapshot::untyped_array	1
 addons/fc_weapons/runtime/aw_weapon_rig_aim.gd::_simulate_aimed::dynamic_call	1

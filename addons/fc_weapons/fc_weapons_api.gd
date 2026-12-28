@@ -81,17 +81,12 @@ extends RefCounted
 # 44: the scope's lens renders the scene only while live: shown, raised past AwScopeGlass.live_from (0.3; 0 brings back the hip lens),
 #     in the tree and under a current camera, one frame at a time; otherwise the baked lens shows. AwScopeGlass.update() takes the aim
 #     fraction, live_at(aim), side_for(pixels): the picture is sized to the lens on screen (128 to 384). Additive.
-# 45: AwWeaponRig.idle_batch(command, tick, entries, k) / idle_batch_declined(): a server joins its idle weapons' native idle
-#     calls into one gs-sim GSSimWeaponIdleBatch.run per tick (needs gs-weapon API 58; null on older ones or when a weapon cannot
-#     join, then simulate_idle_row). Same bits. Additive.
-# 46: AwWeaponRig.idle_batch_lean (static, default true): idle_batch writes the rig's idle bookkeeping straight instead of
-#     through its idle helpers; false is the fallback. Same bits. Additive.
+# 45, 46: gone (idle_batch, idle_batch_lean): gs-sim's GSSimRigIdle.run steps a server's idle and cooling rigs in one call.
 # 47: AwViewModel.SightFit.Cut (aw_sight_cut.gd) cache_limit (cuts kept, least recently used dropped first, 0 keeps every one) and source_of(mesh): a refit cuts
 #     the whole part again instead of the last cut copy. Additive.
-# 48: AwWeaponRig.would_cool(command, tick, sprinting, blocks_fire), simulate_cooling_row(command, tick, row) and
-#     cooling_batch(command, tick, entries, k): a server takes a trigger held inside its cadence from the posture row in one
-#     native call (or joined to the idle batch) instead of a context and the full tick (needs gs-weapon API 59; would_cool is
-#     false on older ones). Same bits. Additive.
+# 48: AwWeaponRig.would_cool(command, tick, sprinting, blocks_fire), simulate_cooling_row(command, tick, row): a server takes a
+#     trigger held inside its cadence from the posture row in one native call instead of a context and the full tick (needs
+#     gs-weapon API 59; would_cool is false on older ones). Same bits. Additive.
 # 49: AwWeaponVisual.bolt_lift / bolt_pivot (row keys `bolt_lift`, `bolt_pivot`), AwViewModel.lifted_stroke(f): a bolt-action's
 #     handle turns up, slides back and home, and turns down. Additive.
 # 50: AwViewModel.hands_kick(), AwWeaponPose.kick_carry() and offset(kicked): a game's own arms ride the recoil with the gun

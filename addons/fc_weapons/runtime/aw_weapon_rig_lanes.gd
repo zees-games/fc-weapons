@@ -12,7 +12,7 @@ func would_idle(command: GSWeaponCommand) -> bool:
 
 ## Whether a server [method simulate_tick] would only cool this tick (gs-weapon API 59): trigger held inside the cadence, nothing
 ## else pressed, no switch, charge or burst, a behaviour its posture row carries. [param sprinting], [param blocks_fire]: the
-## carrier's this tick. Then [method simulate_cooling_row] or [method cooling_batch] equals the full tick with no context built.
+## carrier's this tick. Then [method simulate_cooling_row] (or gs-sim's GSSimRigIdle.run) equals the full tick with no context built.
 func would_cool(command: GSWeaponCommand, tick: int, sprinting: bool, blocks_fire: bool) -> bool:
 	return _ready_for_use and role == Role.SERVER and arsenal != null and (command.buttons & ads_button) == 0 \
 		and arsenal.cooling_row_for(command, _previous_command, tick, sprinting, blocks_fire)

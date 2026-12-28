@@ -49,14 +49,11 @@ addons/fc_weapons/runtime/aw_weapon_rig.gd::_show_fitting::hot_gdscript	10
 addons/fc_weapons/runtime/aw_weapon_rig.gd::_spent::hot_gdscript	3
 addons/fc_weapons/runtime/aw_weapon_rig.gd::_strain_fraction::hot_gdscript	6
 addons/fc_weapons/runtime/aw_weapon_rig.gd::begin_replay::hot_gdscript	2
-addons/fc_weapons/runtime/aw_weapon_rig.gd::cooling_batch::hot_gdscript	8
 addons/fc_weapons/runtime/aw_weapon_rig.gd::drive_view::hot_gdscript	4
 addons/fc_weapons/runtime/aw_weapon_rig.gd::end_replay::hot_gdscript	2
 addons/fc_weapons/runtime/aw_weapon_rig.gd::feel_rules::hot_gdscript	5
 addons/fc_weapons/runtime/aw_weapon_rig.gd::give::hot_gdscript	3
 addons/fc_weapons/runtime/aw_weapon_rig.gd::give_everything::hot_gdscript	5
-addons/fc_weapons/runtime/aw_weapon_rig.gd::idle_batch::hot_gdscript	21
-addons/fc_weapons/runtime/aw_weapon_rig.gd::idle_batch_declined::hot_gdscript	4
 addons/fc_weapons/runtime/aw_weapon_rig.gd::is_ready::hot_gdscript	1
 addons/fc_weapons/runtime/aw_weapon_rig.gd::is_replaying::hot_gdscript	1
 addons/fc_weapons/runtime/aw_weapon_rig.gd::muzzle_transform::hot_gdscript	5
