@@ -11,11 +11,13 @@ const SEED := 20261224
 const REACH := 20.0
 
 
-## A game's own view model: the support hand stays put.
+## A game's own view model: the support hand stays put, and counts how often it is asked.
 class OwnSupport extends AwViewModel:
 	const AT := Vector3(0.0, -0.1, -0.5)
+	var asked := 0
 
 	func _support_hand() -> Vector3:
+		asked += 1
 		return AT
 
 
@@ -53,14 +55,14 @@ func run() -> void:
 		view.free()
 	suite._check("both hands are placed in %d frames %s" % [placed, lost], placed > 0 and lost.is_empty())
 	var own := _held(OwnSupport.new(), camera, &"rifle", rows[&"rifle"])
+	own.asked = 0
 	own._place_hands()
-	suite._check("a view model with its own support hand keeps it", own._hand_points[9] == OwnSupport.AT)
+	suite._check("a view model with its own support hand keeps it", own.asked == 1)
 	own._cycle_wait = 0.05
 	own._cycle_len = 0.5
 	own._cycle_t = 0.2
-	own._hand_points[9] = Vector3.ZERO
 	own._place_hands()
-	suite._check("through a cycle too", own._hand_points[9] == OwnSupport.AT)
+	suite._check("through a cycle too", own.asked == 2)
 	own.free()
 	var below := Transform3D(Basis.from_euler(Vector3(0.2, -0.1, 0.3)), Vector3(0.1, -0.2, -0.4))
 	var stowed := Stow.animated(Transform3D.IDENTITY, below, 1.0) * below

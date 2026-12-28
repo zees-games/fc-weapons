@@ -235,7 +235,6 @@ var _bolt_up := Vector3.INF
 ## anew or reset; false makes the rig's next presentation tick a full one.
 var rig_told := false
 const CYCLE_WAIT := 0.12
-const CYCLE_SPLIT: Array[float] = [0.4, 0.5, 1.0]
 ## The cycle of each style as {cue back, cue forward}: the sounds gs-audio ships.
 ## An empty list to default a lookup to (read only, so no default array is made per frame): a cycle style's cues, an optic's ocular.
 const NO_CUES: Array = []
@@ -245,54 +244,9 @@ const CYCLE_CUES := {&"bolt": [&"bolt_back", &"bolt_fwd"], &"pump": [&"pump_back
 signal cycle_cue(cue: StringName, db: float)
 
 
-## How far back the part is [param f] (0 to 1) through the cycle: drawn back by 40%, held to 50%, closed by the end.
-# native-twin: GSSimWeaponCycle.stroke
-static func cycle_back(f: float) -> float:
-	if f <= 0.0 or f >= 1.0:
-		return 0.0
-	if f < CYCLE_SPLIT[0]:
-		return smoothstep(0.0, CYCLE_SPLIT[0], f)
-	if f < CYCLE_SPLIT[1]:
-		return 1.0
-	return 1.0 - smoothstep(CYCLE_SPLIT[1], CYCLE_SPLIT[2], f)
-
-
-## A pump's stroke: snapped back by 15%, held to 90%, run home by the end. With the bolt's split (back by 40%, held to 50%)
-## quarter-second frames catch the fore-end back at most once and it reads as no pump; held to 90% of 0.68 s it is back
-## about half a second, so two frames in a row show it racked.
-const PUMP_SPLIT: Array[float] = [0.15, 0.85, 1.0]  # back, held long enough for two 3 fps frames (_check_pump_legible)
-# native-twin: GSSimWeaponCycle.stroke
-static func pump_back(f: float) -> float:
-	if f <= 0.0 or f >= 1.0:
-		return 0.0
-	if f < PUMP_SPLIT[0]:
-		return smoothstep(0.0, PUMP_SPLIT[0], f)
-	if f < PUMP_SPLIT[1]:
-		return 1.0
-	return 1.0 - smoothstep(PUMP_SPLIT[1], PUMP_SPLIT[2], f)
-
-
-## A self-loader's slide ([member AwWeaponVisual.cycle_style] `&"slide"`): the recoil throws it back at once (fully back by
-## [constant SLIDE_SPLIT]) and the spring returns it over the rest. No wait, no hand on it.
-const SLIDE_SPLIT := 0.25
-# native-twin: GSSimWeaponCycle.stroke
-static func slide_back(f: float) -> float:
-	if f <= 0.0 or f >= 1.0:
-		return 0.0
-	if f < SLIDE_SPLIT:
-		return sin(f / SLIDE_SPLIT * PI * 0.5)
-	return 1.0 - smoothstep(SLIDE_SPLIT, 1.0, f)
-
-
 ## A bolt with a lift ([member AwWeaponVisual.bolt_lift]): its handle turns up over the first [constant LIFT_SPLIT][0], slides back
-## and home between, and turns down over the last stretch. [code]x[/code] is the lift (0 to 1), [code]y[/code] how far back it is.
+## and home between, and turns down over the last stretch (the stroke of every style is GSSimWeaponCycle's).
 const LIFT_SPLIT: Array[float] = [0.15, 0.85]
-# native-twin: GSSimWeaponCycle.stroke
-static func lifted_stroke(f: float) -> Vector2:
-	if f <= 0.0 or f >= 1.0:
-		return Vector2.ZERO
-	var lift := smoothstep(0.0, LIFT_SPLIT[0], f) * (1.0 - smoothstep(LIFT_SPLIT[1], 1.0, f))
-	return Vector2(lift, cycle_back((f - LIFT_SPLIT[0]) / (LIFT_SPLIT[1] - LIFT_SPLIT[0])))
 
 
 ## A turn-bolt with a handle ([member AwWeaponVisual.bolt_lift] and [member AwWeaponVisual.cycle_at]) is worked by the firing hand,
@@ -302,20 +256,6 @@ func _grip_works_bolt() -> bool:
 	return _art != null and _art.bolt_lift != 0.0 and _art.cycle_style == &"bolt" and _art.cycle_at.length_squared() > 0.000001
 
 
-## Where a hand-worked turn-bolt's stroke is at cycle [param f]: the handle waits for the hand until [constant _BOLT_ON] and is
-## lifted, slid and turned down by [constant _BOLT_DOWN_BY], so the hand rides it until locked (GSSimViewHands releases)
+## A hand-worked turn-bolt's handle waits for the hand and is lifted, slid and turned down by [constant _BOLT_DOWN_BY], so the hand rides it until locked (GSSimViewHands releases)
 ## and is back for the next shot. Its way out and back takes about 0.25 s each; 0.17 s reads at 4 fps as a popped hand.
-const _BOLT_ON := 0.2
 const _BOLT_DOWN_BY := 0.7
-# native-twin: GSSimWeaponCycle.stroke
-func _stroke_f(f: float) -> float:
-	return clampf((f - _BOLT_ON) / (_BOLT_DOWN_BY - _BOLT_ON), 0.0, 1.0) if _grip_works_bolt() and f > 0.0 and f < 1.0 else f
-
-
-## How much of the support hand is on the cycled part [param f] (the cycle's own 0 to 1, below 0 before it starts): it reaches
-## over the wait and the first twentieth, stays through the stroke, lets go over the last fifth.
-static func cycle_reach(f: float, lead: float) -> float:
-	if f >= 1.0:
-		return 0.0
-	var rise := smoothstep(-lead, 0.05, f)
-	return rise * (1.0 - smoothstep(0.8, 1.0, f))

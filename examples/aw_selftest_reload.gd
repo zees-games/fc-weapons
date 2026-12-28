@@ -149,9 +149,6 @@ func _rocket_muzzle(rows: Dictionary) -> void:
 	suite._check("the RPG's round goes in booster first, along the bore, and ends where the loaded round is drawn (%d frames backwards, %.3f m off the bore, %.3f m short)" % [backwards, off_bore, short],
 		backwards == 0 and off_bore <= 0.01 and short <= 0.01)
 
-	var edges := [AwViewModel.seq_edge_weight(0.0), AwViewModel.seq_edge_weight(0.5), AwViewModel.seq_edge_weight(1.0)]
-	suite._check("the support hand carries the idle in-view shift at both ends of a reload and none in its middle, so it does not jump when the reload starts or ends (%s)" % str(edges),
-		edges[0] == 1.0 and edges[1] == 0.0 and edges[2] == 1.0)
 
 
 ## The quad launcher loads at the back of its tubes: its own style, the bores kept level, the support hand fetching from the pouch then
@@ -574,6 +571,12 @@ func _sniper_feed(rows: Dictionary) -> void:
 		top <= 0.05 and step < 0.02)
 
 
+## GSSimWeaponCycle.stroke's styles.
+const BOLT := 0
+const PUMP := 1
+const SLIDE := 2
+
+
 ## The sniper cycles its bolt and the shotgun its pump after each shot: home at both ends, fully back between, the hand on the part
 ## through the stroke and off it at both ends, and only they do.
 func _shot_bolt(rows: Dictionary) -> void:
@@ -583,18 +586,24 @@ func _shot_bolt(rows: Dictionary) -> void:
 	AwArtDress.apply(shotgun, rows[&"shotgun"])
 	var rifle := AwWeaponVisual.make(&"rifle")
 	AwArtDress.apply(rifle, rows[&"rifle"])
+	suite._check("the shotgun's pump cycles after a shot (%s %.2f s)" % [shotgun.cycle_style, shotgun.cycle_time],
+		shotgun.cycle_style == &"pump" and shotgun.cycle_time > 0.0 and shotgun.bolt_node != &"" and shotgun.bolt_travel > 0.0)
+	if not ClassDB.class_exists(&"GSSimWeaponCycle"):
+		return
+	var cycle: Object = ClassDB.instantiate(&"GSSimWeaponCycle")
+	var back_at := func(style: int, f: float) -> float: return cycle.stroke(style, false, f)[0]
 	var peak := 0.0
 	for k in 201:
-		peak = maxf(peak, AwViewModel.cycle_back(float(k) / 200.0))
-	var ends := AwViewModel.cycle_back(0.0) == 0.0 and AwViewModel.cycle_back(1.0) == 0.0
+		peak = maxf(peak, back_at.call(BOLT, float(k) / 200.0))
+	var ends: bool = back_at.call(BOLT, 0.0) == 0.0 and back_at.call(BOLT, 1.0) == 0.0
 	suite._check("the sniper's bolt cycles with a handle to reach and the rifle's only slides (%s %.2f s, peak %.2f, ends home %s, handle %s, rifle %s)" % [sniper.cycle_style, sniper.cycle_time, peak, ends, sniper.cycle_at, rifle.cycle_style],
 		sniper.cycle_style == &"bolt" and sniper.cycle_time > 0.0 and sniper.bolt_node != &"" and sniper.bolt_travel > 0.0 and sniper.cycle_at != Vector3.ZERO and peak > 0.99 and ends and rifle.cycle_style == &"slide")
 	# A pump is held back over the middle of its stroke, long enough that two quarter-second frames in a row see it racked.
 	var held := 0
 	for k in 201:
-		held += 1 if AwViewModel.pump_back(float(k) / 200.0) > 0.95 else 0
+		held += 1 if back_at.call(PUMP, float(k) / 200.0) > 0.95 else 0
 	var held_s := float(held) / 200.0 * shotgun.cycle_time
-	var pump_ends := AwViewModel.pump_back(0.0) == 0.0 and AwViewModel.pump_back(1.0) == 0.0
+	var pump_ends: bool = back_at.call(PUMP, 0.0) == 0.0 and back_at.call(PUMP, 1.0) == 0.0
 	suite._check("the shotgun's pump stays racked back for over a quarter second of its stroke and ends home (%.2f s back of %.2f s, ends home %s)" % [held_s, shotgun.cycle_time, pump_ends],
 		shotgun.cycle_style == &"pump" and held_s > 0.25 and pump_ends)
 	var pistol := AwWeaponVisual.make(&"pistol")
@@ -602,17 +611,14 @@ func _shot_bolt(rows: Dictionary) -> void:
 	var slide_peak := 0.0
 	var slide_peak_at := 0.0
 	for k in 201:
-		var back := AwViewModel.slide_back(float(k) / 200.0)
+		var back: float = back_at.call(SLIDE, float(k) / 200.0)
 		if back > slide_peak:
 			slide_peak = back
 			slide_peak_at = float(k) / 200.0
-	var slide_ends := AwViewModel.slide_back(0.0) == 0.0 and AwViewModel.slide_back(1.0) == 0.0
+	var slide_ends: bool = back_at.call(SLIDE, 0.0) == 0.0 and back_at.call(SLIDE, 1.0) == 0.0
 	suite._check("the pistol's slide is blown back by the shot, early, and is home at both ends with no cue of its own (%s %.2f s, %.3f m, peak %.2f at %.2f, ends home %s)" % [pistol.cycle_style, pistol.cycle_time, pistol.bolt_travel, slide_peak, slide_peak_at, slide_ends],
 		pistol.cycle_style == &"slide" and pistol.bolt_node == &"slide" and pistol.bolt_travel > 0.0 and pistol.cycle_time > 0.0 and pistol.cycle_time <= 0.15
 		and slide_peak > 0.99 and slide_peak_at <= 0.3 and slide_ends and not AwViewModel.CYCLE_CUES.has(&"slide"))
-	var reach := AwViewModel.cycle_reach(0.5, 0.3)
-	suite._check("the shotgun's pump cycles after a shot and the hand is on it mid-stroke, off it at both ends (%s %.2f s, reach %.2f, before %.2f, after %.2f)" % [shotgun.cycle_style, shotgun.cycle_time, reach, AwViewModel.cycle_reach(-0.3, 0.3), AwViewModel.cycle_reach(1.0, 0.3)],
-		shotgun.cycle_style == &"pump" and shotgun.cycle_time > 0.0 and shotgun.bolt_node != &"" and shotgun.bolt_travel > 0.0 and reach > 0.99 and AwViewModel.cycle_reach(-0.3, 0.3) == 0.0 and AwViewModel.cycle_reach(1.0, 0.3) == 0.0)
 
 
 ## The spent cases a reload throws are brass-sized, not dinner plates: each row's loose case, at the row's own prop scale

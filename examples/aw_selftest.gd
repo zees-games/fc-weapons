@@ -5,9 +5,9 @@ extends "aw_selftest_sight.gd"
 
 const HipTall := preload("aw_selftest_hip_tall.gd")
 const NoFallback := preload("aw_selftest_no_fallback.gd")
-const CHECKS := 2201  ## NATIVE_CHECKS: the ones that need a class of gs-sim's.
+const CHECKS := 2197  ## NATIVE_CHECKS: the ones that need a class of gs-sim's.
 const NATIVE_CHECKS: Dictionary[StringName, int] = {&"GSSimGunWall": 1, &"GSSimGunSpring": 1, &"GSSimWeaponPose": 5,
-	&"GSSimReloadSequence": 4, &"GSSimViewHands": 4, &"GSSimWeaponCycle": 16, &"GSSimRigPicture": 6,
+	&"GSSimReloadSequence": 4, &"GSSimViewHands": 4, &"GSSimWeaponCycle": 19, &"GSSimRigPicture": 6,
 	&"GSSimViewLights": 2, &"GSSimBarrelSmoke": 8, &"GSSimShotCrowd": 2, &"GSSimWorldAwake": 5, &"GSSimRigTurn": 1,
 	&"GSSimViewAim": 2}
 const TierChecks := preload("aw_selftest_texture_tiers.gd")

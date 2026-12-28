@@ -325,9 +325,14 @@ func _piece_gaps(gun: Node3D, part: Node3D, loose: Dictionary) -> PackedFloat64A
 	return out
 
 
+## GSSimWeaponCycle.stroke's style of a bolt that lifts.
+const LIFTED := 3
+
+
 ## The sniper's bolt through one cycle: the turn it has when its handle is up but it has not slid yet, the turn at the rearmost
 ## point, how far it slid while the handle was still turning, and whether its basis is square again at the end.
 func _lift_through_cycle() -> Dictionary:
+	var cycle: Object = ClassDB.instantiate(&"GSSimWeaponCycle")
 	var view := AwViewModel.new()
 	view.show_arms = false
 	view.fire_interval = 1.4
@@ -350,7 +355,7 @@ func _lift_through_cycle() -> Dictionary:
 		if f >= AwViewModel._BOLT_DOWN_BY:
 			# The hand lets go from _BOLT_DOWN_BY (GSSimViewHands): the handle must be down and locked by then, not turning on its own.
 			out.turned_at_release = maxf(out.turned_at_release, turn)
-		f = view._stroke_f(f) if f >= 0.0 else f
+		f = cycle.stroke(LIFTED, view._grip_works_bolt(), f)[3] if f >= 0.0 and cycle != null else f
 		var slide := (bolt.transform * rest.affine_inverse() * art.bolt_pivot - art.bolt_pivot).dot(axis)
 		if f > 0.0 and f < AwViewModel.LIFT_SPLIT[0]:
 			out.slide_early = maxf(out.slide_early, absf(slide))

@@ -74,13 +74,6 @@ var _cycle_grip: float = 0.0
 @export var support_screen_margin: float = 0.18
 
 
-## How much of the idle in-view shift of the support hand a reload still carries: all of it at either end, none in the middle.
-# native-twin: GSSimViewHands.place
-static func seq_edge_weight(f: float) -> float:
-	return maxf(1.0 - smoothstep(0.0, SEQ_EDGE, f), smoothstep(1.0 - SEQ_EDGE, 1.0, f))
-
-const SEQ_EDGE := 0.1
-
 ## How recoil moved the hands this frame, world space: a game drawing its own arms (with [member show_arms] off) applies it on
 ## their shoulders ([code]arms.global_transform = hands_kick() * arms.global_transform[/code]) so the arm rides the kick.
 ## Taken in the anchor's place when asked, else arms ticking first carry last frame's camera and drift off the gun.
@@ -101,24 +94,22 @@ var _arms_cycle_grip: bool:
 var _arms_cycle_of: Object = null
 var _arms_cycle_known := false
 
-## Where the support hand is this frame: on the fore-end, or, through a reload of a weapon with a magazine, to the well, down with the old magazine and out of
-## sight, back up with the next one, and back to the fore-end. Keys in the same shape as the gun's, so the two agree.
-# native-twin: GSSimViewHands.place
+## Where the support hand is this frame: on the fore-end or the cycled part (GSSimViewHands), or, through a reload of a weapon with a magazine, to the well, down with
+## the old magazine and out of sight, back up with the next one, and back to the fore-end. Keys in the same shape as the gun's, so the two agree.
+## A subclass may override it.
 func _support_hand() -> Vector3:
 	var f := _reload_fraction
-	if _seq != null and f > 0.0 and f < 1.0:
-		return _seq.left_hand(f)
-	if _cycle_t >= 0.0 and _art != null and _art.cycle_style != &"slide" and not _grip_works_bolt():
-		return _cycle_hand()
-	var rest := _fore_at.lerp(_fore_aimed_at, clampf(_aim_fraction, 0.0, 1.0)) if is_finite(_aim_fraction) else _fore_at
-	if not _has_well or f <= 0.0 or f >= 1.0:
-		return rest
+	var at: Vector3 = Stow.native.support(self) if Stow.native != null else _fore_at
+	var in_seq := _seq != null and f > 0.0 and f < 1.0
+	var cycles := _cycle_t >= 0.0 and _art != null and _art.cycle_style != &"slide" and not _grip_works_bolt()
+	if in_seq or cycles or not _has_well or f <= 0.0 or f >= 1.0:
+		return at
 	if _feeds:
 		return AwFeedKeys.hand(_feed_rows, f)
 	# gs-player-char's magazine change on this pack's timings (_animate_magazine); the hand holds the
 	# magazine GENERIC_GRAB below the well, where the fresh one is drawn from the hand to its seat.
 	_generic_reload.well = _well + Vector3.UP * (_generic_reload.length * 0.55 - GENERIC_GRAB)
-	_generic_reload.sample(f, rest)
+	_generic_reload.sample(f, at)
 	return _generic_reload.hand
 
 
@@ -147,20 +138,6 @@ static func _make_generic_reload() -> GSViewReload:
 	r.away = Vector3(0.0, -0.205, 0.08)
 	r.marks = PackedFloat32Array([0.16, 0.24, 0.36, 0.5, 0.58, 0.78])
 	return r
-
-## The support hand through a bolt's or pump's cycle: from the fore-end to the handle, riding it back and home, and away again. A pump's
-## handle is the fore-end itself ([member AwWeaponVisual.cycle_at] empty), so the hand stays and travels with it.
-# native-twin: GSSimViewHands.place
-func _cycle_hand() -> Vector3:
-	var rest := _fore_at.lerp(_fore_aimed_at, clampf(_aim_fraction, 0.0, 1.0)) if is_finite(_aim_fraction) else _fore_at
-	var handle := rest
-	if _art.cycle_at.length_squared() > 0.000001:
-		handle = _holder.transform * _art.cycle_at
-	var f := (_cycle_t - _cycle_wait) / _cycle_len
-	var w := cycle_reach(f, _cycle_wait / _cycle_len)
-	_cycle_grip = w if _art.cycle_at.length_squared() > 0.000001 else 0.0
-	return rest.lerp(handle + _cycle_shift, w)
-
 
 ## How far out (+x, away from the stock) the firing hand bows on its way between the grip and a turn-bolt's handle, at its
 ## widest halfway, in the hands' space: straight, the knuckles and wrist went through the stock's comb and cheek riser; bowed

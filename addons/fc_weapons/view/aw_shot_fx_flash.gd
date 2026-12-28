@@ -10,7 +10,7 @@ const ALL_LAYERS := 0xFFFFFFFF
 
 ## Each class's flash and case ([AwWeaponSound] class; unlisted = rifle's, no `case` ejects nothing): `size` (1 = 12 cm), `light`, `petals`, `length`, `case`/`dia` (true cartridge metres), `hull` (shotgun red). `fan`/`fan_out` splay petals off the bore
 ## (crossed petals alone are seen end-on at the hip), `fp_across`/`fp_length`/`petal_life`/`petal_hold` keep the star, `fp_up` is the case's upward share, `delay` is when it leaves:
-## the cycle's rearmost point (AwViewModelState.CYCLE_WAIT + cycle_time * CYCLE_SPLIT[0]; lifted bolt: CYCLE_WAIT + cycle_time * (_BOLT_ON + (_BOLT_DOWN_BY - _BOLT_ON) * (LIFT_SPLIT[0] + CYCLE_SPLIT[0] * (LIFT_SPLIT[1] - LIFT_SPLIT[0])))).
+## the cycle's rearmost point (AwViewModelState.CYCLE_WAIT + cycle_time * 0.4; lifted bolt: CYCLE_WAIT + cycle_time * 0.415; gs-sim's GSSimWeaponCycle has the stroke).
 const FLASH := {
 	AwWeaponSound.LIGHT: {"size": 0.7, "light": 0.7, "petals": 2, "length": 0.9, "case": 0.019, "dia": 0.0099},
 	AwWeaponSound.SUPPRESSED: {"size": 0.3, "light": 0.15, "petals": 1, "length": 0.6, "case": 0.019, "dia": 0.0099},
