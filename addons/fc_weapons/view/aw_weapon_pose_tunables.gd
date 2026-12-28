@@ -104,16 +104,14 @@ var bob_roll: float = 1.6:
 		bob_roll = v
 		revision += 1
 
-## Bob cycles per metre travelled. [b]Per metre, not per second:[/b] a bob driven by time keeps bobbing when the
-## player walks into a wall, and slides rather than steps when they slow down.
+## Not read any more: the walk bob (GSSimWeaponPose, so no bob without the native library) keeps the footsteps' own gait,
+## one dip a footfall. Kept for the row's layout.
 var bob_per_metre: float = 0.55:
 	set(v):
 		bob_per_metre = v
 		revision += 1
 
-## The most bob cycles a second, however fast the carrier moves: a cadence, not a speed. Per metre alone, a 9 m/s runner bobbed 10 footfalls a second, a weapon
-## vibrating rather than carried (game-fatal-contact's `headless_feel`). A runner's legs reach about three steps a second and then stride longer, so past this rate
-## the distance a cycle covers grows instead. 1.5 cycles is three footfalls a second.
+## Not read any more, like [member bob_per_metre].
 var bob_max_rate: float = 1.5:
 	set(v):
 		bob_max_rate = v

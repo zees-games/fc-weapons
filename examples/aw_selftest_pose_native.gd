@@ -61,7 +61,8 @@ func _compare() -> Array[float]:
 		var a := rng.randf()
 		var b := rng.randf_range(-1.0, 1.0)
 		var look := Vector2(b * 9.0, rng.randf_range(-4.0, 4.0))
-		var speed := a * 7.0
+		# Standing: the walk bob is Rust only, so the script pose has none to compare.
+		var speed := 0.0
 		var step := rng.randf_range(0.001, 0.12)
 		var floored := event % 7 != 0
 		var shown: Array[Transform3D] = []

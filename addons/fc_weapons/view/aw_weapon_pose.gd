@@ -55,7 +55,6 @@ func advance(
 	_breath_time = fposmod(_breath_time + step, 1000.0)
 	_advance_sway(step, look_delta)
 	_advance_strafe(step, strafe if on_floor else 0.0)
-	_advance_bob(step, speed, on_floor, crouched)
 	_advance_kick(step)
 	_advance_landing(step)
 	if _action < 1.0:
@@ -173,7 +172,7 @@ func set_windup(fraction: float) -> void:
 
 ## Where in the running stride the hand is, 0 to 1 a stride (two steps), for an empty hand to pump against.
 func run_phase() -> float:
-	return fposmod(_bob_distance * tunables.bob_per_metre * 0.5, 1.0)
+	return fposmod(_bob_distance * 0.5, 1.0)
 
 
 ## How much of the running stride shows: the sprint blend times the bob's, none of it at the sight.
@@ -397,11 +396,10 @@ func offset(kicked: bool = true) -> Transform3D:
 	# sideways swing (centimetres, at a half metre's range) slid the whole sight picture off the
 	# crosshair, left and right, in a fight: "when aimed in the gun slides to the left or right".
 	var steady_x := steady * (1.0 - _aim * 0.8)
-	# The trail and the bob's rise have their own aimed shares (mp_vm_ads_strafe, mp_vm_ads_bob):
+	# The trail has its own aimed share (mp_vm_ads_strafe):
 	# held dead still, aiming on the move read as the gun glued to the screen.
 	var gun_aim := lerpf(1.0, clampf(aim_sway_scale, 0.0, 1.0), _aim)
 	var trail_kept := lerpf(1.0, clampf(rules.ads_strafe, 0.0, 1.0), _aim) * gun_aim
-	var bob_kept := lerpf(1.0, clampf(rules.ads_bob, 0.0, 1.0), _aim) * gun_aim
 	# The charge draw pulls the gun back at the hip only: aimed, it slid a scope's housing into the eye until its tube filled the screen.
 	var back := (_kick + _extra_back) * maxf(0.0, rules.kick) * float(kicked)
 	var position := Vector3(
@@ -410,8 +408,6 @@ func offset(kicked: bool = true) -> Transform3D:
 		lerpf(back, back / (1.0 + absf(back) / ADS_KICK_BACK), _aim) + _charge * tunables.charge_pull * (1.0 - _aim)
 	)
 
-	var bob := _bob_offset() * rules.bob
-	position += Vector3(bob.x * steady_x, bob.y * bob_kept, bob.z * bob_kept)
 	position += aim_shift * _aim
 
 	# Roll is steadied too: at the sight a rolling gun is the sight picture tipping, and it was the one motion aim left whole.
@@ -431,12 +427,6 @@ func offset(kicked: bool = true) -> Transform3D:
 	var acted: Vector3 = keyed_rot + tunables.ready_rotation * stance + tunables.sprint_rotation * _carry() + Vector3(drift.y, drift.x, 0.0) * Breath.HIP_DEGREES
 	# A strafe right drags the muzzle left (positive yaw, about the grip).
 	acted.y += _strafe * tunables.strafe_yaw * carried * _strafe_rule(&"tilt", rules.strafe_tilt) * _strafe_rule(&"yaw", rules.strafe_yaw) * strafe_hold
-	acted.z += sin(_bob_distance * tunables.bob_per_metre * PI) * tunables.sprint_bob_roll * _carry() * _bob_amount
-	# The walk's turn: the same figure of eight as the bob's travel, in degrees. Muzzle dips as the weight lands, the gun rolls with the sway.
-	if tunables.bob_amount > 0.0:
-		var stepped := bob / tunables.bob_amount
-		acted.x -= stepped.y * 2.0 * tunables.bob_pitch * bob_kept
-		acted.z += stepped.x / maxf(0.1, tunables.bob_lateral) * tunables.bob_roll * steady_x
 	position += keyed_pos + tunables.ready_offset * stance + tunables.sprint_offset * _carry() + Vector3(drift.x, drift.y, 0.0) * Breath.HIP_REACH
 	if _strain > 0.0:
 		position += strain_shake()
@@ -496,10 +486,6 @@ func scope_offset() -> Vector2:
 		var lag := _sway / full * SCOPE_LOOK_REACH * maxf(0.0, rules.scope_sway) * maxf(0.0, rules.sway)
 		x += lag.x
 		y -= lag.y
-	if tunables.bob_amount > 0.0:
-		var bob := _bob_offset() / tunables.bob_amount
-		x += bob.x * SCOPE_BOB_REACH * 0.5 * shake * maxf(0.0, rules.bob)
-		y += bob.y * SCOPE_BOB_REACH * shake * maxf(0.0, rules.bob)
 	# The climb lifts the lens: the arms are hidden at the scope, so this is the shot being seen.
 	y -= clampf((_kick_rotation.x + _extra_pitch) * SCOPE_KICK_PER_DEGREE, -0.3, 0.3) * shake * maxf(0.0, rules.kick)
 	var shown := Vector2(clampf(x, -0.3, 0.3), clampf(y, -0.3, 0.3))

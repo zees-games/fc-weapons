@@ -42,53 +42,6 @@ func _advance_strafe(step: float, lateral: float) -> void:
 	_strafe = lerpf(_strafe, target, _smoothing(step, tunables.strafe_response * maxf(0.1, _strafe_rule(&"response", rules.strafe_response))))
 
 
-func _advance_bob(step: float, speed: float, on_floor: bool, crouched: bool) -> void:
-	var ground := maxf(0.0, speed) if is_finite(speed) else 0.0
-
-	# Airborne means no footfalls, so the bob fades out rather than continuing in the
-	# air — which is the tell that a bob is driven by a timer rather than by walking.
-	var target := 0.0
-	if on_floor:
-		target = pow(clampf(ground / maxf(0.1, tunables.bob_reference), 0.0, 1.0), maxf(0.05, tunables.bob_walk_curve))
-	if crouched:
-		target *= 0.45
-
-	_bob_amount = lerpf(
-		_bob_amount, target, _smoothing(step, tunables.bob_response)
-	)
-	_run_shown = maxf(clampf(_sprint * _bob_amount, 0.0, 1.0), _run_shown - step * RUN_FALL_PER_SECOND)
-
-	# Advanced by distance travelled rather than by time, so the weapon stops bobbing
-	# the instant the player stops rather than easing out over half a step, and a player
-	# walking into a wall does not bob at all.
-	if on_floor:
-		var cadence := ground
-		if tunables.bob_max_rate > 0.0 and tunables.bob_per_metre > 0.0:
-			cadence = minf(ground, tunables.bob_max_rate * lerpf(1.0, 1.35, _sprint) / tunables.bob_per_metre)
-		_bob_distance += cadence * step
-
-	_bob_distance = fposmod(_bob_distance, 1000.0)
-
-
-func _bob_offset() -> Vector3:
-	if _bob_amount <= 0.0001:
-		return Vector3.ZERO
-
-	var phase := _bob_distance * tunables.bob_per_metre * TAU
-	var scale := tunables.bob_amount * _bob_amount * maxf(0.1, weight) * maxf(0.0, feel)
-	scale *= lerpf(1.0, tunables.sprint_bob, _sprint * (1.0 - _aim))
-
-	# A figure of eight: the lateral term at half the vertical's frequency, two footfalls per sway.
-	# [b]sin squared, not |sin|[/b]: |sin| has a corner at every footfall, so the vertical speed reverses in one frame
-	# (a 5 mm jolt per step at 144 fps).
-	var s := sin(phase)
-	return Vector3(
-		sin(phase * 0.5) * scale * tunables.bob_lateral,
-		s * s * scale - scale * 0.5,
-		0.0
-	)
-
-
 ## The recoil spring, critically damped and solved in closed form, not integrated: explicit Euler adds energy until the
 ## gun flies around, semi-implicit is unstable past w * dt of about 2 (a 10 fps frame) and bleeds a third of each kick
 ## in the first step. The closed form has neither fault at any frame time.

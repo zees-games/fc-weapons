@@ -11,7 +11,7 @@ const POSE_PATH := "res://addons/fc_weapons/view/aw_weapon_pose.gd"
 const HOOKS: PackedStringArray = [
 	"advance", "offset", "kick_carry", "scope_offset", "run_phase", "run_amount", "_carry", "strain_shake",
 	"strain_twist", "_strain_amount", "_at_rest_for_inspect", "cancel_inspect", "_advance_inspect", "_advance_sway",
-	"_strafe_rule", "_advance_strafe", "_advance_bob", "_bob_offset", "_advance_kick", "_cap_pitch", "_critical", "_omega",
+	"_strafe_rule", "_advance_strafe", "_advance_kick", "_cap_pitch", "_critical", "_omega",
 	"_compress", "_advance_landing", "_smoothing", "_advance_windup", "_windup_shown", "_windup_sample", "_sum_keys",
 	"windup_fraction", "breath", "lens_turn", "sample_field",
 ]
@@ -26,6 +26,7 @@ static var native_enabled := true
 var _native: RefCounted = null
 var _native_asked := false
 var _row := PackedFloat64Array()
+var _sent_eye: float = 0.0
 ## What the twin was last given: the tunables and their revision, and the key tables by identity.
 var _sent_tunables: RefCounted = null
 var _sent_revision := -1
@@ -58,6 +59,14 @@ func _make_twin() -> RefCounted:
 		return null
 	_row.resize(ROW)
 	return ClassDB.instantiate(NATIVE_CLASS)
+
+
+# native-twin: GSSimWeaponPose.set_sight_eye
+func eye_at(z: float) -> Vector3:
+	if z != _sent_eye and _native != null and _native.has_method(&"set_sight_eye"):  # perf-lint: allow dynamic_call an older library lacks it
+		_sent_eye = z
+		_native.set_sight_eye(z)  # perf-lint: allow dynamic_call the optional library has no script type
+	return super(z)
 
 
 ## Hands over the tunables and key tables that changed. A table edited in place is not seen: assign it again.

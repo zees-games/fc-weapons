@@ -450,8 +450,7 @@ func is_aim_held() -> bool:
 func _advance_aim(delta: float) -> void:
 	# A reload lowers the aim: the keys turn the gun about the rear sight, centimetres from the eye, and swing it out of view.
 	var reloading := _reload_fraction > 0.0 and _reload_fraction < 1.0
-	# A scoped weapon leaves the scope while its action cycles and looks through it again after.
-	var cycling := _cycle_t >= 0.0 and has_scope()
+	var cycling := _cycle_t >= 0.0 and has_scope() and _art.cycle_style == &"bolt"
 	var target := 1.0 if (_aim_held and can_aim() and not reloading and not cycling) else 0.0
 	var time := _art.aim_time if _art != null else 0.16
 	if ads_rules != null and _art != null:
@@ -495,7 +494,7 @@ func _apply_aim(f: float) -> void:
 	var grow := 1.0 if ocular.is_empty() else _scope_body_growth(float(ocular[1]))
 	_grown = lerpf(1.0, grow, f)
 	# The scope body view: the eye is where the camera is, in this rig's space (GSViewLens pulls the rig along z).
-	var eye := Vector3(0.0, 0.0, -position.z)
+	var eye := _pose.eye_at(-position.z)
 	var sight := _aim_target() if ocular.is_empty() else _scope_body_target(ocular[0], eye, grow)
 	var turn := hip.basis.get_rotation_quaternion().slerp(
 		sight.basis.get_rotation_quaternion(), f
