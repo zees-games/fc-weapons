@@ -46,6 +46,8 @@ RECIPES = {
 		]},
 	# AXMC, from "L115A3" by Mortavex (CC-BY-4.0): the Accuracy International rifle in the same calibre, standing in for the
 	# folding chassis. Muzzle +Y, yawed two degrees in the source. The scope and suppressor are attachments: left out.
+	# The source is also canted 12.4 degrees about the bore: after a rebuild run tools/unroll_glb.py (--deg -12.42
+	# --pivot -0.008 0.041, the four moving/body nodes), or an optic sits beside the rail.
 	'axmc': {'length': 1.23, 'muzzle': '+Y', 'yaw': -1.95, 'grip': (-0.092, -0.75, 0.40), 'parts': {'drop': ['Scope']},
 		'boxes': [
 			('drop', (-0.4, 2.2, 0.4), (0.1, 3.0, 0.66)),

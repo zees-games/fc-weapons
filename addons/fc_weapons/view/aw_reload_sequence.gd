@@ -230,8 +230,8 @@ func _magazine(part: StringName, pistol: bool) -> void:
 	var back := &"lift" if pistol else &"present"
 	_add(&"rise", 0.10, gun, &"show", Vector3(0.0, -0.04, 0.02))
 	_add(&"show", 0.08, back, &"show")
-	_add(&"mag_in", 0.09, back, &"well", Vector3(0.0, -0.035 * side, 0.0))
-	_add(&"seat", 0.05, back, &"well", Vector3(0.0, -0.025 * side, 0.0))
+	_add(&"mag_in", 0.08, back, &"well", Vector3(0.0, -0.09 * side, 0.0))
+	_add(&"seat", 0.06, back, &"well", Vector3(0.0, -0.025 * side, 0.0))
 	charged = style != &"cell" and (empty or charge_always) and not held_open
 	if held_open and empty and _spec.has("release"):
 		# The bolt (slide) stands open on its catch: the hand goes to the release and presses it, and the bolt runs home then.
@@ -266,11 +266,14 @@ func _magazine(part: StringName, pistol: bool) -> void:
 	# behind is only its back edge (a sliver in the hand): `show_turn` holds it turned and unwinds it before the well.
 	var st: Array = _spec.get("show_turn", [0.0, 0.0, 0.0])  # perf-lint: allow untyped_array key rows mix time, position and rotation
 	var show := rock + Vector3(float(st[0]), float(st[1]), float(st[2]))
+	# Lined up clear of the well first, then pushed home along it: eased straight from the hand into the mouth, it slid in sideways
+	# through the receiver wall (footage-1228).
+	var low := well + Vector3(0.0, -0.075 * side, 0.0)
 	props.append({"part": part, "own": true, "segments": [
 		[_mid(&"pouch") + 0.02, _t1(&"rise"), "hand", Vector3.ZERO, 0, show, show],
 		[_t0(&"show"), _t1(&"show"), "hand", Vector3.ZERO, 0, show, rock],
-		[_t0(&"mag_in"), _t1(&"mag_in"), "into", well + Vector3(0.0, -0.012, 0.0), 0, rock, rock * 0.5],
-		[_t0(&"seat"), _t1(&"seat"), "at", well, 0, rock * 0.5, Vector3.ZERO]]})
+		[_t0(&"mag_in"), _t1(&"mag_in"), "into", low, 0, rock, rock * 0.5],
+		[_t0(&"seat"), _t1(&"seat"), "line", low, 0, rock * 0.5, Vector3.ZERO, well]]})
 
 
 func _revolver(eject: int, missing: int) -> void:
