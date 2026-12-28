@@ -105,7 +105,7 @@ func _ready() -> void:
 				var lens := opaque_lens(view)
 				if lens != "":
 					opaque.append("%s: %s" % [tag, lens])
-				var angle := reticle_angle(view)
+				var angle := reticle_angle(view, id == &"prism_4x")
 				if angle < 0.0 or angle > RETICLE_OFF:
 					off.append("%s: %s" % [tag, "no reticle shown" if angle < 0.0 else "%.2f deg" % angle])
 			view.free()
@@ -557,8 +557,9 @@ static func bent_pane(view: AwViewModel) -> String:
 	return ""
 
 
-## The angle off the view axis of the fitted optic's reticle (the middle of its bounds), or -1 with none shown.
-static func reticle_angle(view: AwViewModel) -> float:
+## The angle off the view axis of the fitted optic's aim point, or -1 with none shown: the middle of the reticle's bounds, or their
+## top edge for a [param chevron], which is aimed with its apex (the middle lies half its height below the mark).
+static func reticle_angle(view: AwViewModel, chevron := false) -> float:
 	var box := AABB()
 	var seen := false
 	for part: Node3D in view._dressed.get("parts", []):
@@ -578,4 +579,6 @@ static func reticle_angle(view: AwViewModel) -> float:
 	if not seen:
 		return -1.0
 	var c := box.get_center()
+	if chevron:
+		c.y = box.end.y
 	return rad_to_deg(Vector2(c.x, c.y).length() / maxf(-c.z, 0.0001)) if c.z < 0.0 else 180.0
