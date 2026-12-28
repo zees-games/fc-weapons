@@ -921,6 +921,13 @@ if 'opaque' in R:
 if 'paint' in R:
 	paint(*R['paint'])
 
+# An emissive map never draws above its own texture's light (a source's 1.5 glows the whole gun).
+for m in bpy.data.materials:
+	if m.use_nodes:
+		for n in m.node_tree.nodes:
+			if n.type == 'BSDF_PRINCIPLED':
+				n.inputs['Emission Strength'].default_value = min(n.inputs['Emission Strength'].default_value, 1.0)
+
 groups = {}
 for o in meshes:
 	part = next((node for node, prefixes in R.get('parts', {}).items() if o.name.startswith(tuple(prefixes))), None)
