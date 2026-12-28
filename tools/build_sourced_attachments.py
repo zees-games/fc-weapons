@@ -98,6 +98,37 @@ def cut(obs, test):
         bpy.data.objects.remove(o)
 
 
+def clear_bore(obs, x, z, radius):
+    """Removes every face that reaches into the tube of [radius] along the sight line, not only those centred in it:
+    big cap and lens triangles are split first, so the hole stays close to round."""
+    def reaches(f):
+        ps = [(v.co.x - x, v.co.z - z) for v in f.verts]
+        turns = []
+        for i, (ax, az) in enumerate(ps):
+            bx, bz = ps[(i + 1) % len(ps)]
+            dx, dz = bx - ax, bz - az
+            t = max(0.0, min(1.0, -(ax * dx + az * dz) / max(dx * dx + dz * dz, 1e-18)))
+            if (ax + dx * t) ** 2 + (az + dz * t) ** 2 < radius * radius:
+                return True
+            turns.append(dx * -az - dz * -ax)
+        return all(t > 1e-12 for t in turns) or all(t < -1e-12 for t in turns)
+    for o in obs:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        for _ in range(4):
+            long = {e for f in bm.faces if reaches(f) for e in f.edges if e.calc_length() > radius * 0.3}
+            if not long:
+                break
+            bmesh.ops.subdivide_edges(bm, edges=list(long), cuts=1, use_grid_fill=True)
+            bmesh.ops.triangulate(bm, faces=bm.faces[:])
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if reaches(f)], context='FACES')
+        bm.to_mesh(o.data)
+        bm.free()
+    for o in [o for o in obs if not o.data.polygons]:
+        obs.remove(o)
+        bpy.data.objects.remove(o)
+
+
 def material(name, rgb, metallic, rough, alpha=1.0, emit=None):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -211,6 +242,7 @@ def canted_dot(src):
     lo, hi = bounds(obs)
     z = lo.z + (hi.z - lo.z) * 0.72
     y = hi.y - 0.014
+    clear_bore(obs, 0.0, z, 0.0066)  # the source's own lens, painted gunmetal, shut the window
     glass = discs('canted_dot_glass', glass_mat(), [(0, y - 0.002, z, 0.0075), (0, y, z, 0.0075)])
     dot = discs('reticle', material('reticle_glass', (1.0, 0.1, 0.06), 0.0, 0.4, emit=(1.0, 0.1, 0.06)), [(0, y - 0.003, z, 0.0007)])
     return obs + [glass, dot, bar('canted_arm', (0.0, 0.001), (-0.0134, -0.0177), 0.005, 0.022), bar('canted_clamp', (-0.0094, -0.0177), (-0.0174, -0.0177), 0.008, 0.028)]
@@ -233,6 +265,14 @@ def holo_mag(src):
     move(holo, (0, 0.036, 0))
     hlo, hhi = bounds(holo)
     glass = discs('holo_mag_glass', glass_mat(), [(0, lo.y + 0.004, 0.0365, 0.0115), (0, hhi.y - 0.012, 0.0365, 0.0115)])
+    # The sight's pane is looked through too: one mesh with the magnifier's lenses, so it is glass and not a part in the way.
+    pane = next(o for o in holo if o.name == 'holo_window')
+    holo.remove(pane)
+    bpy.ops.object.select_all(action='DESELECT')
+    pane.select_set(True)
+    glass.select_set(True)
+    bpy.context.view_layer.objects.active = glass
+    bpy.ops.object.join()
     return obs + holo + [glass]
 
 
@@ -241,8 +281,10 @@ def prism_4x(src):
     yaw(obs, -90)
     origin(obs)
     z, r = end_section(obs)
-    bore(obs, z, r * 0.62)
+    clear_bore(obs, 0.0, z, r * 0.62)
     glass = sight_glass(obs, 'prism_4x', z, r * 0.64)
+    # The lenses reach the wall at the ends, wider than the tube's narrowest ring: clear what shows through them.
+    clear_bore(obs, 0.0, z, max(abs(v.co.x) for v in glass.data.vertices) * 0.84)
     lo, hi = bounds(obs)
     return obs + [glass, chevron(hi.y - 0.012, z, 0.005)]
 
@@ -496,7 +538,7 @@ def plate(outline, wide, mat, bevel=0.002):
     return m
 
 
-def bar(a, b, r, mat):
+def rod(a, b, r, mat):
     """A round rod from a to b, both (z, y)."""
     dz, dy = b[0] - a[0], b[1] - a[1]
     return named(kit.chamfered_tube(r, r, math.hypot(dz, dy), mat, c=0.0008, segs=40), (0, (a[1] + b[1]) / 2, (a[0] + b[0]) / 2), [('x', -math.degrees(math.atan2(dy, dz)))], 'bar%.3f%.3f' % a)
@@ -526,8 +568,8 @@ def stock_none(_src):
 
 def stock_skeleton(_src):
     ms = stock_mount(0.014) + [
-        bar((0.010, 0.010), (0.192, 0.010), 0.0085, 'metal'), bar((0.010, -0.012), (0.190, -0.083), 0.0062, 'metal'),
-        bar((0.118, 0.008), (0.118, -0.053), 0.0048, 'metal'),
+        rod((0.010, 0.010), (0.192, 0.010), 0.0085, 'metal'), rod((0.010, -0.012), (0.190, -0.083), 0.0062, 'metal'),
+        rod((0.118, 0.008), (0.118, -0.053), 0.0048, 'metal'),
         named(kit.chamfered_tube(0.0125, 0.0125, 0.085, 'polymer', c=0.002, segs=64), (0, 0.010, 0.098), name='cheek_sleeve'),
         named(plate([(0.184, 0.026), (0.197, 0.026), (0.197, -0.098), (0.187, -0.098), (0.180, -0.078), (0.180, -0.004)], 0.026, 'metal'), (0, 0, 0), name='butt')]
     return own('stock_skeleton', ms + butt_pad(0.196, -0.036, 0.126, 0.030))
@@ -543,7 +585,7 @@ def stock_precision(_src):
     for z in (0.062, 0.140):
         ms.append(named(kit.chamfered_tube(0.0042, 0.0042, 0.014, 'nickel', c=0.0006, segs=32), (0, 0.017, z), [('x', 90)], 'post%.2f' % z))
     for y in (0.006, -0.066):
-        ms.append(bar((0.170, y), (0.190, y), 0.0052, 'nickel'))
+        ms.append(rod((0.170, y), (0.190, y), 0.0052, 'nickel'))
     ms += [named(kit.screw((0.0143, 0.003, 0.064), (1, 0, 0), 0.0024), (0, 0, 0), name='screw3'), named(kit.screw((0.0143, 0.003, 0.104), (1, 0, 0), 0.0024), (0, 0, 0), name='screw4')]
     return own('stock_precision', ms + butt_pad(0.197, -0.035, 0.132, 0.032))
 
