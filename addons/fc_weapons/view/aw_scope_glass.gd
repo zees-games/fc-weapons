@@ -5,6 +5,7 @@ extends RefCounted
 ## otherwise the baked lens shows. Not built headless. Preloaded by path (no `class_name`).
 
 ## The largest lens picture (pixels a side); a smaller lens on screen gets a smaller one, in steps of [constant RESOLUTION_STEP].
+const Optics := preload("res://addons/fc_weapons/view/aw_optic_materials.gd")
 const RESOLUTION := 384
 const MIN_RESOLUTION := 128
 const RESOLUTION_STEP := 64
@@ -27,6 +28,7 @@ uniform vec4 reticle_colour : source_color = vec4(0.02, 0.02, 0.02, 0.95);
 uniform vec4 reticle_halo : source_color = vec4(0.92, 0.94, 0.96, 0.55);
 uniform float vignette = 0.5;
 uniform float radius = 0.02;
+""" + Optics.RAIN_CODE + """
 varying vec2 uv_at;
 // How far the eye sits off the tube's axis, in lens radii (the disc's right and up).
 varying vec2 eye_off;
@@ -45,7 +47,9 @@ void fragment() {
 	// How small the lens is on screen: near 1 for the hip lens (a few dozen pixels), 0 once the scope fills the view. A small lens is a window, not a decal:
 	// the tint, vignette, glint and heavy lip fade out so the world shows through undimmed, and only a faint thin cross stays.
 	float small = 1.0 - smoothstep(0.012, 0.04, fwidth(r));
-	vec3 col = texture(picture, uv_at).rgb * mix(tint.rgb, vec3(1.0), small);
+	// Rain on the lens bends the picture inside each drop.
+	vec3 drop = aw_rain > 0.0 ? rain_drop(p, 4.0, TIME) : vec3(0.0);
+	vec3 col = texture(picture, uv_at - drop.xy * drop.z * 0.035).rgb * mix(tint.rgb, vec3(0.9, 0.96, 1.0), small);
 	col *= 1.0 - vignette * (1.0 - small) * smoothstep(0.55, 1.0, r);
 	float hw = max(0.004, px * 0.5);
 	float line = max(1.0 - smoothstep(hw, hw + px, abs(p.x)), 1.0 - smoothstep(hw, hw + px, abs(p.y)));
@@ -74,6 +78,16 @@ void fragment() {
 	float ghost = smoothstep(0.45, 0.0, length(q - vec2(0.35, -0.42) + slide * 0.3));
 	float streak = smoothstep(0.2, 0.0, abs(q.x * 0.55 + q.y * 0.83 - 0.58 + slide.y * 0.3)) * (1.0 - smoothstep(0.7, 0.95, r));
 	col += coat * (0.16 * r * r * r + 0.14 * ghost + 0.1 * streak) * (1.0 - small);
+	// What makes it read as glass at every size, the hip's few dozen pixels included: a coated rim, two sky bands that slide
+	// with the eye and a hard glint.
+	float ring = smoothstep(0.4, 0.9, r);
+	col = mix(col, col * vec3(0.6, 0.82, 0.92) + coat * 0.4, ring * mix(0.3, 0.6, small));
+	float along_band = q.x * 0.6 + q.y * 0.8 + slide.y * 0.35 + slide.x * 0.2;
+	float bands = smoothstep(0.17, 0.02, abs(along_band - 0.48)) + 0.5 * smoothstep(0.06, 0.0, abs(along_band - 0.16));
+	float spot = smoothstep(0.22, 0.0, length(q - vec2(-0.4, 0.44) + slide * 0.25));
+	col += vec3(0.75, 0.9, 1.0) * (bands * mix(0.11, 0.24, small) + spot * mix(0.12, 0.5, small)) * (1.0 - smoothstep(0.75, 0.95, r));
+	float drop_glint = smoothstep(0.55, 0.0, length(drop.xy - vec2(-0.3, 0.35))) * drop.z;
+	col = col * (1.0 - smoothstep(0.45, 0.95, length(drop.xy)) * drop.z * 0.35) + vec3(0.85, 0.92, 1.0) * drop_glint * 0.55;
 	col = mix(col, vec3(0.03, 0.04, 0.05), smoothstep(mix(0.86, 0.94, small), 0.98, r));
 	ALBEDO = col;
 }
@@ -102,6 +116,7 @@ static var _env_lens: Environment = null
 ## The glass for [param style] (a weapon's scope style: its `ocular` [x, y, z, radius]) in the model's space, or null headless / without an ocular.
 ## [param view_layer] is the render layer the gun is on (1 to 20, 0 for none): the lens camera leaves it out.
 static func build(style: Dictionary, view_layer: int) -> Node3D:
+	Optics.ensure_rain()
 	var ocular: Variant = style.get("ocular", null)
 	if DisplayServer.get_name() == "headless" or not (ocular is Array) or (ocular as Array).size() < 4 or float(ocular[3]) <= 0.0:
 		return null

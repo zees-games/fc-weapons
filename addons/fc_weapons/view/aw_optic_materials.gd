@@ -7,6 +7,29 @@ extends RefCounted
 
 const TextureTiers := preload("res://addons/fc_weapons/art/aw_texture_tiers.gd")
 
+## Rain drops on a lens, shared with the scope's picture disc: the global `aw_rain` (0 dry to 1 downpour, [method set_rain])
+## sets how many cells hold a drop. xy is the offset from the drop's middle in drop radii, z how much of it is there.
+const RAIN_CODE := """
+global uniform float aw_rain;
+
+float drop_hash(vec2 p) {
+	return fract(sin(dot(p, vec2(269.5, 183.3))) * 43758.5453);
+}
+
+vec3 rain_drop(vec2 p, float cells, float time) {
+	vec2 g = p * cells;
+	vec2 cell = floor(g);
+	float h = drop_hash(cell);
+	float life = fract(time * (0.06 + 0.09 * h) + h * 7.0);
+	if (drop_hash(cell + floor(time * (0.06 + 0.09 * h) + h * 7.0) * 1.7 + 3.7) > aw_rain * 0.75) {
+		return vec3(0.0);
+	}
+	vec2 middle = vec2(0.3) + 0.4 * vec2(drop_hash(cell + 1.3), drop_hash(cell + 2.9));
+	vec2 d = (fract(g) - middle) / (0.1 + 0.18 * drop_hash(cell + 5.1));
+	return vec3(d, (1.0 - smoothstep(0.75, 1.0, length(d))) * (1.0 - smoothstep(0.65, 1.0, life)));
+}
+"""
+
 ## Reticle shapes [method window] draws.
 enum Reticle { NONE, DOT, HOLO, CHEVRON, CIRCLE_DOT }
 
@@ -113,12 +136,24 @@ void fragment() {
 	coating = mix(vec3(0.35, 0.55, 0.75), coating, 0.5);
 	vec3 world_ray = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, bent), 0.0)).xyz;
 	float sky = smoothstep(-0.25, 0.6, normalize(world_ray).y);
-	float sheen = 0.022 + 0.45 * fresnel + 0.06 * sky * (0.35 + 0.65 * smoothstep(-0.1, 1.0, at.y)) + 0.07 * edge;
-	// A soft band, the image of a bright window of sky, that slides as the lens turns.
-	float band = smoothstep(0.24, 0.0, abs(at.x * 0.55 + at.y * 0.83 - 0.52 + world_ray.y * 0.35));
-	sheen += band * 0.07 * (1.0 - smoothstep(0.75, 1.0, length(at)));
-	vec3 mirrored = coating * sheen + vec3(0.6) * dirt * 0.18;
-	float alpha = clamp(density + edge * 0.5 + fresnel * 0.3 + dirt * 0.1, 0.0, 1.0);
+	float sheen = 0.05 + 0.6 * fresnel + 0.1 * sky * (0.35 + 0.65 * smoothstep(-0.1, 1.0, at.y)) + 0.13 * edge;
+	// Two bright bands, the image of a window of sky, that slide as the lens turns, and the coating's ring near the rim.
+	float slide = world_ray.y * 0.35 + world_ray.x * 0.2;
+	float inside_pane = (1.0 - smoothstep(0.82, 1.0, length(at))) * step(0.0001, half_size.x);
+	float along_band = at.x * 0.55 + at.y * 0.83 + slide;
+	float band = smoothstep(0.2, 0.02, abs(along_band - 0.55)) + 0.45 * smoothstep(0.07, 0.0, abs(along_band - 0.22));
+	float ring = smoothstep(0.66, 0.9, length(at)) * inside_pane;
+	sheen += 0.12 * ring;
+	vec3 mirrored = coating * sheen + vec3(0.75, 0.88, 1.0) * band * 0.16 * inside_pane + vec3(0.6) * dirt * 0.18;
+	float alpha = clamp(density + 0.03 + edge * 0.5 + fresnel * 0.3 + dirt * 0.1 + band * 0.05 * inside_pane, 0.0, 1.0);
+	// Rain drops standing on the glass: a dark lower rim and a bright upper glint each.
+	if (aw_rain > 0.0 && quality > 0 && half_size.x > 0.0) {
+		vec3 drop = rain_drop(at, 4.5, TIME);
+		float glint = smoothstep(0.55, 0.0, length(drop.xy - vec2(-0.3, 0.35))) * drop.z;
+		float lip = smoothstep(0.45, 0.95, length(drop.xy)) * drop.z;
+		mirrored += vec3(0.85, 0.92, 1.0) * (glint * 0.55 + lip * 0.08 * step(drop.y, 0.0));
+		alpha = clamp(alpha + lip * 0.3, 0.0, 1.0);
+	}
 
 	float lit = 0.0;
 	float halo = 0.0;
@@ -195,9 +230,27 @@ static var _restyled: Dictionary[Material, Material] = {}
 static func _load_shader(extra: String) -> Shader:
 	if not _shaders.has(extra):
 		var shader := Shader.new()
-		shader.code = _HEAD + extra + _BODY
+		ensure_rain()
+		shader.code = _HEAD + extra + RAIN_CODE + _BODY
 		_shaders[extra] = shader
 	return _shaders[extra]
+
+
+static var _rain_ready := false
+
+
+## Makes the `aw_rain` global before the first glass shader compiles.
+static func ensure_rain() -> void:
+	if not _rain_ready:
+		_rain_ready = true
+		RenderingServer.global_shader_parameter_add(&"aw_rain", RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 0.0)
+
+
+## How hard it rains on every lens, 0 dry to 1: a game sets it when its weather changes.
+# hot-script: hook set on a weather change, one global write
+static func set_rain(level: float) -> void:
+	ensure_rain()
+	RenderingServer.global_shader_parameter_set(&"aw_rain", clampf(level, 0.0, 1.0))
 
 
 ## The glass of a pane filling [param box] (its mesh's own space; an empty box draws no edge, dirt or reticle). [param shape] is
