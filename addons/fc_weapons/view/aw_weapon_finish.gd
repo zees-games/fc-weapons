@@ -5,6 +5,8 @@ extends RefCounted
 ## and roughness by material name, leaving unknown ones as imported. No texture file: factors plus [method grain]'s runtime
 ## noise survive pack delivery. Every amount is an exported `finish_*` field on [AwViewModel], passed as arguments.
 
+const TextureTiers := preload("res://addons/fc_weapons/art/aw_texture_tiers.gd")
+
 const METAL := &"metal"
 const POLYMER := &"polymer"
 const WOOD := &"wood"
@@ -88,8 +90,10 @@ static func apply(
 			material.metallic_specular = minf(material.metallic_specular, 0.25)
 			# Its own roughness map, stretched into [MAPPED_ROUGH_LOW, MAPPED_ROUGH_HIGH]: dropped for one constant, every
 			# judged gun drew as one even matte slab (FC judge rm14, "flat-shaded prototype"); kept raw it drew mirror chrome.
-			var remapped := _remapped_roughness(material.roughness_texture, material.roughness_texture_channel)
-			material.roughness_texture = remapped
+			var rough := material.roughness_texture
+			var channel := material.roughness_texture_channel
+			var remapped := _remapped_roughness(rough, channel)
+			material.roughness_texture = TextureTiers.derived(remapped, rough, _remapped_roughness.bind(channel))
 			material.roughness = 1.0 if remapped != null else MAPPED_ROUGH
 			return true
 
@@ -307,16 +311,18 @@ static var _remapped: Dictionary[String, Texture2D] = {}
 
 ## [param source]'s [param channel] read back, its 10th to 90th percentile stretched into [constant MAPPED_ROUGH_LOW] to
 ## [constant MAPPED_ROUGH_HIGH], as a copy made once per texture, the same channel holding it; null without one or when it cannot be read.
+# hot-script: hook texture tier change, once per copy on model load or a settings change
 static func _remapped_roughness(source: Texture2D, channel: int) -> Texture2D:
 	if source == null:
 		return null
-	var key := "%d|%d" % [source.get_instance_id(), channel]  # perf-lint: allow string_build once per surface, on equip
+	var side := TextureTiers.copy_side(MAPPED_ROUGH_SIZE)
+	var key := "%d|%d|%d" % [source.get_instance_id(), channel, side]  # perf-lint: allow string_build once per surface and tier
 	if not _remapped.has(key):
-		_remapped[key] = _remapped_copy(source, channel)
+		_remapped[key] = _remapped_copy(source, channel, side)
 	return _remapped[key]
 
 
-static func _remapped_copy(source: Texture2D, channel: int) -> Texture2D:
+static func _remapped_copy(source: Texture2D, channel: int, side: int) -> Texture2D:
 	var read := source.get_image()
 	if read == null or read.is_empty():
 		return null
@@ -325,7 +331,7 @@ static func _remapped_copy(source: Texture2D, channel: int) -> Texture2D:
 		return null
 	image.clear_mipmaps()
 	image.convert(Image.FORMAT_RGBA8)
-	var fit := minf(1.0, float(MAPPED_ROUGH_SIZE) / maxi(image.get_width(), image.get_height()))
+	var fit := minf(1.0, float(side) / maxi(image.get_width(), image.get_height()))
 	image.resize(maxi(1, roundi(image.get_width() * fit)), maxi(1, roundi(image.get_height() * fit)))
 	var sample := image.duplicate() as Image  # perf-lint: allow alloc once per texture
 	sample.resize(MAPPED_SAMPLE_SIZE, MAPPED_SAMPLE_SIZE)
@@ -397,7 +403,7 @@ static var _painted: Dictionary[String, Texture2D] = {}
 ## The side [method mean_paint] reads a texture at.
 const PAINT_MEAN_SIZE := 16
 
-## The largest side a painted copy keeps: it is an uncompressed texture, so a 2K source is drawn from a 1K copy.
+## The largest side a painted copy keeps at Medium (see AwTextureTiers.copy_side): it is an uncompressed texture.
 const PAINT_SIZE_MAX := 1024
 
 ## Paints [param regions] (`[Rect2 in texture coordinates, Color]` pairs, the colour's alpha how much) over
@@ -407,15 +413,22 @@ static func paint_regions(material: BaseMaterial3D, regions: Array) -> void:  # 
 	var source := material.albedo_texture
 	if regions.is_empty() or source == null:
 		return
-	var key := "%d|%s" % [source.get_instance_id(), regions]  # perf-lint: allow string_build once per surface, on equip
+	var painted := _painted_of(source, regions)
+	if painted != null:
+		material.albedo_texture = TextureTiers.derived(painted, source, _painted_of.bind(regions))  # perf-lint: allow dynamic_call once per surface on equip; gs-fx calls it on a tier change
+
+
+# hot-script: hook texture tier change, once per copy on model load or a settings change
+static func _painted_of(source: Texture2D, regions: Array) -> Texture2D:  # perf-lint: allow untyped_array the row's plain data
+	var side := TextureTiers.copy_side(PAINT_SIZE_MAX)
+	var key := "%d|%s|%d" % [source.get_instance_id(), regions, side]  # perf-lint: allow string_build once per surface and tier
 	if not _painted.has(key):
-		_painted[key] = _painted_copy(source, regions)
-	if _painted[key] != null:
-		material.albedo_texture = _painted[key]
+		_painted[key] = _painted_copy(source, regions, side)
+	return _painted[key]
 
 
 ## [param source] with [param regions] blended over it, or null when it cannot be read back.
-static func _painted_copy(source: Texture2D, regions: Array) -> Texture2D:  # perf-lint: allow untyped_array the row's plain data
+static func _painted_copy(source: Texture2D, regions: Array, limit: int) -> Texture2D:  # perf-lint: allow untyped_array the row's plain data
 	var read := source.get_image()
 	if read == null or read.is_empty():
 		return null
@@ -425,8 +438,8 @@ static func _painted_copy(source: Texture2D, regions: Array) -> Texture2D:  # pe
 	image.clear_mipmaps()
 	image.convert(Image.FORMAT_RGBA8)
 	var side := maxi(image.get_width(), image.get_height())
-	if side > PAINT_SIZE_MAX:
-		image.resize(image.get_width() * PAINT_SIZE_MAX / side, image.get_height() * PAINT_SIZE_MAX / side, Image.INTERPOLATE_BILINEAR)
+	if side > limit:
+		image.resize(image.get_width() * limit / side, image.get_height() * limit / side, Image.INTERPOLATE_BILINEAR)
 	var size := Vector2(image.get_width(), image.get_height())
 	for region: Variant in regions:
 		var pair := region as Array
