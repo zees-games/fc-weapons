@@ -139,8 +139,8 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 	if size <= 0.0:
 		return
 
-	# Only the first-person flash ignores depth (it must draw over its own barrel); a world flash behind a wall stays hidden.
-	var node := _mesh(_quad_mesh(), _flash_mat(first_person))
+	# Only a flash at the hip ignores depth (it must draw over its own barrel). Aimed, or in the world, it is depth-tested.
+	var node := _mesh(_quad_mesh(), _flash_mat(_through_gun(first_person)))
 	var forward := -muzzle.basis.z.normalized()
 	node.global_position = muzzle.origin
 	node.rotate_object_local(Vector3.FORWARD, randf() * TAU)
@@ -164,7 +164,7 @@ func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeapo
 	if ClassDB.class_has_method(&"GSSimShotCrowd", &"petals"):
 		for placed: Transform3D in ClassDB.class_call_static(&"GSSimShotCrowd", &"petals", muzzle, int(profile["petals"]), size,
 				float(profile["length"]), weapon_class == AwWeaponSound.SNIPER, first_person, first_person_flash_scale):
-			var petal := _mesh(_quad_mesh(), _petal_mat(first_person))
+			var petal := _mesh(_quad_mesh(), _petal_mat(_through_gun(first_person)))
 			petal.global_transform = placed
 			petals.append(petal)
 	if first_person:
@@ -427,6 +427,13 @@ func _trim_pack_flashes() -> void:
 		_pack_flashes.erase(key)
 
 
+## Whether a flash is drawn over the gun firing it: first person at the hip only. Over the sights the muzzle is behind the gun's own body, and a
+## flash drawn through it sat in the middle of the receiver; depth-tested, only what clears the gun is seen.
+# hot-script: hook a flag read once a shot when its flash is drawn
+func _through_gun(first_person: bool) -> bool:
+	return first_person and first_person_flash_scale >= 1.0
+
+
 ## One pooled flash per size and view, moved to the muzzle for each shot. False only when gs-fx is not linked; size none, quality off and a headless server draw nothing and count as handled.
 func _pack_flash(muzzle: Transform3D, size: float, weapon_class: StringName, id: StringName, first_person: bool) -> bool:
 	if not ResourceLoader.exists(GSWeaponMuzzle.SCRIPT_PATH):
@@ -444,7 +451,8 @@ func _pack_flash(muzzle: Transform3D, size: float, weapon_class: StringName, id:
 			_pack_flash_light(muzzle, size, weapon_class, shared)
 			_pack_drew = true
 		return true
-	var key := "%s/%s/%s" % [category, GSWeaponMuzzle.flash_name(def), first_person]
+	var through := _through_gun(first_person)
+	var key := "%s/%s/%s/%s" % [category, GSWeaponMuzzle.flash_name(def), first_person, through]
 	var fresh := false
 	if not _pack_flashes.has(key) or (_pack_flashes[key] != null and not is_instance_valid(_pack_flashes[key])):
 		_trim_pack_flashes()
@@ -467,7 +475,7 @@ func _pack_flash(muzzle: Transform3D, size: float, weapon_class: StringName, id:
 	if first_person:
 		# After fire: a flash built without a spare makes its pool of parts inside its first fire.
 		_on_view_layer(flash)
-	if fresh and first_person:
+	if fresh and through:
 		# After fire: a flash attached without a spare builds its pool inside its first fire.
 		_unfade(flash)
 	_pack_flash_light(muzzle, size, weapon_class, flash)

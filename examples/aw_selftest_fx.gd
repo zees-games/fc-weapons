@@ -388,6 +388,10 @@ func _shot_fx_sky(holder: Node3D) -> void:
 	_check("a first-person flash draws over its barrel, another player's flash and petals are hidden by a wall",
 		AwShotFx._flash_mat(true).no_depth_test and AwShotFx._petal_mat(true).no_depth_test
 		and not AwShotFx._flash_mat(false).no_depth_test and not AwShotFx._petal_mat(false).no_depth_test)
+	var hip := fx._through_gun(true)
+	fx.first_person_flash_scale = 0.3
+	_check("aimed, the gun's own body hides the flash behind it", hip and not fx._through_gun(true))
+	fx.first_person_flash_scale = 1.0
 
 
 ## Each gun's round has its own tracer and impact, its impact sounds like what it hit, and handling carries less far than a report.
