@@ -65,7 +65,7 @@ func _run(pose: AwWeaponPose, seconds: float, speed: float, strafe: float) -> Re
 
 func _cvars() -> void:
 	var feel := AwViewFeel.new()
-	_check("aimed shares default to kick 0.8, strafe 0.4, bob 0.5", is_equal_approx(feel.ads_kick, 0.8) and is_equal_approx(feel.ads_strafe, 0.4) and is_equal_approx(feel.ads_bob, 0.5))
+	_check("aimed shares default to kick 0.8, strafe 0.7, bob 0.5", is_equal_approx(feel.ads_kick, 0.8) and is_equal_approx(feel.ads_strafe, 0.7) and is_equal_approx(feel.ads_bob, 0.5))
 	var names := feel.cvar_specs().map(func(s: Dictionary) -> String: return s["name"])
 	_check("the aimed and scope cvars are registered", ["mp_vm_ads_kick", "mp_vm_ads_strafe", "mp_vm_ads_bob", "mp_vm_scope_sway", "mp_vm_scope_shake"].all(func(n: String) -> bool: return n in names))
 	var set_all := feel.set_cvar("mp_vm_ads_kick", "0.5") and feel.set_cvar("mp_vm_ads_strafe", "0.2") and feel.set_cvar("mp_vm_ads_bob", "0") \
@@ -79,7 +79,7 @@ func _strafe() -> void:
 	var hip := hip_run.end.x
 	var trail := _run(_pose(1.0), 1.5, 0.0, 6.0).position.x
 	_check("aimed, a strafe right still shifts the gun left", trail < -0.002, "%.4f m" % trail)
-	_check("by the mp_vm_ads_strafe share of the hip trail", hip_run.position.x < 0.0 and absf(trail / hip_run.position.x - 0.4) < 0.05,
+	_check("by the mp_vm_ads_strafe share of the hip trail", hip_run.position.x < 0.0 and absf(trail / hip_run.position.x - 0.7) < 0.05,
 		"%.4f against %.4f" % [trail, hip_run.position.x])
 	var still := AwViewFeel.new()
 	still.ads_strafe = 0.0

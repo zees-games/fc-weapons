@@ -51,7 +51,7 @@ var strafe_tilt: float = 1.0
 var strafe_yaw: float = 1.0
 
 ## The share of the strafe roll and yaw that survives full aim, 0 to 1: the sight stays near the crosshair.
-var strafe_aimed: float = 0.15
+var strafe_aimed: float = 0.3
 
 ## How fast the strafe sway follows a change of strafe, a multiplier on the pack's own: higher is stiffer.
 var strafe_response: float = 1.0
@@ -70,7 +70,7 @@ var aim_steadiness: float = 0.75
 var ads_kick: float = 0.8
 
 ## The share of the strafe trail kept at full aim, 0 to 1: aimed, a strafe still shifts the gun sideways.
-var ads_strafe: float = 0.4
+var ads_strafe: float = 0.7
 
 ## The share of the walk bob's rise and fall kept at full aim, 0 to 1: aimed, walking still bobs the gun a little.
 var ads_bob: float = 0.5
