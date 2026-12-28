@@ -13,7 +13,7 @@ const BORE_REACH := 0.035
 ## How far the port may float off the wall under it, or move when a muzzle part is fitted.
 const PORT_SLACK := 0.002
 ## The beamer's emitter prongs stand around the bore, so its muzzle is past the mesh on the bore line itself.
-const HOLLOW_TIPS: Array[StringName] = [&"beamer", &"carl_gustaf"]
+const HOLLOW_TIPS: Array[StringName] = [&"beamer", &"carl_gustaf", &"javelin"]
 ## Where the real opening is on the guns whose default spot missed it, as (nearest the muzzle z, farthest z, highest y):
 ## behind the grip on the bullpup, on the drive housing rather than the barrels on the minigun, under the lmg's feed cover.
 const PORT_AT := {&"bullpup": Vector3(0.08, 0.2, 0.1), &"minigun": Vector3(-0.33, -0.18, -0.12), &"lmg": Vector3(-0.15, -0.07, 0.095)}

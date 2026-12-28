@@ -46,7 +46,7 @@ func run() -> void:
 		sample = art
 		for left: int in [30, 0]:
 			var seq := _composed(ReloadSequence.new(), art, left)
-			if seq.native_sequence() == null or seq.answer(0.5).size() != ReloadNative.ANSWER:
+			if seq.native_sequence() == null or seq.frame(0.5).size() != ReloadNative.ANSWER:
 				scripted.append("%s/%d" % [role, left])
 				continue
 			compared += 1

@@ -14,6 +14,8 @@ var spill: RefCounted = null
 ## False frees every slot pushed out, as before.
 static var spill_evicted := true
 
+## Weapon ids never pushed out by [member limit]: see [method AwViewModel.register_loadout].
+static var pinned: Dictionary[StringName, bool] = {}
 ## Key -> slot Dictionary, oldest first (insertion order).
 var _slots: Dictionary = {}
 
@@ -43,7 +45,14 @@ func put(key: String, slot: Dictionary) -> void:
 		_slots.erase(key)
 	_slots[key] = slot
 	while limit > 0 and _slots.size() > limit:
-		var oldest: String = _slots.keys()[0]
+		var oldest := ""
+		for k: String in _slots:
+			var slot_id: StringName = (_slots[k] as Dictionary).get("id", &"")
+			if not pinned.has(slot_id):
+				oldest = k
+				break
+		if oldest.is_empty():
+			break
 		var gone: Dictionary = _slots[oldest]  # perf-lint: allow untyped_array a slot is a mixed record (roots, nodes, state); callers build it untyped
 		_slots.erase(oldest)
 		_drop(oldest, gone)

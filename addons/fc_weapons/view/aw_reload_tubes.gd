@@ -148,7 +148,7 @@ static func _mouth(seq: RefCounted, row: Dictionary, i: int, anchor: StringName)
 ## How far the drum has turned at [param f], in degrees.
 static func drum_angle(seq: RefCounted, f: float) -> float:
 	var reload := seq as ReloadNative
-	return reload.answer(f)[ReloadNative.DRUM] if reload != null else 0.0
+	return reload.frame(f)[ReloadNative.DRUM] if reload != null else 0.0
 
 
 ## A point [param at] of the gun, on chamber [param k] as the drum stands at [param f], in Aim space (the point itself without a drum).

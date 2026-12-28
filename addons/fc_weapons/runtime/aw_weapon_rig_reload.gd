@@ -75,11 +75,9 @@ func _on_dry_used(slot: int) -> void:
 	_fx.play_dry(_listen_at(), carried.def.id if carried != null else &"")
 
 
+# native-twin: GSSimRigHooks.stop_spin
 func _stop_spin() -> void:
-	if _picture != null:
-		_picture.spin_stop()
-	if _fx != null:
-		_fx.stop_spin()
+	ClassDB.class_call_static(&"GSSimRigHooks", &"stop_spin", self)
 
 
 func _listen_at() -> Vector3:

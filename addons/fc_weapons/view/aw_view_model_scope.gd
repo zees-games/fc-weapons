@@ -209,7 +209,7 @@ func scope_style() -> Dictionary:
 	if _style_art != _art or not is_same(ocular, _style_ocular):
 		_style_art = _art
 		_style_ocular = ocular
-		_style = _art.scope_style.merged({"ocular": ocular})
+		_style = _art.scope_style.merged({"ocular": ocular}, true)
 	return _style
 
 
@@ -226,7 +226,6 @@ var _ocular_style: Dictionary = {}  # perf-lint: allow untyped_array scope_style
 var _ocular_memo: Array = []  # perf-lint: allow untyped_array Describe.scope_ocular's rows
 ## The ocular for gs-sim's [code]GSSimViewAim[/code]: centre, radius and the share of the picture the lens circle takes.
 var _ocular_row: Array = []  # perf-lint: allow untyped_array a mixed row for one native call
-var _ocular_set := false
 var _ocular_points: Dictionary[String, Vector3] = {"centre": Vector3.ZERO, "edge": Vector3.ZERO}
 
 
@@ -234,17 +233,11 @@ var _ocular_points: Dictionary[String, Vector3] = {"centre": Vector3.ZERO, "edge
 ## (the view asked three times a frame, each a new array).
 func _scope_ocular() -> Array:  # perf-lint: allow untyped_array Describe.scope_ocular's rows
 	var style := scope_style()
-	if not _ocular_set or not is_same(style, _ocular_style):
+	if not is_same(style, _ocular_style):
 		_ocular_style = style
 		_ocular_memo = Describe.scope_ocular(style)
-		_ocular_row = [] if _ocular_memo.is_empty() else [_ocular_memo[0], float(_ocular_memo[1]), float(style.get("lens_circle", SCOPE_BODY_CIRCLE))]  # perf-lint: allow dynamic_call Dictionary.get (the scope style), once per style
-		_ocular_set = true
+		_ocular_row = ClassDB.class_call_static(&"GSSimWeaponViewHooks", &"ocular_row", _ocular_memo, style, SCOPE_BODY_CIRCLE)
 	return _ocular_memo
-
-
-## The row of the ocular the gun is aimed through this frame; empty unless [method scope_body_active].
-func _ocular_now() -> Array:  # perf-lint: allow untyped_array a mixed row for one native call
-	return _ocular_row if scope_body_active() else _NO_OCULAR
 
 
 ## The ocular's centre and a point on its edge, in global space, for [AwScopeOverlay]; empty unless [method scope_body_active] and drawn.

@@ -100,6 +100,7 @@ var _arms_cycle_known := false
 ## Where the support hand is this frame (GSSimViewHands): on the fore-end or the cycled part, or, through a reload of a
 ## weapon with a magazine, to the well, down with the old magazine and out of sight, back up with the next one, and back to
 ## the fore-end. Keys in the same shape as the gun's, so the two agree. A subclass may override it.
+# native-twin: GSSimViewHands.support
 func _support_hand() -> Vector3:
 	return Stow.native.support(self) if Stow.native != null else _fore_at  # perf-lint: allow dynamic_call one native call does the whole step
 

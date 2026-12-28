@@ -57,13 +57,22 @@ static var prewarmed: RefCounted:
 			_prewarm_store = EquipCache.new()
 			_prewarm_store.limit = prewarm_keep_limit
 		return _prewarm_store
-## How many prewarmed builds are kept (0 keeps every one); the oldest goes first.
-static var prewarm_keep_limit: int = 0:
+## How many prewarmed builds are kept (0 keeps every one); the oldest goes first. A build holds its textures, so keeping
+## every one kept every weapon's textures loaded for the whole run.
+static var prewarm_keep_limit: int = 18:
 	set(value):
 		prewarm_keep_limit = maxi(value, 0)
 		prewarmed.limit = prewarm_keep_limit
 ## False: a prewarm drops its build, as before.
 static var keep_prewarmed := true
+
+
+## The weapons [param ids] (a player's loadout) stay built once built, past every limit, until another call names others;
+## an empty list pins none.
+static func register_loadout(ids: Array[StringName]) -> void:
+	EquipCache.pinned.clear()
+	for id in ids:
+		EquipCache.pinned[id] = true
 
 
 ## Made on first use, not at load: a script that holds an instance from load cannot be reloaded, which the parse pass does.
@@ -259,3 +268,10 @@ func _grip_works_bolt() -> bool:
 ## A hand-worked turn-bolt's handle waits for the hand and is lifted, slid and turned down by [constant _BOLT_DOWN_BY], so the hand rides it until locked (GSSimViewHands releases)
 ## and is back for the next shot. Its way out and back takes about 0.25 s each; 0.17 s reads at 4 fps as a popped hand.
 const _BOLT_DOWN_BY := 0.7
+
+
+## Frees model scenes past [member AwModelCache.keep_scenes] once a weapon is up (a switch or a prewarm, never a frame).
+## Only while the built views are capped too: a game that keeps every build (FC's prewarm) keeps its models.
+func _clear_unused_models(_weapon_id: StringName, weapon: Node3D) -> void:
+	if weapon != null and prewarm_keep_limit > 0 and prewarm_keep_limit <= AwModelCache.keep_scenes:
+		AwModelCache.trim(_art.model_path)

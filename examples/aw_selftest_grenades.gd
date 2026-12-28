@@ -448,8 +448,13 @@ func _rocket_art() -> void:
 	AwMissileArt.register(&"selftest_pack_tube", theirs, 0.5)
 	var pack_shot := AwMissileArt.build(&"selftest_pack_tube")
 	var pack_box: AABB = AwMissileArt._bounds(pack_shot, Transform3D.IDENTITY) if pack_shot != null else AABB()
+	# Against that model's own length (its nose is +Y): no launcher here flies it since each got its own round.
+	var held := AwMissileArt.ReloadParts.build(theirs)
+	var held_length: float = AwMissileArt._bounds(held, Transform3D.IDENTITY).size.y if held != null else 0.0
+	if held != null:
+		held.free()
 	_check("another pack's model flies as its launcher's missile, with a backblast (%s)" % pack_box.size,
-		is_equal_approx(pack_box.size.z, box.size.z * 0.5) and AwShotFx.fires_rocket(&"selftest_pack_tube") and not AwShotFx.fires_rocket(&"rifle"))
+		held_length > 0.0 and is_equal_approx(pack_box.size.z, held_length * 0.5) and AwShotFx.fires_rocket(&"selftest_pack_tube") and not AwShotFx.fires_rocket(&"rifle"))
 	AwMissileArt._registered.erase(&"selftest_pack_tube")
 	if pack_shot != null:
 		pack_shot.free()

@@ -118,6 +118,7 @@ static func vertical_from_horizontal_4_3(horizontal: float) -> float:
 
 func _init() -> void:
 	add_to_group(&"gs_view_model")
+	connect(&"model_ready", _clear_unused_models)
 
 
 func _ready() -> void:
@@ -652,7 +653,7 @@ func _stow() -> void:
 	if is_inside_tree():
 		EquipCache.free_at_exit(get_tree(), prewarmed)
 	_equip_cache.put(_build_key, {
-		"roots": roots, "shape": _build_shape,
+		"id": _id, "roots": roots, "shape": _build_shape,
 		"weapon": _weapon, "magazine": _magazine, "sight": _sight, "belt": _belt, "carved": _carved,
 		"attachments": _attachments.duplicate(), "rear_rings": _rear_rings.duplicate(),
 		"ads_stock": _ads_stock, "sight_plugs": _sight_plugs.duplicate(),

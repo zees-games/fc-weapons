@@ -440,9 +440,9 @@ func _person() -> Object:
 
 
 ## How far into the watcher's reload, 0 to 1 per cycle; -1 when none is showing.
+# native-twin: GSSimWorldAwake.reload_fraction
 func reload_fraction() -> float:
-	_pull_awake()
-	return _reload_at()
+	return _awake_by.awake.reload_fraction(_awake_slot) if _awake_by != null else _reload_at()
 
 
 ## [method reload_fraction] from the state at hand, for the frame itself.

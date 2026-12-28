@@ -50,6 +50,10 @@ func _guns_life_size() -> void:
 	suite._check("every carried gun is drawn about its model's own size (%s)" % ", ".join(wrong), wrong.is_empty())
 
 
+## Thrown charges that are not grenades, at their real size in metres: the M18A1 mine is a 0.216 m slab on 0.2 m of body and legs, 3.5 cm thick.
+const FLAT_CHARGES: Dictionary[StringName, Vector3] = {&"claymore": Vector3(0.22, 0.22, 0.04)}
+
+
 ## A grenade in another player's hand is one a hand closes round, its middle in the palm rather than at the wrist.
 func _grenades_life_size() -> void:
 	var wrong := PackedStringArray()
@@ -61,7 +65,8 @@ func _grenades_life_size() -> void:
 		var art := AwWeaponVisual.new()
 		AwArtDress.apply(art, row)
 		var size := AwModelCache.bounds(art.model_path).size * art.world_scale
-		if size.length() <= 0.0 or maxf(size.x, size.z) > 0.09 or size.y > 0.16 or art.world_offset.length() < 0.05:
+		var limit: Vector3 = FLAT_CHARGES.get(id, Vector3(0.09, 0.16, 0.09))
+		if size.length() <= 0.0 or size.x > limit.x or size.y > limit.y or size.z > limit.z or art.world_offset.length() < 0.05:
 			wrong.append("%s %.3v" % [id, size])
 		if art.world_rotation.is_zero_approx() or not art.world_rotation.is_equal_approx(row["world_rotation"]):
 			unturned.append("%s %.1v" % [id, art.world_rotation])

@@ -32,21 +32,21 @@ func wall_barrel(origin: Vector3, direction: Vector3, art: AwWeaponVisual, speed
 
 
 ## The sprint carry's rotation in degrees for art that sets none.
+# native-twin: GSSimRigHooks.sprint_view
 func _sprint_rotation(art: AwWeaponVisual) -> Vector3:
 	return AwWeaponArtTable.sprint_view(art.pose)[1]
 
 
 ## The accuracy class's aim spread, hip spread and aim recoil for [param b], for the values it leaves at -1.
+# native-twin: GSSimRigHooks.class_preset
 func _class_preset(b: GSWeaponBallistics, def: GSWeaponDef) -> Vector3:
-	var klass := GSWeaponAccuracyClass.resolve(b.accuracy_class, def.tags, def.id)
-	return Vector3(GSWeaponAccuracyClass.preset(klass, "spread_aim"), GSWeaponAccuracyClass.preset(klass, "spread_hip"),
-		GSWeaponAccuracyClass.preset(klass, "recoil_aim"))
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"class_preset", b, def)
 
 
 ## Tells the view model whether its carrier sprints, on a tick that builds no context.
-func _show_sprint(tick: int) -> void:
-	if _view != null and _player != null:
-		_view.set_sprinting(GSWeaponPlayerBridge.posture_for(_player, tick).sprinting)
+# native-twin: GSSimRigHooks.show_sprint
+func _show_sprint(_tick: int) -> void:
+	ClassDB.class_call_static(&"GSSimRigHooks", &"show_sprint", self)
 
 
 ## The aim facts a shot carries, for a stat rule: `ads_progress` (-1 when untagged) and `quickscope`.

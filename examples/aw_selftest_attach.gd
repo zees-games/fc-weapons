@@ -13,7 +13,8 @@ var _section_started_msec := 0
 var _watchdog: Thread
 var _watchdog_stop := false
 ## A section that makes no progress for this long is a hang: fail loudly and name it instead of waiting for a kill.
-const SECTION_TIMEOUT_SEC := 120
+## Sections that walk every gun and optic pair run well past two minutes on a loaded box without being hung.
+const SECTION_TIMEOUT_SEC := 900
 
 
 
@@ -367,7 +368,13 @@ func _mounts_valid(defs: Array[GSWeaponDef], cat: GSWeaponAttachments) -> void:
 		AwArtDress.apply(art, rows[def.id])
 		var choices := cat.choices_for(def)
 		for mount: StringName in choices:
+			# A part with no model (ammunition, the short barrel: pinned in _models) or on a bare mount only changes numbers.
+			var row: Dictionary = AwAttachmentSockets.SOCKETS.get(AwAttachmentSockets.model_key(art.model_path), {})
+			if (row.get("bare", []) as Array).has(String(mount)):
+				continue
 			for id: StringName in choices[mount]:
+				if AwAttachmentPack.art_path(id) == "":
+					continue
 				combos += 1
 				var gun := AwModelCache.instantiate(art.model_path)
 				var gun_box: AABB = Dress._bounds(gun, gun).grow(0.02)

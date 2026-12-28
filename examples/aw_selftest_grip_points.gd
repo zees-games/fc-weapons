@@ -14,8 +14,12 @@ const SUPPORT_OFF := 0.03
 const HANDS_APART := 0.1
 ## Guns held by a stock's wrist, which has no handle to measure: the point has only to lie on the gun.
 const STOCK_WRIST: Array[StringName] = [&"sniper", &"marksman"]
+## Guns of another class built the same way: the M590A1 model has a shoulder stock and no pistol grip.
+const STOCKED: Array[StringName] = [&"m590a1"]
 ## Guns whose support hand closes over the firing hand, so the two are not held apart.
 const BOTH_ON_THE_GRIP: Array[StringName] = [&"pistol", &"revolver", &"derringer"]
+## Launchers whose two handles stand side by side under the launch unit: their hands are apart across the gun, not along it.
+const SIDE_BY_SIDE: Array[StringName] = [&"javelin"]
 ## How far under the grip point the handle is measured again, metres: a guard's bottom bar can meet the handle right at it.
 const UNDER := 0.02
 ## The most a trigger guard's opening may stand above the grip point, metres: any more and the hand hangs under the trigger it should pull.
@@ -58,7 +62,7 @@ func run() -> void:
 		var run_z := run_at(tris, grip.y, grip.z)
 		var under := run_at(tris, grip.y - UNDER, grip.z)
 		var deep := minf(run_z.y - run_z.x, under.y - under.x)
-		if run_z.z > GRIP_OFF or (AwWeaponPack.Modern.resolve(role) not in STOCK_WRIST and deep > HANDLE_DEEP):
+		if run_z.z > GRIP_OFF or (AwWeaponPack.Modern.resolve(role) not in STOCK_WRIST and role not in STOCKED and deep > HANDLE_DEEP):
 			grips[role] = [grip, run_z]
 		var above := guard_above(tris, grip)
 		guards += int(above < INF)
@@ -71,7 +75,8 @@ func run() -> void:
 				carried[role] = [art.world_support_grip, snappedf(gap, 0.001)]
 		var fore: Vector3 = points["fore"]
 		var off := off_side(tris, Vector2(fore.z, fore.y))
-		if off > SUPPORT_OFF or (AwWeaponPack.Modern.resolve(role) not in BOTH_ON_THE_GRIP and grip.z - fore.z < HANDS_APART):
+		var apart := absf(fore.x - grip.x) if role in SIDE_BY_SIDE else grip.z - fore.z
+		if off > SUPPORT_OFF or (AwWeaponPack.Modern.resolve(role) not in BOTH_ON_THE_GRIP and apart < HANDS_APART):
 			supports[role] = [fore, snappedf(off, 0.001)]
 	suite._check("%d guns' grip points sit on a handle at most %.3f m deep (off: %s)" % [measured, HANDLE_DEEP, grips], measured > 15 and grips.is_empty())
 	suite._check("the trigger is within the firing finger's reach, at most %.3f m above the grip point, on the %d guns whose guard shows (off: %s)" % [TRIGGER_ABOVE, guards, triggers],

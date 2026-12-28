@@ -13,6 +13,7 @@ signal used(outcome: GSWeaponOutcome)
 signal bashed(outcome: GSWeaponOutcome)
 
 ## The weapon in hand changed, once the deploy has finished.
+@warning_ignore("unused_signal")  # emitted by gs-sim
 signal equipped(id: StringName)
 
 
@@ -92,12 +93,11 @@ func simulate_tick(
 
 
 ## Adds the native tick's part times to [member phase_us] and [member phase_calls].
+# native-twin: GSSimRigHooks.add_phases
 static func _take_phases() -> void:
-	var taken: PackedInt64Array = _turn.call(&"take_phases")
-	for i in phase_us.size():
-		phase_us[i] += taken[i]
-	for i in phase_calls.size():
-		phase_calls[i] += taken[phase_us.size() + i]
+	var taken: Array[PackedInt64Array] = ClassDB.class_call_static(&"GSSimRigHooks", &"add_phases", phase_us, phase_calls)
+	phase_us = taken[0]
+	phase_calls = taken[1]
 
 
 ## Cvar [code]fc_weapon_empty_hands[/code]: 1 lets [method simulate_empty] take a carrier with nothing in hand; 0 makes
@@ -168,36 +168,16 @@ func is_replaying() -> bool:
 
 ## Everything the player sees, from state the simulation has already settled: gs-sim's [code]GSSimRigPicture[/code] tells
 ## both models what changed and plays the shell and spin sounds. Nothing on a server or a replayed tick.
+# native-twin: GSSimRigPicture.tell
 func _update_presentation(tick: int) -> void:
 	if _picture != null:
 		_picture.tell(self, tick)  # perf-lint: allow dynamic_call optional native class, one call per frame
 
 
 ## The weapon to show has changed (called by gs-sim, before the tick's numbers): both models take its art.
+# native-twin: GSSimRigHooks.weapon_shown
 func _weapon_shown(id: StringName, def: GSWeaponDef) -> void:
-	_shown = id
-	var art: AwWeaponVisual = AwWeaponArtTable.table().get(id, null)
-	# A profile's `extra: art:` overrides the table's art, as a figure's held gun does.
-	if art != null and def != null and def.params.get("art") is Dictionary:
-		art = art.with_overrides(def.params["art"])
-	var view_art := art
-	if view_art == null and _empty_hand_shown():
-		view_art = _empty_hand_art()
-
-	if def != null and ads_rules != null:
-		ads_rules.set_def_row(def.id, def.params.get("ads"))
-
-	if _view != null:
-		_view.equip(view_art)
-		_view.set_kick_params(def.params if def != null else {})
-
-	if _world != null:
-		_world.equip(art)
-
-	_shown_fit = ""
-	equipped.emit(id)
-	if _fx != null and _fx_origin_known and id != &"":
-		_fx.play_equip(_listen_at(), def != null and AwWeaponIds.TAG_THROWN in def.tags, id)
+	ClassDB.class_call_static(&"GSSimRigHooks", &"weapon_shown", self, id, def, AwWeaponArtTable.table())
 
 
 ## Tells both models what is fitted to the weapon in hand, when that changes.
@@ -298,11 +278,13 @@ func muzzle_transform() -> Transform3D:
 
 
 ## How far the weapon is up, 0 to 1: down through a holster, back up through a deploy, 1 at rest.
+# native-twin: GSSimRigPicture.deploy_fraction
 func _deploy_fraction(tick: int) -> float:
 	return _picture.deploy_fraction(self, tick) if _picture != null else 1.0  # perf-lint: allow dynamic_call optional native class, one call per frame
 
 
 ## How far the running reload is, 0 to 1; 0 with none.
+# native-twin: GSSimRigPicture.reload_fraction
 func _reload_fraction(tick: int) -> float:
 	return _picture.reload_fraction(self, tick) if _picture != null else 0.0  # perf-lint: allow dynamic_call optional native class, one call per frame
 

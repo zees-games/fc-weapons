@@ -609,7 +609,7 @@ func _mid(name: StringName) -> float:
 ## The support hand at [param f], in Aim space.
 # native-twin: GSSimReloadSequence.frame
 func left_hand(f: float) -> Vector3:
-	var known := answer(f)
+	var known := frame(f)
 	return Vector3(known[LEFT], known[LEFT + 1], known[LEFT + 2])
 
 
@@ -618,13 +618,13 @@ func left_hand(f: float) -> Vector3:
 ## pose while it reached for the well showed a fist closed on air (FC judge B9, smg and rifle FP reload).
 # native-twin: GSSimReloadSequence.frame
 func holds_magazine(f: float) -> bool:
-	return answer(f)[HOLDS] != 0.0
+	return frame(f)[HOLDS] != 0.0
 
 
 ## The firing hand's offset from its grip at [param f].
 # native-twin: GSSimReloadSequence.frame
 func right_offset(f: float) -> Vector3:
-	var known := answer(f)
+	var known := frame(f)
 	return Vector3(known[RIGHT], known[RIGHT + 1], known[RIGHT + 2])
 
 
@@ -694,7 +694,7 @@ func props_at(f: float) -> Array:
 ## True while the gun's own magazine is out of it.
 # native-twin: GSSimReloadSequence.frame
 func own_magazine_out(f: float) -> bool:
-	return answer(f)[OWN_OUT] != 0.0
+	return frame(f)[OWN_OUT] != 0.0
 
 
 ## How far back the charging handle (or slide) is at [param f], 0 at rest to 1 fully back:
@@ -703,14 +703,14 @@ func own_magazine_out(f: float) -> bool:
 # native-twin: GSSimReloadSequence.frame
 # hot-script: hook a game's sequence may say where the bolt stands
 func bolt_back(f: float) -> float:
-	return answer(f)[STROKE + 1] if style != &"bolt" else 0.0
+	return frame(f)[STROKE + 1] if style != &"bolt" else 0.0
 
 
 ## How far the firing hand is from its grip to a bolt-action's handle at [param f]: on it from the lift to the turn down, home by
 ## the end of `return`; 0 for any other style.
 # native-twin: GSSimReloadSequence.frame
 func handle_reach(f: float) -> float:
-	return answer(f)[REACH]
+	return frame(f)[REACH]
 
 
 ## A bolt-action's handle at [param f] as (lift, back), each 0 to 1: up through `bolt_up`, back through `bolt_back`, held open while the rounds go in, home
@@ -719,7 +719,7 @@ func handle_reach(f: float) -> float:
 func bolt_stroke(f: float) -> Vector2:
 	if style != &"bolt":
 		return Vector2(-1.0, bolt_back(f))
-	var known := answer(f)
+	var known := frame(f)
 	return Vector2(known[STROKE], known[STROKE + 1])
 
 

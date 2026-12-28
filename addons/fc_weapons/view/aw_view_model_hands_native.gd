@@ -24,6 +24,7 @@ func _own_version_of(hooks: PackedStringArray, what: String) -> bool:
 
 
 ## Both hands and the arms at their places for this frame.
+# native-twin: GSSimViewHands.drive
 func _place_hands() -> void:
 	if _art == null or _aim_node == null or Stow.native == null:
 		return

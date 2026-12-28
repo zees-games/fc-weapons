@@ -7,7 +7,7 @@ extends RefCounted
 ## The deploy fraction below which the blend starts; it is whole at 0. The whole draw, so the hand-over is spread over every frame of it.
 const BAND := 1.0
 ## The stowed gun in the view model's frame: low, right and rolled out of the frame, as the shared draw keys start.
-const ORIGIN := Vector3(0.14, -0.42, -0.34)
+const ORIGIN := Vector3(0.14, -0.62, -0.34)  # gs-sim 7eaf8082: the hand stays on the grip to the end of the holster
 const DEGREES := Vector3(-35.0, -12.0, 50.0)
 ## gs-sim's class for the stow and the hands' placement; it keeps nothing, so every view model shares one.
 const NATIVE_CLASS := &"GSSimViewHands"

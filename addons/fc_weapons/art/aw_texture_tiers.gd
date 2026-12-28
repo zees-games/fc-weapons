@@ -59,15 +59,14 @@ static func derived(result: Texture2D, source: Texture2D, make: Callable) -> Tex
 	return result
 
 
-## The largest side such a copy keeps on the wanted tier; [param base] at Medium and below. The copy is uncompressed
-## (4096 is about 85 MB), so only Ultra keeps the full source.
+## The largest side such a copy keeps on the wanted tier; [param base] at Medium and below, twice that above. The copy
+## is uncompressed (4096 is about 85 MB) and kept for good, so no tier keeps the full 4096 source: at Ultra that was
+## about 10 GB for the arsenal and the process was killed for memory.
 # hot-script: hook texture tier change, once per copy on model load or a settings change
 static func copy_side(base: int) -> int:
 	var tiers := module()
 	match str(tiers.get(&"wanted")) if tiers != null else "":  # perf-lint: allow string_build once per copy
-		"ultra":
-			return base * 4
-		"high", "very_high":
+		"high", "very_high", "ultra":
 			return base * 2
 	return base
 

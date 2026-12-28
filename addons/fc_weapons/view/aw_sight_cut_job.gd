@@ -93,7 +93,7 @@ func _apply() -> void:
 		var cache_key := "%d|%s|%s|%s|%s|%s|%s" % [source.get_instance_id(), to_space, _cut.eye, _cut.axis, _cut.tan, _cut.stop, _cut.get("start", 0.0)]
 		var done := Cut.cached(cache_key)
 		if done.is_empty():
-			done = await _cut_mesh(source, to_space, planes)
+			done = await Cut.build_cut((source.resource_path if source.resource_path else str(source.get_instance_id())) + cache_key.substr(cache_key.find("|")), source, _cut_mesh.bind(source, to_space, planes))
 			if not is_instance_valid(mi):
 				continue
 		Cut.remember(cache_key, done)

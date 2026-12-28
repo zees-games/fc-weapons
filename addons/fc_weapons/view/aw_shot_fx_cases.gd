@@ -46,38 +46,9 @@ func _tick_waiting(delta: float) -> void:
 ## Lets every due case out of the port where the gun is now: a shot-time port left a bolt or pump action's case in empty
 ## air half a second later, and a carried gun's under the barrel the carry then raised. A gun no longer held drops none.
 ## True when one left.
+# native-twin: GSSimWeaponViewHooks.launch_waiting
 func _launch_waiting() -> bool:
-	var launched := false
-	if _waited < _next_due:
-		return false
-	_next_due = INF
-	var write := 0
-	for held: Dictionary in _waiting:
-		if float(held["due"]) > _waited:
-			_next_due = minf(_next_due, float(held["due"]))
-			_waiting[write] = held
-			write += 1
-			continue
-		var shell: Dictionary = held["shell"]
-		var node := _node_of(shell) as MeshInstance3D
-		if not is_instance_valid(node):
-			continue
-		var follow: Callable = held["follow"]
-		var port := Transform3D(Basis.IDENTITY, Vector3.INF)
-		if follow.is_valid():
-			port = follow.call()  # perf-lint: allow dynamic_call the shooter's own gun, once a case
-		if not port.origin.is_finite():
-			_retire_shell(node)
-			continue
-		var turned := port.basis.orthonormalized()
-		shell["pos"] = port.origin
-		shell["vel"] = turned * (held["vel"] as Vector3)
-		shell["basis"] = turned
-		shell["delay"] = 0.0
-		_add_shell(shell)
-		launched = true
-	_waiting.resize(write)
-	return launched
+	return ClassDB.class_call_static(&"GSSimWeaponViewHooks", &"launch_waiting", self)
 
 
 ## Adds a thrown case, newest last: the dictionary [member _shells] describes.

@@ -11,6 +11,12 @@ const AdsStock := preload("aw_ads_stock.gd")
 const Cut := preload("aw_sight_cut.gd")
 const CutJob := preload("aw_sight_cut_job.gd")
 
+## The farthest the eye stands behind a fitted optic on a gun that writes no `fitted_relief`, metres.
+const FITTED_RELIEF_MOST := 0.42
+## A fitted optic's lens reads at least this half angle from the eye, degrees.
+const WINDOW_DEGREES := 1.7
+const FITTED_SIZE := &"aw_fitted_size"
+
 ## The front sight's glow: a small dot on the post's tip, its size in degrees from the ADS rule `sight_dot`, shown as the aim arrives.
 const DOT_COLOR := Color(0.75, 1.0, 0.35)
 const GLOW_NODE_NAME := "SightDot"
@@ -90,7 +96,9 @@ static func fit(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, dressed_lin
 		return {}
 	# The eye stands back far enough to keep the gun's back end past the near plane (a clip plane slices).
 	var behind := maxf(0.0, (basis * AdsStock.aimed_back(line.back as Vector3, art.ads_cut)).z - (basis * (line.rear as Vector3)).z)
-	var stand := art.fitted_eye_relief if fitted and art.fitted_eye_relief > 0.0 else art.aim_eye_relief
+	var stand := art.aim_eye_relief
+	if fitted:  # a gun's own long relief would shrink the fitted optic's window past reading
+		stand = art.fitted_eye_relief if art.fitted_eye_relief > 0.0 else minf(stand, FITTED_RELIEF_MOST)
 	var relief := maxf(stand, behind + near)
 	# The ring is sized to how far out it ends up, so a toy blaster and a real-sized rifle read alike.
 	var span := absf((basis * (line.front as Vector3)).z - (basis * (line.rear as Vector3)).z)
@@ -103,8 +111,40 @@ static func fit(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, dressed_lin
 		sight = _dot(line, art.model_forward, (relief + span) * tan(deg_to_rad(dot_degrees)) / art.view_scale)
 	var aim := Transform3D(basis, Vector3(0.0, 0.0, -relief) - basis * (line.rear as Vector3))
 	if fitted:
+		_grow_window(weapon, holder, line.rear as Vector3, aim)
 		_grow_dot(weapon, holder, aim)
 	return {"line": line, "aim": aim, "sight": sight}
+
+
+## Grows a fitted optic about the aim point [param rear] until its lens reads [constant WINDOW_DEGREES] from the eye of
+## [param aim]: a gun with a small `view_scale` shrinks its optic with it. Grown from the part's own size, so a refit is safe.
+static func _grow_window(weapon: Node3D, holder: Node3D, rear: Vector3, aim: Transform3D) -> void:
+	var socket := weapon.find_child(String(AwAttachmentArt.socket_name(GSWeaponAttachment.MOUNT_OPTIC)), true, false)
+	if socket == null:
+		return
+	for found: Node in socket.find_children("*_glass", "MeshInstance3D", true, false):
+		var glass := found as MeshInstance3D
+		var part: Node = glass
+		while part.get_parent() != socket:
+			part = part.get_parent()
+		if glass.mesh == null or not (part is Node3D):
+			continue
+		var node := part as Node3D
+		if not node.has_meta(FITTED_SIZE):
+			node.set_meta(FITTED_SIZE, node.transform)
+		node.transform = node.get_meta(FITTED_SIZE)
+		var box := Cut.to_space_of(glass.get_parent() as Node3D, holder) * (glass.transform * glass.mesh.get_aabb())
+		# In the eye's own space, as the lens is seen.
+		var seen := aim * box
+		var half := minf(seen.size.x, seen.size.y) * 0.5
+		var t := tan(deg_to_rad(WINDOW_DEGREES))
+		var at := -(aim * rear).z
+		# Growing about the aim point also moves a lens off it (the magnifier's) farther from the eye.
+		var grow := clampf(t * at / maxf(half - t * (-seen.get_center().z - at), 0.0001), 1.0, 2.2)
+		var about := Transform3D(Basis.from_scale(Vector3.ONE * grow), rear * (1.0 - grow))
+		var up := Cut.to_space_of(node.get_parent() as Node3D, holder)
+		node.transform = up.affine_inverse() * about * up * node.transform
+		return
 
 
 ## Widens a fitted optic's `reticle` dot about its own centre until it fills [constant DOT_DEGREES] from the eye of

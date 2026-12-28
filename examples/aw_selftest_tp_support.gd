@@ -17,6 +17,9 @@ const GRIPPED: Array[StringName] = [&"shotgun", &"sniper", &"lmg", &"pistol", &"
 ## The knife and the thrown items sit in one hand, so the right palm is on them this closely: off the handle or the
 ## body by more and the item reads as floating beside the fingers.
 const IN_HAND := 0.015
+## A thrown item's body fills the hand instead: the palm point is a joint, and the drawn chibi hand's face is 4.2 cm out
+## from it (hand bones scaled 1.7), so 1.5 cm held the body 3 cm inside the hand. Past this it is off the fingers.
+const IN_PALM := 0.035
 const LOOSE: Array[StringName] = [&"knife", &"frag", &"sticky", &"flash", &"smoke", &"incendiary"]
 ## Sidearms are held two-handed in third person: a one-handed pistol reads as a stray hand off the gun.
 const TWO_HANDED := [&"pistol", &"machine_pistol"]
@@ -80,7 +83,8 @@ func _ready() -> void:
 		off_grip.is_empty())
 	for id: StringName in LOOSE:
 		var got: Vector2 = await _measure_loose(id)
-		_check("%s: the right palm is within %.1f cm of its mesh (%.1f cm)" % [id, IN_HAND * 100.0, got.x * 100.0], got.x <= IN_HAND)
+		var reach := IN_HAND if id == &"knife" else IN_PALM
+		_check("%s: the right palm is within %.1f cm of its mesh (%.1f cm)" % [id, reach * 100.0, got.x * 100.0], got.x <= reach)
 		if got.y >= 0.0:
 			_check("%s: its grip point is within %.1f cm of the right palm (%.1f cm)" % [id, IN_HAND * 100.0, got.y * 100.0], got.y <= IN_HAND)
 	for id: StringName in ids:

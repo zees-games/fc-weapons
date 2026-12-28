@@ -81,6 +81,15 @@ static func pump() -> bool:
 	return false
 
 
+## Frees [param path]'s spares, for a model the cache is dropping.
+static func forget(path: String) -> void:
+	for spare: Node in _spares.get(path, []):
+		if is_instance_valid(spare):
+			spare.free()
+	_spares.erase(path)
+	_wanted.erase(path)
+
+
 ## Frees every spare.
 static func clear() -> void:
 	for path: String in _spares:

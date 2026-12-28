@@ -18,6 +18,13 @@ static var _bounds: Dictionary = {}
 ## Path -> the model with its parts merged by material ([method instantiate_merged]).
 static var _merged: Dictionary = {}
 
+## The most model scenes [method trim] leaves cached, with the textures and view materials each holds; the one loaded or
+## held longest ago goes first. 0 keeps every one (all 74 guns: 4.9 GB of textures at High, 9.4 GB at Ultra).
+static var keep_scenes := 24
+
+
+const _VIEW_MATERIALS_PATH := "res://addons/fc_weapons/view/aw_view_model_materials.gd"
+
 ## Mesh parts [method instantiate_merged] keeps as their own nodes, by name pattern: looked up by name later (a sight's glass
 ## and reticle, a scope's baked lens).
 const KEEP_SEPARATE := ["*_glass", "reticle*", "scope_*"]
@@ -346,6 +353,37 @@ static func instantiate_merged(path: String) -> Node3D:
 		merged.free()
 		_merged[path] = packed
 	return (_merged[path] as PackedScene).instantiate() as Node3D
+
+
+## Drops the scenes held longest ago beyond [member keep_scenes], with their merged copies, spares and view materials,
+## so textures of weapons nobody draws are freed. Nodes already built keep what they use. Returns how many went.
+static func trim(in_use: String = "") -> int:
+	# A Dictionary keeps insertion order: the one in use goes to the back, so what is left in front was loaded or held longest ago.
+	if _scenes.has(in_use):
+		var held: Variant = _scenes[in_use]
+		_scenes.erase(in_use)
+		_scenes[in_use] = held
+	if keep_scenes <= 0 or _scenes.size() <= keep_scenes:
+		return 0
+	var materials: Dictionary[Material, bool] = {}
+	var gone := 0
+	for path: String in _scenes.keys().slice(0, _scenes.size() - keep_scenes):
+		var model := (_scenes[path] as PackedScene).instantiate()
+		for node in model.find_children("*", "MeshInstance3D", true, false) + [model]:
+			var part := node as MeshInstance3D
+			if part != null and part.mesh != null:
+				for s in part.mesh.get_surface_count():
+					materials[part.mesh.surface_get_material(s)] = true
+					materials[part.get_active_material(s)] = true
+		model.free()
+		AwModelSpares.forget(path)
+		load("res://addons/fc_weapons/view/aw_sight_cut.gd").let_go(path)
+		_scenes.erase(path)
+		_merged.erase(path)
+		gone += 1
+	materials.erase(null)
+	load(_VIEW_MATERIALS_PATH).clear_sources(materials)
+	return gone
 
 
 ## [param source]'s visible mesh parts merged into one mesh per shadow setting and layer mask, one surface per material,

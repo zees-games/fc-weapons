@@ -444,7 +444,7 @@ func _advance_aim(delta: float) -> void:
 	if _aimer == null:
 		return
 	var rules := _NO_OCULAR if ads_rules == null or _art == null else ads_rules.view_row_for(_art.id)
-	_aimer.call(&"advance", self, delta, can_aim(), has_scope(), _ocular_now(), rules)  # perf-lint: allow dynamic_call one native call does the whole step
+	_aimer.call(&"advance", self, delta, can_aim(), has_scope(), (_ocular_row if scope_body_active() else _NO_OCULAR), rules)  # perf-lint: allow dynamic_call one native call does the whole step
 	_apply_cycle_cant()
 
 
@@ -452,7 +452,7 @@ func _advance_aim(delta: float) -> void:
 ## and tells the pose where the grip now is so a kick turns about it.
 func _apply_aim(f: float) -> void:
 	if _aimer != null:
-		_aimer.call(&"apply", self, f, _ocular_now())  # perf-lint: allow dynamic_call one native call does the whole step
+		_aimer.call(&"apply", self, f, (_ocular_row if scope_body_active() else _NO_OCULAR))  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## The holder's transform at full aim: down the measured sight line, or the art's written

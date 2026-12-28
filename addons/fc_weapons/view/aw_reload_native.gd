@@ -1,7 +1,7 @@
 extends RefCounted
 
 ## A composed reload's data and its way into gs-sim's [code]GSSimReloadSequence[/code]: the tables are handed over once, at the first frame that asks, then
-## [method answer] and [method placed] sample them. There is no script version: without the library every number is 0 and no part shows. A subclass overriding
+## [method frame] and [method placed] sample them. There is no script version: without the library every number is 0 and no part shows. A subclass overriding
 ## one of [constant HOOKS] has its own samplers asked, and its parts stood by [code]props_at[/code]. Assign a table again rather than editing it in place.
 
 const NATIVE_CLASS := &"GSSimReloadSequence"
@@ -21,7 +21,7 @@ const MODES: Dictionary[String, float] = {
 	"hand": 1.0, "rhand": 2.0, "at": 3.0, "line": 4.0, "drum": 5.0, "from": 6.0, "into": 7.0, "fall": 8.0, "drop": 9.0,
 	"eject": 10.0,
 }
-## Where [method answer] keeps each value.
+## Where [method frame] keeps each value.
 const LEFT := 0
 const RIGHT := 3
 const STROKE := 6
@@ -62,7 +62,8 @@ var _answer_f := NAN
 
 
 ## Everything a frame asks at [param f], by the offsets above.
-func answer(f: float) -> PackedFloat64Array:
+# native-twin: GSSimReloadSequence.frame
+func frame(f: float) -> PackedFloat64Array:
 	if _composed and not _sent:
 		_send()
 	if _native != null and f != _answer_f:
@@ -80,7 +81,7 @@ static func _nothing() -> PackedFloat64Array:
 ## Whether the parts are stood through this script's own samplers.
 # hot-script: hook tells whether a game's sequence overrides a sampler
 func stands_own_parts() -> bool:
-	answer(0.0)
+	frame(0.0)
 	return _own_samplers
 
 
@@ -92,6 +93,7 @@ func native_sequence() -> RefCounted:
 
 ## Draws [param view]'s frame of this reload at [param f] in one native call: the magazine in the gun, the parts in hand and the
 ## bolt. False when this script has its own samplers, so the view model must ask them.
+# native-twin: GSSimReloadSequence.show
 func show_in(view: Node3D, f: float) -> bool:
 	if stands_own_parts():
 		return false

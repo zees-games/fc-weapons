@@ -28,17 +28,9 @@ func _ready() -> void:
 	_arm()
 
 
+# native-twin: GSSimWeaponViewHooks.arm_trim
 func _arm() -> void:
-	if not is_inside_tree():
-		return
-	if _clock == null:
-		_clock = Timer.new()
-		_clock.timeout.connect(trim)
-		add_child(_clock)
-	if trim_secs > 0.0:
-		_clock.start(trim_secs)
-	else:
-		_clock.stop()
+	ClassDB.class_call_static(&"GSSimWeaponViewHooks", &"arm_trim", self)
 
 
 ## Returns a quad for reuse, hidden; frees it instead when more than [member idle_limit] already wait.

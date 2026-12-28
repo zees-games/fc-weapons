@@ -73,7 +73,7 @@ func _work() -> void:
 
 ## [min, max] of the dot of [param dir] with the mesh's triangle vertices, or [] with none; cached because every equip asks the same.
 func _span(mesh: Mesh, dir: Vector3) -> Array:
-	var key := "%d|%s" % [mesh.get_instance_id(), dir]
+	var key := "%s|%s" % [mesh.resource_path if mesh.resource_path else str(mesh.get_instance_id()), dir]
 	if not Cut._spans.has(key):
 		var lo := INF
 		var hi := -INF
@@ -91,7 +91,7 @@ func _span(mesh: Mesh, dir: Vector3) -> Array:
 
 ## Axial depth of the nearest triangle vertex of [param mesh] inside the region (planes from [method AwSightCut.planes_of]) at or past [param from], else INF; cached per mesh and cut.
 func _nearest_inside(mesh: Mesh, to_space: Transform3D, planes: Array, eye: Vector3, axis: Vector3, from: float) -> float:
-	var key := "in|%d|%s|%s|%s|%s|%s" % [mesh.get_instance_id(), to_space, eye, axis, planes.size(), from]
+	var key := "in|%s|%s|%s|%s|%s|%s" % [mesh.resource_path if mesh.resource_path else str(mesh.get_instance_id()), to_space, eye, axis, planes.size(), from]
 	if Cut._spans.has(key):
 		return Cut._spans[key]
 	var best := INF

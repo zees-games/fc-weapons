@@ -105,12 +105,6 @@ func follow(view: Object) -> void:
 		queue_redraw()
 
 
-## The lens frame reads this when it allocates a new target; kept while the scope is down, so the next raise has a
-## picture on its first frame.
-func _lens_now() -> int:
-	return _Glass.drawn_frame()
-
-
 ## The lens's picture, or null until the target it is in has been rendered: before that it shows whatever the memory held.
 # hot-script: hands out a viewport texture, nothing to compute natively
 func lens_picture() -> Texture2D:

@@ -198,6 +198,13 @@ const PLAIN_SPECULAR := 0.25
 static var _toned: Dictionary[int, StandardMaterial3D] = {}
 
 
+## Drops the toned copy of [param source], for a model the cache is dropping.
+static func clear_toned(source: Material) -> void:
+	_toned.erase(source.get_instance_id())
+
+
+
+
 ## A darker copy of [param mat]; the copy holds [param mat] so its instance id (the cache key) is never reused.
 static func _toned_copy(mat: StandardMaterial3D) -> StandardMaterial3D:
 	var copy := mat.duplicate() as StandardMaterial3D

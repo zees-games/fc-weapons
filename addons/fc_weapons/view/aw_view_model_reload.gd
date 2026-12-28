@@ -24,6 +24,7 @@ func on_reload(fraction: float, per_tick: float = 0.0, rounds: int = -1) -> void
 
 ## Once a frame (not from a tool that steps the view by hand): the reload and the switch the simulation set, plus the share of
 ## the next tick that has run since. Held off their ends so only the simulation finishes one.
+# native-twin: GSSimViewReloadStep.smooth
 func smooth() -> void:
 	if _reload_step != null:
 		_reload_step.call(&"smooth", self)  # perf-lint: allow dynamic_call one native call does the whole step
@@ -111,6 +112,7 @@ func _build_empty_bores(art: AwWeaponVisual) -> void:
 
 ## Drawn while the gun holds a round and no reload is carrying one: in a reload, from the moment the hand has seated it. The
 ## spent tubes of a cluster show from the last to the first.
+# native-twin: GSSimViewReloadStep.rounds
 func _show_loaded_round() -> void:
 	if _reload_step != null:
 		_reload_step.call(&"rounds", self)  # perf-lint: allow dynamic_call optional native class, one call per round count
@@ -220,15 +222,15 @@ func reload_parts_shown(part: StringName = &"") -> int:
 
 
 ## The feed cover leaves its seat, the optic bolted to it with it. The library swings it from there.
+# native-twin: GSSimFeedCover.lift_of
 func _lift_cover() -> void:
-	if _art != null and is_instance_valid(_weapon):
-		FeedCover.lift(_weapon, _art.reload.get("cover", {}))
+	FeedCover.lift_of(self)
 
 
 ## The feed cover is back on its seat.
+# native-twin: GSSimFeedCover.seat_of
 func _seat_cover() -> void:
-	if is_instance_valid(_weapon):
-		FeedCover.seat(_weapon)
+	FeedCover.seat_of(self)
 
 
 ## The drum of a gun whose row names one (`drum`), as its reload turns it; its own place at 0.

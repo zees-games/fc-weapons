@@ -36,6 +36,11 @@ def notch(cz, y0, line, half_gap, half_w, depth):
             ('rear_notch1', box(half_gap, half_w, y0, line, cz - depth / 2, cz + depth / 2))]
 
 
+def beside(x, parts):
+    """The same parts, moved [param x] off the centre plane: a model whose SIGHT_X is not 0 takes its built parts there too."""
+    return [(name, ('beside', x, shape)) for name, shape in parts]
+
+
 def rail_irons(rail, rz, fz, sink=0.003):
     """A ghost ring and an eared post on a flat top rail at y `rail`, for models with no iron sights. Line = rail + 0.032."""
     line = rail + 0.032
@@ -66,6 +71,8 @@ SPECS = {
     # Folding irons for the lane W guns: DVL10 on the receiver rail, MGL M32 on the flat top rail, Stinger on the tube's sight rail.
     'dvl10': rail_irons(0.0860, -0.085, -0.200),
     'mgl_m32': rail_irons(0.1140, -0.100, -0.232),
+    # Javelin: the command launch unit has no open sight and its eyepiece is solid: a ring and an eared post on stalks over the unit.
+    'javelin': tall_irons(0.4755, 0.5050, -0.014, -0.066, sink=0.008),
     'stinger': tall_irons(0.1500, 0.2550, 0.070, -0.170),
     # M590A1 ghost ring on the receiver (top 0.0629) and a winged front blade over the barrel end (top 0.0587).
     'm590a1': (0.0810, -0.105, -0.694, [
@@ -78,7 +85,8 @@ SPECS = {
         ('front_ear1', box(0.0042, 0.0062, 0.0655, 0.0855, -0.697, -0.691)),
         ('front_post', taper((-0.0012, 0.0012, -0.696, -0.692, 0.0655), (-0.0009, 0.0009, -0.695, -0.692, 0.0788))),
         ('front_bead', taper((-0.0009, 0.0009, -0.695, -0.692, 0.0786), (-0.0008, 0.0008, -0.695, -0.692, 0.0810)))]),
-    'famas_g2': (0.152, 0.000, -0.200, []),
+    # FAMAS G2: the source F1 lost its sights with the rebuild; a ring and an eared post on stalks from the carry handle's channel (0.113).
+    'famas_g2': tall_irons(0.112, 0.152, 0.000, -0.200),
     'bren2': (0.148, 0.033, -0.300, []),
     'mpx': (0.119, 0.046, -0.154, []),
     # The M27's own flip-up irons.
@@ -227,7 +235,9 @@ SPECS = {
 }
 
 # A model whose own sights stand beside its centre plane: the x its line, its samples and its marks take.
-SIGHT_X = {'carl_gustaf': -0.060, 'rocket_launcher': -0.036, 'bullpup': 0.0100, 'machine_pistol': 0.0063, 'revolver': 0.0014, 'm249': 0.0018}
+SIGHT_X = {'javelin': 0.100, 'carl_gustaf': -0.060, 'rocket_launcher': -0.036, 'bullpup': 0.0100, 'machine_pistol': 0.0063, 'revolver': 0.0014, 'm249': 0.0018}
+# Of those, the ones whose parts are written about x 0 (the others write the x into their own coordinates).
+BUILT_BESIDE = ('javelin',)
 
 
 def load(path):
@@ -443,6 +453,9 @@ def cross(a, b):
 
 def flat(shape):
     """Flat-shaded triangle soup: positions, normals."""
+    if shape[0] == 'beside':
+        P, N = flat(shape[2])
+        return [[v[0] + shape[1], v[1], v[2]] for v in P], N
     P, N = [], []
     for poly, hint in faces(shape):
         n = [0.0, 0.0, 0.0]
@@ -461,6 +474,9 @@ def flat(shape):
 
 
 def footprint(shape):
+    if shape[0] == 'beside':
+        y, feet = footprint(shape[2])
+        return y, [(x + shape[1], z) for x, z in feet]
     if shape[0] == 'frustum':
         x0, x1, z0, z1, y = shape[1]
         return y, [(x, z) for x in (x0, (x0 + x1) / 2, x1) for z in (z0, (z0 + z1) / 2, z1)]
@@ -514,6 +530,8 @@ CUT_THROUGH = {'lmg': (-0.2765, -0.2645)}
 def run(path, name):
     line, rz, fz, parts = SPECS[name]
     x = SIGHT_X.get(name, 0.0)
+    if name in BUILT_BESIDE:
+        parts = beside(x, parts)
     j, bin_ = load(path)
     bin_ = strip(j, bin_)
     T = world_tris(j, bin_)

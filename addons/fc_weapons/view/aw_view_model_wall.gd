@@ -146,9 +146,10 @@ func _drawn_meshes(root: Node) -> Array[MeshInstance3D]:
 
 
 ## Forgets the walked mesh lists, so the next probe walks the drawn tree again (a new weapon, a re-dress).
+# native-twin: GSSimViewPull.forget
 func _forget_mesh_walks() -> void:
 	if _puller != null:
-		_puller.call(&"forget")
+		_puller.forget()
 
 
 ## Pulls the weapon back and up when its muzzle would be inside a wall. The probe is cast against the un-retracted pose, so the answer does not feed back into itself.

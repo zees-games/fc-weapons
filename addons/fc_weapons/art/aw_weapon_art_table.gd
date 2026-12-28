@@ -80,18 +80,9 @@ static func pose_two_handed(pose: StringName) -> bool:
 
 ## The sprint carry in first person, [offset m, rotation deg] over the hip hold: lowered and turned so
 ## the barrel points left of the body; every pose stays in the lower half of the screen.
+# native-twin: GSSimRigHooks.sprint_view
 static func sprint_view(pose: StringName) -> Array:
-	match pose:
-		POSE_PISTOL:
-			return [Vector3(-0.04, -0.02, 0.05), Vector3(28.0, 18.0, -14.0)]
-		POSE_MELEE:
-			return [Vector3(0.05, -0.19, 0.03), Vector3(-22.0, -8.0, -5.0)]
-		POSE_THROWN:
-			return [Vector3(0.0, -0.14, 0.02), Vector3(-10.0, 0.0, 10.0)]
-		POSE_HEAVY:
-			return [Vector3(-0.1, -0.18, 0.17), Vector3(-18.0, 36.0, -28.0)]
-		_:
-			return [Vector3(-0.1, -0.16, 0.16), Vector3(-14.0, 38.0, -24.0)]
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"sprint_view", pose)
 
 
 ## The sprint stride in first person, [bob multiplier, roll degrees]: a long gun swings heavier than a pistol or a blade.

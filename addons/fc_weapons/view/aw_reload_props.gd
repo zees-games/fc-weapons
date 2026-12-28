@@ -9,7 +9,7 @@ const HandReach := preload("aw_hand_reach.gd")
 ## Called on every part built, so it draws as the view model does (no shadow, sorted over the world).
 var on_top: Callable
 ## The tracks of the sequence these parts are of ([member AwReloadSequence.props]).
-var tracks: Array = []
+var tracks: Array[Variant] = []
 var _nodes: Dictionary = {}
 var _own: Node3D = null
 var _own_local := Transform3D.IDENTITY

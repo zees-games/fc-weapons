@@ -208,24 +208,9 @@ func touch() -> void:
 
 ## The effective value of [param key] for [param id]: its override, else the default. Resolved once per
 ## [member revision] and weapon (the view reads a dozen of these a frame).
+# native-twin: GSSimWeaponViewHooks.value_for
 func value_for(id: StringName, key: String) -> Variant:
-	if not cache_values:
-		return _value_now(id, key)
-	if _cache_rev != revision:
-		_cache.clear()
-		_wall_cache.clear()
-		_aim_rows.clear()
-		_view_rows.clear()
-		_cache_rev = revision
-	var row: Dictionary = _cache.get(id, _NO_ROW)
-	if row.is_empty():
-		row = {}
-		_cache[id] = row
-	if row.has(key):
-		return row[key]
-	var v: Variant = _value_now(id, key)
-	row[key] = v
-	return v
+	return ClassDB.class_call_static(&"GSSimWeaponViewHooks", &"value_for", self, id, key)
 
 
 ## What a view model built for [param id] depends on here, for its key: every value as [param id] reads it. Other weapons' rows
@@ -522,14 +507,9 @@ func aim_row_for(id: StringName) -> Array:
 
 ## What a frame of a view reads for [param id], for gs-sim's [code]GSSimViewAim[/code]: `[numbers, strafe]` with the numbers
 ## aim time (0 = the art's), sway and where the scope's picture starts, and [method strafe_for]. Kept as [method aim_row_for]'s is.
+# native-twin: GSSimWeaponViewHooks.view_row
 func view_row_for(id: StringName) -> Array:
-	if cache_values and _cache_rev == revision and _view_rows.has(id):
-		return _view_rows[id]
-	var numbers := PackedFloat64Array([aim_time_for(id, 0.0), sway_for(id), scope_fade_start_for(id)])
-	var out := [numbers, strafe_for(id)]
-	if cache_values:
-		_view_rows[id] = out
-	return out
+	return ClassDB.class_call_static(&"GSSimWeaponViewHooks", &"view_row", self, id)
 
 
 const _WALL_KEYS: Array[String] = ["reach", "margin", "stiffness", "damping", "push", "nudge", "max", "floor_look", "lean", "spread", "lean_rate", "cast", "impulse"]

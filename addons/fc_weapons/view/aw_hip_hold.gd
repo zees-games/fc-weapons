@@ -44,6 +44,7 @@ static func sized(art: AwWeaponVisual, rules: AwAdsRules, depth: float, fov: flo
 		if art.support_grip.is_finite():
 			hands.append(art.support_grip)
 		grip_kept(out, hands, keep, depth, fov)
+		nearer(out, GRIP_FAR, depth)  # a long gun the grip limit never shrank was left past the arm's reach
 		var mag: float = rules.hip_mag_for(art.id) if rules != null else float(AwAdsRules.SPECS["hip_mag"]["default"])
 		configure_even_size(out, box, hands[0], mag, cover, clear, depth, fov)
 	# A written aim hold grows and shrinks about the eye with the gun, by whatever the rules AND the fits above made of it:
