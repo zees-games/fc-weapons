@@ -262,7 +262,7 @@ static func _matte_of(source: Material, metal: float, rough: float, specular: fl
 	# Glossy glass (a lens, metallic 0) mirrors the sky as much as bare metal does: it is dulled too.
 	if not (source is BaseMaterial3D) or (tint.a <= 0.0 and lift <= 0.0 and (source as BaseMaterial3D).ao_texture == null and (source as BaseMaterial3D).metallic <= metal and (source as BaseMaterial3D).roughness >= rough and (source as BaseMaterial3D).metallic_specular <= specular):
 		return null
-	var key := "%d/%.3f/%.3f/%.3f/%s/%.3f" % [source.get_instance_id(), metal, rough, specular, tint.to_html(), lift]  # perf-lint: allow string_build once per surface, when a model is dressed
+	var key := "%d/%.3f/%.3f/%.3f/%s/%.3f" % [source.get_instance_id(), metal, rough, specular, str(tint), lift]  # perf-lint: allow string_build once per surface, when a model is dressed
 	if not _matte_materials.has(key):
 		var matte := source.duplicate() as BaseMaterial3D  # perf-lint: allow alloc once per source material, cached
 		if tint.a > 0.0:

@@ -7,7 +7,7 @@ extends RefCounted
 ## The deploy fraction below which the blend starts; it is whole at 0. The whole draw, so the hand-over is spread over every frame of it.
 const BAND := 1.0
 ## The stowed gun in the view model's frame: low, right and rolled out of the frame, as the shared draw keys start.
-const ORIGIN := Vector3(0.14, -0.42, -0.34)
+const ORIGIN := Vector3(0.14, -0.62, -0.34)  # gs-sim 7eaf8082: the hand stays on the grip to the end of the holster
 const DEGREES := Vector3(-35.0, -12.0, 50.0)
 ## The support hand on the stowed gun, in its unscaled frame (metres), and both hands' axes there.
 const FORE := Vector3(0.0, 0.03, -0.2)
