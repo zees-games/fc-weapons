@@ -133,6 +133,7 @@ static var cache_values := true
 var _cache: Dictionary[StringName, Dictionary] = {}
 var _wall_cache: Dictionary[StringName, Dictionary] = {}
 var _aim_rows: Dictionary[StringName, Array] = {}
+var _view_rows: Dictionary[StringName, Array] = {}
 var _cache_rev := -1
 
 
@@ -214,6 +215,7 @@ func value_for(id: StringName, key: String) -> Variant:
 		_cache.clear()
 		_wall_cache.clear()
 		_aim_rows.clear()
+		_view_rows.clear()
 		_cache_rev = revision
 	var row: Dictionary = _cache.get(id, _NO_ROW)
 	if row.is_empty():
@@ -515,6 +517,18 @@ func aim_row_for(id: StringName) -> Array:
 	var out := [numbers, wall_for(id)]
 	if cache_values:
 		_aim_rows[id] = out
+	return out
+
+
+## What a frame of a view reads for [param id], for gs-sim's [code]GSSimViewAim[/code]: `[numbers, strafe]` with the numbers
+## aim time (0 = the art's), sway and where the scope's picture starts, and [method strafe_for]. Kept as [method aim_row_for]'s is.
+func view_row_for(id: StringName) -> Array:
+	if cache_values and _cache_rev == revision and _view_rows.has(id):
+		return _view_rows[id]
+	var numbers := PackedFloat64Array([aim_time_for(id, 0.0), sway_for(id), scope_fade_start_for(id)])
+	var out := [numbers, strafe_for(id)]
+	if cache_values:
+		_view_rows[id] = out
 	return out
 
 

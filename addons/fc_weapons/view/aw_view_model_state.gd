@@ -29,8 +29,8 @@ var _ring_fade := -1.0
 var _ads_stock: MeshInstance3D = null
 ## What the sight hole took out of the gun in hand (aw_sight_cut.gd's plugs), drawn at the hip and faded out by the aim.
 var _sight_plugs: Array[MeshInstance3D] = []
-## The aim the rings were last faded for, to tell a raise from a lower.
-var _ring_aim_last := 0.0
+## The aim: its way between the hip and the sights, and what fades with it. One per view.
+var _aimer: RefCounted = GSNativeHooks.make(&"GSSimViewAim", "the first-person gun stays at the hip")
 
 ## Weapons put away, built and ready ([code]aw_equip_cache.gd[/code]); [member cache_equips] says whether switching keeps them.
 const EquipCache := preload("aw_equip_cache.gd")
@@ -144,8 +144,7 @@ var _reload_fraction: float = 0.0
 ## Where the muzzle sits in the weapon's own space, measured when the model was built.
 var _muzzle := Vector3.ZERO
 
-## The look angles last frame, so sway can be driven by how far the view moved.
-var _last_look := Vector2.ZERO
+## Whether the look angles were read before, so sway is not driven by the first frame's.
 var _look_seen := false
 
 var _built: bool = false
@@ -161,8 +160,6 @@ var _look := Vector2.ZERO
 ## measured from how this node moved between frames (a game that never heard of strafing
 ## still gets the tilt). NAN is "not handed in".
 var _strafe_given: float = NAN
-var _last_origin := Vector3.ZERO
-var _origin_seen := false
 
 ## Whether the aim button is held, and how far the weapon has come up to the eye.
 ## Presentation only: never part of a command or a snapshot.

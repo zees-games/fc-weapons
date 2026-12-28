@@ -10,8 +10,6 @@ extends "aw_view_model_last_shot.gd"
 
 ## The [method scope_fraction] from which the gun model is no longer drawn: the lens is up and the gun would show through it.
 const SCOPE_GUN_HIDE_FRACTION := 0.5
-## On the way out the gun stays hidden until the surround is this nearly gone, so it never shows through a half-faded scope.
-const SCOPE_GUN_SHOW_FRACTION := 0.02
 var _gun_covered := false
 ## A game's setting (a cvar) that beats the weapon's art and [member scope_arms_hide]; below 0 is off.
 var scope_arms_hide_override: float = -1.0
@@ -223,6 +221,8 @@ const _NO_OCULAR: Array = []  # perf-lint: allow untyped_array matches Describe.
 const _NO_POINTS: Dictionary[String, Vector3] = {}
 var _ocular_style: Dictionary = {}  # perf-lint: allow untyped_array scope_style's own row
 var _ocular_memo: Array = []  # perf-lint: allow untyped_array Describe.scope_ocular's rows
+## The ocular for gs-sim's [code]GSSimViewAim[/code]: centre, radius and the share of the picture the lens circle takes.
+var _ocular_row: Array = []  # perf-lint: allow untyped_array a mixed row for one native call
 var _ocular_set := false
 var _ocular_points: Dictionary[String, Vector3] = {"centre": Vector3.ZERO, "edge": Vector3.ZERO}
 
@@ -234,8 +234,14 @@ func _scope_ocular() -> Array:  # perf-lint: allow untyped_array Describe.scope_
 	if not _ocular_set or not is_same(style, _ocular_style):
 		_ocular_style = style
 		_ocular_memo = Describe.scope_ocular(style)
+		_ocular_row = [] if _ocular_memo.is_empty() else [_ocular_memo[0], float(_ocular_memo[1]), float(style.get("lens_circle", SCOPE_BODY_CIRCLE))]  # perf-lint: allow dynamic_call Dictionary.get (the scope style), once per style
 		_ocular_set = true
 	return _ocular_memo
+
+
+## The row of the ocular the gun is aimed through this frame; empty unless [method scope_body_active].
+func _ocular_now() -> Array:  # perf-lint: allow untyped_array a mixed row for one native call
+	return _ocular_row if scope_body_active() else _NO_OCULAR
 
 
 ## The ocular's centre and a point on its edge, in global space, for [AwScopeOverlay]; empty unless [method scope_body_active] and drawn.
@@ -248,34 +254,6 @@ func scope_ocular_points() -> Dictionary:
 	_ocular_points["centre"] = held * (ocular[0] as Vector3)
 	_ocular_points["edge"] = held * ((ocular[0] as Vector3) + Vector3(float(ocular[1]), 0.0, 0.0))
 	return _ocular_points
-
-
-## How many times larger than its view scale the gun is drawn at full aim in the scope body view, so an ocular of
-## [param radius] at [member scope_body_relief] fills the lens circle. Drawn about the eye, it looks the same, only nearer.
-func _scope_body_growth(radius: float) -> float:
-	var camera := get_parent() as Camera3D
-	var fov := camera.fov if camera != null else 75.0
-	var share := 1.0
-	if is_inside_tree():
-		var rect := get_viewport().get_visible_rect().size
-		share = minf(rect.x, rect.y) / rect.y if rect.y > 0.0 else 1.0
-	var circle := float(scope_style().get("lens_circle", SCOPE_BODY_CIRCLE))  # perf-lint: allow dynamic_call Dictionary.get (the scope style)
-	var want := scope_body_relief * tan(deg_to_rad(fov) * 0.5) * circle * share
-	var lens := absf(scale.x) if not is_zero_approx(scale.x) else 1.0
-	return maxf(want / (radius * lens * maxf(_art.view_scale, 0.001)), 0.001)
-
-
-## The gun's origin at aim fraction [param f] in the scope body view: the [param ocular]'s depth before [param eye] shrinks from
-## [param hip] to [param sight] by an even ratio and its screen place moves evenly, so the eyepiece grows steadily (a straight
-## move leaves it small, then triples it per frame in the last frames).
-static func scope_body_origin(now: Transform3D, hip: Transform3D, sight: Transform3D, ocular: Vector3, eye: Vector3, f: float) -> Vector3:
-	var from := hip * ocular - eye
-	var to := sight * ocular - eye
-	if from.z >= 0.0 or to.z >= 0.0:
-		return now.origin
-	var depth := -from.z * pow(to.z / from.z, f)
-	var screen := (Vector2(from.x, from.y) / -from.z).lerp(Vector2(to.x, to.y) / -to.z, f)
-	return eye + Vector3(screen.x * depth, screen.y * depth, -depth) - now.basis * ocular
 
 
 ## How visible the scope's surround is, 0 to 1: it fades in over the last of the aim-in, not at the end.
@@ -299,39 +277,6 @@ func scope_lens_scale() -> float:
 	return lerpf(least, 1.0, _ease(_aim_fraction))
 
 
-## A built sight's rear notch and front ring: drawn only once the aim is this far in, since they float over the gun at
-## the hip. A sight that is part of the model (`rear_ring`, `rear_base`) is drawn at the hip and aimed alike.
-const REAR_RING_SHOW_AIM := 0.35
-## The aim at which the rings start to fade in: from here to [constant REAR_RING_SHOW_AIM] they go from clear to solid,
-## so the ring grows into the picture as the gun rises instead of popping in on one frame (and out on the way down).
-const REAR_RING_FADE_FROM := 0.1
-## On the raise the fade runs to this aim instead: a raise takes ~0.16 s, and the narrow window fits inside one frame
-## and reads as a pop. The lower keeps the narrow window (it is slower, and a long fade there leaves a translucent ring
-## floating over the dropping gun).
-const REAR_RING_RAISE_SHOW_AIM := 0.7
-
-
-## Shows the rear rings [param f] of the way into the aim: hidden below [constant REAR_RING_FADE_FROM], see-through
-## up to [constant REAR_RING_SHOW_AIM], solid past it.
-func _fade_rear_rings(f: float) -> void:
-	var raising := f > _ring_aim_last
-	_ring_aim_last = f
-	var solid_at := REAR_RING_RAISE_SHOW_AIM if raising else REAR_RING_SHOW_AIM
-	var clear := 1.0 - smoothstep(REAR_RING_FADE_FROM, solid_at, f)
-	if is_equal_approx(clear, _ring_fade):
-		return
-	_ring_fade = clear
-	for ring in _rear_rings:
-		if is_instance_valid(ring):
-			ring.visible = clear < 1.0
-			_set_clear(ring, clear)
-
-
-## The aim at which the split-off stock starts to fade, and at which it is gone.
-const ADS_STOCK_FADE_FROM := 0.1
-const ADS_STOCK_GONE_AT := 0.5
-
-
 ## The flash's size at full aim over bare sights: the muzzle is a few degrees under the sight line, and a hip flash there hides the target.
 const AIMED_FLASH := 0.3
 
@@ -343,19 +288,6 @@ func flash_scale() -> float:
 	if is_scoped():
 		return clampf(aim_fov_scale(), 0.1, 1.0)
 	return lerpf(1.0, AIMED_FLASH, _ease(clampf(_aim_fraction, 0.0, 1.0)))
-
-
-## Fades out as the aim comes in what only the hip draws: the stock split off the gun (aw_ads_stock.gd), so the butt does not fill the
-## view at the sights, and what the see-through sight hole took out of it.
-func _fade_ads_stock(f: float) -> void:
-	var clear := smoothstep(ADS_STOCK_FADE_FROM, ADS_STOCK_GONE_AT, f)
-	if is_instance_valid(_ads_stock):
-		_ads_stock.visible = clear < 1.0
-		_set_clear(_ads_stock, clear)
-	for plug in _sight_plugs:
-		if is_instance_valid(plug):
-			plug.visible = clear < 1.0
-			plug.transparency = clear
 
 
 ## The aim fraction from which the arms are not drawn (the `aim_arms` rule): by then they are at the frame's edge.
@@ -387,12 +319,6 @@ func _apply_hands_lens() -> void:
 	if not _art.ads_cut.has("tube"):
 		position.z *= 1.0 - near
 
-
-static func _set_clear(node: Node, clear: float) -> void:
-	if node is GeometryInstance3D:
-		(node as GeometryInstance3D).transparency = clear
-	for child in node.get_children():
-		_set_clear(child, clear)
 
 ## The housing built round a model's own scope; its TAG marks what it built.
 const _Housing := preload("aw_scope_housing.gd")

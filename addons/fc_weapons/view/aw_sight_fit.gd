@@ -14,11 +14,7 @@ const CutJob := preload("aw_sight_cut_job.gd")
 ## The front sight's glow: a small dot on the post's tip, its size in degrees from the ADS rule `sight_dot`, shown as the aim arrives.
 const DOT_COLOR := Color(0.75, 1.0, 0.35)
 const GLOW_NODE_NAME := "SightDot"
-const DOT_FADE_FROM := 0.6
 const RED_DOT_NAME := "RedDot"
-## The red dot's reticle and lens tint show from this aim fraction on, as the sight comes to the eye; its housing (tube,
-## mount and turrets round the window) and rim show at every fraction, filling the hole the window cuts in the gun.
-const RED_SHOW_FROM := 0.35
 ## The hole through a fitted optic is as wide as this share of its glass, so the tube's closed ends go and the frame round the window stays.
 const GLASS_SHARE := 0.95
 ## The least angle a fitted optic's reticle dot fills, about 8 px at 1080p.
@@ -525,58 +521,28 @@ static func _flat(color: Color, see_through: bool) -> StandardMaterial3D:
 	return material
 
 
+static var _shown: RefCounted = GSNativeHooks.make(&"GSSimViewAim", "a fitted sight's dot does not follow the eye")
+
+
 ## Keeps a red dot under [param sight] on its axis as seen from [param eye] (holder space), as a collimated sight does,
 ## and hides it once that leaves the window; 0 brightness hides it for good.
 static func track(sight: Node3D, eye: Vector3) -> void:
-	var red := red_of(sight)
-	if red == null:
-		return
-	var dot := red.get_node(RETICLE_NAME) as Node3D
-	var local := red.transform.affine_inverse() * eye
-	# In the root's frame the axis is +Y and the window is the plane y = 0: the dot is the eye's foot on it.
-	dot.position = Vector3(local.x, 0.0, local.z)
-	dot.visible = bool(red.get_meta(&"shown", true)) and float(dot.get_meta(&"glow", 0.0)) > 0.0 \
-		and Vector2(local.x, local.z).length() < float(red.get_meta(&"window", 0.0))
+	if _shown != null:
+		_shown.call(&"track_sight", sight, eye)  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## The red-dot root [param sight] is or holds, else null. By its meta, not its name: added beside the last gun's
 ## (queue_free'd, still in the tree) it is renamed.
 static func red_of(sight: Node3D) -> Node3D:
-	if sight == null or sight.has_meta(&"window"):
-		return sight
-	for child in sight.get_children():
-		if child is Node3D and child.has_meta(&"window"):
-			return child
-	return null
+	return null if sight == null or _shown == null else _shown.call(&"red_of", sight)  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## Shows the dot under [param sight] by the aim fraction [param f]: none at the hip, full at the eye. A red dot's
-## reticle and lens show from [constant RED_SHOW_FROM]; its housing and rim stay, as a real sight's do, unless its
-## `red_dot_hip` rule is false (aw_ads_rules.gd), when they too show from [constant RED_SHOW_FROM].
+## reticle and lens show from 0.35; its housing and rim stay, as a real sight's do, unless its
+## `red_dot_hip` rule is false (aw_ads_rules.gd), when they too show from 0.35.
 static func fade(sight: Node3D, f: float) -> void:
-	var red := red_of(sight)
-	if red != null:
-		var shown := f >= RED_SHOW_FROM
-		red.set_meta(&"shown", shown)
-		var lens := red.get_node_or_null(LENS_NAME) as Node3D
-		if lens != null:
-			lens.visible = shown
-		# [method track] shows the reticle again each frame while it is on the axis.
-		var reticle := red.get_node_or_null(RETICLE_NAME) as Node3D
-		if reticle != null and not shown:
-			reticle.visible = false
-		# A red dot over a gun whose top is well under its line (`red_dot_hip` false) floats there at the hip: all of it waits.
-		if not bool(red.get_meta(&"hip", true)):
-			for part: String in [HOUSING_NAME, "Rim"]:
-				var piece := red.get_node_or_null(part) as Node3D
-				if piece != null:
-					piece.visible = shown
-	var dot := sight.get_node_or_null(GLOW_NODE_NAME) as MeshInstance3D
-	if dot == null:
-		return
-	var alpha := clampf((f - DOT_FADE_FROM) / (1.0 - DOT_FADE_FROM), 0.0, 1.0)
-	dot.visible = alpha > 0.0
-	(dot.material_override as StandardMaterial3D).albedo_color.a = alpha
+	if _shown != null:
+		_shown.call(&"fade_sight", sight, f)  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## Sharpens a view material's textures at a grazing angle (a sight's top seen edge-on), keeping its filter's kind.

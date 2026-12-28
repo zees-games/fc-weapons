@@ -171,21 +171,6 @@ func _pull_out_of_world(delta: float) -> bool:
 
 ## The slide [method _keep_body_off_eye] last gave the gun at the hip, metres.
 var _hip_slide: float = 0.0
-## The weapon [method _hip_unsettled] counts on, and the frames it has stood at the hip.
-var _hip_art: AwWeaponVisual = null
-var _hip_frames: int = 0
-
-
-## Whether a gun whose tube is cut from the aim has yet to stand at the hip since it was taken out: its first frame is drawn before its
-## parts are in place, so [member _hip_slide] is right only from the second. The aim waits those two frames, even when it is already held.
-func _hip_unsettled() -> bool:
-	if _hip_art != _art:
-		_hip_art = _art
-		_hip_frames = 0
-	if _art == null or _hip_frames >= 2 or not _art.ads_cut.has("past"):
-		return false
-	_hip_frames += 1
-	return true
 
 
 ## Slides the drawn gun straight away from the eye until no drawn part of it (not the arms) is nearer than [member body_min_distance]

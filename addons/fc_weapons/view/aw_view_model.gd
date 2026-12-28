@@ -24,8 +24,6 @@ signal model_ready(id: StringName, weapon: Node3D)
 @export_group("Behaviour")
 
 const ChargeFx := preload("aw_charge_fx.gd")
-## The shortest time (seconds) a scope takes to lower from full aim.
-const SCOPE_LOWER_TIME := 0.3
 var _charge_fx: Node3D = null
 
 
@@ -390,9 +388,10 @@ func advance(delta: float) -> void:
 	if _belt != null:
 		_belt.advance(delta)
 
-	_strafe_now = _strafe_speed(delta)
+	var carried: Vector3 = _aimer.call(&"carried", self, delta) if _aimer != null else Vector3.ZERO  # perf-lint: allow dynamic_call one native call does the whole step
+	_strafe_now = carried.z
 	_advance_cycle(delta)
-	_pose.advance(delta, _look_delta(), _speed, _on_floor, _crouched, _strafe_now)
+	_pose.advance(delta, Vector2(carried.x, carried.y), _speed, _on_floor, _crouched, _strafe_now)
 	_sprint = move_toward(_sprint, 1.0 if _sprinting and sprint_pose else 0.0, delta / SPRINT_SECONDS)
 	_pose.set_sprint(_ease(_sprint))
 	_advance_aim(delta)
@@ -409,8 +408,8 @@ func advance(delta: float) -> void:
 		_set_reveal(in_world)
 	_place_hands()
 	_apply_hands_lens()
-	if _sight != null:
-		SightFit.track(_sight, (transform * _animated.transform * _aim_node.transform * _holder.transform).affine_inverse() * Vector3.ZERO)
+	if _sight != null and _aimer != null:
+		_aimer.call(&"track", self)  # perf-lint: allow dynamic_call one native call does the whole step
 	# Through a scope the weapon is not drawn: the scope is the view. The built arms go with Animated;
 	# a game's own arms (arms_ref) may live anywhere, so they are hidden by name too.
 	var scoped := is_scoped()
@@ -447,81 +446,20 @@ func is_aim_held() -> bool:
 	return _aim_held
 
 
+## One frame of the aim, in gs-sim: the fraction, the gun's place between its hold and its sights, and what fades with it.
 func _advance_aim(delta: float) -> void:
-	# A reload lowers the aim: the keys turn the gun about the rear sight, centimetres from the eye, and swing it out of view.
-	var reloading := _reload_fraction > 0.0 and _reload_fraction < 1.0
-	# A scoped weapon leaves the scope while its action cycles and looks through it again after.
-	var cycling := _cycle_t >= 0.0 and has_scope()
-	var target := 1.0 if (_aim_held and can_aim() and not reloading and not cycling) else 0.0
-	var time := _art.aim_time if _art != null else 0.16
-	if ads_rules != null and _art != null:
-		time = ads_rules.aim_time_for(_art.id, time)
-		_pose.aim_sway_scale = ads_rules.sway_for(_art.id)
-		_pose.gun_strafe = ads_rules.strafe_for(_art.id, _strafe_into)
-	if not can_aim():
-		_aim_held = false
-	# Lowering out of a scope takes at least SCOPE_LOWER_TIME, so the overlay and the zoom ease out over several frames, not two.
-	if target <= 0.0 and has_scope() and _aim_fraction > 0.0:
-		time = maxf(time, SCOPE_LOWER_TIME)
-	_aim_fraction = 0.0 if _hip_unsettled() else move_toward(_aim_fraction, target, delta / maxf(time, 0.01))
-	var surround := scope_fraction()
-	if surround >= SCOPE_GUN_HIDE_FRACTION:
-		_gun_covered = true
-	elif surround <= SCOPE_GUN_SHOW_FRACTION:
-		_gun_covered = false
-	if _aim_fraction <= 0.0:
-		_zoom_level = 0  # every new look through the scope starts at its widest
-	_pose.set_aim(_ease(_aim_fraction))
-	_apply_aim(_ease(_aim_fraction))
+	if _aimer == null:
+		return
+	var rules := _NO_OCULAR if ads_rules == null or _art == null else ads_rules.view_row_for(_art.id)
+	_aimer.call(&"advance", self, delta, can_aim(), has_scope(), _ocular_now(), rules)  # perf-lint: allow dynamic_call one native call does the whole step
 	_apply_cycle_cant()
 
 
 ## Moves and turns the Aim node so the holder sits [param f] of the way from the art's hip hold to its aim hold,
 ## and tells the pose where the grip now is so a kick turns about it.
 func _apply_aim(f: float) -> void:
-	if _art == null or _aim_node == null:
-		return
-	var hip := _art.view_transform()
-	if _sight != null:
-		SightFit.fade(_sight, f)
-	_fade_rear_rings(f)
-	_fade_ads_stock(f)
-	if f <= 0.0:
-		_aim_node.transform = Transform3D.IDENTITY
-		_pose.pivot = hip.origin
-		return
-
-	var ocular := _scope_ocular() if scope_body_active() else _NO_OCULAR
-	var grow := 1.0 if ocular.is_empty() else _scope_body_growth(float(ocular[1]))
-	_grown = lerpf(1.0, grow, f)
-	# The scope body view: the eye is where the camera is, in this rig's space (GSViewLens pulls the rig along z).
-	var eye := Vector3(0.0, 0.0, -position.z)
-	var sight := _aim_target() if ocular.is_empty() else _scope_body_target(ocular[0], eye, grow)
-	var turn := hip.basis.get_rotation_quaternion().slerp(
-		sight.basis.get_rotation_quaternion(), f
-	)
-	var now := Transform3D(Basis(turn).scaled(Vector3.ONE * _art.view_scale), hip.origin.lerp(sight.origin, f))
-	if not ocular.is_empty():
-		now.origin = scope_body_origin(now, hip, sight, ocular[0], eye, f)
-		# Grown about the eye the gun looks the same, only nearer: the ocular ends past the near plane, filling the lens circle.
-		now = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * _grown), eye - eye * _grown) * now
-	elif _art.aim_arc > 0.0:
-		now.origin.z -= _art.aim_arc * sin(PI * f)
-	_aim_node.transform = now * hip.affine_inverse()
-	# Aimed, the kick turns about the rear sight (the ocular through a scope body), not the grip, or the sight picture jumps up the screen.
-	if not ocular.is_empty():
-		_pose.pivot = now.origin.lerp(now * (ocular[0] as Vector3), f)
-	elif not _sight_line.is_empty():
-		_pose.pivot = now.origin.lerp(now * _sight_line.rear, f)
-	else:
-		_pose.pivot = now.origin
-
-
-## The holder's transform at full aim in the scope body view, before it is grown [param grow] times about [param eye]:
-## the scope straight down the view with its [param ocular] (model metres) that much nearer than [member scope_body_relief].
-func _scope_body_target(ocular: Vector3, eye: Vector3, grow: float) -> Transform3D:
-	var basis := _art.orientation().scaled(Vector3.ONE * _art.view_scale)
-	return Transform3D(basis, eye + Vector3(0.0, 0.0, -scope_body_relief / grow) - basis * ocular)
+	if _aimer != null:
+		_aimer.call(&"apply", self, f, _ocular_now())  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## The holder's transform at full aim: down the measured sight line, or the art's written
@@ -553,7 +491,7 @@ func _fit_sight_line(art: AwWeaponVisual) -> void:
 		_sight_aim = fitted.aim
 		_sight = fitted.sight
 		# A built iron sight's rear notch and front ring float over the line, above a gun whose top is lower than its
-		# sight line (the quad's ring at the hip), so both show only from REAR_RING_SHOW_AIM.
+		# sight line (the quad's ring at the hip), so both show only near the sights.
 		# A model's own rear ring is part of the gun and always drawn.
 		_rear_rings.append_array(Describe.iron_sight_pieces(_sight))
 
@@ -666,8 +604,6 @@ func _equip_stage(art: AwWeaponVisual, stage: int) -> void:
 static var _parts_warmed := false
 var _prewarm_stage := -1
 
-## The Dictionary [method AwAdsRules.strafe_for] refills every frame for the pose (no new one a frame).
-var _strafe_into: Dictionary = {}  # perf-lint: allow untyped_array AwAdsRules.strafe_for refills it (mixed float rows)
 ## Reload parts [method prewarm_step] still has to build and drop, one a call.
 var _parts_left: Array = []
 ## The parts' material kinds go first, one shader compile a call: the cell built and dressed in one call was a
