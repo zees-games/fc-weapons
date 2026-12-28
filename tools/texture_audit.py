@@ -2,7 +2,8 @@
 Usage: python3 tools/texture_audit.py [--packs DIR] [--table FILE.tsv] addons/fc_weapons [addons/fc_weapons_ww2 ...]
 DIR holds the built packs (high/, very_high/, ultra/); without it High is originals/ and Very High and Ultra are not checked.
 A tier is missing when the game draws the same file as the tier below; fake when it is bigger or different but holds no detail of its
-own (under FAKE_RMS grey levels at its own resolution in the 90th-percentile block, e.g. an upscale). A model with no map fails too."""
+own (under FAKE_RMS grey levels at its own resolution in the 90th-percentile block, e.g. an upscale). A model with no map fails too.
+Roughness/metal maps and flat maps (one value, e.g. a black emissive) are judged on size and identity only."""
 import argparse
 import hashlib
 import sys
@@ -16,6 +17,7 @@ from texture_tiers import read_glb
 TIERS = ("low", "medium", "high", "very_high", "ultra")
 FAKE_RMS = 2.0
 BLOCK = 32
+FLAT_RANGE = 6  # grey levels between the 1st and 99th percentile
 Image.MAX_IMAGE_PIXELS = None
 
 
@@ -79,6 +81,13 @@ def own_detail(path, smaller):
     return float(np.sqrt(np.percentile(blocks, 90)))
 
 
+def is_flat(path):
+    """One value all over: it has no detail at any size, so none can be missing."""
+    pixels = np.asarray(Image.open(path).convert("RGB")).reshape(-1, 3)
+    low, high = np.percentile(pixels, (1, 99), axis=0)
+    return float((high - low).max()) <= FLAT_RANGE
+
+
 def audit_map(files, role):
     cells, faults, below = [], [], None
     for tier, found in zip(TIERS, files):
@@ -97,7 +106,7 @@ def audit_map(files, role):
             else:
                 rms = own_detail(path, below[0])
                 # A roughness or metal map is flat by nature; only its size and identity are judged.
-                if role != "orm" and rms < FAKE_RMS:
+                if role != "orm" and rms < FAKE_RMS and not is_flat(path):
                     note = "FAKE upscale rms %.1f" % rms
                 else:
                     note = "rms %.1f" % rms
