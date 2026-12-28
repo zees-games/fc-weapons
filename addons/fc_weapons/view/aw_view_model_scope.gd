@@ -28,6 +28,9 @@ const ScopeView := preload("res://addons/gs_weapon/view/gs_weapon_scope_view.gd"
 const SCOPE_LENS := ScopeView.LENS
 const SCOPE_FULL := ScopeView.FULL
 
+## The scope's or optic's reticle as a ray in the camera's space, written by gs-sim's GSSimReticle; zero when the shot
+## goes along the camera.
+var reticle_ray := Vector3.ZERO
 ## The scope view the player chose (a game sets it from its cvar, through [method AwAdsRules.resolve_scope_mode]).
 var scope_mode: int = SCOPE_LENS
 

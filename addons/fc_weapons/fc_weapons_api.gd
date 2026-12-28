@@ -218,7 +218,9 @@ extends RefCounted
 # 110: a muzzle brake is louder and subsonic rounds quieter: AwAttachmentPack.report_scale_for, the shot effects'
 #     `report_scale` and AwShotLayers.fire's volume_scale. Additive.
 # 111: AwWeaponVisual.cycle_node: the bolt a shot throws where the charging handle stays put. Additive.
-const LEVEL := 111
+# 112: AwViewModel.reticle_ray (set by gs-sim's GSSimReticle), the ray through the reticle of an aimed scope or optic, for the game to fire along.
+#     Additive.
+const LEVEL := 112
 const OLDEST := 56
 
 ## Oldest addons this pack runs on: gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (older than GS_SIM_MIN keeps the spread tick in GDScript).

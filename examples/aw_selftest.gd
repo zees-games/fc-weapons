@@ -8,7 +8,7 @@ const NoFallback := preload("aw_selftest_no_fallback.gd")
 const CHECKS := 2339  ## NATIVE_CHECKS: the ones that need a class of gs-sim's.
 const NATIVE_CHECKS: Dictionary[StringName, int] = {&"GSSimWorldSettled": 3, &"GSSimGunWall": 3, &"GSSimWeaponPose": 5,
 	&"GSSimReloadSequence": 4, &"GSSimViewHands": 5, &"GSSimWeaponCycle": 6, &"GSSimWeaponShow": 6,
-	&"GSSimViewLights": 2, &"GSSimBarrelSmoke": 8, &"GSSimShotCrowd": 2, &"GSSimWorldAwake": 5}
+	&"GSSimViewLights": 2, &"GSSimBarrelSmoke": 8, &"GSSimShotCrowd": 2, &"GSSimWorldAwake": 5, &"GSSimReticle": 3}
 const TierChecks := preload("aw_selftest_texture_tiers.gd")
 
 ## The knife's hold and the sleeve's cloth: how the arm looks, not where it points.

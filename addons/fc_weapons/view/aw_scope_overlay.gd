@@ -14,8 +14,17 @@ var _own_style_hash := {}.hash()
 ## only [member mode] is taken (the HUD reads it), and the first frame of the next aim-in takes everything again.
 var _down_view := 0
 var _down_style: Variant = null
+## gs-sim's GSSimReticle, which writes the view's [code]reticle_ray[/code] each frame; null with an older native.
+var ray_solver: Object = null
 
 const NO_LENS: Dictionary = {}
+
+
+func _ready() -> void:
+	super._ready()
+	if ClassDB.class_exists(&"GSSimReticle"):
+		ray_solver = ClassDB.instantiate(&"GSSimReticle")
+		add_child(ray_solver)
 
 ## Where the lens and reticle sit off centre, in lens radii (x right, y down); [method follow] takes it from the view.
 var motion := Vector2.ZERO
