@@ -26,9 +26,7 @@ func set_overlay_scale(scale: float) -> void:
 
 ## A grenade's pin ([code]aw_grenade_pin.gd[/code]), pulled on the cook; the body keep skips it.
 const GrenadePin := preload("aw_grenade_pin.gd")
-## Seconds the wall-free pass stays on after the drawn gun last reached into the world, so it does not flicker at the edge of contact.
-const CLIP_HOLD := 0.25
-
+## Seconds the gun still counts as in the world, so the wall-free pass does not flicker at the edge of contact.
 var _clip_left: float = 0.0
 
 
@@ -44,7 +42,8 @@ func _notification(what: int) -> void:
 		NOTIFICATION_VISIBILITY_CHANGED, NOTIFICATION_DISABLED, NOTIFICATION_PAUSED, NOTIFICATION_EXIT_TREE, NOTIFICATION_PARENTED, NOTIFICATION_UNPARENTED:
 			if not _drawn_live():
 				_clip_left = 0.0
-				_pull_primed = false
+				if _puller != null:
+					_puller.call(&"rest")
 				if _overlay != null:
 					_overlay.update(false, null)
 
@@ -53,34 +52,14 @@ func _notification(what: int) -> void:
 func _drawn_live() -> bool:
 	return is_inside_tree() and is_visible_in_tree() and can_process() and get_parent() is Camera3D
 
-## Whether the drawn gun is still in the world after [method _pull_out_of_world] (held [constant CLIP_HOLD] past contact). It is
-## drawn larger and farther than [method _advance_wall] probes, so the wall-free pass runs exactly then (it draws the gun over
-## the hands). In a reload the slide changes at most [constant RELOAD_SLIDE_RATE], else props popping into view step it.
+## Pushes the gun off a wall, then pulls it toward the eye out of the world it still reaches into, keeps it off the near plane and off the
+## eye, and eases its slide in a reload ([code]GSSimViewPull[/code]). True while it counts as in the world: the wall-free pass runs exactly then.
 func _wall_and_pull(delta: float) -> bool:
 	var rest := _animated.global_position
 	_advance_wall(delta)
-	var in_world := _drawn_gun_in_world(delta)
-	var camera := get_parent() as Camera3D
-	if camera != null:
-		var along := camera.global_basis.z
-		var slid := (_animated.global_position - rest).dot(along)
-		# Eased on after the reload too, until it has caught up: released at once, the launcher's held-back slide put the gun 0.073 m
-		# away from the eye in the frame the reload ended (lab reload_empty #45, rm15 launcher D3).
-		if (_seq != null and _reload_fraction > 0.0 and _reload_fraction < 1.0) or _slide_settling:
-			_reload_slide = move_toward(_reload_slide, slid, RELOAD_SLIDE_RATE * delta)
-			_animated.global_position += along * (_reload_slide - slid)
-			_slide_settling = absf(_reload_slide - slid) > 0.0005
-		else:
-			_reload_slide = slid
-	return in_world
-
-
-func _drawn_gun_in_world(delta: float) -> bool:
-	if _pull_out_of_world(delta):
-		_clip_left = CLIP_HOLD
-	else:
-		_clip_left = maxf(_clip_left - delta, 0.0)
-	return _clip_left > 0.0
+	if _puller == null:
+		return false
+	return _puller.call(&"advance", self, delta, rest, _aim_fraction > 0.0 and scope_body_active(), _wall_exclude())  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## When on, a drawn gun the world is in front of is drawn nearer the eye, scaled about it so every point keeps its pixel, but never nearer than life size.
@@ -102,19 +81,6 @@ func _drawn_gun_in_world(delta: float) -> bool:
 ## [member body_min_distance] fully aimed: the sights sit near the eye, and the slide is along the line of sight, so they stay on it.
 @export var aimed_body_min_distance: float = 0.1
 
-## Share of the way to the world the pulled gun stops at, so it stays a little in front of it.
-const PULL_MARGIN := 0.92
-## How far the pull goes (1 - pull) before the pulled gun is cleared of the near plane by the whole of its cut, not only the
-## pull's own share: the clear fades in over it instead of shoving the gun the frame the pull starts.
-const PULL_CLEAR_RAMP := 0.2
-## The most the gun's net slide along the line of sight may change in a reload, metres per second.
-const RELOAD_SLIDE_RATE := 0.4
-
-## The net slide along the line of sight as drawn (see [method _wall_and_pull]).
-var _reload_slide: float = 0.0
-## True while [member _reload_slide] is still easing toward the drawn slide after a reload ended.
-var _slide_settling := false
-
 ## The drawn gun's distance from the eye now, as a share of where the pose puts it (1 = not pulled).
 var _pull: float = 1.0
 
@@ -123,142 +89,22 @@ var _pull_drawn: float = 1.0
 ## The scope body's growth of the gun about the eye at the current aim (1 = not grown).
 var _grown: float = 1.0
 
-## False until the first pull after the gun was drawn: that one takes the target at once, so a gun drawn beside a wall starts
-## already pulled instead of closing on it over the first frames (a 0.03 m jump at the start of the launcher's walk clip).
-var _pull_primed: bool = false
-
-
 ## The drawn gun's size over its own now, both about the eye (so the picture is unchanged): the pull toward the eye,
 ## and at aim the scope body's growth (1 = neither).
 func world_pull_share() -> float:
 	return _pull_drawn * (_grown if _aim_fraction > 0.0 else 1.0)
 
 
-## Probes the drawn gun as posed and pulls it toward the eye out of the world it reaches into. True while it is still in the world after the pull.
-func _pull_out_of_world(delta: float) -> bool:
-	var share := 1.0
-	if _animated != null and _animated.visible and is_inside_tree() and get_world_3d() != null and get_parent() is Camera3D:
-		share = _drawn_gun_world_share()
-	var nearest := _life_share() if world_pull else 1.0
-	if _art != null and nearest < 1.0:
-		nearest = maxf(nearest, _art.view_pull_min)
-	var target := clampf(share * PULL_MARGIN, nearest, 1.0) if share < 1.0 else 1.0
-	var primed := _pull_primed
-	_pull_primed = true
-	if target < _pull:
-		_pull = target if world_pull_attack <= 0.0 or not primed else maxf(target, _pull - world_pull_attack * delta)
-	elif world_pull_release <= 0.0:
-		_pull = target
-	else:
-		_pull = move_toward(_pull, target, world_pull_release * delta)
-	# A scope body is grown about the eye on purpose (the stock past the near plane, the ocular filling the lens circle): pulled, it
-	# was scaled back down and the near-plane clear shoved it a metre out, a pinhole lens. The pull fades out over the aim instead
-	# (a snap to none jumped the gun 0.37 m on the first aim frame) and the wall-free pass draws what reaches through the plane.
-	var scoped := _aim_fraction > 0.0 and scope_body_active()
-	_pull_drawn = lerpf(_pull, 1.0, clampf(_aim_fraction, 0.0, 1.0)) if scoped else _pull
-	if _pull_drawn < 1.0 and _animated != null:
-		var about_eye := Transform3D(Basis.from_scale(Vector3.ONE * _pull_drawn), Vector3.ZERO)
-		_animated.transform = transform.affine_inverse() * about_eye * transform * _animated.transform
-		# The pull scales the gun about the eye after the wall pass cleared the near plane, so a long gun pulled to life size
-		# against a wall (the launcher running into one) comes back through the plane: clear what the pull brought through.
-		if not scoped:
-			_clear_pulled_gun_of_near_plane(_pull_drawn)
-	if not scoped and _keep_body_off_eye() > 0.0 and share < 1.0:
-		# Slid away from the eye, the gun may now reach further into the wall: probe it as it stands.
-		return _drawn_gun_world_share() < 1.0
-	return share < 1.0 and _pull_drawn > share * 0.995
-
-
-## The slide [method _keep_body_off_eye] last gave the gun at the hip, metres.
-var _hip_slide: float = 0.0
-
-
 ## Slides the drawn gun straight away from the eye until no drawn part of it (not the arms) is nearer than [member body_min_distance]
 ## (over the aim, [member aimed_body_min_distance]); a grenade's pin is not body. Returns the slide, metres. The nearest point of each mesh's box is used, as a part
 ## seen edge-on reaches the eye before any corner does.
 func _keep_body_off_eye() -> float:
-	var aimed := maxf(aimed_body_min_distance, _art.view_aim_keep if _art != null else 0.0)
-	var keep := lerpf(body_min_distance, aimed, clampf(_aim_fraction, 0.0, 1.0))
-	var camera := get_parent() as Camera3D
-	if keep <= 0.0 or camera == null or _animated == null or not _animated.visible:
-		return 0.0
-	var total := 0.0
-	# Each box's nearest point shifts along the box as it slides: a second look takes up what the first fell short by.
-	for _pass in 2:
-		var slide := _body_slide(camera, keep)
-		if slide <= 0.0:
-			break
-		_animated.global_position -= camera.global_basis.z * slide
-		total += slide
-	if _aim_fraction <= 0.0:
-		_hip_slide = total
-	elif _art != null and _art.ads_cut.has("past"):
-		# The tube the hip is held off the eye for is gone from the aim: the hip's slide goes with the aim's own travel, else it all
-		# came back in the last third of the way down and the gun jumped 0.07 m in a frame.
-		var eased := _hip_slide * (1.0 - aim_fraction()) - total
-		if eased > 0.0:
-			_animated.global_position -= camera.global_basis.z * eased
-			total += eased
-	return total
-
-
-## The slide away from the eye along the view axis that puts every drawn part's nearest box point [param keep] from the eye: a point at
-## depth z and off the axis by r is sqrt((z + s)^2 + r^2) away after a slide s, so s = sqrt(keep^2 - r^2) - z. 0 when nothing is nearer.
-func _body_slide(camera: Camera3D, keep: float) -> float:
-	if not _ask_boxer():
-		return 0.0
-	return _boxer.body_slide(_drawn_meshes(_animated), camera.global_transform, keep, _arms, &"pin_rest")
-
-
-## The drawn gun's life size as a share of its drawn size: the nearest the pull may bring it, so it never comes in front of the hands. 1 when unknown.
-func _life_share() -> float:
-	if _art == null or _aim_node == null or _holder == null or _animated == null:
-		return 1.0
-	var life := AwHandsFrame.life_scale(transform * _animated.transform * _aim_node.transform * _holder.transform, _art) / maxf(hands_scale, 0.01)
-	return clampf(1.0 / life, 0.0, 1.0) if life > 0.0 and is_finite(life) else 1.0
+	return _puller.call(&"keep_off_eye", self) if _puller != null else 0.0  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## Whether the world is in front of any part of the drawn gun as it stands now.
 func _drawn_gun_touches_world() -> bool:
-	return _drawn_gun_world_share() < 1.0
-
-
-## [method _drawn_gun_world_share]'s ray and its nine points, kept between frames.
-var _share_points: PackedVector3Array = _nine_points()
-
-
-static func _nine_points() -> PackedVector3Array:
-	var points := PackedVector3Array()
-	points.resize(9)
-	return points
-
-
-## A ray from the eye to each corner of the box round the drawn gun's meshes, and to the muzzle, stopped short of the point: the nearest
-## hit as a share of its ray's length (1 = the world is in front of no part of the gun). Scaled about the eye by less than this, the gun is clear.
-# native-twin: GSSimGunWall.world_share
-func _drawn_gun_world_share() -> float:
-	var camera := get_parent() as Node3D
-	if camera == null:
-		return 1.0
-	var box := _drawn_box(_drawn_meshes(_animated))
-	if box.size.x < 0.0:
-		return 1.0
-	var space := get_world_3d().direct_space_state
-	var eye := camera.global_position
-	_share_points[0] = muzzle_transform().origin
-	for corner in 8:
-		_share_points[corner + 1] = box.get_endpoint(corner)
-	var native := AwWallSlam.prober()
-	if native == null:
-		return 1.0
-	return native.world_share(space, eye, _share_points, wall_mask, wall_ignore_characters, _wall_exclude())
-
-
-## The world box round the drawn ones of [param meshes] as posed ([method posed_bounds] of each); a size of -1 when none is drawn.
-func _drawn_box(meshes: Array[MeshInstance3D]) -> AABB:
-	if not _ask_boxer():
-		return AABB(Vector3.ZERO, -Vector3.ONE)
-	return _boxer.drawn_box(meshes, SKIN_PAD)
+	return _puller != null and float(_puller.call(&"world_share", self, _wall_exclude())) < 1.0  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## How far a skinned mesh's skin reaches past its bones, metres (a forearm is about 4 cm to the bone).
@@ -294,39 +140,15 @@ static func skeleton_of(mesh: MeshInstance3D) -> Skeleton3D:
 	return mesh.get_node_or_null(mesh.skeleton) as Skeleton3D  # perf-lint: allow node_lookup asked by the suite and one-off boxes only
 
 
-## Frames a walked mesh list is kept before the tree under it is walked again. Equipping clears it at once; a part
-## added mid-weapon (a fresh magazine) is picked up within this many frames, a freed one is dropped the frame it goes.
-const MESH_WALK_FRAMES := 30
-
-## Root instance id -> [frame walked, meshes]: the wall and near-clip probes walked the whole drawn tree twice a
-## frame, allocating an array per node (about 0.1 ms of the view model's 0.37 ms a frame).
-var _mesh_walks: Dictionary = {}
-
-
-## The meshes under [param root], walked again only every [constant MESH_WALK_FRAMES] frames or when one has been freed.
+## The meshes under [param root], kept for some frames and walked again when one has been freed.
 func _drawn_meshes(root: Node) -> Array[MeshInstance3D]:
-	var key := root.get_instance_id()
-	var frame := Engine.get_process_frames()
-	var held: Array = _mesh_walks.get(key, [])
-	if not held.is_empty() and frame - int(held[0]) < MESH_WALK_FRAMES:
-		# Untyped loop: a freed mesh in a typed variable is an engine error before the validity check can run.
-		var whole := true
-		for mesh: Variant in held[1]:
-			if not is_instance_valid(mesh) or not (mesh as Node).is_inside_tree():
-				whole = false
-				break
-		if whole:
-			return held[1]
-	var walked := HandReach.meshes(root)
-	if _mesh_walks.size() > 8:
-		_mesh_walks.clear()
-	_mesh_walks[key] = [frame, walked]
-	return walked
+	return _puller.call(&"meshes", root) if _puller != null else HandReach.meshes(root)  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## Forgets the walked mesh lists, so the next probe walks the drawn tree again (a new weapon, a re-dress).
 func _forget_mesh_walks() -> void:
-	_mesh_walks.clear()
+	if _puller != null:
+		_puller.call(&"forget")
 
 
 ## Pulls the weapon back and up when its muzzle would be inside a wall. The probe is cast against the un-retracted pose, so the answer does not feed back into itself.
@@ -340,47 +162,16 @@ func _advance_wall(_delta: float) -> void:
 ## so the clamp only undoes retraction and never shoves the gun past its free pose; the overlay draws it over the wall.
 func _keep_off_near_plane(rest: Vector3 = Vector3.INF) -> void:
 	var camera := get_parent() as Camera3D
-	if camera == null:
+	if camera == null or _puller == null:
 		return
-	var eye := camera.global_transform
-	var clear := camera.near + NEAR_CLEAR
-	var deficit := 0.0
-	if _arms != null:
-		var hand: float = clear - _arms.nearest_hand_depth(eye)
-		if hand < 1.0:
-			deficit = hand
-	if rest != Vector3.INF:
-		var pulled := (eye.affine_inverse() * rest).z - (eye.affine_inverse() * _animated.global_position).z
-		deficit = maxf(deficit, minf(weapon_cut_depth(camera, clear), -pulled))
-	if deficit > 0.0:
-		_animated.global_position -= camera.global_basis.z * deficit
-
-## Slides the gun pulled by [param pull] away from the eye until the near plane no longer cuts it, whatever the wall pass did. Two shares, both smooth in the pull:
-## what the pull itself brought each drawn mesh through the plane, and the whole cut faded in over [constant PULL_CLEAR_RAMP]; either alone popped a gun by the cut's depth
-## the frame the pull started or the magazine came into view.
-func _clear_pulled_gun_of_near_plane(pull: float) -> void:
-	var camera := get_parent() as Camera3D
-	if camera == null or _holder == null or pull <= 0.0 or not _ask_boxer():
-		return
-	var clear := camera.near + NEAR_CLEAR
-	var inverse := camera.global_transform.affine_inverse()
-	var fade := smoothstep(0.0, PULL_CLEAR_RAMP, 1.0 - pull)
-	var cut: float = _boxer.pulled_cut(_drawn_meshes(_holder), inverse, clear, pull, fade)
-	if cut > 0.0:
-		_animated.global_position -= camera.global_basis.z * cut
+	var hand: float = _arms.nearest_hand_depth(camera.global_transform) if _arms != null else INF
+	_puller.call(&"keep_off_plane", self, rest, hand)  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## How far (metres) the weapon must move away from [param camera] so no drawn mesh's bounds cross the plane [param clear] in front of
 ## the eye inside the view (with a margin); 0 when none does.
 func weapon_cut_depth(camera: Camera3D, clear: float, in_view_only: bool = true) -> float:
-	if _holder == null or not _ask_boxer():
-		return 0.0
-	var half_h := clear * tan(deg_to_rad(camera.fov) * 0.5) * 1.25
-	var size := camera.get_viewport().get_visible_rect().size if camera.get_viewport() != null else Vector2(16.0, 9.0)
-	var half := Vector2(half_h * size.x / maxf(size.y, 1.0), half_h)
-	var view_rect := PackedVector2Array([-half, Vector2(half.x, -half.y), half, Vector2(-half.x, half.y)])
-	var inverse := camera.global_transform.affine_inverse()
-	return _boxer.cut_depth(_drawn_meshes(_holder), inverse, clear, view_rect if in_view_only else PackedVector2Array())
+	return _puller.call(&"cut_depth", self, camera, clear, in_view_only) if _puller != null else 0.0  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## Whether a scope body is shown about the eye; the scope layer says when.

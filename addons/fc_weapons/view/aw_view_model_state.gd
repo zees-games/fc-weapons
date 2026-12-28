@@ -31,6 +31,8 @@ var _ads_stock: MeshInstance3D = null
 var _sight_plugs: Array[MeshInstance3D] = []
 ## The aim: its way between the hip and the sights, and what fades with it. One per view.
 var _aimer: RefCounted = GSNativeHooks.make(&"GSSimViewAim", "the first-person gun stays at the hip")
+## Keeps the drawn gun out of the world, off the near plane and off the eye. One per view.
+var _puller: RefCounted = GSNativeHooks.make(&"GSSimViewPull", "the first-person gun is not pulled out of walls")
 
 ## Weapons put away, built and ready ([code]aw_equip_cache.gd[/code]); [member cache_equips] says whether switching keeps them.
 const EquipCache := preload("aw_equip_cache.gd")

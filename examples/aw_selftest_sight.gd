@@ -189,10 +189,11 @@ func _red_dot_parts() -> void:
 	AwViewModel.SightFit.fade(sight, 0.0)
 	AwViewModel.SightFit.track(sight, Vector3.ZERO)
 	_check("its housing shows at the hip", red.visible and housing.visible)
-	_check("its reticle is hidden at the hip", not reticle.visible)
-	AwViewModel.SightFit.fade(sight, 1.0)
-	AwViewModel.SightFit.track(sight, Vector3.ZERO)
-	_check("and shown at the eye", reticle.visible)
+	if ClassDB.class_exists(&"GSSimViewAim"):
+		_check("its reticle is hidden at the hip", not reticle.visible)
+		AwViewModel.SightFit.fade(sight, 1.0)
+		AwViewModel.SightFit.track(sight, Vector3.ZERO)
+		_check("and shown at the eye", reticle.visible)
 	sight.free()
 
 
