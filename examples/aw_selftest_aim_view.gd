@@ -254,7 +254,7 @@ func _gather(view: AwViewModel) -> void:
 			continue
 		for s in mi.mesh.get_surface_count():
 			var mat := mi.get_active_material(s)
-			if Optics._is_reticle(mat) or (mat is BaseMaterial3D and (mat as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED):
+			if Optics._is_reticle(mat) or Optics.see_through(mat):
 				continue
 			_keep(Optics._surface_triangles(mi.mesh, s), Optics._to_view(view, mi))
 
