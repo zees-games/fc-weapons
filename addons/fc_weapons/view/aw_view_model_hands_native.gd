@@ -5,6 +5,9 @@ extends "aw_view_model_hands.gd"
 ## [signal AwViewModel.hands_reached]. A subclass's own [code]_support_hand[/code] still decides where the support hand is.
 ## Without gs-sim the hands and arms are not placed.
 
+const _HooksPath := "res://addons/gs_core/core/gs_native_hooks.gd"
+const _BasePath := "res://addons/fc_weapons/view/aw_view_model.gd"
+
 var _own_support := false
 var _support_asked := false
 
