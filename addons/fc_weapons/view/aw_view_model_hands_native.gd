@@ -38,7 +38,7 @@ func _own_version_of(hooks: PackedStringArray, what: String) -> bool:
 func _place_hands() -> void:
 	if _art == null or _aim_node == null:
 		return
-	var native := Stow.twin()
+	var native := Stow.native
 	if native == null:
 		return
 	var in_seq := _seq != null and _reload_fraction > 0.0 and _reload_fraction < 1.0

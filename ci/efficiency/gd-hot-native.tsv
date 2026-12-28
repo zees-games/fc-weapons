@@ -244,7 +244,6 @@ addons/fc_weapons/view/aw_reload_sequence.gd::_t0::hot_gdscript	6
 addons/fc_weapons/view/aw_reload_sequence.gd::_t1::hot_gdscript	1
 addons/fc_weapons/view/aw_reload_sequence.gd::_tube_timed::hot_gdscript	19
 addons/fc_weapons/view/aw_reload_sequence.gd::_turn::hot_gdscript	3
-addons/fc_weapons/view/aw_reload_sequence.gd::bolt_back::hot_gdscript	14
 addons/fc_weapons/view/aw_reload_sequence.gd::phase_at::hot_gdscript	4
 addons/fc_weapons/view/aw_reload_sequence.gd::props_at::hot_gdscript	45
 addons/fc_weapons/view/aw_rigged_arm.gd::_bend::hot_gdscript	2

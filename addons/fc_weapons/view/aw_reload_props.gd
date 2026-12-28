@@ -40,8 +40,8 @@ func restore_own() -> void:
 ## Places every track of [param seq] at [param f]; [param to_holder] takes Aim space to this node's, [param size] scales the parts.
 func show_at(seq: RefCounted, f: float, to_holder: Transform3D, size: float) -> void:
 	var reload := seq as ReloadNative
-	var placed: Array = reload.placed(f, to_holder, size, _own != null, _own_seat) if reload != null else []  # perf-lint: allow untyped_array a Transform3D or null a part
-	var own_moving := _show_script(seq, f, to_holder, size) if placed.is_empty() else _show_placed(reload, placed)
+	var own_moving := _show_script(seq, f, to_holder, size) if reload == null or reload.stands_own_parts() \
+			else _show_placed(reload, reload.placed(f, to_holder, size, _own != null, _own_seat))
 	if _own != null and not own_moving:
 		# In its well until the hand pulls it, out of sight while the hand fetches the next, in its well again.
 		_own.transform = _own_local

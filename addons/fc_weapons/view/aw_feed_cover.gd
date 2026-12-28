@@ -10,8 +10,6 @@ const SEATED := &"aw_cover_seated"
 ## The optic's mount, and where it stands with the cover shut: the optic is bolted to the cover and goes up with it.
 const OPTIC := "socket_optic"
 const OPTIC_REST := &"aw_optic_rest"
-## Part of the slap the lid takes to fall: the hand is still pressing when it has shut.
-const SHUT_BY := 0.8
 
 ## [mesh without the cover, the cover alone] by source mesh and cover material.
 static var _cache: Dictionary[String, Array] = {}
@@ -21,18 +19,7 @@ static var _cache: Dictionary[String, Array] = {}
 ## held through the belt, down through `slap`. 0 for a reload without those phases.
 static func share_at(seq: RefCounted, f: float) -> float:
 	var reload := seq as ReloadNative
-	var known := reload.answer(f) if reload != null else PackedFloat64Array()
-	if not known.is_empty():
-		return known[ReloadNative.COVER]
-	if seq == null or f <= 0.0 or f >= 1.0:
-		return 0.0
-	var rise: Vector2 = seq.call(&"_span", &"cover_open")
-	var fall: Vector2 = seq.call(&"_span", &"slap")
-	if rise.x < 0.0 or fall.x < 0.0 or f <= rise.x:
-		return 0.0
-	if f < fall.x:
-		return smoothstep(rise.x, rise.y, f)
-	return 1.0 - smoothstep(fall.x, lerpf(fall.x, fall.y, SHUT_BY), f)
+	return reload.answer(f)[ReloadNative.COVER] if reload != null else 0.0
 
 
 ## Draws the cover of [param weapon] [param share] open by [param row] (`material`, `hinge` in model metres, `open` degrees; the

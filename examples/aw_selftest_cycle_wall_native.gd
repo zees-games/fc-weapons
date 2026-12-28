@@ -123,5 +123,5 @@ func _feeds_agree(rng: RandomNumberGenerator) -> void:
 	var differ := 0
 	for i in 200:
 		var t := rng.randf_range(-0.1, 1.1)
-		differ += 1 if FeedKeys.hand(keys, flat, t) != AwWeaponPose.sample_field(keys, t, 1) else 0
-	suite._check("the fed round's hand is the same (%d differ)" % differ, FeedKeys.twin() != null and differ == 0)
+		differ += 1 if FeedKeys.hand(flat, t) != AwWeaponPose.sample_field(keys, t, 1) else 0
+	suite._check("the fed round's hand is the same (%d differ)" % differ, differ == 0)

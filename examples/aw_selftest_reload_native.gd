@@ -30,7 +30,6 @@ func run() -> void:
 	if not ClassDB.class_exists(ReloadNative.NATIVE_CLASS):
 		return
 	suite._begin(SECTION)
-	var was := ReloadNative.native_enabled
 	var rows := AwWeaponArt.weapon_rows("")
 	var compared := 0
 	var scripted: Array[String] = []
@@ -47,8 +46,7 @@ func run() -> void:
 		sample = art
 		for left: int in [30, 0]:
 			var seq := _composed(ReloadSequence.new(), art, left)
-			ReloadNative.native_enabled = true
-			if seq.answer(0.5).size() != ReloadNative.ANSWER:
+			if seq.native_sequence() == null or seq.answer(0.5).size() != ReloadNative.ANSWER:
 				scripted.append("%s/%d" % [role, left])
 				continue
 			compared += 1
@@ -56,15 +54,11 @@ func run() -> void:
 			worst = maxf(worst, off)
 			if off > TOLERANCE:
 				apart.append("%s/%d %.6f" % [role, left, off])
-	suite._check("every gun's reload is asked natively %s" % [scripted], compared > 0 and scripted.is_empty())
-	suite._check("%d reloads agree (%.9f) %s" % [compared, worst, apart], apart.is_empty())
+	suite._check("every gun's reload is answered natively %s" % [scripted], compared > 0 and scripted.is_empty())
+	suite._check("%d reloads stand their parts where the sequence says (%.9f) %s" % [compared, worst, apart], apart.is_empty())
 
-	ReloadNative.native_enabled = true
 	var own := _composed(OwnHand.new(), sample, 30)
-	suite._check("a sequence with its own hand keeps it", own.answer(0.5).is_empty() and own.left_hand(0.5) == Vector3.ONE)
-	ReloadNative.native_enabled = false
-	suite._check("switched off, the script answers", _composed(ReloadSequence.new(), sample, 30).answer(0.5).is_empty())
-	ReloadNative.native_enabled = was
+	suite._check("a sequence with its own hand keeps it", own.native_sequence() == null and own.stands_own_parts() and own.left_hand(0.5) == Vector3.ONE)
 	suite._end()
 
 
@@ -82,14 +76,11 @@ func _difference(seq: ReloadSequence) -> float:
 	var own := Transform3D(Basis.from_euler(Vector3(0.0, 0.3, 0.0)), Vector3(0.0, -0.05, 0.02))
 	for step in STEPS + 1:
 		var f := float(step) / STEPS
-		ReloadNative.native_enabled = false
-		var by_script := _all(seq, f)
+		for value: float in _all(seq, f):
+			if not is_finite(value):
+				return INF
 		var shown := _placed_by_script(seq, f, to_holder, own)
-		ReloadNative.native_enabled = true
-		var by_native := _all(seq, f)
 		var placed := seq.placed(f, to_holder, 1.2, true, own)
-		for i in by_script.size():
-			worst = maxf(worst, absf(by_script[i] - by_native[i]))
 		if placed.size() != shown.size():
 			return INF
 		for k in placed.size():

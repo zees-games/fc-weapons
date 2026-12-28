@@ -610,33 +610,22 @@ func _mid(name: StringName) -> float:
 # native-twin: GSSimReloadSequence.frame
 func left_hand(f: float) -> Vector3:
 	var known := answer(f)
-	if not known.is_empty():
-		return Vector3(known[LEFT], known[LEFT + 1], known[LEFT + 2])
-	return AwWeaponPose.sample_field(left_keys, f, 1)
+	return Vector3(known[LEFT], known[LEFT + 1], known[LEFT + 2])
 
 
 ## Whether the support hand has a magazine closed in it at [param f]: a magazine-fed reload ([code]magazine[/code], [code]pistol[/code],
 ## [code]cell[/code]) from the pull to the seat, old one out to the pouch and fresh one up and in. Fingers set on the fore-end's
 ## pose while it reached for the well showed a fist closed on air (FC judge B9, smg and rifle FP reload).
-const MAGAZINE_HOLDS: Array[StringName] = [&"mag_out", &"pouch", &"rise", &"show", &"mag_in", &"seat"]
-
 # native-twin: GSSimReloadSequence.frame
 func holds_magazine(f: float) -> bool:
-	var known := answer(f)
-	if not known.is_empty():
-		return known[HOLDS] != 0.0
-	if style != &"magazine" and style != &"pistol" and style != &"cell":
-		return false
-	return phase_at(f) in MAGAZINE_HOLDS
+	return answer(f)[HOLDS] != 0.0
 
 
 ## The firing hand's offset from its grip at [param f].
 # native-twin: GSSimReloadSequence.frame
 func right_offset(f: float) -> Vector3:
 	var known := answer(f)
-	if not known.is_empty():
-		return Vector3(known[RIGHT], known[RIGHT + 1], known[RIGHT + 2])
-	return AwWeaponPose.sample_field(right_keys, f, 1)
+	return Vector3(known[RIGHT], known[RIGHT + 1], known[RIGHT + 2])
 
 
 ## The phase playing at [param f], or an empty name outside the reload.
@@ -647,7 +636,8 @@ func phase_at(f: float) -> StringName:
 	return &""
 
 
-## Every prop at [param f]: [{part, index, shown, at (Aim space), turn (degrees)}], one entry per track.
+## Every prop at [param f], for a subclass that overrides a sampler and for the suites; the plain sequence's parts are stood by
+## [code]GSSimReloadSequence.place[/code]. [{part, index, shown, at (Aim space), turn (degrees)}], one entry per track.
 func props_at(f: float) -> Array:
 	var out: Array = []
 	var right: Vector3 = _anchors.get(&"right", Vector3.RIGHT)  # perf-lint: allow dynamic_call a Dictionary lookup
@@ -704,68 +694,33 @@ func props_at(f: float) -> Array:
 ## True while the gun's own magazine is out of it.
 # native-twin: GSSimReloadSequence.frame
 func own_magazine_out(f: float) -> bool:
-	var known := answer(f)
-	if not known.is_empty():
-		return known[OWN_OUT] != 0.0
-	return own_out.size() == 2 and f >= float(own_out[0]) and f < float(own_out[1])
+	return answer(f)[OWN_OUT] != 0.0
 
 
 ## How far back the charging handle (or slide) is at [param f], 0 at rest to 1 fully back:
 ## drawn back through `charge_back` (`slide_back` on a pistol), released to slam home in
 ## the first quarter of the phase after it. 0 throughout when the reload does not charge.
+# native-twin: GSSimReloadSequence.frame
+# hot-script: hook a game's sequence may say where the bolt stands
 func bolt_back(f: float) -> float:
-	for i in phases.size():
-		var p: Dictionary = phases[i]
-		if p.name != &"charge_back" and p.name != &"slide_back":
-			continue
-		var t0 := float(p.get("t0", 0.0))
-		var t1 := float(p.get("t1", 0.0))
-		if f >= t0 and f < t1:
-			return smoothstep(t0, t1, f)
-		if f >= t1 and i + 1 < phases.size():
-			var next: Dictionary = phases[i + 1]
-			var release := t1 + (float(next.get("t1", t1)) - t1) * 0.25
-			if f < release:
-				return 1.0 - smoothstep(t1, maxf(release, t1 + 0.0001), f)
-	return 0.0
+	return answer(f)[STROKE + 1] if style != &"bolt" else 0.0
 
 
 ## How far the firing hand is from its grip to a bolt-action's handle at [param f]: on it from the lift to the turn down, home by
 ## the end of `return`; 0 for any other style.
 # native-twin: GSSimReloadSequence.frame
 func handle_reach(f: float) -> float:
-	var known := answer(f)
-	if not known.is_empty():
-		return known[REACH]
-	if style != &"bolt":
-		return 0.0
-	return smoothstep(0.0, _span(&"bolt_up").x, f) * (1.0 - smoothstep(_span(&"bolt_down").y, _span(&"return").y, f))
+	return answer(f)[REACH]
 
 
 ## A bolt-action's handle at [param f] as (lift, back), each 0 to 1: up through `bolt_up`, back through `bolt_back`, held open while the rounds go in, home
 ## through `bolt_fwd`, down through `bolt_down`. (-1, [method bolt_back]) for any other style, so the caller's own lift rule applies.
 # native-twin: GSSimReloadSequence.frame
 func bolt_stroke(f: float) -> Vector2:
-	var known := answer(f)
-	if not known.is_empty():
-		return Vector2(known[STROKE], known[STROKE + 1])
 	if style != &"bolt":
 		return Vector2(-1.0, bolt_back(f))
-	var up := _span(&"bolt_up")
-	var back := _span(&"bolt_back")
-	var fwd := _span(&"bolt_fwd")
-	var down := _span(&"bolt_down")
-	if up.x < 0.0 or back.x < 0.0 or fwd.x < 0.0 or down.x < 0.0 or f < up.x or f >= down.y:
-		return Vector2.ZERO
-	if f < up.y:
-		return Vector2(smoothstep(up.x, up.y, f), 0.0)
-	if f < back.y:
-		return Vector2(1.0, smoothstep(back.x, back.y, f))
-	if f < fwd.x:
-		return Vector2.ONE
-	if f < fwd.y:
-		return Vector2(1.0, 1.0 - smoothstep(fwd.x, fwd.y, f))
-	return Vector2(1.0 - smoothstep(down.x, down.y, f), 0.0)
+	var known := answer(f)
+	return Vector2(known[STROKE], known[STROKE + 1])
 
 
 ## The share of the reload at which a bolt held open runs home: the release press, else the magazine seating.

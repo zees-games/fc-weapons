@@ -148,18 +148,7 @@ static func _mouth(seq: RefCounted, row: Dictionary, i: int, anchor: StringName)
 ## How far the drum has turned at [param f], in degrees.
 static func drum_angle(seq: RefCounted, f: float) -> float:
 	var reload := seq as ReloadNative
-	var known := reload.answer(f) if reload != null else PackedFloat64Array()
-	if not known.is_empty():
-		return known[ReloadNative.DRUM]
-	var keys: Array = seq.drum_keys  # perf-lint: allow untyped_array key rows mix time and angle
-	var at := 0.0
-	var from := 0.0
-	for k: Array in keys:
-		if f < float(k[0]):
-			return lerpf(at, float(k[1]), smoothstep(from, float(k[0]), f))
-		from = float(k[0])
-		at = float(k[1])
-	return 0.0 if f >= 1.0 else at
+	return reload.answer(f)[ReloadNative.DRUM] if reload != null else 0.0
 
 
 ## A point [param at] of the gun, on chamber [param k] as the drum stands at [param f], in Aim space (the point itself without a drum).

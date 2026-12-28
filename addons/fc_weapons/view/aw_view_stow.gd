@@ -13,11 +13,7 @@ const DEGREES := Vector3(-35.0, -12.0, 50.0)
 const NATIVE_CLASS := &"GSSimViewHands"
 
 ## The shared native object, or null without gs-sim: then the hands and the gun stay where the draw keys put them.
-static var _native: Object = ClassDB.instantiate(NATIVE_CLASS) if ClassDB.class_exists(NATIVE_CLASS) else null
-
-
-static func twin() -> Object:
-	return _native
+static var native: Object = ClassDB.instantiate(NATIVE_CLASS) if ClassDB.class_exists(NATIVE_CLASS) else null
 
 
 ## How much of the stow at [param deploy]: 1 at 0, easing to 0 at [constant BAND].
@@ -41,6 +37,6 @@ static func rigid(t: Transform3D) -> Transform3D:
 ## model) [param w] of the way to [method pose], keeping its scale.
 # native-twin: GSSimViewHands.stowed
 static func animated(animated_now: Transform3D, below: Transform3D, w: float) -> Transform3D:
-	if w <= 0.0 or _native == null:
+	if w <= 0.0 or native == null:
 		return animated_now
-	return _native.stowed(animated_now, below, w)  # perf-lint: allow dynamic_call the optional library has no script type
+	return native.stowed(animated_now, below, w)  # perf-lint: allow dynamic_call the optional library has no script type

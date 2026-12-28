@@ -1,16 +1,15 @@
 extends RefCounted
 
 ## A composed reload's data and its way into gs-sim's [code]GSSimReloadSequence[/code]: the tables are handed over once, at the first frame that asks, then
-## [method answer] and [method placed] sample them. Off, without the library, while a reload is being composed, or for a script overriding one of [constant HOOKS],
-## both answer empty and the samplers of aw_reload_sequence.gd run in script with the same result. Assign a table again rather than editing it in place.
+## [method answer] and [method placed] sample them. There is no script version: without the library every number is 0 and no part shows. A subclass overriding
+## one of [constant HOOKS] has its own samplers asked, and its parts stood by [code]props_at[/code]. Assign a table again rather than editing it in place.
 
 const NATIVE_CLASS := &"GSSimReloadSequence"
 const HOOKS_PATH := "res://addons/gs_core/core/gs_native_hooks.gd"
 const SEQUENCE_PATH := "res://addons/fc_weapons/view/aw_reload_sequence.gd"
-## What a subclass may override; any one of them keeps its whole reload in script.
+## What a subclass may override; with any of them the parts are stood one by one through the overrides.
 const HOOKS: PackedStringArray = [
-	"left_hand", "right_offset", "holds_magazine", "phase_at", "props_at", "own_magazine_out", "bolt_back",
-	"handle_reach", "bolt_stroke", "_span",
+	"left_hand", "right_offset", "holds_magazine", "props_at", "own_magazine_out", "bolt_back", "handle_reach", "bolt_stroke",
 ]
 ## The native side's numbers for a phase and for how a part moves (gs-sim's reload_seq.rs); anything else is 0.
 const KINDS: Dictionary[StringName, float] = {
@@ -33,9 +32,6 @@ const DRUM := 11
 const COVER := 12
 const ANSWER := 13
 
-## Off runs every reload in script (a suite compares the two).
-static var native_enabled := true
-
 var style: StringName = &"generic"
 ## [{name, t0, t1, gun, left: Vector3, right: Vector3 offset from the grip}]
 var phases: Array = []
@@ -55,19 +51,19 @@ var _anchors: Dictionary = {}
 var _grip := Vector3.ZERO
 var _spec: Dictionary = {}
 
-## Set when a reload is whole; the samplers run in script until then, for the composers ask them too.
+## Set when a reload is whole; nothing is sent until then.
 var _composed := false
 var _native: RefCounted = null
 var _sent := false
-var _answer := PackedFloat64Array()
+## Whether this script overrides one of HOOKS, known once the tables are sent.
+var _own_samplers := false
+var _answer := _nothing()
 var _answer_f := NAN
 
 
-## Everything a frame asks at [param f], by the offsets above; empty runs the script.
+## Everything a frame asks at [param f], by the offsets above.
 func answer(f: float) -> PackedFloat64Array:
-	if not native_enabled or not _composed:
-		return PackedFloat64Array()
-	if not _sent:
+	if _composed and not _sent:
 		_send()
 	if _native != null and f != _answer_f:
 		_answer = _native.frame(f)  # perf-lint: allow dynamic_call the optional library has no script type
@@ -75,18 +71,31 @@ func answer(f: float) -> PackedFloat64Array:
 	return _answer
 
 
-## The native sequence holding this composition, for gs-sim's third-person player; null when it runs in script.
-func native_sequence() -> RefCounted:
+static func _nothing() -> PackedFloat64Array:
+	var zeros := PackedFloat64Array()
+	zeros.resize(ANSWER)
+	return zeros
+
+
+## Whether the parts are stood through this script's own samplers.
+# hot-script: hook tells whether a game's sequence overrides a sampler
+func stands_own_parts() -> bool:
 	answer(0.0)
-	return _native
+	return _own_samplers
+
+
+## The native sequence holding this composition, for gs-sim's third-person player; null without the library or for a script with
+## its own samplers.
+func native_sequence() -> RefCounted:
+	return null if stands_own_parts() else _native
 
 
 ## Each part's transform at [param f] in the holder's space, null out of sight, as aw_reload_props.gd stands them;
-## with [param own_moves] the gun's own magazine stands on [param own]. Empty runs the script.
+## with [param own_moves] the gun's own magazine stands on [param own].
+# native-twin: GSSimReloadSequence.place
 func placed(f: float, to_holder: Transform3D, size: float, own_moves: bool, own: Transform3D) -> Array:  # perf-lint: allow untyped_array a Transform3D or null a part
-	if answer(f).is_empty():
-		return []
-	return _native.place(f, to_holder, size, own_moves, own)  # perf-lint: allow dynamic_call the optional library has no script type
+	answer(f)
+	return _native.place(f, to_holder, size, own_moves, own) if _native != null else []  # perf-lint: allow dynamic_call the optional library has no script type
 
 
 ## A new composition starts: nothing sent before counts.
@@ -94,21 +103,20 @@ func _recompose() -> void:
 	_composed = false
 	_sent = false
 	_native = null
-	_answer = PackedFloat64Array()
+	_answer = _nothing()
 	_answer_f = NAN
 
 
 # hot-script: once per composed reload
 func _send() -> void:
 	_sent = true
+	var base: Script = load(SEQUENCE_PATH)
+	# gs-core is optional; without it any subclass counts as overriding.
+	_own_samplers = get_script() != base and (not ResourceLoader.exists(HOOKS_PATH) \
+			or load(HOOKS_PATH).overridden(self, base, HOOKS, "reload sequence"))
 	if not ClassDB.class_exists(NATIVE_CLASS):
 		return
-	var base: Script = load(SEQUENCE_PATH)
-	# gs-core is optional; without it only the plain sequence takes the twin.
-	if get_script() != base and (not ResourceLoader.exists(HOOKS_PATH) \
-			or load(HOOKS_PATH).overridden(self, base, HOOKS, "reload sequence")):
-		return
-	var twin: RefCounted = ClassDB.instantiate(NATIVE_CLASS)
+	var made: RefCounted = ClassDB.instantiate(NATIVE_CLASS)
 	var times := PackedFloat64Array()
 	for p: Dictionary in phases:
 		times.append_array([KINDS.get(p.name, 0.0), float(p.get("t0", 0.0)), float(p.get("t1", 0.0))])
@@ -122,8 +130,8 @@ func _send() -> void:
 		parts.append_array([float(prop.get("own", false)), float(prop.get("size", 1.0))])
 		for s: Array in prop.segments:
 			segments.append_array(_segment_row(k, s))
-	if twin.set_rows(_head(), times, _key_rows(left_keys), _key_rows(right_keys), drum, parts, segments):
-		_native = twin
+	if made.set_rows(_head(), times, _key_rows(left_keys), _key_rows(right_keys), drum, parts, segments):
+		_native = made
 
 
 # hot-script: once per composed reload
