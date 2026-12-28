@@ -221,9 +221,7 @@ addons/fc_weapons/view/aw_sight_fit.gd::roots::unported_gdscript	14
 addons/fc_weapons/view/aw_sight_fit.gd::track::unported_gdscript	8
 addons/fc_weapons/view/aw_sleeve_cloth.gd::tone::unported_gdscript	7
 addons/fc_weapons/view/aw_sound_coverage.gd::gaps::unported_gdscript	23
-addons/fc_weapons/view/aw_view_lights.gd::_keep_off::unported_gdscript	7
-addons/fc_weapons/view/aw_view_lights.gd::_watch_natively::unported_gdscript	6
-addons/fc_weapons/view/aw_view_lights.gd::sweep::unported_gdscript	9
+addons/fc_weapons/view/aw_view_lights.gd::sweep::unported_gdscript	5
 addons/fc_weapons/view/aw_view_model.gd::_dress::unported_gdscript	11
 addons/fc_weapons/view/aw_view_model_hands.gd::_cycle_hand::unported_gdscript	8
 addons/fc_weapons/view/aw_view_model_hands.gd::_support_hand::unported_gdscript	13
