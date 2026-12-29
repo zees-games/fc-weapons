@@ -68,7 +68,7 @@ A ready-to-play bundle is not available yet; it is planned with the games' next 
 | --- | --- | --- |
 | Core weapons (`weapons/*.tres`) | 27 | [The weapons](#the-weapons) |
 | Modern weapons | 47 | [Modern weapons](#modern-weapons) |
-| Attachments | 46 | optics, muzzles, barrels, grips, lasers, lights, magazines, stocks, ammo types |
+| Attachments | 46 | [Attachments](#attachments): optics, muzzles, barrels, grips, lasers, lights, magazines, stocks, ammo types |
 
 ## Using it
 
@@ -803,6 +803,113 @@ Open `examples/aw_selftest.tscn` headless in Godot for the main suite, and `exam
 | <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/mgl_m32.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/mgl_m32_thumb.webp" width="160" alt="M32 MGL"></a> | M32 MGL<br>`mgl_m32` | 20, 95 splash | one shot every 0.4 s | 6 + 18 | 6 s | 5.3 kg |
 | <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/claymore.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/claymore_thumb.webp" width="160" alt="M18A1 Claymore"></a> | M18A1 Claymore<br>`claymore` | 160 splash | one shot every 1 s | 2 carried | - | 1.6 kg |
 <!-- /gen_readme:modern -->
+
+<!-- gen_readme:attachments -->
+## Attachments
+
+46 parts from `addons/fc_weapons/content/aw_attachment_pack.gd`. A gun offers only the parts that fit the mounts its model has. `x0.75` means the gun's own value times 0.75.
+
+### Optics
+
+| | Attachment | Effect | Fits |
+| --- | --- | --- | --- |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_red_dot.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_red_dot_thumb.webp" width="120" alt="Red Dot"></a> | Red Dot<br>`att_red_dot` | aiming optic | any gun with the mount |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_holo.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_holo_thumb.webp" width="120" alt="Holographic Sight"></a> | Holographic Sight<br>`att_holo` | aiming optic | any gun with the mount |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_holo_mag.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_holo_mag_thumb.webp" width="120" alt="Holo + Magnifier"></a> | Holo + Magnifier<br>`att_holo_mag` | draw time x1.1, switchable magnification | not sidearms |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_prism_3x.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_prism_3x_thumb.webp" width="120" alt="3x Prism"></a> | 3x Prism<br>`att_prism_3x` | aiming optic | not sidearms |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_prism_4x.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_prism_4x_thumb.webp" width="120" alt="4x Prism"></a> | 4x Prism<br>`att_prism_4x` | aiming optic | not sidearms |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_lpvo_1_10.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_lpvo_1_10_thumb.webp" width="120" alt="1-10x LPVO"></a> | 1-10x LPVO<br>`att_lpvo_1_10` | switchable magnification | not sidearms |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_scope_6x.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_scope_6x_thumb.webp" width="120" alt="6x Scope"></a> | 6x Scope<br>`att_scope_6x` | aiming optic | not sidearms |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_scope_7_35.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_scope_7_35_thumb.webp" width="120" alt="7-35x Scope"></a> | 7-35x Scope<br>`att_scope_7_35` | switchable magnification | not sidearms |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_thermal.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_thermal_thumb.webp" width="120" alt="Thermal Sight"></a> | Thermal Sight<br>`att_thermal` | draw time x1.15, thermal view | not sidearms |
+
+### Canted sight
+
+| | Attachment | Effect | Fits |
+| --- | --- | --- | --- |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_canted_dot.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_canted_dot_thumb.webp" width="120" alt="Canted Dot"></a> | Canted Dot<br>`att_canted_dot` | angled backup sight | not sidearms |
+
+### Muzzle
+
+| | Attachment | Effect | Fits |
+| --- | --- | --- | --- |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_suppressor.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_suppressor_thumb.webp" width="120" alt="Suppressor"></a> | Suppressor<br>`att_suppressor` | damage x0.92, vertical recoil x0.9, muzzle velocity x0.97, suppressed | any gun with the mount |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_compensator.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_compensator_thumb.webp" width="120" alt="Compensator"></a> | Compensator<br>`att_compensator` | vertical recoil x0.75, side recoil x0.8, sway x0.9 | any gun with the mount |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_muzzle_brake.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_muzzle_brake_thumb.webp" width="120" alt="Muzzle Brake"></a> | Muzzle Brake<br>`att_muzzle_brake` | vertical recoil x0.65, side recoil x0.9, louder | not shotguns |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_flash_hider.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_flash_hider_thumb.webp" width="120" alt="Flash Hider"></a> | Flash Hider<br>`att_flash_hider` | vertical recoil x0.95, no muzzle flash | not shotguns |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_breacher.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_breacher_thumb.webp" width="120" alt="Breacher"></a> | Breacher<br>`att_breacher` | breaching charge | shotguns only |
+
+### Barrels
+
+| | Attachment | Effect | Fits |
+| --- | --- | --- | --- |
+| no model | Short Barrel<br>`att_barrel_short` | draw time x0.85, weight x0.95, vertical recoil x1.12, falloff distance x0.8, muzzle velocity x0.9, sway x1.1 | not sidearms, shotguns |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_barrel_heavy.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_barrel_heavy_thumb.webp" width="120" alt="Heavy Barrel"></a> | Heavy Barrel<br>`att_barrel_heavy` | draw time x1.15, weight x1.08, falloff distance x1.2, muzzle velocity x1.1, sway x0.85 | not sidearms, shotguns |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_barrel_suppressed.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_barrel_suppressed_thumb.webp" width="120" alt="Integral Suppressor"></a> | Integral Suppressor<br>`att_barrel_suppressed` | damage x0.85, vertical recoil x0.85, muzzle velocity x0.4, falloff distance x0.7, suppressed, subsonic | not sidearms, shotguns |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_barrel_fluted.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_barrel_fluted_thumb.webp" width="120" alt="Fluted Barrel"></a> | Fluted Barrel<br>`att_barrel_fluted` | falloff distance x1.08, muzzle velocity x1.04, weight x0.98, sway x0.92 | not sidearms, shotguns |
+
+### Underbarrel
+
+| | Attachment | Effect | Fits |
+| --- | --- | --- | --- |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_vertical_grip.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_vertical_grip_thumb.webp" width="120" alt="Vertical Grip"></a> | Vertical Grip<br>`att_vertical_grip` | vertical recoil x0.8, sway x0.65 | any gun with the mount |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_angled_grip.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_angled_grip_thumb.webp" width="120" alt="Angled Grip"></a> | Angled Grip<br>`att_angled_grip` | side recoil x0.7, moving spread x0.85, sway x0.75 | any gun with the mount |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_stubby_grip.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_stubby_grip_thumb.webp" width="120" alt="Stubby Grip"></a> | Stubby Grip<br>`att_stubby_grip` | draw time x0.85, moving spread x0.75, sway x0.85 | any gun with the mount |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_bipod.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_bipod_thumb.webp" width="120" alt="Bipod"></a> | Bipod<br>`att_bipod` | weight x1.06, braced recoil x0.55, braces on a bipod | not sidearms, SMGs |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_gl_m320.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_gl_m320_thumb.webp" width="120" alt="M320 Launcher"></a> | M320 Launcher<br>`att_gl_m320` | weight x1.15, draw time x1.1, second fire mode | not sidearms, SMGs, shotguns, machine guns, sniper rifles |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_masterkey.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_masterkey_thumb.webp" width="120" alt="Masterkey Shotgun"></a> | Masterkey Shotgun<br>`att_masterkey` | weight x1.12, draw time x1.1, second fire mode | not sidearms, SMGs, shotguns, machine guns, sniper rifles |
+
+### Side rail
+
+| | Attachment | Effect | Fits |
+| --- | --- | --- | --- |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_laser.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_laser_thumb.webp" width="120" alt="Laser Sight"></a> | Laser Sight<br>`att_laser` | spread x0.8, moving spread x0.85, sway x0.85 | any gun with the mount |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_laser_ir.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_laser_ir_thumb.webp" width="120" alt="IR Laser"></a> | IR Laser<br>`att_laser_ir` | spread x0.85, moving spread x0.9, sway x0.9, infrared (no visible beam) | any gun with the mount |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_flashlight.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_flashlight_thumb.webp" width="120" alt="Flashlight"></a> | Flashlight<br>`att_flashlight` | light | any gun with the mount |
+
+### Magazines
+
+| | Attachment | Effect | Fits |
+| --- | --- | --- | --- |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_extended_mag.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_extended_mag_thumb.webp" width="120" alt="Extended Magazine"></a> | Extended Magazine<br>`att_extended_mag` | magazine x1.5, reload time x1.15, sway x1.1 | any gun with the mount |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_drum_mag.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_drum_mag_thumb.webp" width="120" alt="Drum Magazine"></a> | Drum Magazine<br>`att_drum_mag` | magazine x2.4, reload time x1.45, weight x1.12, sway x1.2 | not sidearms, sniper rifles |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_fast_mag.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_fast_mag_thumb.webp" width="120" alt="Fast Magazine"></a> | Fast Magazine<br>`att_fast_mag` | reload time x0.75 | any gun with the mount |
+
+### Stocks
+
+| | Attachment | Effect | Fits |
+| --- | --- | --- | --- |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_stock_skeleton.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_stock_skeleton_thumb.webp" width="120" alt="Skeleton Stock"></a> | Skeleton Stock<br>`att_stock_skeleton` | weight x0.92, draw time x0.85, vertical recoil x1.1, sway x1.12 | not sidearms |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_stock_precision.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_stock_precision_thumb.webp" width="120" alt="Precision Stock"></a> | Precision Stock<br>`att_stock_precision` | weight x1.1, draw time x1.15, vertical recoil x0.85, sway x0.7 | not sidearms |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_stock_none.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_stock_none_thumb.webp" width="120" alt="No Stock"></a> | No Stock<br>`att_stock_none` | weight x0.85, draw time x0.75, vertical recoil x1.4, side recoil x1.3, moving spread x0.8, sway x1.3 | not sidearms |
+
+### Grip
+
+| | Attachment | Effect | Fits |
+| --- | --- | --- | --- |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_grip_stippled.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_grip_stippled_thumb.webp" width="120" alt="Stippled Grip"></a> | Stippled Grip<br>`att_grip_stippled` | draw time x0.88, side recoil x0.88 | any gun with the mount |
+
+### Ammunition
+
+| Attachment | Effect | Fits |
+| --- | --- | --- |
+| Armour-Piercing<br>`att_ammo_ap` | damage x0.92, penetration x1.8, drag x0.9 | not shotguns, 40 mm launchers, recoilless launchers |
+| Hollow Point<br>`att_ammo_jhp` | damage x1.2, penetration x0.35, drag x1.15 | not shotguns, machine guns, 40 mm launchers, recoilless launchers |
+| Subsonic<br>`att_ammo_subsonic` | damage x0.88, muzzle velocity x0.4, falloff distance x0.75, vertical recoil x0.9, subsonic | not shotguns, machine guns, 40 mm launchers, recoilless launchers |
+| Slug<br>`att_ammo_slug` | one slug instead of pellets, damage x5, spread x0.2, moving spread x0.4, falloff distance x2.5, penetration x1.5 | shotguns only |
+| Dragon's Breath<br>`att_ammo_dragon` | damage x0.6, falloff distance x0.6, range x0.3, penetration x0.2, sets targets alight | shotguns only |
+| Flechette<br>`att_ammo_flechette` | damage x0.8, spread x0.6, moving spread x0.7, penetration x2.5, drag x0.6, falloff distance x1.4 | shotguns only |
+| HEAT<br>`att_ammo_heat` | damage x1.6, splash radius x0.6, penetration x3 | recoilless launchers only |
+| Smoke<br>`att_ammo_smoke` | damage x0.1, splash damage x0.001 | 40 mm launchers or recoilless launchers only |
+| Illumination<br>`att_ammo_illum` | damage x0.1, splash damage x0.001 | 40 mm launchers or recoilless launchers only |
+| 40 mm Buckshot<br>`att_ammo_buck40` | - | 40 mm launchers only |
+
+### Warhead
+
+| | Attachment | Effect | Fits |
+| --- | --- | --- | --- |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_rocketjump.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/att_rocketjump_thumb.webp" width="120" alt="Rocketjump"></a> | Rocketjump<br>`att_rocketjump` | cuts self damage for rocket jumps | any gun with the mount |
+<!-- /gen_readme:attachments -->
 
 <!-- gen_readme:quality -->
 ## Quality and ongoing improvement

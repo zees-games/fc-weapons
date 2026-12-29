@@ -5,7 +5,7 @@ Numbers come from the weapon profiles (cfg/addons/<pack>/weapon/**/<id>.yml, the
 for anything a profile leaves out, from the Workshop defs (weapons/<id>.tres). Words come from
 docs/readme/weapons.yml (class and a short description per weapon). Nothing here is typed by hand twice.
 
-Its `modern` region comes from the rows in addons/fc_weapons/modern/.
+Its `modern` region comes from the rows in addons/fc_weapons/modern/, its `attachments` region from content/aw_attachment_pack.gd.
 
 Regions of README.md are replaced, each between its markers (added if missing):
   <!-- gen_readme:summary -->  ... <!-- /gen_readme:summary -->   the lineup table (thumbnail, name, class, damage, rate)
@@ -321,6 +321,95 @@ def render_modern(base):
     return "\n".join(out)
 
 
+# ---- attachments (the ROWS of content/aw_attachment_pack.gd, one part a line) ----
+
+MOUNTS = [("optic", "Optics"), ("canted", "Canted sight"), ("muzzle", "Muzzle"), ("barrel", "Barrels"),
+          ("underbarrel", "Underbarrel"), ("side", "Side rail"), ("magazine", "Magazines"), ("stock", "Stocks"),
+          ("grip", "Grip"), ("ammo", "Ammunition"), ("warhead", "Warhead")]
+STAT_NAMES = {"damage": "damage", "recoil_pitch": "vertical recoil", "recoil_yaw": "side recoil",
+              "muzzle_velocity": "muzzle velocity", "falloff_start": "falloff distance", "deploy_ticks": "draw time",
+              "weight": "weight", "spread": "spread", "spread_moving": "moving spread", "recoil_braced": "braced recoil",
+              "magazine": "magazine", "reload_ticks": "reload time", "penetration": "penetration", "drag": "drag",
+              "max_range": "range", "splash_radius": "splash radius", "splash_damage": "splash damage"}
+FLAGS = {"suppressed": "suppressed", "subsonic": "subsonic", "loud": "louder", "breacher": "breaching charge",
+         "thermal": "thermal view", "bipod": "braces on a bipod", "flashlight": "light", "ignite": "sets targets alight",
+         "laser_ir": "infrared (no visible beam)", "rocketjump": "cuts self damage for rocket jumps"}
+FITS = {"sidearm": "sidearms", "smg": "SMGs", "shotgun": "shotguns", "lmg": "machine guns", "sniper": "sniper rifles",
+        "launcher_40mm": "40 mm launchers", "recoilless": "recoilless launchers"}
+
+
+def attachment_rows():
+    path = os.path.join(ROOT, "addons/fc_weapons/content/aw_attachment_pack.gd")
+    text = open(path, encoding="utf-8").read()
+    table = text[text.index("const ROWS := {"):]
+    table = table[:table.index("\n}\n")]
+    out = []
+    for m in re.finditer(r'^\t&"(\w+)": (\{.*\}),\s*$', table, re.M):
+        body = m.group(2).replace('&"', '"').replace("Vector3(", "(")
+        body = re.sub(r"\btrue\b", "True", re.sub(r"\bfalse\b", "False", body))
+        out.append((m.group(1), ast.literal_eval(body)))
+    return out
+
+
+def attachment_effect(r):
+    out = []
+    params = r.get("params", {})
+    for k, v in r.get("scale", {}).items():
+        if k == "pellets":  # the slug: every pellet goes, one ball is added
+            continue
+        out.append("%s x%s" % (STAT_NAMES.get(k, k), fmt(v, "", 3)))
+    if "sway" in r:
+        out.append("sway x%s" % fmt(r["sway"]))
+    out += [FLAGS[k] for k, v in params.items() if v is True and k in FLAGS]
+    if params.get("muzzle_flash") == "none":
+        out.append("no muzzle flash")
+    if params.get("ammo") == "slug":
+        out.insert(0, "one slug instead of pellets")
+    if params.get("alt_fire"):
+        out.append("second fire mode")
+    if "zooms" in r:
+        out.append("switchable magnification")
+    elif r["mount"] == "optic" and not params.get("thermal"):
+        out.append("aiming optic")
+    if r["mount"] == "canted":
+        out.append("angled backup sight")
+    return ", ".join(out) or "-"
+
+
+def render_attachments(base):
+    rows = attachment_rows()
+    out = ["## Attachments", "",
+           "%d parts from `addons/fc_weapons/content/aw_attachment_pack.gd`. A gun offers only the parts that fit the "
+           "mounts its model has. `x0.75` means the gun's own value times 0.75." % len(rows)]
+    for mount, title in MOUNTS:
+        group = [(i, r) for i, r in rows if r["mount"] == mount]
+        if not group:
+            continue
+        pictured = mount != "ammo"
+        out += ["", "### %s" % title, "",
+                ("| | " if pictured else "| ") + "Attachment | Effect | Fits |",
+                ("| --- | " if pictured else "| ") + "--- | --- | --- |"]
+        for aid, r in group:
+            fits = " or ".join(FITS.get(f, f) for f in r.get("fits", []))
+            if fits:
+                fits += " only"
+            elif r.get("excludes"):
+                fits = "not " + ", ".join(FITS.get(f, f) for f in r["excludes"])
+            else:
+                fits = "any gun with the mount"
+            cells = "%s<br>`att_%s` | %s | %s |" % (r["name"], aid, attachment_effect(r), fits)
+            if pictured:
+                img = "%s%s/att_%s" % (base, IMG_DIR, aid)
+                if os.path.exists(os.path.join(ROOT, IMG_DIR, "att_%s.webp" % aid)):
+                    cells = '| <a href="%s.webp"><img src="%s_thumb.webp" width="120" alt="%s"></a> | ' % (img, img, r["name"]) + cells
+                else:
+                    cells = "| no model | " + cells
+            else:
+                cells = "| " + cells
+            out.append(cells)
+    return "\n".join(out)
+
+
 # ---- README ----
 
 QUALITY_HEADING = "## Quality and ongoing improvement"
@@ -412,6 +501,7 @@ def main():
     old = open(path, encoding="utf-8").read()
     new = splice(old, "summary", summary, before=words.get("summary_before", "## Using it"))
     new = splice(new, "weapons", "## The weapons\n\n" + body, before=words.get("weapons_before", "## Credits"))
+    new = splice(new, "attachments", render_attachments(base), before="<!-- gen_readme:quality -->")
     # Owner rule: no repo-name H1 first line (GitHub already shows the name). Strip one if present.
     first = new.split("\n", 1)[0]
     if first.startswith("# "):
