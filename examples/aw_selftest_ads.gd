@@ -104,7 +104,7 @@ func _kick() -> void:
 			pose.advance(STEP, Vector2.ZERO, 0.0, true)
 			peak = maxf(peak, absf(pose.offset().basis.get_euler().x))
 		climbs.append(peak)
-	var cap := deg_to_rad(AwWeaponPose.ADS_KICK_PITCH)
+	var cap := deg_to_rad(3.2) # gs-sim's ADS_KICK_PITCH: the clamp lives in the native pose
 	_check("aimed, the drawn kick climbs less than the hip's and stays under its clamp", climbs[1] > 0.0 and climbs[1] < climbs[0] and climbs[1] <= cap, "%.4f against %.4f rad" % [climbs[1], climbs[0]])
 
 
