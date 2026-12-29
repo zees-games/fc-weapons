@@ -308,8 +308,8 @@ def render_modern(base):
             if not os.path.exists(os.path.join(ROOT, IMG_DIR, wid + ".webp")):
                 print("gen_readme: no image yet for %s" % wid, file=sys.stderr)
             dmg = fmt(r["damage"]) if r.get("damage") else ""
-            if r.get("pellets", 0) > 1:
-                dmg += " x %d" % r["pellets"]
+            if r.get("ammo") == "shells":  # aw_modern.gd gives every 12 gauge gun nine pellets
+                dmg += " x %d" % r.get("pellets", 9)
             if r.get("splash_damage"):
                 splash = "%s splash" % fmt(r["splash_damage"])
                 dmg = dmg + ", " + splash if dmg else splash
@@ -317,7 +317,7 @@ def render_modern(base):
             out.append('| <a href="%s%s/%s.webp"><img src="%s%s/%s_thumb.webp" width="160" alt="%s"></a> | %s<br>`%s` | %s | %s | %s | %s | %s |' % (
                 base, IMG_DIR, wid, base, IMG_DIR, wid, r["name"], r["name"], wid, dmg or "-",
                 rate_text("hitscan", r.get("rpm"), [r.get("fire", "")]) or "-", mag,
-                fmt(r.get("reload"), " s") if r.get("reload") else "-", fmt(r.get("kg"), " kg")))
+                fmt(r.get("reload"), " s per round" if r.get("tube") else " s") if r.get("reload") else "-", fmt(r.get("kg"), " kg")))
     return "\n".join(out)
 
 

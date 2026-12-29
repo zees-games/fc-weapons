@@ -776,11 +776,11 @@ Open `examples/aw_selftest.tscn` headless in Godot for the main suite, and `exam
 
 | | Gun | Damage | Fire rate | Magazine | Reload | Weight |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m1014.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m1014_thumb.webp" width="160" alt="M1014"></a> | M1014<br>`m1014` | 12 | one shot every 0.33 s | 7 + 32 | 0.45 s | 3.8 kg |
-| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m590a1.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m590a1_thumb.webp" width="160" alt="M590A1"></a> | M590A1<br>`m590a1` | 13 | one shot every 0.86 s | 8 + 32 | 0.5 s | 3.4 kg |
-| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/saiga12k.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/saiga12k_thumb.webp" width="160" alt="Saiga-12K"></a> | Saiga-12K<br>`saiga12k` | 11 | one shot every 0.3 s | 8 + 32 | 2.8 s | 3.5 kg |
-| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/ksg.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/ksg_thumb.webp" width="160" alt="KSG"></a> | KSG<br>`ksg` | 12 | one shot every 0.92 s | 14 + 28 | 0.5 s | 3.1 kg |
-| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m26_mass.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m26_mass_thumb.webp" width="160" alt="M26 MASS"></a> | M26 MASS<br>`m26_mass` | 12 | one shot every 1.2 s | 5 + 25 | 2.4 s | 2.3 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m1014.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m1014_thumb.webp" width="160" alt="M1014"></a> | M1014<br>`m1014` | 12 x 9 | one shot every 0.33 s | 7 + 32 | 0.45 s per round | 3.8 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m590a1.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m590a1_thumb.webp" width="160" alt="M590A1"></a> | M590A1<br>`m590a1` | 13 x 9 | one shot every 0.86 s | 8 + 32 | 0.5 s per round | 3.4 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/saiga12k.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/saiga12k_thumb.webp" width="160" alt="Saiga-12K"></a> | Saiga-12K<br>`saiga12k` | 11 x 9 | one shot every 0.3 s | 8 + 32 | 2.8 s | 3.5 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/ksg.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/ksg_thumb.webp" width="160" alt="KSG"></a> | KSG<br>`ksg` | 12 x 9 | one shot every 0.92 s | 14 + 28 | 0.5 s per round | 3.1 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m26_mass.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m26_mass_thumb.webp" width="160" alt="M26 MASS"></a> | M26 MASS<br>`m26_mass` | 12 x 9 | one shot every 1.2 s | 5 + 25 | 2.4 s | 2.3 kg |
 
 ### Sidearms
 
