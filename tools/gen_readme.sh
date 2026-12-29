@@ -29,8 +29,8 @@ done
 if [[ $mode == all ]]; then
 	command -v magick >/dev/null || { echo "gen_readme.sh: needs ImageMagick 7 (magick) with WebP" >&2; exit 2; }
 	rm -f screenshots/readme/*.png
-	args=()
-	[[ -n $ids ]] && args=(--ids "$ids")
+	[[ -n $ids ]] || ids=$(python3 tools/gen_readme.py --ids)
+	args=(--ids "$ids")
 	if command -v heavy >/dev/null; then
 		heavy -- tools/readme_shot.sh "${args[@]}"
 	else

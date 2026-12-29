@@ -1,6 +1,6 @@
 ![FC Weapons banner](https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/banner.png)
 
-Twenty-seven weapons for [Fatal Contact](https://github.com/zees-games/game-fatal-contact) (FC), from a knife and four sidearms to a minigun, a rail rifle and five kinds of grenade. Each has its own 3D model, sounds and a tuned profile, and every number below is a default read straight from the pack's data that a game or server can change without touching the pack.
+Seventy-four weapons for [Fatal Contact](https://github.com/zees-games/game-fatal-contact) (FC): 27 core weapons, from a knife to a minigun, a rail rifle and five kinds of grenade, plus 47 [modern weapons](#modern-weapons). Every number below is a default read straight from the pack's data that a game or server can change without touching the pack.
 
 ### In GameSpice and Fatal Contact
 
@@ -10,9 +10,9 @@ Twenty-seven weapons for [Fatal Contact](https://github.com/zees-games/game-fata
 
 The pack holds the weapon definitions (stats, ammunition, reloads, view and aim holds), 3D models, sounds and the runtime that draws and fires them in first and third person.
 
-Models come from CC0 packs, baked to one contract: origin at the grip, muzzle toward -Z, metres. The code is MIT. See [CREDITS.md](CREDITS.md) for every asset.
+Models are CC0 and CC BY assets, baked to one contract: origin at the grip, muzzle toward -Z, metres. The code is MIT. See [CREDITS.md](CREDITS.md) for every asset and its licence.
 
-Pack id: `gamemann/fc-weapons` (it was `gamemann/fc-weapons` up to v1.3.x). The addon directory is `addons/fc_weapons` (it was `addons/fc_weapons` up to API level 31) and its classes still start with `Aw`.
+Pack id: `gamemann/fc-weapons`. The addon directory is `addons/fc_weapons` and its classes start with `Aw`.
 
 <!-- gen_readme:summary -->
 | | Weapon | Class | Damage | Fire rate |
@@ -66,15 +66,19 @@ A ready-to-play bundle is not available yet; it is planned with the games' next 
 
 | What | Count | Which |
 | --- | --- | --- |
-| Weapons (`provides.json`) | 27 |  |
+| Core weapons (`weapons/*.tres`) | 27 | [The weapons](#the-weapons) |
+| Modern weapons | 47 | [Modern weapons](#modern-weapons) |
+| Attachments | 46 | optics, muzzles, barrels, grips, lasers, lights, magazines, stocks, ammo types |
 
 ## Using it
 
 FC requires this pack. It registers the weapons under plain ids (`rifle`) and runs them on this pack's runtime. A game that mixes several weapon packs (zombie-zone, Playlot) calls `weapon_defs()`, `art_rows()` and `spawn_entries()` on `AwSpawnProvider` and gets ids with an `aw_` prefix. `role_art()` dresses a game's own weapons by role.
 
-Link `addons/fc_weapons` into your project, or let `gs-bootstrap` do it. The current API level is 45 (see `addons/fc_weapons/fc_weapons_api.gd`, which also lists what each level added). It needs gs-weapon API 42 or newer (`AwWeaponRig.setup()` fails with a message on an older one); gs-sim from 1a28540 is optional and moves the hitscan spread tick to native code (`AwWeaponRig.native_spread`, on by default, bit-exact with the GDScript tick).
+Link `addons/fc_weapons` into your project, or let `gs-bootstrap` do it. The current API level is 114 (see `addons/fc_weapons/fc_weapons_api.gd`, which also lists what each level added). It needs gs-weapon API 91 or newer (`AwWeaponRig.setup()` fails with a message on an older one). gs-weapon runs hitscan only in [gs-sim](https://github.com/gamespice-platform/sim), GameSpice's native extension, so a game needs it too.
 
 ## Weapons
+
+The core weapons by slot.
 
 | Slot | Weapons |
 | --- | --- |
@@ -119,7 +123,7 @@ The host binds `GSWeaponCommand.BUTTON_FIRE_MODE` to switch modes.
 ## Features for a host game
 
 - **Grenades and utility zones.** `GSUtilityZones` runs flash, smoke and incendiary grenades. The game calls `detonate(grenade, def)` when one goes off and `tick(delta)` once per game tick, and supplies its combat rules (`victims`, `los`, `damage`) so friendly fire and armour stay its own. On the client `AwGrenadeFx` plays the effects. Needs gs-fx.
-- **Attachments.** Ten attachments (`att_<id>`): red dot, holographic, 3x prism, 6x scope, suppressor, compensator, vertical and angled grips, laser, extended magazine. Each gun offers the parts that fit the mounts its model has (`AwAttachmentSockets`); a `mounts:` list in a gun's cfg file overrides them. The server checks a fitting with `validate_fitting`.
+- **Attachments.** 46 parts (`att_<id>`), from red dots to drum magazines and 40 mm rounds. Each gun offers the parts that fit the mounts its model has (`AwAttachmentSockets`); a `mounts:` list in a gun's cfg file overrides them. The server checks a fitting with `validate_fitting`.
 - **Sounds.** Each gun has its own layered shot sound in `assets/sounds/`. Other sounds (reload, dry click, equip) come from gs-audio's stock by sound class (`AwSpawnProvider.sound_classes()`).
 - **Inspect and holster.** `AwViewModel.inspect()` plays a look-over of the gun. It moves only the view, never the shot or the net.
 - **Knife throw and sprint.** Each frame the game passes the throw meter to `AwViewModel.on_windup(charge)` (gs-weapon's `charge_of`: 0 to 1 while winding up, below 0 when not); the hand draws back past the ear and the throw releases from there. A blade pumps with the stride on a sprint; arms that show the free hand read `AwViewModel.run_amount()` and `run_phase()` to pump it.
@@ -707,6 +711,99 @@ Open `examples/aw_selftest.tscn` headless in Godot for the main suite, and `exam
 *Rates are the time between shots and ignore reloading; rpm is the cyclic rate of an automatic weapon.*
 <!-- /gen_readme:weapons -->
 
+<!-- gen_readme:modern -->
+## Modern weapons
+
+47 real-world guns, launchers and a mine, kept as one data row each in `addons/fc_weapons/modern/`. Real-world figures and sources are in [docs/modern-weapons.md](docs/modern-weapons.md).
+
+### Assault rifles and carbines
+
+| | Gun | Damage | Fire rate | Magazine | Reload | Weight |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m4a1.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m4a1_thumb.webp" width="160" alt="M4A1"></a> | M4A1<br>`m4a1` | 22 | 850 rpm | 30 + 120 | 2.2 s | 3.1 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/ak12.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/ak12_thumb.webp" width="160" alt="AK-12"></a> | AK-12<br>`ak12` | 23 | 700 rpm | 30 + 120 | 2.4 s | 3.7 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/hk416a5.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/hk416a5_thumb.webp" width="160" alt="HK416 A5"></a> | HK416 A5<br>`hk416a5` | 22 | 850 rpm | 30 + 120 | 2.3 s | 3.5 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m7.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m7_thumb.webp" width="160" alt="M7"></a> | M7<br>`m7` | 31 | 750 rpm | 20 + 100 | 2.5 s | 3.8 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/aug_a3.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/aug_a3_thumb.webp" width="160" alt="AUG A3"></a> | AUG A3<br>`aug_a3` | 22 | 720 rpm | 30 + 120 | 2.5 s | 3.6 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/famas_g2.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/famas_g2_thumb.webp" width="160" alt="FAMAS G2"></a> | FAMAS G2<br>`famas_g2` | 21 | 1100 rpm | 30 + 120 | 2.6 s | 3.8 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/mcx_rattler.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/mcx_rattler_thumb.webp" width="160" alt="MCX Rattler"></a> | MCX Rattler<br>`mcx_rattler` | 26 | 850 rpm | 30 + 120 | 2.1 s | 2.6 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/bren2.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/bren2_thumb.webp" width="160" alt="BREN 2"></a> | BREN 2<br>`bren2` | 22 | 850 rpm | 30 + 120 | 2.2 s | 2.9 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/rfb.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/rfb_thumb.webp" width="160" alt="RFB"></a> | RFB<br>`rfb` | 36 | one shot every 0.13 s | 20 + 80 | 2.6 s | 3.7 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m27.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m27_thumb.webp" width="160" alt="M27 IAR"></a> | M27 IAR<br>`m27` | 23 | 850 rpm | 30 + 150 | 2.3 s | 3.6 kg |
+
+### Battle and designated marksman rifles
+
+| | Gun | Damage | Fire rate | Magazine | Reload | Weight |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/scar_h.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/scar_h_thumb.webp" width="160" alt="SCAR-H"></a> | SCAR-H<br>`scar_h` | 36 | 600 rpm | 20 + 80 | 2.6 s | 3.6 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/g28.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/g28_thumb.webp" width="160" alt="G28"></a> | G28<br>`g28` | 55 | one shot every 0.25 s | 20 + 80 | 2.7 s | 5.8 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/mk14_ebr.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/mk14_ebr_thumb.webp" width="160" alt="Mk 14 EBR"></a> | Mk 14 EBR<br>`mk14_ebr` | 37 | 725 rpm | 20 + 80 | 2.8 s | 5.1 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/vss.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/vss_thumb.webp" width="160" alt="VSS Vintorez"></a> | VSS Vintorez<br>`vss` | 38 | 800 rpm | 10 + 60 | 2.4 s | 2.6 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/sr25.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/sr25_thumb.webp" width="160" alt="SR-25"></a> | SR-25<br>`sr25` | 56 | one shot every 0.25 s | 20 + 80 | 2.7 s | 4.9 kg |
+
+### Submachine guns
+
+| | Gun | Damage | Fire rate | Magazine | Reload | Weight |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/mp5a5.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/mp5a5_thumb.webp" width="160" alt="MP5A5"></a> | MP5A5<br>`mp5a5` | 16 | 800 rpm | 30 + 120 | 2 s | 3.1 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/vector45.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/vector45_thumb.webp" width="160" alt="Vector .45"></a> | Vector .45<br>`vector45` | 20 | 1200 rpm | 25 + 125 | 1.9 s | 2.7 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/p90.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/p90_thumb.webp" width="160" alt="P90"></a> | P90<br>`p90` | 17 | 900 rpm | 50 + 150 | 2.8 s | 2.6 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/mp7a2.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/mp7a2_thumb.webp" width="160" alt="MP7A2"></a> | MP7A2<br>`mp7a2` | 16 | 950 rpm | 40 + 160 | 1.8 s | 1.9 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/vityaz.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/vityaz_thumb.webp" width="160" alt="PP-19-01 Vityaz"></a> | PP-19-01 Vityaz<br>`vityaz` | 16 | 800 rpm | 30 + 120 | 2.1 s | 2.9 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/apc9k.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/apc9k_thumb.webp" width="160" alt="APC9K"></a> | APC9K<br>`apc9k` | 15 | 1080 rpm | 30 + 120 | 1.8 s | 2.5 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/mpx.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/mpx_thumb.webp" width="160" alt="MPX"></a> | MPX<br>`mpx` | 16 | 850 rpm | 30 + 120 | 1.8 s | 2.7 kg |
+
+### Machine guns
+
+| | Gun | Damage | Fire rate | Magazine | Reload | Weight |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m249.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m249_thumb.webp" width="160" alt="M249"></a> | M249<br>`m249` | 22 | 850 rpm | 200 + 200 | 5.5 s | 7.5 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m250.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m250_thumb.webp" width="160" alt="M250"></a> | M250<br>`m250` | 30 | 800 rpm | 100 + 200 | 5 s | 5.9 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/pkp.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/pkp_thumb.webp" width="160" alt="PKP Pecheneg"></a> | PKP Pecheneg<br>`pkp` | 31 | 700 rpm | 100 + 200 | 6 s | 8.2 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/negev_ng7.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/negev_ng7_thumb.webp" width="160" alt="Negev NG-7"></a> | Negev NG-7<br>`negev_ng7` | 32 | 700 rpm | 125 + 250 | 5.6 s | 7.6 kg |
+
+### Sniper rifles
+
+| | Gun | Damage | Fire rate | Magazine | Reload | Weight |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/axmc.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/axmc_thumb.webp" width="160" alt="AXMC .338"></a> | AXMC .338<br>`axmc` | 135 | one shot every 1.33 s | 10 + 30 | 3.4 s | 6.8 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/mrad.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/mrad_thumb.webp" width="160" alt="Mk22 MRAD"></a> | Mk22 MRAD<br>`mrad` | 130 | one shot every 1.33 s | 10 + 30 | 3.4 s | 6.6 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m107a1.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m107a1_thumb.webp" width="160" alt="M107A1"></a> | M107A1<br>`m107a1` | 165 | one shot every 0.67 s | 10 + 30 | 4 s | 12.9 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/dvl10.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/dvl10_thumb.webp" width="160" alt="DVL-10 M2"></a> | DVL-10 M2<br>`dvl10` | 105 | one shot every 1.33 s | 10 + 40 | 3 s | 4.8 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m2010.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m2010_thumb.webp" width="160" alt="M2010 ESR"></a> | M2010 ESR<br>`m2010` | 120 | one shot every 1.33 s | 5 + 30 | 3.2 s | 5.5 kg |
+
+### Shotguns
+
+| | Gun | Damage | Fire rate | Magazine | Reload | Weight |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m1014.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m1014_thumb.webp" width="160" alt="M1014"></a> | M1014<br>`m1014` | 12 | one shot every 0.33 s | 7 + 32 | 0.45 s | 3.8 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m590a1.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m590a1_thumb.webp" width="160" alt="M590A1"></a> | M590A1<br>`m590a1` | 13 | one shot every 0.86 s | 8 + 32 | 0.5 s | 3.4 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/saiga12k.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/saiga12k_thumb.webp" width="160" alt="Saiga-12K"></a> | Saiga-12K<br>`saiga12k` | 11 | one shot every 0.3 s | 8 + 32 | 2.8 s | 3.5 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/ksg.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/ksg_thumb.webp" width="160" alt="KSG"></a> | KSG<br>`ksg` | 12 | one shot every 0.92 s | 14 + 28 | 0.5 s | 3.1 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m26_mass.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m26_mass_thumb.webp" width="160" alt="M26 MASS"></a> | M26 MASS<br>`m26_mass` | 12 | one shot every 1.2 s | 5 + 25 | 2.4 s | 2.3 kg |
+
+### Sidearms
+
+| | Gun | Damage | Fire rate | Magazine | Reload | Weight |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m17.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/m17_thumb.webp" width="160" alt="M17"></a> | M17<br>`m17` | 20 | one shot every 0.15 s | 17 + 68 | 1.5 s | 0.83 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/glock18c.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/glock18c_thumb.webp" width="160" alt="Glock 18C"></a> | Glock 18C<br>`glock18c` | 18 | 1100 rpm | 19 + 95 | 1.6 s | 0.62 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/five_seven.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/five_seven_thumb.webp" width="160" alt="Five-seveN"></a> | Five-seveN<br>`five_seven` | 21 | one shot every 0.14 s | 20 + 80 | 1.6 s | 0.61 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/mk23.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/mk23_thumb.webp" width="160" alt="Mk 23"></a> | Mk 23<br>`mk23` | 28 | one shot every 0.18 s | 12 + 48 | 1.8 s | 1.2 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/desert_eagle.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/desert_eagle_thumb.webp" width="160" alt="Desert Eagle .50"></a> | Desert Eagle .50<br>`desert_eagle` | 55 | one shot every 0.33 s | 7 + 35 | 2 s | 2 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/rhino60.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/rhino60_thumb.webp" width="160" alt="Rhino 60DS"></a> | Rhino 60DS<br>`rhino60` | 45 | one shot every 0.4 s | 6 + 36 | 2.6 s | 0.94 kg |
+
+### Launchers and explosives
+
+| | Gun | Damage | Fire rate | Magazine | Reload | Weight |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/carl_gustaf.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/carl_gustaf_thumb.webp" width="160" alt="Carl Gustaf M4"></a> | Carl Gustaf M4<br>`carl_gustaf` | 32 | one shot every 6 s | 1 + 6 | 5 s | 6.6 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/javelin.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/javelin_thumb.webp" width="160" alt="FGM-148 Javelin"></a> | FGM-148 Javelin<br>`javelin` | 32, 200 splash | one shot every 10 s | 1 + 2 | 8 s | 22.3 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/stinger.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/stinger_thumb.webp" width="160" alt="FIM-92 Stinger"></a> | FIM-92 Stinger<br>`stinger` | 32, 110 splash | one shot every 10 s | 1 + 2 | 7 s | 15.2 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/mgl_m32.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/mgl_m32_thumb.webp" width="160" alt="M32 MGL"></a> | M32 MGL<br>`mgl_m32` | 20, 95 splash | one shot every 0.4 s | 6 + 18 | 6 s | 5.3 kg |
+| <a href="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/claymore.webp"><img src="https://raw.githubusercontent.com/zees-games/fc-weapons/main/docs/img/claymore_thumb.webp" width="160" alt="M18A1 Claymore"></a> | M18A1 Claymore<br>`claymore` | 160 splash | one shot every 1 s | 2 carried | - | 1.6 kg |
+<!-- /gen_readme:modern -->
+
 <!-- gen_readme:quality -->
 ## Quality and ongoing improvement
 
@@ -728,6 +825,7 @@ The models, textures, animations, sounds and maps in this pack are improved auto
 | Most primary guns, the RPG-7 launcher, plasma rifle and AA-12 | Sketchfab authors listed in CREDITS.md (Naudaff3D, Manny Ruiz, paolinorenzo and others) | CC BY 4.0 |
 | Pistol, sniper, rifle, stick grenade | Mateusz Sadek, Lamoot, singaii | CC0 1.0 |
 | Attachments, finishing and wear maps | TMC (own work) | CC0 1.0 |
+| Modern gun and attachment models | Sketchfab authors listed in CREDITS.md | CC BY 4.0, CC0 1.0 |
 | Per-gun shot sounds | Free Firearm Sound Library authors, Michel Baradari, jc-sounds, others | CC0 1.0, CC-BY 3.0 and 4.0 |
 | Code in this repository | TMC | MIT |
 

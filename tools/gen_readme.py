@@ -5,13 +5,16 @@ Numbers come from the weapon profiles (cfg/addons/<pack>/weapon/**/<id>.yml, the
 for anything a profile leaves out, from the Workshop defs (weapons/<id>.tres). Words come from
 docs/readme/weapons.yml (class and a short description per weapon). Nothing here is typed by hand twice.
 
-Two regions of README.md are replaced, each between its markers (added if missing):
+Its `modern` region comes from the rows in addons/fc_weapons/modern/.
+
+Regions of README.md are replaced, each between its markers (added if missing):
   <!-- gen_readme:summary -->  ... <!-- /gen_readme:summary -->   the lineup table (thumbnail, name, class, damage, rate)
   <!-- gen_readme:weapons -->  ... <!-- /gen_readme:weapons -->   one section per weapon: hero shot, description, stats
 Everything else in README.md (pitch, usage, credits) is left exactly as written.
 
-  tools/gen_readme.py [--check]     --check: exit 1 if README.md is out of date (for CI), write nothing
+  tools/gen_readme.py [--check|--ids]     --ids: print every weapon id; --check: exit 1 if README.md is out of date (for CI), write nothing
 """
+import ast
 import glob
 import os
 import re
@@ -272,6 +275,52 @@ def stats(wid, prefix):
     return s
 
 
+# ---- the modern roster (addons/<pack>/modern/aw_modern_*.gd, one row a line) ----
+
+MODERN_FILES = [("rifles", "Assault rifles and carbines"), ("battle", "Battle and designated marksman rifles"),
+                ("smgs", "Submachine guns"), ("mgs", "Machine guns"), ("snipers", "Sniper rifles"),
+                ("shotguns", "Shotguns"), ("pistols", "Sidearms"), ("launchers", "Launchers and explosives")]
+
+
+def modern_rows(cls):
+    path = os.path.join(ROOT, "addons/fc_weapons/modern/aw_modern_%s.gd" % cls)
+    out = []
+    for m in re.finditer(r'^\t&"(\w+)": (\{.*\}),\s*$', open(path, encoding="utf-8").read(), re.M):
+        body = re.sub(r"\btrue\b", "True", re.sub(r"\bfalse\b", "False", m.group(2).replace('&"', '"')))
+        out.append((m.group(1), ast.literal_eval(body)))
+    return out
+
+
+def modern_ids():
+    return [wid for cls, _ in MODERN_FILES for wid, _ in modern_rows(cls)]
+
+
+def render_modern(base):
+    total = len(modern_ids())
+    out = ["## Modern weapons", "",
+           "%d real-world guns, launchers and a mine, kept as one data row each in `addons/fc_weapons/modern/`. "
+           "Real-world figures and sources are in [docs/modern-weapons.md](docs/modern-weapons.md)." % total]
+    for cls, title in MODERN_FILES:
+        out += ["", "### %s" % title, "",
+                "| | Gun | Damage | Fire rate | Magazine | Reload | Weight |",
+                "| --- | --- | --- | --- | --- | --- | --- |"]
+        for wid, r in modern_rows(cls):
+            if not os.path.exists(os.path.join(ROOT, IMG_DIR, wid + ".webp")):
+                print("gen_readme: no image yet for %s" % wid, file=sys.stderr)
+            dmg = fmt(r["damage"]) if r.get("damage") else ""
+            if r.get("pellets", 0) > 1:
+                dmg += " x %d" % r["pellets"]
+            if r.get("splash_damage"):
+                splash = "%s splash" % fmt(r["splash_damage"])
+                dmg = dmg + ", " + splash if dmg else splash
+            mag = "%d + %d" % (r["mag"], r["reserve"]) if r.get("mag") else "%d carried" % r["reserve"]
+            out.append('| <a href="%s%s/%s.webp"><img src="%s%s/%s_thumb.webp" width="160" alt="%s"></a> | %s<br>`%s` | %s | %s | %s | %s | %s |' % (
+                base, IMG_DIR, wid, base, IMG_DIR, wid, r["name"], r["name"], wid, dmg or "-",
+                rate_text("hitscan", r.get("rpm"), [r.get("fire", "")]) or "-", mag,
+                fmt(r.get("reload"), " s") if r.get("reload") else "-", fmt(r.get("kg"), " kg")))
+    return "\n".join(out)
+
+
 # ---- README ----
 
 QUALITY_HEADING = "## Quality and ongoing improvement"
@@ -352,6 +401,9 @@ def splice(text, tag, content, before=None):
 
 
 def main():
+    if "--ids" in sys.argv:
+        print(",".join(sorted(os.path.basename(f)[:-5] for f in glob.glob(os.path.join(ROOT, "weapons/*.tres"))) + modern_ids()))
+        return
     check = "--check" in sys.argv
     words = load_words()
     base = raw_base()
@@ -370,6 +422,7 @@ def main():
     if check and "<!-- gen_readme:quality -->" not in old:
         print("gen_readme: README.md has no '%s' section; run tools/gen_readme.sh --text" % QUALITY_HEADING, file=sys.stderr)
         sys.exit(1)
+    new = splice(new, "modern", render_modern(base), before="<!-- gen_readme:quality -->")
     new = splice(new, "quality", quality_section(words), before=words.get("quality_before", "## Credits"))
     if check:
         if new != old:

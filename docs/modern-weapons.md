@@ -2,7 +2,7 @@
 
 The 47 guns in `addons/fc_weapons/modern/`, one data file per class. Figures below are the real weapon's; the game's figures are in the data files. "About" marks a figure the source does not state exactly.
 
-Placeholders: each row's `stand` is the gun whose model, art, sounds and download group it borrows. When a gun gets its own model, add a row under its id to `AwWeaponArt._OWN`: that row wins over the stand's art. Change `stand` to borrow another gun's sounds and download group.
+Stand-ins: each row's `stand` names the core gun a gun falls back to and whose download group it ships in. All 47 have their own art row in `AwWeaponArt._OWN`, which wins over the stand's.
 
 `mp5a5` keeps `stand: smg` and has its own model: the `smg` gun with a sliding stock (`tools/join_part.py`).
 
