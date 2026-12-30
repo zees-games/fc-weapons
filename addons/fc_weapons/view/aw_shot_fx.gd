@@ -299,6 +299,10 @@ func play_part(part: Node3D, port: Transform3D, velocity: Vector3, spin: Vector3
 		_throw_part(part, port, velocity, spin, size_scale)
 
 
+## The profile of a gun that throws no case.
+const NO_CASE := {}
+
+
 ## A spent case leaves [param port] ([method AwViewModel.eject_transform]: +X out of the gun, +Y up). Pooled hand-written arc,
 ## no physics body (the web has no threads to spend); [member max_shells] nodes reused oldest first.
 ## [param size_scale] ([method AwViewModel.eject_scale]) scales case, speed and gravity with a gun drawn over life size.
@@ -306,7 +310,7 @@ func play_part(part: Node3D, port: Transform3D, velocity: Vector3, spin: Vector3
 # native-twin: GSSimShotFrame.eject
 func play_eject(port: Transform3D, id: StringName, speed_scale: float = 1.0, size_scale: float = 1.0, follow := Callable()) -> void:
 	if _frame != null:
-		_frame.eject(self, port, FLASH.get(AwWeaponSound.class_for(id, GSWeaponOutcome.KIND_SHOT), {}), speed_scale, size_scale, follow)
+		_frame.eject(self, port, FLASH.get(AwWeaponSound.class_for(id, GSWeaponOutcome.KIND_SHOT), NO_CASE), speed_scale, size_scale, follow)
 
 
 func _advance_shells(delta: float) -> void:
