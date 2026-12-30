@@ -250,10 +250,6 @@ func play_eject(port: Transform3D, id: StringName, speed_scale: float = 1.0, siz
 		_frame.eject(self, port, FLASH.get(AwWeaponSound.class_for(id, GSWeaponOutcome.KIND_SHOT), NO_CASE), speed_scale, size_scale, follow)
 
 
-func _advance_shells(delta: float) -> void:
-	_fly_shells(delta, shell_life, SHELL_SHRINK_FROM, SHELL_SHRINK_TO)
-
-
 ## A body the server says this machine's shot hit, at [param at], travelling along [param direction]: for targets with no
 ## client physics body (a horde of figures), which the ray draws only as a world hit behind. Called with the hit marker; a
 ## body the ray drew within 0.2 s and 0.5 m of [param at] is not drawn again.
@@ -297,17 +293,6 @@ func _process(delta: float) -> void:
 # native-twin: GSSimShotFrame.effects
 func advance(delta: float) -> void:
 	_frame.effects(self, delta, false)
-
-
-## [method _queue_reseat]'s placing: a case about to leave a moving port, again.
-## Every due case leaves the port where the gun is now: a shot-time port left a bolt or pump action's case in empty air half
-## a second later, and a carried gun's under the barrel the carry then raised. A gun no longer held drops none.
-# native-twin: GSSimWeaponViewHooks.launch_waiting
-func _reseat() -> void:
-	if ClassDB.class_call_static(&"GSSimWeaponViewHooks", &"launch_waiting", self):
-		_advance_shells(0.0)
-	# Cleared last, so the placing above does not queue another.
-	_reseat_queued = false
 
 
 ## Where the game says a shot meets its characters, or unset: [code]func(eye, dir, reach) -> Dictionary[/code] (position,

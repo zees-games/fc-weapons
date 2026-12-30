@@ -260,7 +260,7 @@ func _shot_fx_drawn_case(holder: Node3D) -> void:
 		ok = is_equal_approx(ratio, 2.0) and is_equal_approx(float(fx._shells[1]["gravity"]), 2.0 * float(fx._shells[0]["gravity"]))
 	var landed := 0.0
 	if ok:
-		fx._advance_shells(AwShotFx.SHELL_SHRINK_TO + 0.05)
+		fx._frame.fly_shells(fx, AwShotFx.SHELL_SHRINK_TO + 0.05)
 		landed = (fx._shells[1]["node"] as Node3D).scale.y / (fx._shells[0]["node"] as Node3D).scale.y
 		ok = is_equal_approx(landed, 1.0)
 	var world_brass := (fx._shells[0]["node"] as MeshInstance3D).material_override as StandardMaterial3D if fx.shell_count() > 0 else null
@@ -280,7 +280,7 @@ func _shot_fx_drawn_case(holder: Node3D) -> void:
 		capped = (fx._shells[1]["node"] as Node3D).scale.y / life
 		var half := fx._shells[2]["node"] as Node3D
 		var thrown: float = half.scale.y
-		fx._advance_shells(AwShotFx.SHELL_SHRINK_TO + 0.05)
+		fx._frame.fly_shells(fx, AwShotFx.SHELL_SHRINK_TO + 0.05)
 		small = half.scale.y / thrown
 		ok = is_equal_approx(capped, AwShotFx.FP_CASE_SCALE_MAX) and is_equal_approx(small, 1.0)
 	else:

@@ -403,16 +403,9 @@ func _muzzle_local() -> Vector3:
 
 
 ## Where this weapon's muzzle is in the world, for an effect a watcher can see.
+# native-twin: GSSimRigHooks.world_muzzle
 func muzzle_transform() -> Transform3D:
-	if _weapon == null or _art == null:
-		return global_transform
-
-	var at: Vector3 = _weapon.global_transform * _muzzle_local()
-	# Looks down the barrel, unscaled: the weapon's own basis is its model's (the art's forward is rarely -Z and the fit scales it), and a flash given that
-	# basis was drawn at the gun's scale and turned across the barrel (FC avatar judge: "flash sideways and tiny").
-	var forward := muzzle_direction()
-	var up := Vector3.UP if absf(forward.dot(Vector3.UP)) < 0.98 else Vector3.RIGHT
-	return Transform3D(Basis.looking_at(forward, up), at)
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"world_muzzle", self)
 
 
 ## The person this hand belongs to: the nearest node above it that answers both `swing(which)` and `set_hold(kind)`, which gs-player-char's figure does.

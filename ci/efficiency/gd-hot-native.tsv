@@ -218,7 +218,6 @@ addons/fc_weapons/view/aw_scope_overlay.gd::_to_overlay::hot_gdscript	4
 addons/fc_weapons/view/aw_scope_overlay.gd::follow::hot_gdscript	31
 addons/fc_weapons/view/aw_scope_overlay.gd::lens_fov_share::hot_gdscript	4
 addons/fc_weapons/view/aw_scope_overlay.gd::shade_mesh::hot_gdscript	16
-addons/fc_weapons/view/aw_shot_fx.gd::_advance_shells::hot_gdscript	1
 addons/fc_weapons/view/aw_shot_fx.gd::_collect_bodies::hot_gdscript	6
 addons/fc_weapons/view/aw_shot_fx.gd::count_of::hot_gdscript	1
 addons/fc_weapons/view/aw_shot_fx.gd::exclude_carrier::hot_gdscript	3
@@ -241,9 +240,6 @@ addons/fc_weapons/view/aw_shot_fx_audio.gd::stop_spin::hot_gdscript	2
 addons/fc_weapons/view/aw_shot_fx_flash.gd::_case_throw::hot_gdscript	2
 addons/fc_weapons/view/aw_shot_fx_flash.gd::_dispose::hot_gdscript	8
 addons/fc_weapons/view/aw_shot_fx_flash.gd::_mesh::hot_gdscript	13
-addons/fc_weapons/view/aw_shot_fx_flash.gd::_node_of::hot_gdscript	2
-addons/fc_weapons/view/aw_shot_fx_flash.gd::_queue_reseat::hot_gdscript	3
-addons/fc_weapons/view/aw_shot_fx_flash.gd::_reseat_later::hot_gdscript	1
 addons/fc_weapons/view/aw_shot_fx_flash.gd::_trim_pack_flashes::hot_gdscript	12
 addons/fc_weapons/view/aw_shot_fx_flash.gd::_unfade::hot_gdscript	15
 addons/fc_weapons/view/aw_shot_fx_flash.gd::fires_rocket::hot_gdscript	1
@@ -523,7 +519,6 @@ addons/fc_weapons/view/aw_world_model.gd::advance::hot_gdscript	6
 addons/fc_weapons/view/aw_world_model.gd::charge_fx::hot_gdscript	1
 addons/fc_weapons/view/aw_world_model.gd::equip::hot_gdscript	40
 addons/fc_weapons/view/aw_world_model.gd::equipped::hot_gdscript	1
-addons/fc_weapons/view/aw_world_model.gd::shot_transform::hot_gdscript	15
 addons/fc_weapons/view/aw_world_model.gd::swing::hot_gdscript	1
 addons/fc_weapons/view/aw_world_model_fit.gd::_apply_matte::hot_gdscript	7
 addons/fc_weapons/view/aw_world_model_fit.gd::_apply_shadows::hot_gdscript	6

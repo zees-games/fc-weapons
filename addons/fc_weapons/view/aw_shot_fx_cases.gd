@@ -1,6 +1,6 @@
 extends "aw_shot_fx_rail.gd"
 
-## The spent cases in the air, split out of [AwShotFx] for file size. [AwShotFx] throws them; this keeps and flies them.
+## The spent cases in the air, split out of [AwShotFx] for file size: thrown and kept here, flown by gs-sim.
 
 const PartBounds := preload("aw_hand_reach.gd")
 ## Marks a node of [method AwShotFx.play_part]: its own mesh, so never kept for the next case.
@@ -29,7 +29,7 @@ var _next_due := INF
 ## Adds a thrown case, newest last: the dictionary [member _shells] describes.
 func _add_shell(shell: Dictionary) -> void:
 	if _native_shells == null:
-		_retire_shell(shell["node"])
+		(shell["node"] as Node).queue_free()
 		return
 	_shells.append(shell)
 	_native_shells.call(&"push", shell["node"], shell["pos"], shell["vel"], shell["gravity"], shell["spin"], shell["basis"], shell["delay"], shell["drawn"], shell["life_size"])  # perf-lint: allow dynamic_call GSSimShells is made through ClassDB (optional library)
@@ -67,31 +67,3 @@ func _throw_part(part: Node3D, port: Transform3D, velocity: Vector3, spin: Vecto
 func _clear_native_shells() -> void:
 	if _native_shells != null:
 		_native_shells.call(&"clear")  # perf-lint: allow dynamic_call GSSimShells is made through ClassDB (optional library)
-
-
-## A case whose life is over: hidden and kept for the next, or given back to the crowd's shared quads (kept here,
-## 63 shooters held ten each).
-func _retire_shell(node: MeshInstance3D) -> void:
-	node.visible = false
-	if node.has_meta(PART):
-		node.queue_free()
-	elif _pools_shared:
-		_dispose(node)
-	else:
-		_shell_pool.append(node)
-
-
-func _fly_shells_native(delta: float, life: float, shrink_from: float, shrink_to: float) -> void:
-	var ended: PackedInt32Array = _native_shells.call(&"advance", delta, life, shrink_from, shrink_to)  # perf-lint: allow dynamic_call GSSimShells is made through ClassDB (optional library)
-	for gone: int in ended.size():
-		var at := ended[gone] - gone
-		var node := _node_of(_shells[at]) as MeshInstance3D
-		_shells.remove_at(at)
-		if is_instance_valid(node):
-			_retire_shell(node)
-
-
-## Ages, throws and draws every case by [param delta]; one past [param life] seconds is retired.
-func _fly_shells(delta: float, life: float, shrink_from: float, shrink_to: float) -> void:
-	if _native_shells != null:
-		_fly_shells_native(delta, life, shrink_from, shrink_to)

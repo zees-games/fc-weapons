@@ -84,7 +84,6 @@ addons/fc_weapons/view/aw_scope_overlay.gd::follow::untyped_array	1
 addons/fc_weapons/view/aw_shot_fx.gd::_bind_pools::untyped_array	1
 addons/fc_weapons/view/aw_shot_fx.gd::describe::untyped_array	1
 addons/fc_weapons/view/aw_shot_fx_flash.gd::<members>::untyped_array	2
-addons/fc_weapons/view/aw_shot_fx_flash.gd::_node_of::untyped_array	1
 addons/fc_weapons/view/aw_shot_fx_flash.gd::_unfade::alloc	1
 addons/fc_weapons/view/aw_shot_fx_flash.gd::_unfade::node_lookup	1
 addons/fc_weapons/view/aw_shot_fx_flash.gd::is_unfaded::node_lookup	1

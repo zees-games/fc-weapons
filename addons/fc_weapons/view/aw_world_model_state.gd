@@ -3,9 +3,6 @@ extends "aw_world_model_ticking.gd"
 
 ## [AwWorldModel]'s exports, constants and fields, split out to keep each file small.
 
-## How much of a weapon's recoil a watcher sees.
-const RECOIL_SHARE := 0.35
-
 @export_group("Attachment")
 
 ## The attachment point on the character to hang from: any node answering `attachment(point)`.

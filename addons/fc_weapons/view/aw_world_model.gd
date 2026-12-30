@@ -256,59 +256,21 @@ func charge_fx() -> Node3D:
 ## The weapon fired. [param recoil] is the pitch and yaw a behaviour asked for, and [param kind] a [AwWeaponNet] kind number. [param with_effects] draws the shot
 ## from this hand (flash, tracer, report): what a watcher sees of somebody else firing. It stands down when the carrier's own first-person rig is on this machine,
 ## because that rig already drew the shot from the view model's muzzle and a second report centimetres away is the same gun going off twice.
+# native-twin: GSSimRigHooks.world_fired
 func on_fired(
 	recoil: Vector2 = Vector2(0.5, 0.1),
 	kind: int = AwWeaponNet.KIND_SHOT,
 	with_effects: bool = true
 ) -> void:
-	if not is_finite(recoil.x):
-		return
-	match kind:
-		AwWeaponNet.KIND_SWING:
-			# A gun a carry holds is driven by the carry's bash, hands and all: the model's own swing on top turned it out of them.
-			var holder := _person_carry() if carry_class(_art) != null else null
-			if holder != null and holder.has_method(&"bashed"):  # perf-lint: allow dynamic_call an older gs-player-char has no gun bash
-				holder.call(&"bashed")  # perf-lint: allow dynamic_call once per strike
-			else:
-				swing()
-		AwWeaponNet.KIND_THROW:
-			throw()
-		_:
-			_set_seated(false)
-			var carry := _person_carry()
-			if carry != null:
-				carry.call(&"fired")
-			else:
-				_wake()
-				_kick = minf(_kick + recoil.x * 0.008 * RECOIL_SHARE, 0.08)
-
-	if with_effects and effects and is_inside_tree() and not _carrier_draws_its_own():
-		if _charge_fx != null:
-			_charge_fx.note_fired()
-		var shot := shot_transform()
-		_shot_fx().suppressed = AwAttachmentPack.suppresses(_fitting)
-		_shot_fx().report_scale = AwAttachmentPack.report_scale_for(_fitting)
-		_shot_fx().flash_hidden = AwAttachmentPack.hides_flash(_fitting)
-		# The flash rides the barrel: the carry raises and kicks the gun after this, which left the flash under it. Not for a shot drawn from ahead of the eye.
-		var barrel := muzzle_transform if shot.origin.is_equal_approx(muzzle_transform().origin) else Callable()
-		_shot_fx().barrel_node = _weapon if is_visible_in_tree() else null
-		_shot_fx().carrier = _weapon
-		_shot_fx().play_remote(kind, shot, -shot.basis.z, _id, _last_charge, barrel)
-		if kind == AwWeaponNet.KIND_SHOT and _art != null and _art.ejects and _weapon != null:
-			var drawn := _weapon.global_transform.basis.get_scale()
-			_shot_fx().play_eject(eject_transform(), _id, _art.eject_speed,
-					(absf(drawn.x) + absf(drawn.y) + absf(drawn.z)) / 3.0, eject_follow())
+	ClassDB.class_call_static(&"GSSimRigHooks", &"world_fired", self, recoil, kind, with_effects)
 
 
 ## [method on_fired] with the carrier's [param eye] and [param aim] (world, unit): the flash and tracer start at the drawn
 ## muzzle and fly to the point the carrier aims at ([method shot_transform]). For a game that knows where somebody else
 ## looks: their gun carried low no longer shoots its tracer into the floor.
+# native-twin: GSSimRigHooks.world_fired_at
 func on_fired_at(recoil: Vector2, kind: int, eye: Vector3, aim: Vector3) -> void:
-	if eye.is_finite() and aim.is_finite():
-		_shot_eye = eye
-		_shot_aim = aim
-	on_fired(recoil, kind, true)
-	_shot_aim = Vector3.ZERO
+	ClassDB.class_call_static(&"GSSimRigHooks", &"world_fired_at", self, recoil, kind, eye, aim)
 
 
 ## The carrier's eye and aim for the next shot's effects ([method AwWorldModel.on_fired_at]); a zero aim draws along the barrel.
@@ -328,25 +290,9 @@ var _shot_aim := Vector3.ZERO
 ## Where a shot's flash and tracer start and fly (-Z): the muzzle and barrel, or with an aim set ([method AwWorldModel.on_fired_at])
 ## from the drawn muzzle toward [member aim_converge] along it (from ahead of the eye past [member aim_muzzle_reach]).
 ## Else a gun carried low draws every tracer and glow into the floor.
+# native-twin: GSSimRigHooks.world_line
 func shot_transform() -> Transform3D:
-	var muzzle := muzzle_transform()
-	if _shot_aim.is_zero_approx():
-		return muzzle
-	var aim := _shot_aim.normalized()
-	var from := muzzle.origin
-	var dir := aim
-	# Placed or not is judged at the grip, not the muzzle: a long hip-held gun's muzzle is over a metre from the eye while
-	# drawn right there, and testing it puts flash and tracer ahead of the head. A hand mid swap at the origin is far at
-	# the grip too.
-	var grip := _holder.global_position if _holder != null and _holder.is_inside_tree() else from
-	if not from.is_finite() or not grip.is_finite() or grip.distance_to(_shot_eye) > aim_muzzle_reach:
-		from = _shot_eye + aim * aim_muzzle_ahead
-	else:
-		var to := _shot_eye + aim * aim_converge - from
-		if to.dot(aim) > 0.0:
-			dir = to.normalized()
-	var up := Vector3.UP if absf(dir.dot(Vector3.UP)) < 0.98 else Vector3.RIGHT
-	return Transform3D(Basis.looking_at(dir, up), from)
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"world_line", self)
 
 
 

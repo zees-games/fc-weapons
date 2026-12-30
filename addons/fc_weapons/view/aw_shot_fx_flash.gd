@@ -170,33 +170,8 @@ func _trim_pack_flashes() -> void:
 			(old as Node).queue_free()
 		_pack_flashes.erase(key)
 
-## Effects this shooter may keep alive at once.
-## An effect's, mark's or shell's node, or null once it is freed: a typed read of a freed instance
-## errors ("freed instance"), as a map change or a pooled clear frees nodes the lists still hold.
-static func _node_of(entry: Dictionary) -> Node3D:
-	var held: Variant = entry.get("node")
-	return held as Node3D if is_instance_valid(held) else null
-
-
+## True while GSSimShotFrame waits to place the cases still in the gun, behind the skeleton's own deferred update.
 var _reseat_queued: bool = false
-
-
-## A carried gun is posed and kicked by its skeleton, whose update is deferred: it lands after every [method _process], so a
-## piece placed there is drawn a kick behind the barrel. Queues one more placing behind that update.
-func _queue_reseat() -> void:
-	if not _reseat_queued:
-		_reseat_queued = true
-		_reseat_later.call_deferred()  # perf-lint: allow dynamic_call deferred on purpose, once a frame a shooter
-
-
-## Deferred twice: a shot fired between frames queues this before the skeleton is marked for its update.
-func _reseat_later() -> void:
-	_reseat.call_deferred()  # perf-lint: allow dynamic_call deferred on purpose, once a frame a shooter
-
-
-## [AwShotFx] places them.
-func _reseat() -> void:
-	pass
 
 
 func _mesh(mesh: Mesh, material: Material) -> MeshInstance3D:

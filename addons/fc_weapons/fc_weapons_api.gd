@@ -239,10 +239,12 @@ extends RefCounted
 #     without it nothing is drawn). AwWeaponRig._record_use, _context_for, _keep_previous, _advance_charge, _notice_holster
 #     and _notice_switch_end are gone from the script; a game's own _record_use or _context_for still runs, and calls
 #     GSSimRigHooks.record_use where it called super.
-const LEVEL := 121
+# 122: AwWorldModel.on_fired, on_fired_at, shot_transform and muzzle_transform run in gs-sim, and AwShotFx's spent cases fly
+#     there (GSSimShotFrame.fly_shells); AwShotFx._advance_shells and AwWorldModel.RECOIL_SHARE are gone.
+const LEVEL := 122
 const OLDEST := 56
 
 ## Oldest addons this pack runs on: gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (older than GS_SIM_MIN keeps the spread tick in GDScript).
 ## 91 is what the games ship (gs-weapon v0.1.86); keep it at or below, and ask newer levels by has_method (the Rail Rifle's max hold, 93) or setup() refuses and no weapon draws.
 const GS_WEAPON_MIN := 91
-const GS_SIM_MIN := "ce3c4007"
+const GS_SIM_MIN := "8809236e"
