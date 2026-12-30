@@ -303,65 +303,10 @@ func play_part(part: Node3D, port: Transform3D, velocity: Vector3, spin: Vector3
 ## no physics body (the web has no threads to spend); [member max_shells] nodes reused oldest first.
 ## [param size_scale] ([method AwViewModel.eject_scale]) scales case, speed and gravity with a gun drawn over life size.
 ## [param follow], when valid, returns the port as it is now: the case then leaves it once the gun is posed and its delay is up.
+# native-twin: GSSimShotFrame.eject
 func play_eject(port: Transform3D, id: StringName, speed_scale: float = 1.0, size_scale: float = 1.0, follow := Callable()) -> void:
-	if not visuals or not eject_shells or max_shells <= 0 or not is_inside_tree():
-		return
-
-	var profile: Dictionary = FLASH.get(AwWeaponSound.class_for(id, GSWeaponOutcome.KIND_SHOT), {})
-	# Somebody else's case is a few centimetres of brass: past the flash light's reach nobody sees it.
-	if not profile.has("case") or not port.origin.is_finite() or _too_far(port.origin, rules.light_distance):
-		return
-
-	_schedule_casing(port.origin, float(profile.get("delay", 0.0)))
-
-	var hull: bool = profile.get("hull", false)
-	var drawn := minf(clampf(size_scale, 0.25, 2.0), (FP_CASE_SCALE_MAX * (0.75 if hull else 1.0)) if first_person else 2.0)  # 4 drew dinner plates; a hull at full cap filled 9% of the screen
-	var length: float = float(profile["case"]) * shell_scale * drawn
-	var width: float = float(profile["dia"]) * shell_scale * drawn if profile.has("dia") else length * (0.42 if hull else 0.3)
-
-	var node: MeshInstance3D = null
-	if not _shell_pool.is_empty():
-		node = _shell_pool.pop_back()
-	elif shell_count() < max_shells:
-		node = _mesh(_shell_mesh_unit(), _brass_mat())
-	elif not _shells.is_empty():
-		# Out of pool: the oldest case is the one nobody is looking at.
-		node = _pop_oldest_shell()
-	if node == null or not is_instance_valid(node):
-		return
-
-	node.material_override = _hull_mat() if hull else (_brass_view_mat() if first_person else _brass_mat())
-	# A first-person case is drawn with the view model: the world camera's wider lens puts it beside the muzzle.
-	if first_person:
-		_on_view_layer(node)
-	node.visible = false
-	node.scale = Vector3(width, length, width)
-	var out := port.basis.x.normalized()
-	var up := port.basis.y.normalized()
-	var back := port.basis.z.normalized()
-	var speed := randf_range(1.0, 1.5) * speed_scale * drawn
-	set_process(true)
-	var vel: Vector3 = _case_throw(profile, out, up, back) * speed
-	var spin := Vector3(randf_range(-18.0, 18.0), randf_range(-18.0, 18.0), randf_range(-18.0, 18.0))
-	var delay := float(profile.get("delay", 0.0))
-	var thrown := port.basis.orthonormalized()
-	var life_size := Vector3(width, length, width) / drawn
-	var shell := {
-		"node": node,
-		"pos": port.origin,
-		"gravity": 9.8 * drawn,
-		"vel": vel,
-		"spin": spin,
-		"age": 0.0,
-		"delay": delay,
-		"basis": thrown,
-		"drawn": drawn,
-		"life_size": life_size,
-	}
-	if follow.is_valid():
-		_wait_shell(shell, follow, thrown)
-	else:
-		_add_shell(shell)
+	if _frame != null:
+		_frame.eject(self, port, FLASH.get(AwWeaponSound.class_for(id, GSWeaponOutcome.KIND_SHOT), {}), speed_scale, size_scale, follow)
 
 
 func _advance_shells(delta: float) -> void:

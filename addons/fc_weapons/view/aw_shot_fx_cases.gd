@@ -26,16 +26,6 @@ var _waited := 0.0
 var _next_due := INF
 
 
-## Holds [param shell], thrown from a port turned [param port], until its delay is up.
-func _wait_shell(shell: Dictionary, follow: Callable, port: Basis) -> void:
-	if _waiting.is_empty():
-		_waited = 0.0
-		_next_due = INF
-	var due := _waited + float(shell["delay"])
-	_next_due = minf(_next_due, due)
-	_waiting.append({"shell": shell, "follow": follow, "vel": port.inverse() * (shell["vel"] as Vector3), "due": due})
-
-
 ## Adds a thrown case, newest last: the dictionary [member _shells] describes.
 func _add_shell(shell: Dictionary) -> void:
 	if _native_shells == null:
@@ -72,18 +62,6 @@ func _throw_part(part: Node3D, port: Transform3D, velocity: Vector3, spin: Vecto
 		"spin": spin, "age": 0.0, "delay": 0.0, "basis": at.basis.orthonormalized(), "drawn": drawn,
 		"life_size": at.basis.get_scale() / drawn,
 	})
-
-
-## Takes the oldest case's node for the next one.
-func _pop_oldest_shell() -> MeshInstance3D:
-	if _native_shells != null:
-		_native_shells.call(&"pop_front")  # perf-lint: allow dynamic_call GSSimShells is made through ClassDB (optional library)
-	var oldest: Dictionary = _shells.pop_front()
-	var node := _node_of(oldest) as MeshInstance3D
-	if is_instance_valid(node) and node.has_meta(PART):
-		node.queue_free()
-		return _mesh(_shell_mesh_unit(), _brass_mat())
-	return node
 
 
 func _clear_native_shells() -> void:

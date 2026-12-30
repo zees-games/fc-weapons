@@ -10,7 +10,6 @@ const NATIVE_KINDS := {
 
 ## The shot crowd (aw_shot_crowd.gd) once this shooter fired, or null.
 var _shot_crowd: Node
-static var _frame: Object = GSNativeHooks.make(&"GSSimShotFrame", "cases and held shot effects stay where they are")
 
 
 ## How many effects of native [param kind] (-1 for all) the shot crowd shows for this shooter.

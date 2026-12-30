@@ -11,22 +11,13 @@ const MAX_VOICES := 6
 ## A report from further than this plays the stock's distant recording, when there is one.
 const FAR_METRES := 60.0
 
-## Shortest gap between two dry clicks and two case landings, in ms: a held trigger on an
-## empty gun and a minigun would otherwise use every voice on them.
+## Shortest gap between two dry clicks, in ms: a held trigger on an empty gun would otherwise use every voice on them.
 const DRY_GAP_MSEC := 250
-
-const CASING_GAP_MSEC := 90
 
 static var _ogg_slow := -1
 
-## How far each kind of sound carries and how much its pitch wanders: [unit size, max distance, pitch spread].
-## A report crosses the map, an impact a few rooms, a magazine going in only the next room; one shared
-## falloff made reloads across the map as loud as shots.
-const FALLOFF := {
-	&"report": [12.0, 260.0, 0.05],
-	&"impact": [5.0, 120.0, 0.12],
-	&"handling": [2.0, 40.0, 0.04],
-}
+## GSSimShotFrame: the sounds, cases and held effects of a shot. Null without the GameSpice Sim library.
+static var _frame: Object = GSNativeHooks.make(&"GSSimShotFrame", "shots are silent, cases and held shot effects stay where they are")
 
 ## gs-audio's PCM copies (duck-typed by path like [AwShotLayers]): starting an Ogg voice builds its decoder
 ## every time, about half a millisecond on the game thread per casing, tail or reload; a decoded copy starts
@@ -185,16 +176,7 @@ func spin_playing() -> bool:
 	return _spin_voice != null and is_instance_valid(_spin_voice) and _spin_voice.playing
 
 
-## The case landing, a little after it left the port.
-func _schedule_casing(at: Vector3, delay: float) -> void:
-	var now := Time.get_ticks_msec()
-	if not sounds or not is_inside_tree() or now - _last_casing_msec < CASING_GAP_MSEC:
-		return
-	_last_casing_msec = now
-	var timer := get_tree().create_timer(0.38 + delay)
-	timer.timeout.connect(_play_casing.bind(at))
-
-
+## The case landing, a little after it left the port (GSSimShotFrame.eject asks for it).
 func _play_casing(at: Vector3) -> void:
 	if is_inside_tree():
 		_play(AwWeaponSound.stream(AwWeaponSound.CASING), at - Vector3(0.0, 1.2, 0.0), -2.0, &"handling")
@@ -322,7 +304,7 @@ func _make_voice() -> AudioStreamPlayer3D:
 	var voice := AudioStreamPlayer3D.new()
 	voice.name = "Voice%d" % _voices.size()
 	voice.top_level = true
-	# A report's reach until _play sets each sound's own (FALLOFF): the default attenuation
+	# A report's reach until _play sets each sound's own: the default attenuation
 	# makes a shot at forty metres inaudible.
 	voice.unit_size = 12.0
 	voice.max_distance = 260.0
@@ -339,47 +321,11 @@ func prewarm_voices(count: int = -1) -> void:
 		var _made := _make_voice()
 
 
+## Plays [param stream] on one of this shooter's voices, [param extra_db] over its level, as far as [param falloff] (report, impact or handling) carries.
+# native-twin: GSSimShotFrame.voice
 func _play(stream: AudioStream, at: Vector3, extra_db: float, falloff: StringName = &"report") -> void:
-	if not sounds or stream == null or _too_far(at, rules.voice_distance):
-		return
-	# Past its max distance the voice is silent anyway; only worth the check where a start costs.
-	if ogg_starts_slow() and _too_far(at, float((FALLOFF.get(falloff, FALLOFF[&"report"]) as Array)[1])):
-		return
-
-	var voice: AudioStreamPlayer3D = null
-
-	# A finished voice is reused before a new one is made; with every voice busy the
-	# oldest is cut off, which is what a gun firing faster than its report can ring out
-	# actually sounds like.
-	for candidate in _voices:
-		if is_instance_valid(candidate) and not candidate.playing:
-			voice = candidate
-			break
-
-	if voice == null and _voices.size() < _voice_cap():
-		voice = _make_voice()
-
-	if voice == null:
-		voice = _voices.pop_front()
-		_voices.append(voice)
-
-	heard.emit(stream)
-	voice.bus = bus
-	var played := _pcm_of(stream)
-	voice.stream = played
-	var make_up := float(_pcm.get(&"HEADROOM_DB")) if played != stream else 0.0
-	voice.volume_db = volume_db + extra_db + make_up
-	var shape: Array = FALLOFF.get(falloff, FALLOFF[&"report"])
-	# The single-sound report of your own gun stands over the others too; voices are reused, so set both ways.
-	var own_db := AwShotLayers.OWN_LIFT_DB if first_person and falloff == &"report" else 0.0
-	voice.volume_db += own_db
-	voice.max_db = 3.0 + own_db + make_up + maxf(extra_db, 0.0)  # the ceiling clamps after volume_db
-	voice.unit_size = float(shape[0])
-	voice.max_distance = float(shape[1])
-	# A rifle that sounds identical every shot is a metronome. Presentation, so randf.
-	voice.pitch_scale = 1.0 + randf_range(-float(shape[2]), float(shape[2]))
-	voice.global_position = at
-	voice.play()
+	if _frame != null:
+		_frame.voice(self, stream, at, extra_db, falloff)
 
 
 ## True when playing an Ogg stream decodes on the game thread: gs-audio is missing or cannot decode to
