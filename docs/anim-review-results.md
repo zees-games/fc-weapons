@@ -1,3 +1,5 @@
+<p align="right"><a href="../README.md">← Back to README</a></p>
+
 # Animation review: results, 2026-12-27
 
 `tools/anim_review.sh` in game-fatal-contact, default clip list (idle, draw, holster, fire, ads, reload x2, melee, sprint, inspect, bolt), 30 fps, on a GPU box.

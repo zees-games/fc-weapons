@@ -1,3 +1,5 @@
+<p align="right"><a href="../README.md">← Back to README</a></p>
+
 Candidate models for the modern machine guns, sniper rifles, shotguns, pistols and launchers, searched 2026-12-27. Nothing here is integrated yet. Downloads are in `/home/gamedev/scratch/fcw-modern-src/<id>/<dir>/` on the build VM, each with `source.json`; `<id>/source.json` indexes them.
 
 **How far this was checked:** licence and author from the model page; tris, mesh parts and textures read from the downloaded file; game rips judged from uploader, description, tags, node and texture names. Accuracy was not measured against the real item (judged from names, descriptions and part lists only), and no moving part was tested in an animation. "PBR" means base colour, normal and metal-rough maps.

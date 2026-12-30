@@ -1,3 +1,5 @@
+<p align="right"><a href="../README.md">← Back to README</a></p>
+
 # Weapon review, gun by gun
 
 A review by eye of the frames `tools/anim_review.sh` of the game writes, first person (FP) and third person (TP),

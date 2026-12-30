@@ -1,3 +1,5 @@
+<p align="right"><a href="../README.md">← Back to README</a></p>
+
 Candidate models for the modern rifles, SMGs and attachments, searched 2026-12-27. Nothing here is integrated yet. Downloads are in `/home/gamedev/scratch/fcw-modern-src/<dir>/` on the build VM, each with `source.json`.
 
 **How far this was checked:** licence and author from the model page; tris, mesh parts and textures read from the downloaded file; rips judged from uploader, description and mesh names. Accuracy was not measured against the real gun, moving parts were not tested in an animation, and attachment meshes were not judged visually.

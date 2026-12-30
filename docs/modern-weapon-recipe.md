@@ -1,3 +1,5 @@
+<p align="right"><a href="../README.md">← Back to README</a></p>
+
 ## Modern weapon recipe
 
 How the M249 and PKP went from a downloaded source to a gun the game draws as itself. The bar is in the

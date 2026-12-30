@@ -1,3 +1,5 @@
+<p align="right"><a href="../README.md">← Back to README</a></p>
+
 # Weapon texture tiers
 
 `texture_quality` picks the tier; gs-fx `GSFxTextureTiers` swaps the files live (`addons/fc_weapons/art/aw_texture_tiers.gd`).

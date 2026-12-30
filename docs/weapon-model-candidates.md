@@ -1,3 +1,5 @@
+<p align="right"><a href="../README.md">← Back to README</a></p>
+
 # Weapon model candidates (arena-3d-weapon-models-1)
 
 Why: the current weapon art is 1024 px upstream art (Styloo, Polyy); the texture-import quality change made no visible difference, so the art is the limit. Wanted: free models with PBR maps at 2K or better. Only CC0, or CC-BY with credit, may be committed. Researched 2026-11-07 from dev02 (web access works; poly.pizza answers 403 to curl).

@@ -1,3 +1,5 @@
+<p align="right"><a href="../README.md">← Back to README</a></p>
+
 # fc-weapons as its own runtime: the split from zee-gs-weapons
 
 **Decision (2026-11-03, from the owner's orders of 2026-10-29/30):** fc-weapons carries its own runtime. There is no shared `gs-weapon-view` addon. zee-gs-weapons stays the pack the smaller games use, and is untouched by the split.

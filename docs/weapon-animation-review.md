@@ -1,3 +1,5 @@
+<p align="right"><a href="../README.md">← Back to README</a></p>
+
 # Weapon animation review
 
 One data-driven harness plays every animation of every weapon, old and new, in first person and as others see it, on the real client. There are no per-weapon scenes to write: the list is built from the weapon catalogue and the attachment catalogue, so a new weapon or attachment is covered when its row lands. The harness lives in the game (`tools/anim_review.gd`, `tools/anim_review_all.gd`, `tools/anim_review.sh`), because it drives the game's own player, view model and body; the loop, the judge and the metrics are in the game's `docs/anim-review.md`.

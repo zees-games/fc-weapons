@@ -917,6 +917,19 @@ Open `examples/aw_selftest.tscn` headless in Godot for the main suite, and `exam
 The models, textures, animations, sounds and maps in this pack are improved automatically and recursively by AI agents. [Nightly](https://github.com/gamemann/nightly) keeps a board of improvement items. Agents pick up an item, make the change, render fresh frames and check them with a visual judge. Judge findings become new items, and the loop repeats until the result is production quality. Improvements ship as new pack versions, and the screenshots in this README are re-shot each time. Some assets are still low quality today.
 <!-- /gen_readme:quality -->
 
+## Documentation
+
+- [`docs/anim-review-results.md`](docs/anim-review-results.md): tools/anim_review.sh in game-fatal-contact, default clip list (idle, draw, holster, fire, ads, reload x2, melee, sprint, inspect, bolt), 30 fps,...
+- [`docs/modern-model-candidates-heavy.md`](docs/modern-model-candidates-heavy.md): Candidate models for the modern machine guns, sniper rifles, shotguns, pistols and launchers, searched 2026-12-27.
+- [`docs/modern-model-candidates-rifles.md`](docs/modern-model-candidates-rifles.md): Candidate models for the modern rifles, SMGs and attachments, searched 2026-12-27.
+- [`docs/modern-weapon-recipe.md`](docs/modern-weapon-recipe.md): How the M249 and PKP went from a downloaded source to a gun the game draws as itself.
+- [`docs/modern-weapons.md`](docs/modern-weapons.md): The 47 guns in addons/fc_weapons/modern/, one data file per class.
+- [`docs/runtime-split.md`](docs/runtime-split.md): Decision (2026-11-03, from the owner's orders of 2026-10-29/30): fc-weapons carries its own runtime.
+- [`docs/texture-tiers.md`](docs/texture-tiers.md): texture_quality picks the tier; gs-fx GSFxTextureTiers swaps the files live (addons/fc_weapons/art/aw_texture_tiers.gd).
+- [`docs/weapon-animation-review.md`](docs/weapon-animation-review.md): One data-driven harness plays every animation of every weapon, old and new, in first person and as others see it, on the real client.
+- [`docs/weapon-model-candidates.md`](docs/weapon-model-candidates.md): Why: the current weapon art is 1024 px upstream art (Styloo, Polyy); the texture-import quality change made no visible difference, so the art is...
+- [`docs/weapon-review.md`](docs/weapon-review.md): A review by eye of the frames tools/anim_review.sh of the game writes, first person (FP) and third person (TP),.
+
 ## Status
 
 - This pack is still a big work in progress and in development. A lot of it works, but it is not ready for general release or use yet.

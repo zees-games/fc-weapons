@@ -1,3 +1,5 @@
+<p align="right"><a href="../README.md">← Back to README</a></p>
+
 ## Modern weapons
 
 The 47 guns in `addons/fc_weapons/modern/`, one data file per class. Figures below are the real weapon's; the game's figures are in the data files. "About" marks a figure the source does not state exactly.
