@@ -72,6 +72,11 @@ func frame(f: float) -> PackedFloat64Array:
 	return _answer
 
 
+## [method frame] under the name gs-sim's first-person hands ask for.
+func answer(f: float) -> PackedFloat64Array:
+	return frame(f)
+
+
 static func _nothing() -> PackedFloat64Array:
 	var zeros := PackedFloat64Array()
 	zeros.resize(ANSWER)
