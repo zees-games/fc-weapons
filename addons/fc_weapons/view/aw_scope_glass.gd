@@ -18,7 +18,6 @@ const SIDES := 48
 ## Baked placeholders in the model (tools/add_scope_lens.py) the live glass replaces.
 const BAKED := [&"scope_lens", &"scope_reticle", &"scope_eyecup", &"scope_eyecup_lip"]
 
-const _NO_BAKED: Array = []
 const SHADER := """
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_opaque, shadows_disabled;
@@ -96,12 +95,8 @@ void fragment() {
 ## Frames drawn so far. A lens picture is shown only once this has moved on from the frame that sized it: a viewport's new
 ## target holds whatever the video memory held until it is rendered. A test puts its own count here (below 0: the engine's).
 static var test_frame := -1
-## Root metas: the drawn-frame count when the picture was last allocated (absent until then and once released), and the side the last full aim needed.
+## Root metas: the drawn-frame count when the picture was last allocated (absent until then and once released).
 const _ARMED := &"lens_armed"
-const _FULL_SIDE := &"lens_full_side"
-## Root meta: the last drawn-frame count at which the HUD's lens was not fully in, and the frames the glass stays after it.
-const _SEEN := &"lens_seen"
-const HANDOFF_FRAMES := 2
 
 static var _shader: Shader = null
 ## A put-away glass gives back its picture: the port shrinks to one pixel until [method update] next makes it live (each kept lens held a
@@ -182,70 +177,30 @@ static func drawn_frame() -> int:
 	return test_frame if test_frame >= 0 else Engine.get_frames_drawn()
 
 
-## [method shown_with], kept up [constant HANDOFF_FRAMES] more: the HUD follows a frame late and its picture needs one to be
+## [method shown_with], kept up two frames more: the HUD follows a frame late and its picture needs one to be
 ## drawn, and with the glass gone by then the raise showed the opaque baked scope.
-# hot-script: one meta and one compare a frame, nothing to compute natively
+# native-twin: GSSimScopeGlass.shown_through
 static func shown_through(root: Node3D, drawn: bool, body: bool, surround: float) -> bool:
-	if shown_with(drawn, body, surround):
-		root.set_meta(_SEEN, drawn_frame())
-		return true
-	return drawn and root.has_meta(_SEEN) and drawn_frame() - int(root.get_meta(_SEEN)) <= HANDOFF_FRAMES
+	return ClassDB.class_call_static(&"GSSimScopeGlass", &"shown_through", root, drawn, body, surround, test_frame)
 
 
 ## The lens picture's side (pixels) for a lens [param pixels] wide on screen: rounded up to [constant RESOLUTION_STEP], within
 ## [constant MIN_RESOLUTION] and [constant RESOLUTION].
+# native-twin: GSSimScopeGlass.side_for
 static func side_for(pixels: float) -> int:
-	return clampi(ceili(maxf(pixels, 1.0) / RESOLUTION_STEP) * RESOLUTION_STEP, MIN_RESOLUTION, RESOLUTION)
+	return ClassDB.class_call_static(&"GSSimScopeGlass", &"side_for", pixels)
 
 
 ## Points the lens camera once a frame: [param main] the view model's camera, [param fov_scale] the zoom (0 or less: main's),
 ## [param shown] glass seen, [param aim] scope raise (0..1). Renders only while shown, past [member live_from], under a current
 ## camera, one frame at a time (UPDATE_ONCE), and once at the hip, so the disc has a picture from the first live frame.
+# native-twin: GSSimScopeGlass.update
 static func update(root: Node3D, main: Camera3D, fov_scale: float, shown: bool, aim: float = 1.0) -> void:
 	if not is_instance_valid(root):
 		return
-	root.visible = shown
-	var port := root.get_node_or_null(^"Port") as SubViewport
-	if port == null:
-		return
-	var seen := shown and main != null and main.current and root.is_visible_in_tree()
-	var live := seen and live_at(aim)
-	var sized := seen and _size_port(root, port, main, aim, live)
-	_show_picture(root, root.get_node_or_null(^"Disc") as Node3D, live and drawn_frame() > int(root.get_meta(_ARMED)))
-	port.render_target_update_mode = SubViewport.UPDATE_ONCE if live or sized else SubViewport.UPDATE_DISABLED
-	var camera := port.get_node_or_null(^"Lens") as Camera3D
-	if camera == null or not (live or sized):
-		return
-	# The camera looks down the tube from the ocular: the disc's own transform without its scale.
-	camera.global_transform = Transform3D(root.global_transform.basis.orthonormalized(), root.global_transform.origin)
-	var scale_by := fov_scale if fov_scale > 0.0 else 1.0
-	camera.fov = clampf(rad_to_deg(2.0 * atan(tan(deg_to_rad(main.fov) * 0.5) * scale_by)), 1.0, 120.0)
-	if camera.environment == null:
-		camera.environment = _lens_environment(main)
-
-
-## Shows [param disc] in place of the baked lens, or the other way round.
-# hot-script: visibility flags on engine nodes, nothing to compute natively
-static func _show_picture(root: Node3D, disc: Node3D, ready: bool) -> void:
-	if disc != null:
-		disc.visible = ready
-	for baked: Variant in (root.get_meta(&"baked") if root.has_meta(&"baked") else _NO_BAKED):
-		if is_instance_valid(baked):
-			(baked as Node3D).visible = not ready
-
-
-## Sizes [param port] to what the last full aim needed ([constant RESOLUTION] before there was one) and marks the frame; true when it
-## did. Only at the hip or with no picture yet: a new size is an undrawn target, so mid-raise the opaque baked lens would show.
-# hot-script: metas and one viewport resize, engine calls with nothing to compute natively
-static func _size_port(root: Node3D, port: SubViewport, main: Camera3D, aim: float, live: bool) -> bool:
-	if aim >= 0.999:
-		root.set_meta(_FULL_SIDE, side_for(_lens_pixels(root, main)))
-	var side := int(root.get_meta(_FULL_SIDE, RESOLUTION))
-	if root.has_meta(_ARMED) and (live or port.size.x == side):
-		return false
-	port.size = Vector2i(side, side)
-	root.set_meta(_ARMED, drawn_frame())
-	return true
+	var bare: Camera3D = ClassDB.class_call_static(&"GSSimScopeGlass", &"update", root, main, fov_scale, shown, aim, live_from, test_frame)
+	if bare != null:
+		bare.environment = _lens_environment(main)
 
 
 ## Lets [param root]'s port give back its picture while the glass is put away (see [member release_stowed]): one pixel and no render.
@@ -281,16 +236,6 @@ static func prime(root: Node3D, main: Camera3D) -> void:
 	port.size = Vector2i(RESOLUTION, RESOLUTION)
 	root.remove_meta(_ARMED)
 	port.render_target_update_mode = SubViewport.UPDATE_ONCE
-
-
-## How many pixels wide the lens is on [param main]'s screen.
-static func _lens_pixels(root: Node3D, main: Camera3D) -> float:
-	var depth := -(main.global_transform.affine_inverse() * root.global_position).z
-	if depth <= 0.001:
-		return float(RESOLUTION)
-	var radius := float(root.get_meta(&"radius", 0.0)) * root.global_transform.basis.get_scale().x
-	var height := main.get_viewport().get_visible_rect().size.y
-	return radius / (depth * tan(deg_to_rad(main.fov) * 0.5)) * height
 
 
 ## The scene's environment for the lens without its screen-space and volume passes (SSAO, SSIL, SSR, SDFGI, volumetric fog): their buffers

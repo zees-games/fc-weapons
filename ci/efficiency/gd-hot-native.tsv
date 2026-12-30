@@ -81,8 +81,6 @@ addons/fc_weapons/view/aw_attachment_dress.gd::muzzle_reach_in::hot_gdscript	1
 addons/fc_weapons/view/aw_attachment_dress.gd::ocular_radius::hot_gdscript	3
 addons/fc_weapons/view/aw_attachment_dress.gd::reticle_material::hot_gdscript	11
 addons/fc_weapons/view/aw_attachment_dress.gd::tone_to_gun::hot_gdscript	18
-addons/fc_weapons/view/aw_belt_feed.gd::_place::hot_gdscript	9
-addons/fc_weapons/view/aw_belt_feed.gd::advance::hot_gdscript	10
 addons/fc_weapons/view/aw_belt_feed.gd::step::hot_gdscript	3
 addons/fc_weapons/view/aw_belt_feed.gd::travelled::hot_gdscript	1
 addons/fc_weapons/view/aw_carry_class.gd::of::hot_gdscript	25
@@ -211,11 +209,8 @@ addons/fc_weapons/view/aw_rigged_arm.gd::_swing::hot_gdscript	9
 addons/fc_weapons/view/aw_rigged_arm.gd::is_ready::hot_gdscript	1
 addons/fc_weapons/view/aw_rigged_arm.gd::reach_length::hot_gdscript	1
 addons/fc_weapons/view/aw_rigged_arm.gd::set_colors::hot_gdscript	4
-addons/fc_weapons/view/aw_scope_glass.gd::_lens_pixels::hot_gdscript	6
 addons/fc_weapons/view/aw_scope_glass.gd::live_at::hot_gdscript	1
 addons/fc_weapons/view/aw_scope_glass.gd::shown_with::hot_gdscript	1
-addons/fc_weapons/view/aw_scope_glass.gd::side_for::hot_gdscript	1
-addons/fc_weapons/view/aw_scope_glass.gd::update::hot_gdscript	19
 addons/fc_weapons/view/aw_scope_housing.gd::_material::hot_gdscript	14
 addons/fc_weapons/view/aw_scope_housing.gd::_rings::hot_gdscript	11
 addons/fc_weapons/view/aw_scope_housing.gd::hide_baked_body::hot_gdscript	14
@@ -325,7 +320,6 @@ addons/fc_weapons/view/aw_view_arms.gd::_span::hot_gdscript	18
 addons/fc_weapons/view/aw_view_arms.gd::current_pose::hot_gdscript	1
 addons/fc_weapons/view/aw_view_arms.gd::fit_glove_to::hot_gdscript	7
 addons/fc_weapons/view/aw_view_arms.gd::has_arms::hot_gdscript	1
-addons/fc_weapons/view/aw_view_arms.gd::nearest_hand_depth::hot_gdscript	6
 addons/fc_weapons/view/aw_view_arms.gd::set_pose::hot_gdscript	18
 addons/fc_weapons/view/aw_view_arms.gd::world_pull_share::hot_gdscript	1
 addons/fc_weapons/view/aw_view_arms_colour.gd::glove_for::hot_gdscript	11
@@ -333,7 +327,6 @@ addons/fc_weapons/view/aw_view_arms_colour.gd::mean_of::hot_gdscript	5
 addons/fc_weapons/view/aw_view_describe.gd::scope_ocular::hot_gdscript	4
 addons/fc_weapons/view/aw_view_feel.gd::follow_cvars::hot_gdscript	11
 addons/fc_weapons/view/aw_view_model.gd::_add_built::hot_gdscript	6
-addons/fc_weapons/view/aw_view_model.gd::_advance_aim::hot_gdscript	5
 addons/fc_weapons/view/aw_view_model.gd::_aim_target::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model.gd::_apply_aim::hot_gdscript	2
 addons/fc_weapons/view/aw_view_model.gd::_cut_sight::hot_gdscript	2
@@ -347,7 +340,6 @@ addons/fc_weapons/view/aw_view_model.gd::_prewarm_head::hot_gdscript	7
 addons/fc_weapons/view/aw_view_model.gd::_process::hot_gdscript	8
 addons/fc_weapons/view/aw_view_model.gd::_warm_part::hot_gdscript	15
 addons/fc_weapons/view/aw_view_model.gd::_warm_parts::hot_gdscript	5
-addons/fc_weapons/view/aw_view_model.gd::advance::hot_gdscript	28
 addons/fc_weapons/view/aw_view_model.gd::aim::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model.gd::aim_input::hot_gdscript	6
 addons/fc_weapons/view/aw_view_model.gd::cancel_inspect::hot_gdscript	1
@@ -372,7 +364,6 @@ addons/fc_weapons/view/aw_view_model.gd::weapon_node::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_core.gd::_add_part::hot_gdscript	9
 addons/fc_weapons/view/aw_view_model_core.gd::_animate_magazine::hot_gdscript	6
 addons/fc_weapons/view/aw_view_model_core.gd::_animate_sequence::hot_gdscript	13
-addons/fc_weapons/view/aw_view_model_core.gd::_apply_hands_lens::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_core.gd::_carve_at::hot_gdscript	3
 addons/fc_weapons/view/aw_view_model_core.gd::_ease::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_core.gd::_eject_port_of::hot_gdscript	3
@@ -389,7 +380,6 @@ addons/fc_weapons/view/aw_view_model_core.gd::art_forearm_scale::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_core.gd::art_hand_scale::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_core.gd::art_max_lean::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_core.gd::belt_feed::hot_gdscript	1
-addons/fc_weapons/view/aw_view_model_core.gd::can_aim::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_core.gd::drive::hot_gdscript	5
 addons/fc_weapons/view/aw_view_model_core.gd::eject_follow::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_core.gd::eject_scale::hot_gdscript	4
@@ -429,22 +419,10 @@ addons/fc_weapons/view/aw_view_model_reload.gd::reload_parts_shown::hot_gdscript
 addons/fc_weapons/view/aw_view_model_reload.gd::reload_sequence::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_reload.gd::set_rounds_in::hot_gdscript	2
 addons/fc_weapons/view/aw_view_model_reload.gd::set_spent::hot_gdscript	1
-addons/fc_weapons/view/aw_view_model_scope.gd::_aim_scoped::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_scope.gd::_scope_ocular::hot_gdscript	6
 addons/fc_weapons/view/aw_view_model_scope.gd::_show_own_scope::hot_gdscript	6
-addons/fc_weapons/view/aw_view_model_scope.gd::aim_fov_scale::hot_gdscript	3
-addons/fc_weapons/view/aw_view_model_scope.gd::arms_hidden_by_scope::hot_gdscript	3
-addons/fc_weapons/view/aw_view_model_scope.gd::has_scope::hot_gdscript	1
-addons/fc_weapons/view/aw_view_model_scope.gd::is_scoped::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_scope.gd::resolve_scope_mode::hot_gdscript	3
-addons/fc_weapons/view/aw_view_model_scope.gd::scope_arms_hide_at::hot_gdscript	3
-addons/fc_weapons/view/aw_view_model_scope.gd::scope_body_active::hot_gdscript	2
 addons/fc_weapons/view/aw_view_model_scope.gd::scope_clear::hot_gdscript	1
-addons/fc_weapons/view/aw_view_model_scope.gd::scope_fraction::hot_gdscript	4
-addons/fc_weapons/view/aw_view_model_scope.gd::scope_is_lens::hot_gdscript	1
-addons/fc_weapons/view/aw_view_model_scope.gd::scope_lens_scale::hot_gdscript	4
-addons/fc_weapons/view/aw_view_model_scope.gd::scope_ocular_points::hot_gdscript	7
-addons/fc_weapons/view/aw_view_model_scope.gd::scope_picture_up::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_scope.gd::swing_playing::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_scope.gd::view_fov_scale::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_scope.gd::zoom_level::hot_gdscript	1
@@ -454,8 +432,6 @@ addons/fc_weapons/view/aw_view_model_wall.gd::_ask_boxer::hot_gdscript	5
 addons/fc_weapons/view/aw_view_model_wall.gd::_drawn_gun_touches_world::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_wall.gd::_drawn_live::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_wall.gd::_keep_body_off_eye::hot_gdscript	1
-addons/fc_weapons/view/aw_view_model_wall.gd::_keep_off_near_plane::hot_gdscript	5
-addons/fc_weapons/view/aw_view_model_wall.gd::_wall_and_pull::hot_gdscript	5
 addons/fc_weapons/view/aw_view_model_wall.gd::_wall_exclude::hot_gdscript	7
 addons/fc_weapons/view/aw_view_model_wall.gd::_wall_numbers::hot_gdscript	5
 addons/fc_weapons/view/aw_view_model_wall.gd::posed_bounds::hot_gdscript	5

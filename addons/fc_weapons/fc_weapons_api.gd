@@ -225,7 +225,10 @@ extends RefCounted
 #     shot_hooks are new, lights_built() (count_of(&"flashlight")) and is_idle() (shown_nodes().is_empty()) are gone.
 # 116: a held gun's whole frame is gs-sim's (GSSimWorldAwake.frame, gs-sim level 323); AwModelSpares.wanted and
 #     built_frame are new. Additive.
-const LEVEL := 116
+# 117: the first-person view model's whole frame, its pose, belt and scope lens are gs-sim's (GSSimViewModelFrame,
+#     GSSimPoseFrame, GSSimScopeGlass, gs-sim level 332; the gun stands still without them). The view's hooks are still
+#     asked when overridden. Additive.
+const LEVEL := 117
 const OLDEST := 56
 
 ## Oldest addons this pack runs on: gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (older than GS_SIM_MIN keeps the spread tick in GDScript).

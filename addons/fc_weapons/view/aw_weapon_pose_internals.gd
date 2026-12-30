@@ -3,11 +3,6 @@ extends "aw_weapon_pose_state.gd"
 ## [AwWeaponPose]'s sway, strafe, bob, kick, landing and windup springs, split out to keep each file small.
 
 
-## The gun's own strafe value when its profile sets one, else the server's.
-func _strafe_rule(key: StringName, fallback: float) -> float:
-	return float(gun_strafe.get(key, fallback))
-
-
 ## The recoil spring's natural frequency for this weapon.
 func _omega() -> float:
 	var rate := 1.0

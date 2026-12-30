@@ -34,6 +34,8 @@ var _aimer: RefCounted = GSNativeHooks.make(&"GSSimViewAim", "the first-person g
 ## Keeps the drawn gun out of the world, off the near plane and off the eye. One per view.
 var _puller: RefCounted = GSNativeHooks.make(&"GSSimViewPull", "the first-person gun is not pulled out of walls")
 var _pusher: RefCounted = GSNativeHooks.make(&"GSSimViewPush", "a wall does not push the first-person gun")
+## One frame of the whole view model, and what is asked of its scope. One per view.
+var _frame: RefCounted = GSNativeHooks.make(&"GSSimViewModelFrame", "the first-person gun stands still")
 var _magazine_mover: RefCounted = GSNativeHooks.make(&"GSSimViewMagazine", "the magazine stays in the first-person gun in a reload")
 var _reload_step: RefCounted = GSNativeHooks.make(&"GSSimViewReloadStep", "a first-person reload shows nothing")
 

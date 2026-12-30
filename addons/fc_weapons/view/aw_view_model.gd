@@ -7,6 +7,8 @@ const Dress := preload("aw_attachment_dress.gd")
 const HipHold := preload("aw_hip_hold.gd")
 const ScopeHousing := preload("aw_scope_housing.gd")
 const ScopeGlass := preload("aw_scope_glass.gd")
+## The same script as a value: gs-sim reads the lens's dials and makes its environment through it.
+var _glass_script: GDScript = ScopeGlass
 
 ## The weapon you see in your own hands. Parent it to the camera; it is told what happened (on_used, on_reload_started)
 ## and never reads a device, a clock or the arsenal, so it draws a remote player's gun the same way.
@@ -380,43 +382,10 @@ func _process(delta: float) -> void:
 ## One frame of the view model, [param delta] seconds long. [method _process] calls it; a
 ## tool that freezes processing (the range's contact sheet) calls it with a fixed step so
 ## that "fire frame 4" is the same picture on every machine.
+# native-twin: GSSimViewModelFrame.advance
 func advance(delta: float) -> void:
-	if Engine.is_editor_hint() or not _built:
-		return
-
-	if _belt != null:
-		_belt.advance(delta)
-
-	var carried: Vector3 = _aimer.call(&"carried", self, delta) if _aimer != null else Vector3.ZERO  # perf-lint: allow dynamic_call one native call does the whole step
-	_strafe_now = carried.z
-	_advance_cycle(delta)
-	_pose.advance(delta, Vector2(carried.x, carried.y), _speed, _on_floor, _crouched, _strafe_now)
-	_advance_aim(delta)
-	if _aimer != null:
-		_aimer.call(&"rest", self, _pose.offset(), _pose.deploy_fraction())  # perf-lint: allow dynamic_call one native call does the whole step
-	var in_world := _wall_and_pull(delta)
-	if _overlay != null:
-		_overlay.update(in_world and is_visible_in_tree(), get_parent() as Camera3D)
-	elif _reveal:
-		_set_reveal(in_world)
-	_place_hands()
-	_apply_hands_lens()
-	if _sight != null and _aimer != null:
-		_aimer.call(&"track", self)  # perf-lint: allow dynamic_call one native call does the whole step
-	# Through a scope the weapon is not drawn: the scope is the view. The built arms go with Animated;
-	# a game's own arms (arms_ref) may live anywhere, so they are hidden by name too.
-	var scoped := is_scoped()
-	# The gun goes when the scope's picture is half up, in both scope views: the view model draws over the HUD,
-	# so a gun kept for the lens view covers its glass. The scope body view keeps it: the lens is drawn into its ocular.
-	_animated.visible = scope_body_active() or not (scoped or scope_picture_up())
-	# A thrown weapon is gone from the hand from its release until the next, pin back in, is taken up from below.
-	if _weapon != null and _art != null and _art.pose == AwWeaponArtTable.POSE_THROWN:
-		_pin.follow(_weapon, not (_spent or _pose.thrown_out()), delta)
-	# Not while a fitted optic replaced the scope: an update shows the baked lens and eyecup again at the hip.
-	if _scope_glass != null and not _own_scope_off:
-		ScopeGlass.update(_scope_glass, get_parent() as Camera3D, scope_zoom_scale(), ScopeGlass.shown_through(_scope_glass, _animated.visible and is_visible_in_tree(), scope_body_active(), scope_fraction()), _aim_fraction)
-	if _arms != null:
-		_arms.visible = not (scoped or scope_picture_up() or arms_hidden_by_scope())
+	if _frame != null:
+		_frame.advance(self, delta)  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## Holds or releases the aim. Call every frame with the button's state, or on its edges.
@@ -437,15 +406,6 @@ func aim_input(pressed: bool) -> void:
 ## Whether the sights are being held up (the key, or the toggle's state): what a game sends as its aim button.
 func is_aim_held() -> bool:
 	return _aim_held
-
-
-## One frame of the aim, in gs-sim: the sprint carry, the lens's share of the pose, the fraction, the gun's place between its hold and its sights, and what fades with it.
-func _advance_aim(delta: float) -> void:
-	if _aimer == null:
-		return
-	var rules := _NO_OCULAR if ads_rules == null or _art == null else ads_rules.view_row_for(_art.id)
-	_aimer.call(&"advance", self, delta, can_aim(), has_scope(), (_ocular_row if scope_body_active() else _NO_OCULAR), rules)  # perf-lint: allow dynamic_call one native call does the whole step
-	_apply_cycle_cant()
 
 
 ## Moves and turns the Aim node so the holder sits [param f] of the way from the art's hip hold to its aim hold,

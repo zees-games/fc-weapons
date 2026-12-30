@@ -423,10 +423,10 @@ func _animate_sequence(f: float) -> void:
 
 
 ## The scale that draws the hands at [member hands_fov]. See there.
+# native-twin: GSSimViewModelFrame.lens
 func _apply_hands_lens() -> void:
-	# Only under a camera: the scale is in the camera's own space, and a view model hung
-	# anywhere else is in some other space where this would be a distortion, not a lens.
-	GSViewLens.apply(self, get_parent() as Camera3D, hands_fov, hands_depth_comp)
+	if _frame != null:
+		_frame.lens(self)  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## How much X and Y are scaled to draw at [param hands] degrees under a [param camera]-degree
@@ -749,5 +749,6 @@ func _toggles() -> bool:
 
 
 ## Whether the weapon in hand can be aimed at all (melee and throwables cannot).
+# native-twin: GSSimViewModelFrame.can_aim
 func can_aim() -> bool:
-	return _art != null and _art.aim_enabled and (ads_rules == null or ads_rules.enabled_for(_art.id))
+	return _frame != null and _frame.can_aim(self)  # perf-lint: allow dynamic_call one native call does the whole step

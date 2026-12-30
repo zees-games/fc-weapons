@@ -52,15 +52,6 @@ func _notification(what: int) -> void:
 func _drawn_live() -> bool:
 	return is_inside_tree() and is_visible_in_tree() and can_process() and get_parent() is Camera3D
 
-## Pushes the gun off a wall, then pulls it toward the eye out of the world it still reaches into, keeps it off the near plane and off the
-## eye, and eases its slide in a reload ([code]GSSimViewPull[/code]). True while it counts as in the world: the wall-free pass runs exactly then.
-func _wall_and_pull(delta: float) -> bool:
-	var rest := _animated.global_position
-	_advance_wall(delta)
-	if _puller == null:
-		return false
-	return _puller.call(&"advance", self, delta, rest, _aim_fraction > 0.0 and scope_body_active(), _wall_exclude())  # perf-lint: allow dynamic_call one native call does the whole step
-
 
 ## When on, a drawn gun the world is in front of is drawn nearer the eye, scaled about it so every point keeps its pixel, but never nearer than life size.
 ## Off, only the wall-free pass shows it, which on the web draws it without a depth test: inside out and over the hands, the gun "in the ground" when looking down.
@@ -156,17 +147,6 @@ func _forget_mesh_walks() -> void:
 # native-twin: GSSimGunSpring.settle
 func _advance_wall(_delta: float) -> void:
 	pass
-
-
-## Slides the view model away from the eye until no part of the hands is nearer than the near plane plus a margin and no part of the weapon is cut by it where it shows
-## (a cut hand or shroud shows its inside as flat white or blue-grey faces). The weapon's share of the slide is capped at what the wall pulled it back ([param rest] is where it was),
-## so the clamp only undoes retraction and never shoves the gun past its free pose; the overlay draws it over the wall.
-func _keep_off_near_plane(rest: Vector3 = Vector3.INF) -> void:
-	var camera := get_parent() as Camera3D
-	if camera == null or _puller == null:
-		return
-	var hand: float = _arms.nearest_hand_depth(camera.global_transform) if _arms != null else INF
-	_puller.call(&"keep_off_plane", self, rest, hand)  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## How far (metres) the weapon must move away from [param camera] so no drawn mesh's bounds cross the plane [param clear] in front of

@@ -8,8 +8,6 @@ extends "aw_view_model_last_shot.gd"
 ## How far into the aim-in a scoped weapon's arms are hidden: by default only once the aim is complete, so the support hand stays on the gun while it rises and the scope picture (which hides the gun and arms together) takes over.
 @export_range(0.0, 1.0, 0.01) var scope_arms_hide: float = 1.0
 
-## The [method scope_fraction] from which the gun model is no longer drawn: the lens is up and the gun would show through it.
-const SCOPE_GUN_HIDE_FRACTION := 0.5
 var _gun_covered := false
 ## A game's setting (a cvar) that beats the weapon's art and [member scope_arms_hide]; below 0 is off.
 var scope_arms_hide_override: float = -1.0
@@ -61,8 +59,9 @@ func resolve_scope_mode(wanted: int) -> int:
 
 
 ## The scope as a lens: the camera stays at the hip's field of view and the overlay's own camera shows the zoom.
+# native-twin: GSSimViewModelFrame.scope_is_lens
 func scope_is_lens() -> bool:
-	return ScopeView.is_lens(scope_mode, has_scope())
+	return _frame != null and _frame.scope_is_lens(self)  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## The field-of-view multiplier the main camera takes: [method aim_fov_scale], or 1 with the scope as a lens, which zooms itself.
@@ -76,24 +75,15 @@ func scope_clear() -> float:
 
 
 ## The field-of-view multiplier this frame: 1 at the hip, the zoom at full aim; the game applies it (`GSFpsView.external_fov_scale`).
+# native-twin: GSSimViewModelFrame.aim_fov_scale
 func aim_fov_scale() -> float:
-	if _art == null:
-		return 1.0
-	return lerpf(1.0, scope_zoom_scale(), _ease(_aim_fraction))
+	return _frame.aim_fov_scale(self) if _frame != null else 1.0  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## The camera multiplier of the zoom level now looked through at full aim; the scope's glass shows it at all times.
-# hot-script: a few lookups on the fitted optic of the one local view model
+# native-twin: GSSimViewModelFrame.scope_zoom_scale
 func scope_zoom_scale() -> float:
-	if _art == null:
-		return 1.0
-	var base := float(_dressed.get("zoom", 0.0))  # perf-lint: allow dynamic_call Dictionary.get (_dressed is the fitted optic's row)
-	if is_canted():
-		base = float(_dressed.canted.zoom)
-		return base if base > 0.0 else 1.0
-	base = base if base > 0.0 else _art.aim_zoom
-	var zoom := base if ads_rules == null else ads_rules.zoom_for(_art.id, base)
-	return ScopeView.scale_at(zoom_scales(), _zoom_level, zoom)
+	return _frame.scope_zoom_scale(self) if _frame != null else 1.0  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## The camera multipliers of the equipped scope's zoom levels, widest first; empty when it has one zoom.
@@ -139,9 +129,9 @@ func can_cycle_sight() -> bool:
 
 
 ## Whether the view is over the canted sight.
-# hot-script: a few lookups on the fitted optic of the one local view model
+# native-twin: GSSimViewModelFrame.is_canted
 func is_canted() -> bool:
-	return _dressed.has("canted") and is_same(_canted_in, _dressed)
+	return _frame != null and _frame.is_canted(self)  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 func _build_canted_view(on: bool) -> void:
@@ -169,34 +159,29 @@ func _fit_sight(_built_art: AwWeaponVisual) -> void:
 	pass
 
 
-## Whether the weapon's view is a scope: its own, unless a fitted optic replaced the built-in one, then that optic's.
-func _aim_scoped() -> bool:
-	return not is_canted() and (bool(_dressed.get("scoped", false)) or (_art.aim_scoped and not bool(_dressed.get("replaced", false))))  # perf-lint: allow dynamic_call Dictionary.get (_dressed is the fitted optic's row)
-
-
 ## Whether the view is through a scope right now: a scoped weapon at (nearly) full aim.
+# native-twin: GSSimViewModelFrame.is_scoped
 func is_scoped() -> bool:
-	return _art != null and _aim_scoped() and _aim_fraction >= 0.95
+	return _frame != null and _frame.is_scoped(self)  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## The aim fraction the arms hide at: the override, else the weapon's art key, else [member scope_arms_hide].
+# native-twin: GSSimViewModelFrame.scope_arms_hide_at
 func scope_arms_hide_at() -> float:
-	if scope_arms_hide_override >= 0.0:
-		return scope_arms_hide_override
-	return _art.scope_arms_hide if _art != null and _art.scope_arms_hide >= 0.0 else scope_arms_hide
+	return _frame.scope_arms_hide_at(self) if _frame != null else scope_arms_hide  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## Whether the aim hides the arms; a game drawing its own arms asks this. Scoped: from [method scope_arms_hide_at] of the aim-in on, and
-## in the scope body view as soon as the surround fades in, so they do not pop out half way through the overlay. Unscoped: [method _arms_bare].
+## in the scope body view as soon as the surround fades in, so they do not pop out half way through the overlay. Unscoped: the `aim_arms` rule, near full aim.
+# native-twin: GSSimViewModelFrame.arms_hidden_by_scope
 func arms_hidden_by_scope() -> bool:
-	if _art == null or not _aim_scoped():
-		return _arms_bare()
-	return _aim_fraction >= scope_arms_hide_at() or (scope_body_active() and scope_fraction() > 0.0)
+	return _frame != null and _frame.arms_hidden_by_scope(self)  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## Whether the weapon in hand is looked through (a scope), at any point of the aim-in.
+# native-twin: GSSimViewModelFrame.has_scope
 func has_scope() -> bool:
-	return _art != null and _aim_scoped()
+	return _frame != null and _frame.has_scope(self)  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## The weapon's overrides of the default scope look, applied by [method AwScopeOverlay.follow].
@@ -216,9 +201,9 @@ func scope_style() -> Dictionary:
 
 ## Whether the scope is drawn as its body this frame: [member scope_body] on, the lens view, and an `ocular` in the weapon's scope style.
 ## A fitted optic that replaced the built-in scope has its own ocular, or else the flat lens is used.
+# native-twin: GSSimViewModelFrame.scope_body_active
 func scope_body_active() -> bool:
-	var own: bool = not (_dressed.get("ocular", NO_CUES) as Array).is_empty()  # perf-lint: allow dynamic_call Dictionary.get (_dressed is the fitted optic's row)
-	return scope_body and scope_is_lens() and (own or not bool(_dressed.get("replaced", false))) and not _scope_ocular().is_empty()  # perf-lint: allow dynamic_call Dictionary.get (_dressed is the fitted optic's row)
+	return _frame != null and _frame.scope_body_active(self)  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 const _NO_OCULAR: Array = []  # perf-lint: allow untyped_array matches Describe.scope_ocular's rows
@@ -242,36 +227,33 @@ func _scope_ocular() -> Array:  # perf-lint: allow untyped_array Describe.scope_
 
 
 ## The ocular's centre and a point on its edge, in global space, for [AwScopeOverlay]; empty unless [method scope_body_active] and drawn.
+# native-twin: GSSimViewModelFrame.ocular_points
 func scope_ocular_points() -> Dictionary:
-	if not scope_body_active() or _holder == null or not _holder.is_inside_tree() or not _animated.visible:
+	var points: PackedVector3Array = _frame.ocular_points(self) if _frame != null else PackedVector3Array()  # perf-lint: allow dynamic_call one native call does the whole step
+	if points.is_empty():
 		return _NO_POINTS
-	var ocular := _scope_ocular()
-	var held := _holder.global_transform
 	# One dictionary refilled: the overlay reads it at once each frame and keeps nothing.
-	_ocular_points["centre"] = held * (ocular[0] as Vector3)
-	_ocular_points["edge"] = held * ((ocular[0] as Vector3) + Vector3(float(ocular[1]), 0.0, 0.0))
+	_ocular_points["centre"] = points[0]
+	_ocular_points["edge"] = points[1]
 	return _ocular_points
 
 
 ## How visible the scope's surround is, 0 to 1: it fades in over the last of the aim-in, not at the end.
+# native-twin: GSSimViewModelFrame.scope_fraction
 func scope_fraction() -> float:
-	if not has_scope():
-		return 0.0
-	var start := 0.6 if ads_rules == null else ads_rules.scope_fade_start_for(_art.id)
-	return smoothstep(start, 1.0, _aim_fraction)
+	return _frame.scope_fraction(self) if _frame != null else 0.0  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## Whether the scope's picture is up enough that the 3D gun must not show through it: the surround is at least half in.
+# native-twin: GSSimViewModelFrame.scope_picture_up
 func scope_picture_up() -> bool:
-	return has_scope() and (_gun_covered or scope_fraction() >= SCOPE_GUN_HIDE_FRACTION)
+	return _frame != null and _frame.scope_picture_up(self)  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## The scope lens's size, a share of its full size: small at the start of the aim-in, growing toward the eye.
+# native-twin: GSSimViewModelFrame.scope_lens_scale
 func scope_lens_scale() -> float:
-	if not has_scope():
-		return 1.0
-	var least := 0.3 if ads_rules == null else ads_rules.scope_lens_min_for(_art.id)
-	return lerpf(least, 1.0, _ease(_aim_fraction))
+	return _frame.scope_lens_scale(self) if _frame != null else 1.0  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## The flash's size at full aim over bare sights: the muzzle is a few degrees under the sight line, and a hip flash there hides the target.
@@ -285,36 +267,6 @@ func flash_scale() -> float:
 	if is_scoped():
 		return clampf(aim_fov_scale(), 0.1, 1.0)
 	return lerpf(1.0, AIMED_FLASH, _ease(clampf(_aim_fraction, 0.0, 1.0)))
-
-
-## The aim fraction from which the arms are not drawn (the `aim_arms` rule): by then they are at the frame's edge.
-const AIM_ARMS_GONE_AT := 0.7
-
-
-## Whether an aim without a scope changes how the gun is drawn (a scope has its own picture).
-# hot-script: a few comparisons for the one local view model
-# hot-script: rules which aim draws the bare gun
-func _bare_aim() -> bool:
-	return _aim_fraction > 0.0 and ads_rules != null and _art != null and not has_scope()
-
-
-# hot-script: rules whether the aimed gun is drawn without arms
-func _arms_bare() -> bool:
-	return _bare_aim() and _aim_fraction >= AIM_ARMS_GONE_AT and not ads_rules.aim_arms_for(_art.id)
-
-
-## Aimed, the gun loses the lens's push (it drew every gun thin) and is magnified about the view axis. A shoulder tube
-## keeps the push: drawn near, its back end filled the sight picture.
-# hot-script: hook override of the lens placement, a few writes on the one local view model
-func _apply_hands_lens() -> void:
-	super._apply_hands_lens()
-	if not _bare_aim():
-		return
-	var near := _ease(_aim_fraction)
-	var zoom := lerpf(1.0, ads_rules.aim_zoom_for(_art.id), near)
-	scale = Vector3(scale.x * zoom, scale.y * zoom, scale.z)
-	if not _art.ads_cut.has("tube"):
-		position.z *= 1.0 - near
 
 
 ## The housing built round a model's own scope; its TAG marks what it built.

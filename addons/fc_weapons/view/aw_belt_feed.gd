@@ -3,13 +3,7 @@ extends Node3D
 ## Six instances of one mesh and material, a child of the weapon; nothing draws unless firing: at rest the run hung in the
 ## open air beside the gun, over the belt the model already carries, and across the support wrist (FC judge: clipping).
 
-## Smallest scale a belt round shrinks to: nothing flat, so the sight cut can invert its transform.
-const MIN_GROW := 0.001
 const COUNT := 6
-## Rounds per second the belt can be pulled at: a gun firing faster than this shows a belt at its limit, not a blur.
-const MAX_RATE := 14.0
-## Seconds the belt stays drawn after it last moved: longer than the gap between shots, so it never flickers in a burst.
-const LINGER := 0.25
 ## How far each round's tip turns in toward the feed tray, about the gun's up axis.
 const BELT_CANT_DEGREES := -14.0
 ## Sides of every lathed part: round enough that a close-up shows no flats, cheap enough for six instances.
@@ -53,32 +47,14 @@ func travelled() -> float:
 	return _phase
 
 
+# native-twin: GSSimViewModelFrame.belt_advance
 func advance(delta: float) -> void:
-	if _phase < _target:
-		_phase = minf(_phase + MAX_RATE * delta, _target)
-		_still = 0.0
-		_place()
-		return
-	_still += delta
-	visible = visible and _still < LINGER
-	if _target > 64.0:
-		_phase -= 64.0
-		_target -= 64.0
+	ClassDB.class_call_static(&"GSSimViewModelFrame", &"belt_advance", self, delta)
 
 
+# native-twin: GSSimViewModelFrame.belt_place
 func _place() -> void:
-	for i in _rounds.size():
-		var t := fposmod((float(i) + _phase) / float(COUNT), 1.0)
-		var at := _from.lerp(_to, t)
-		# A belt hangs between its ends: sagging mid-run, taut where it meets the tray.
-		at.y -= sin(t * PI) * 0.025 * (1.0 - t)
-		var node := _rounds[i]
-		node.position = at
-		# The round that has just wrapped is hidden: it is in the receiver, and a new one is at the box.
-		# Hidden by shrinking, never to exactly nothing: a flat basis has no inverse, and the sight cut walks these meshes.
-		var grow := clampf(minf(t, 1.0 - t) * 12.0, 0.0, 1.0)
-		node.scale = Vector3.ONE * maxf(grow, MIN_GROW)
-		node.visible = grow > 0.0
+	ClassDB.class_call_static(&"GSSimViewModelFrame", &"belt_place", self)
 
 
 ## One cartridge on its link, along +Y with the base at the origin side: a brass case (rim, body, shoulder, neck), a
