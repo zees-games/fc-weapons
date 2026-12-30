@@ -375,15 +375,14 @@ func _reseat() -> void:
 
 ## Where the game says a shot meets its characters, or unset: [code]func(eye, dir, reach) -> Dictionary[/code] (position,
 ## normal, collider; empty for none). Set, the ray ignores [CharacterBody3D]s and this decides every body (drawn as flesh);
-## unset, the movement capsule is the body. See AwShotTrace.
+## unset, the movement capsule is the body.
 var body_trace: Callable
 
 ## Where the presentation ray from [param eye] along [param dir] lands within [param reach]: a dictionary with
 ## position, normal, collider and shape, or empty for a miss. See [member body_trace] for the bodies.
+# native-twin: GSSimShotFrame.trace_ray
 func trace_ray(eye: Vector3, dir: Vector3, reach: float) -> Dictionary:  # perf-lint: allow untyped_array a ray hit is an engine dictionary
-	var world := get_world_3d()  # perf-lint: allow singleton_lookup once per shot
-	var space: PhysicsDirectSpaceState3D = world.direct_space_state if world != null else null  # perf-lint: allow singleton_lookup once per shot
-	return AwShotTrace.ray(space, eye, dir, reach, collision_mask, exclude, body_trace)
+	return _frame.trace_ray(self, eye, dir, reach) if _frame != null else NO_CASE
 
 
 func _collect_bodies(node: Node, depth: int) -> void:

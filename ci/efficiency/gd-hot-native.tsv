@@ -234,7 +234,6 @@ addons/fc_weapons/view/aw_shot_fx.gd::mark_count::hot_gdscript	1
 addons/fc_weapons/view/aw_shot_fx.gd::prewarm_parked::hot_gdscript	3
 addons/fc_weapons/view/aw_shot_fx.gd::prewarm_pools::hot_gdscript	13
 addons/fc_weapons/view/aw_shot_fx.gd::shell_count::hot_gdscript	1
-addons/fc_weapons/view/aw_shot_fx.gd::trace_ray::hot_gdscript	3
 addons/fc_weapons/view/aw_shot_fx.gd::tracer_count::hot_gdscript	1
 addons/fc_weapons/view/aw_shot_fx_audio.gd::_crowd_full::hot_gdscript	10
 addons/fc_weapons/view/aw_shot_fx_audio.gd::_layered::hot_gdscript	14
