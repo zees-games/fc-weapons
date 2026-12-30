@@ -334,7 +334,6 @@ addons/fc_weapons/view/aw_view_model.gd::_fit_sight::hot_gdscript	2
 addons/fc_weapons/view/aw_view_model.gd::_fitting_key::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model.gd::_place_sight::hot_gdscript	8
 addons/fc_weapons/view/aw_view_model.gd::_prewarm_head::hot_gdscript	7
-addons/fc_weapons/view/aw_view_model.gd::_process::hot_gdscript	8
 addons/fc_weapons/view/aw_view_model.gd::_warm_part::hot_gdscript	15
 addons/fc_weapons/view/aw_view_model.gd::_warm_parts::hot_gdscript	5
 addons/fc_weapons/view/aw_view_model.gd::aim::hot_gdscript	1
