@@ -233,7 +233,9 @@ extends RefCounted
 # 119: a use of a gun is heard, smoked and handed to the shot crowd by gs-sim (GSSimShotFrame.use_shot and .use_seen,
 #     level 384; without it a gun is silent and unseen). AwShotLayers.fire and plays_gun, and the barrel smoke node's
 #     fired, are gone: GSSimShotFrame.report and .smoke_on.
-const LEVEL := 119
+# 120: a shot picks its flash, its rows and its pack flash in gs-sim (GSSimShotCrowd.used, level 386; without it nothing is
+#     drawn). AwFxPool.shared_flash and AwShotCrowd.round_of are gone.
+const LEVEL := 120
 const OLDEST := 56
 
 ## Oldest addons this pack runs on: gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (older than GS_SIM_MIN keeps the spread tick in GDScript).

@@ -101,7 +101,6 @@ addons/fc_weapons/view/aw_equip_cache.gd::size::hot_gdscript	1
 addons/fc_weapons/view/aw_equip_cache.gd::spill_all::hot_gdscript	3
 addons/fc_weapons/view/aw_face_extent.gd::range_along::hot_gdscript	5
 addons/fc_weapons/view/aw_fx_pool.gd::_layers_built::hot_gdscript	1
-addons/fc_weapons/view/aw_fx_pool.gd::_next_flash::hot_gdscript	11
 addons/fc_weapons/view/aw_fx_pool.gd::_park_charge::hot_gdscript	5
 addons/fc_weapons/view/aw_fx_pool.gd::_park_shot::hot_gdscript	4
 addons/fc_weapons/view/aw_fx_pool.gd::_shared_layers::hot_gdscript	12
@@ -110,7 +109,6 @@ addons/fc_weapons/view/aw_fx_pool.gd::_take_shot::hot_gdscript	8
 addons/fc_weapons/view/aw_fx_pool.gd::current::hot_gdscript	1
 addons/fc_weapons/view/aw_fx_pool.gd::flash_count::hot_gdscript	4
 addons/fc_weapons/view/aw_fx_pool.gd::flashes_ready::hot_gdscript	5
-addons/fc_weapons/view/aw_fx_pool.gd::shared_flash::hot_gdscript	2
 addons/fc_weapons/view/aw_fx_pool.gd::shared_layers::hot_gdscript	4
 addons/fc_weapons/view/aw_fx_pool.gd::shared_mesh_count::hot_gdscript	1
 addons/fc_weapons/view/aw_fx_pool.gd::spare_charges::hot_gdscript	1

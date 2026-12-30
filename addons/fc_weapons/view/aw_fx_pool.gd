@@ -48,12 +48,10 @@ var missed: int = 0
 var _parked: Node = null
 var _shots: Array[AwShotFx] = []
 var _charges: Array[Node3D] = []
-## Flash size to the flashes every remote shooter shares, and whose turn is next.
+## Flash size to the flashes every remote shooter shares, and whose turn is next (GSSimShotCrowd takes the turns).
 var _rings: Dictionary = {}
 var _turn: Dictionary = {}
 var _flash_script: GDScript = null
-## The ring a size with none reads as (read only, so no default array is made per shot).
-const NO_RING: Array = []
 ## Bus to the shared layered shot (an [AwShotLayers]) on it.
 var _layers: Dictionary = {}
 ## The quads and flash lights every remote [AwShotFx] draws from, built on the first ask. Effects are top-level and
@@ -94,12 +92,6 @@ static func take_shot_fx() -> AwShotFx:
 static func take_charge_fx() -> Node3D:
 	var pool := current()
 	return pool._take_charge() if pool != null else null
-
-
-## The shared flash for the next remote shot of this size, or null when the pool keeps none.
-static func shared_flash(category: String, def: GSWeaponDef, suppressed: bool) -> Node3D:
-	var pool := current()
-	return pool._next_flash(category, def, suppressed) if pool != null else null
 
 
 ## The layered shot the pool shares with remote shooters on [param bus] in [param fx]'s viewport, or null (no pool,
@@ -339,20 +331,6 @@ func _take_charge() -> Node3D:
 			return fx
 	missed += 1
 	return null
-
-
-func _next_flash(category: String, def: GSWeaponDef, suppressed: bool) -> Node3D:
-	if _rings.is_empty():
-		return null
-	var extra := {GSWeaponMuzzle.KEY: GSWeaponMuzzle.flash_name(def)}
-	var size: int = _flash_script.call("size_for", category, extra, suppressed)
-	var ring: Array = _rings.get(size, NO_RING)
-	if ring.is_empty():
-		return null
-	var turn: int = (int(_turn.get(size, -1)) + 1) % ring.size()
-	_turn[size] = turn
-	var flash: Node3D = ring[turn]
-	return flash if is_instance_valid(flash) else null
 
 
 func _drop_freed() -> void:

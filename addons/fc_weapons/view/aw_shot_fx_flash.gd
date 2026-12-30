@@ -79,14 +79,8 @@ var first_person_layer: int = 0
 ## Physics layers the presentation ray stops on, and the walls that hide another shooter's flash light.
 @export_flags_3d_physics var collision_mask: int = 0xFFFFFFFF
 
-## Pooled gs-fx flashes by `category/size name/first person`.
+## Pooled gs-fx flashes by `category/size name/first person/through the gun`. GSSimShotCrowd fires, fills and orders it.
 var _pack_flashes: Dictionary = {}
-
-## The last [method _pack_flash] put a flash on screen (and its light), so the core is drawn without a second light.
-var _pack_drew := false
-
-## The pack flash node the last [method _pack_flash] drew, so a first-person flash can follow the muzzle.
-var _pack_node: Node3D = null
 
 ## Reused flash lights and quads (gs-fx), so a shot builds and frees no node.
 var _lights: GSFxLightPool = null
@@ -124,9 +118,6 @@ const PACK_GROW := {
 	&"battle": 1.25, &"marksman": 1.3, &"lmg": 1.3, &"derringer": 1.2,
 	AwWeaponSound.LAUNCHER: 0.45, &"grenade": 0.55,
 }
-
-## Scale of a pack flash seen from outside: gs-fx art is sized for a view model, and at 1 it is as long as a carrier's torso.
-const THIRD_PERSON_PACK_SCALE := 0.45
 
 ## The Binbun flash materials a first-person flash was given, by the shared original: see [method _unfade].
 var _unfaded: Dictionary = {}
@@ -176,64 +167,8 @@ func _trim_pack_flashes() -> void:
 			break
 		var old: Variant = _pack_flashes[key]
 		if old != null and is_instance_valid(old):
-			if old == _pack_node:
-				continue
 			(old as Node).queue_free()
 		_pack_flashes.erase(key)
-
-
-## Whether a flash is drawn over the gun firing it: first person at the hip only. Over the sights the muzzle is behind the gun's own body, and a
-## flash drawn through it sat in the middle of the receiver; depth-tested, only what clears the gun is seen.
-# hot-script: hook a flag read once a shot when its flash is drawn
-func _through_gun(first_person: bool) -> bool:
-	return first_person and first_person_flash_scale >= 1.0
-
-
-## One pooled flash per size and view, moved to the muzzle for each shot. False only when gs-fx is not linked; size none, quality off and a headless server draw nothing and count as handled.
-func _pack_flash(muzzle: Transform3D, weapon_class: StringName, id: StringName, first_person: bool) -> bool:
-	if not ResourceLoader.exists(GSWeaponMuzzle.SCRIPT_PATH):
-		return false
-	var def: GSWeaponDef = catalogue.get_def(id) if catalogue != null and catalogue.has(id) else null
-	var category: String = CLASS_CATEGORY.get(weapon_class, "rifle")
-	var shared: Node3D = null if first_person else _fx_pool().shared_flash(category, def, weapon_class == AwWeaponSound.SUPPRESSED)
-	if shared != null:
-		# Not this node's child, so this node's being hidden has to be asked.
-		if is_visible_in_tree():
-			shared.global_transform = muzzle
-			shared.scale = Vector3.ONE * THIRD_PERSON_PACK_SCALE
-			_pack_node = shared
-			GSWeaponMuzzle.fire(shared)
-			_pack_drew = true
-		return true
-	var through := _through_gun(first_person)
-	var key := "%s/%s/%s/%s" % [category, GSWeaponMuzzle.flash_name(def), first_person, through]
-	var fresh := false
-	if not _pack_flashes.has(key) or (_pack_flashes[key] != null and not is_instance_valid(_pack_flashes[key])):
-		_trim_pack_flashes()
-		var made := GSWeaponMuzzle.attach(self, category, def, first_person, weapon_class == AwWeaponSound.SUPPRESSED)
-		if made != null:
-			made.top_level = true
-		_pack_flashes[key] = made
-		fresh = true
-	var flash: Node3D = _pack_flashes[key]
-	if flash == null:
-		return true
-	# Most recently fired last, so the trim frees the longest unused.
-	_pack_flashes.erase(key)
-	_pack_flashes[key] = flash
-	flash.global_transform = muzzle
-	_pack_node = flash
-	var grow: float = float(PACK_GROW.get(weapon_class, 1.0)) if first_person else 1.0
-	flash.scale = Vector3.ONE * (first_person_flash_scale * grow if first_person else THIRD_PERSON_PACK_SCALE)
-	GSWeaponMuzzle.fire(flash)
-	if first_person:
-		# After fire: a flash built without a spare makes its pool of parts inside its first fire.
-		_on_view_layer(flash)
-	if fresh and through:
-		# After fire: a flash attached without a spare builds its pool inside its first fire.
-		_unfade(flash)
-	_pack_drew = true
-	return true
 
 ## Effects this shooter may keep alive at once.
 ## An effect's, mark's or shell's node, or null once it is freed: a typed read of a freed instance

@@ -2,7 +2,7 @@ extends Node
 
 ## Draws and steps every shot of a viewport, the player's own and everyone else's: one GSSimShotCrowd call a shot (flash,
 ## light, rays, streaks or beam, impacts and marks) and one a frame for all of them. [method AwFxPool.make_shot_crowd] makes it.
-## The report and the pack flash stay with the shooter.
+## The crowd picks a shot's rows and fires the shooter's pack flash itself (GSSimShotCrowd.used).
 
 ## How much of the light budget a flash takes, seconds.
 const LIGHT_SECS := 0.06
@@ -13,13 +13,12 @@ const LOOKS := 8
 enum { LAUNCH, ROUNDS, BEAM, RAIL }
 
 ## Whether a shot is watched (no streak that comes at the eye) and heard: gs-sim reads its limits off the shooter.
-static var _WATCHED := PackedFloat64Array([1, 1])
 static var _OWN := PackedFloat64Array([0, 1])
 static var _SILENT := PackedFloat64Array([0, 0])
 
 ## The GSSimShotCrowd.
 var _crowd: RefCounted = ClassDB.instantiate(&"GSSimShotCrowd")
-## The flash and round rows by sound class, as GSSimShotCrowd.shot reads them.
+## The flash and round rows by sound class. gs-sim reads all three by name.
 var _flashes: Dictionary[StringName, PackedFloat64Array] = {}
 var _rounds: Dictionary[StringName, PackedFloat64Array] = {}
 var _own_flashes: Dictionary[StringName, PackedFloat64Array] = {}
@@ -59,38 +58,13 @@ func dress(fx: AwShotFx, trim_secs: float, quads: int, lights: int) -> void:
 	_crowd.call(&"set_impacts", _load_impact_takes, AwShotFx.make_surface_lookup(), AwShotFx._pcm_of, AwShotFx.load_pcm_headroom_db())  # perf-lint: allow dynamic_call GSSimShotCrowd is made through ClassDB (optional library)
 
 
-## One round of a watched [param fx] from [param muzzle] along [param direction]. [param carrier] with [param barrel], its
-## muzzle now, has the flash ride the gun; null leaves it where it was fired.
-# native-twin: GSSimShotCrowd.shot
-func round_of(fx: AwShotFx, muzzle: Transform3D, direction: Vector3, weapon_class: StringName, id: StringName, carrier: Node3D, barrel: Transform3D) -> void:
-	var lit := AwWeaponSound.SUPPRESSED if fx.suppressed else weapon_class
-	var size := _flash_size(fx, muzzle, lit, id, false, 1.0)
-	var landed: Array = _crowd.call(&"shot", fx, muzzle, direction, size, _flashes.get(lit, _flashes[&""]), _rounds.get(weapon_class, _rounds[&""]), _WATCHED, fx.exclude, fx.body_trace, carrier, barrel, fx._pack_node)  # perf-lint: allow dynamic_call,untyped_array GSSimShotCrowd is made through ClassDB (optional library)
-	set_process(true)
-	if not landed.is_empty() and landed[1] and landed[4]:
-		_on_body(fx, landed[0])
-
-
 ## One use of [param fx] from [param muzzle]: [param rays] are where each ray starts and its way, in pairs, [param kind] what
 ## they are ([constant ROUNDS], ...), [param reach] how far they go, [param draw] a rail's charge. [param size] scales the flash
 ## (0 = none). [param local] draws it as the player's own view. [param follow] valid returns the muzzle as it is now.
-# native-twin: GSSimShotCrowd.fire
+# native-twin: GSSimShotCrowd.used
 func fire(fx: AwShotFx, muzzle: Transform3D, rays: PackedVector3Array, kind: int, reach: float, draw: float, size: float,
 		weapon_class: StringName, id: StringName, local: bool, follow: Callable) -> void:
-	var lit := AwWeaponSound.SUPPRESSED if fx.suppressed else weapon_class
-	fx._pack_drew = false
-	fx._pack_node = null
-	if size > 0.0:
-		size = _flash_size(fx, muzzle, lit, id, local, size)
-	var traced := fx.shot_hooks & AwShotFx.HOOK_TRACE != 0
-	var landed := fx.play_impact if fx.shot_hooks & AwShotFx.HOOK_IMPACT else Callable()
-	var style := PackedFloat64Array([kind, reach, draw, 1.0 if kind == LAUNCH and AwShotFx.fires_rocket(id) else 0.0, size,
-			fx.first_person_layer if local else 0, 1.0 if traced else 0.0])
-	var at: Vector3 = _crowd.call(&"fire", fx, muzzle, rays, style, _own_row(fx, lit) if local else _flashes.get(lit, _flashes[&""]), _rounds.get(weapon_class, _rounds[&""]),  # perf-lint: allow dynamic_call GSSimShotCrowd is made through ClassDB (optional library)
-			_OWN if local else _WATCHED, fx.exclude, fx.trace_ray if traced else fx.body_trace, landed, weapon_class, follow, fx._pack_node)
-	set_process(true)
-	if at.is_finite():
-		_on_body(fx, at)
+	_crowd.call(&"used", self, fx, muzzle, rays, PackedFloat64Array([kind, reach, draw, size, 1.0 if local else 0.0]), weapon_class, id, follow)  # perf-lint: allow dynamic_call GSSimShotCrowd is made through ClassDB (optional library)
 
 
 ## A shot of [param fx] landing at [param at], drawn and, with [param heard], played: [param flesh] 1 a body, 0 the world,
@@ -108,15 +82,6 @@ func _on_body(fx: AwShotFx, at: Vector3) -> void:
 	fx._last_body_msec = Time.get_ticks_msec()
 
 
-## The flash's size after the pack's own flash was fired: 0 when nothing of ours is drawn with it. The crowd lights the shot.
-func _flash_size(fx: AwShotFx, muzzle: Transform3D, lit: StringName, id: StringName, local: bool, scale: float) -> float:
-	fx._pack_drew = false
-	fx._pack_node = null
-	if fx.flash_hidden or (fx.binbun_flash and fx._pack_flash(muzzle, lit, id, local) and not fx._pack_drew):
-		return 0.0
-	return scale * _flashes.get(lit, _flashes[&""])[1] * fx.flash_scale
-
-
 ## Every recording of the stock impact [param sound], else of the plain one, else the pack's own; asked once per sound.
 static func _load_impact_takes(sound: StringName) -> Array[AudioStream]:
 	var takes: Array[AudioStream] = []
@@ -127,15 +92,6 @@ static func _load_impact_takes(sound: StringName) -> Array[AudioStream]:
 			return takes
 	takes.append(AwWeaponSound.stream(AwWeaponSound.IMPACT))
 	return takes
-
-
-## [param fx]'s own row of [param weapon_class]: the view's scale and whether it draws through the gun change with the aim, the
-## rest is the class's.
-func _own_row(fx: AwShotFx, weapon_class: StringName) -> PackedFloat64Array:
-	var out: PackedFloat64Array = _own_flashes.get(weapon_class, _own_flashes[&""])
-	out[8] = fx.first_person_flash_scale
-	out[14] = 1.0 if fx._through_gun(true) else 0.0
-	return out
 
 
 # native-twin: GSSimShotCrowd.advance
