@@ -15,6 +15,9 @@ static var max_total := 0
 static var _spares: Dictionary = {}  # perf-lint: allow untyped_array path -> Array of Node3D
 static var _wanted: Dictionary = {}  # perf-lint: allow untyped_array paths taken from since the last top-up
 static var _pumped_frame := -1
+## Whether a path waits for its top-up, and the frame a hand last built a model in: the held guns' ticker skips that one.
+static var wanted := false
+static var built_frame := -1
 static var _hooked := false
 static var _built := 0
 
@@ -41,6 +44,7 @@ static func take(path: String) -> Node3D:
 	if not enabled:
 		return null
 	_wanted[path] = true
+	wanted = true
 	var list: Array = _spares.get(path, [])
 	while not list.is_empty():
 		var spare: Node3D = list.pop_back()
@@ -68,12 +72,10 @@ static func stock(path: String, want: int = 1) -> bool:
 
 ## Tops up one path taken from, at most one build a call and one a frame. Call once a frame from anything that ticks.
 static func pump() -> bool:
-	if not enabled or _wanted.is_empty():
+	wanted = enabled and not _wanted.is_empty()
+	if not wanted or Engine.get_process_frames() == _pumped_frame:
 		return false
-	var frame := Engine.get_process_frames()
-	if frame == _pumped_frame:
-		return false
-	_pumped_frame = frame
+	_pumped_frame = Engine.get_process_frames()
 	for path: String in _wanted.keys():
 		_wanted.erase(path)
 		if stock(path, depth):

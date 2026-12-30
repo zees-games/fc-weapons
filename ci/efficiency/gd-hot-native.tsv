@@ -560,7 +560,6 @@ addons/fc_weapons/view/aw_weapon_sound.gd::mode_click_for::hot_gdscript	8
 addons/fc_weapons/view/aw_weapon_sound.gd::set_class::hot_gdscript	4
 addons/fc_weapons/view/aw_weapon_sound.gd::set_stream::hot_gdscript	4
 addons/fc_weapons/view/aw_weapon_sound.gd::stream_for::hot_gdscript	3
-addons/fc_weapons/view/aw_world_model.gd::_awake_frame::hot_gdscript	2
 addons/fc_weapons/view/aw_world_model.gd::_budget_left::hot_gdscript	8
 addons/fc_weapons/view/aw_world_model.gd::_cycle_seconds::hot_gdscript	5
 addons/fc_weapons/view/aw_world_model.gd::_finish_parts::hot_gdscript	9
@@ -569,7 +568,7 @@ addons/fc_weapons/view/aw_world_model.gd::_start_action::hot_gdscript	12
 addons/fc_weapons/view/aw_world_model.gd::_tick::hot_gdscript	18
 addons/fc_weapons/view/aw_world_model.gd::_wants_central::hot_gdscript	1
 addons/fc_weapons/view/aw_world_model.gd::action_fraction::hot_gdscript	2
-addons/fc_weapons/view/aw_world_model.gd::advance::hot_gdscript	7
+addons/fc_weapons/view/aw_world_model.gd::advance::hot_gdscript	6
 addons/fc_weapons/view/aw_world_model.gd::charge_fx::hot_gdscript	1
 addons/fc_weapons/view/aw_world_model.gd::equip::hot_gdscript	40
 addons/fc_weapons/view/aw_world_model.gd::equipped::hot_gdscript	1
@@ -596,9 +595,6 @@ addons/fc_weapons/view/aw_world_model_ticking.gd::is_ticking::hot_gdscript	1
 addons/fc_weapons/view/aw_world_model_ticking.gd::set_ticking::hot_gdscript	9
 addons/fc_weapons/view/aw_world_model_ticking.gd::world_ticks::hot_gdscript	5
 addons/fc_weapons/view/aw_world_ticks.gd::_drop_awake::hot_gdscript	4
-addons/fc_weapons/view/aw_world_ticks.gd::_process::hot_gdscript	9
-addons/fc_weapons/view/aw_world_ticks.gd::_step_awake::hot_gdscript	30
-addons/fc_weapons/view/aw_world_ticks.gd::_step_idle::hot_gdscript	9
 addons/fc_weapons/view/aw_world_ticks.gd::_step_resting::hot_gdscript	12
 addons/fc_weapons/view/aw_world_ticks.gd::_wake_all::hot_gdscript	3
 addons/fc_weapons/view/aw_world_ticks.gd::advance_all::hot_gdscript	6

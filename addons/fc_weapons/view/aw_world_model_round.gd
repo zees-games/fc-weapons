@@ -125,10 +125,3 @@ func _round_share(f: float) -> Vector2:
 ## the line, straight in along the bore; then the fore-end.
 func _round_hand(f: float) -> Vector3:
 	return _carrier.call(&"hand", self, f) if _carrier != null else Vector3.ZERO  # perf-lint: allow dynamic_call one native call does the whole step
-
-
-## Puts the support hand on its rounds' path and each round in it, from the belt until it is in the gun. Runs after the
-## frame's pose, so it replaces the hand point the magazine reload's path gave.
-func _carry_round() -> void:
-	if _carrier != null:
-		_carrier.call(&"carry", self)  # perf-lint: allow dynamic_call one native call does the whole step

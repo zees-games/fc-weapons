@@ -15,11 +15,6 @@ const ROUND_RELOAD_DIP := Vector3(0.0, -0.015, 0.005)
 
 ## The model was missing at equip while a late addon group was on its way: built again once the group is mounted.
 var _late_wait := false
-## Whether [method _tell_parts] last asked for the frame's end.
-var _parts_told := false
-## The loose magazine the native side was given, so it is told once per reload.
-var _mag_told: Node3D = null
-
 
 ## The art [member _round_style] was read from.
 var _round_for: AwWeaponVisual = null
@@ -52,6 +47,13 @@ func set_ticking(on: bool) -> void:
 		if not (_nothing_moves() and _wall_target == 0.0 and _carry_wall == 0.0 and _wall_amount == 0.0):
 			_leave_awake()
 	super(on)
+
+
+## A stopped gun the library animates is asked how far its reload got.
+func is_ticking() -> bool:
+	if not _tick_wanted:
+		_pull_awake()
+	return super()
 
 
 ## Whether no animation is under way, by the state as last read: what [method AwWorldModel.advance] rests on.
@@ -89,8 +91,6 @@ func _open_awake(native: Object) -> int:
 		float(_sprint_was_on), float(wall_response), wall_rate, _wall_clock, _wall_target, _carry_wall if _carry != null else _wall_amount, _action_release,
 		_action_back, _action_back_scale])
 	native.call(&"set_state", slot, state, _key_rows(_action_keys))  # perf-lint: allow dynamic_call once as a gun starts to animate
-	_parts_told = false
-	_mag_told = null
 	return slot
 
 
@@ -123,21 +123,21 @@ func _take_state(state: PackedFloat64Array, support_sent: bool, left := false) -
 	_support_sent = support_sent
 
 
-## The wall is found natively for every gun, so there is nothing for a script to add.
-func _awake_probe(_clock: float, _pull: float) -> float:
-	return 0.0
+## Nothing of this gun moves any more: it is taken off the library, unless something here still has to be done.
+func _awake_rest() -> void:
+	_pull_awake()
+	if _awake_by != null and _lies_idle():
+		_awake_by._drop_awake(self, _awake_slot)
+		var _idled := _go_idle()
 
 
-## Tells the library whether this gun has a magazine out or a round on its way, which the script moves after each pose.
+## Tells the library of this gun's loose magazine and whether a round is on its way, as it is handed over or a reload starts
+## or ends; the library moves both and puts the round away itself.
 # native-twin: GSSimWorldAwake.set_parts
 func _tell_parts() -> void:
-	if _mag != null and _mag != _mag_told and _seq_slot < 0:
-		_mag_told = _mag
+	if _mag != null and _seq_slot < 0:
 		_awake_by.awake.call(&"set_magazine", _awake_slot, _mag, _mag_local)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); once per reload
-	var on := _round_moves()
-	if on != _parts_told:
-		_parts_told = on
-		_awake_by.awake.call(&"set_parts", _awake_slot, on)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); as a reload starts or ends
+	_awake_by.awake.call(&"set_parts", _awake_slot, _round_moves())  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); as a reload starts or ends
 
 
 ## A two-handed gun whose holder's arm could not be measured yet is asked again now and then.

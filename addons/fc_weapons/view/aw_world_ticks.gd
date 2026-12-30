@@ -1,8 +1,8 @@
 extends Node
 
 ## The one node every held gun is run from, hung at the root on main-loop metadata (docs/gdscript-hazards.md).
-## GameSpice Sim's `GSSimWorldAwake` poses and probes them all in one call a frame; this node hands guns to it as they are
-## drawn and answers what it tells back. Without the library a held gun stands in its rest pose.
+## GameSpice Sim's `GSSimWorldAwake` runs them all in one call a frame and calls a gun only as something about it changes;
+## this node hands guns to it as they are drawn. Without the library a held gun stands in its rest pose.
 
 ## Guns to hand to the library at the next frame. Typed, yet each entry is read into a Variant: a model freed since it
 ## joined is still on the list until this frame drops it.
@@ -82,7 +82,7 @@ func take_awake(model: Node) -> bool:
 ## Writes the library's animation state of the gun in [param slot] back onto [param model]; [param left] ends its hold.
 func pull_awake(model: Node, slot: int, left := false) -> void:
 	var held: Variant = model
-	held._take_state(awake.call(&"state", slot), awake.call(&"support_sent", slot), left)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); as a gun leaves, or a loose part moves
+	held._take_state(awake.call(&"state", slot), awake.call(&"support_sent", slot), left)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); as a gun leaves, rests or is asked
 
 
 ## Takes a gun back from the library, to be handed over again on its next frame.
@@ -130,50 +130,17 @@ func waking() -> int:
 	return _waking_count
 
 
-## One frame of every gun the library holds: a wall probe where one is due, then only what a gun has to do in script.
-func _step_awake(delta: float) -> void:
-	_step_idle()
-	var due: PackedFloat64Array = awake.call(&"begin", delta)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); one call a frame for every gun animating
-	for i in range(0, due.size(), 3):
-		var slot := int(due[i])
-		var model: Variant = _waking[slot]
-		if not is_instance_valid(model):
-			continue
-		if due[i + 1] < 0.0:
-			model._wake()
-		else:
-			awake.call(&"set_wall", slot, model._awake_probe(due[i + 1], due[i + 2]))  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); once per wall probe
-	var told: PackedInt32Array = awake.call(&"finish", delta)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); one call a frame for every gun animating
-	for i in range(0, told.size(), 2):
-		var slot := told[i]
-		var model: Variant = _waking[slot]
-		var bits := told[i + 1] if is_instance_valid(model) else 0
-		if bits & 3:
-			model._show_in_hand((bits & 1) != 0)
-		if bits & 12:
-			pull_awake(model, slot)
-		if bits & 4:
-			model._carry_round()
-			model._tell_parts()
-		if bits & 16:
-			model._tell_arm(awake, slot)
-		if bits & 32:
-			model._clear_magazine()
-		if bits & 8 and model._lies_idle():
-			_drop_awake(model, slot)
-			model._go_idle()
-
-
 ## Runs [param models]' frame with a delta of the caller's, outside the tree's: for a bench and a suite.
 func advance_all(models: Array, delta: float) -> void:  # perf-lint: allow untyped_array bench and suite entry, not the frame
 	for model: Variant in models:
 		if model._awake_by != self:
 			model._wake()
 			model._tick(self)
-	_step_awake(delta)
-	_models.clear()
+	if awake != null:
+		awake.call(&"frame", delta)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); bench and suite entry
 
 
+# native-twin: GSSimWorldAwake.frame
 func _process(delta: float) -> void:
 	if not _late.is_empty() and not AwModelCache.late_pending():
 		_wake_all()
@@ -181,10 +148,10 @@ func _process(delta: float) -> void:
 	# Handing over first: a gun the library gave back last frame loses no pose.
 	if not _models.is_empty():
 		_step_resting()
-	if _waking_count > 0:
-		_step_awake(delta)
-	elif not _idle.is_empty():
-		_step_idle()
+	if AwModelSpares.wanted and AwModelSpares.built_frame != Engine.get_process_frames():
+		var _topped := AwModelSpares.pump()
+	if awake != null:
+		awake.call(&"frame", delta)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); one call a frame for every gun animating
 
 
 ## Hands every listed gun to the library; one whose model is still being built stays listed.
@@ -202,16 +169,3 @@ func _step_resting() -> void:
 		_models[kept] = _models[i]
 		kept += 1
 	_models.resize(kept)
-
-
-## The model store's frame, asked for by one gun: an animating one, else an idle one.
-func _step_idle() -> void:
-	for model: Variant in _waking:
-		if is_instance_valid(model):
-			model._awake_frame()
-			return
-	for id in _idle:
-		var first: Variant = instance_from_id(id)
-		if first != null:
-			first._awake_frame()
-		return

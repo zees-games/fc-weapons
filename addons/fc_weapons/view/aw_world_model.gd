@@ -161,6 +161,7 @@ func _build_model(art: AwWeaponVisual) -> GSResult:
 
 	if _weapon == null:
 		_budget_spent += Time.get_ticks_usec() - started
+		AwModelSpares.built_frame = Engine.get_process_frames()
 		return GSResult.fail(GSError.CODE_IO, "No model loads for this weapon.", art.model_path)
 
 	_weapon.name = "Weapon"
@@ -187,6 +188,7 @@ func _build_model(art: AwWeaponVisual) -> GSResult:
 	_support_changed()
 	if not spared:
 		_budget_spent += Time.get_ticks_usec() - started
+		AwModelSpares.built_frame = Engine.get_process_frames()
 	return GSResult.success(null)
 
 
@@ -412,6 +414,8 @@ func on_aiming(aiming: bool) -> void:
 
 ## Whether the character is reloading (the replicated flag): plays the watcher's reload while it is on.
 func on_reloading(reloading: bool) -> void:
+	if _reloading and not reloading:
+		_pull_awake()  # how far it got
 	_seat_on_reload(reloading)
 	if reloading and not _reloading:
 		_reload_time = 0.0
@@ -456,12 +460,6 @@ var _late_failed := false
 var _replace_kept := false
 
 
-## What a frame does before the guns' own: the spare models are topped up.
-func _awake_frame() -> void:
-	if _budget_frame != Engine.get_process_frames() or _budget_spent == 0:
-		var _topped := AwModelSpares.pump()
-
-
 ## The library's hold on this gun for [method advance]; made by the first call.
 var _by_hand: WorldTicks = null
 var _only_self: Array[Node] = []
@@ -473,11 +471,10 @@ var _only_self: Array[Node] = []
 func advance(delta: float) -> void:
 	if Engine.is_editor_hint() or not _built or _holder == null:
 		return
-	if not is_finite(delta) or delta < 0.0:
-		return
 	if _by_hand == null:
 		_make_by_hand()
 	_by_hand.advance_all(_only_self, delta)
+	_by_hand._models.clear()
 
 
 func _make_by_hand() -> void:

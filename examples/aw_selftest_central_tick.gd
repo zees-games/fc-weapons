@@ -117,10 +117,12 @@ func _run_stopped_reload() -> void:
 		var idle := not gun.is_ticking()
 		gun.on_reloading(true)
 		await _frames(5)
+		gun._pull_awake()
 		suite._check("%s: reloads while stopped, stopped until then (blend %.2f)" % [id, gun._reload_blend],
 			idle and gun.is_ticking() and gun._reload_blend > 0.0)
 		gun.on_reloading(false)
 		await _stops(gun)
+		gun._pull_awake()
 		suite._check("%s: stopped again at the carry (blend %.2f)" % [id, gun._reload_blend],
 			not gun.is_ticking() and gun._reload_blend == 0.0)
 	pair[0].queue_free()
@@ -153,9 +155,11 @@ func _run_stopped_awake() -> void:
 		if not midway:
 			gun.on_reloading(true)
 		await _frames(8)
+		gun._pull_awake()
 		suite._check("%s: it reloads (blend %.2f to %.2f)" % [way, from, gun._reload_blend], gun._reload_blend > from)
 		gun.on_reloading(false)
 		await _stops(gun)
+		gun._pull_awake()
 		suite._check("%s: stopped again at the carry (blend %.2f)" % [way, gun._reload_blend],
 			not gun.is_ticking() and gun._reload_blend == 0.0)
 		pair[0].queue_free()
@@ -187,11 +191,13 @@ func _run_rests_awake() -> void:
 	gun.set_ticking(false)
 	gun.on_reloading(true)
 	await _frames(5)
+	gun._pull_awake()
 	suite._check("a reload told of while stopped there runs (blend %.2f)" % gun._reload_blend, gun._reload_blend > 0.0)
 	gun.on_reloading(false)
 	await _stops(gun)
 	gun.set_ticking(true)
 	await _frames(5)
+	gun._pull_awake()
 	suite._check("and leaves it at rest", gun._awake_by != null and gun._reload_blend == 0.0)
 	person.queue_free()
 	suite._end()

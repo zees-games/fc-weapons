@@ -223,7 +223,9 @@ extends RefCounted
 # 115: every shot of the player's own and of a script that extends AwShotFx is drawn by gs-sim too (GSSimShotCrowd.fire;
 #     nothing is drawn without it). AwShotFx.trace_ray and play_impact are still asked when overridden; shown_nodes() and
 #     shot_hooks are new, lights_built() (count_of(&"flashlight")) and is_idle() (shown_nodes().is_empty()) are gone.
-const LEVEL := 115
+# 116: a held gun's whole frame is gs-sim's (GSSimWorldAwake.frame, gs-sim level 323); AwModelSpares.wanted and
+#     built_frame are new. Additive.
+const LEVEL := 116
 const OLDEST := 56
 
 ## Oldest addons this pack runs on: gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (older than GS_SIM_MIN keeps the spread tick in GDScript).
