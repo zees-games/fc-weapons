@@ -27,11 +27,6 @@ addons/fc_weapons/runtime/aw_aim_sway.gd::step::hot_gdscript	2
 addons/fc_weapons/runtime/aw_weapon_input.gd::_event_for::hot_gdscript	10
 addons/fc_weapons/runtime/aw_weapon_input.gd::sample::hot_gdscript	13
 addons/fc_weapons/runtime/aw_weapon_input.gd::set_aim::hot_gdscript	2
-addons/fc_weapons/runtime/aw_weapon_rig.gd::_advance_charge::hot_gdscript	9
-addons/fc_weapons/runtime/aw_weapon_rig.gd::_context_for::hot_gdscript	8
-addons/fc_weapons/runtime/aw_weapon_rig.gd::_keep_previous::hot_gdscript	7
-addons/fc_weapons/runtime/aw_weapon_rig.gd::_notice_holster::hot_gdscript	7
-addons/fc_weapons/runtime/aw_weapon_rig.gd::_notice_switch_end::hot_gdscript	3
 addons/fc_weapons/runtime/aw_weapon_rig.gd::_show_fitting::hot_gdscript	10
 addons/fc_weapons/runtime/aw_weapon_rig.gd::begin_replay::hot_gdscript	2
 addons/fc_weapons/runtime/aw_weapon_rig.gd::drive_view::hot_gdscript	4

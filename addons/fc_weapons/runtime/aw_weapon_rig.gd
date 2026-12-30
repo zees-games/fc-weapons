@@ -138,18 +138,6 @@ func simulate_cooling_row(command: GSWeaponCommand, tick: int, row: PackedFloat6
 	return _turn.call(&"cooling_tick", self, command, tick, row)  # perf-lint: allow dynamic_call one native call runs the whole step
 
 
-## Copies [param command] into the rig's own previous command: nothing outside the rig holds that object, so it is
-## overwritten instead of replaced by a new one per shooter per tick.
-func _keep_previous(command: GSWeaponCommand) -> void:
-	if _previous_command == null or _previous_command == command:
-		_previous_command = command.duplicate_command()
-		return
-	_previous_command.slot = command.slot
-	_previous_command.buttons = command.buttons
-	_previous_command.yaw = command.yaw
-	_previous_command.pitch = command.pitch
-
-
 ## Marks the start of a reconciliation replay.
 ## Everything still simulates; the drawing stops, or the view model would rebuild its meshes and the recoil spring re-punch on every correction.
 func begin_replay() -> void:
@@ -287,103 +275,6 @@ func _deploy_fraction(tick: int) -> float:
 # native-twin: GSSimRigPicture.reload_fraction
 func _reload_fraction(tick: int) -> float:
 	return _picture.reload_fraction(self, tick) if _picture != null else 0.0  # perf-lint: allow dynamic_call optional native class, one call per frame
-
-
-## Tracks a charged weapon's draw, so the view model can pull the weapon back. The arsenal's own where it says (gs-weapon
-## API 93): nothing shows while it holds no charge (refused, empty, or fired itself at its max hold with the trigger still
-## down). An older one does not say, so the draw is timed from the trigger.
-func _advance_charge(command: GSWeaponCommand, tick: int) -> void:
-	var def := arsenal.current_def()
-	if def == null or not def.is_charged():
-		_charge_started = -1
-	elif arsenal.has_method(&"charging_since"):  # perf-lint: allow dynamic_call charged guns only; a direct call does not compile on the shipped gs-weapon (API 91)
-		_charge_started = arsenal.call(&"charging_since")  # perf-lint: allow dynamic_call charged guns only; a direct call does not compile on the shipped gs-weapon (API 91)
-	elif not command.is_pressed(GSWeaponCommand.BUTTON_ATTACK):
-		_charge_started = -1
-	elif _charge_started < 0:
-		_charge_started = tick
-
-
-## Catches the start of a switch, which no signal announces.
-## [signal GSWeaponArsenal.switched] fires between holster and deploy, so the holster half is noticed by watching
-## [method GSWeaponArsenal.is_switching] go true on the tick before the arsenal runs.
-func _notice_holster(tick: int) -> void:
-	var switching := arsenal.is_switching()
-
-	if switching and not _was_switching:
-		var carried := arsenal.current()
-		_switch_started = tick
-		_switch_deploying = false
-		_switch_ticks = maxi(1, arsenal.ticks_for(carried.def, carried.def.holster_ticks) if carried != null else 1)
-
-	_was_switching = switching
-
-
-## Puts the switch animation away once the arsenal says the switch is over.
-## Otherwise the deploy fraction stays pinned at 1.0 from a stale start tick, and a rollback animates the weapon back down.
-func _notice_switch_end() -> void:
-	if _switch_started >= 0 and not arsenal.is_switching():
-		_switch_started = -1
-		_was_switching = false
-
-
-func _context_for(tick: int) -> GSWeaponContext:
-	if _player != null:
-		var ctx := GSWeaponPlayerBridge.context_for(_player, tick)
-		ctx.authority = authority
-		return ctx
-
-	var made := GSWeaponContext.new()
-	made.tick = tick
-	made.authority = authority
-	return made
-
-
-func _record_use(outcome: GSWeaponOutcome) -> void:
-	fire_seq += 1
-	fire_kind = AwWeaponNet.kind_number(outcome.kind)
-
-	if not _replaying:
-		used.emit(outcome)
-
-		if _view != null:
-			var shot_def := arsenal.current_def()
-			if shot_def != null and shot_def.use_interval_ticks > 0:
-				_view.fire_interval = float(arsenal.ticks_for(shot_def, shot_def.use_interval_ticks)) / float(tick_rate)
-			_view.on_used(outcome)
-
-		if draws_shots():
-			var def := arsenal.current_def()
-			var weapon_id: StringName = def.id if def != null else &""
-			_fx.first_person_flash_scale = _view.flash_scale()
-			_fx.first_person_layer = _view.view_layer if "view_layer" in _view else 0
-			_fx.barrel_node = _view.barrel_node() if _view.has_method(&"barrel_node") else null
-			_fx.rail_charge = charge_shown
-			_fx.suppressed = AwAttachmentPack.suppresses(arsenal.fitting_at(arsenal.current_slot()))
-			_fx.report_scale = AwAttachmentPack.report_scale_for(arsenal.fitting_at(arsenal.current_slot()))
-			_fx.flash_hidden = AwAttachmentPack.hides_flash(arsenal.fitting_at(arsenal.current_slot()))
-			_view.note_fired()
-			if _view.has_method(&"is_scoped") and _view.is_scoped():
-				# Through a scope the gun is drawn magnified and off the line of sight, so its muzzle is not where the barrel looks from:
-				# the streak and flash start on the sight line, just ahead of the eye, and are not tied to the model.
-				var through: Transform3D = _view.muzzle_transform()
-				var eye: Transform3D = _view.global_transform
-				through.origin = eye.origin - eye.basis.z.normalized() * 0.6 - eye.basis.y.normalized() * 0.02
-				_fx.play_use(outcome, through, weapon_id)
-			else:
-				# Followed through the rig, not the view: once the view is hidden (third person) a beam still on screen
-				# re-seats on the world model's muzzle, where that camera sees the gun.
-				_fx.play_use(outcome, _view.muzzle_transform(), weapon_id, muzzle_transform)
-			if outcome.kind == GSWeaponOutcome.KIND_SHOT and _view.has_method(&"ejects") and _view.ejects():
-				_fx.play_eject(_view.eject_transform(), weapon_id, _view.eject_speed() if _view.has_method(&"eject_speed") else 1.0,
-						_view.eject_scale() if _view.has_method(&"eject_scale") else 1.0,
-						_view.eject_follow() if _view.has_method(&"eject_follow") else Callable())
-
-		if _world != null:
-			# The world model draws the shot itself only when nothing here did.
-			_world.on_fired(
-				outcome.recoil, AwWeaponNet.kind_number(outcome.kind), effects and not draws_shots()
-			)
 
 
 ## Everything that has to travel and everything a rollback has to restore.

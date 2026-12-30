@@ -213,23 +213,12 @@ func set_kick_params(params: Dictionary) -> void:
 	_pose.tunables.apply_kick(params)
 
 
-## A use produced [param outcome].
+## A use produced [param outcome]: the kick, the belt, the loaded round, the bolt and the swing or throw. The rig's own use
+## runs this in gs-sim without coming here; an override may still call super.
+# native-twin: GSSimRigHooks.view_used
 func on_used(outcome: GSWeaponOutcome) -> void:
-	if outcome == null or not outcome.used:
-		return
-	_pose.fire_interval = fire_interval
-	_pose.punch(outcome.recoil, outcome.recoil_signed)
-	if outcome.kind == GSWeaponOutcome.KIND_SHOT or outcome.kind == GSWeaponOutcome.KIND_SPAWN:
-		if _belt != null:
-			_belt.step()
-		if loaded_round() != null:
-			set_rounds_in(0)  # the round left: hidden before the rig's next count says so
-		_start_cycle(fire_interval)
-	match outcome.kind:
-		GSWeaponOutcome.KIND_SWING:
-			_pose.swing()
-		GSWeaponOutcome.KIND_THROW:
-			_pose.throw()
+	if ClassDB.class_exists(&"GSSimRigHooks"):
+		ClassDB.class_call_static(&"GSSimRigHooks", &"view_used", self, outcome)
 
 
 ## Recoil with no outcome to hand, for a remote player whose shots arrive as a counter.
