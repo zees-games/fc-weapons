@@ -96,6 +96,7 @@ func _open_awake(native: Object) -> int:
 
 ## The state back from the library, in [method _open_awake]'s order. The keys, the reload flag and the wall's settings
 ## are the script's own writes, so they are current here already.
+# hot-script: rules the state copied back once, as a gun leaves the library, rests or is asked
 func _take_state(state: PackedFloat64Array, support_sent: bool, left := false) -> void:
 	if left:
 		_awake_by = null
