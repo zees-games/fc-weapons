@@ -7,9 +7,6 @@ extends "aw_shot_fx_cases.gd"
 
 # No CHANNEL: this runs per shot per frame, and there is nothing in it an operator acts on.
 
-## Most pellets drawn per use. A shotgun's twelve all land; drawing all twelve tracers is
-## a fan of lines that reads as a beam weapon.
-const MAX_TRACERS_PER_USE := 6
 
 ## Quads built up front for a gun that is not the local one and shares no pool (its cases).
 const REMOTE_PREWARM_MESHES := 6
@@ -174,80 +171,20 @@ func exclude_carrier(carrier: Node) -> void:
 ## A use this machine simulated, with its shots. [param muzzle] is where the effect leaves from (view model's muzzle in first
 ## person), [param id] the weapon, for its sound. [param follow] (first person) returns the muzzle's current transform, so
 ## the flash stays on a kicking barrel.
+# native-twin: GSSimShotFrame.use_shot
 func play_use(outcome: GSWeaponOutcome, muzzle: Transform3D, id: StringName, follow: Callable = Callable()) -> void:
-	if outcome == null or not outcome.used or not is_inside_tree():
-		return
-
-	var kind := outcome.kind
-	_report(id, kind, muzzle.origin)
-	if kind == GSWeaponOutcome.KIND_SWING or kind == GSWeaponOutcome.KIND_THROW:
-		return
-	if not visuals or _too_far(muzzle.origin, rules.fx_distance) or _crowd_full():
-		return
-	var crowd := _make_shot_crowd()
-	if crowd == null:
-		return
-
-	# By the weapon's own class: a grenade's low-pressure thump must not draw a rocket's 1.4x launcher flash (600 px across).
-	var weapon_class := AwWeaponSound.class_for(id, kind)
-	var beam := kind == GSWeaponOutcome.KIND_BEAM
-	if not beam:
-		_barrel_smoke(muzzle, id, true, follow)
-	var rays := PackedVector3Array()
-	var reach := 0.0
-	var drawn := ShotKind.LAUNCH
-	var flash := 1.0
-	if kind == GSWeaponOutcome.KIND_SPAWN:
-		flash = 1.4 if fires_rocket(id) else 1.0
-	else:
-		drawn = ShotKind.RAIL if RAILS.has(weapon_class) else ShotKind.BEAM if beam else ShotKind.ROUNDS
-		flash = 0.0 if beam else 1.0
-		for shot: GSShot in outcome.shots:
-			var ways := PackedVector3Array(shot.pellets) if not shot.pellets.is_empty() else PackedVector3Array([shot.direction])
-			for way in ways.slice(0, MAX_TRACERS_PER_USE - rays.size() / 2):
-				rays.append(shot.origin)
-				rays.append(way)
-			reach = maxf(reach, shot.max_range)
-	crowd.call(&"fire", self, muzzle, rays, drawn, reach, rail_charge, flash, weapon_class, id, true, follow)  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name
+	if _frame != null:
+		_frame.use_shot(self, outcome, muzzle, id, follow)
 
 
 ## A use somebody else made, known only by its kind: a watcher's view, from the world
 ## model's muzzle along its barrel.
+# native-twin: GSSimShotFrame.use_seen
 func play_remote(
 	kind: int, muzzle: Transform3D, direction: Vector3, id: StringName, charge: float = 0.0, follow: Callable = Callable()
 ) -> void:
-	if not is_inside_tree():
-		return
-
-	_report(id, AwWeaponNet.kind_name(kind), muzzle.origin)
-	if kind in [AwWeaponNet.KIND_SWING, AwWeaponNet.KIND_THROW, AwWeaponNet.KIND_NONE]:
-		return
-	if not visuals or _too_far(muzzle.origin, rules.fx_distance) or _crowd_full():
-		return
-	var crowd := _make_shot_crowd()
-	if crowd == null:
-		return
-
-	var weapon_class := AwWeaponSound.class_for(id, AwWeaponNet.kind_name(kind))
-	var drawn := ShotKind.RAIL if RAILS.has(weapon_class) else ShotKind.BEAM if kind == AwWeaponNet.KIND_BEAM else ShotKind.ROUNDS
-	var launch := kind == AwWeaponNet.KIND_SPAWN
-	if launch or drawn != ShotKind.BEAM:
-		_barrel_smoke(muzzle, id, false, follow)
-	var rides := follow.is_valid()
-	if not launch and drawn == ShotKind.ROUNDS and shot_hooks == 0 and (not rides or is_instance_valid(carrier)):
-		crowd.call(&"round_of", self, muzzle, direction, weapon_class, id, carrier if rides else null, follow.call() if rides else muzzle)  # perf-lint: allow dynamic_call the gun's muzzle, once per shot
-		return
-	if launch or drawn != ShotKind.BEAM:
-		crowd.call(&"fire", self, muzzle, PackedVector3Array(), ShotKind.LAUNCH, 0.0, 0.0, 1.4 if launch and fires_rocket(id) else 1.0, weapon_class, id, false, follow)  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name
-	if not launch:
-		# A watcher's streak stays where the shot left; only the flash rides the gun.
-		crowd.call(&"fire", self, muzzle, PackedVector3Array([muzzle.origin, direction]), drawn, miss_distance, charge, 0.0, weapon_class, id, false, Callable())  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name
-
-
-## What a use sends out, as aw_shot_crowd.gd's kinds.
-enum ShotKind { LAUNCH, ROUNDS, BEAM, RAIL }
-## The classes drawn as a rail.
-const RAILS: Array[StringName] = [AwWeaponSound.CHARGE, RAIL]
+	if _frame != null:
+		_frame.use_seen(self, kind, muzzle, direction, id, charge, follow)
 
 
 ## Which of [method trace_ray] ([constant HOOK_TRACE]) and [method play_impact] ([constant HOOK_IMPACT]) a script extending

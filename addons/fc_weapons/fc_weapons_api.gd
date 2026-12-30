@@ -230,7 +230,10 @@ extends RefCounted
 #     asked when overridden. Additive.
 # 118: shot effects, the room behind a shot, other people's reloads and a sequence's own parts run in gs-sim
 #     (GSSimShotFrame, level 335; they stand still without it). Additive.
-const LEVEL := 118
+# 119: a use of a gun is heard, smoked and handed to the shot crowd by gs-sim (GSSimShotFrame.use_shot and .use_seen,
+#     level 384; without it a gun is silent and unseen). AwShotLayers.fire and plays_gun, and the barrel smoke node's
+#     fired, are gone: GSSimShotFrame.report and .smoke_on.
+const LEVEL := 119
 const OLDEST := 56
 
 ## Oldest addons this pack runs on: gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (older than GS_SIM_MIN keeps the spread tick in GDScript).

@@ -41,7 +41,7 @@ func _fire_fx() -> void:
 		registered = 0
 		if layers.setup(&"Master"):
 			for gun: StringName in AwWeaponPack.SOUND_CLASSES:
-				registered += 1 if layers.plays_gun(gun) else 0
+				registered += 1 if layers._guns.has(gun) else 0
 		layers.free()
 	_check("the layered player registers each gun's own shot (%d of %d)" % [registered, own], registered == own)
 	var host_def := AwShotLayers.gun_shot(&"sniper")

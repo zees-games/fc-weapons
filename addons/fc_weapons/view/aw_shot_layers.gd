@@ -199,28 +199,6 @@ func _register_gun(gun: StringName) -> void:
 		GSLog.warn(CHANNEL, "a gun's own shot did not register", {"gun": gun, "cause": str(res)})
 
 
-## True when [param weapon_id]'s own shot is registered here.
-func plays_gun(weapon_id: StringName) -> bool:
-	return _guns.has(gun_of(weapon_id))
-
-
-## Plays a shot of [param weapon_class] at [param at], heard from [param listener]: [param weapon_id]'s own when it has
-## one, else the class's stock, [param volume_scale] times as loud. False when it could not, and the caller plays its
-## single sound.
-func fire(weapon_class: StringName, at: Vector3, listener: Vector3, weapon_id: StringName = &"", volume_scale: float = 1.0) -> bool:
-	var stock_class := shot_class(weapon_class)
-	var own := gun_of(weapon_id)
-	if _ready_ok and registers_late(own) and not _guns.has(own):
-		_register_gun(own)
-	var has_own := plays_gun(weapon_id)
-	if (stock_class == &"" and not has_own) or not _ready_ok:
-		return false
-	manager.set(&"listener_position", listener)
-	var id: StringName = gun_shot_id(weapon_id) if has_own else _stock.call(&"id_of", stock_class)
-	var res: GSResult = player.call(&"fire", id, at, weapon_class == AwWeaponSound.SUPPRESSED, volume_scale)
-	return res.ok and int(res.value_or(0)) > 0
-
-
 # native-twin: GSSimShotFrame.layers
 func _process(delta: float) -> void:
 	_frame.layers(self, delta)

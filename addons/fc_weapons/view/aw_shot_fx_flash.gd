@@ -92,24 +92,6 @@ var _pack_node: Node3D = null
 var _lights: GSFxLightPool = null
 var _meshes: GSFxMeshPool = null
 
-## The barrel's smoke for this shot, drawn by the node every shooter shares ([AwFxPool]). Read off the weapon, not the sound
-## class: a suppressor hides the flash, not the smoke.
-# hot-script: once a shot, hands the library its numbers
-func _barrel_smoke(muzzle: Transform3D, id: StringName, first_person: bool, follow: Callable) -> void:
-	var gun := barrel_node if is_instance_valid(barrel_node) else null
-	barrel_node = null
-	var size := first_person_flash_scale if first_person else 1.0
-	if rules.barrel_smoke <= 0.0 or size <= 0.0 or id == &"":
-		return
-	if not first_person and _too_far(muzzle.origin, rules.smoke_distance):
-		return
-	var smoke := AwFxPool.barrel_smoke(self)
-	if smoke != null:
-		# A watched gun's effects have no catalogue of their own.
-		var def: GSWeaponDef = (catalogue if catalogue != null else AwWeaponCatalogue.shared()).get_def(id)
-		smoke.fired(def, gun, muzzle, first_person_layer if first_person else -1, size, follow.is_valid())
-
-
 ## Whether [param id] fires a rocket, whose motor blows out of the tube's rear; a grenade launcher shares the launcher's report but not its blast.
 static func fires_rocket(id: StringName) -> bool:
 	return AwMissileArt.fires_rocket(id)

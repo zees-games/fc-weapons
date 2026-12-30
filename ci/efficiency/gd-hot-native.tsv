@@ -235,8 +235,6 @@ addons/fc_weapons/view/aw_shot_fx.gd::prewarm_parked::hot_gdscript	3
 addons/fc_weapons/view/aw_shot_fx.gd::prewarm_pools::hot_gdscript	13
 addons/fc_weapons/view/aw_shot_fx.gd::shell_count::hot_gdscript	1
 addons/fc_weapons/view/aw_shot_fx.gd::tracer_count::hot_gdscript	1
-addons/fc_weapons/view/aw_shot_fx_audio.gd::_crowd_full::hot_gdscript	10
-addons/fc_weapons/view/aw_shot_fx_audio.gd::_layered::hot_gdscript	14
 addons/fc_weapons/view/aw_shot_fx_audio.gd::_play_casing::hot_gdscript	2
 addons/fc_weapons/view/aw_shot_fx_audio.gd::_too_far::hot_gdscript	4
 addons/fc_weapons/view/aw_shot_fx_audio.gd::_voice_cap::hot_gdscript	1
@@ -290,7 +288,6 @@ addons/fc_weapons/view/aw_shot_fx_surface.gd::round_profile::hot_gdscript	1
 addons/fc_weapons/view/aw_shot_layers.gd::_sleep_unless_following::hot_gdscript	1
 addons/fc_weapons/view/aw_shot_layers.gd::available::hot_gdscript	4
 addons/fc_weapons/view/aw_shot_layers.gd::is_ready::hot_gdscript	1
-addons/fc_weapons/view/aw_shot_layers.gd::plays_gun::hot_gdscript	1
 addons/fc_weapons/view/aw_shot_layers.gd::shot_class::hot_gdscript	3
 addons/fc_weapons/view/aw_sight_cut_job.gd::_apply::hot_gdscript	40
 addons/fc_weapons/view/aw_sight_cut_job.gd::_cut_mesh::hot_gdscript	42

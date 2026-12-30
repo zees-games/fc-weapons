@@ -8,8 +8,6 @@ signal heard(stream: AudioStream)
 ## rather than stacking forty.
 const MAX_VOICES := 6
 
-## A report from further than this plays the stock's distant recording, when there is one.
-const FAR_METRES := 60.0
 
 ## Shortest gap between two dry clicks, in ms: a held trigger on an empty gun would otherwise use every voice on them.
 const DRY_GAP_MSEC := 250
@@ -182,31 +180,6 @@ func _play_casing(at: Vector3) -> void:
 		_play(AwWeaponSound.stream(AwWeaponSound.CASING), at - Vector3(0.0, 1.2, 0.0), -2.0, &"handling")
 
 
-func _report(id: StringName, kind: StringName, at: Vector3) -> void:
-	if not sounds or kind == GSWeaponOutcome.KIND_NONE or _too_far(at, rules.voice_distance):
-		return
-	# A landed hit of this swing has its own sound (play_body_hit).
-	_swing_id = id if kind == GSWeaponOutcome.KIND_SWING else &""
-	# A suppressed gun's own report wins over the host's and the class's.
-	if kind == GSWeaponOutcome.KIND_SHOT:
-		var quiet := AwWeaponSound.override_for(id, AwWeaponSound.SUPPRESSED)
-		if quiet != null and (bool(get(&"suppressed")) or AwWeaponSound.class_for(id, kind) == AwWeaponSound.SUPPRESSED):
-			_play(quiet, at, linear_to_db(report_scale))
-			return
-	if shot_sound.is_valid() and bool(shot_sound.call(id, kind, at, roof != null and bool(roof.get(&"roofed")))):
-		return
-	if _layered(id, kind, at):
-		return
-
-	var heard: AudioStream = null
-	var camera := get_viewport().get_camera_3d() if get_viewport() != null else null
-	if camera != null and camera.global_position.distance_to(at) > FAR_METRES:
-		heard = AwWeaponSound.far_for(id, kind)
-
-	_play(heard if heard != null else AwWeaponSound.stream_for(id, kind), at, linear_to_db(report_scale))
-	_play_tail(id, kind, at)
-
-
 ## Builds the layered shot's audio manager, room and player now (what the first layered shot would, about 60 ms on a
 ## GPU box), so a game can do it under its loading cover. True when layered shots are on and ready; safe to call again.
 ## Somebody else's gun takes [AwFxPool]'s shared one when a pool is in the tree.
@@ -235,63 +208,12 @@ func prewarm_layers() -> bool:
 	return true
 
 
-## Plays the layered shot for a gun class that has one; false leaves the single sound to the caller.
-func _layered(id: StringName, kind: StringName, at: Vector3) -> bool:
-	if not layered_shots or not is_inside_tree():
-		return false
-	# A launcher's use is a spawn and the beamer's a beam: their own recordings play too, not the single synthesised sound.
-	var own := (kind == GSWeaponOutcome.KIND_SHOT or kind == GSWeaponOutcome.KIND_SPAWN or kind == GSWeaponOutcome.KIND_BEAM) \
-			and AwShotLayers.has_gun_sound(id)
-	if AwShotLayers.shot_class(AwWeaponSound.class_for(id, kind)) == &"" and not own:
-		return false
-	if not prewarm_layers():
-		return false
-	var camera := get_viewport().get_camera_3d() if get_viewport() != null else null
-	var listener := camera.global_position if camera != null else at
-	if not _layers.fire(AwWeaponSound.class_for(id, kind), at, listener, id if own else &"", report_scale):
-		return false
-	heard.emit(AwWeaponSound.stream_for(id, kind))
-	return true
-
-
-## Indoors the class's distant recording follows the report, [constant GSWeaponSound.TAIL_DELAY] late.
-func _play_tail(id: StringName, kind: StringName, at: Vector3) -> void:
-	var indoors := roof != null and bool(roof.get(&"roofed"))
-	var tail := GSWeaponSound.pick_tail(AwWeaponSound.class_for(id, kind), indoors, randi())
-	if tail == null or not is_inside_tree():
-		return
-	var gain := linear_to_db(report_scale)
-	await get_tree().create_timer(GSWeaponSound.TAIL_DELAY).timeout
-	if is_instance_valid(self) and is_inside_tree():
-		_play(tail, at, GSWeaponSound.TAIL_GAIN_DB + gain)
-
-
 ## True when this is somebody else's gun and [param at] is farther than [param limit] metres from the camera (0 never).
 func _too_far(at: Vector3, limit: float) -> bool:
 	if first_person or limit <= 0.0 or not is_inside_tree():
 		return false
 	var camera := get_viewport().get_camera_3d() if get_viewport() != null else null
 	return camera != null and camera.global_position.distance_to(at) > limit
-
-
-## Other shooters' shots drawn in the frame [member _crowd_at], across every AwShotFx ([member AwShotFxRules.crowd_frame]).
-static var _crowd_at := -1
-static var _crowd_drawn := 0
-
-
-## True when this is somebody else's gun and the crowd has drawn [member AwShotFxRules.crowd_frame] shots this frame;
-## otherwise counts this one. The report is played before it is asked: only the sight of the shot is dropped.
-func _crowd_full() -> bool:
-	if first_person or rules.crowd_frame <= 0:
-		return false
-	var frame := Engine.get_process_frames()
-	if frame != _crowd_at:
-		_crowd_at = frame
-		_crowd_drawn = 0
-	if _crowd_drawn >= rules.crowd_frame:
-		return true
-	_crowd_drawn += 1
-	return false
 
 
 ## Voices this shooter may hold at once.

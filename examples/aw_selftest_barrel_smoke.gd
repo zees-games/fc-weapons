@@ -91,14 +91,14 @@ func _hold(smoke: Smoke, id: StringName, gun: Node3D, shots: int, layer: int) ->
 	var every := maxi(1, roundi(float(d.use_interval_ticks) / float(AwWeaponPack.TICK_RATE) / FRAME))
 	for i in shots * every:
 		if i % every == 0:
-			smoke.fired(d, gun, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -1.0)), layer, 1.0, true)
+			AwShotFx._frame.smoke_on(smoke, d, gun, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -1.0)), layer, 1.0, true)
 		smoke._process(FRAME)
 
 
 ## The puffs on the view's draw a moment after one shot of [param id].
 func _single(smoke: Smoke, id: StringName, gun: Node3D) -> int:
 	smoke.clear()
-	smoke.fired(_def(id), gun, Transform3D.IDENTITY, 3, 1.0, true)
+	AwShotFx._frame.smoke_on(smoke, _def(id), gun, Transform3D.IDENTITY, 3, 1.0, true)
 	_wait(smoke, 0.1)
 	return smoke.count(true)
 
@@ -151,7 +151,7 @@ func _smoke() -> void:
 	fx.catalogue.add(_def(&"revolver"))
 	suite.add_child(fx)
 	fx.barrel_node = gun
-	fx._barrel_smoke(Transform3D.IDENTITY, &"revolver", true, Callable())
+	fx._frame.smoke(fx, Transform3D.IDENTITY, &"revolver", true, false)
 	var drawn := AwFxPool.barrel_smoke(fx)
 	suite._check("a revolver's first-person shot leaves its puff through the effects, and heats the drawn gun",
 		drawn.count(true) > 0 and drawn.heat(gun) != 0.0 and fx.barrel_node == null)

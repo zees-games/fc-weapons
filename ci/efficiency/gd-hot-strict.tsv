@@ -103,7 +103,6 @@ addons/fc_weapons/view/aw_attachment_dress.gd::full_tone::unported_gdscript	1
 addons/fc_weapons/view/aw_attachment_dress.gd::reach_of_part::unported_gdscript	6
 addons/fc_weapons/view/aw_attachment_dress.gd::shipped_socket::unported_gdscript	1
 addons/fc_weapons/view/aw_attachment_dress.gd::warm_muzzle_reach::unported_gdscript	13
-addons/fc_weapons/view/aw_barrel_smoke.gd::fired::unported_gdscript	19
 addons/fc_weapons/view/aw_cut_end.gd::_key::unported_gdscript	1
 addons/fc_weapons/view/aw_cut_end.gd::_next::unported_gdscript	10
 addons/fc_weapons/view/aw_cut_end.gd::room::unported_gdscript	16
@@ -145,7 +144,6 @@ addons/fc_weapons/view/aw_shot_fx_cases.gd::_fly_shells::unported_gdscript	2
 addons/fc_weapons/view/aw_shot_fx_cases.gd::_fly_shells_native::unported_gdscript	7
 addons/fc_weapons/view/aw_shot_fx_cases.gd::_retire_shell::unported_gdscript	7
 addons/fc_weapons/view/aw_shot_fx_cases.gd::_throw_part::unported_gdscript	23
-addons/fc_weapons/view/aw_shot_fx_flash.gd::_barrel_smoke::unported_gdscript	11
 addons/fc_weapons/view/aw_shot_fx_materials.gd::_smoke_mat::unported_gdscript	5
 addons/fc_weapons/view/aw_shot_fx_native.gd::_in_crowd::unported_gdscript	1
 addons/fc_weapons/view/aw_sight_cut.gd::_invertible::unported_gdscript	1

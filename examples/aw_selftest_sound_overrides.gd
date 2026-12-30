@@ -29,12 +29,12 @@ func run() -> void:
 	suite._check("the grenade pin is the pack's", heard.back() == own[&"pin_pull"])
 	fx.play_reload_shell(Vector3.ZERO, ID)
 	suite._check("a loaded shell is the pack's", heard.back() == own[&"shell_load"])
-	fx._report(ID, GSWeaponOutcome.KIND_SHOT, Vector3.ZERO)
+	fx._frame.report(fx, ID, GSWeaponOutcome.KIND_SHOT, Vector3.ZERO)
 	suite._check("an unsuppressed shot is not the suppressed one", heard.back() != own[&"suppressed"])
 	fx.suppressed = true
-	fx._report(ID, GSWeaponOutcome.KIND_SHOT, Vector3.ZERO)
+	fx._frame.report(fx, ID, GSWeaponOutcome.KIND_SHOT, Vector3.ZERO)
 	suite._check("a suppressed shot is the pack's", heard.back() == own[&"suppressed"])
-	fx._report(ID, GSWeaponOutcome.KIND_SWING, Vector3.ZERO)
+	fx._frame.report(fx, ID, GSWeaponOutcome.KIND_SWING, Vector3.ZERO)
 	fx.play_body_hit(Vector3.ZERO)
 	suite._check("a landed swing is the pack's", heard.back() == own[&"hit"])
 	for stage: StringName in own:
