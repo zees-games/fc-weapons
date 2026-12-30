@@ -33,6 +33,8 @@ const HOOK_IMPACT := 2
 ## Multiplier on a case's size, on top of the gun's drawn scale ([method AwViewModel.eject_scale]). 1 is the cartridge's
 ## true size (the profile's `case` and `dia`); at 1.5 it read as a brass slab the size of the magazine.
 @export_range(0.2, 4.0, 0.05) var shell_scale: float = 1.0
+## Most of life size a first-person case is drawn at: the view model's case, a hand's width from the eye, filled an eighth of the screen.
+const FP_CASE_SCALE_MAX := 0.6  # rm17 rifle D4: at 0.8 a rifle case read a finger wide at the bottom edge
 ## Seconds into its flight a case thrown at the drawn gun's scale starts, and ends, shrinking to life size.
 const SHELL_SHRINK_FROM := 0.12
 const SHELL_SHRINK_TO := 0.4
