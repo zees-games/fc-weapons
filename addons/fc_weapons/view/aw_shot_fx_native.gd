@@ -1,84 +1,17 @@
 extends "aw_shot_fx_audio.gd"
 
-## The live effects and wall marks of AwShotFx, and gs-sim's GSSimShotEffects that ages and draws them: row for row with
-## [member _live] and [member _marks], whose dictionaries the counts read. Without the library none is shown.
+## What AwShotFx knows of its shots in the air: gs-sim draws and ages them all ([method AwFxPool.make_shot_crowd]) and counts them.
+## Without the library none is drawn.
 
 ## The native kinds by the script's.
 const NATIVE_KINDS := {
 	&"tracer": 0, &"beam": 1, &"petal": 1, &"flashlight": 2, &"flash": 3, &"spark": 4, &"puff": 5, &"hit": 6, &"mist": 7,
 }
 
-## What each effect still alive is: {node, life, kind, ...}. Its age is kept in [member _native_fx].
-var _live: Array[Dictionary] = []
-
-## The marks on the world still showing, oldest first: {node}. See [constant AwShotFx.MAX_MARKS].
-var _marks: Array[Dictionary] = []
-
-## The GSSimShotEffects holding both lists' rows, or null.
-var _native_fx: RefCounted
-
-## The [AwFxPool]'s mark crowd while it steps [member _marks] and this shooter sleeps, or null.
-var _crowd: Node
-## The [AwFxPool]'s shot crowd (aw_shot_crowd.gd) once it drew a shot of this shooter, or null.
+## The shot crowd (aw_shot_crowd.gd) once this shooter fired, or null.
 var _shot_crowd: Node
-## Set while [method Node._process] runs: a step asked for by hand takes the marks back first.
+## Set while [method Node._process] runs: a step asked for by hand steps this shooter's shots too.
 var _in_process := false
-
-
-## Makes the stepper before the first row is added. False without the library: nothing would ever end an effect, so none starts.
-func _pick_native_fx() -> bool:
-	if _native_fx == null and ClassDB.class_exists(&"GSSimShotEffects"):
-		_native_fx = ClassDB.instantiate(&"GSSimShotEffects")
-	return _native_fx != null
-
-
-func _push_native_fx(node: Node3D, fx: Dictionary) -> void:
-	var kind: int = NATIVE_KINDS.get(fx["kind"], -1)
-	var a := Vector3.ZERO
-	var b := Vector3.ZERO
-	var p := 0.0
-	var q := 0.0
-	match kind:
-		0:
-			a = fx["from"]
-			b = fx["to"]
-			p = fx["length"]
-			q = fx["width"]
-		1:
-			p = fx.get("hold", 0.0)
-		2, 3:
-			p = fx.get("energy", 0.0)
-		7:
-			a = fx["origin"]
-			b = fx["drift"]
-	var held: Variant = fx.get("light")
-	var light: OmniLight3D = held as OmniLight3D if is_instance_valid(held) else null
-	_native_fx.call(&"push", node, kind, float(fx["life"]), float(fx.get("size", 0.0)), a, b, p, q, light)  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
-	if _calls(fx.get("follow")):
-		var pack: Variant = fx.get("pack")
-		_native_fx.call(&"ride", fx["follow"], fx.get("rel", Transform3D.IDENTITY), fx.get("light_rel"), pack as Node3D if is_instance_valid(pack) else null)  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
-	if _calls(fx.get("tether")):
-		_native_fx.call(&"tether", fx["tether"], fx["to"], float(fx["width"]))  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
-
-
-static func _calls(held: Variant) -> bool:
-	return held is Callable and (held as Callable).is_valid()
-
-
-## Tells the native half that the script dropped a row ([code]pop_front[/code], [code]pop_mark[/code]) or all of them.
-func _tell_native_fx(what: StringName) -> void:
-	if _native_fx != null:
-		_native_fx.call(what)  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
-
-
-## Takes the marks back, awake to step them.
-func _leave_marks() -> void:
-	if _crowd == null:
-		return
-	_crowd.call(&"leave", self)  # perf-lint: allow dynamic_call aw_mark_crowd.gd has no class_name
-	_crowd = null
-	if not _marks.is_empty():
-		set_process(true)
 
 
 ## How many effects of native [param kind] (-1 for all) the shot crowd shows for this shooter.
@@ -86,17 +19,14 @@ func _in_crowd(kind: int = -1) -> int:
 	return _shot_crowd.call(&"count", self, kind) if is_instance_valid(_shot_crowd) else 0  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name
 
 
-func _crowd_marks() -> int:
-	return _shot_crowd.call(&"mark_count", self) if is_instance_valid(_shot_crowd) else 0  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name
+## What the shot crowd draws for this shooter, effects then marks; with [param look] only what is drawn with that material.
+func shown_nodes(look: Material = null) -> Array[Node3D]:
+	if not is_instance_valid(_shot_crowd):
+		return []
+	var all: Array[Node3D] = _shot_crowd.call(&"nodes", self)  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name
+	return all if look == null else all.filter(func(node: Node3D) -> bool: return node.get("material_override") == look)
 
 
-## Where each tracer in the air starts and ends, in pairs, oldest first, whoever draws it.
+## Where each tracer in the air starts and ends, in pairs, oldest first.
 func tracer_ends() -> PackedVector3Array:
-	var ends := PackedVector3Array()
-	if is_instance_valid(_shot_crowd):
-		ends = _shot_crowd.call(&"tracer_ends", self)  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name
-	for fx in _live:
-		if fx["kind"] == &"tracer":
-			ends.append(fx["from"])
-			ends.append(fx["to"])
-	return ends
+	return _shot_crowd.call(&"tracer_ends", self) if is_instance_valid(_shot_crowd) else PackedVector3Array()  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name

@@ -172,12 +172,11 @@ func _every_weapon() -> void:
 		fx.advance(0.01)
 		var flashes := 0
 		var muzzle := held.muzzle_transform().origin
-		for row: Dictionary in fx._live:
-			if row["kind"] == &"flash":
-				flashes += 1
-				var off := (row["node"] as Node3D).global_position.distance_to(muzzle)
-				if off > NEAR:
-					adrift.append("%s %.2f m" % [id, off])
+		for core: Node3D in fx.shown_nodes(AwShotFx._flash_mat(false)):
+			flashes += 1
+			var off := core.global_position.distance_to(muzzle)
+			if off > NEAR:
+				adrift.append("%s %.2f m" % [id, off])
 		if flashes == 0:
 			adrift.append("%s no flash" % id)
 		person.free()
@@ -206,9 +205,8 @@ func _posed_after_process() -> void:
 	await suite.get_tree().create_timer(0.0).timeout
 	var muzzle := held.muzzle_transform().origin
 	var off := INF
-	for row: Dictionary in fx._live:
-		if row["kind"] == &"flash":
-			off = (row["node"] as Node3D).global_position.distance_to(muzzle)
+	for core: Node3D in fx.shown_nodes(AwShotFx._flash_mat(false)):
+		off = core.global_position.distance_to(muzzle)
 	suite._check("a flash is drawn on the muzzle a deferred skeleton update leaves (off %.3f m)" % off, off < NEAR)
 	person.free()
 

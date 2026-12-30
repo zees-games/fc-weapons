@@ -249,14 +249,13 @@ func _launcher_flash() -> void:
 	fx.sounds = false
 	fx.binbun_flash = false
 	suite.add_child(fx)
-	fx._flash(Transform3D(Basis(), Vector3(0.0, 1.0, -0.5)), 1.4, AwWeaponSound.LAUNCHER, &"grenade_launcher", true)
+	preload("aw_flash_probe.gd").fire(fx, Transform3D(Basis(), Vector3(0.0, 1.0, -0.5)), 1.4, AwWeaponSound.LAUNCHER, &"grenade_launcher")
 	var wide := 0.0
-	var energy := 0.0
-	for one: Dictionary in fx._live:
-		var node := AwShotFx._node_of(one)
-		if one.get("kind") == &"petal" and node != null:
-			wide = maxf(wide, node.global_transform.basis.x.length())
-		energy = maxf(energy, float(one.get("energy", 0.0)))
+	for through: bool in [true, false]:
+		for petal: Node3D in fx.shown_nodes(AwShotFx._petal_mat(through)):
+			wide = maxf(wide, petal.global_transform.basis.x.length())
+	var light: OmniLight3D = preload("aw_flash_probe.gd").light_of(fx)
+	var energy := light.light_energy if light != null else 0.0
 	suite._check("a launcher's first-person flash petals are no wider than a shotgun's and its light no stronger (%.3f m, %.2f)" % [wide, energy],
 		wide > 0.0 and wide <= 0.0801 and energy > 0.0 and energy <= 3.301)
 	fx.queue_free()

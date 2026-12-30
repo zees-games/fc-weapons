@@ -197,12 +197,9 @@ func _part_charge_beam() -> void:
 		var fx := AwShotFx.new()
 		suite.add_child(fx)
 		fx.play_remote(AwWeaponNet.KIND_SHOT, Transform3D(Basis.IDENTITY, Vector3(0.0, 1.5, 0.0)), Vector3.FORWARD, &"charge_rifle", charge)
-		var beams := 0
-		var ribbon: MeshInstance3D = null
-		for entry: Dictionary in fx.get("_live"):
-			if entry.get("kind") == &"beam":
-				beams += 1
-				ribbon = entry.get("node") as MeshInstance3D
+		var parts := fx.shown_nodes(AwShotFx._rail_mat())
+		var beams := parts.size()
+		var ribbon: MeshInstance3D = parts.back() if beams > 0 else null
 		suite._check("a Rail Rifle shot at %.0f%% charge draws the rail beam (%d beam parts)" % [charge * 100.0, beams], beams >= 1)
 		# A 16 cm box beam is a flat cyan slab a sixth of the screen wide from the eye. The beam is one ribbon the shader turns
 		# to the camera, at most 3 cm wide, whose muzzle end (local y +0.5) is the muzzle.
@@ -271,9 +268,7 @@ func _game_rail_class() -> void:
 	var fx := AwShotFx.new()
 	suite.add_child(fx)
 	fx.play_remote(AwWeaponNet.KIND_SHOT, Transform3D(Basis.IDENTITY, Vector3(0.0, 1.5, 0.0)), Vector3.FORWARD, &"charge_rifle", 1.0)
-	var beams := 0
-	for entry: Dictionary in fx.get("_live"):
-		beams += 1 if entry.get("kind") == &"beam" else 0
+	var beams := fx.shown_nodes(AwShotFx._rail_mat()).size()
 	fx.free()
 	AwWeaponSound.set_class(&"charge_rifle", &"")
 	var flash: Dictionary = preload("res://addons/fc_weapons/view/aw_shot_fx_flash.gd").FLASH

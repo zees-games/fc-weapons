@@ -17,16 +17,6 @@ const DRY_GAP_MSEC := 250
 
 const CASING_GAP_MSEC := 90
 
-## Shortest gap between two impact sounds on the world: a shotgun's pellets land in one frame, and each
-## taking a voice cut its own report off.
-const IMPACT_GAP_MSEC := 30
-
-## Where an Ogg voice start decodes on the game thread (web without threads, see [method ogg_starts_slow]) each costs about a millisecond, and a 32-player
-## fight starts dozens a second. There, other players' impacts are heard only within [constant SLOW_IMPACT_DISTANCE] metres and at most one per
-## [constant SLOW_IMPACT_GAP_MSEC] across all shooters. Native and the local gun are unchanged.
-const SLOW_IMPACT_DISTANCE := 40.0
-const SLOW_IMPACT_GAP_MSEC := 100
-static var _slow_impact_msec: int = -100000
 static var _ogg_slow := -1
 
 ## How far each kind of sound carries and how much its pitch wanders: [unit size, max distance, pitch spread].
@@ -405,19 +395,6 @@ static func ogg_starts_slow() -> bool:
 static func load_pcm_headroom_db() -> float:
 	var _probe := _pcm_of(null)
 	return float(_pcm.get(&"HEADROOM_DB")) if _pcm != null else 0.0
-
-
-## True when a remote impact sound at [param at] should be skipped because Ogg starts are slow here.
-func _skip_slow_impact(at: Vector3) -> bool:
-	if first_person or not ogg_starts_slow():
-		return false
-	if _too_far(at, SLOW_IMPACT_DISTANCE):
-		return true
-	var now := Time.get_ticks_msec()
-	if now - _slow_impact_msec < SLOW_IMPACT_GAP_MSEC:
-		return true
-	_slow_impact_msec = now
-	return false
 
 
 ## [param stream]'s decoded copy once gs-audio has one, else [param stream] (the first play starts the decode).

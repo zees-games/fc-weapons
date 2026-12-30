@@ -15,7 +15,7 @@ const NOT_BODY_GROUP := &"aw_not_body"
 ## or puff): a map's sky. A collider whose meta hull_kind is "sky" counts too, as map imports tag it.
 const NO_IMPACT_GROUP := &"aw_no_impact"
 
-## What a presentation ray's collider is, for [method impact_kind].
+## What a presentation ray's collider is.
 const IMPACT_WORLD := &"world"
 const IMPACT_BODY := &"body"
 
@@ -49,31 +49,6 @@ const SURFACE_IMPACTS := {&"metal": &"impact_metal", &"wood": &"impact_wood"}
 const SURFACE_PROBE := "res://addons/gs_audio/runtime/gs_audio_footsteps.gd"
 ## The names that probe reads, for the native crowd.
 const SURFACE_NAMES := "res://addons/gs_audio/core/gs_audio_stock.gd"
-
-
-## What a shot landing on [param collider] is drawn as: [constant IMPACT_BODY] for a character,
-## a ragdoll's bone or a node in [constant BODY_GROUP]; otherwise [constant IMPACT_WORLD].
-static func impact_kind(collider: Object) -> StringName:
-	var node := collider as Node
-	if node == null:
-		return IMPACT_WORLD
-	if node.is_in_group(NOT_BODY_GROUP):
-		return IMPACT_WORLD
-	if node is CharacterBody3D or node is PhysicalBone3D or node.is_in_group(BODY_GROUP):
-		return IMPACT_BODY
-	return IMPACT_WORLD
-
-
-## Whether a shot landing on [param collider] may leave a mark: only on what never moves. A mark
-## is placed in world space and would hang in the air where a crate or a door had been.
-static func takes_marks(collider: Object) -> bool:
-	if collider == null:
-		return false
-	if collider is RigidBody3D or collider is CharacterBody3D or collider is AnimatableBody3D \
-			or collider is PhysicalBone3D:
-		return false
-	# By class name, not by type: a build without the CSG or GridMap module must still parse this.
-	return collider is StaticBody3D or collider.is_class("CSGShape3D") or collider.is_class("GridMap")
 
 
 ## Whether a shot landing on [param collider] draws an impact at all: not on the sky (a node in

@@ -151,7 +151,7 @@ func _smoke() -> void:
 	fx.catalogue.add(_def(&"revolver"))
 	suite.add_child(fx)
 	fx.barrel_node = gun
-	fx._flash(Transform3D.IDENTITY, 1.0, AwWeaponSound.MAGNUM, &"revolver", true)
+	fx._barrel_smoke(Transform3D.IDENTITY, &"revolver", true, Callable())
 	var drawn := AwFxPool.barrel_smoke(fx)
 	suite._check("a revolver's first-person shot leaves its puff through the effects, and heats the drawn gun",
 		drawn.count(true) > 0 and drawn.heat(gun) != 0.0 and fx.barrel_node == null)

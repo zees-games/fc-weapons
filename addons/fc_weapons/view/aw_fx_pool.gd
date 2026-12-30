@@ -6,8 +6,8 @@ extends Node
 ## answer true, and from then on [AwWorldModel] takes its effects from here instead of building
 ## them in the tick. An empty pool is not an error: the world model builds its own as before.
 
+const CHANNEL := "aw.fx_pool"
 const ChargeFx := preload("aw_charge_fx.gd")
-const MarkCrowd := preload("aw_mark_crowd.gd")
 const BarrelSmoke := preload("aw_barrel_smoke.gd")
 const ShotCrowd := preload("aw_shot_crowd.gd")
 
@@ -18,8 +18,8 @@ const ShotCrowd := preload("aw_shot_crowd.gd")
 ## Empty builds none, and each remote shooter then builds its own on its first shot.
 @export var layers_bus: StringName = &"Master"
 
-## Quads built ahead for the pool every remote shooter's flashes, tracers and impacts share, so the first shot of a crowd
-## compiles and allocates nothing. The pool grows past it by demand; 0 builds none ahead and the first shots build them.
+## Quads built ahead for the shot crowd every shooter's flashes, tracers and impacts are drawn by, so the first shot of a crowd
+## compiles and allocates nothing. The crowd grows past it by demand; 0 builds none ahead and the first shots build them.
 @export_range(0, 4096) var shared_meshes: int = 24
 
 ## Spent-case meshes built ahead in the shared pool (brass, plus one of the shotgun hull's material), so a crowd's first
@@ -27,7 +27,7 @@ const ShotCrowd := preload("aw_shot_crowd.gd")
 ## the crowd needs only as many as are in the air at once; it grows past this by demand, and 0 builds none ahead.
 @export_range(0, 1024) var shared_shells: int = 16
 
-## Flash lights built ahead for the shared pool; it grows past it by demand.
+## Flash lights built ahead for the shot crowd; it grows past it by demand.
 @export_range(0, 256) var shared_lights: int = 4
 
 ## Most idle quads the shared pool keeps after a burst; a release past it frees the quad. 0 keeps every one built
@@ -60,7 +60,6 @@ var _layers: Dictionary = {}
 ## world-space, so a shooter owns nothing but its report voices: 63 remote players held 14 nodes each before this.
 var _shared_mesh_pool: AwSharedMeshPool = null
 var _shared_light_pool: GSFxLightPool = null
-var _mark_crowd: MarkCrowd = null
 var _barrel_smoke: BarrelSmoke = null
 var _shot_crowd: ShotCrowd = null
 
@@ -112,28 +111,13 @@ static func shared_layers(fx: Node, bus: StringName) -> AwShotLayers:
 	return pool._shared_layers(bus)
 
 
-## The quad pool and the light pool remote shooters in [param fx]'s viewport share, as [lights, meshes], or an empty
-## array (no pool, another viewport: the effect then builds its own, as before). Built on the first ask, and prewarmed
-## from [member shared_meshes] and [member shared_lights] so the first shot of the crowd compiles nothing.
+## The pools the spent cases of remote shooters in [param fx]'s viewport come from, as [lights, meshes], or an empty array
+## (no pool, another viewport: the effect then builds its own). Built on the first ask, with the shot crowd.
 static func shared_pools(fx: AwShotFx) -> Array:
 	var pool := current()
 	if pool == null or fx == null or not fx.is_inside_tree() or fx.get_viewport() != pool.get_viewport():
 		return []
 	return pool._shared_fx_pools(fx)
-
-
-## The node stepping the marks of remote and own shooters in [param fx]'s viewport, or null: no pool, another viewport, a
-## pool that may not process, or a library without GSSimMarkCrowd. Built on the first ask.
-# hot-script: asked once by a shooter joining, not per frame
-static func mark_crowd(fx: Node) -> MarkCrowd:
-	var pool := current()
-	if pool == null or not pool.can_process() or fx.get_viewport() != pool.get_viewport():
-		return null
-	if pool._mark_crowd == null and ClassDB.class_exists(&"GSSimMarkCrowd"):
-		pool._mark_crowd = MarkCrowd.new()
-		pool._mark_crowd.name = "MarkCrowd"
-		pool.add_child(pool._mark_crowd)
-	return pool._mark_crowd
 
 
 ## The node drawing every barrel's smoke in [param fx]'s viewport, or null without the library's class. With no pool there
@@ -159,44 +143,37 @@ static func _smoke_node(host: Node) -> BarrelSmoke:
 	return out
 
 
-## Draws a watched shot of [param fx] in the pool's one GSSimShotCrowd. False leaves it to the shooter: a script extending
-## AwShotFx (it may draw its own way), effects of its own kept in script, no shared pool, or a follow without its gun.
-# native-twin: GSSimShotCrowd.shot
-static func crowd_shot(fx: AwShotFx, muzzle: Transform3D, direction: Vector3, weapon_class: StringName, id: StringName, follow: Callable) -> bool:
-	var rides := follow.is_valid()
-	if fx.first_person or fx.get_script() != AwShotFx or (rides and not is_instance_valid(fx.carrier)):
-		return false
-	if fx._meshes == null:
-		fx._bind_pools()
-	if not fx._pools_shared:
-		return false
-	var crowd := shot_crowd(fx)
-	if crowd == null:
-		return false
-	fx._shot_crowd = crowd
-	fx._barrel_smoke(muzzle, id, false, follow)
-	crowd.fire(fx, muzzle, direction, weapon_class, id, fx.carrier if rides else null, follow.call() if rides else muzzle)  # perf-lint: allow dynamic_call the gun's muzzle, once per shot
-	return true
+static var _told_no_crowd := false
 
 
-## The node drawing the shots of watched shooters in [param fx]'s viewport, or null, as [method mark_crowd]. Built on the first ask.
-# hot-script: a look-up, the node made on the first shot
-static func shot_crowd(fx: AwShotFx) -> ShotCrowd:
-	var pool := current()
-	if pool == null or not pool.can_process() or fx.get_viewport() != pool.get_viewport():  # perf-lint: allow singleton_lookup once per watched shot
+## The node drawing every shot in [param fx]'s viewport, or null without the library's class. With no pool there [param fx]
+## keeps one of its own. Built on the first ask.
+static func make_shot_crowd(fx: AwShotFx) -> ShotCrowd:
+	if not ClassDB.class_has_method(&"GSSimShotCrowd", &"fire"):
+		if not _told_no_crowd:
+			_told_no_crowd = true
+			GSLog.warn(CHANNEL, "no gs-sim with GSSimShotCrowd.fire is loaded, so no shot is drawn")
 		return null
-	pool._build_shot_crowd(fx)
-	return pool._shot_crowd
+	var pool := current()
+	if pool != null and pool.can_process() and fx.is_inside_tree() and fx.get_viewport() == pool.get_viewport():
+		pool._build_shot_crowd(fx)
+		return pool._shot_crowd
+	var own := fx.get_node_or_null(^"ShotCrowd") as ShotCrowd
+	return own if own != null else _make_shot_node(fx, fx, 30.0, 2, 1)
+
+
+static func _make_shot_node(host: Node, fx: AwShotFx, trim_secs: float, quads: int, lights: int) -> ShotCrowd:
+	var out := ShotCrowd.new()
+	out.name = "ShotCrowd"
+	host.add_child(out)
+	out.dress(fx, trim_secs, quads, lights)
+	return out
 
 
 ## Makes the shot crowd once, with [member shared_meshes] quads over its looks and [member shared_lights] lights ready.
 func _build_shot_crowd(fx: AwShotFx) -> void:
-	if _shot_crowd != null or not ClassDB.class_has_method(&"GSSimShotCrowd", &"set_impacts"):
-		return
-	_shot_crowd = ShotCrowd.new()
-	_shot_crowd.name = "ShotCrowd"
-	add_child(_shot_crowd)
-	_shot_crowd.dress(fx, shared_trim_secs, ceili(shared_meshes / float(ShotCrowd.LOOKS)), shared_lights)
+	if _shot_crowd == null:
+		_shot_crowd = _make_shot_node(self, fx, shared_trim_secs, ceili(shared_meshes / float(ShotCrowd.LOOKS)), shared_lights)
 
 
 func _shared_fx_pools(fx: AwShotFx) -> Array:
@@ -205,13 +182,12 @@ func _shared_fx_pools(fx: AwShotFx) -> Array:
 		_shared_mesh_pool.name = "SharedMeshes"
 		_shared_mesh_pool.idle_limit = shared_idle
 		_shared_mesh_pool.trim_secs = shared_trim_secs
-		_shared_mesh_pool.floor_count = shared_meshes + (shared_shells + 1 if shared_shells > 0 else 0)
+		_shared_mesh_pool.floor_count = shared_shells + 1 if shared_shells > 0 else 0
 		add_child(_shared_mesh_pool)
 		_shared_light_pool = GSFxLightPool.new()
 		_shared_light_pool.name = "SharedLights"
 		add_child(_shared_light_pool)
-		_shared_light_pool.prewarm(shared_lights)
-		_shared_mesh_pool.prewarm(fx._quad_mesh(), fx._flash_mat(false), shared_meshes)
+		_shared_light_pool.prewarm(1)
 		if shared_shells > 0:
 			_shared_mesh_pool.prewarm(fx._shell_mesh_unit(), fx._brass_mat(), shared_shells)
 			_shared_mesh_pool.prewarm(fx._shell_mesh_unit(), fx._hull_mat(), 1)

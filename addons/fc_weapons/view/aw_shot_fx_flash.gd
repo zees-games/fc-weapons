@@ -6,7 +6,6 @@ extends "aw_shot_fx_native.gd"
 ## Most effects alive at once, per carrier.
 const MAX_LIVE := 48
 ## Every render layer: a light's default cull mask, given back to a pooled light the view used last.
-const ALL_LAYERS := 0xFFFFFFFF
 
 ## Each class's flash and case ([AwWeaponSound] class; unlisted = rifle's, no `case` ejects nothing): `size` (1 = 12 cm), `light`, `petals`, `length`, `case`/`dia` (true cartridge metres), `hull` (shotgun red). `fan`/`fan_out` splay petals off the bore
 ## (crossed petals alone are seen end-on at the hip), `fp_across`/`fp_length`/`petal_life`/`petal_hold` keep the star, `fp_up` is the case's upward share, `delay` is when it leaves:
@@ -77,25 +76,6 @@ var first_person_layer: int = 0
 ## without its light.
 @export_range(0, 8) var max_flash_lights: int = 2
 
-## Widest a first-person flash petal is drawn, in metres: a shotgun's. See [method _flash].
-const FIRST_PERSON_PETAL_WIDE := 0.08
-## Strongest a first-person flash light is, before [member flash_light_scale]: a shotgun's. See [method _flash_light].
-const FIRST_PERSON_LIGHT_MAX := 3.3
-## Metres ahead of the muzzle a first-person flash light sits, in the fire it lights. Behind it, it washes a pistol's slide
-## and hand pale on every shot frame and dark the next (material popping). A long gun's receiver is far either way.
-const FIRST_PERSON_LIGHT_AHEAD := 0.15
-## Metres a first-person flash light reaches when it cannot be limited to the view layer.
-const FIRST_PERSON_LIGHT_REACH := 1.0
-## Metres a rifle-sized flash light reaches (times flash size) and its energy per size: more washes overhangs orange; a real
-## flash lights a metre or two. The next constant caps a first-person case's size in world sizes: the view model's case, a
-## hand's width from the eye at 1.74, fills an eighth of the screen.
-const FP_CASE_SCALE_MAX := 0.6  # rm17 rifle D4: at 0.8 a rifle case read a finger wide at the bottom edge
-const FLASH_LIGHT_REACH := 1.8
-const FLASH_LIGHT_ENERGY := 1.4
-## Metres behind another shooter's muzzle its flash light is checked from for a wall the gun pokes through.
-const LIGHT_GUN_LENGTH := 1.0
-const _NO_HIT: Dictionary = {}
-
 ## Physics layers the presentation ray stops on, and the walls that hide another shooter's flash light.
 @export_flags_3d_physics var collision_mask: int = 0xFFFFFFFF
 
@@ -104,8 +84,6 @@ var _pack_flashes: Dictionary = {}
 
 ## The last [method _pack_flash] put a flash on screen (and its light), so the core is drawn without a second light.
 var _pack_drew := false
-## Set while a [AwFxPool] shot crowd fires the pack flash: it lights the shot itself.
-var _crowd_lit := false
 
 ## The pack flash node the last [method _pack_flash] drew, so a first-person flash can follow the muzzle.
 var _pack_node: Node3D = null
@@ -113,115 +91,6 @@ var _pack_node: Node3D = null
 ## Reused flash lights and quads (gs-fx), so a shot builds and frees no node.
 var _lights: GSFxLightPool = null
 var _meshes: GSFxMeshPool = null
-
-## How many flash lights are alive, against [member max_flash_lights].
-func _lights_live() -> int:
-	var count := 0
-	for fx in _live:
-		if fx.get("has_light", false):
-			count += 1
-	return count
-
-func _flash(muzzle: Transform3D, size: float, weapon_class: StringName = AwWeaponSound.RIFLE,
-		id: StringName = &"", first_person: bool = false, follow: Callable = Callable()) -> void:
-	if suppressed:
-		weapon_class = AwWeaponSound.SUPPRESSED
-	_pack_drew = false
-	_pack_node = null
-	_barrel_smoke(muzzle, id, first_person, follow)
-	if flash_hidden:
-		return
-	if binbun_flash and _pack_flash(muzzle, size, weapon_class, id, first_person) and not _pack_drew:
-		return
-	# A pack flash drawn still gets the core and petals below: alone it was lost on a pale barrel (renders 2026-11).
-	var profile: Dictionary = FLASH.get(weapon_class, FLASH[AwWeaponSound.RIFLE])
-	size *= float(profile["size"]) * flash_scale
-	if size <= 0.0:
-		return
-
-	# Only a flash at the hip ignores depth (it must draw over its own barrel). Aimed, or in the world, it is depth-tested.
-	var node := _mesh(_quad_mesh(), _flash_mat(_through_gun(first_person)))
-	var forward := -muzzle.basis.z.normalized()
-	node.global_position = muzzle.origin
-	node.rotate_object_local(Vector3.FORWARD, randf() * TAU)
-	# Fifteen centimetres, half a metre from the eye in first person: about a seventh of the screen. Thirty reads as a pale
-	# square over the gun, twelve as almost no flash.
-	var across := 0.15 * size * randf_range(0.85, 1.15)
-	if not first_person:
-		across = minf(across, 0.13)
-	# Aimed down sights the muzzle is half a metre from the eye and the flash ignores depth: past ~10 cm it
-	# was an opaque orange sheet over the whole sight picture (video 2026-11).
-	if first_person:
-		across = minf(across, 0.12 if weapon_class == AwWeaponSound.SNIPER else float(profile.get("fp_across", 0.1))) * first_person_flash_scale
-		node.global_position += forward * float(profile.get("fp_ahead", 0.0))
-	node.scale = Vector3.ONE * across
-
-	# Crossed petals along the barrel's line, so the flash has a direction and a shape and
-	# is read as fire leaving the muzzle rather than as a light on the gun. How many, and how
-	# long, is the class's: a shotgun's is a fat star, a sniper's two long tongues.
-	var petals: Array[MeshInstance3D] = []
-	# gs-sim places the whole star in one call (API 169); without it the flash is its core and light.
-	if ClassDB.class_has_method(&"GSSimShotCrowd", &"petals"):
-		for placed: Transform3D in ClassDB.class_call_static(&"GSSimShotCrowd", &"petals", muzzle, int(profile["petals"]), size,
-				float(profile["length"]), weapon_class == AwWeaponSound.SNIPER, first_person, first_person_flash_scale):
-			var petal := _mesh(_quad_mesh(), _petal_mat(_through_gun(first_person)))
-			petal.global_transform = placed
-			petals.append(petal)
-	if first_person:
-		_fan_petals(petals, muzzle, forward, size, profile)
-		_on_view_layer(node)
-		for petal in petals:
-			_on_view_layer(petal)
-	# As long as a petal at most in first person: a core left alone after the petals read as a light blob.
-	var fx := {"kind": &"flash", "life": 0.06 if first_person else 0.05, "size": across}
-	var light: OmniLight3D = null if _pack_drew else _flash_light(muzzle, size, profile, node)
-	if light != null:
-		fx["light"] = light
-		fx["energy"] = light.light_energy
-		fx["has_light"] = true
-
-	# Ride the muzzle: a view kicks and a watched figure raises its gun, which left a still flash well below the barrel.
-	if follow.is_valid():
-		fx["follow"] = follow
-		fx["rel"] = muzzle.affine_inverse() * node.global_transform
-		if _pack_drew and is_instance_valid(_pack_node):
-			fx["pack"] = _pack_node
-		if light != null and first_person:  # a watcher's light stays where the wall clamp put it
-			fx["light_rel"] = muzzle.affine_inverse() * light.global_transform
-	_add(node, fx)
-	_add_petals(petals, muzzle, profile, follow)
-
-
-## Registers each of [param petals] as a short-lived effect; with a valid [param follow] it rides the muzzle like the flash.
-func _add_petals(petals: Array[MeshInstance3D], muzzle: Transform3D, profile: Dictionary, follow: Callable) -> void:  # perf-lint: allow untyped_array the petals fill the caller typed list
-	for petal in petals:
-		var pfx := {"kind": &"petal", "life": float(profile.get("petal_life", 0.05)), "hold": float(profile.get("petal_hold", 0.0))}  # perf-lint: allow alloc one effect row per petal, as before
-		if follow.is_valid():
-			pfx["follow"] = follow
-			pfx["rel"] = muzzle.affine_inverse() * petal.global_transform
-		_add(petal, pfx)
-
-
-## A shotgun's star ([constant FLASH] `fan`): petals splayed off the bore all round the muzzle, each facing back along it so the shooter sees
-## them whole, appended to [param petals].
-func _fan_petals(petals: Array[MeshInstance3D], muzzle: Transform3D, forward: Vector3, size: float, profile: Dictionary) -> void:  # perf-lint: allow untyped_array the petals fill the caller typed list
-	var count := int(profile.get("fan", 0))
-	if count <= 0:
-		return
-	var out := deg_to_rad(float(profile.get("fan_out", 60.0)))
-	var side := forward.cross(Vector3.UP if absf(forward.dot(Vector3.UP)) < 0.98 else Vector3.RIGHT).normalized()
-	var spin := randf() * TAU
-	for i in count:
-		var radial := side.rotated(forward, spin + TAU * float(i) / float(count))
-		var along := (forward * cos(out) + radial * sin(out)).normalized()
-		var length := minf(0.16 * size * float(profile["length"]) * randf_range(0.75, 1.15), float(profile.get("fp_length", 0.2))) * first_person_flash_scale
-		var width := minf(0.04 * size, FIRST_PERSON_PETAL_WIDE) * first_person_flash_scale
-		var across := along.cross(forward).normalized()
-		var petal := _mesh(_quad_mesh(), _petal_mat(true))
-		petal.global_transform = Transform3D(Basis(across * width, along * length, across.cross(along)),
-			muzzle.origin + along * (length * 0.5))
-		petals.append(petal)
-
 
 ## The barrel's smoke for this shot, drawn by the node every shooter shares ([AwFxPool]). Read off the weapon, not the sound
 ## class: a suppressor hides the flash, not the smoke.
@@ -241,29 +110,6 @@ func _barrel_smoke(muzzle: Transform3D, id: StringName, first_person: bool, foll
 		smoke.fired(def, gun, muzzle, first_person_layer if first_person else -1, size, follow.is_valid())
 
 
-## How far behind the muzzle a rocket launcher's backblast leaves: the tube's open rear, a metre back along the bore.
-const BACKBLAST_BACK := 1.0
-
-## Puffs in one backblast, strung back from the tube's rear.
-const BACKBLAST_PUFFS := 6
-
-
-## A rocket launcher's backblast: grey puffs blown out of the open rear of the tube, opposite the shot, swelling and thinning
-## over [code]1.1 s[/code]. A launch with only the front flash read as a shotgun's (FC judge, launcher: no backblast). World-placed,
-## on the world's layer, for every shooter: in first person it is behind the eye, so only the other views see it.
-func _backblast(muzzle: Transform3D) -> void:
-	var forward := -muzzle.basis.z.normalized()
-	var rear := muzzle.origin - forward * BACKBLAST_BACK
-	for i in BACKBLAST_PUFFS:
-		var smoke := _mesh(_quad_mesh(), _backblast_mat(i))
-		var along := float(i) / float(BACKBLAST_PUFFS - 1)
-		smoke.global_position = rear - forward * (0.15 + along * 1.0) + Vector3.UP * randf_range(-0.03, 0.05)
-		var size := (0.4 + along * 0.5) * randf_range(0.9, 1.1)
-		smoke.scale = Vector3.ONE * size
-		_add(smoke, {"kind": &"mist", "backblast": true, "life": 1.1, "size": size,  # perf-lint: allow alloc six per rocket, as every effect here
-			"origin": smoke.global_position, "drift": -forward * (0.6 + along * 0.6) + Vector3.UP * 0.15})
-
-
 ## Whether [param id] fires a rocket, whose motor blows out of the tube's rear; a grenade launcher shares the launcher's report but not its blast.
 static func fires_rocket(id: StringName) -> bool:
 	return AwMissileArt.fires_rocket(id)
@@ -277,79 +123,6 @@ func _on_view_layer(node: Node) -> void:
 		(node as VisualInstance3D).layers = 1 << (first_person_layer - 1)
 	for child in node.get_children():
 		_on_view_layer(child)
-
-
-## The dynamic muzzle light: short, shadowless, capped by [member max_flash_lights]. Null when off or at the cap.
-func _flash_light(muzzle: Transform3D, size: float, profile: Dictionary, _parent: Node3D) -> OmniLight3D:
-	var cap := max_flash_lights if first_person else mini(max_flash_lights, rules.remote_lights)
-	if _lights == null or flash_light_scale <= 0.0 or _lights_live() >= cap \
-			or _too_far(muzzle.origin, rules.light_distance):
-		return null
-	var energy := FLASH_LIGHT_ENERGY * size * float(profile["light"]) / maxf(0.01, float(profile["size"])) * flash_light_scale
-	# In first person the light sits a hand's width from the receiver: a launcher's 5.5 blows the whole gun out to cream.
-	if first_person:
-		energy = minf(energy, FIRST_PERSON_LIGHT_MAX * flash_light_scale)
-	var forward := -muzzle.basis.z.normalized()
-	var at := muzzle.origin + forward * (FIRST_PERSON_LIGHT_AHEAD if first_person else -0.05)
-	# First person without a view layer lights the world too: at 4.5 m it threw a big orange blob on the floor and walls
-	# away from the gun, read as a second flash. The gun and hands are inside a metre. See FLASH_LIGHT_REACH.
-	# A long gun's own stock sits 0.8 m behind the muzzle: a profile "light_reach" keeps the orange off it (the LMG's stock went gold on every shot).
-	var reach := minf(FLASH_LIGHT_REACH * size, float(profile.get("light_reach", INF)))
-	if first_person and first_person_layer <= 0:
-		reach = minf(reach, FIRST_PERSON_LIGHT_REACH)
-	if not first_person:
-		var seen: Variant = _light_seen(muzzle, at)
-		if seen == null:
-			return null
-		at = seen
-	var light: OmniLight3D = _lights.flash(at, Color(1.0, 0.72, 0.38), energy, reach, 0.06)
-	# A first-person flash lights the view's own layer only: the world is lit by the gun's flash at the gun, and a second one at the eye washed the other cameras' views orange.
-	# The light sits on that layer too: a camera skips a light whose own layer it cannot see, and the wall-free pass sees only this one.
-	if light != null:
-		var own := first_person and first_person_layer > 0
-		light.light_cull_mask = 1 << (first_person_layer - 1) if own else ALL_LAYERS
-		light.layers = 1 << (first_person_layer - 1) if own else 1
-	return light
-
-
-## Where another shooter's flash light may go, or null. It casts no shadow, so it is pulled back to the shooter's side of a wall
-## crossed between [constant LIGHT_GUN_LENGTH] behind the muzzle and the muzzle, and dropped if a wall stands between camera
-## and it. Only a [StaticBody3D] counts: bodies and ragdolls never hide it.
-func _light_seen(muzzle: Transform3D, at: Vector3) -> Variant:
-	var viewport := get_viewport() if is_inside_tree() else null  # perf-lint: allow singleton_lookup once per lit remote shot, capped by cl_shotfx_remote_lights
-	var world := viewport.find_world_3d() if viewport != null else null
-	if world == null:
-		return at
-	var space := world.direct_space_state  # perf-lint: allow singleton_lookup see above
-	var back := muzzle.origin + muzzle.basis.z.normalized() * LIGHT_GUN_LENGTH
-	var hit := _wall_hit(space, back, at)
-	if not hit.is_empty():
-		at = (hit["position"] as Vector3) + (back - at).normalized() * 0.1
-	var camera := viewport.get_camera_3d()
-	if camera != null and not _wall_hit(space, camera.global_position, at).is_empty():
-		return null
-	return at
-
-
-## The wall ([StaticBody3D] on [member collision_mask]) between [param from] and [param to], or an empty dictionary.
-func _wall_hit(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -> Dictionary:  # perf-lint: allow untyped_array the engine's ray result
-	var query := PhysicsRayQueryParameters3D.create(from, to, collision_mask)  # perf-lint: allow all two rays per lit remote shot, capped by cl_shotfx_remote_lights
-	var found := space.intersect_ray(query) if space != null and not from.is_equal_approx(to) else _NO_HIT
-	return found if found.get("collider") is StaticBody3D else _NO_HIT  # perf-lint: allow dynamic_call a ray result
-
-
-## Pack flashes draw no light of their own: ours is the one that is capped and cvar-controlled.
-func _pack_flash_light(muzzle: Transform3D, size: float, weapon_class: StringName, flash: Node3D) -> void:
-	for child in flash.get_children():
-		if child.get("light_enable") == true:
-			child.set("light_enable", false)
-	if _crowd_lit:
-		return
-	var profile: Dictionary = FLASH.get(weapon_class, FLASH[AwWeaponSound.RIFLE])
-	var light := _flash_light(muzzle, size * float(profile["size"]) * flash_scale, profile, self)
-	if light != null:
-		_add(light, {"kind": &"flashlight", "life": 0.05, "light": light,
-			"energy": light.light_energy, "has_light": true})
 
 
 ## Weapon class to the gs-fx category `GSMuzzleFlash.size_for` sizes by.
@@ -435,7 +208,7 @@ func _through_gun(first_person: bool) -> bool:
 
 
 ## One pooled flash per size and view, moved to the muzzle for each shot. False only when gs-fx is not linked; size none, quality off and a headless server draw nothing and count as handled.
-func _pack_flash(muzzle: Transform3D, size: float, weapon_class: StringName, id: StringName, first_person: bool) -> bool:
+func _pack_flash(muzzle: Transform3D, weapon_class: StringName, id: StringName, first_person: bool) -> bool:
 	if not ResourceLoader.exists(GSWeaponMuzzle.SCRIPT_PATH):
 		return false
 	var def: GSWeaponDef = catalogue.get_def(id) if catalogue != null and catalogue.has(id) else null
@@ -448,7 +221,6 @@ func _pack_flash(muzzle: Transform3D, size: float, weapon_class: StringName, id:
 			shared.scale = Vector3.ONE * THIRD_PERSON_PACK_SCALE
 			_pack_node = shared
 			GSWeaponMuzzle.fire(shared)
-			_pack_flash_light(muzzle, size, weapon_class, shared)
 			_pack_drew = true
 		return true
 	var through := _through_gun(first_person)
@@ -478,15 +250,10 @@ func _pack_flash(muzzle: Transform3D, size: float, weapon_class: StringName, id:
 	if fresh and through:
 		# After fire: a flash attached without a spare builds its pool inside its first fire.
 		_unfade(flash)
-	_pack_flash_light(muzzle, size, weapon_class, flash)
 	_pack_drew = true
 	return true
 
 ## Effects this shooter may keep alive at once.
-func _live_cap() -> int:
-	return MAX_LIVE if first_person else clampi(rules.remote_live, 2, MAX_LIVE)
-
-
 ## An effect's, mark's or shell's node, or null once it is freed: a typed read of a freed instance
 ## errors ("freed instance"), as a map change or a pooled clear frees nodes the lists still hold.
 static func _node_of(entry: Dictionary) -> Node3D:
@@ -515,25 +282,6 @@ func _reseat() -> void:
 	pass
 
 
-func _add(node: Node3D, fx: Dictionary) -> void:
-	if not _pick_native_fx():
-		_dispose(node)
-		return
-	if _live.size() >= _live_cap():
-		_tell_native_fx(&"pop_front")
-		var oldest: Dictionary = _live.pop_front()
-		var old := _node_of(oldest)
-		if is_instance_valid(old):
-			_dispose(old)
-
-	fx["node"] = node
-	_live.append(fx)
-	_push_native_fx(node, fx)
-	set_process(true)
-	if fx.has("follow"):
-		_queue_reseat()
-
-
 func _mesh(mesh: Mesh, material: Material) -> MeshInstance3D:
 	if _meshes == null:
 		var plain := MeshInstance3D.new()
@@ -549,16 +297,6 @@ func _mesh(mesh: Mesh, material: Material) -> MeshInstance3D:
 	# A quad the view layer had (a first-person flash or smoke) is back on the world's: reused for an impact it drew only in the view.
 	node.layers = 1
 	return node
-
-
-## The oldest [param count] marks are done: [member _native_fx] has dropped them.
-# hot-script: runs only on a frame a mark ends, to hand its quad back to the pool
-func _marks_over(count: int) -> void:
-	for i in count:
-		_dispose(_node_of(_marks[i]))
-	_marks = _marks.slice(count)
-	if _marks.is_empty():
-		_leave_marks()
 
 
 ## Gives a finished effect node back: a pooled quad or light is reused, anything else is freed.

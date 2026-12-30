@@ -11,13 +11,8 @@ extends "aw_shot_fx_cases.gd"
 ## a fan of lines that reads as a beam weapon.
 const MAX_TRACERS_PER_USE := 6
 
-## Pooled nodes built up front for a gun that is not the local one (a flash, its petals, a tracer and an impact).
-const REMOTE_PREWARM_LIGHTS := 1
+## Quads built up front for a gun that is not the local one and shares no pool (its cases).
 const REMOTE_PREWARM_MESHES := 6
-
-## Quads built up front for the local gun: a flash is up to eleven (shotgun fan), and two flashes overlap with tracer, case and
-## impacts, so gs-fx's default of eight runs out on the first burst and builds nodes mid-fire.
-const FIRST_PERSON_PREWARM_MESHES := 22
 
 ## Most marks left on the world at once, per carrier. A mark outlives every other effect, so
 ## it has its own budget: sharing [constant MAX_LIVE] let a held minigun evict its own tracers.
@@ -26,7 +21,9 @@ const MAX_MARKS := 32
 ## How long a mark stays on a wall, in seconds, the last quarter of it fading.
 const MARK_LIFE := 8.0
 
-var _last_impact_msec: int = -100000
+## The hooks a script extending this one may override ([member shot_hooks]).
+const HOOK_TRACE := 1
+const HOOK_IMPACT := 2
 
 @export_group("Shell ejection")
 
@@ -81,7 +78,7 @@ func _ready() -> void:
 	prewarm_pools()
 
 
-## Builds the pooled lights and impact quads now, so the first shot compiles nothing. Runs from [method _ready]; call it again under a loading cover if the effect is made later.
+## Builds the shot crowd's quads and lights and the cases now, so the first shot compiles nothing. Runs from [method _ready]; call it again under a loading cover if the effect is made later.
 func prewarm_pools() -> void:
 	if _lights == null or _meshes == null:
 		_bind_pools()
@@ -91,13 +88,13 @@ func prewarm_pools() -> void:
 	# the full prewarm was most of what the effects cost before a single shot.
 	if _pools_shared:
 		return
+	_make_shot_crowd()
+	_lights.prewarm(1)
 	if first_person:
-		_lights.prewarm()
-		_meshes.prewarm(_quad_mesh(), _flash_mat(), maxi(GSFxLightBudget.config.prewarm_meshes, FIRST_PERSON_PREWARM_MESHES))
+		_meshes.prewarm(_shell_mesh_unit(), _brass_view_mat(), maxi(max_shells, 1))
 		prewarm_voices()
 	else:
-		_lights.prewarm(mini(rules.remote_lights, REMOTE_PREWARM_LIGHTS))
-		_meshes.prewarm(_quad_mesh(), _flash_mat(false), REMOTE_PREWARM_MESHES)
+		_meshes.prewarm(_shell_mesh_unit(), _brass_mat(), REMOTE_PREWARM_MESHES)
 
 
 ## Takes the pools this effect draws on: another shooter's shares the [AwFxPool]'s (one set of quads for the crowd, the
@@ -132,23 +129,22 @@ func prewarm_parked(meshes: int) -> void:
 ## same-frame quit reports it leaked.
 func _notification(what: int) -> void:
 	# Quads on loan from a shared pool go back when their shooter is freed; they would stay on screen for ever.
-	if what == NOTIFICATION_PREDELETE and _pools_shared:
+	if what != NOTIFICATION_PREDELETE:
+		return
+	if is_instance_valid(_shot_crowd):
+		_shot_crowd.call(&"forget", get_instance_id())  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name
+	if _pools_shared:
 		for held: Dictionary in _waiting:
 			_shells.append(held["shell"])
 		_waiting.clear()
-		for list: Array in [_live, _marks, _shells]:
-			for entry: Dictionary in list:
-				if is_instance_valid(entry["node"]):
-					_dispose(entry["node"])
-			list.clear()
+		for entry: Dictionary in _shells:
+			if is_instance_valid(entry["node"]):
+				_dispose(entry["node"])
+		_shells.clear()
 		_clear_native_shells()
-		_tell_native_fx(&"clear")
-		if is_instance_valid(_shot_crowd):
-			_shot_crowd.call(&"forget", get_instance_id())  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name
 
 
 func _exit_tree() -> void:
-	_leave_marks()
 	stop_flashes()
 	stop_spin()
 	for voice in _voices:
@@ -182,38 +178,35 @@ func play_use(outcome: GSWeaponOutcome, muzzle: Transform3D, id: StringName, fol
 
 	var kind := outcome.kind
 	_report(id, kind, muzzle.origin)
-
+	if kind == GSWeaponOutcome.KIND_SWING or kind == GSWeaponOutcome.KIND_THROW:
+		return
 	if not visuals or _too_far(muzzle.origin, rules.fx_distance) or _crowd_full():
 		return
+	var crowd := _make_shot_crowd()
+	if crowd == null:
+		return
 
-	match kind:
-		GSWeaponOutcome.KIND_SWING, GSWeaponOutcome.KIND_THROW:
-			return
-		GSWeaponOutcome.KIND_SPAWN:
-			# By the launcher's own class: a grenade's low-pressure thump must not draw a rocket's 1.4x launcher flash (600 px across).
-			var spawn_class := AwWeaponSound.class_for(id, kind)
-			_flash(muzzle, 1.4 if fires_rocket(id) else 1.0, spawn_class, id, true, follow)
-			if fires_rocket(id): _backblast(muzzle)
-			return
-
+	# By the weapon's own class: a grenade's low-pressure thump must not draw a rocket's 1.4x launcher flash (600 px across).
+	var weapon_class := AwWeaponSound.class_for(id, kind)
 	var beam := kind == GSWeaponOutcome.KIND_BEAM
 	if not beam:
-		_flash(muzzle, 1.0, AwWeaponSound.class_for(id, kind), id, true, follow)
-
-	var weapon_class := AwWeaponSound.class_for(id, kind)
-	var rail := weapon_class == AwWeaponSound.CHARGE or weapon_class == RAIL
-	_rail_draw = rail_charge
-	var drawn := 0
-	for shot: GSShot in outcome.shots:
-		var directions: Array[Vector3] = shot.pellets
-		if directions.is_empty():
-			directions = [shot.direction]
-
-		for direction in directions:
-			if drawn >= MAX_TRACERS_PER_USE:
-				break
-			drawn += 1
-			_trace(muzzle.origin, shot.origin, direction, shot.max_range, beam, rail, weapon_class, follow)
+		_barrel_smoke(muzzle, id, true, follow)
+	var rays := PackedVector3Array()
+	var reach := 0.0
+	var drawn := ShotKind.LAUNCH
+	var flash := 1.0
+	if kind == GSWeaponOutcome.KIND_SPAWN:
+		flash = 1.4 if fires_rocket(id) else 1.0
+	else:
+		drawn = ShotKind.RAIL if RAILS.has(weapon_class) else ShotKind.BEAM if beam else ShotKind.ROUNDS
+		flash = 0.0 if beam else 1.0
+		for shot: GSShot in outcome.shots:
+			var ways := PackedVector3Array(shot.pellets) if not shot.pellets.is_empty() else PackedVector3Array([shot.direction])
+			for way in ways.slice(0, MAX_TRACERS_PER_USE - rays.size() / 2):
+				rays.append(shot.origin)
+				rays.append(way)
+			reach = maxf(reach, shot.max_range)
+	crowd.call(&"fire", self, muzzle, rays, drawn, reach, rail_charge, flash, weapon_class, id, true, follow)  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name
 
 
 ## A use somebody else made, known only by its kind: a watcher's view, from the world
@@ -225,35 +218,56 @@ func play_remote(
 		return
 
 	_report(id, AwWeaponNet.kind_name(kind), muzzle.origin)
-
+	if kind in [AwWeaponNet.KIND_SWING, AwWeaponNet.KIND_THROW, AwWeaponNet.KIND_NONE]:
+		return
 	if not visuals or _too_far(muzzle.origin, rules.fx_distance) or _crowd_full():
 		return
+	var crowd := _make_shot_crowd()
+	if crowd == null:
+		return
 
-	match kind:
-		AwWeaponNet.KIND_SWING, AwWeaponNet.KIND_THROW, AwWeaponNet.KIND_NONE:
-			return
-		AwWeaponNet.KIND_SPAWN:
-			var spawn_class := AwWeaponSound.class_for(id, GSWeaponOutcome.KIND_SPAWN)
-			_flash(muzzle, 1.4 if fires_rocket(id) else 1.0, spawn_class, id, false, follow)
-			if fires_rocket(id): _backblast(muzzle)
-			return
-
-	var beam := kind == AwWeaponNet.KIND_BEAM
 	var weapon_class := AwWeaponSound.class_for(id, AwWeaponNet.kind_name(kind))
-	var rail := weapon_class == AwWeaponSound.CHARGE or weapon_class == RAIL
-	if not beam:
-		if not rail and _fx_pool().crowd_shot(self, muzzle, direction, weapon_class, id, follow):
-			return
-		_flash(muzzle, 1.0, weapon_class, id, false, follow)
-	_rail_draw = charge
-	var camera := get_viewport().get_camera_3d()
-	var incoming := camera != null and AwShotTrace.toward_viewer(muzzle.origin, direction, camera.global_position, incoming_clear)
-	_trace(muzzle.origin, muzzle.origin, direction, miss_distance, beam, rail, weapon_class, Callable(), not incoming)
+	var drawn := ShotKind.RAIL if RAILS.has(weapon_class) else ShotKind.BEAM if kind == AwWeaponNet.KIND_BEAM else ShotKind.ROUNDS
+	var launch := kind == AwWeaponNet.KIND_SPAWN
+	if launch or drawn != ShotKind.BEAM:
+		_barrel_smoke(muzzle, id, false, follow)
+	var rides := follow.is_valid()
+	if not launch and drawn == ShotKind.ROUNDS and shot_hooks == 0 and (not rides or is_instance_valid(carrier)):
+		crowd.call(&"round_of", self, muzzle, direction, weapon_class, id, carrier if rides else null, follow.call() if rides else muzzle)  # perf-lint: allow dynamic_call the gun's muzzle, once per shot
+		return
+	if launch or drawn != ShotKind.BEAM:
+		crowd.call(&"fire", self, muzzle, PackedVector3Array(), ShotKind.LAUNCH, 0.0, 0.0, 1.4 if launch and fires_rocket(id) else 1.0, weapon_class, id, false, follow)  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name
+	if not launch:
+		# A watcher's streak stays where the shot left; only the flash rides the gun.
+		crowd.call(&"fire", self, muzzle, PackedVector3Array([muzzle.origin, direction]), drawn, miss_distance, charge, 0.0, weapon_class, id, false, Callable())  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name
+
+
+## What a use sends out, as aw_shot_crowd.gd's kinds.
+enum ShotKind { LAUNCH, ROUNDS, BEAM, RAIL }
+## The classes drawn as a rail.
+const RAILS: Array[StringName] = [AwWeaponSound.CHARGE, RAIL]
+
+
+## Which of [method trace_ray] ([constant HOOK_TRACE]) and [method play_impact] ([constant HOOK_IMPACT]) a script extending
+## this one overrides, read once when it is made: gs-sim then asks it once a ray or a landed shot, and does the rest itself.
+var shot_hooks: int = _build_hooks()
+
+
+func _build_hooks() -> int:
+	return (HOOK_TRACE if GSNativeHooks.overridden(self, AwShotFx, ["trace_ray"], "the shot ray") else 0) \
+			| (HOOK_IMPACT if GSNativeHooks.overridden(self, AwShotFx, ["play_impact"], "the shot impact") else 0)
+
+
+## The node drawing this shooter's shots ([method AwFxPool.make_shot_crowd]), or null without the library.
+func _make_shot_crowd() -> Node:
+	if not is_instance_valid(_shot_crowd):
+		_shot_crowd = _fx_pool().make_shot_crowd(self)
+	return _shot_crowd
 
 
 ## How many effects are alive. For a suite, and for [method describe].
 func live_count() -> int:
-	return _live.size() + _in_crowd()
+	return _in_crowd()
 
 
 ## How many tracers are alive.
@@ -263,24 +277,15 @@ func tracer_count() -> int:
 
 ## How many marks are on the world.
 func mark_count() -> int:
-	return _marks.size() + _crowd_marks()
+	return _shot_crowd.call(&"mark_count", self) if is_instance_valid(_shot_crowd) else 0  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name
 
 
 ## How many live effects are of [param kind] (`&"spark"`, `&"puff"`, `&"hit"`, `&"mist"`, ...).
 func count_of(kind: StringName) -> int:
-	var count := _in_crowd(NATIVE_KINDS[kind]) if NATIVE_KINDS.has(kind) else 0
-	for fx in _live:
-		if fx["kind"] == kind:
-			count += 1
-	return count
+	return _in_crowd(NATIVE_KINDS[kind]) if NATIVE_KINDS.has(kind) else 0
 
 
 ## Spent cases in the air, for a suite and [method describe].
-## Light nodes this shooter has ever built (its pool's size).
-func lights_built() -> int:
-	return _lights.built() if _lights != null else 0
-
-
 func shell_count() -> int:
 	return _shells.size() + _waiting.size()
 
@@ -370,13 +375,13 @@ func play_body_hit(at: Vector3, direction: Vector3 = Vector3.ZERO) -> void:
 		return
 	if Time.get_ticks_msec() - _last_body_msec < 200 and _last_body_at.distance_to(at) < 0.5:
 		return
+	var crowd := _make_shot_crowd()
+	if crowd == null:
+		return
 	var hit := AwWeaponSound.override_for(_swing_id, &"hit")
-	var back := -direction.normalized() if direction.is_finite() and not direction.is_zero_approx() else Vector3.UP
-	_impact(at, back, IMPACT_BODY, false)
+	crowd.call(&"impact", self, at, -direction, null, -1, 1, &"", hit == null)  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name
 	if hit != null:
 		_play(hit, at, -6.0, &"impact")
-	else:
-		_play_impact_sound(at, IMPACT_BODY, null, -1)
 
 
 ## The effects of a shot landing at [param at] on [param collider], facing [param normal]: what a
@@ -385,140 +390,51 @@ func play_body_hit(at: Vector3, direction: Vector3 = Vector3.ZERO) -> void:
 func play_impact(
 	at: Vector3, normal: Vector3, collider: Object, weapon_class: StringName = &"", shape: int = -1
 ) -> void:
-	if not visuals or not is_inside_tree() or not at.is_finite() or not draws_impact(collider):
+	if not visuals or not is_inside_tree() or not at.is_finite():
 		return
-	var kind := impact_kind(collider)
-	_impact(at, normal, kind, takes_marks(collider), round_profile(weapon_class))
-	_play_impact_sound(at, kind, collider, shape)
-
-
-func _play_impact_sound(at: Vector3, kind: StringName, collider: Object, shape: int) -> void:
-	if _skip_slow_impact(at):
-		return
-	if kind != IMPACT_BODY:
-		var now := Time.get_ticks_msec()
-		if now - _last_impact_msec < IMPACT_GAP_MSEC:
-			return
-		_last_impact_msec = now
-	var stream := impact_stream(kind, collider, shape)
-	if stream == null:
-		stream = AwWeaponSound.stream(AwWeaponSound.IMPACT)
-	_play(stream, at, -10.0 if kind == IMPACT_BODY else -8.0, &"impact")
+	var crowd := _make_shot_crowd()
+	if crowd != null:
+		crowd.call(&"impact", self, at, normal, collider, shape, -1, weapon_class, true)  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name
 
 
 # --- The frame --------------------------------------------------------------
 
-# native-twin: GSSimShotEffects.advance
+# native-twin: GSSimShotCasings.advance
 func _process(delta: float) -> void:
 	_in_process = true
 	advance(delta)
 	_in_process = false
-	if _crowd == null and not _marks.is_empty():
-		_join_marks()
-	# A shooter with nothing showing sleeps until its next effect: 31 idle bots each ran this every
-	# frame. Its own layered player keeps it awake, since that probe follows the camera; marks the crowd steps do not.
-	if (_layers == null or _layers_shared) and (_marks.is_empty() or _crowd != null) \
-			and _live.is_empty() and _shells.is_empty() and _waiting.is_empty():
+	# A shooter with no case in the air sleeps: the shot crowd steps its shots. Its own layered player keeps it awake, since
+	# that probe follows the camera.
+	if (_layers == null or _layers_shared) and _shells.is_empty() and _waiting.is_empty():
 		set_process(false)
-
-
-## True when no effect, mark or shell is left to move on.
-# hot-script: emptiness tests, asked by a suite and when a shooter may sleep
-func is_idle() -> bool:
-	return _live.is_empty() and _marks.is_empty() and _shells.is_empty() and _waiting.is_empty() \
-			and _in_crowd() + _crowd_marks() == 0
 
 
 ## Moves every effect on by [param delta] seconds. [method _process] calls it; a capture that
 ## steps time by hand (the range's contact sheet) calls it instead.
-# native-twin: GSSimShotEffects.advance
+# native-twin: GSSimShotCasings.advance
 func advance(delta: float) -> void:
 	if _layers != null and not _layers_shared and is_instance_valid(_layers):
 		var camera := get_viewport().get_camera_3d() if get_viewport() != null else null
 		if camera != null:
 			_layers.probe(delta, camera.global_position, get_world_3d().direct_space_state)
-	if not _in_process:
-		_leave_marks()
-		if is_instance_valid(_shot_crowd):
-			_shot_crowd.call(&"step", self, delta)  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name
-	if _crowd == null and not _marks.is_empty():
-		_advance_marks(delta)
-
+	if not _in_process and is_instance_valid(_shot_crowd):
+		_shot_crowd.call(&"step", self, delta)  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name
 	if not _shells.is_empty():
 		_advance_shells(delta)
 	if not _waiting.is_empty():
 		_tick_waiting(delta)
 
-	if not _live.is_empty():
-		_advance_native(delta)
 
-
-## [method advance]'s effects, aged and drawn in GSSimShotEffects: the nodes of the rows that ended go back to their pools.
-func _advance_native(delta: float) -> void:
-	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
-	var ended: PackedInt32Array = _native_fx.call(&"advance", delta, camera != null, camera.global_position if camera != null else Vector3.ZERO)  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
-	for i in ended.size():
-		var at := ended[i] - i
-		_dispose(_node_of(_live[at]))
-		_live.remove_at(at)
-	if _native_fx.call(&"rides"):  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
-		_queue_reseat()
-
-
-## [method _queue_reseat]'s placing: every live piece on a moving muzzle, again.
-# native-twin: GSSimShotEffects.reseat
+## [method _queue_reseat]'s placing: a case about to leave a moving port, again.
+## Every due case leaves the port where the gun is now: a shot-time port left a bolt or pump action's case in empty air half
+## a second later, and a carried gun's under the barrel the carry then raised. A gun no longer held drops none.
+# native-twin: GSSimWeaponViewHooks.launch_waiting
 func _reseat() -> void:
-	if _native_fx != null:
-		var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
-		_native_fx.call(&"reseat", camera != null, camera.global_position if camera != null else Vector3.ZERO)  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
-	if _launch_waiting():
+	if ClassDB.class_call_static(&"GSSimWeaponViewHooks", &"launch_waiting", self):
 		_advance_shells(0.0)
 	# Cleared last, so the placing above does not queue another.
 	_reseat_queued = false
-
-
-# native-twin: GSSimShotEffects.advance_marks
-func _advance_marks(delta: float) -> void:
-	var over: int = _native_fx.call(&"advance_marks", delta, MARK_LIFE)  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
-	if over > 0:
-		_marks_over(over)
-
-
-# --- Building effects -------------------------------------------------------
-
-func _trace(
-	muzzle: Vector3, eye: Vector3, direction: Vector3, reach: float, beam: bool,
-	rail: bool = false, weapon_class: StringName = &"", follow: Callable = Callable(), streak: bool = true
-) -> void:
-	var dir := direction.normalized()
-	if not dir.is_finite() or dir.is_zero_approx():
-		return
-
-	# Traced from the eye, where the shot really started, and drawn from the muzzle. The
-	# eye is what decides where it lands; the muzzle is only where the picture leaves.
-	var end := eye + dir * minf(reach, miss_distance)
-	var hit := false
-	var normal := Vector3.UP
-	var collider: Object = null
-	var shape := -1
-
-	var found := trace_ray(eye, dir, reach)
-	if not found.is_empty():
-		end = found["position"]
-		normal = found["normal"]
-		hit = true
-		collider = found.get("collider")
-		shape = int(found.get("shape", -1))
-
-	if rail:
-		_rail_beam(muzzle, end, follow)
-	elif beam:
-		_beam(muzzle, end, follow, hit)
-	elif streak:
-		_tracer(muzzle, end, weapon_class, follow)
-
-	if hit:
-		play_impact(end, normal, collider, weapon_class, shape)
 
 
 ## Where the game says a shot meets its characters, or unset: [code]func(eye, dir, reach) -> Dictionary[/code] (position,
@@ -532,113 +448,6 @@ func trace_ray(eye: Vector3, dir: Vector3, reach: float) -> Dictionary:  # perf-
 	var world := get_world_3d()  # perf-lint: allow singleton_lookup once per shot
 	var space: PhysicsDirectSpaceState3D = world.direct_space_state if world != null else null  # perf-lint: allow singleton_lookup once per shot
 	return AwShotTrace.ray(space, eye, dir, reach, collision_mask, exclude, body_trace)
-
-
-## [param follow] (first person): the muzzle's current transform; the tracer's tail stays on the barrel while the shot's kick moves it, instead of
-## starting where the muzzle was before the kick (a streak below and left of the bore).
-func _tracer(from: Vector3, to: Vector3, weapon_class: StringName = &"", follow: Callable = Callable()) -> void:
-	var total := from.distance_to(to)
-	if total < 0.05:
-		return
-
-	var node := _mesh(_streak_mesh(), _tracer_mat())
-	# The time it takes to cross is fixed rather than physical: a real round crosses a room
-	# in a few milliseconds, which is no frames at all. A fifteenth of a second is two to
-	# eight frames, which is enough to be seen and short enough to read as fast.
-	var life := clampf(total / 420.0, 0.045, 0.11)
-	var look := round_profile(weapon_class)
-	var length := minf(clampf(total * 0.3, 0.6, 5.0) * float(look["length"]), total)
-	var fx := {"kind": &"tracer", "life": life, "from": from, "to": to,
-		"length": length, "width": float(look["width"])}
-	if follow.is_valid():
-		fx["follow"] = follow
-	_add(node, fx)
-	_place_along(node, from, to - from, 0.001, 0.001)
-
-
-func _impact(
-	at: Vector3, normal: Vector3, kind: StringName, mark: bool, look: Dictionary = ROUND_DEFAULT
-) -> void:
-	if _live.size() > _live_cap() - 2 or _too_far(at, rules.fx_distance):
-		return
-
-	var facing := normal.normalized() if normal.is_finite() and not normal.is_zero_approx() else Vector3.UP
-	var lifted := at + facing * 0.02
-	var hit_scale := float(look["hit"])
-
-	if kind == IMPACT_BODY:
-		_last_body_at = at
-		_last_body_msec = Time.get_ticks_msec()
-		# A red burst and a darker mist drifting back toward the shooter: "that was somebody",
-		# told apart from a wall's grey dust at a glance. No spark: a body does not strike one.
-		var burst := _mesh(_quad_mesh(), _hit_mat())
-		burst.global_position = lifted + facing * 0.04
-		var burst_size := randf_range(0.30, 0.40) * hit_scale
-		burst.scale = Vector3.ONE * burst_size
-		_add(burst, {"kind": &"hit", "life": 0.16, "size": burst_size})
-
-		var mist := _mesh(_quad_mesh(), _mist_mat())
-		mist.global_position = lifted + facing * 0.08
-		var mist_size := randf_range(0.32, 0.42) * hit_scale
-		mist.scale = Vector3.ONE * mist_size
-		_add(mist, {"kind": &"mist", "life": 0.45, "size": mist_size, "drift": facing * 0.4,
-			"origin": mist.global_position})
-		return
-
-	var spark := _mesh(_quad_mesh(), _spark_mat())
-	spark.global_position = lifted
-	# A strike's flash is a point, not a plate: at 0.24-0.32 m a wall two metres off shows a 170 px yellow disc round the
-	# crosshair. Far hits still grow with _distance_scale. Hence 0.08-0.11 with a falling halo.
-	var spark_size := randf_range(0.08, 0.11) * hit_scale
-	spark.scale = Vector3.ONE * spark_size
-	_add(spark, {"kind": &"spark", "life": 0.09, "size": spark_size})
-
-	var puff := _mesh(_quad_mesh(), _puff_mat())
-	puff.global_position = lifted + facing * 0.05
-	var puff_size := randf_range(0.22, 0.3) * hit_scale
-	puff.scale = Vector3.ONE * puff_size
-	_add(puff, {"kind": &"puff", "life": 0.45, "size": puff_size})
-
-	if mark:
-		_mark(at, facing, hit_scale)
-
-
-## Hands the marks to the pool's crowd, which steps every shooter's in one call. Without a pool, or for a
-## script extending this one (it may step marks its own way), they stay here.
-func _join_marks() -> void:  # native-twin: GSSimMarkCrowd.advance
-	if get_script() != AwShotFx:
-		return
-	_crowd = _fx_pool().mark_crowd(self)
-	if _crowd != null:
-		_crowd.call(&"join", self, _native_fx)  # perf-lint: allow dynamic_call aw_mark_crowd.gd has no class_name
-
-
-## A dark scorch flat on the wall where a shot landed, held for [constant MARK_LIFE]: the one effect that lasts long enough
-## for a player correcting their aim to read the group.
-func _mark(at: Vector3, facing: Vector3, hit_scale: float = 1.0) -> void:
-	if not _pick_native_fx():
-		return
-	while _marks.size() >= rules.mark_cap(first_person, MAX_MARKS):
-		_tell_native_fx(&"pop_mark")
-		var oldest: Dictionary = _marks.pop_front()
-		var old := _node_of(oldest)
-		if is_instance_valid(old):
-			_dispose(old)
-
-	var node := _mesh(_quad_mesh(), _mark_mat())
-	# A quad faces +Z: turn +Z onto the surface's normal, any roll.
-	var up := Vector3.UP if absf(facing.dot(Vector3.UP)) < 0.98 else Vector3.RIGHT
-	var x := up.cross(facing).normalized()
-	var y := facing.cross(x).normalized()
-	# Grown with distance like an impact (capped at four times, at twenty-four metres): left at
-	# its real size a mark at range was three pixels, which is no mark at all.
-	var size := randf_range(0.09, 0.11) * sqrt(hit_scale) * _distance_scale(at)
-	var spin := Basis(facing, randf() * TAU)
-	node.global_transform = Transform3D(spin * Basis(x * size, y * size, facing),
-		at + facing * 0.004)
-	_marks.append({"node": node})
-	_native_fx.call(&"push_mark", node)  # perf-lint: allow dynamic_call GSSimShotEffects is made through ClassDB (optional library)
-	set_process(true)
 
 
 func _collect_bodies(node: Node, depth: int) -> void:

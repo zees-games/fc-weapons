@@ -137,6 +137,9 @@ func _gun_check(id: StringName) -> void:
 		_failed = 1
 
 
+const FlashProbe := preload("res://examples/aw_flash_probe.gd")
+
+
 ## The eyepiece ring faces the eye and the flash is in front of the muzzle, so the shot's light must not brighten it:
 ## a ring that turns orange on every shot has its faces lit from behind.
 func _flash_check(out: String, id: StringName) -> void:
@@ -151,14 +154,11 @@ func _flash_check(out: String, id: StringName) -> void:
 	fx.first_person = true
 	fx.first_person_layer = _view.view_layer
 	root.add_child(fx)
-	fx.set_process(false)  # the light stays at its peak
 	GSFxLightBudget.reset()
-	var drawn := Node3D.new()
-	fx._pack_flash_light(_view.muzzle_transform(), 1.0, AwWeaponSound.class_for(id, GSWeaponOutcome.KIND_SHOT), drawn)
-	drawn.free()
-	var lights := 0
-	for live: Dictionary in fx._live:
-		lights += 1 if live.get("light") is OmniLight3D else 0
+	FlashProbe.fire(fx, _view.muzzle_transform(), 1.0, AwWeaponSound.class_for(id, GSWeaponOutcome.KIND_SHOT), id)
+	if fx._shot_crowd != null:
+		fx._shot_crowd.set_process(false)  # the light stays at its peak
+	var lights := fx.count_of(&"flashlight")
 	var lit := await _ring_colour("lit")
 	var rise := maxf(lit.r - before.r, maxf(lit.g - before.g, lit.b - before.b))
 	var ok := lights > 0 and rise <= FLASH_RISE_MAX

@@ -36,19 +36,11 @@ func _wait_shell(shell: Dictionary, follow: Callable, port: Basis) -> void:
 	_waiting.append({"shell": shell, "follow": follow, "vel": port.inverse() * (shell["vel"] as Vector3), "due": due})
 
 
-## Moves the clock of the held cases on and, when a case is due, asks for [method _launch_waiting] behind the skeleton's update.
+## Moves the clock of the held cases on and, when a case is due, asks for [method _reseat] behind the skeleton's update.
 func _tick_waiting(delta: float) -> void:
 	_waited += delta
 	if _waited >= _next_due:
 		_queue_reseat()
-
-
-## Lets every due case out of the port where the gun is now: a shot-time port left a bolt or pump action's case in empty
-## air half a second later, and a carried gun's under the barrel the carry then raised. A gun no longer held drops none.
-## True when one left.
-# native-twin: GSSimWeaponViewHooks.launch_waiting
-func _launch_waiting() -> bool:
-	return ClassDB.class_call_static(&"GSSimWeaponViewHooks", &"launch_waiting", self)
 
 
 ## Adds a thrown case, newest last: the dictionary [member _shells] describes.

@@ -159,6 +159,9 @@ func _window(view: AwViewModel) -> float:
 	return open
 
 
+const FlashProbe := preload("aw_flash_probe.gd")
+
+
 ## Fires at full aim and measures the flash core and petals from the eye; the pack flash is drawn at the same scale.
 func _check_flash(id: StringName, view: AwViewModel) -> void:
 	var fx := AwShotFx.new()
@@ -174,11 +177,8 @@ func _check_flash(id: StringName, view: AwViewModel) -> void:
 	var parts := 0
 	for _shot in SHOTS:
 		fx.stop_flashes()
-		fx._flash(muzzle, 1.0, kind, id, true)
-		for entry: Dictionary in fx._live:
-			var node := AwShotFx._node_of(entry) as MeshInstance3D
-			if node == null or not (entry["kind"] in [&"flash", &"petal"]):
-				continue
+		FlashProbe.fire(fx, muzzle, 1.0, kind, id)
+		for node: MeshInstance3D in FlashProbe.fires_of(fx):
 			parts += 1
 			var box := node.get_aabb()
 			for c in 8:

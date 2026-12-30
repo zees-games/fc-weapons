@@ -262,20 +262,6 @@ static func _rail_mat() -> ShaderMaterial:
 	return _rail_material
 
 
-## Lays the unit quad from [param from] to [param to] for [constant RAIL_SHADER]: local +y points at [param from] (y +0.5, UV.y 0, the
-## muzzle) and [param to] is y -0.5 (UV.y 1); x carries [param width] in metres, which the shader turns into pixels and keeps facing the camera.
-static func _place_ribbon(node: Node3D, from: Vector3, to: Vector3, width: float) -> void:
-	var along := from - to
-	var span := along.length()
-	if span < 0.001 or not along.is_finite():
-		return
-	var y := along / span
-	var up := Vector3.UP if absf(y.dot(Vector3.UP)) < 0.98 else Vector3.RIGHT
-	var x := up.cross(y).normalized()
-	var z := x.cross(y).normalized()
-	node.global_transform = Transform3D(Basis(x * width, y * span, z * width), (from + to) * 0.5)
-
-
 ## [param through] (first person) draws over the gun; false (another player's gun) is depth-tested, so a wall hides it.
 static func _flash_mat(through: bool = true) -> StandardMaterial3D:
 	if not through:
@@ -447,32 +433,6 @@ static func _mark_mat() -> StandardMaterial3D:
 		# whatever stands in front of the wall.
 		_mark_material.render_priority = -1
 	return _mark_material
-
-
-## How much larger an impact is drawn for being far away: 1 within six metres, rising to
-## 4 at twenty-four. A fixed size vanishes at range; held to a gentle curve,
-## because a spark the size of a door at range reads as an explosion.
-func _distance_scale(at: Vector3) -> float:
-	var camera := get_viewport().get_camera_3d() if get_viewport() != null else null
-	if camera == null:
-		return 1.0
-	return clampf(camera.global_position.distance_to(at) / 6.0, 1.0, 4.0)
-
-
-## Lays a unit box along [param along], centred on [param centre], [param span] long.
-static func _place_along(
-	node: Node3D, centre: Vector3, along: Vector3, span: float, width: float
-) -> void:
-	var z := along.normalized()
-	if not z.is_finite() or z.is_zero_approx():
-		return
-
-	var up := Vector3.UP if absf(z.dot(Vector3.UP)) < 0.98 else Vector3.RIGHT
-	var x := up.cross(z).normalized()
-	var y := z.cross(x).normalized()
-	node.global_transform = Transform3D(
-		Basis(x * width, y * width, z * maxf(0.001, span)), centre
-	)
 
 
 ## Builds every shared mesh, texture and material now and returns them for a draw under the load

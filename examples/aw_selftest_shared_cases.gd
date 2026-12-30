@@ -37,4 +37,4 @@ func run(pool: AwFxPool, hand: Node3D) -> void:
 	cases_a.free()
 	suite._check("a freed shooter gives its case in flight back", meshes.idle() == idle_before and cases_b.shell_count() == 0)
 	suite._check("the prewarm built the shells ahead (%d quads)" % pool.shared_mesh_count(),
-		pool.shared_mesh_count() >= pool.shared_meshes + pool.shared_shells)
+		pool.shared_mesh_count() >= pool.shared_shells)

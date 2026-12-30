@@ -2,6 +2,10 @@ extends "aw_selftest_idle.gd"
 
 ## Shot effect, pooling, idle-sleep and asset-pack sections of the self-test; split out of aw_selftest.gd for file size.
 
+const FlashProbe := preload("aw_flash_probe.gd")
+## Puffs one rocket launch blows out of its tube.
+const BACKBLAST_PUFFS := 6
+
 
 ## Every class but the beam (a flashless stream) has a flash, dressed guns throw cases (a held one too), and each gun but the launchers and energy guns has its own report.
 func _fire_fx() -> void:
@@ -108,12 +112,12 @@ func _shot_fx_pool() -> void:
 	var in_flight := 0
 	for fx in fxs:
 		voices_max = maxi(voices_max, int(fx.describe()["voices"]))
-		lights_max = maxi(lights_max, fx.lights_built())
+		lights_max = maxi(lights_max, fx.count_of(&"flashlight"))
 		in_flight += fx.live_count()
 	for _i in 90:
 		await get_tree().process_frame
 	var after := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)) - base
-	print("BENCH shotfx: 32 shooters build %d nodes; 100 shots peak %d, settled %d; %.4f ms/shot; max voices/shooter %d, max lights/shooter %d; effects alive after the burst %d" % [
+	print("BENCH shotfx: 32 shooters build %d nodes; 100 shots peak %d, settled %d; %.4f ms/shot; max voices/shooter %d, lights in the air/shooter %d; effects alive after the burst %d" % [
 		built, peak, after, float(spent) / 100.0 / 1000.0, voices_max, lights_max, in_flight])
 	_check("a burst of 100 shots from 32 shooters leaves the effects settling back", after <= peak)
 	_check("every shooter keeps its effects bounded", in_flight <= 32 * AwShotFx.MAX_LIVE)
@@ -152,11 +156,11 @@ func _shot_fx_limits(holder: Node3D) -> void:
 	lone.play_remote(AwWeaponNet.KIND_SHOT, far_at, aim, &"rifle")
 	_check("a shot farther than cl_shotfx_fx_distance draws nothing", lone.live_count() == 0 and rules.fx_distance < 300.0)
 	lone.play_remote(AwWeaponNet.KIND_SHOT, mid_at, aim, &"rifle")
-	_check("a shot beyond cl_shotfx_light_distance still draws but carries no light", lone.live_count() > 0 and lone._lights_live() == 0)
+	_check("a shot beyond cl_shotfx_light_distance still draws but carries no light", lone.live_count() > 0 and lone.count_of(&"flashlight") == 0)
 	lone.advance(5.0)
 	GSFxLightBudget.reset()
 	lone.play_remote(AwWeaponNet.KIND_SHOT, near_at, aim, &"rifle")
-	_check("a near shot carries one light, and never more than cl_shotfx_remote_lights", lone._lights_live() == 1)
+	_check("a near shot carries one light, and never more than cl_shotfx_remote_lights", lone.count_of(&"flashlight") == 1)
 	lone.advance(5.0)
 	var mine := AwShotFx.new()
 	mine.first_person = true
@@ -164,7 +168,7 @@ func _shot_fx_limits(holder: Node3D) -> void:
 	holder.add_child(mine)
 	GSFxLightBudget.reset()
 	mine.play_remote(AwWeaponNet.KIND_SHOT, mid_at, aim, &"rifle")
-	_check("the local gun keeps its light at the same distance", mine.live_count() > 0 and mine._lights_live() == 1)
+	_check("the local gun keeps its light at the same distance", mine.live_count() > 0 and mine.count_of(&"flashlight") == 1)
 	for _i in 12:
 		lone.play_remote(AwWeaponNet.KIND_SHOT, near_at, aim, &"rifle")
 		mine.play_remote(AwWeaponNet.KIND_SHOT, near_at, aim, &"rifle")
@@ -197,26 +201,34 @@ func _shot_fx_walls(holder: Node3D) -> void:
 	fx.sounds = false
 	holder.add_child(fx)
 	var muzzle := Transform3D(Basis.looking_at(Vector3(0.0, -0.5, -1.0)), Vector3(0.0, 0.0, -10.0))
-	var at := muzzle.origin + muzzle.basis.z.normalized() * 0.05
 	var between := _wall_at(holder, -5.0)
 	for _i in 2:
 		await get_tree().physics_frame
 	GSFxLightBudget.reset()
 	fx.play_remote(AwWeaponNet.KIND_SHOT, muzzle, Vector3(0.0, -0.5, -1.0), &"rifle")
-	_check("a shot behind a wall from the camera draws its flash but no light", fx.live_count() > 0 and fx._lights_live() == 0)
+	_check("a shot behind a wall from the camera draws its flash but no light", fx.live_count() > 0 and fx.count_of(&"flashlight") == 0)
 	fx.advance(5.0)
 	between.free()
 	var poked := _wall_at(holder, -9.6)
 	for _i in 2:
 		await get_tree().physics_frame
-	var seen: Variant = fx._light_seen(muzzle, at)
-	_check("a muzzle poked past a wall lights the shooter's side of it (%s)" % str(seen), seen is Vector3 and (seen as Vector3).z > -9.55)
+	var seen := _shot_light(fx, muzzle)
+	_check("a muzzle poked past a wall lights the shooter's side of it (%s)" % seen, seen.is_finite() and seen.z > -9.55)
 	poked.free()
 	for _i in 2:
 		await get_tree().physics_frame
-	seen = fx._light_seen(muzzle, at)
-	_check("with no wall the light stays at the muzzle", seen is Vector3 and (seen as Vector3).is_equal_approx(at))
+	seen = _shot_light(fx, muzzle)
+	_check("with no wall the light stays at the muzzle (%s)" % seen, seen.is_finite() and seen.distance_to(muzzle.origin) < 0.2)
 	fx.queue_free()
+
+
+## Where the light of one watched shot from [param muzzle] is, infinite with none.
+func _shot_light(fx: AwShotFx, muzzle: Transform3D) -> Vector3:
+	fx.advance(5.0)
+	GSFxLightBudget.reset()
+	fx.play_remote(AwWeaponNet.KIND_SHOT, muzzle, Vector3(0.0, -0.5, -1.0), &"rifle")
+	var light := FlashProbe.light_of(fx)
+	return light.global_position if light != null else Vector3.INF
 
 
 ## A thin wall across the view axis at [param z], 4 m square, under [param holder].
@@ -328,7 +340,7 @@ func _shot_fx_unfade(holder: Node3D) -> void:
 	var warmed := AwShotFx.warm().size()
 	var shaders := AwShotFx._over_shaders.size()
 	var muzzle := Transform3D(Basis(), Vector3(0.0, 1.0, -0.5))
-	fx._flash(muzzle, 1.0, AwWeaponSound.MAGNUM, &"revolver", true)
+	FlashProbe.fire(fx, muzzle, 1.0, AwWeaponSound.MAGNUM, &"revolver")
 	var flash: Node3D = null
 	for one: Variant in fx._pack_flashes.values():
 		flash = one
@@ -339,25 +351,25 @@ func _shot_fx_unfade(holder: Node3D) -> void:
 	var copies := fx._unfaded.size()
 	var nodes := flash.find_children("*", "", true, false).size() if flash != null else -1
 	for _i in 4:
-		fx._flash(muzzle, 1.0, AwWeaponSound.MAGNUM, &"revolver", true)
+		FlashProbe.fire(fx, muzzle, 1.0, AwWeaponSound.MAGNUM, &"revolver")
 	_check("a later first-person shot copies no material and builds no node",
 		fx._unfaded.size() == copies and flash != null and flash.find_children("*", "", true, false).size() == nodes)
 	_check("the load gate's warm list builds the over-the-gun flash shaders, so no shot compiles one (%d shaders, %d warmed)" % [shaders, warmed],
 		shaders >= 4 and AwShotFx._over_shaders.size() == shaders)
 	_check("a revolver's first-person pack flash is drawn larger than its category's (%.2f)" % (flash.scale.x if flash != null else 0.0),
 		flash != null and flash.scale.x > 1.2)
-	fx._backblast(muzzle)
-	var blast := fx._live.filter(func(one: Dictionary) -> bool: return bool(one.get("backblast", false)))
-	var behind := blast.all(func(one: Dictionary) -> bool: return (one["origin"] as Vector3).z > muzzle.origin.z + AwShotFx.BACKBLAST_BACK * 0.9 \
-			and (one["drift"] as Vector3).z > 0.0)
-	_check("a rocket launch blows a backblast out of the tube's rear, drifting back from the shot (%d puffs)" % blast.size(),
-		blast.size() == AwShotFx.BACKBLAST_PUFFS and behind)
 	fx.play_remote(AwWeaponNet.KIND_SPAWN, muzzle, Vector3.FORWARD, &"grenade_launcher")
-	var after_shell := fx._live.filter(func(one: Dictionary) -> bool: return bool(one.get("backblast", false))).size()
+	var after_shell := FlashProbe.blast_of(fx).size()
 	fx.play_remote(AwWeaponNet.KIND_SPAWN, muzzle, Vector3.FORWARD, &"launcher")
-	var after_rocket := fx._live.filter(func(one: Dictionary) -> bool: return bool(one.get("backblast", false))).size()
-	_check("only a rocket blows a backblast, never a grenade launcher's shell (%d, %d puffs)" % [after_shell, after_rocket],
-		after_shell == blast.size() and after_rocket == blast.size() + AwShotFx.BACKBLAST_PUFFS)
+	var blast := FlashProbe.blast_of(fx)
+	_check("only a rocket blows a backblast, never a grenade launcher's shell (%d, %d puffs)" % [after_shell, blast.size()],
+		after_shell == 0 and blast.size() == BACKBLAST_PUFFS)
+	var behind := blast.all(func(puff: Node3D) -> bool: return puff.global_position.z > muzzle.origin.z + 0.9)
+	var was_at := blast.map(func(puff: Node3D) -> float: return puff.global_position.z)
+	fx.advance(0.1)
+	var drifting := range(blast.size()).all(func(i: int) -> bool: return blast[i].global_position.z > was_at[i])
+	_check("it comes out of the tube's rear and drifts back from the shot (behind %s, drifting %s)" % [behind, drifting],
+		not blast.is_empty() and behind and drifting)
 	fx.queue_free()
 	GSMuzzleFlash.force_available = was
 
@@ -394,6 +406,13 @@ func _shot_fx_sky(holder: Node3D) -> void:
 	fx.first_person_flash_scale = 1.0
 
 
+## How wide [param fx]'s one tracer in the air is drawn, metres, or 0.
+func _tracer_width(fx: AwShotFx) -> float:
+	fx.advance(0.01)
+	var streaks := fx.shown_nodes(AwShotFx._tracer_mat())
+	return streaks[0].global_basis.x.length() if streaks.size() == 1 else 0.0
+
+
 ## Each gun's round has its own tracer and impact, its impact sounds like what it hit, and handling carries less far than a report.
 func _shot_fx_rounds(holder: Node3D) -> void:
 	var pistol := float(AwShotFx.round_profile(AwWeaponSound.LIGHT)["width"])
@@ -406,11 +425,11 @@ func _shot_fx_rounds(holder: Node3D) -> void:
 	fx.first_person = true
 	holder.add_child(fx)
 	fx.play_remote(AwWeaponNet.KIND_SHOT, Transform3D(Basis(), Vector3(6.0, 0.0, 40.0)), Vector3.FORWARD, &"sniper")
-	var widths: Array[float] = []
-	for live: Dictionary in fx._live:
-		if live.get("kind", &"") == &"tracer":
-			widths.append(float(live["width"]))
-	_check("a sniper shot's tracer is drawn at the sniper's width (%s)" % [widths], widths.size() == 1 and is_equal_approx(widths[0], sniper))
+	var wide := _tracer_width(fx)
+	fx.advance(5.0)
+	fx.play_remote(AwWeaponNet.KIND_SHOT, Transform3D(Basis(), Vector3(6.0, 0.0, 40.0)), Vector3.FORWARD, &"pistol")
+	var thin := _tracer_width(fx)
+	_check("a sniper shot's tracer is drawn wider than a pistol's (%.4f and %.4f m)" % [wide, thin], thin > 0.0 and wide > thin)
 	var streak := AwShotFx._streak_mesh().surface_get_arrays(0)
 	var shades: PackedColorArray = streak[Mesh.ARRAY_COLOR]
 	var ends: PackedVector3Array = streak[Mesh.ARRAY_VERTEX]
@@ -511,9 +530,10 @@ func _mark_fade() -> void:
 			count_ok = false
 			break
 		most = maxi(most, ages.size())
+		var shown := shots.shown_nodes(AwShotFx._mark_mat())
 		for i in ages.size():
 			var want := clampf((ages[i] / AwShotFx.MARK_LIFE - 0.75) / 0.25, 0.0, 1.0)
-			var node: Node3D = shots._marks[i]["node"]
+			var node := shown[i] as GeometryInstance3D
 			worst = maxf(worst, absf(node.transparency - want))
 	_check("as many marks as aging each one (%d at most, %d left)" % [most, ages.size()],
 		count_ok and most >= 5 and ages.is_empty())
@@ -598,12 +618,12 @@ func _idle_sleep() -> void:
 	shots.sounds = false
 	holder.add_child(shots)
 	shots._process(0.1)
-	_check("a shooter with nothing showing stops processing", not shots.is_processing() and shots.is_idle())
+	_check("a shooter with nothing showing stops processing", not shots.is_processing() and shots.shown_nodes().is_empty())
 	shots.play_impact(Vector3(0.0, 0.0, -10.0), Vector3.BACK, wall)
-	_check("an impact wakes it (%d marks, %d live)" % [shots.mark_count(), shots.live_count()],
-		shots.is_processing() and not shots.is_idle())
-	shots._process(AwShotFx.MARK_LIFE + 1.0)
-	_check("once the mark has faded it sleeps again", not shots.is_processing() and shots.is_idle())
+	_check("an impact is the crowd's to step (%d marks, %d live)" % [shots.mark_count(), shots.live_count()],
+		not shots.is_processing() and not shots.shown_nodes().is_empty())
+	shots.advance(AwShotFx.MARK_LIFE + 1.0)
+	_check("once the mark has faded nothing is left", shots.shown_nodes().is_empty())
 
 	var charge := preload("res://addons/fc_weapons/view/aw_charge_fx.gd").new()
 	holder.add_child(charge)
@@ -680,26 +700,21 @@ func _fx_pool() -> void:
 	_check("taking it and firing once creates no node (%d made, %d under it)" % [made, fx.get_child_count() - kids], made == 0)
 	_check("it came with its voices, and draws on the pool's shared quads, owning none", (fx.get("_voices") as Array).size() >= 1
 		and fx.get_node_or_null("Meshes") == null and fx.get_node_or_null("Lights") == null
-		and pool.shared_mesh_count() >= pool.shared_meshes)
-	var shared_built := pool.shared_mesh_count()
+		and pool.shared_mesh_count() >= pool.shared_shells)
 	_check("a remote shooter holds only its voices: %d children" % fx.get_child_count(), fx.get_child_count() == (fx.get("_voices") as Array).size())
 	var other := AwShotFx.new()
 	other.layered_shots = false
 	hand.add_child(other)
 	other.play_remote(AwWeaponNet.KIND_SHOT, Transform3D.IDENTITY, Vector3.FORWARD, &"rifle")
-	var shared_meshes_node: GSFxMeshPool = pool.get_node("SharedMeshes")
-	var idle_after := shared_meshes_node.idle()
-	# With the library the shot is drawn on the crowd's quads, without it on the shared pool's.
 	var crowd := pool._shot_crowd
 	var drawn: Array[Node3D] = []
 	if crowd != null:
 		drawn = crowd.nodes(other)
 	var on_crowd := not drawn.is_empty() and drawn.all(func(node: Node3D) -> bool: return node.visible and node.get_parent() == crowd)
-	_check("its effects are on the shared quads", other.live_count() > 0 and (on_crowd if crowd != null else idle_after < shared_built))
+	_check("its effects are on the crowd's quads", other.live_count() > 0 and on_crowd)
 	hand.remove_child(other)
 	other.free()
-	_check("a freed shooter gives its quads back", drawn.all(func(node: Node3D) -> bool: return not node.visible) if crowd != null
-		else shared_meshes_node.idle() > idle_after)
+	_check("a freed shooter gives its quads back", not drawn.is_empty() and drawn.all(func(node: Node3D) -> bool: return not node.visible))
 	_check("it ticks again once in a hand", fx.can_process())
 	var ball := AwFxPool.take_charge_fx()
 	hand.add_child(ball)

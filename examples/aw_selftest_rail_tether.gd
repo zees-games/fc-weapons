@@ -4,6 +4,8 @@ extends RefCounted
 ## so other cameras see it leave the gun; the ribbon is never under 4 px at any screen height (thinner reads as dotted).
 ## Reports through the suite's `_check`, inside the section that calls it.
 
+const ShotCrowd := preload("res://addons/fc_weapons/view/aw_shot_crowd.gd")
+
 var suite: Node
 
 
@@ -34,10 +36,8 @@ func _tethered() -> void:
 	outcome.shots.append(shot)
 	fx.rail_charge = 1.0
 	fx.play_use(outcome, gun.global_transform, &"charge_rifle", gun.get_global_transform)
-	var ribbon: MeshInstance3D = null
-	for entry: Dictionary in fx.get("_live"):
-		if entry.get("kind") == &"beam":
-			ribbon = entry.get("node") as MeshInstance3D
+	var parts := fx.shown_nodes(AwShotFx._rail_mat())
+	var ribbon: MeshInstance3D = parts.back() if not parts.is_empty() else null
 	# The view is hidden and the camera now sees the world model's muzzle, 40 cm lower and to the right.
 	var moved := Vector3(0.3, 1.1, 0.1)
 	gun.global_position = moved
@@ -70,17 +70,19 @@ func _held_beam() -> void:
 	var fx := AwShotFx.new()
 	suite.add_child(fx)
 	var landed := Vector3(0.0, 1.5, -8.0)
-	fx._beam(gun.global_position, landed, gun.get_global_transform, true)
+	fx.body_trace = func(_eye: Vector3, _dir: Vector3, _reach: float) -> Dictionary:
+		return {"position": landed, "normal": Vector3.BACK, "collider": null, "shape": -1}
+	var crowd := fx._make_shot_crowd() as ShotCrowd
+	if crowd != null:
+		crowd.fire(fx, gun.global_transform, PackedVector3Array([gun.global_position, Vector3.FORWARD]), ShotCrowd.BEAM, 40.0, 0.0,
+				0.0, AwWeaponSound.RIFLE, &"rifle", true, gun.get_global_transform)
 	var moved := Vector3(0.3, 1.1, 0.1)
 	gun.global_position = moved
 	fx.advance(0.01)
 	var ribbons := 0
 	var at_gun := false
 	var at_hit := false
-	for entry: Dictionary in fx.get("_live"):
-		var node := entry.get("node") as MeshInstance3D
-		if node == null:
-			continue
+	for node: MeshInstance3D in _beam_parts(fx):
 		if node.material_override is ShaderMaterial:
 			var start := node.global_transform * Vector3(0.0, 0.5, 0.0)
 			ribbons += 1 if start.distance_to(moved) < 0.01 else 0
@@ -93,6 +95,14 @@ func _held_beam() -> void:
 			% [ribbons, at_gun, at_hit], ribbons == 1 and at_gun and at_hit)
 	fx.free()
 	gun.free()
+
+
+## The ribbon and glows of the held beam [param fx] shows.
+func _beam_parts(fx: AwShotFx) -> Array[Node3D]:
+	var out := fx.shown_nodes(AwShotFx._beam_mat())
+	out.append_array(fx.shown_nodes(AwShotFx._beam_glow_mat()))
+	out.append_array(fx.shown_nodes(AwShotFx._beam_hit_mat()))
+	return out
 
 
 ## A gs-weapon at the pack's floor (GS_WEAPON_MIN) has no charge clock of its own: a direct call to one passes every

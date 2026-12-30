@@ -202,7 +202,7 @@ extends RefCounted
 # 103: `assets/` textures are Medium; High is the `fc-weapon-textures-high` pack. Needs gs-fx level 26 to fetch it.
 # 105: attachment mounts canted, barrel, stock, grip and ammo (AwAttachmentSockets "bare" rows), a part for each, ammunition
 #     types as mount "ammo", AwAttachmentPack.class_tags and art_path, ROWS "zooms". Needs gs-weapon level 101.
-# 106: a watched shot is drawn whole in gs-sim (GSSimShotCrowd, through AwFxPool.crowd_shot) where it can be: such effects
+# 106: a watched shot is drawn whole in gs-sim (GSSimShotCrowd, AwFxPool.make_shot_crowd) where it can be: such effects
 #     are in AwShotFx's counts, not in its lists; AwShotFx.tracer_ends() and `carrier`. Additive.
 # 107: the modern roster, 47 guns as rows under modern/ (AwWeaponPack.Modern, AwWeaponPack.build); each borrows a model and sound.
 # 108: each modern gun has its own fire, suppressed and handling sounds (AwShotLayers.registers_late,
@@ -220,7 +220,10 @@ extends RefCounted
 #     materials, only while the built views are capped no higher than that. A game that sets its own cap keeps what it had.
 # 114: AwViewModel.register_loadout(ids) keeps those weapons built past every limit. A sight cut is also kept as arrays by file
 #     path (AwSightCut.geometry, geometry_limit 512), so a weapon whose model was trimmed is not cut again. Additive.
-const LEVEL := 114
+# 115: every shot of the player's own and of a script that extends AwShotFx is drawn by gs-sim too (GSSimShotCrowd.fire;
+#     nothing is drawn without it). AwShotFx.trace_ray and play_impact are still asked when overridden; shown_nodes() and
+#     shot_hooks are new, lights_built() (count_of(&"flashlight")) and is_idle() (shown_nodes().is_empty()) are gone.
+const LEVEL := 115
 const OLDEST := 56
 
 ## Oldest addons this pack runs on: gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (older than GS_SIM_MIN keeps the spread tick in GDScript).
