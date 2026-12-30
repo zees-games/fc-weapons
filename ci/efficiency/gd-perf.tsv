@@ -85,7 +85,6 @@ addons/fc_weapons/view/aw_scope_overlay.gd::_body_lens::untyped_array	2
 addons/fc_weapons/view/aw_scope_overlay.gd::follow::dynamic_call	2
 addons/fc_weapons/view/aw_scope_overlay.gd::follow::untyped_array	1
 addons/fc_weapons/view/aw_shot_fx.gd::_bind_pools::untyped_array	1
-addons/fc_weapons/view/aw_shot_fx.gd::advance::singleton_lookup	1
 addons/fc_weapons/view/aw_shot_fx.gd::describe::untyped_array	1
 addons/fc_weapons/view/aw_shot_fx.gd::play_eject::untyped_array	1
 addons/fc_weapons/view/aw_shot_fx_audio.gd::_play::untyped_array	1
@@ -101,7 +100,6 @@ addons/fc_weapons/view/aw_shot_fx_materials.gd::warm::untyped_array	1
 addons/fc_weapons/view/aw_shot_fx_rules.gd::fields::untyped_array	1
 addons/fc_weapons/view/aw_shot_fx_surface.gd::round_profile::untyped_array	1
 addons/fc_weapons/view/aw_shot_layers.gd::<members>::untyped_array	1
-addons/fc_weapons/view/aw_shot_layers.gd::_process::singleton_lookup	1
 addons/fc_weapons/view/aw_sight_front_job.gd::<members>::untyped_array	2
 addons/fc_weapons/view/aw_sight_front_job.gd::_init::untyped_array	1
 addons/fc_weapons/view/aw_sight_front_job.gd::_nearest_inside::string_build	1

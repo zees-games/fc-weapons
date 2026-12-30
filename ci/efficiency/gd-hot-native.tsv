@@ -156,7 +156,6 @@ addons/fc_weapons/view/aw_own_sight.gd::_profile::hot_gdscript	1
 addons/fc_weapons/view/aw_own_sight.gd::cache_key_of::hot_gdscript	1
 addons/fc_weapons/view/aw_pose_breath.gd::hip::hot_gdscript	1
 addons/fc_weapons/view/aw_pose_breath.gd::wave::hot_gdscript	3
-addons/fc_weapons/view/aw_reload_heard.gd::_process::hot_gdscript	15
 addons/fc_weapons/view/aw_reload_heard.gd::_shot_fx::hot_gdscript	1
 addons/fc_weapons/view/aw_reload_parts.gd::_box::hot_gdscript	7
 addons/fc_weapons/view/aw_reload_parts.gd::_brass::hot_gdscript	1
@@ -249,7 +248,6 @@ addons/fc_weapons/view/aw_shot_fx_audio.gd::prewarm_layers::hot_gdscript	22
 addons/fc_weapons/view/aw_shot_fx_audio.gd::prewarm_voices::hot_gdscript	3
 addons/fc_weapons/view/aw_shot_fx_audio.gd::spin_playing::hot_gdscript	1
 addons/fc_weapons/view/aw_shot_fx_audio.gd::stop_spin::hot_gdscript	2
-addons/fc_weapons/view/aw_shot_fx_cases.gd::_tick_waiting::hot_gdscript	3
 addons/fc_weapons/view/aw_shot_fx_flash.gd::_case_throw::hot_gdscript	2
 addons/fc_weapons/view/aw_shot_fx_flash.gd::_dispose::hot_gdscript	8
 addons/fc_weapons/view/aw_shot_fx_flash.gd::_mesh::hot_gdscript	13
@@ -290,7 +288,6 @@ addons/fc_weapons/view/aw_shot_fx_rules.gd::mark_cap::hot_gdscript	1
 addons/fc_weapons/view/aw_shot_fx_rules.gd::prefix::hot_gdscript	1
 addons/fc_weapons/view/aw_shot_fx_surface.gd::impact_stream::hot_gdscript	4
 addons/fc_weapons/view/aw_shot_fx_surface.gd::round_profile::hot_gdscript	1
-addons/fc_weapons/view/aw_shot_layers.gd::_process::hot_gdscript	5
 addons/fc_weapons/view/aw_shot_layers.gd::_sleep_unless_following::hot_gdscript	1
 addons/fc_weapons/view/aw_shot_layers.gd::available::hot_gdscript	4
 addons/fc_weapons/view/aw_shot_layers.gd::is_ready::hot_gdscript	1

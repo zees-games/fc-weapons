@@ -8,6 +8,7 @@ const ReloadSequence := preload("aw_reload_sequence.gd")
 
 ## Cue plans by weapon id: composing a reload's phases is not free and they do not change.
 static var _plans := {}
+static var _frame: Object = GSNativeHooks.make(&"GSSimShotFrame", "other people's reloads are silent")
 
 var _gun: Node3D = null
 var _id: StringName = &""
@@ -46,22 +47,9 @@ func begin(gun: Node3D, id: StringName, art: AwWeaponVisual) -> void:
 		_in_at = _seconds * 0.9
 
 
+# native-twin: GSSimShotFrame.reload
 func _process(delta: float) -> void:
-	if _gun == null or not bool(_gun.get(&"_reloading")) or _gun.get(&"_id") != _id or not _gun.is_inside_tree():
-		set_process(false)
-		return
-	_clock += delta
-	while _clock >= _shell_at:
-		_shot_fx().play_reload_shell(_gun.global_position, _id)
-		_shell_at += maxf(_shell_every, 0.05)
-	if _clock >= _in_at:
-		_in_at = INF
-		_shot_fx().play_reload(AwWeaponSound.RELOAD_IN, _gun.global_position, _id)
-	if _next < _plan.size():
-		var step := ReloadCues.due(_plan, _next, _clock / _seconds)
-		_next = step.next
-		for cue: Dictionary in step.due:
-			_shot_fx().play_cue(cue.cue, _gun.global_position, cue.db, _id)
+	_frame.reload(self, delta)
 
 
 func _shot_fx() -> AwShotFx:

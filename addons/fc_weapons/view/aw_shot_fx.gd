@@ -399,31 +399,16 @@ func play_impact(
 
 # --- The frame --------------------------------------------------------------
 
-# native-twin: GSSimShotCasings.advance
+# native-twin: GSSimShotFrame.effects
 func _process(delta: float) -> void:
-	_in_process = true
-	advance(delta)
-	_in_process = false
-	# A shooter with no case in the air sleeps: the shot crowd steps its shots. Its own layered player keeps it awake, since
-	# that probe follows the camera.
-	if (_layers == null or _layers_shared) and _shells.is_empty() and _waiting.is_empty():
-		set_process(false)
+	_frame.effects(self, delta, true)
 
 
 ## Moves every effect on by [param delta] seconds. [method _process] calls it; a capture that
 ## steps time by hand (the range's contact sheet) calls it instead.
-# native-twin: GSSimShotCasings.advance
+# native-twin: GSSimShotFrame.effects
 func advance(delta: float) -> void:
-	if _layers != null and not _layers_shared and is_instance_valid(_layers):
-		var camera := get_viewport().get_camera_3d() if get_viewport() != null else null
-		if camera != null:
-			_layers.probe(delta, camera.global_position, get_world_3d().direct_space_state)
-	if not _in_process and is_instance_valid(_shot_crowd):
-		_shot_crowd.call(&"step", self, delta)  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name
-	if not _shells.is_empty():
-		_advance_shells(delta)
-	if not _waiting.is_empty():
-		_tick_waiting(delta)
+	_frame.effects(self, delta, false)
 
 
 ## [method _queue_reseat]'s placing: a case about to leave a moving port, again.

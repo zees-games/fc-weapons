@@ -36,13 +36,6 @@ func _wait_shell(shell: Dictionary, follow: Callable, port: Basis) -> void:
 	_waiting.append({"shell": shell, "follow": follow, "vel": port.inverse() * (shell["vel"] as Vector3), "due": due})
 
 
-## Moves the clock of the held cases on and, when a case is due, asks for [method _reseat] behind the skeleton's update.
-func _tick_waiting(delta: float) -> void:
-	_waited += delta
-	if _waited >= _next_due:
-		_queue_reseat()
-
-
 ## Adds a thrown case, newest last: the dictionary [member _shells] describes.
 func _add_shell(shell: Dictionary) -> void:
 	if _native_shells == null:

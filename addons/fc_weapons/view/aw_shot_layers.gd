@@ -34,6 +34,8 @@ const OWN_LIFT_DB := 5.0
 const ROOM_FROM := {&"mpistol": &"smg", &"derringer": &"light", &"carbine": &"rifle", &"battle": &"heavy",
 	&"marksman": &"heavy", &"lmg": &"rifle", &"autoshot": &"shotgun", &"grenade": &"launcher", &"rail": &"charge"}
 
+static var _frame: Object = GSNativeHooks.make(&"GSSimShotFrame", "a shot's tail does not follow the room")
+
 ## Steps the room probe itself from the viewport's camera, for one shared by many shooters ([AwFxPool]); off, the owner calls [method probe].
 var follow_camera: bool = false:
 	set(on):
@@ -219,12 +221,9 @@ func fire(weapon_class: StringName, at: Vector3, listener: Vector3, weapon_id: S
 	return res.ok and int(res.value_or(0)) > 0
 
 
+# native-twin: GSSimShotFrame.layers
 func _process(delta: float) -> void:
-	if not follow_camera or not _ready_ok:
-		return
-	var camera := get_viewport().get_camera_3d()
-	if camera != null:
-		probe(delta, camera.global_position, camera.get_world_3d().direct_space_state)
+	_frame.layers(self, delta)
 
 
 ## Measures the room around [param listener] for the tail; call every frame.

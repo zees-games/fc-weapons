@@ -228,7 +228,9 @@ extends RefCounted
 # 117: the first-person view model's whole frame, its pose, belt and scope lens are gs-sim's (GSSimViewModelFrame,
 #     GSSimPoseFrame, GSSimScopeGlass, gs-sim level 332; the gun stands still without them). The view's hooks are still
 #     asked when overridden. Additive.
-const LEVEL := 117
+# 118: shot effects, the room behind a shot, other people's reloads and a sequence's own parts run in gs-sim
+#     (GSSimShotFrame, level 335; they stand still without it). Additive.
+const LEVEL := 118
 const OLDEST := 56
 
 ## Oldest addons this pack runs on: gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (older than GS_SIM_MIN keeps the spread tick in GDScript).

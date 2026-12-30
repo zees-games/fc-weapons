@@ -6,6 +6,8 @@ extends Node3D
 const ReloadParts := preload("aw_reload_parts.gd")
 const HandReach := preload("aw_hand_reach.gd")
 
+static var _frame: Object = GSNativeHooks.make(&"GSSimShotFrame", "reload parts are not shown")
+
 ## Called on every part built, so it draws as the view model does (no shadow, sorted over the world).
 var on_top: Callable
 ## The tracks of the sequence these parts are of ([member AwReloadSequence.props]).
@@ -41,7 +43,7 @@ func restore_own() -> void:
 ## Places every track of [param seq], a sequence with its own samplers, at [param f]; [param to_holder] takes Aim space to this
 ## node's, [param size] scales the parts. The pack's own sequences are stood by [code]GSSimReloadSequence.show[/code].
 func show_at(seq: RefCounted, f: float, to_holder: Transform3D, size: float) -> void:
-	var own_moving := _show_script(seq, f, to_holder, size)
+	var own_moving: bool = _frame.props(self, seq.call(&"props_at", f), to_holder, size)  # perf-lint: allow dynamic_call a game may bring its own sequence
 	if _own != null and not own_moving:
 		# In its well until the hand pulls it, out of sight while the hand fetches the next, in its well again.
 		_own.transform = _own_local
@@ -52,30 +54,6 @@ func show_at(seq: RefCounted, f: float, to_holder: Transform3D, size: float) -> 
 # hot-script: builds a part once
 func _build(index: int) -> Node3D:
 	return _part(index, tracks[index].part)
-
-
-## Stands the parts where the sequence's own script says; true when the gun's own magazine is one of them.
-# hot-script: hook a game's sequence may place its parts itself
-func _show_script(seq: RefCounted, f: float, to_holder: Transform3D, size: float) -> bool:
-	var own_moving := false
-	for e: Dictionary in seq.call(&"props_at", f):  # perf-lint: allow dynamic_call a game may bring its own sequence
-		var is_own: bool = _own != null and e.get("own", false)
-		if not e.shown:
-			var gone: Node3D = null if is_own else _nodes.get(e.index)
-			if gone != null:
-				gone.visible = false
-			continue
-		var turn: Vector3 = e.turn
-		var at: Vector3 = to_holder * (e.at as Vector3)
-		var turned := Basis.from_euler(turn * (PI / 180.0))
-		if is_own:
-			own_moving = _move_own(Transform3D(turned, at) * _own_seat) or own_moving
-			continue
-		var node := _part(e.index, e.part)
-		if node != null:
-			node.transform = Transform3D(turned.scaled(Vector3.ONE * size * float(e.get("size", 1.0))), at)
-			node.visible = at.is_finite()
-	return own_moving
 
 
 ## Moves the gun's own magazine to [param at] of this node; false when that is nowhere.
