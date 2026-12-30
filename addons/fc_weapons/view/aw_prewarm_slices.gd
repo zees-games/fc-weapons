@@ -1,6 +1,6 @@
 extends RefCounted
 
-## The four stages of [method AwViewModel.prewarm_step] spread over frames at a few ms a call: own-sight sweep, sight hole cut,
+## The four stages of [method AwViewModel.prewarm_step] spread over frames at a few ms a call: sight fit, sight hole cut,
 ## hand reach mesh walk and magazine split, same work as one call. Holds the jobs between calls; [method reset] drops them.
 ## No `class_name`: preloaded by path.
 
@@ -16,8 +16,6 @@ var _cut_cone: Dictionary = {}
 var _cone_begun: Dictionary = {}
 var _reach_job: RefCounted
 var _reach_begun := false
-var _fit_job: RefCounted
-var _fit_begun := false
 var _iron_job: RefCounted
 var _iron_begun := false
 var _carve_job: RefCounted
@@ -31,8 +29,6 @@ func reset() -> void:
 	_cone_begun = {}
 	_reach_job = null
 	_reach_begun = false
-	_fit_job = null
-	_fit_begun = false
 	_iron_job = null
 	_iron_begun = false
 	_carve_job = null
@@ -40,19 +36,8 @@ func reset() -> void:
 	_carve_begun = false
 
 
-## The sight line's fit: the call that gathers the gun's faces, then the own-sight sweep a slice a call, then the built ring
-## and post's measure a slice a call (`cl_sight_job`), then the fit, which reads both back. True once the line is fitted.
+## The sight line's fit: the built ring and post's measure a slice a call (`cl_sight_job`), then the fit, which reads it back. True once the line is fitted.
 func fit(view: AwViewModel, art: AwWeaponVisual) -> bool:
-	if not _fit_begun:
-		_fit_begun = true
-		_fit_job = SightFit.own_job(art, view._weapon, view._holder)
-		if _fit_job != null:
-			return false
-	if _fit_job != null:
-		if not _fit_job.step(SLICE_USEC):
-			return false
-		SightFit.own_store(_fit_job)
-		_fit_job = null
 	if not _iron_begun:
 		_iron_begun = true
 		_iron_job = SightFit.iron_job(art, view._weapon, view._holder)

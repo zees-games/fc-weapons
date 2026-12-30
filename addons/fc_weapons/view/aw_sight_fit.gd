@@ -163,27 +163,9 @@ static func _grow_dot(weapon: Node3D, holder: Node3D, aim: Transform3D) -> void:
 		dot.transform = Transform3D(basis, own.get_center() - basis * own.get_center())
 
 
-## The own-sight sweep [method fit] would run for [param art] as a job to `step(usec)` a frame at a time, then [method own_store];
-## null when fit would not sweep (no own sight, marked, scoped, or the line or the sweep cached already).
-static func own_job(art: AwWeaponVisual, weapon: Node3D, holder: Node3D) -> RefCounted:
-	if not art.sight_own or not art.aim_enabled or art.aim_scoped or weapon == null:
-		return null
-	var key := _line_key(art, weapon, holder, art.orientation().scaled(Vector3.ONE * art.view_scale))
-	if key != "" and _lines.has(key):
-		return null
-	if weapon.find_child(IronSight.MARK_REAR, true, false) != null and weapon.find_child(IronSight.MARK_FRONT, true, false) != null:
-		return null
-	return OwnSight.job(weapon, holder, art.model_forward, art.model_path)
-
-
-## Keeps the sweep of a done [param job] from [method own_job]; the next [method fit] reads it back.
-static func own_store(job: RefCounted) -> void:
-	OwnSight.store(job)
-
-
 ## The built ring and post's line measure [method fit] would run for [param art] (gs-weapon's `IronSight.measure_job`), to `step(usec)`
 ## a frame at a time, then [method iron_store]; null when fit would not measure it (no iron sight, marked, an own sight found,
-## the line cached already, [member sight_job] off or gs-weapon older than [constant IRON_JOB_LEVEL]). After [method own_job]'s sweep is stored.
+## the line cached already, [member sight_job] off or gs-weapon older than [constant IRON_JOB_LEVEL]).
 static func iron_job(art: AwWeaponVisual, weapon: Node3D, holder: Node3D) -> RefCounted:
 	if not sight_job or GSWeaponApi.LEVEL < IRON_JOB_LEVEL:
 		return null

@@ -23,9 +23,7 @@ addons/fc_weapons/net/aw_weapon_net.gd::kind_name::hot_gdscript	13
 addons/fc_weapons/net/aw_weapon_net.gd::kind_number::hot_gdscript	15
 addons/fc_weapons/net/aw_weapon_net.gd::pull::hot_gdscript	2
 addons/fc_weapons/net/aw_weapon_net.gd::uses_between::hot_gdscript	1
-addons/fc_weapons/runtime/aw_aim_sway.gd::_breathe::hot_gdscript	18
-addons/fc_weapons/runtime/aw_aim_sway.gd::step::hot_gdscript	17
-addons/fc_weapons/runtime/aw_aim_sway.gd::wave::hot_gdscript	3
+addons/fc_weapons/runtime/aw_aim_sway.gd::step::hot_gdscript	2
 addons/fc_weapons/runtime/aw_weapon_input.gd::_event_for::hot_gdscript	10
 addons/fc_weapons/runtime/aw_weapon_input.gd::sample::hot_gdscript	13
 addons/fc_weapons/runtime/aw_weapon_input.gd::set_aim::hot_gdscript	2
@@ -158,14 +156,6 @@ addons/fc_weapons/view/aw_mag_carve_job.gd::_work::hot_gdscript	5
 addons/fc_weapons/view/aw_mag_carve_job.gd::step::hot_gdscript	9
 addons/fc_weapons/view/aw_own_sight.gd::_profile::hot_gdscript	1
 addons/fc_weapons/view/aw_own_sight.gd::cache_key_of::hot_gdscript	1
-addons/fc_weapons/view/aw_own_sight.gd::job::hot_gdscript	4
-addons/fc_weapons/view/aw_own_sight.gd::store::hot_gdscript	1
-addons/fc_weapons/view/aw_own_sight_job.gd::_conclude::hot_gdscript	23
-addons/fc_weapons/view/aw_own_sight_job.gd::band_of::hot_gdscript	9
-addons/fc_weapons/view/aw_own_sight_job.gd::first_hit::hot_gdscript	9
-addons/fc_weapons/view/aw_own_sight_job.gd::rows_of::hot_gdscript	12
-addons/fc_weapons/view/aw_own_sight_job.gd::slice_into::hot_gdscript	14
-addons/fc_weapons/view/aw_own_sight_job.gd::step::hot_gdscript	27
 addons/fc_weapons/view/aw_pose_breath.gd::hip::hot_gdscript	1
 addons/fc_weapons/view/aw_pose_breath.gd::wave::hot_gdscript	3
 addons/fc_weapons/view/aw_reload_heard.gd::_process::hot_gdscript	15

@@ -84,7 +84,6 @@ addons/fc_weapons/content/aw_barrel_heat.gd::class_for::unported_gdscript	6
 addons/fc_weapons/content/aw_barrel_heat.gd::index_for::unported_gdscript	1
 addons/fc_weapons/content/aw_barrel_heat.gd::shove::unported_gdscript	7
 addons/fc_weapons/content/aw_pack_scan.gd::kept::unported_gdscript	5
-addons/fc_weapons/content/aw_sway_rules.gd::degrees_for::unported_gdscript	9
 addons/fc_weapons/content/aw_weapon_damage.gd::blast::unported_gdscript	7
 addons/fc_weapons/content/aw_weapon_damage.gd::dart::unported_gdscript	8
 addons/fc_weapons/content/aw_weapon_damage.gd::energy::unported_gdscript	5

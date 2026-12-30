@@ -1,7 +1,6 @@
 extends RefCounted
 
-## The stepped prewarm (loader-thread model read, sliced stages, warmed parts), the own-sight sweep job against the one-call
-## sweep and the built sight's measure job (`cl_sight_job`) against the one-call measure; split out of aw_selftest_sight.gd for file size. Reports through the suite's `_check`.
+## The stepped prewarm (loader-thread model read, sliced stages, warmed parts), the own-sight sweep and the built sight's measure job (`cl_sight_job`) against the one-call measure; split out of aw_selftest_sight.gd for file size. Reports through the suite's `_check`.
 
 var suite: Node
 
@@ -12,7 +11,7 @@ func _init(host: Node) -> void:
 
 func run() -> void:
 	stepped_prewarm()
-	own_sight_job()
+	own_sight_found()
 	iron_sight_job()
 
 
@@ -63,15 +62,15 @@ func stepped_prewarm() -> void:
 	suite._check("stepped prewarm warms what equip reads, as prewarm does (model_ready %d, hand spans %d -> %d, equip adds %d)" % [ready[0], before, warmed, spans.size() - warmed], ready[0] == 1 and warmed > before and spans.size() == warmed)
 
 
-## The own-sight sweep stepped in slices of a microsecond finds what the one-call sweep finds, on every own-sight model.
-func own_sight_job() -> void:
+## The own-sight sweep reads a post or an aperture above the bore, ahead of the gun's back, off the own-sight models.
+func own_sight_found() -> void:
 	var own := AwViewModel.SightFit.OwnSight
 	var rows := AwWeaponArt.weapon_rows("")
 	var space := Node3D.new()
 	suite.add_child(space)
 	var models := 0
-	var most := 0
-	var differ: Array[StringName] = []
+	var found := 0
+	var odd: Array[StringName] = []
 	for role: StringName in rows:
 		var art := AwWeaponVisual.make(role)
 		AwArtDress.apply(art, rows[role])
@@ -81,19 +80,16 @@ func own_sight_job() -> void:
 		if model == null:
 			continue
 		space.add_child(model)
-		var f := art.model_forward.normalized()
-		var job: RefCounted = own.Job.new(own.IronSight.faces_of(model, space), f)
-		var calls := 1
-		while not job.step(1):
-			calls += 1
-		most = maxi(most, calls)
-		if job.result != own._profile(model, space, f):
-			differ.append(role)
+		var sight: Dictionary = own._profile(model, space, art.model_forward.normalized())
+		if not sight.is_empty():
+			found += 1
+			if not (sight.kind in ["post", "aperture"]) or float(sight.front_t) <= float(sight.back_t):
+				odd.append(role)
 		models += 1
 		model.free()
 	space.free()
-	suite._check("own-sight sweep stepped (up to %d calls) equals the one-call sweep on %d models (differ: %s)" % [most, models, str(differ)],
-		models > 0 and most > 1 and differ.is_empty())
+	suite._check("own-sight sweep finds a sight on %d of %d models (odd: %s)" % [found, models, str(odd)],
+		found > 0 and odd.is_empty())
 
 
 ## The built ring and post's line measured by the stepped job (`cl_sight_job` on, slices of a microsecond) fits the same line,
