@@ -241,9 +241,7 @@ static var _rain_ready := false
 
 ## Makes the `aw_rain` global before the first glass shader compiles.
 static func ensure_rain() -> void:
-	if not _rain_ready:
-		_rain_ready = true
-		RenderingServer.global_shader_parameter_add(&"aw_rain", RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 0.0)
+	GSSimRigHooks.optic_rain()
 
 
 ## How hard it rains on every lens, 0 dry to 1: a game sets it when its weather changes.
@@ -257,39 +255,12 @@ static func set_rain(level: float) -> void:
 ## the [enum Reticle] it shows, [param density] how much it blocks, [param toward_eye] and [param up] the pane's axes.
 static func make_window(box: AABB, shape: Reticle = Reticle.NONE, density: float = 0.05, toward_eye: Vector3 = Vector3.BACK,
 		up: Vector3 = Vector3.UP, one_sided: bool = true) -> ShaderMaterial:
-	var key := "%s|%d|%f|%s|%s|%s|%d" % [box, shape, density, toward_eye, up, one_sided, AwShotFx.smoke_quality]
-	if not _windows.has(key):
-		var material := ShaderMaterial.new()
-		material.shader = _load_shader("")
-		material.resource_name = "optic_glass"
-		var right := up.cross(toward_eye).abs()
-		material.set_shader_parameter(&"centre", box.get_center())
-		material.set_shader_parameter(&"half_size", Vector2(box.size.dot(right), box.size.dot(up.abs())) * 0.5)
-		material.set_shader_parameter(&"to_eye", toward_eye)
-		material.set_shader_parameter(&"up_axis", up)
-		material.set_shader_parameter(&"reticle", shape)
-		material.set_shader_parameter(&"reticle_colour", RED)
-		material.set_shader_parameter(&"density", density)
-		material.set_shader_parameter(&"quality", AwShotFx.smoke_quality)
-		material.set_shader_parameter(&"one_sided", one_sided)
-		# Over the gun's own see-through parts, under the muzzle flash.
-		material.render_priority = 2 if shape != Reticle.NONE else 1
-		_windows[key] = material
-	return _windows[key]
+	return GSSimRigHooks.optic_window(box, shape, density, toward_eye, up, one_sided)
 
 
 ## The pair the web draws for [param source], a material of [method window]: the view copy, with its wall pass in `next_pass`.
 static func revealed(source: ShaderMaterial) -> ShaderMaterial:
-	if not _revealed.has(source):
-		var seen := source.duplicate() as ShaderMaterial
-		seen.shader = _load_shader(_MARK)
-		seen.render_priority = Material.RENDER_PRIORITY_MAX
-		var hidden := source.duplicate() as ShaderMaterial
-		hidden.shader = _load_shader(_HIDDEN)
-		hidden.render_priority = 0
-		seen.set_meta(&"hidden_pass", hidden)
-		_revealed[source] = seen
-	return _revealed[source]
+	return GSSimRigHooks.optic_reveal(source)
 
 
 ## Whether [param material] is a pane of [method window].
@@ -309,21 +280,7 @@ static func clear_source(source: Material) -> Material:
 ## `sight_bead` glows faintly (tritium: paint by day, a point of light at night).
 # hot-script: runs as a model is instantiated (an equip or a build), never per frame
 static func make_restyled(root: Node3D) -> Node3D:
-	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
-		var mesh := node as MeshInstance3D
-		if mesh.mesh == null:
-			continue
-		for s in mesh.mesh.get_surface_count():
-			var source := mesh.get_active_material(s)
-			if source == null:
-				continue
-			var named := source.resource_name
-			if named != "sight_bead" and named != "Glass" and named != "scope_glass":
-				continue
-			if not _restyled.has(source):
-				_restyled[source] = _make_over(source, named)
-			mesh.set_surface_override_material(s, _restyled[source])
-	return root
+	return GSSimRigHooks.optic_restyle(root)
 
 
 static func _make_over(source: Material, named: String) -> Material:
@@ -364,45 +321,12 @@ static func make_marker(painted: StandardMaterial3D) -> StandardMaterial3D:
 ## collimated reticle in [param sighted], and its flat [param painted] one is then unseen. Returns how many surfaces it glazed.
 # hot-script: only when an optic is fitted or its gun equipped (apply), never per frame
 static func glaze(part: Node3D, model: String, aim: StringName, sighted: MeshInstance3D, painted: StandardMaterial3D) -> int:
-	var done := 0
-	var shape: Reticle = RETICLES.get(model, Reticle.NONE) if aim == &"glass" else Reticle.NONE
-	var density := SCOPE_DENSITY if aim == &"scoped" else SIGHT_DENSITY
-	for node in part.get_children():
-		var mesh := node as MeshInstance3D
-		if mesh == null or mesh.mesh == null:
-			continue
-		var own := String(mesh.name).ends_with("_glass")
-		for s in mesh.mesh.get_surface_count():
-			var mat := mesh.get_active_material(s)
-			if mat == null or not mat.resource_name.to_lower().contains("glass"):
-				continue
-			mesh.set_surface_override_material(s, make_window(mesh.get_aabb() if own else AABB(),
-				shape if mesh == sighted else Reticle.NONE, density))
-			done += 1
-	if shape != Reticle.NONE and sighted != null:
-		for node in part.get_children():
-			var mesh := node as MeshInstance3D
-			if mesh == null or mesh.mesh == null:
-				continue
-			for s in mesh.mesh.get_surface_count():
-				if mesh.get_surface_override_material(s) == painted:
-					mesh.set_surface_override_material(s, make_marker(painted))
-	return done
+	return GSSimRigHooks.optic_glaze(part, model, aim, sighted, painted)
 
 
 ## A laser's aperture glows in its beam's red; a flashlight's front is a real lens over its reflector, its emitter lit.
 # hot-script: only when a part is fitted or its gun equipped (apply), never per frame
 static func light_lamps(part: Node3D, model: String) -> void:
-	for node in part.get_children():
-		var mesh := node as MeshInstance3D
-		if mesh == null or mesh.mesh == null:
-			continue
-		for s in mesh.mesh.get_surface_count():
-			var source := mesh.mesh.surface_get_material(s)
-			var named := source.resource_name if source != null else ""
-			if named == "laser_glass":
-				mesh.set_surface_override_material(s, make_lit(source, RED, 1.6))
-			elif model == "flashlight" and named == "Material.002":
-				mesh.set_surface_override_material(s, make_window(AABB(), Reticle.NONE, 0.08))
-			elif model == "flashlight" and named == "Material.006":
-				mesh.set_surface_override_material(s, make_lit(source, Color(1.0, 0.93, 0.78), 0.9))
+	GSSimRigHooks.optic_lamps(part, model)
+
+

@@ -299,21 +299,7 @@ static func _remapped_copy(source: Texture2D, channel: int, side: int) -> Textur
 ## that cannot be read back. Reads the texture, so ask once per material.
 # hot-script: once per source material, when an attachment is first fitted
 static func mean_paint(material: BaseMaterial3D) -> float:
-	var flat := material.albedo_color.get_luminance()
-	var read := material.albedo_texture.get_image() if material.albedo_texture != null else null
-	if read == null or read.is_empty():
-		return flat
-	var image := read.duplicate() as Image  # perf-lint: allow alloc once per material, when an attachment is first fitted
-	if image.is_compressed() and image.decompress() != OK:
-		return flat
-	image.clear_mipmaps()
-	image.convert(Image.FORMAT_RGB8)
-	image.resize(PAINT_MEAN_SIZE, PAINT_MEAN_SIZE, Image.INTERPOLATE_LANCZOS)
-	var sum := 0
-	var data := image.get_data()
-	for value in data:
-		sum += value
-	return flat * sum / (255.0 * data.size())
+	return GSSimRigHooks.optic_paint(material)
 
 
 ## The byte value below which [param below] of the counted texels lie.

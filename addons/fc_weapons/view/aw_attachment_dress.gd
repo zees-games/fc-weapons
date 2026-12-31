@@ -51,34 +51,13 @@ static var _reticle: StandardMaterial3D
 
 ## The one lit reticle material every sight's `reticle*` surface draws with (named `reticle_lit`, so the view finish leaves it).
 static func reticle_material() -> StandardMaterial3D:
-	if _reticle == null:
-		var m := StandardMaterial3D.new()
-		m.resource_name = "reticle_lit"
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.albedo_color = RETICLE_RED
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.render_priority = RETICLE_PRIORITY
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		m.disable_receive_shadows = true
-		_reticle = m
-	return _reticle
+	return GSSimRigHooks.optic_reticle()
 
 
 ## Gives every surface of [param part] whose material is a reticle (`reticle*`) the lit reticle: the imported one was shaded,
 ## so in the hands' light a 2 mm dot read as a dull speck behind the glass. Returns how many surfaces it lit.
 static func light_reticles(part: Node3D) -> int:
-	var lit := 0
-	# A merged part holds its meshes as direct children (AwModelCache.merge_by_material).
-	for node in part.get_children():
-		var mesh := node as MeshInstance3D
-		if mesh == null or mesh.mesh == null:
-			continue
-		for s in mesh.mesh.get_surface_count():
-			var mat := mesh.get_active_material(s)
-			if mat != null and mat.resource_name.to_lower().begins_with("reticle"):
-				mesh.set_surface_override_material(s, reticle_material())
-				lit += 1
-	return lit
+	return GSSimRigHooks.optic_light(part)
 
 
 ## How much of its albedo a fitted attachment keeps before the view finish lifts it: the lift (1.4) is tuned for the guns' dark
@@ -148,24 +127,7 @@ static func full_tone(toned: BaseMaterial3D) -> Color:
 
 ## Darkens the opaque surfaces of [param part] to sit with the gun (glass and reticles are left); one copy per source material.
 static func tone_to_gun(part: Node3D) -> int:
-	var done := 0
-	for node in part.get_children():
-		var mesh := node as MeshInstance3D
-		if mesh == null or mesh.mesh == null:
-			continue
-		for s in mesh.mesh.get_surface_count():
-			var mat := mesh.get_active_material(s) as StandardMaterial3D
-			if mat == null or mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
-				continue
-			var n := mat.resource_name.to_lower()
-			if n.contains("glass") or n.begins_with("lens") or n.begins_with("reticle") or n.begins_with("bore"):
-				continue
-			var key := mat.get_instance_id()
-			if not _toned.has(key):
-				_toned[key] = _toned_copy(mat)
-			mesh.set_surface_override_material(s, _toned[key])
-			done += 1
-	return done
+	return GSSimRigHooks.optic_tone(part)
 
 
 ## How far along [param forward] a muzzle attachment's mesh ends, in [param weapon]'s space; the one measure client and server share.
