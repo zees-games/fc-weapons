@@ -1,4 +1,4 @@
-extends Node3D
+extends GSSimAwArms
 
 ## Glove colour fitting of AwViewArms, split out for file size: the gun's surface albedos and the glove picked against them.
 

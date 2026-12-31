@@ -1,5 +1,5 @@
 @tool
-extends Node3D
+extends GSSimAwViewNode
 
 ## State and constants of AwViewModel, split out for file size; no behaviour lives here.
 

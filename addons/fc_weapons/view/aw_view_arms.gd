@@ -10,7 +10,6 @@ const CHANNEL := "aw.arms"
 ## By path, not by class_name.
 const Glove := preload("aw_glove_mesh.gd")
 const HandReach := preload("aw_hand_reach.gd")
-const RiggedHold := preload("aw_rigged_hold.gd")
 
 ## The nodes worth keeping out of a blocky character. Everything else is thrown away.
 const ARM_LEFT := "arm-left"
@@ -199,14 +198,8 @@ var support_free := false
 ## the knife hand; still, it stays out of sight.
 var run := 0.0
 var run_phase := 0.0
-## The running fist's middle, and how far it pumps up and forward (y, z) each way, in the view model's space.
-const RUN_FIST := Vector3(-0.2, -0.3, -0.36)
-const RUN_PUMP := Vector3(0.0, 0.07, 0.07)
-## Where the fist rises from as the sprint blends in: below the bottom of the screen.
-const RUN_FIST_LOW := Vector3(-0.2, -0.62, -0.3)
 ## How far a knife's windup is drawn, 0 to 1 ([method AwWeaponPose.windup_fraction]): the fingers open to a throw grip.
 var throw_grip := 0.0
-const THROW_OPEN := 0.2
 ## Where each shoulder and hand was put last ([method _hands_for]'s keys), in this node's space, for a check.
 var last_hands: Dictionary = {}
 
@@ -225,59 +218,7 @@ func reach(
 	grip_axis: Vector3 = Vector3.UP, fore_axis: Vector3 = Vector3.FORWARD,
 	grip_radius: float = 0.0, fore_radius: float = 0.0
 ) -> void:
-	_pose = pose
-	_reach_grip = grip
-	_reach_muzzle = fore
-	_reach_grip_axis = grip_axis
-	_reach_fore_axis = fore_axis
-	_reach_radius = grip_radius
-	_reach_fore_radius = fore_radius
-	_reaching = true
-
-	if not _built:
-		return
-
-	var hands := _hands_for(pose, grip, fore, _style_built == &"rigged")
-	if _runs_free(pose):
-		var s := sin(TAU * run_phase)
-		var fist := RUN_FIST + Vector3(0.0, -s * RUN_PUMP.y, s * RUN_PUMP.z)
-		hands["left"] = RUN_FIST_LOW.lerp(fist, clampf(run, 0.0, 1.0))
-		hands["left_shoulder"] = Vector3(-0.24, -0.5, minf((hands["left"] as Vector3).z + 0.26, -0.09))
-	if support_free and pose == &"pistol":
-		# A pistol's support hand cups the grip and ignores [param fore]; through a magazine
-		# change it must go to the well and fetch, or the magazine travels alone, a hand's
-		# width from the fist that is supposed to carry it.
-		hands["left"] = fore
-		hands["left_shoulder"] = Vector3(minf(fore.x - 0.05, -0.05), -0.46, minf(fore.z + 0.26, -0.09))
-	last_hands = hands
-
-	if _style_built == &"rigged":
-		_right.visible = true
-		_reach_rigged(hands, pose, grip_axis, fore_axis, grip_radius, fore_radius)
-		return
-
-	if _style_built == &"gloves":
-		# A hand closes round what it holds: scaled so its grip is the measured radius, within
-		# what still reads as a hand next to the others. The weapons are drawn at about half
-		# size (AwWeaponArtTable.pose_scale) and a full-size glove beside one is a giant's.
-		var size := clampf(grip_radius / GRIP_RADIUS, 0.6, 1.2) if grip_radius > 0.0 else 1.0
-		# One-handed things are held with the forearm square to them (a hammer grip), so the
-		# shoulder is found from the hand rather than the hand bent to a fixed shoulder: bent,
-		# the wrist kinked at a right angle under a knife held blade-up.
-		var square := pose in [&"thrown", &"fists"]
-		_glove(_right, hands["right_shoulder"], hands["right"], grip_axis, false, size, square)
-		# The left hand on a pistol cups the right one, holding what it holds.
-		var left_axis := grip_axis if pose == &"pistol" else fore_axis
-		_glove(_left, hands["left_shoulder"], hands["left"], left_axis, true, size, square)
-		_left.visible = _left_shown(pose)
-		return
-
-	if _right != null:
-		_right.transform = _span(_right, hands["right_shoulder"], hands["right"])
-
-	if _left != null:
-		_left.transform = _span(_left, hands["left_shoulder"], hands["left"])
-		_left.visible = _left_shown(pose)
+	reach_arms(grip, fore, pose, grip_axis, fore_axis, grip_radius, fore_radius)
 
 
 ## Where each shoulder is and where each hand goes, for a weapon held at [param grip].
@@ -287,84 +228,7 @@ func reach(
 ## from the bottom edge and only its forearm is seen. Two-handed poses put the left hand on
 ## the fore-end; a pistol cups the right hand; a melee weapon or a throwable has one hand.
 static func _hands_for(pose: StringName, grip: Vector3, fore: Vector3, rigged: bool = false) -> Dictionary:
-	var right := grip
-	var left: Vector3
-
-	match pose:
-		&"pistol":
-			# A rigged palm already stands its wrap radius plus PALM_DEPTH off its point; the glove's extra 0.03 m to the
-			# left put the support palm a palm's width beside the grip, a mitten on air (FC revolver judge D1).
-			left = grip + (PISTOL_CUP_RIGGED if rigged else PISTOL_CUP)
-		&"melee", &"thrown":
-			left = Vector3(-0.17, -0.23, -0.36)
-		&"fists":
-			# Bare hands: two fists up, either side of the centre.
-			left = Vector3(-right.x * 0.85, right.y, right.z - 0.04)
-		_:
-			left = fore
-
-	# A heavy weapon's body hangs below and behind its grip: from the usual shoulder (out to the
-	# right) the forearm ran behind that body and the glove floated beside the grip with no arm.
-	# Under the hand, it drops down the camera's side of the body instead.
-	var right_shoulder := Vector3(right.x + 0.08, -0.44, minf(right.z + 0.24, -0.09))
-	if pose == &"heavy":
-		right_shoulder = Vector3(right.x + HEAVY_SHOULDER_OUT, -0.52, minf(right.z + 0.2, -0.09))
-
-	return {
-		"right": right,
-		"right_shoulder": right_shoulder,
-		"left": left,
-		"left_shoulder": Vector3(minf(left.x - 0.05, -0.05), -0.46, minf(left.z + 0.26, -0.09)),
-	}
-
-
-## The transform that stretches [param arm] from [param shoulder] to [param hand], at
-## [member forearm_width], measured from the arm's own mesh rather than from a number about
-## it: its top end is the shoulder, its bottom end the hand.
-func _span(arm: Node3D, shoulder: Vector3, hand: Vector3) -> Transform3D:
-	var box := _local_bounds(arm)
-	var length := maxf(box.size.y, 0.001)
-	var down := shoulder - hand
-
-	if down.length() < 0.001:
-		return arm.transform
-
-	# Y runs hand -> shoulder over the mesh's height; X and Z are its width, squared off
-	# against the camera's back axis (or its right, for an arm pointing straight back).
-	var y_col := down / length
-	var axis := down.normalized()
-	var side := axis.cross(Vector3.BACK)
-	if side.length() < 0.01:
-		side = axis.cross(Vector3.RIGHT)
-	side = side.normalized()
-	var depth := side.cross(axis).normalized()
-	var x_col := side * (forearm_width / maxf(box.size.x, 0.001))
-	var z_col := depth * (forearm_width / maxf(box.size.z, 0.001))
-	var basis := Basis(x_col, y_col, z_col)
-	var centre := box.get_center()
-
-	# The mesh's top face (its shoulder end) on the shoulder, centred in X and Z.
-	var origin := shoulder + arm_offset - basis * Vector3(centre.x, box.end.y, centre.z)
-	return Transform3D(basis, origin)
-
-
-## The arm's own bounds, in its local space, from the meshes under it.
-static func _local_bounds(arm: Node3D) -> AABB:
-	var out := AABB()
-	var seeded := false
-	var meshes: Array[MeshInstance3D] = []
-	if arm is MeshInstance3D:
-		meshes.append(arm as MeshInstance3D)
-	for child in arm.find_children("*", "MeshInstance3D", true, false):
-		meshes.append(child as MeshInstance3D)
-	for mi in meshes:
-		if mi.mesh == null:
-			continue
-		var to_arm := Transform3D.IDENTITY if mi == arm else arm.global_transform.affine_inverse() * mi.global_transform if arm.is_inside_tree() else mi.transform
-		var b := to_arm * mi.mesh.get_aabb()
-		out = b if not seeded else out.merge(b)
-		seeded = true
-	return out if seeded else AABB(Vector3(-0.2, -1.0, -0.2), Vector3(0.4, 1.0, 0.4))
+	return GSSimAwArms.hand_targets(pose, grip, fore, rigged)
 
 
 ## How the arms are held. Unknown names fall back to the rifle pose.
@@ -446,51 +310,6 @@ func _build_rigged() -> bool:
 	return true
 
 
-## Poses both rigged arms for a weapon: the same frame the gloves use (Y along what is held, Z
-## the way the forearm leaves), the left hand its mirror, the fingers wrapped to the grip radius ([code]aw_rigged_hold.gd[/code]).
-func _reach_rigged(
-	hands: Dictionary, pose: StringName, grip_axis: Vector3, fore_axis: Vector3, grip_radius: float,
-	fore_radius: float = 0.0
-) -> void:
-	var size := RiggedHold.hand_size(grip_radius)
-	var square := pose in [&"thrown", &"fists"]
-	var open: float = RiggedHold.OPEN_BY_POSE.get(pose, 0.0)
-	if pose in [&"melee", &"thrown"]:
-		# Wound up to throw, the blade lies along straighter fingers under the thumb rather than in a fist.
-		open = lerpf(open, THROW_OPEN, clampf(throw_grip, 0.0, 1.0))
-	# A hand with nothing in it closes on nothing: the radius a fist makes.
-	var fist := RiggedHold.FIST_RADIUS
-	var radius := grip_radius if grip_radius > 0.0 and pose != &"fists" else fist
-	# A gun's trigger hand lies along the gun, not toward the shoulder (that put the palm in front of the grip).
-	var rear := -fore_axis if pose not in [&"melee", &"thrown", &"fists"] else Vector3.ZERO
-	RiggedHold.pose(
-		_right, hands["right_shoulder"], hands["right"], grip_axis, false, size, square, radius, open, arm_offset, rear
-	)
-	var left_axis := grip_axis if pose == &"pistol" else fore_axis
-	if _runs_free(pose):
-		# Nothing in the running hand: a shut fist, thumb up.
-		RiggedHold.pose(_left, hands["left_shoulder"], hands["left"], Vector3.UP, true, size, true, fist, 0.0, arm_offset)
-	else:
-		# A pistol's support hand closes over the trigger hand's fingers, a finger's thickness further out than the grip.
-		# Elsewhere it wraps the fore-end's own width: wrapped to the grip's radius, the palm sank into a wider handguard and the
-		# fingers curled inside it (the rifle's left hand, 0.021 m off its surface).
-		var left_radius := radius + AwRiggedArm.FINGER_THICKNESS if pose == &"pistol" else (fore_radius if fore_radius > 0.0 else radius)
-		RiggedHold.pose(
-			_left, hands["left_shoulder"], hands["left"], left_axis, true, size, square, left_radius, open, arm_offset
-		)
-	_left.visible = _left_shown(pose)
-
-
-# --- Gloves -----------------------------------------------------------------
-
-const GRIP_RADIUS := Glove.GRIP_RADIUS
-
-## Where a pistol's support hand goes from the trigger hand (view space): the glove's point is its palm, the rigged hand's its wrap axis.
-const PISTOL_CUP := Vector3(-0.03, -0.035, -0.01)
-const PISTOL_CUP_RIGGED := Vector3(0.0, -0.035, -0.01)
-## How far right of the trigger hand a heavy weapon's shoulder is (metres, view space); see [method _hands_for].
-const HEAVY_SHOULDER_OUT := 0.0
-
 ## One arm: a gloved hand (never stretched) and a faceted sleeve stretched from the wrist to
 ## the shoulder.
 func _build_glove_arm(arm_name: String) -> Node3D:
@@ -531,51 +350,6 @@ func _build_glove_arm(arm_name: String) -> Node3D:
 	arm.add_child(cuff)
 	return arm
 
-
-## Places one gloved arm: the hand at [param hand] closed round [param axis], the sleeve from
-## its wrist to [param shoulder]. [param mirror] draws the left hand as the right one's mirror.
-func _glove(
-	arm: Node3D, shoulder: Vector3, hand: Vector3, axis: Vector3, mirror: bool,
-	size: float = 1.0, square: bool = false
-) -> void:
-	if arm == null:
-		return
-
-	var y := axis.normalized() if axis.length() > 0.001 else Vector3.UP
-	var toward := shoulder - hand
-	if toward.length() < 0.001:
-		toward = Vector3.BACK
-	# The forearm direction, made square to what the hand holds.
-	var z := toward - y * toward.dot(y)
-	if z.length() < 0.001:
-		z = y.cross(Vector3.RIGHT)
-	z = z.normalized()
-	var x := y.cross(z)
-	if square:
-		# The forearm straight back from the fist, as long as the reach was, and never
-		# behind the near plane (a sliced sleeve draws its cut face).
-		shoulder = hand + z * toward.length()
-		shoulder.z = minf(shoulder.z, -0.09)
-	if mirror:
-		# A mirror image of the right hand is a left hand; the renderer handles a basis with
-		# a negative determinant by flipping the faces it culls.
-		x = -x
-
-	arm.transform = Transform3D.IDENTITY
-	var hand_node := arm.get_node("Hand") as Node3D
-	hand_node.transform = Transform3D(Basis(x, y, z).scaled(Vector3.ONE * size), hand + arm_offset)
-
-	# The wrist leaves the heel of the palm toward the shoulder itself (not the hand's own
-	# square-on direction), so the bend is at the wrist; the cuff covers the joint, and the
-	# sleeve runs on to the shoulder, forearm_width across.
-	var heel := hand + Basis(x, y, z).scaled(Vector3.ONE * size) * Vector3(GRIP_RADIUS * 0.4, 0.0, GRIP_RADIUS + 0.03) + arm_offset
-	var out := (shoulder + arm_offset - heel).normalized()
-	var cuff_end := heel + out * 0.05 * size
-	Glove.tube(arm.get_node("Cuff") as Node3D, heel - out * 0.012 * size, cuff_end, forearm_width * 0.85 * size)
-	Glove.tube(arm.get_node("Sleeve") as Node3D, cuff_end - out * 0.005, shoulder + arm_offset, forearm_width)
-
-
-# --- Poses ------------------------------------------------------------------
 
 ## Where each arm's SHOULDER sits, and which way the arm points from it.
 ##
@@ -750,14 +524,3 @@ func describe() -> Dictionary:
 		"model": model_path,
 		"skin": skin,
 	}
-
-
-## Whether the free arm of a one-handed hold is running in sight this frame.
-func _runs_free(pose: StringName) -> bool:
-	return pose in [&"melee", &"thrown"] and run > 0.01
-
-
-## A knife or a grenade has one hand on it: the other shows only while it runs (a forearm raised at nothing in the
-## corner of the screen read as a loose box in every render).
-func _left_shown(pose: StringName) -> bool:
-	return not (pose in [&"melee", &"thrown"]) or _runs_free(pose)

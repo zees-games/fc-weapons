@@ -357,19 +357,13 @@ var _late_art: AwWeaponVisual = null
 var _late_failed := false
 
 
-# native-twin: GSSimViewModelFrame.frame
-func _process(delta: float) -> void:
-	if _late_art != null and not AwModelCache.late_pending():
-		var again := _late_art
-		_late_art = null
-		var fresh := AwWeaponArtTable.upgraded(again)
-		if fresh != null or _late_failed:
-			equip(fresh if fresh != null else again)
-	if _frame != null:
-		_frame.frame(self, delta)
+func _finish_late_art(again: AwWeaponVisual) -> void:
+	var fresh := AwWeaponArtTable.upgraded(again)
+	if fresh != null or _late_failed:
+		equip(fresh if fresh != null else again)
 
 
-## One frame of the view model, [param delta] seconds long. [method _process] calls it; a
+## One frame of the view model, [param delta] seconds long. The native view node calls it; a
 ## tool that freezes processing (the range's contact sheet) calls it with a fixed step so
 ## that "fire frame 4" is the same picture on every machine.
 # native-twin: GSSimViewModelFrame.advance
