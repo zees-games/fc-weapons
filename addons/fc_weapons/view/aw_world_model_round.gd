@@ -41,61 +41,14 @@ var _seated: Node3D = null
 var _seated_in := true
 
 
-## Builds the reload round when there is none or the art's changed (once per equip, not per frame); false when it has no part.
-func _ensure_round() -> bool:
-	if _round != null and is_instance_valid(_round) and _round_art == _art:
-		return true
-	var part := StringName(str(_art.reload.get("round", "grenade" if _round_style == &"cylinder" else "rocket")))
-	if _round != null and is_instance_valid(_round):
-		_round.queue_free()
-	_round_part = part
-	_round_art = _art
-	_round_size = float(_art.reload.get("prop_scale", 1.0))
-	var rocket := AwMissileArt.is_rocket(part)
-	_round_long = float(_art.reload.get("round_length", Tubes.ROCKET_LONG)) if rocket else Tubes.GRENADE_LONG
-	_round_held_at = ROUND_HELD_ROCKET if rocket else ROUND_HELD_GRENADE
-	_round_mouths = _mouths_of(_art.reload)
-	_round = RoundParts.build(_round_part)
-	if _round == null:
-		return false
-	RoundParts.make_matte(_round)
-	add_child(_round)
-	_rounds = maxi((_art.reload.get("bores", []) as Array).size(), 1)  # perf-lint: allow untyped_array a row of the art table
-	_round_drum = null
-	# A hinged breech (`rear_tube`) has a `drum` too, and is not a cylinder to index round.
-	if _art.reload.has("drum") and _round_style != &"rear_tube":
-		_rounds = int(360.0 / Tubes.STEP)
-		_round_drum = _weapon.find_child(String(_art.reload.drum.node), true, false) as Node3D
-		_round_drum_rest = _round_drum.transform if _round_drum != null else Transform3D.IDENTITY
-	return true
-
-
 ## Builds the round in the tube's mouth, on the holder and never under the weapon (a spare is reused).
 func _build_seated(art: AwWeaponVisual) -> void:
 	GSSimRigHooks.seated_rocket(self, art)
 
 
-func _set_seated(there: bool) -> void:
-	_seated_in = there
-	if _seated != null and is_instance_valid(_seated):
-		_seated.visible = there
-
-
 ## Where round [param i] goes into this gun, in the world: the bore's end for a muzzle loader, else the row's own mouth of that tube.
 func round_mouth(i: int = 0) -> Vector3:
 	return _carrier.call(&"mouth", self, i) if _carrier != null else muzzle_transform().origin  # perf-lint: allow dynamic_call one native call does the whole step
-
-
-## The mouths a round goes in by, from the art's [param row]: one to a bore, else the anchor of its breech or its drum.
-func _mouths_of(row: Dictionary) -> PackedVector3Array:
-	var anchors: Dictionary = row.get("anchors", {})
-	var bores: Array = row.get("bores", [])  # perf-lint: allow untyped_array a row of the art table, once per equip
-	var from: Array = bores if not bores.is_empty() else [anchors.get("rear" if _round_style == &"rear_tube" else "cylinder")]  # perf-lint: allow untyped_array once per equip
-	var mouths := PackedVector3Array()
-	for at: Variant in from:
-		if at is Array and (at as Array).size() == 3:
-			mouths.append(Vector3(float(at[0]), float(at[1]), float(at[2])))
-	return mouths
 
 
 ## Which round is in hand at [param f] and how far through its own share it is ([method _round_hand]); x -1 before the first.
