@@ -139,7 +139,7 @@ func _shared_fx_pools(fx: AwShotFx) -> Array:
 		if shared_shells > 0:
 			_shared_mesh_pool.prewarm(fx._shell_mesh_unit(), fx._brass_mat(), shared_shells)
 			_shared_mesh_pool.prewarm(fx._shell_mesh_unit(), fx._hull_mat(), 1)
-		_build_shot_crowd(fx)
+		make_shot_crowd(fx)
 	return [_shared_light_pool, _shared_mesh_pool]
 
 
