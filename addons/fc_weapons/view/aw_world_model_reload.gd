@@ -41,55 +41,7 @@ func _compose_reload(def: GSWeaponDef) -> ReloadSequence:
 
 ## Starts the sequenced reload as the flag comes on; false leaves the plain one.
 func _open_sequence() -> bool:
-	_close_sequence()
-	var def: GSWeaponDef = AwWeaponCatalogue.shared().get_def(_id) if _id != &"" else null
-	if def == null or def.reload_ticks <= 0 or not is_inside_tree():
-		return false
-	var driver := Driver.shared(get_tree())
-	if driver == null:
-		return false
-	var seq := _compose_reload(def)
-	var twin: RefCounted = seq.native_sequence() if seq != null else null
-	if twin == null:
-		return false
-	var parts: Array = []
-	for prop: Dictionary in seq.props:
-		var node: Node3D = null
-		if not (_mag != null and prop.get("own", false)):
-			node = SequenceParts.build(prop.part)
-		if node != null:
-			node.visible = false
-			_holder.add_child(node)
-			_seq_parts.append(node)
-		parts.append(node)
-	var rate := float(def.authored_tick_rate) if def.authored_tick_rate > 0 else float(AwWeaponCatalogue.TICK_RATE)
-	var period := maxf(float(def.reload_ticks) / rate, 0.4)
-	var person := _person()
-	var core: RefCounted = driver.core
-	_seq_driver = driver
-	_seq_slot = int(core.call(&"open", self, _holder, person if _person_grips else null, twin, parts, seq.prop_scale,
-		period, def.reload_per_round))
-	if _mag != null:
-		var seated := _in_holder_space(_mag)
-		var centre := HandReach.bounds_in(_mag, _mag).get_center()
-		core.call(&"set_own", _seq_slot, _mag, _mag_local, Transform3D(seated.basis, seated.basis * -centre))
-	if person != null and _person_grips and _arm_reach(person) > 0.0:
-		core.call(&"set_arm", _seq_slot, _arm_skeleton, _arm_bones[0], _arm_rest)
-	_hand_over_cover(core)
-	if _art.reload.has("drum"):
-		var drum := _weapon.find_child(String(_art.reload.drum.node), true, false) as Node3D
-		# As `AwReloadTubes.turn`: about `axis` [x, y] along the bore, or for break-open barrels `hinge` [y, z] across the gun.
-		var breaks: bool = _art.reload.drum.has("hinge")
-		var line: Array = _art.reload.drum.hinge if breaks else _art.reload.drum.axis
-		var first := float(line[0])
-		var second := float(line[1])
-		if drum != null:
-			core.call(&"set_drum", _seq_slot, drum, drum.transform,
-				Vector3(0.0, first, second) if breaks else Vector3(first, second, 0.0),
-				Vector3.RIGHT if breaks else Vector3.BACK)
-	if _awake_by != null:
-		_awake_by.awake.call(&"set_reload_hand", _awake_slot, true)
-	return true
+	return GSSimRigHooks.aw_open_sequence(self)
 
 
 ## A belt gun's cover and the optic on it: split off the gun here, swung by the library.
@@ -119,20 +71,7 @@ func _hand_over_cover(core: RefCounted) -> void:
 
 ## The reload is over or the gun is going: parts freed, magazine seated, cover shut, the hand let go.
 func _close_sequence() -> void:
-	if _seq_slot < 0:
-		return
-	if is_instance_valid(_seq_driver):
-		_seq_driver.core.call(&"close", _seq_slot)
-	_seq_slot = -1
-	for node in _seq_parts:
-		if is_instance_valid(node):
-			node.queue_free()
-	_seq_parts.clear()
-	if _seq_covered and is_instance_valid(_weapon):
-		SequenceCover.seat(_weapon)
-	_seq_covered = false
-	if _awake_by != null:
-		_awake_by.awake.call(&"set_reload_hand", _awake_slot, false)
+	GSSimRigHooks.aw_close_sequence(self)
 
 
 func _in_holder_space(node: Node3D) -> Transform3D:

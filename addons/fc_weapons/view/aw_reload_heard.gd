@@ -22,28 +22,7 @@ var _in_at := INF
 
 
 func begin(gun: Node3D, id: StringName, art: AwWeaponVisual) -> void:
-	var def: GSWeaponDef = AwWeaponCatalogue.shared().get_def(id) if id != &"" else null
-	_gun = gun
-	_id = id
-	_clock = 0.0
-	_next = 0
-	_plan = []
-	_shell_at = INF
-	_in_at = INF
-	set_process(def != null and def.reload_ticks > 0)
-	if not is_processing():
-		return
-	var rate := float(def.authored_tick_rate) if def.authored_tick_rate > 0 else float(AwWeaponCatalogue.TICK_RATE)
-	_seconds = float(def.reload_ticks) / rate
-	if def.reload_per_round:
-		# The first round lands as the start ends, each further one a round time later.
-		_shell_every = _seconds
-		_shell_at = float(def.reload_start_ticks) / rate
-		return
-	_plan = _plan_for(id, art, def.magazine, _seconds)
-	if _plan.is_empty():
-		_shot_fx().play_reload(AwWeaponSound.RELOAD_OUT, _gun.global_position, _id)
-		_in_at = _seconds * 0.9
+	GSSimRigHooks.aw_begin_audio(self, gun, id, art)
 
 
 func _shot_fx() -> AwShotFx:

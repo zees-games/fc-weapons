@@ -362,10 +362,7 @@ func on_reloading(reloading: bool) -> void:
 
 
 func _hear_reload() -> void:
-	if _heard == null:
-		_heard = _ReloadHeard.new()
-		add_child(_heard)
-	_heard.begin(self, _id, _art)
+	GSSimRigHooks.aw_hear_reload(self)
 
 
 ## One cycle of the support hand: the weapon's whole reload, or one round of a reload by the round.
