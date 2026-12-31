@@ -156,9 +156,7 @@ func _exit_tree() -> void:
 
 ## Hides every pooled muzzle flash: a weapon switch, death, a respawn.
 func stop_flashes() -> void:
-	for flash: Variant in _pack_flashes.values():
-		if flash != null and is_instance_valid(flash) and (flash as Node).has_method("stop"):
-			(flash as Node).call("stop")
+	GSSimShotFrame.stop_flashes(self)
 
 
 # --- Being told what happened -----------------------------------------------

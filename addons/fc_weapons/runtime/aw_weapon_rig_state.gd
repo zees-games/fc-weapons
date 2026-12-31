@@ -1,6 +1,8 @@
 @tool
 extends Node
 
+var _rig_events := GSSimRigHooks.new()
+
 ## Exports and state of AwWeaponRig, split out for file size; no behaviour lives here.
 
 ## Which role this rig is playing.

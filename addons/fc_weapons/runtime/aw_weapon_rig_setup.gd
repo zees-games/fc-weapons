@@ -107,9 +107,6 @@ func _resolve_presentation() -> void:
 		if view.ok and view.value is Node3D and view.value.has_method(&"on_landed"):  # perf-lint: allow dynamic_call once per rig build
 			_view = view.value
 			_view.ads_rules = ads_rules
-			# The bolt's and the pump's own sounds, after a shot.
-			if not _view.cycle_cue.is_connected(_on_reload_cue):
-				_view.cycle_cue.connect(_on_reload_cue)
 			if not _view.part_thrown.is_connected(_on_part_thrown):
 				_view.part_thrown.connect(_on_part_thrown)
 			# Cvars bound before the view model existed keep their object.
@@ -135,11 +132,7 @@ func _resolve_presentation() -> void:
 
 
 func _connect_arsenal() -> void:
-	arsenal.reload_started.connect(_on_reload_started)
-	arsenal.reload_finished.connect(_on_reload_finished)
-	arsenal.switched.connect(_on_switched)
-	arsenal.dry_used.connect(_on_dry_used)
-	arsenal.fire_mode_changed.connect(_on_fire_mode_changed)
+	_rig_events.wire_events(self)
 
 
 ## The motion-only context an idle tick hands the arsenal (see [member GSWeaponArsenal.idle_posture]).

@@ -78,95 +78,48 @@ var _swing_id: StringName = &""
 ## A reload's sound at [param at]: [param stage] is [constant AwWeaponSound.RELOAD_OUT] or
 ## [constant AwWeaponSound.RELOAD_IN]. The rig decides when; this only plays it. [param weapon_id] picks the class's own reload.
 func play_reload(stage: StringName, at: Vector3, weapon_id: StringName = &"") -> void:
-	_play(AwWeaponSound.reload_stream(weapon_id, stage), at, -4.0, &"handling")
+	GSSimShotFrame.play_reload(self, stage, at, weapon_id)
 
 
 ## One handling sound of a reload ([param cue] is a name from AwReloadCues, stock cue_NAME_N) at [param at]; [param db] is its
 ## level in the plan. [param weapon_id]'s own cue (one its pack registered, else AwGunCues) is played where it has one, else the stock one; a cue with
 ## neither is silent.
 func play_cue(cue: StringName, at: Vector3, db: float = 0.0, weapon_id: StringName = &"") -> void:
-	if not sounds or not is_inside_tree():
-		return
-	var roll := randi()
-	var own := AwWeaponSound.override_for(weapon_id, cue)
-	if own == null and weapon_id != &"":
-		own = AwGunCues.stream(weapon_id, cue, roll)
-	_play(own if own != null else GSWeaponSound.pick(StringName("cue_%s" % cue), roll), at, db - 4.0, &"handling")
+	GSSimShotFrame.play_cue(self, cue, at, db, weapon_id)
 
 
 ## The selector switch of weapon [param weapon_id] at [param at]; the click differs per gun class.
 func play_mode_click(at: Vector3, weapon_id: StringName) -> void:
-	if not sounds or not is_inside_tree():
-		return
-	_play(AwWeaponSound.stream(AwWeaponSound.mode_click_for(weapon_id)), at, -2.0, &"handling")
+	GSSimShotFrame.play_mode_click(self, at, weapon_id)
 
 
 ## The hammer falling on nothing. Throttled, because a held trigger asks every tick.
 # hot-script: one call per sound event, not per tick
 func play_dry(at: Vector3, weapon_id: StringName = &"") -> void:
-	var now := Time.get_ticks_msec()
-	if not sounds or not is_inside_tree() or now - _last_dry_msec < DRY_GAP_MSEC:
-		return
-	_last_dry_msec = now
-	var own := AwWeaponSound.override_for(weapon_id, &"dry")
-	if own == null and weapon_id != &"":
-		own = AwGunCues.stream(weapon_id, &"dry", randi())
-	_play(own if own != null else AwWeaponSound.dry_stream(weapon_id), at, -4.0, &"handling")
+	GSSimShotFrame.play_dry(self, at, weapon_id)
 
 
 ## A weapon coming up in the hands; a grenade ([param thrown]) is heard as its pin coming out.
 # hot-script: one call per sound event, not per tick
 func play_equip(at: Vector3, thrown: bool = false, weapon_id: StringName = &"") -> void:
-	if not is_inside_tree():
-		return
-	var pin: AudioStream = null
-	if thrown:
-		pin = AwWeaponSound.override_for(weapon_id, &"pin_pull")
-		if pin == null:
-			pin = GSWeaponSound.pick(&"pin_pull", randi())
-	var own := AwWeaponSound.override_for(weapon_id, &"equip") if not thrown else null
-	if own == null and weapon_id != &"" and not thrown:
-		own = AwGunCues.stream(weapon_id, &"draw", randi())
-	_play(pin if pin != null else own if own != null else AwWeaponSound.equip_stream(weapon_id), at, -6.0, &"handling")
+	GSSimShotFrame.play_equip(self, at, thrown, weapon_id)
 
 
 ## One shell going into a tube magazine: a per-round reload plays this once per round. [param weapon_id]'s own shell
 ## recording (shotgun shell_load) when it has one.
 # hot-script: one call per sound event, not per tick
 func play_reload_shell(at: Vector3, weapon_id: StringName = &"") -> void:
-	if not is_inside_tree():
-		return
-	var own := AwWeaponSound.override_for(weapon_id, &"shell_load")
-	if own == null and weapon_id != &"":
-		own = AwGunCues.stream(weapon_id, &"shell_load", randi())
-	_play(own if own != null else AwWeaponSound.stream(AwWeaponSound.RELOAD_SHELL), at, -4.0, &"handling")
+	GSSimShotFrame.play_reload_shell(self, at, weapon_id)
 
 
 ## Starts the minigun's [param part] (spin_up, spin_loop or spin_down) on the one spin voice, replacing what it was playing.
 func play_spin(part: StringName, at: Vector3) -> void:
-	var stream := AwGunCues.spin_stream(part)
-	if not sounds or stream == null or not is_inside_tree():
-		return
-	if _spin_voice == null or not is_instance_valid(_spin_voice):
-		_spin_voice = AudioStreamPlayer3D.new()
-		_spin_voice.name = "SpinVoice"
-		_spin_voice.top_level = true
-		_spin_voice.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
-		_spin_voice.unit_size = 12.0
-		_spin_voice.max_distance = 120.0
-		add_child(_spin_voice)
-	heard.emit(stream)
-	_spin_voice.bus = bus
-	_spin_voice.stream = stream
-	_spin_voice.volume_db = volume_db - 6.0
-	_spin_voice.global_position = at
-	_spin_voice.play()
+	GSSimShotFrame.play_spin(self, part, at)
 
 
 ## Cuts the spin voice now (a drop, a switch, a death): a loop must never outlive the gun.
 func stop_spin() -> void:
-	if _spin_voice != null and is_instance_valid(_spin_voice):
-		_spin_voice.stop()
+	GSSimShotFrame.stop_spin(self)
 
 
 ## True while the spin voice is sounding.

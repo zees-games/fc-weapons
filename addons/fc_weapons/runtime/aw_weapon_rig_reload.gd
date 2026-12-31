@@ -14,65 +14,27 @@ signal reload_cue_played(cue: StringName, weapon_id: StringName)
 
 
 func _on_reload_started(slot: int) -> void:
-	var carried := arsenal.slot_at(slot)
-
-	if carried == null:
-		return
-
-	_reload_started = _last_tick
-	_reload_ticks = reload_motion_ticks(carried.def, carried.magazine_space())
-	_cued_reload = false
-	if _view != null and not _replaying:
-		var start := float(arsenal.ticks_for(carried.def, carried.def.reload_start_ticks)) if carried.def.reload_per_round else 0.0
-		_view.on_reload_begin(carried.magazine, carried.def.magazine, start / float(_reload_ticks), float(_reload_ticks) / float(tick_rate))
-		# With a plan the sounds come from the animation (see _on_reload_cue); the two fixed ones would double them.
-		_cued_reload = _view.has_reload_cues()
-		if _cued_reload and not _view.reload_cue.is_connected(_on_reload_cue):
-			_view.reload_cue.connect(_on_reload_cue)
-		_cue_weapon = carried.def.id
-
-	# A tube magazine has no magazine to drop: its shells are heard one by one.
-	if not carried.def.reload_per_round and not _cued_reload:
-		_reload_sound(AwWeaponSound.RELOAD_OUT, carried.def.id)
+	_rig_events.reload_started(slot, self)
 
 
 ## A handling sound the reload animation reached; never on a server or in a replay.
 func _on_reload_cue(cue: StringName, db: float) -> void:
-	if _replaying or role == Role.SERVER or _fx == null:
-		return
-	# The cycle cues (bolt, pump) come between reloads, when _cue_weapon is stale: the gun in the hands is the one cycling.
-	var held := arsenal.current()
-	_fx.play_cue(cue, _listen_at(), db, held.def.id if held != null and held.def != null else _cue_weapon)
-	reload_cue_played.emit(cue, _cue_weapon)
+	_rig_events.reload_cue(cue, db, self)
 
 
 ## Ticks the reload motion spans: exactly the arsenal's reload, so its fraction reaches 1 as the reload ends and the gun is home again. A per-round
 ## reload lands its first round as the start ends and each further one a round time later: the start plus one round time per missing round after the
 ## first. One round time more would end the motion mid-roll and snap the gun to idle in one frame.
 func reload_motion_ticks(def: GSWeaponDef, space: int) -> int:
-	var ticks := def.reload_ticks
-	if def.reload_per_round:
-		ticks = def.reload_start_ticks + def.reload_ticks * maxi(space - 1, 0)
-	return maxi(1, arsenal.ticks_for(def, ticks))
+	return GSSimRigHooks.motion_ticks(self, def, space)
 
 
 func _on_fire_mode_changed(slot: int, _mode: int) -> void:
-	if _replaying or role == Role.SERVER:
-		return
-	var carried := arsenal.slot_at(slot)
-	if carried == null:
-		return
-	var click := AwWeaponSound.mode_click_for(carried.def.id)
-	mode_click.emit(click)
-	if _fx != null:
-		_fx.play_mode_click(_listen_at(), carried.def.id)
+	_rig_events.fire_mode_changed(slot, _mode, self)
 
 
 func _on_dry_used(slot: int) -> void:
-	if _replaying or role == Role.SERVER or _fx == null:
-		return
-	var carried := arsenal.slot_at(slot)
-	_fx.play_dry(_listen_at(), carried.def.id if carried != null else &"")
+	_rig_events.dry_used(slot, self)
 
 
 # native-twin: GSSimRigHooks.stop_spin
@@ -85,12 +47,7 @@ func _listen_at() -> Vector3:
 
 
 func _on_reload_finished(slot: int, _rounds: int) -> void:
-	_reload_started = -1
-	var finished := arsenal.slot_at(slot)
-	if _cued_reload:
-		_cued_reload = false
-		return
-	_reload_sound(AwWeaponSound.RELOAD_IN, finished.def.id if finished != null else &"")
+	_rig_events.reload_finished(slot, _rounds, self)
 
 
 ## Plays one half of a reload's sound, under the same rule as a shot's report: never on a
@@ -145,20 +102,6 @@ func _empty_hand_art() -> AwWeaponVisual:
 ## The holster half finished and the deploy half began.
 ## The arsenal emits this mid-switch, not at its end; treating it as the end leaves the weapon at the screen bottom.
 func _on_switched(_from: int, to: int) -> void:
-	var carried := arsenal.slot_at(to)
-	if _fx != null:
-		_fx.stop_flashes()
+	_rig_events.switched(_from, to, self)
 
-	_switch_started = _last_tick
-	_switch_deploying = true
-	_switch_ticks = maxi(1, arsenal.ticks_for(carried.def, carried.def.deploy_ticks) if carried != null else 1)
 
-	# A thrown weapon coming back to an empty hand is caught, not drawn: the catch keys, and no deploy dip.
-	var caught := _bare_after_throw and carried != null and carried.def != null \
-			and AwWeaponIds.TAG_THROWN in carried.def.tags
-	_bare_after_throw = to == 0 and _empty_hand_shown()
-	if caught:
-		_switch_ticks = 1
-		_switch_started = _last_tick - 1
-		if _view != null and not _replaying and role != Role.SERVER:
-			_view.on_catch()
