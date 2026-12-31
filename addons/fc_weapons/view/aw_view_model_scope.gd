@@ -87,7 +87,6 @@ func scope_zoom_scale() -> float:
 
 
 ## The camera multipliers of the equipped scope's zoom levels, widest first; empty when it has one zoom.
-# hot-script: a few lookups on the fitted optic of the one local view model
 func zoom_scales() -> PackedFloat32Array:
 	return GSSimWeaponViewHooks.zoom_scales(self)
 
@@ -99,51 +98,19 @@ func zoom_level() -> int:
 
 ## Steps the sight in hand: the optic's next zoom level (a scope, an LPVO, a magnifier), then the canted sight when one is
 ## fitted, then back to the first. Returns the zoom level. Does nothing when [method can_cycle_sight] is false.
-# hot-script: runs on a key press
 func cycle_zoom() -> int:
-	if not can_cycle_sight():
-		return _zoom_level
-	var count := zoom_scales().size()
-	if is_canted():
-		_build_canted_view(false)
-		_zoom_level = 0
-	elif _dressed.has("canted") and _zoom_level >= count - 1:
-		_build_canted_view(true)
-	else:
-		_zoom_level = ScopeView.next_level(_zoom_level, count)
-	return _zoom_level
+	return GSSimWeaponViewHooks.stock_cycle_zoom(self)
 
 
 ## Whether [method cycle_zoom] has something to step: a scope, an optic with zoom steps, or a canted sight.
-# hot-script: a few lookups on the fitted optic of the one local view model
 func can_cycle_sight() -> bool:
-	return _art != null and (is_canted() or has_scope() or _dressed.has("canted") or _dressed.has("zooms"))
+	return GSSimWeaponViewHooks.stock_can_cycle_sight(self)
 
 
 ## Whether the view is over the canted sight.
 # native-twin: GSSimViewModelFrame.is_canted
 func is_canted() -> bool:
 	return _frame != null and _frame.is_canted(self)  # perf-lint: allow dynamic_call one native call does the whole step
-
-
-func _build_canted_view(on: bool) -> void:
-	_canted_in = _dressed if on else null
-	_build_key = ""  # the build in hand now carries another sight: not one to keep for the next equip
-	if _sight != null:
-		_sight.queue_free()
-		_sight = null
-	var line: Dictionary = _dressed.get("line", {})  # perf-lint: allow all sight-line rows are plain dictionaries
-	if on:
-		var canted: Dictionary = _dressed.canted  # perf-lint: allow all sight-line rows are plain dictionaries
-		var mine: Dictionary = canted.get("line", line).duplicate()  # perf-lint: allow all sight-line rows are plain dictionaries
-		if not mine.is_empty():
-			mine.scoped = false
-		_dressed.line = mine
-	_fit_sight(_art)
-	_dressed.line = line
-	if on:
-		# About the camera's own axis, which the sight line lies on when aimed, so the line stays on it.
-		_sight_aim = Transform3D(Basis(Vector3.BACK, CANT_ROLL), Vector3.ZERO) * _sight_aim
 
 
 ## The sight fit, in [AwViewModel].
