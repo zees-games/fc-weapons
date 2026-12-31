@@ -180,31 +180,13 @@ static func prepared_materials() -> Array:
 ## Marks the stencil wherever [param base] is seen, after the world, and builds a copy that draws the gun where it is not.
 ## Marking the hidden part instead also marks the gun's own back faces. A depth reset cannot work on WebGL2.
 func _add_reveal_pass(base: BaseMaterial3D) -> void:
-	base.render_priority = Material.RENDER_PRIORITY_MAX
-	base.stencil_mode = BaseMaterial3D.STENCIL_MODE_CUSTOM
-	base.stencil_reference = 1
-	base.stencil_compare = BaseMaterial3D.STENCIL_COMPARE_ALWAYS
-	base.stencil_flags = BaseMaterial3D.STENCIL_FLAG_WRITE
-	var hidden := base.duplicate() as BaseMaterial3D
-	# Below the first-person flash, which draws over its own gun.
-	hidden.render_priority = 0
-	hidden.no_depth_test = true
-	hidden.stencil_flags = BaseMaterial3D.STENCIL_FLAG_READ
-	hidden.stencil_compare = BaseMaterial3D.STENCIL_COMPARE_NOT_EQUAL
-	_reveal_passes[base] = hidden
-	base.next_pass = hidden if _reveal_on else null
+	GSSimRigHooks.reveal_material(self, base)
+
 
 ## Gives the ends closed by the aim's cut, made after the gun was dressed, the hidden-part pass of the gun's other surfaces.
 # hot-script: runs once when a gun is dressed on the web, never per frame.
 func _reveal_caps(root: Node) -> void:
-	for mesh in HandReach.meshes(root):
-		for surface in (mesh.mesh.get_surface_count() if mesh.mesh != null else 0):
-			var cap := mesh.mesh.surface_get_material(surface) as BaseMaterial3D
-			if cap == null or cap.resource_name != "ads_cap" or mesh.get_surface_override_material(surface) != null:
-				continue
-			if not _reveal_passes.has(cap):
-				_add_reveal_pass(cap)
-			mesh.set_surface_override_material(surface, cap)
+	GSSimRigHooks.reveal_caps(self, root)
 
 
 ## Turns the hidden-part pass on or off. Only while the drawn gun is in the world, as the wall-free pass:
