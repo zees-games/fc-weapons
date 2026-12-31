@@ -96,57 +96,9 @@ func prewarm() -> void:
 
 
 func _build() -> void:
-	if _ball != null:
-		return
-	_voice = AudioStreamPlayer3D.new()
-	_voice.name = "ChargeWhine"
-	_voice.stream = AwWeaponSound.charge_whine()
-	_voice.bus = &"SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else &"Master"
-	_voice.unit_size = 6.0
-	_voice.max_distance = 60.0
-	add_child(_voice)
-	var sphere := SphereMesh.new()
-	sphere.radius = 1.0
-	sphere.height = 2.0
-	sphere.radial_segments = 12
-	sphere.rings = 6
-	_ball = _glow_mesh(sphere, Color(0.6, 0.9, 1.0), false)
-	var halo := _glow_mesh(sphere, Color(0.25, 0.65, 1.0, 0.3), true)
-	var motes: Array[MeshInstance3D] = []
-	for i in SWIRL:
-		var mote := _glow_mesh(sphere, Color(0.8, 0.95, 1.0), false)
-		motes.append(mote)
-	_light = OmniLight3D.new()
-	_light.light_color = Color(0.45, 0.8, 1.0)
-	_light.shadow_enabled = false
-	_light.visible = with_light
-	# On the view model it lights the gun and hands only: with no mask it lit the floor under the barrel (judge round 3).
-	if view_layer > 0:
-		_light.light_cull_mask = 1 << (view_layer - 1)
-		_light.layers = _light.light_cull_mask  # also lit in the wall-free pass, whose camera sees this layer alone
-	add_child(_light)
-	if _drawn != null:
-		_drawn.call(&"set_look", PackedFloat64Array(LOOK))  # perf-lint: allow dynamic_call optional native class, once per ball
-		_drawn.call(&"hold", _ball, halo, _light, motes, _voice)  # perf-lint: allow dynamic_call optional native class, once per ball
+	ClassDB.class_call_static(&"GSSimRigHooks", &"aw_build_charge", self)
 
 
 ## Whether its light is drawn this frame.
 func lit() -> bool:
 	return _light != null and _light.visible
-
-
-func _glow_mesh(mesh: Mesh, colour: Color, soft: bool) -> MeshInstance3D:
-	var node := MeshInstance3D.new()
-	node.mesh = mesh
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = colour
-	if soft:
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	node.material_override = m
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if view_layer > 0:
-		node.layers = 1 << (view_layer - 1)
-	add_child(node)
-	return node

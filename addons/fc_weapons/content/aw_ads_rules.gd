@@ -245,8 +245,7 @@ var _def_row_from: Dictionary = {}
 ## [method AwWeaponArt.wall_row]); a rig's [method set_def_row] replaces it. Without it a gun only drawn, never held, took
 ## the SPECS hip place: a kill replay drew the Machine Pistol's and Battle Rifle's firing hand off the frame (footage-1217).
 func _seed_def_row(id: StringName) -> void:
-	var plain := String(id).trim_prefix(AwWeaponArt.ID_PREFIX) if not AwWeaponArt.WEAPONS.has(id) else String(id)
-	set_def_row(id, AwWeaponArt.wall_row(StringName(plain)))
+	GSSimWeaponViewHooks.aw_seed_def(self, id)
 
 
 ## Takes a weapon def's `params["ads"]` as that weapon's profile-owned values; keys out of range or unknown are dropped.

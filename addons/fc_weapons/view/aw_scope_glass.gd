@@ -241,23 +241,7 @@ static func prime(root: Node3D, main: Camera3D) -> void:
 ## The scene's environment for the lens without its screen-space and volume passes (SSAO, SSIL, SSR, SDFGI, volumetric fog): their buffers
 ## would be built again for a small picture. Null when the scene has none (the lens then uses the world's, as before).
 static func _lens_environment(main: Camera3D) -> Environment:
-	var source := main.environment
-	if source == null and main.get_world_3d() != null:
-		source = main.get_world_3d().environment
-	if source == null:
-		return null
-	if share_environment and source == _env_source and _env_lens != null:
-		return _env_lens
-	var env := source.duplicate() as Environment
-	env.ssao_enabled = false
-	env.ssil_enabled = false
-	env.ssr_enabled = false
-	env.sdfgi_enabled = false
-	env.volumetric_fog_enabled = false
-	if share_environment:
-		_env_source = source
-		_env_lens = env
-	return env
+	return GSSimViewModelFrame.aw_scope_environment(load("res://addons/fc_weapons/view/aw_scope_glass.gd"), main)
 
 
 ## The baked placeholders (see [constant BAKED]) of [param model], hidden: the live glass and housing take their place. With [param glass]

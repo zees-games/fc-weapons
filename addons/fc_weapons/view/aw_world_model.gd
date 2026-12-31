@@ -236,17 +236,7 @@ func equipped() -> StringName:
 
 ## A charged weapon's draw, 0 to 1, from the snapshot. Builds the ball on the first charge.
 func on_charge(fraction: float) -> void:
-	if fraction > 0.0 and _charge_fx == null and is_inside_tree() and effects:
-		_charge_fx = AwFxPool.take_charge_fx()
-		if _charge_fx == null:
-			_charge_fx = ChargeFx.new()
-		_charge_fx.name = "ChargeFx"
-		_charge_fx.follow = muzzle_transform
-		_charge_fx.with_light = false
-		add_child(_charge_fx)
-	if _charge_fx != null:
-		_charge_fx.set_charge(fraction)
-	_last_charge = fraction
+	ClassDB.class_call_static(&"GSSimRigHooks", &"aw_world_charge", self, fraction)
 
 
 ## The charge ball, or null. For a suite.
