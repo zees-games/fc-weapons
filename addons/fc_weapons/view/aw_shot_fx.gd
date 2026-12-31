@@ -255,17 +255,7 @@ func play_eject(port: Transform3D, id: StringName, speed_scale: float = 1.0, siz
 ## body the ray drew within 0.2 s and 0.5 m of [param at] is not drawn again.
 # hot-script: one call per landed hit, not per tick
 func play_body_hit(at: Vector3, direction: Vector3 = Vector3.ZERO) -> void:
-	if not visuals or not is_inside_tree() or not at.is_finite():
-		return
-	if Time.get_ticks_msec() - _last_body_msec < 200 and _last_body_at.distance_to(at) < 0.5:
-		return
-	var crowd := _make_shot_crowd()
-	if crowd == null:
-		return
-	var hit := AwWeaponSound.override_for(_swing_id, &"hit")
-	crowd.call(&"impact", self, at, -direction, null, -1, 1, &"", hit == null)  # perf-lint: allow dynamic_call aw_shot_crowd.gd has no class_name
-	if hit != null:
-		_play(hit, at, -6.0, &"impact")
+	GSSimRigHooks.aw_body_hit(self, at, direction)
 
 
 ## The effects of a shot landing at [param at] on [param collider], facing [param normal]: what a
