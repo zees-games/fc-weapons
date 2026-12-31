@@ -16,8 +16,7 @@ const CHANNEL := "aw.view"
 
 const BeltFeed := preload("aw_belt_feed.gd")
 const ArmsColour := preload("aw_view_arms_colour.gd")
-const ViewLights := preload("aw_view_lights.gd")
-var _world_lights: ViewLights
+var _world_lights := GSSimViewLights.new()
 
 var _belt: Node3D = null
 
@@ -135,32 +134,7 @@ func _ready() -> void:
 
 
 func _build_structure() -> void:
-	if _built:
-		return
-
-	_animated = Node3D.new()
-	_animated.name = "Animated"
-	add_child(_animated)
-
-	# Aim is a node of its own because the aim hold is turned as well as moved: the hip hold is canted,
-	# the aim hold is straight down the sight, and moving only the position brought a canted gun end-on to the middle.
-	_aim_node = Node3D.new()
-	_aim_node.name = "Aim"
-	_animated.add_child(_aim_node)
-
-	_holder = Node3D.new()
-	_holder.name = "Holder"
-	_aim_node.add_child(_holder)
-	_hands_frame = Node3D.new()
-	_hands_frame.name = "HandsFrame"
-	add_child(_hands_frame)
-
-	if show_arms:
-		_build_arms()
-
-	_build_light()
-	_built = true
-	rig_told = false
+	GSSimRigHooks.hand_structure(self, false)
 
 
 func _build_arms() -> void:
@@ -193,39 +167,12 @@ func _build_arms() -> void:
 
 ## The view model's own key light. See [member view_light_energy].
 func _build_light() -> void:
-	if view_light_energy <= 0.0 or view_layer <= 0:
-		return
-
-	_light = DirectionalLight3D.new()
-	_light.name = "ViewLight"
-	_light.light_energy = view_light_energy
-	_light.light_cull_mask = 1 << (view_layer - 1)
-	_light.layers = _light.light_cull_mask  # A camera skips a light on layers it culls: the wall-free pass drew the gun unlit.
-	# Nothing this near the eye is worth a shadow map, and it must not draw a second sun in the sky.
-	_light.shadow_enabled = false
-	_light.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
-	_light.rotation_degrees = view_light_rotation
-	add_child(_light)
-	if view_fill_energy > 0.0:
-		_fill = _light.duplicate() as DirectionalLight3D
-		_fill.name = "ViewFill"
-		_fill.light_energy = view_fill_energy
-		_fill.light_specular = 0.2
-		_fill.rotation_degrees = view_fill_rotation
-		add_child(_fill)
-		_fill.add_to_group(VIEW_LIGHT_GROUP)
-	_light.add_to_group(VIEW_LIGHT_GROUP)
-	_keep_world_lights_off_view.call_deferred()
+	GSSimRigHooks.hand_light(self, false)
 
 
 ## See aw_view_lights.gd.
 func _keep_world_lights_off_view() -> void:
-	if not is_inside_tree():
-		return
-	if _world_lights == null:
-		_world_lights = ViewLights.new()
-		add_child(_world_lights)
-	_world_lights.sweep(view_layer, VIEW_LIGHT_GROUP)
+	_world_lights.watch(self, view_layer, VIEW_LIGHT_GROUP)
 
 
 # Weapons:
