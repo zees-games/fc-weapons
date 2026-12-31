@@ -72,146 +72,14 @@ func attach_to(character: Object) -> bool:
 
 ## Draws [param art]'s weapon at the hand, replacing whatever was there.
 func equip(art: AwWeaponVisual) -> GSResult:
-	_wake()
-	_build()
-	# The same weapon again (the late group's real model replacing its stand-in, on every body in one frame) with the
-	# frame's budget spent keeps the shown gun until the deferred build replaces it: clearing first left every body
-	# empty-handed for as many frames as the builds took.
-	if art != null and art.id == _id and _weapon != null and art.has_model() \
-			and not AwModelSpares.has(art.model_path) and not _budget_left():
-		if _art != null and _art.changed.is_connected(_on_art_changed):
-			_art.changed.disconnect(_on_art_changed)
-		_art = art
-		art.changed.connect(_on_art_changed)
-		_late_wait = AwModelCache.late_pending()
-		_late_failed = false
-		_replace_kept = true
-		_defer_build()
-		return GSResult.success(null)
-	_replace_kept = false
-	_clear_models()
-	_deferred = false
-	_late_wait = false
-
-	if _art != null and _art.changed.is_connected(_on_art_changed):
-		_art.changed.disconnect(_on_art_changed)
-	_art = art
-	if art != null:
-		art.changed.connect(_on_art_changed)
-
-	if art == null:
-		_id = &""
-		return GSResult.fail(GSError.CODE_INVALID, "No art to equip.")
-
-	if art.id != _id:
-		_seated_in = true
-	_id = art.id
-	_holder.transform = _rest()
-	_support_local = Vector3.INF
-	_eject_local = Vector3.INF
-	_two_art = false
-
-	if not art.has_model():
-		return GSResult.success(null)
-
-	_late_wait = AwModelCache.late_pending()
-	_late_failed = false
-	# A waiting spare costs nothing, so it is not held to the frame's budget.
-	if not AwModelSpares.has(art.model_path) and not _budget_left():
-		_defer_build()
-		return GSResult.success(null)
-
-	return _build_noted(art)
-
-
-## Builds [param art]'s model, noting a miss for the late group's mount, which only the frame notices.
-func _build_noted(art: AwWeaponVisual) -> GSResult:
-	var built := _build_model(art)
-	_late_failed = not built.ok
-	_run_stopped()
-	return built
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_equip", self, art)
 
 
 ## Leaves the model for a later frame, starting a stopped gun's frame to build it.
 # hot-script: runs once as a build is put off, only a flag and a list membership
-func _defer_build() -> void:
-	_deferred = true
-	_run_stopped()
-
-
-## Whether this frame still has [member equip_budget_usec] to spend on a model; always true for the first, or with no budget.
-static func _budget_left() -> bool:
-	if equip_budget_usec <= 0:
-		return true
-	var frame := Engine.get_process_frames()
-	if frame != _budget_frame:
-		_budget_frame = frame
-		_budget_spent = 0
-		return true
-	return _budget_spent < equip_budget_usec
-
-
-## Puts [param art]'s model in the hand, charging the time to this frame's budget.
-func _build_model(art: AwWeaponVisual) -> GSResult:
-	var started := Time.get_ticks_usec()
-	_weapon = AwModelSpares.take(art.model_path)
-	var spared := _weapon != null
-	if not spared:
-		_weapon = AwModelCache.instantiate(art.model_path)
-
-	if _weapon == null:
-		_budget_spent += Time.get_ticks_usec() - started
-		AwModelSpares.built_frame = Engine.get_process_frames()
-		return GSResult.fail(GSError.CODE_IO, "No model loads for this weapon.", art.model_path)
-
-	_weapon.name = "Weapon"
-	_holder.add_child(_weapon)
-
-	# Attachments come across, magazines do not: a watcher cannot see a magazine fall
-	# out at range, and thirty players each carrying one extra mesh they cannot see is
-	# thirty meshes being culled every frame for nothing.
-	_attachments.append_array(Dress.art_parts(art, _holder))
-	# A model whose own scope is a stub too small to read at range has a housing built over it (`world_scope`); on the
-	# holder, never under the weapon (a spare is reused), and freed with the attachments.
-	if not art.world_scope.is_empty() and DisplayServer.get_name() != "headless":
-		var housing := _WorldScope.build(art.world_scope)
-		if housing != null:
-			housing.transform = _weapon.transform * housing.transform
-			_holder.add_child(housing)
-			_attachments.append(housing)
-	_build_seated(art)
-
-	_apply_shadows()
-	_apply_matte(art)
-	_support_local = _support_point_for(art)
-	_place_fore_end()
-	_cache_motion()
-	_support_changed()
-	if not spared:
-		_budget_spent += Time.get_ticks_usec() - started
-		AwModelSpares.built_frame = Engine.get_process_frames()
-	return GSResult.success(null)
-
-
 ## Builds a model [method equip] left for a later frame, and dresses it with the fitting set meanwhile.
 func _build_deferred() -> void:
-	if not _budget_left():
-		return
-	_deferred = false
-	if _art == null or not _built:
-		return
-	var fitting := _fitting
-	if _replace_kept:
-		# The gun kept from a same-weapon equip goes now, as the new one is built in its place.
-		_replace_kept = false
-		_clear_models()
-		_holder.transform = _rest()
-		_support_local = Vector3.INF
-		_eject_local = Vector3.INF
-		_two_art = false
-	var _res := _build_noted(_art)
-	if fitting != null:
-		set_fitting(fitting)
+	ClassDB.class_call_static(&"GSSimRigHooks", &"aw_deferred", self)
 
 
 func clear() -> void:
@@ -396,12 +264,7 @@ func _make_by_hand() -> void:
 
 ## A late mount finished. Only the art change needs to re-enter the loader.
 func _finish_late_mount() -> void:
-	_late_wait = false
-	var fresh := AwWeaponArtTable.upgraded(_art)
-	if fresh != null:
-		equip(fresh)
-	elif _late_failed:
-		_deferred = _art != null
+	ClassDB.class_call_static(&"GSSimRigHooks", &"aw_late", self)
 
 
 ## The art said it changed ([signal Resource.changed]; an edit that should show live calls its
@@ -415,25 +278,6 @@ func _on_art_changed() -> void:
 
 
 func _clear_models() -> void:
-	_close_sequence()
-	if _round != null and is_instance_valid(_round):
-		_round.queue_free()
-	_round = null
-	if _seated != null and is_instance_valid(_seated):
-		_seated.queue_free()
-	_seated = null
-	_mag = null
-	_mag_own = false
-	if _weapon != null:
-		_weapon.queue_free()
+	ClassDB.class_call_static(&"GSSimRigHooks", &"aw_clear_models", self)
 
-	for node in _attachments:
-		node.queue_free()
 
-	_weapon = null
-	_attachments.clear()
-	_dressed = {}
-	_fitting = null
-	_fit_code = -1
-	_kick = 0.0
-	_action = 1.0

@@ -110,49 +110,7 @@ func _detach_magazine() -> void:
 ## the fractions [member AwWeaponVisual.fore_along] and [member AwWeaponVisual.fore_up] over the mesh's bounds.
 ## A `fore_end` node the model's own GLB carries wins over both.
 func _support_point_for(art: AwWeaponVisual) -> Vector3:
-	if _weapon != null:
-		var own := _weapon.find_child(FORE_END, true, false) as Node3D
-		if own != null and not own.has_meta(FORE_END_META):
-			var at := own.position
-			var walk := own.get_parent()
-			while walk != null and walk != _weapon:
-				if walk is Node3D:
-					at = (walk as Node3D).transform * at
-				walk = walk.get_parent()
-			return _weapon.transform * at
-	if art.world_support_grip.is_finite():
-		return art.world_support_grip
-	if art.support_grip.is_finite():
-		return art.support_grip
-	if _weapon == null:
-		return Vector3.INF
-	var box := AABB()
-	var seeded := false
-	for mi in _meshes(_weapon):
-		if mi.mesh == null:
-			continue
-		var to_holder := Transform3D.IDENTITY
-		var walk: Node = mi
-		while walk != null and walk != _holder:
-			if walk is Node3D:
-				to_holder = (walk as Node3D).transform * to_holder
-			walk = walk.get_parent()
-		var part := to_holder * mi.mesh.get_aabb()
-		box = part if not seeded else box.merge(part)
-		seeded = true
-	if not seeded:
-		return Vector3.INF
-	var forward := art.model_forward.normalized()
-	var t_min := INF
-	var t_max := -INF
-	for i in 8:
-		var t := box.get_endpoint(i).dot(forward)
-		t_min = minf(t_min, t)
-		t_max = maxf(t_max, t)
-	var centre := box.get_center()
-	var point := centre - forward * centre.dot(forward) + forward * lerpf(t_min, t_max, art.fore_along)
-	point.y = box.position.y + box.size.y * art.fore_up
-	return point
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_support_for", self, art)
 
 
 ## Where the support hand holds the handguard in the world: the model's `fore_end` node, at [member _support_local] out of the
@@ -180,15 +138,7 @@ func _place_fore_end() -> void:
 
 
 func _apply_shadows() -> void:
-	var mode := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_shadow \
-		else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-	# The holder, not self: the shot and charge effects hang off self too, and their pooled quads keep shadows off on purpose.
-	# Walking self turned every tracer and flash on a re-fitted gun into a shadow caster (hundreds of surfaces in a 32-player match).
-	if _holder == null:
-		return
-	for mesh in _meshes(_holder):
-		mesh.cast_shadow = mode
+	ClassDB.class_call_static(&"GSSimRigHooks", &"aw_shadows", self)
 
 
 ## Matte copies of the imported materials, by the source material's instance id: made once per material, shared by every carrier.

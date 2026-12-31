@@ -61,14 +61,7 @@ var _round_native := false
 
 
 func _cache_motion() -> void:
-	if _art == null:
-		return
-	_rest_native = _rest()
-	_muzzle_native = _muzzle_local()
-	var sprint := _sprint_world()
-	_sprint_offset_native = sprint[0]
-	_sprint_rotation_native = sprint[1]
-	_round_native = _carries_round()
+	ClassDB.class_call_static(&"GSSimRigHooks", &"aw_motion", self)
 
 
 ## The reload is over and the magazine is back where it was taken from.

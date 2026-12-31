@@ -106,11 +106,7 @@ func _lift_attachments() -> void:
 
 ## After a build: the art's support hand is looked up again, and told at once by a gun with no frame of its own.
 func _support_changed() -> void:
-	_two_art = _art != null and _support_local.is_finite() \
-		and (_art.hands == 2 or (_art.hands == 0 and AwWeaponArtTable.pose_two_handed(_art.pose)))
-	_wake()
-	if not is_ticking():
-		_rest_support()
+	ClassDB.class_call_static(&"GSSimRigHooks", &"aw_support_changed", self)
 
 
 ## The longest the person's support arm can stretch from its shoulder, in metres; 0 for a person with no skeleton to ask (a stub, a 2D game).
