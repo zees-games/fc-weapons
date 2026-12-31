@@ -524,7 +524,8 @@ func _finish() -> void:
 	if own_out.size() == 2:
 		own_out = [float(own_out[0]) / total, float(own_out[1]) / total]
 	_loaded_from = _t1(&"seat") if not _phase(&"seat").is_empty() else 1.0
-	_composed = true
+	_seated_at = seated_at()
+	_send()
 
 
 ## A row's pose (plain numbers) as a [constant GUN] one.

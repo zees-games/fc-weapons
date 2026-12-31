@@ -33,15 +33,9 @@ static var max_full_ports: int = 0
 ## True: a port is sized to the 3D picture of the viewport it copies (its size times its 3D scale, never above the window), not the window.
 static var size_to_picture: bool = true
 
-static var _full: Array[AwViewOverlay] = []
-
-## Answers of [code]GSSimViewOverlay.update[/code] that need a word from here.
-const _WANTS_ROOM := 2
-const _GAVE_BACK := 3
-
 ## Ports holding a full-size render target now.
 static func full_port_count() -> int:
-	return _full.size()
+	return GSSimViewOverlay.full_port_count()
 
 ## False on the web. There (Godot 4.7, WebGL2) the SubViewport pass draws the view layer with no directional light and
 ## no linear-to-sRGB step, so arms come out flat white and the gun black. It would also run nearly all the time: a narrow
@@ -88,43 +82,9 @@ func is_active() -> bool:
 ## Turns the pass on or off and, while on, copies [param source]'s view into it. Only the camera the screen is drawn from gets one.
 # native-twin: GSSimViewOverlay.update
 func update(active: bool, source: Camera3D) -> void:
-	if _drawn == null:
-		return
-	var state: int = _drawn.update(active, source, size_scale, size_to_picture, strip_post_fx, release_idle_sec)  # perf-lint: allow dynamic_call optional native class, one call per frame
-	if state == _GAVE_BACK:
-		_full.erase(self)
-	elif state == _WANTS_ROOM and _take_full_slot():
-		_drawn.grant()  # perf-lint: allow dynamic_call optional native class, only when the pass grows
-		_drawn.update(active, source, size_scale, size_to_picture, strip_post_fx, release_idle_sec)  # perf-lint: allow dynamic_call optional native class, only when the pass grows
-
-
-func _shrink() -> void:
-	if _drawn != null:
-		_drawn.shrink()  # perf-lint: allow dynamic_call optional native class, when a pass gives its target back
-	_full.erase(self)
-
-
-## Makes room for this port to be full-size: with [member max_full_ports] reached, the longest-idle other port gives its target back.
-## False when every other full-size port is live.
-func _take_full_slot() -> bool:
-	if max_full_ports > 0:
-		for i in range(_full.size() - 1, -1, -1):
-			if not is_instance_valid(_full[i]):
-				_full.remove_at(i)
-		while _full.size() >= max_full_ports:
-			var oldest: AwViewOverlay = null
-			for other in _full:
-				if other.is_active():
-					continue
-				if oldest == null or other._drawn.idle_since < oldest._drawn.idle_since:
-					oldest = other
-			if oldest == null:
-				return false
-			oldest._shrink()
-	if not _full.has(self):
-		_full.append(self)
-	return true
+	GSSimViewOverlay.update_driver(self, active, source)
 
 
 func _exit_tree() -> void:
-	_full.erase(self)
+	if _drawn != null:
+		_drawn.release_port()

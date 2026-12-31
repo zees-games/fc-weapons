@@ -38,6 +38,7 @@ var _belt: Node3D = null
 			else:
 				_arms.visible = false
 			_arms = null
+			_arms_cycle_grip = false
 		elif value and _arms == null:
 			_build_arms()
 			if _art != null and _arms != null:
@@ -171,6 +172,7 @@ func _build_arms() -> void:
 		var found := arms_ref.resolve(self)
 		if found.ok and found.value is AwViewArms:
 			_arms = found.value
+			_arms_cycle_grip = "cycle_grip" in _arms
 			_arms.build()
 			return
 
@@ -462,16 +464,6 @@ func drive(look: Vector2, speed: float, on_floor: bool, crouched: bool = false, 
 	_speed = speed
 	_on_floor = on_floor
 	_crouched = crouched
-
-
-## Drops the magazine out and slides a fresh one in, if there is one to animate.
-func _animate_magazine(fraction: float) -> void:
-	if _seq != null:
-		if not _seq.show_in(self, clampf(fraction, 0.0, 1.0)):
-			_animate_sequence(clampf(fraction, 0.0, 1.0))
-	elif _magazine != null and _art != null and _magazine_mover != null:
-		var own := _own_magazine() if _art.hide_during_reload != &"" and _weapon != null else null
-		_magazine_mover.call(&"place", self, fraction, _art.magazine_transform(), own)  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 func _add_part(path: String, at: Transform3D) -> Node3D:

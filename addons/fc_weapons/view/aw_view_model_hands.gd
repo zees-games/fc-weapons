@@ -87,15 +87,9 @@ func hands_kick() -> Transform3D:
 	return Stow.native.kick(self)  # perf-lint: allow dynamic_call one native call does the whole step
 
 
-## Whether [member _arms] has a `cycle_grip` field (AwViewArms has none; a game's subclass may), asked once per arms node.
-var _arms_cycle_grip: bool:
-	get:
-		if _arms != _arms_cycle_of:
-			_arms_cycle_of = _arms
-			_arms_cycle_known = _arms != null and "cycle_grip" in _arms
-		return _arms_cycle_known
-var _arms_cycle_of: Object = null
-var _arms_cycle_known := false
+## A game's arm rig may accept the cycle grip. Resolved when the rig is installed.
+var _arms_cycle_grip := false
+
 
 ## Where the support hand is this frame (GSSimViewHands): on the fore-end or the cycled part, or, through a reload of a
 ## weapon with a magazine, to the well, down with the old magazine and out of sight, back up with the next one, and back to
