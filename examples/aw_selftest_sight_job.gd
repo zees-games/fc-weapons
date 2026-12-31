@@ -1,6 +1,6 @@
 extends RefCounted
 
-## The stepped prewarm (loader-thread model read, sliced stages, warmed parts), the own-sight sweep and the built sight's measure job (`cl_sight_job`) against the one-call measure; split out of aw_selftest_sight.gd for file size. Reports through the suite's `_check`.
+## The stepped prewarm (loader-thread model read, sliced stages, warmed parts) and the own-sight sweep; split out of aw_selftest_sight.gd for file size. Reports through the suite's `_check`.
 
 var suite: Node
 
@@ -12,7 +12,6 @@ func _init(host: Node) -> void:
 func run() -> void:
 	stepped_prewarm()
 	own_sight_found()
-	iron_sight_job()
 
 
 ## A weapon prewarmed a stage at a time ends dropped again, in as many calls as it has stages.
@@ -90,55 +89,3 @@ func own_sight_found() -> void:
 	space.free()
 	suite._check("own-sight sweep finds a sight on %d of %d models (odd: %s)" % [found, models, str(odd)],
 		found > 0 and odd.is_empty())
-
-
-## The built ring and post's line measured by the stepped job (`cl_sight_job` on, slices of a microsecond) fits the same line,
-## aim hold and ring as the one-call measure (`cl_sight_job` off) on every iron-sight model, in one process.
-func iron_sight_job() -> void:
-	var fit := AwViewModel.SightFit
-	if fit.GSWeaponApi.LEVEL < fit.IRON_JOB_LEVEL:
-		suite._check("iron-sight job skipped: gs-weapon %d has no measure_job" % fit.GSWeaponApi.LEVEL, true)
-		return
-	var was: bool = fit.sight_job
-	var rows := AwWeaponArt.weapon_rows("")
-	var space := Node3D.new()
-	suite.add_child(space)
-	var roles := 0
-	var jobs := 0
-	var most := 0
-	var differ: Array[StringName] = []
-	for role: StringName in rows:
-		var art := AwWeaponVisual.make(role)
-		AwArtDress.apply(art, rows[role])
-		if not art.iron_sight or not art.aim_enabled or art.aim_scoped or not art.has_model():
-			continue
-		var model := AwModelCache.instantiate(art.model_path)
-		if model == null:
-			continue
-		space.add_child(model)
-		roles += 1
-		fit._lines.clear()
-		fit.sight_job = false
-		var once: Dictionary = fit.fit(art, model, space, {}, 0.1, 0.0)
-		fit._lines.clear()
-		fit.sight_job = true
-		var job: RefCounted = fit.iron_job(art, model, space)
-		if job != null:
-			jobs += 1
-			var calls := 1
-			while not job.step(1):
-				calls += 1
-			most = maxi(most, calls)
-			fit.iron_store(art, model, space, job)
-		var stepped: Dictionary = fit.fit(art, model, space, {}, 0.1, 0.0)
-		if once.get("line", {}) != stepped.get("line", {}) or once.get("aim", Transform3D()) != stepped.get("aim", Transform3D()) or (once.get("sight") == null) != (stepped.get("sight") == null):
-			differ.append(role)
-		for fitted: Dictionary in [once, stepped]:
-			if fitted.get("sight") != null:
-				(fitted.sight as Node).free()
-		model.free()
-	fit._lines.clear()
-	fit.sight_job = was
-	space.free()
-	suite._check("iron-sight measure stepped (%d jobs, up to %d calls) fits the one-call line and aim on %d roles (differ: %s)" % [jobs, most, roles, str(differ)],
-		roles > 0 and jobs > 0 and most > 1 and differ.is_empty())

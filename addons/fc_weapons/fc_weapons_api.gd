@@ -101,9 +101,8 @@ extends RefCounted
 #     set_ticking still starts and stops a gun. Additive.
 # 54: AwGrenadeFx.pool_clouds (`cl_fx_pool`, default on; --cl_fx_pool=0) and configure_pool(fx, on): smoke and fire
 #     clouds come from gs-fx's scene pool (level 13) and go back when they end; 0 frees each on a timer as before. Additive.
-# 55: AwViewModel.SightFit.sight_job (`cl_sight_job`, default on; --cl_sight_job=0), iron_job() and iron_store(): with gs-weapon 62
-#     a prewarm measures a built ring and post's sight line with IronSight.measure_job a slice a frame instead of in one call;
-#     the same line. The pack's own faces_of copy is gone: the sight and hand-reach walks read gs-weapon's IronSight.faces_of. Additive.
+# 55: the pack's own faces_of copy is gone: the sight and hand-reach walks read gs-weapon's IronSight.faces_of. (Its sliced sight
+#     jobs, sight_job, iron_job() and iron_store(), are gone too: gs-sim fits and cuts a sight in one native call each.)
 # 56: the grenade stack left the pack: AwGrenade, AwGrenadeBlast, AwGrenadeRules, AwUtilityZones and AwBlindLedger are gone, use
 #     gs-weapon API 71 GSGrenade, GSGrenadeBlast, GSGrenadeRules, GSUtilityZones and GSBlindLedger (same code). OLDEST rises to 56.
 # 57: AwWallSlam.bound_first (static, default on; FC's `fc_wall_bound`): barrel_turn asks one sphere round the eye first and

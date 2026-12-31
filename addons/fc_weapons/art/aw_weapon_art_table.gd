@@ -374,18 +374,6 @@ static func _fed(art: AwWeaponVisual, from: Vector3, count: int, scale: float) -
 	return art
 
 
-## A pump gun: three shells pushed up one at a time into the port under the body, the gun held
-## rolled over to show it (AwWeaponPose.RELOAD_KEYS_TUBE).
-##
-## [b]Fed, not loose.[/b] Loose, a single dart rode the hand once from below the screen and the
-## contact sheet showed a yellow fleck in one frame of the whole reload: the play test's "no
-## proper reload animations" for exactly the guns that reload most often.
-static func _tube(art: AwWeaponVisual) -> AwWeaponVisual:
-	art = _fed(_loose(art, ROUND_SHELL, Vector3(0.0, -0.05, -0.04)), Vector3(0.0, -0.12, 0.03), 3, 1.6)
-	art.reload_keys = AwWeaponPose.RELOAD_KEYS_TUBE
-	return art
-
-
 ## A real-world gun from [constant GUNS]: placed like a blaster (the same poses, the same -Z muzzle).
 static func _gun(id: StringName, model: String, pose: StringName) -> AwWeaponVisual:
 	var art := _blaster(id, "", pose)

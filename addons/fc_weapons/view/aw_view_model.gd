@@ -332,11 +332,11 @@ func _add_built(part: Node3D, at: Transform3D) -> Node3D:
 ## The stages the tail of [method equip] runs in, after the model is in the holder; [method prewarm_step] runs them one a call.
 ## The belt, the two halves of the sight fit and the hand reach's two measurements are separate stages: together they were a 50-234 ms frame per weapon at game-fatal-contact startup.
 const EQUIP_STAGES := 10
-## The stage that fits the sight line, whose own-sight sweep [method prewarm_step] works in slices.
+## The stage that fits the sight line.
 const FIT_STAGE := 2
-## The stage that cuts the sight hole, which [method prewarm_step] works in slices.
+## The stage that cuts the sight hole.
 const CUT_STAGE := 3
-## The stage that measures the hand reach, whose mesh walk [method prewarm_step] works in slices too.
+## The stage that measures the hand reach, whose mesh walk [method prewarm_step] works in slices.
 const REACH_STAGE := 6
 ## The stage that splits the magazine out, a slice a call too (a 20-103 ms frame in one).
 const CARVE_STAGE := 9

@@ -94,15 +94,6 @@ addons/fc_weapons/view/aw_shot_fx_materials.gd::warm::untyped_array	1
 addons/fc_weapons/view/aw_shot_fx_rules.gd::fields::untyped_array	1
 addons/fc_weapons/view/aw_shot_fx_surface.gd::round_profile::untyped_array	1
 addons/fc_weapons/view/aw_shot_layers.gd::<members>::untyped_array	1
-addons/fc_weapons/view/aw_sight_front_job.gd::<members>::untyped_array	2
-addons/fc_weapons/view/aw_sight_front_job.gd::_init::untyped_array	1
-addons/fc_weapons/view/aw_sight_front_job.gd::_nearest_inside::string_build	1
-addons/fc_weapons/view/aw_sight_front_job.gd::_nearest_inside::untyped_array	1
-addons/fc_weapons/view/aw_sight_front_job.gd::_span::alloc	1
-addons/fc_weapons/view/aw_sight_front_job.gd::_span::string_build	1
-addons/fc_weapons/view/aw_sight_front_job.gd::_span::untyped_array	1
-addons/fc_weapons/view/aw_sight_front_job.gd::_work::alloc	5
-addons/fc_weapons/view/aw_sight_front_job.gd::_work::untyped_array	3
 addons/fc_weapons/view/aw_sound_coverage.gd::_need::string_build	1
 addons/fc_weapons/view/aw_sound_coverage.gd::gaps::string_build	1
 addons/fc_weapons/view/aw_view_arms.gd::<members>::untyped_array	1

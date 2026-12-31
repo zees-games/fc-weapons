@@ -1,78 +1,39 @@
 extends RefCounted
 
-## The four stages of [method AwViewModel.prewarm_step] spread over frames at a few ms a call: sight fit, sight hole cut,
-## hand reach mesh walk and magazine split, same work as one call. Holds the jobs between calls; [method reset] drops them.
+## Four stages of [method AwViewModel.prewarm_step]: the sight fit and the sight hole's cut are one native call each; the hand
+## reach's mesh walk and the magazine split are spread over frames at a few ms a call. Holds the jobs between calls; [method reset] drops them.
 ## No `class_name`: preloaded by path.
 
-const SightFit := preload("aw_sight_fit.gd")
 const HandReach := preload("aw_hand_reach.gd")
 const MagCarve := preload("aw_mag_carve.gd")
 
 ## What one call spends on a sliced stage: the rest waits for the next frame.
 const SLICE_USEC := 6000
 
-var _cut_job: RefCounted
-var _cut_cone: Dictionary = {}
-var _cone_begun: Dictionary = {}
 var _reach_job: RefCounted
 var _reach_begun := false
-var _iron_job: RefCounted
-var _iron_begun := false
 var _carve_job: RefCounted
 var _carve_box := AABB()
 var _carve_begun := false
 
 
 func reset() -> void:
-	_cut_job = null
-	_cut_cone = {}
-	_cone_begun = {}
 	_reach_job = null
 	_reach_begun = false
-	_iron_job = null
-	_iron_begun = false
 	_carve_job = null
 	_carve_box = AABB()
 	_carve_begun = false
 
 
-## The sight line's fit: the built ring and post's measure a slice a call (`cl_sight_job`), then the fit, which reads it back. True once the line is fitted.
+## The sight line's fit, in one native call.
 func fit(view: AwViewModel, art: AwWeaponVisual) -> bool:
-	if not _iron_begun:
-		_iron_begun = true
-		_iron_job = SightFit.iron_job(art, view._weapon, view._holder)
-		if _iron_job != null:
-			return false
-	if _iron_job != null:
-		if not _iron_job.step(SLICE_USEC):
-			return false
-		SightFit.iron_store(art, view._weapon, view._holder, _iron_job)
-		_iron_job = null
 	view._fit_sight_line(art)
 	return true
 
 
-## The sight hole's cut: starts the cut on the first call, works [constant SLICE_USEC] on each; true once it is done
-## and the sight placed.
+## The sight hole's cut and the sight's place, in one native call.
 func cut(view: AwViewModel, art: AwWeaponVisual) -> bool:
-	if _cut_job == null:
-		var roots := view._cut_roots()
-		if _cone_begun.is_empty():
-			_cone_begun = SightFit.cone_begin(art, view.ads_rules, roots, view._holder, view._aim_target(), view._sight_line)
-		# The walk over the gun's faces that stops the hole short of a front post, a slice a call too.
-		if _cone_begun.front != null and not _cone_begun.front.step(SLICE_USEC):
-			return false
-		_cut_cone = SightFit.cone_end(_cone_begun)
-		_cone_begun = {}
-		if _cut_cone.is_empty():
-			view._place_sight(null)
-			return true
-		_cut_job = SightFit.begin(roots, view._holder, _cut_cone)
-	if not _cut_job.step(SLICE_USEC):
-		return false
-	var red := SightFit.finish(art, view.ads_rules, _cut_cone, _cut_job)
-	_cut_job = null
-	view._place_sight(red)
+	view._cut_sight(art)
 	return true
 
 

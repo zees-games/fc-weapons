@@ -143,17 +143,8 @@ addons/fc_weapons/view/aw_shot_fx_cases.gd::_add_shell::unported_gdscript	5
 addons/fc_weapons/view/aw_shot_fx_cases.gd::_throw_part::unported_gdscript	23
 addons/fc_weapons/view/aw_shot_fx_materials.gd::_smoke_mat::unported_gdscript	5
 addons/fc_weapons/view/aw_shot_fx_native.gd::_in_crowd::unported_gdscript	1
-addons/fc_weapons/view/aw_sight_cut.gd::_invertible::unported_gdscript	1
-addons/fc_weapons/view/aw_sight_cut.gd::_triangle_mesh::unported_gdscript	4
-addons/fc_weapons/view/aw_sight_cut.gd::_warn_once::unported_gdscript	4
-addons/fc_weapons/view/aw_sight_cut.gd::box_beyond::unported_gdscript	14
-addons/fc_weapons/view/aw_sight_cut.gd::cached::unported_gdscript	6
-addons/fc_weapons/view/aw_sight_cut.gd::planes_of::unported_gdscript	14
-addons/fc_weapons/view/aw_sight_cut.gd::plug::unported_gdscript	17
 addons/fc_weapons/view/aw_sight_cut.gd::plugs::unported_gdscript	6
 addons/fc_weapons/view/aw_sight_cut.gd::source_of::unported_gdscript	4
-addons/fc_weapons/view/aw_sight_cut.gd::to_space_of::unported_gdscript	7
-addons/fc_weapons/view/aw_sight_cut.gd::warn_whole_surface::unported_gdscript	3
 addons/fc_weapons/view/aw_sight_fit.gd::roots::unported_gdscript	14
 addons/fc_weapons/view/aw_sleeve_cloth.gd::tone::unported_gdscript	7
 addons/fc_weapons/view/aw_sound_coverage.gd::gaps::unported_gdscript	23

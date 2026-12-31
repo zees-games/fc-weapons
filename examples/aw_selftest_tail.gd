@@ -18,8 +18,6 @@ func run() -> void:
 	preload("aw_selftest_model_spares.gd").new(suite).run()
 	await preload("aw_selftest_trace_ray.gd").new(suite).run()
 	var slices := preload("aw_selftest_sight_slices.gd").new(suite)
-	slices.run()
-	slices.front()
 	slices.posed()
 	slices.refit()
 	preload("aw_selftest_sight_plug.gd").new(suite).run()
