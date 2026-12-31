@@ -30,119 +30,15 @@ const BORE_LIFT := -0.0015
 
 
 static func rear_tube(seq: RefCounted, count: int, left: int) -> void:
-	var row: Dictionary = seq._spec
-	seq._add(&"turn", 0.08, &"rear", &"fore")
-	for i in count:
-		var mouth := _mouth(seq, row, left + i, &"rear")
-		_round(seq, i, 0.76 / count, &"rear", mouth, TUBE_BORE, Vector2.ZERO)
-	seq._add(&"seat", 0.03, &"rear", &"rear")
-	# The hand stays on the last tail through the seat, so the round does not swing as the hand turns for home.
-	seq.phases.back().left = seq.phases[-2].left
-	seq._add(&"return", 0.09, &"settle", &"fore")
-	seq._add(&"rest", 0.04, &"rest", &"fore")
-	# A row with a `drum` hinges its breech: open as the gun comes round, shut on the way home.
-	if row.has("drum"):
-		var swing := float((row.drum as Dictionary).get("swing", 90.0))
-		seq.drum_keys = [[seq._t0(&"turn"), 0.0], [seq._t1(&"turn"), swing], [seq._t0(&"return"), swing], [seq._t1(&"return"), 0.0]]
+	GSSimRigHooks.reload_rear_tube(seq, count, left)
 
 
 static func cylinder(seq: RefCounted, eject: int, count: int) -> void:
-	var row: Dictionary = seq._spec
-	var gate := _mouth(seq, row, 0, &"cylinder")
-	seq._add(&"open", 0.09, &"swing", &"cylinder", _aim(seq).basis * Vector3(-0.07, -0.10, 0.06))
-	seq._add(&"eject", 0.03 + 0.022 * eject, &"swing", &"cylinder", _aim(seq).basis * Vector3(-0.07, -0.12, 0.08))
-	_cases(seq, eject, gate)
-	for i in count:
-		# The last chamber emptied stands at the gate: it is filled first and the drum turns back one step a round, to where it began.
-		var chamber := count - 1 - i
-		_round(seq, i, 0.72 / count, &"swing", gate, 0.0205, Vector2(chamber, eject))
-		if i > 0:
-			seq.drum_keys.append([seq._t0(StringName("fetch_%d" % i)), STEP * (chamber + 1)])  # perf-lint: allow all once per reload compose
-		seq.drum_keys.append([seq._mid(StringName("fetch_%d" % i)), STEP * chamber])  # perf-lint: allow all once per reload compose
-	seq._add(&"close", 0.06, &"cant", &"cylinder", _aim(seq).basis * Vector3(-0.07, -0.08, 0.04))
-	seq._add(&"return", 0.07, &"settle", &"fore")
-	seq._add(&"rest", 0.03, &"rest", &"fore")
-
-
-## One round's phases and its part: carried nose first from out of the picture, lined up behind [param mouth], slid in along the
-## bore by the palm at its tail, and let go there. [param chamber] is (its chamber, cases thrown out) on a drum.
-static func _round(seq: RefCounted, i: int, share: float, pose: StringName, mouth: Vector3, bore: float, chamber: Vector2) -> void:
-	var rocket: bool = seq.style == &"rear_tube"
-	var aim := _aim(seq)
-	var scale := aim.basis.get_scale().x
-	var size: float = seq.prop_scale / scale
-	var ahead := (aim.basis * Vector3.FORWARD).normalized()
-	var hold := HOLD_ROCKET if rocket else HOLD_GRENADE
-	# A rocket is carried in the fist, a grenade in the fingers over it.
-	var lift: Vector3 = -seq.CARRY if rocket else Vector3.ZERO
-	var held: Vector3 = lift - ahead * hold.x * seq.prop_scale
-	var pushed: Vector3 = lift - ahead * hold.y * seq.prop_scale
-	var clear := mouth + Vector3(0.0, 0.0, (float(seq._spec.get("round_length", ROCKET_LONG)) if rocket else GRENADE_LONG) * size + (CLEAR_ROCKET if rocket else CLEAR_GRENADE))
-	var lined: Vector3 = aim * clear - seq.CARRY - held
-	var home: Vector3 = aim * mouth - seq.CARRY - pushed
-	seq._add(StringName("fetch_%d" % i), share * SHARES[0], pose, &"pouch" if rocket else &"pouch_low")  # perf-lint: allow all once per reload compose
-	_at(seq, StringName("present_%d" % i), share * SHARES[1], pose, lined + aim.basis * (PRESENT if rocket else PRESENT_GRENADE))  # perf-lint: allow all once per reload compose
-	_at(seq, StringName("align_%d" % i), share * SHARES[2], pose, lined)  # perf-lint: allow all once per reload compose
-	_at(seq, StringName("bore_%d" % i), share * SHARES[3], pose, lined)  # perf-lint: allow all once per reload compose
-	_at(seq, StringName("load_%d" % i), share * SHARES[4], pose, home)  # perf-lint: allow all once per reload compose
-	_at(seq, StringName("push_%d" % i), share * SHARES[5], pose, home)  # perf-lint: allow all once per reload compose
-	var fetched: float = seq._t1(StringName("fetch_%d" % i))  # perf-lint: allow all once per reload compose
-	var still: float = seq._t1(StringName("bore_%d" % i))  # perf-lint: allow all once per reload compose
-	var loaded: float = seq._t1(StringName("load_%d" % i))  # perf-lint: allow all once per reload compose
-	var let_go: float = seq._t1(StringName("push_%d" % i))  # perf-lint: allow all once per reload compose
-	var carried: Vector3 = NOSE_FIRST if rocket else CARRIED
-	var presented: float = seq._t1(StringName("present_%d" % i))  # perf-lint: allow all once per reload compose
-	# Nose first before it nears the gun: turned on the way in, a tilted round's tail goes through the metal.
-	var turning := lerpf(fetched, presented, 0.5)
-	seq.props.append({"part": StringName(str(seq._spec.get("round", "rocket" if rocket else "grenade"))), "segments": [
-		[fetched, turning, "hand", held, 0, carried, carried],
-		[turning, presented, "hand", held, 0, carried, NOSE_FIRST],
-		[presented, still, "hand", held, 0, NOSE_FIRST, NOSE_FIRST],
-		[still, loaded, "hand", held, 0, NOSE_FIRST, NOSE_FIRST, pushed],
-		[loaded, let_go, "at", aim * mouth, 0, NOSE_FIRST, NOSE_FIRST]]})
-	# The empty bore, dark, just inside its mouth: the model's own face there is a loaded one.
-	var opened: float = 0.0 if rocket else _case_out(seq, int(chamber.x), int(chamber.y))
-	seq.props.append({"part": &"open_bore", "size": bore / seq.ReloadParts.OPEN_BORE / size, "segments": [
-		[opened, let_go, "drum", mouth + Vector3(0.0, 0.0, BORE_LIFT if rocket else -0.0045), int(chamber.x), NOSE_FIRST, NOSE_FIRST]]})
-
-
-## The spent cases: the drum brings each to the gate, and it slides out along its chamber and falls.
-static func _cases(seq: RefCounted, eject: int, gate: Vector3) -> void:
-	var aim := _aim(seq)
-	var part := StringName(str(seq._spec.get("case", "grenade_case")))
-	var each: float = seq._phase(&"eject").w / maxf(eject, 1.0)
-	for k in eject:
-		var out: float = seq._t0(&"eject") + each * (k + 0.5)
-		if k > 0:
-			seq.drum_keys.append([out - each * 0.5, STEP * (k - 1)])
-		seq.drum_keys.append([out, STEP * k])
-		var clear := aim * (gate + Vector3(-0.02, 0.0, 0.06))
-		seq.props.append({"part": part, "segments": [
-			[out, out + each * 0.5, "line", aim * gate, 0, NOSE_FIRST, NOSE_FIRST, clear],
-			[out + each * 0.5, out + each * 0.5 + 0.10, "fall", clear, 0, NOSE_FIRST, NOSE_FIRST]]})
-
-
-## When chamber [param k]'s case leaves it, in the sequence's weights; the start for a chamber that had none to throw.
-static func _case_out(seq: RefCounted, k: int, eject: int) -> float:
-	return seq._t0(&"eject") + seq._phase(&"eject").w / maxf(eject, 1.0) * (k + 0.5) if k < eject else 0.0
-
-
-static func _at(seq: RefCounted, name: StringName, weight: float, pose: StringName, left: Vector3) -> void:
-	seq._add(name, weight, pose, &"fore")
-	seq.phases.back().left = left
+	GSSimRigHooks.reload_cylinder(seq, eject, count)
 
 
 static func _aim(seq: RefCounted) -> Transform3D:
 	return seq._anchors.get(&"to_aim", Transform3D.IDENTITY)
-
-
-## Bore [param i]'s mouth in the gun's own metres: the row's `bores`, else the one anchor [param anchor].
-static func _mouth(seq: RefCounted, row: Dictionary, i: int, anchor: StringName) -> Vector3:
-	var bores: Array = row.get("bores", [])  # perf-lint: allow untyped_array a row of the art table
-	if bores.is_empty():
-		return _aim(seq).affine_inverse() * (seq._anchors[anchor] as Vector3)
-	var at: Array = bores[i % bores.size()]  # perf-lint: allow untyped_array a row of the art table
-	return Vector3(float(at[0]), float(at[1]), float(at[2]))
 
 
 ## How far the drum has turned at [param f], in degrees.
