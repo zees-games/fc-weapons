@@ -86,41 +86,12 @@ static func grain(material: BaseMaterial3D, amount: float, scale: float) -> bool
 	return ClassDB.class_call_static(&"GSSimRigHooks", &"finish_grain", material, amount, scale, false)
 
 
-static func _grain_noise() -> FastNoiseLite:
-	var noise := FastNoiseLite.new()
-	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	noise.frequency = GRAIN_FREQUENCY
-	noise.fractal_octaves = 3
-	noise.seed = 2213
-	return noise
-
-
 static func _grain_roughness(amount: float) -> NoiseTexture2D:
-	var key := roundi(clampf(amount, 0.0, 1.0) * 1000.0)
-	if not _grain_rough.has(key):
-		var ramp := Gradient.new()
-		ramp.set_color(0, Color.WHITE * (1.0 - clampf(amount, 0.0, 1.0)))
-		ramp.set_color(1, Color.WHITE)
-		var texture := NoiseTexture2D.new()
-		texture.width = GRAIN_SIZE
-		texture.height = GRAIN_SIZE
-		texture.seamless = true
-		texture.noise = _grain_noise()
-		texture.color_ramp = ramp
-		_grain_rough[key] = texture
-	return _grain_rough[key]
+	return GSSimRigHooks.finish_map("grain", amount, false)
 
 
 static func _grain_normal_map() -> NoiseTexture2D:
-	if _grain_normal == null:
-		_grain_normal = NoiseTexture2D.new()
-		_grain_normal.width = GRAIN_SIZE
-		_grain_normal.height = GRAIN_SIZE
-		_grain_normal.seamless = true
-		_grain_normal.as_normal_map = true
-		_grain_normal.bump_strength = 4.0
-		_grain_normal.noise = _grain_noise()
-	return _grain_normal
+	return GSSimRigHooks.finish_map("grain_normal", 0.0, false)
 
 
 ## The detail layer's maps [method detail] lays on, by amount; and [method wood]'s grain.
@@ -155,92 +126,28 @@ static func detail(material: BaseMaterial3D, amount: float, scale: float) -> boo
 ## barrel in its detail layer, and no metal. The shotgun's pump drew as one flat orange-brown block (FC judge rm14).
 ## [param scale] is how many grain lines a model unit holds across the grain.
 static func wood(material: BaseMaterial3D, scale: float) -> void:
-	material.metallic = 0.0
-	material.metallic_texture = null
-	material.metallic_specular = 0.35
-	var s := maxf(scale, 0.01)
-	_lay_detail(material, _wood_albedo_map(), _wood_normal_map(), Vector3(s, s, s / WOOD_STRETCH), BaseMaterial3D.BLEND_MODE_MUL)
+	GSSimRigHooks.finish_wood(material, scale)
 
 
 ## True when [param colour] reads as wood (a warm, saturated mid brown): which flat `view_parts` colour [method wood] draws.
 static func is_wood_colour(colour: Color) -> bool:
-	return colour.a > 0.0 and colour.h >= 0.02 and colour.h <= 0.13 and colour.s >= 0.35 and colour.v >= 0.15 and colour.v <= 0.8
-
-
-static func _lay_detail(material: BaseMaterial3D, albedo: Texture2D, normal: Texture2D, scale: Vector3,
-		blend: BaseMaterial3D.BlendMode) -> void:
-	material.detail_enabled = true
-	material.detail_blend_mode = blend
-	material.detail_albedo = albedo
-	material.detail_normal = normal
-	material.detail_uv_layer = BaseMaterial3D.DETAIL_UV_2
-	material.uv2_triplanar = true
-	material.uv2_world_triplanar = false
-	material.uv2_scale = scale
-	material.uv2_triplanar_sharpness = 4.0
-	# The engine draws a detail normal only with normal mapping on; with no map of its own the base normal is flat.
-	material.normal_enabled = true
-
-
-static func _detail_noise(seed_value: int, frequency: float, ridged: bool, octaves: int = 4) -> FastNoiseLite:
-	var noise := FastNoiseLite.new()
-	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	noise.frequency = frequency
-	noise.fractal_octaves = octaves
-	noise.fractal_type = FastNoiseLite.FRACTAL_RIDGED if ridged else FastNoiseLite.FRACTAL_FBM
-	noise.seed = seed_value
-	return noise
-
-
-static func _noise_map(noise: FastNoiseLite, ramp: Gradient, normal_strength: float) -> NoiseTexture2D:
-	var texture := NoiseTexture2D.new()
-	texture.width = DETAIL_SIZE
-	texture.height = DETAIL_SIZE
-	texture.seamless = true
-	texture.noise = noise
-	if ramp != null:
-		texture.color_ramp = ramp
-	if normal_strength > 0.0:
-		texture.as_normal_map = true
-		texture.bump_strength = normal_strength
-	return texture
+	return GSSimRigHooks.wood_colour(colour)
 
 
 static func _detail_albedo_map(amount: float) -> NoiseTexture2D:
-	var key := roundi(clampf(amount, 0.0, 1.0) * 1000.0)
-	if not _detail_albedo.has(key):
-		# Laid by mix: the noise's lows are grime, its ridged highs thin scratches of worn steel, the middle leaves the
-		# surface as it is (a multiplied layer could only darken, and a near-black gun showed none of it).
-		var a := clampf(amount, 0.0, 1.0)
-		var ramp := Gradient.new()
-		ramp.set_color(0, Color(DETAIL_GRIME, DETAIL_GRIME, DETAIL_GRIME * 0.9, a * 0.6))
-		ramp.set_color(1, Color(DETAIL_WEAR, minf(1.0, a * 0.9)))
-		ramp.add_point(0.4, Color(DETAIL_GRIME, DETAIL_GRIME, DETAIL_GRIME, 0.0))
-		ramp.add_point(0.9, Color(DETAIL_WEAR, 0.0))
-		_detail_albedo[key] = _noise_map(_detail_noise(4127, DETAIL_FREQUENCY * 0.7, true, DETAIL_OCTAVES), ramp, 0.0)
-	return _detail_albedo[key]
+	return GSSimRigHooks.finish_map("wear", amount, false)
 
 
 static func _detail_normal_map() -> NoiseTexture2D:
-	if _detail_normal == null:
-		_detail_normal = _noise_map(_detail_noise(9151, DETAIL_FREQUENCY, true, DETAIL_OCTAVES), null, DETAIL_BUMP)
-	return _detail_normal
+	return GSSimRigHooks.finish_map("wear_normal", 0.0, false)
 
 
 static func _wood_albedo_map() -> NoiseTexture2D:
-	if _wood_albedo == null:
-		var ramp := Gradient.new()
-		ramp.set_color(0, Color(0.66, 0.56, 0.48, 0.9))
-		ramp.set_color(1, Color(1.0, 0.97, 0.92, 0.9))
-		ramp.add_point(0.45, Color(0.86, 0.78, 0.7, 0.9))
-		_wood_albedo = _noise_map(_detail_noise(6173, DETAIL_FREQUENCY * 1.4, true), ramp, 0.0)
-	return _wood_albedo
+	return GSSimRigHooks.finish_map("wood", 0.0, false)
 
 
 static func _wood_normal_map() -> NoiseTexture2D:
-	if _wood_normal == null:
-		_wood_normal = _noise_map(_detail_noise(6173, DETAIL_FREQUENCY * 1.4, true), null, 3.0)
-	return _wood_normal
+	return GSSimRigHooks.finish_map("wood_normal", 0.0, false)
 
 
 ## The stretched copies [method _remapped_roughness] made, by source texture and channel (null: not readable).
@@ -251,48 +158,11 @@ static var _remapped: Dictionary[String, Texture2D] = {}
 ## [constant MAPPED_ROUGH_HIGH], as a copy made once per texture, the same channel holding it; null without one or when it cannot be read.
 # hot-script: hook texture tier change, once per copy on model load or a settings change
 static func _remapped_roughness(source: Texture2D, channel: int) -> Texture2D:
-	if source == null:
-		return null
-	var side := TextureTiers.copy_side(MAPPED_ROUGH_SIZE)
-	var key := "%d|%d|%d" % [source.get_instance_id(), channel, side]  # perf-lint: allow string_build once per surface and tier
-	if not _remapped.has(key):
-		_remapped[key] = _remapped_copy(source, channel, side)
-	return _remapped[key]
+	return GSSimRigHooks.finish_remap(source, channel)
 
 
 static func _remapped_copy(source: Texture2D, channel: int, side: int) -> Texture2D:
-	var read := source.get_image()
-	if read == null or read.is_empty():
-		return null
-	var image := read.duplicate() as Image  # perf-lint: allow alloc once per texture, the copy is kept
-	if image.is_compressed() and image.decompress() != OK:
-		return null
-	image.clear_mipmaps()
-	image.convert(Image.FORMAT_RGBA8)
-	var fit := minf(1.0, float(side) / maxi(image.get_width(), image.get_height()))
-	image.resize(maxi(1, roundi(image.get_width() * fit)), maxi(1, roundi(image.get_height() * fit)))
-	var sample := image.duplicate() as Image  # perf-lint: allow alloc once per texture
-	sample.resize(MAPPED_SAMPLE_SIZE, MAPPED_SAMPLE_SIZE)
-	var offset := channel if channel <= BaseMaterial3D.TEXTURE_CHANNEL_ALPHA else 0
-	var data := sample.get_data()
-	var counts := PackedInt32Array()
-	counts.resize(256)
-	for at in MAPPED_SAMPLE_TEXELS:
-		counts[data[at * 4 + offset]] += 1
-	var low := _percentile(counts, MAPPED_SAMPLE_TEXELS / 10)
-	var high := _percentile(counts, MAPPED_SAMPLE_TEXELS * 9 / 10)
-	if high <= low:
-		low = 0
-		high = 255
-	var width := high - low
-	# Brightness then contrast is linear and sends low to 0 and high to 1.
-	var contrast := 1.0 + 2.0 * low / width
-	image.adjust_bcs(255.0 / width / contrast, contrast, 1.0)
-	var paint := Image.create(image.get_width(), image.get_height(), false, Image.FORMAT_RGBA8)  # perf-lint: allow alloc once per texture
-	paint.fill(MAPPED_VEIL)
-	image.blend_rect(paint, Rect2i(Vector2i.ZERO, image.get_size()), Vector2i.ZERO)
-	image.generate_mipmaps()
-	return ImageTexture.create_from_image(image)
+	return GSSimRigHooks.finish_remap_copy(source, channel, side)
 
 
 ## The mean luminance (sRGB, 0 to 1) [param material]'s base colour is painted at, its texture included; the colour alone when
@@ -300,16 +170,6 @@ static func _remapped_copy(source: Texture2D, channel: int, side: int) -> Textur
 # hot-script: once per source material, when an attachment is first fitted
 static func mean_paint(material: BaseMaterial3D) -> float:
 	return GSSimRigHooks.optic_paint(material)
-
-
-## The byte value below which [param below] of the counted texels lie.
-static func _percentile(counts: PackedInt32Array, below: int) -> int:
-	var seen := 0
-	for value in counts.size():
-		seen += counts[value]
-		if seen > below:
-			return value
-	return counts.size() - 1
 
 
 ## Multiplies [param by] (alpha 0 = none) into [param material]'s base colour, its texture kept: the view model's per-row
@@ -333,10 +193,7 @@ const PAINT_SIZE_MAX := 1024
 static func paint_regions(material: BaseMaterial3D, regions: Array) -> void:  # perf-lint: allow untyped_array the row's plain data
 	var source := material.albedo_texture
 	if regions.is_empty() or source == null:
-		return
-	var painted := _painted_of(source, regions)
-	if painted != null:
-		material.albedo_texture = TextureTiers.derived(painted, source, _painted_of.bind(regions))  # perf-lint: allow dynamic_call once per surface on equip; gs-fx calls it on a tier change
+	GSSimRigHooks.finish_regions(material, regions)
 
 
 # hot-script: hook texture tier change, once per copy on model load or a settings change
@@ -344,35 +201,13 @@ static func _painted_of(source: Texture2D, regions: Array) -> Texture2D:  # perf
 	var side := TextureTiers.copy_side(PAINT_SIZE_MAX)
 	var key := "%d|%s|%d" % [source.get_instance_id(), regions, side]  # perf-lint: allow string_build once per surface and tier
 	if not _painted.has(key):
-		_painted[key] = _painted_copy(source, regions, side)
-	return _painted[key]
+	return GSSimRigHooks.finish_painted(source, regions)
 
 
 ## [param source] with [param regions] blended over it, or null when it cannot be read back.
 static func _painted_copy(source: Texture2D, regions: Array, limit: int) -> Texture2D:  # perf-lint: allow untyped_array the row's plain data
 	var read := source.get_image()
 	if read == null or read.is_empty():
-		return null
-	var image := read.duplicate() as Image  # perf-lint: allow alloc once per texture and regions, the copy is kept
-	if image.is_compressed() and image.decompress() != OK:
-		return null
-	image.clear_mipmaps()
-	image.convert(Image.FORMAT_RGBA8)
-	var side := maxi(image.get_width(), image.get_height())
-	if side > limit:
-		image.resize(image.get_width() * limit / side, image.get_height() * limit / side, Image.INTERPOLATE_BILINEAR)
-	var size := Vector2(image.get_width(), image.get_height())
-	for region: Variant in regions:
-		var pair := region as Array
-		if pair == null or pair.size() < 2 or not (pair[0] is Rect2) or not (pair[1] is Color):
-			continue
-		var uv := pair[0] as Rect2
-		var rect := Rect2i(Vector2i((uv.position * size).round()), Vector2i((uv.size * size).round()))
-		rect = rect.intersection(Rect2i(Vector2i.ZERO, Vector2i(size)))
-		if rect.size.x <= 0 or rect.size.y <= 0:
-			continue
-		var paint := Image.create(rect.size.x, rect.size.y, false, Image.FORMAT_RGBA8)  # perf-lint: allow alloc once per region, the copy is kept
-		paint.fill(pair[1] as Color)
-		image.blend_rect(paint, Rect2i(Vector2i.ZERO, rect.size), rect.position)
-	image.generate_mipmaps()
-	return ImageTexture.create_from_image(image)
+	return GSSimRigHooks.finish_painted_copy(source, regions, limit)
+
+

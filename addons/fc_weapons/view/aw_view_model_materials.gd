@@ -76,25 +76,8 @@ static var _part_materials: Dictionary = {}
 ## must read apart from the gun it slides on.
 ## A wood-brown colour is drawn as grained wood ([param wood_grain] lines per model unit, 0 = flat).
 static func _part_material(view: Material, colour: Color, wood_grain: float = 0.0) -> Material:
-	var key := "%d|%s|%s" % [view.get_instance_id(), colour.to_html(), wood_grain]  # perf-lint: allow string_build once per surface, on equip
-	if not _part_materials.has(key):
-		var part := view.duplicate() as BaseMaterial3D
-		if part == null:
-			return view
-		part.albedo_texture = null
-		part.albedo_color = colour
-		if wood_grain > 0.0 and AwWeaponFinish.is_wood_colour(colour):
-			AwWeaponFinish.wood(part, wood_grain)
-		# Its own wall-free pass on the web, in its colour, toggled with the rest (the copied next_pass was the gun's).
-		if _reveal_passes.has(view):
-			var hidden := (_reveal_passes[view] as BaseMaterial3D).duplicate() as BaseMaterial3D
-			hidden.albedo_texture = null
-			hidden.albedo_color = colour
-			_reveal_passes[part] = hidden
-			part.next_pass = hidden if _reveal_on else null
-		_part_materials[key] = part
-		_view_made[part] = true
-	return _part_materials[key]
+	return GSSimRigHooks.material_part(view, colour, wood_grain)
+
 
 static var _view_sources: Array[Material] = []
 
