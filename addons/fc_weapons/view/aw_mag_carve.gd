@@ -86,40 +86,6 @@ static func split_store(job: RefCounted) -> void:
 ## The box is in the space [param to_space] takes [param space]'s own space to ([param space] is an ancestor of [param weapon]).
 ## [param key] names the split for the cache.
 static func carve(weapon: Node3D, space: Node3D, to_space: Transform3D, box: AABB, key: String, whole := false) -> Node3D:
-	if not _cache.has(key):
-		var job := Job.new(weapon, space, to_space, box, HandReach.meshes(weapon), key, whole)
-		job.run()
-		_cache[key] = job.entry
-	var entry: Dictionary = _cache[key]
-	var best: MeshInstance3D = null
-	var best_count := 0
-	for mi: MeshInstance3D in HandReach.meshes(weapon):
-		if mi.mesh == null or mi.get_meta(&"carved", false):
-			continue
-		var pair: Array = entry.get(str(weapon.get_path_to(mi)), [])
-		if pair.is_empty():
-			continue
-		if int(pair[2]) > best_count:
-			best_count = int(pair[2])
-			best = mi
-	if best == null or best_count < MIN_TRIANGLES:
-		return null
-	var chosen: Array = entry[str(weapon.get_path_to(best))]
-	var mag := MeshInstance3D.new()
-	mag.name = "Magazine"
-	mag.mesh = chosen[1]
-	mag.transform = best.transform
-	mag.set_meta(&"carved", true)
-	mag.set_meta(&"source", best)
-	mag.set_meta(&"whole", best.mesh)
-	mag.material_override = best.material_override
-	mag.layers = best.layers
-	mag.cast_shadow = best.cast_shadow
-	best.mesh = chosen[0]
-	best.get_parent().add_child(mag)
-	# The closing cap is a surface past the source's own (_add_cap), with no override slot there.
-	for s in mini(mag.mesh.get_surface_count(), best.get_surface_override_material_count()):
-		var override := best.get_surface_override_material(s)
-		if override != null:
-			mag.set_surface_override_material(s, override)
-	return mag
+	return GSSimRigHooks.carve_magazine(weapon, space, to_space, box, key, whole)
+
+
