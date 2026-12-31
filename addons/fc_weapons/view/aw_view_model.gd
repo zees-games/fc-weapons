@@ -263,12 +263,7 @@ func aim(held: bool) -> void:
 
 ## The aim button's raw state every frame; held follows it, or a press flips it under toggle rules.
 func aim_input(pressed: bool) -> void:
-	if _toggles():
-		if pressed and not _aim_button_was:
-			_aim_held = not _aim_held
-	else:
-		_aim_held = pressed
-	_aim_button_was = pressed
+	GSSimRigHooks.aw_aim_input(self, pressed)
 
 
 ## Whether the sights are being held up (the key, or the toggle's state): what a game sends as its aim button.

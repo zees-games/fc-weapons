@@ -4,7 +4,6 @@ extends "aw_reload_native.gd"
 ## Row keys: `style`, `eject`, `part`, `round`, `case`, `clip`, `loader`, `weights`, `hands`, `anchors`, `prop_scale`, `prop_real`, `gun_scale`, `cover` (the lid a belt gun lifts, aw_feed_cover.gd), `show_turn` ([x, y, z] degrees: turns the shown magazine so a thin one is seen broadside).
 ## Preloaded by path (no class_name), like aw_reload_parts.gd.
 
-const Tubes := preload("aw_reload_tubes.gd")
 const ReloadParts := preload("aw_reload_parts.gd")
 
 const STYLES: Array[StringName] = [&"magazine", &"pistol", &"revolver", &"tube", &"bolt", &"belt", &"launcher", &"rocket_muzzle", &"rear_tube", &"cylinder", &"cell", &"generic"]
@@ -39,15 +38,10 @@ const GUN := {
 	&"settle": [Vector3(0.0, -0.004, 0.02), Vector3(-2.0, 2.0, 0.0)],
 }
 
-## A prop's height above the hand that carries it, so it reads as held between the fingers.
-const CARRY := Vector3(0.0, 0.035, 0.0)
 ## A muzzle-loaded rocket, metres up its own length from the nozzle: where the support hand holds it (round the neck,
 ## behind the warhead), and how much of it (the booster) is inside the tube once it is home.
 const ROCKET_HOLD := 0.21
 const ROCKET_INSET := 0.22
-## The fastest the gun may turn between two keys, in degrees a second on average: the keys are joined by a
-## Catmull-Rom curve, whose peak runs about half again over the average, so this keeps a 60 fps frame near 10 degrees.
-const TURN_RATE := 400.0
 ## Where a bolt gun's single rounds are taken from after the first: loops on the support side, just below and behind the port.
 const LOOPS := Vector3(-0.10, -0.08, 0.06)
 ## Gun length per style the parts are sized for; a model drawn at another size scales them with it.
@@ -132,43 +126,9 @@ func _add(name: StringName, weight: float, gun: StringName, left_at: StringName,
 	GSSimRigHooks.reload_add(self, name, weight, gun, left_at, left_off, right_at, right_off)
 
 
-func _point(row: Variant, anchor: StringName, offset: Vector3) -> Vector3:
-	if row is Array and (row as Array).size() == 2 and row[1] is Array and (row[1] as Array).size() == 3:
-		anchor = StringName(str(row[0]))
-		offset = Vector3(float(row[1][0]), float(row[1][1]), float(row[1][2]))
-	return (_anchors.get(anchor, _anchors.get(&"fore", Vector3.ZERO)) as Vector3) + offset  # perf-lint: allow dynamic_call a Dictionary lookup
-
-
 ## Weights to times, then the keys. Props were written against the cumulative weights, so they are rescaled too.
 func _finish() -> void:
 	GSSimRigHooks.reload_finish(self, false)
-
-
-## A row's pose (plain numbers) as a [constant GUN] one.
-# hot-script: runs when a reload's curves are built, once per reload, never per frame
-static func _pose_of(row: Array) -> Array:  # perf-lint: allow untyped_array a row of the art table
-	var at: Array = row[0]  # perf-lint: allow untyped_array a row of the art table
-	var turn: Array = row[1]  # perf-lint: allow untyped_array a row of the art table
-	return [Vector3(float(at[0]), float(at[1]), float(at[2])), Vector3(float(turn[0]), float(turn[1]), float(turn[2]))]  # perf-lint: allow alloc once per reload, as its curves are built
-
-
-## Draws key [param to] toward key [param from] until the turn between them fits the time between them.
-func _reach(from: Array, to: Array) -> void:  # perf-lint: allow untyped_array key rows mix time, position and rotation
-	var dt := absf(float(to[0]) - float(from[0])) * _seconds
-	var allowed := TURN_RATE * dt
-	var turn := _turn(from[2], to[2])
-	if turn <= allowed or turn <= 0.0:
-		return
-	var k := allowed / turn
-	to[1] = (from[1] as Vector3).lerp(to[1], k)
-	to[2] = (from[2] as Vector3).lerp(to[2], k)
-
-
-## Degrees between two gun rotations written as Euler degrees.
-static func _turn(a: Vector3, b: Vector3) -> float:
-	var qa := Basis.from_euler(a * (PI / 180.0)).get_rotation_quaternion()
-	var qb := Basis.from_euler(b * (PI / 180.0)).get_rotation_quaternion()
-	return rad_to_deg(qa.angle_to(qb))
 
 
 func _phase(name: StringName) -> Dictionary:
@@ -196,10 +156,6 @@ func _t1(name: StringName) -> float:
 ## else the end of the reload.
 func loaded_from() -> float:
 	return _loaded_from
-
-
-func _mid(name: StringName) -> float:
-	return (_t0(name) + _t1(name)) * 0.5
 
 
 ## The support hand at [param f], in Aim space.
@@ -235,56 +191,7 @@ func phase_at(f: float) -> StringName:
 ## Every prop at [param f], for a subclass that overrides a sampler and for the suites; the plain sequence's parts are stood by
 ## [code]GSSimReloadSequence.place[/code]. [{part, index, shown, at (Aim space), turn (degrees)}], one entry per track.
 func props_at(f: float) -> Array:
-	var out: Array = []
-	var right: Vector3 = _anchors.get(&"right", Vector3.RIGHT)  # perf-lint: allow dynamic_call a Dictionary lookup
-	for k in props.size():
-		var prop: Dictionary = props[k]
-		var entry := {"part": prop.part, "own": prop.get("own", false), "index": k, "size": prop.get("size", 1.0), "shown": false, "at": Vector3.ZERO, "turn": Vector3.ZERO}
-		for s: Array in prop.segments:
-			var t0 := float(s[0])
-			var t1 := float(s[1])
-			if f < t0 or f >= t1 or t1 <= t0:
-				continue
-			var u := (f - t0) / (t1 - t0)
-			var a: Vector3 = s[3]
-			entry.shown = true
-			var eased := u * u * (3.0 - 2.0 * u)
-			match str(s[2]):
-				"hand":
-					# `a` is where the part sits in the palm (zero = on the hand's origin): a long round is carried by its tail.
-					# An eighth value is where it sits by the end: the palm slides along the round as it pushes it home.
-					entry.at = left_hand(f) + CARRY + (a if s.size() < 8 else a.lerp(s[7], eased))
-				"rhand":
-					entry.at = _grip + right_offset(f) + CARRY
-				"at":
-					entry.at = a
-				"line":
-					entry.at = a.lerp(s[7], eased)
-				"drum":
-					entry.at = Tubes.on_drum(self, a, int(s[4]), f)
-				"from":
-					# Rides in the hand from the first frame: the gap between `a` and the hand at t0 closes as the hand draws it out.
-					# A lerp from `a` toward the moving hand left the magazine hanging 0.1 m below the glove mid-draw (footage-1217
-					# floating magazines; headless_viewarms marksman, 0.096 m at worst).
-					entry.at = left_hand(f) + CARRY + (a - left_hand(t0) - CARRY) * (1.0 - eased)
-				"into":
-					entry.at = (left_hand(f) + CARRY).lerp(a, eased)
-				"fall":
-					entry.at = a + Vector3(0.0, -0.45 * u * u - 0.03 * u, 0.03 * u)
-					entry.turn = Vector3(-40.0 * u, 0.0, 12.0 * u)
-				"drop":
-					entry.at = left_hand(t0) + CARRY + Vector3(0.0, -0.55 * u * u - 0.04 * u, 0.05 * u)
-					entry.turn = Vector3(-55.0 * u * u, 8.0 * u, 18.0 * u)
-				"eject":
-					var i := int(s[4])
-					var spread := float(i % 3 - 1) * 0.015
-					entry.at = a + right * (0.10 * u + spread) + Vector3(0.0, 0.07 * u - 0.40 * u * u, 0.02 * u + spread)
-					entry.turn = Vector3(0.0, 300.0 * u, 540.0 * u + 37.0 * i)
-			if s.size() >= 7:
-				entry.turn += (s[5] as Vector3).lerp(s[6] as Vector3, eased)
-			break
-		out.append(entry)
-	return out
+	return GSSimRigHooks.reload_props_at(self, f)
 
 
 ## True while the gun's own magazine is out of it.

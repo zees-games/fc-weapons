@@ -173,10 +173,7 @@ func eject_speed() -> float:
 ## How many times life size the weapon in hand is drawn (the holder's view_scale and the view lens), so a case thrown
 ## from it is drawn to the same scale; 1 with no weapon.
 func eject_scale() -> float:
-	if _weapon == null or not _weapon.is_inside_tree():
-		return 1.0
-	var s := _weapon.global_transform.basis.get_scale()
-	return (absf(s.x) + absf(s.y) + absf(s.z)) / 3.0
+	return GSSimRigHooks.view_eject_scale(self)
 
 
 ## The moving belt of a belt-fed gun, or null.
@@ -196,11 +193,7 @@ func ejects() -> bool:
 ## Where the ejection port is right now, in world space: the receiver's right side, 45% from stock to muzzle, measured from the mesh bounds.
 ## The basis is the weapon's, unscaled (+X out of the right side, +Y up, -Z to the muzzle). Effects only.
 func eject_transform() -> Transform3D:
-	if _weapon == null:
-		return global_transform
-
-	var world := _weapon.global_transform
-	return Transform3D(world.basis.orthonormalized(), world * HandReach.eject_local(_weapon, _art))
+	return GSSimRigHooks.view_eject_transform(self)
 
 
 ## The case port of the gun in hand, asked again when the case leaves it ([method AwShotFx.play_eject]); invalid with no gun.
@@ -210,9 +203,7 @@ func eject_follow() -> Callable:
 
 ## A non-finite origin once another gun is in hand: the case stayed in the one put away.
 func _eject_port_of(gun: int) -> Transform3D:
-	if _weapon == null or _weapon.get_instance_id() != gun:
-		return Transform3D(Basis.IDENTITY, Vector3.INF)
-	return eject_transform()
+	return GSSimRigHooks.eject_port_of(self, gun)
 
 
 # Being told what happened:
@@ -230,23 +221,6 @@ func _carve_at(art: AwWeaponVisual, box: AABB) -> void:
 	_carved = MagCarve.carve(_weapon, _holder, Transform3D.IDENTITY, box, MagCarve.key_of(art.model_path, box), MagCarve.takes_whole(art.model_path))
 	if _carved != null:
 		_set_on_top(_carved)
-
-## The reload of a sequence with its own samplers, which only its script can answer; the pack's own go through
-## [method AwReloadNative.show_in].
-func _animate_sequence(f: float) -> void:
-	var out: bool = _seq.own_magazine_out(f)
-	if _magazine != null:
-		_magazine.visible = not _art.magazine_loose and not out
-		_magazine.transform = _art.magazine_transform()
-	if _props == null and _art.hide_during_reload != &"" and _weapon != null:
-		var own := _own_magazine()
-		if own != null:
-			own.visible = not out
-	if _props != null:
-		var scale := maxf(_holder.transform.basis.get_scale().x, 0.0001)
-		_props.show_at(_seq, f if f > 0.0 and f < 1.0 else -1.0, _holder.transform.affine_inverse(), float(_seq.prop_scale) / scale)
-	var stroke: Vector2 = _seq.bolt_stroke(f) if f > 0.0 and f < 1.0 else Vector2.ZERO
-	_set_bolt(stroke.y, stroke.x)
 
 
 ## The scale that draws the hands at [member hands_fov]. See there.
@@ -299,27 +273,7 @@ func art_hand_scale() -> float:
 ## How the hands close on the held weapon: its `hand_grip` row plus `pose`, the world `forward` and `up` of the drawn gun, and `radius`: half the
 ## handle's width under the palm as measured off the mesh, metres in the space [signal hands_reached] gives its points in.
 func art_hand_grip() -> Dictionary:
-	if _art == null or _weapon == null:
-		return {}
-	var out := _art.hand_grip.duplicate()
-	var b := _weapon.global_transform.basis.orthonormalized()
-	out["pose"] = _art.pose
-	out["radius"] = _grip_radius if _art.pose != &"thrown" else _fore_radius
-	var axis := hand_axis_of(_art)
-	out["forward"] = (b * axis).normalized()
-	if _art.pose != &"melee":
-		out["up"] = b.y
-	else:
-		# The side away from the edge (model -Z), square to the handle so a raked handle's fist is not twisted.
-		var back := Vector3.FORWARD - axis * Vector3.FORWARD.dot(axis)
-		out["up"] = (b * back).normalized() if back.length() > 0.001 else -b.z
-	return out
-
-
-## The model-space line [param art]'s first-person fist closes round: its `hand_axis`, else its forward.
-static func hand_axis_of(art: AwWeaponVisual) -> Vector3:
-	var axis := art.hand_axis if art.hand_axis.length() > 0.001 else art.model_forward
-	return axis.normalized()
+	return GSSimViewFollow.grip_art(self)
 
 
 func art_forearm_scale() -> float:
@@ -395,17 +349,6 @@ func _note_built(art: AwWeaponVisual) -> void:
 	ClassDB.class_call_static(&"GSSimRigHooks", &"equip_cache_note_built", self, art)
 
 
-## The nodes of the weapon in hand that sit under the holder, in draw order.
-func _stow_roots() -> Array:
-	var wanted: Array = [_weapon, _magazine, _sight]
-	wanted.append_array(_attachments)
-	var out: Array = []
-	for child in _holder.get_children():
-		if child in wanted:
-			out.append(child)
-	return out
-
-
 ## Ends a reload or action in flight; AwViewModel's reload layer does the work.
 func _end_sequence() -> void:
 	pass
@@ -419,46 +362,6 @@ func _stow() -> void:
 ## Puts back the weapon kept under [param key], as [method equip]'s stages left it; false when none is kept.
 func _unstow(key: String) -> bool:
 	return ClassDB.class_call_static(&"GSSimRigHooks", &"equip_cache_unstow", self, key)
-
-
-## What [method _reach_for] works out from the model (kept, so a reuse does not measure it again).
-func _reach_state() -> Array:
-	return [_has_well, _well, _feeds, _entry, _bolted, _bolt, _bolt_back, _grip_at, _fore_at, _fore_aimed_at,
-		_feed_keys, _grip_axis, _fore_axis, _grip_radius, _fore_flank, _fore_radius, _fore_lift]
-
-
-## The half of [method _reach_for] that touches the arms, with the measurements it would have made given back.
-func _set_reach_state(r: Array) -> void:
-	_has_well = r[0]
-	_well = r[1]
-	_feeds = r[2]
-	_entry = r[3]
-	_bolted = r[4]
-	_bolt = r[5]
-	_bolt_back = r[6]
-	_grip_at = r[7]
-	_fore_at = r[8]
-	_fore_aimed_at = r[9]
-	_feed_keys = r[10]
-	_grip_axis = r[11]
-	_fore_axis = r[12]
-	_grip_radius = r[13]
-	_fore_flank = r[14] if r.size() > 14 and r[14] is Vector2 else Vector2.ZERO
-	_fore_radius = r[15] if r.size() > 15 else 0.0
-	_fore_lift = r[16] if r.size() > 16 else INF
-	if _arms != null:
-		_arms.fit_glove_to(_weapon)
-	_place_hands()
-
-
-## The range at which the hip barrel crosses the screen's centre (metres), 0 when it is stood up by `hip_lean` instead.
-func hip_zero() -> float:
-	var id := _art.id if _art != null else &""
-	return ads_rules.hip_zero_for(id) if ads_rules != null else float(AwAdsRules.SPECS["hip_zero"]["default"])
-
-
-func _toggles() -> bool:
-	return ads_rules != null and _art != null and ads_rules.toggle_for(_art.id)
 
 
 ## Whether the weapon in hand can be aimed at all (melee and throwables cannot).

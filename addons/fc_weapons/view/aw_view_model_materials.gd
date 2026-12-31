@@ -7,7 +7,6 @@ extends "aw_view_model_wall_native.gd"
 const TextureTiers := preload("res://addons/fc_weapons/art/aw_texture_tiers.gd")
 const VIEW_LOD_BIAS := 128.0
 const OpticMaterials := preload("res://addons/fc_weapons/view/aw_optic_materials.gd")
-const DressUndo := preload("aw_attachment_dress.gd")
 
 ## The magazine split out of a one-mesh model (MagCarve), a node of the weapon; null when the model has its own or none.
 var _carved: Node3D = null
@@ -172,21 +171,8 @@ func _reveal_caps(root: Node) -> void:
 	GSSimRigHooks.reveal_caps(self, root)
 
 
-## Turns the hidden-part pass on or off. Only while the drawn gun is in the world, as the wall-free pass:
-## it also draws the gun over the hands.
-static func _set_reveal(on: bool) -> void:
-	if on == _reveal_on:
-		return
-	_reveal_on = on
-	for base: Material in _reveal_passes:
-		base.next_pass = _reveal_passes[base] if on else null
-
-
 ## The magazine the reload carries out and back in, or null: the gun's own (carved, or the row's `mag_node`), or the fitted one
 ## that replaces it.
 # hot-script: once per reload or fitting change; per frame only on a gun without reload props, as before
 func _own_magazine() -> Node3D:
-	var own: Node3D = _carved if _carved != null and is_instance_valid(_carved) else null
-	if own == null and _art.hide_during_reload != &"" and _weapon != null:
-		own = _weapon.find_child(String(_art.hide_during_reload), true, false) as Node3D
-	return DressUndo.carried_magazine(own, _dressed)
+	return GSSimRigHooks.own_magazine_of(self)

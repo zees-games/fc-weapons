@@ -37,23 +37,10 @@ static func cylinder(seq: RefCounted, eject: int, count: int) -> void:
 	GSSimRigHooks.reload_cylinder(seq, eject, count)
 
 
-static func _aim(seq: RefCounted) -> Transform3D:
-	return seq._anchors.get(&"to_aim", Transform3D.IDENTITY)
-
-
 ## How far the drum has turned at [param f], in degrees.
 static func drum_angle(seq: RefCounted, f: float) -> float:
 	var reload := seq as ReloadNative
 	return reload.frame(f)[ReloadNative.DRUM] if reload != null else 0.0
-
-
-## A point [param at] of the gun, on chamber [param k] as the drum stands at [param f], in Aim space (the point itself without a drum).
-static func on_drum(seq: RefCounted, at: Vector3, k: int, f: float) -> Vector3:
-	var drum: Dictionary = seq._spec.get("drum", {})
-	if drum.has("axis"):
-		var pivot := Vector3(float(drum.axis[0]), float(drum.axis[1]), at.z)
-		at = pivot + Basis(Vector3.BACK, deg_to_rad(drum_angle(seq, f) - STEP * k)) * (at - pivot)
-	return _aim(seq) * at
 
 
 static var _step: Object = GSNativeHooks.make(&"GSSimViewReloadStep", "a drum does not turn in a reload")

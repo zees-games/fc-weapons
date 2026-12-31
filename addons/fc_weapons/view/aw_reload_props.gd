@@ -6,8 +6,6 @@ extends Node3D
 const ReloadParts := preload("aw_reload_parts.gd")
 const HandReach := preload("aw_hand_reach.gd")
 
-static var _frame: Object = GSNativeHooks.make(&"GSSimShotFrame", "reload parts are not shown")
-
 ## Called on every part built, so it draws as the view model does (no shadow, sorted over the world).
 var on_top: Callable
 ## The tracks of the sequence these parts are of ([member AwReloadSequence.props]).
@@ -38,16 +36,6 @@ func restore_own() -> void:
 	if _own != null and is_instance_valid(_own):
 		_own.transform = _own_local
 		_own.visible = true
-
-
-## Places every track of [param seq], a sequence with its own samplers, at [param f]; [param to_holder] takes Aim space to this
-## node's, [param size] scales the parts. The pack's own sequences are stood by [code]GSSimReloadSequence.show[/code].
-func show_at(seq: RefCounted, f: float, to_holder: Transform3D, size: float) -> void:
-	var own_moving: bool = _frame.props(self, seq.call(&"props_at", f), to_holder, size)  # perf-lint: allow dynamic_call a game may bring its own sequence
-	if _own != null and not own_moving:
-		# In its well until the hand pulls it, out of sight while the hand fetches the next, in its well again.
-		_own.transform = _own_local
-		_own.visible = not bool(seq.call(&"own_magazine_out", f))
 
 
 ## The part of track [param index], for the native side the first time it is in sight.
