@@ -146,16 +146,7 @@ func has_scope() -> bool:
 ## The weapon's overrides of the default scope look, applied by [method AwScopeOverlay.follow].
 ## A fitted scoped optic brings its own `ocular`, so the gun stays up behind it as behind a built-in scope.
 func scope_style() -> Dictionary:
-	if _art == null:
-		return {}
-	var ocular: Array = _dressed.get("ocular", NO_CUES)
-	if ocular.is_empty():
-		return _art.scope_style
-	if _style_art != _art or not is_same(ocular, _style_ocular):
-		_style_art = _art
-		_style_ocular = ocular
-		_style = _art.scope_style.merged({"ocular": ocular}, true)
-	return _style
+	return GSSimWeaponViewHooks.scope_style(self)
 
 
 ## Whether the scope is drawn as its body this frame: [member scope_body] on, the lens view, and an `ocular` in the weapon's scope style.
@@ -179,10 +170,7 @@ var _ocular_points: Dictionary[String, Vector3] = {"centre": Vector3.ZERO, "edge
 func _scope_ocular() -> Array:  # perf-lint: allow untyped_array Describe.scope_ocular's rows
 	var style := scope_style()
 	if not is_same(style, _ocular_style):
-		_ocular_style = style
-		_ocular_memo = Describe.scope_ocular(style)
-		_ocular_row = ClassDB.class_call_static(&"GSSimWeaponViewHooks", &"ocular_row", _ocular_memo, style, SCOPE_BODY_CIRCLE)
-	return _ocular_memo
+	return GSSimWeaponViewHooks.scope_ocular(self)
 
 
 ## The ocular's centre and a point on its edge, in global space, for [AwScopeOverlay]; empty unless [method scope_body_active] and drawn.
