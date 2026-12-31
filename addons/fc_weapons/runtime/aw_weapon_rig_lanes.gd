@@ -19,14 +19,6 @@ func would_cool(command: GSWeaponCommand, tick: int, sprinting: bool, blocks_fir
 
 
 ## [method would_idle] and [method would_cool] in one ask (fc-weapons 74): 1 idle, 2 cooling, 0 the full tick.
-## [param cool_ok] is the host's own cooling switch. gs-weapon 79 answers from its packed state row, in one native call
-## with gs-sim's weapon_lanes; an older one is asked twice. The same answer.
+## [param cool_ok] is the host's own cooling switch. The native arsenal reads the packed lane row.
 func lane_for(command: GSWeaponCommand, tick: int, sprinting: bool, blocks_fire: bool, cool_ok: bool) -> int:
-	if not _ready_for_use or arsenal == null:
-		return 0
-	var cool := cool_ok and role == Role.SERVER and (command.buttons & ads_button) == 0
-	if GSWeaponApi.LEVEL >= 79:
-		return arsenal.call(&"lane_for", command, _previous_command, tick, sprinting, blocks_fire, cool)  # perf-lint: allow dynamic_call gs-weapon below 79 has no lane_for
-	if arsenal.is_idle_for(command, _previous_command):
-		return 1
-	return 2 if cool and arsenal.cooling_row_for(command, _previous_command, tick, sprinting, blocks_fire) else 0
+	return GSSimArsenalTurn.rig_lane_for(self, command, tick, sprinting, blocks_fire, cool_ok)
