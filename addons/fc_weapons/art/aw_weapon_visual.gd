@@ -372,56 +372,7 @@ func with_magazine(path: String, offset: Vector3 = Vector3.ZERO) -> AwWeaponVisu
 ## this art, or this art when empty. Keys: `hands`, `support_grip`, `grip_socket`, `muzzle_socket`, `fore_along`, `fore_up`, `grip_along`, `grip_up`, `muzzle_distance`, `hand_scale`, `forearm_scale`, `clear_box` (position then size of the elbow-clearance box, for a one-mesh gun whose bounds cover a notch), `sprint_offset`, `sprint_rotation`,
 ## `sprint_world_offset`, `sprint_world_rotation`, `world_scale`, `reload` (merged over the art's).
 func with_overrides(row: Variant) -> AwWeaponVisual:
-	if not (row is Dictionary) or (row as Dictionary).is_empty():
-		return self
-	var out := duplicate() as AwWeaponVisual
-	for key: String in (row as Dictionary):
-		var value: Variant = row[key]
-		match key:
-			"hands":
-				out.hands = int(value)
-			"world_scale":
-				out.world_scale = float(value)
-			"fore_along", "fore_up", "grip_along", "grip_up", "muzzle_distance", "hand_scale", "forearm_scale", "scope_arms_hide", "max_lean", "eject_speed":
-				out.set(key, float(value))
-			"support_grip", "grip_socket", "muzzle_socket", "sprint_offset", "sprint_rotation", "sprint_world_offset", "sprint_world_rotation", "belt_offset", "eject_port":
-				if value is Array and (value as Array).size() == 3:
-					out.set(key, Vector3(float(value[0]), float(value[1]), float(value[2])))
-				elif value is Vector3:
-					out.set(key, value)
-			"clear_box":
-				if value is Array and (value as Array).size() == 6:
-					out.clear_box = AABB(Vector3(float(value[0]), float(value[1]), float(value[2])), Vector3(float(value[3]), float(value[4]), float(value[5])))
-				elif value is AABB:
-					out.clear_box = value
-			"belt_feed":
-				out.belt_feed = bool(value)
-			"reload_class":
-				var table: Array = load(_TABLE_PATH).named_reload_keys(String(value))
-				if not table.is_empty():
-					out.reload_keys = table
-			"reload":
-				if value is Dictionary:
-					var merged := out.reload.duplicate(true)
-					merged.merge(value as Dictionary, true)
-					out.reload = merged
-			"reload_keys":
-				var parsed := _parse_keys(value)
-				if not parsed.is_empty():
-					out.reload_keys = parsed
-	return out
-
-
-## `[[t, [x, y, z], [rx, ry, rz]], ...]` from a profile, as the Vector3 keys a pose samples. Empty if malformed.
-static func _parse_keys(value: Variant) -> Array:
-	var out: Array = []
-	if not (value is Array):
-		return out
-	for k: Variant in value:
-		if not (k is Array and (k as Array).size() == 3 and k[1] is Array and k[2] is Array and (k[1] as Array).size() == 3 and (k[2] as Array).size() == 3):
-			return []
-		out.append([float(k[0]), Vector3(float(k[1][0]), float(k[1][1]), float(k[1][2])), Vector3(float(k[2][0]), float(k[2][1]), float(k[2][2]))])
-	return out if out.size() >= 2 else []
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"art_overrides", self, row)
 
 
 func view_transform() -> Transform3D:
