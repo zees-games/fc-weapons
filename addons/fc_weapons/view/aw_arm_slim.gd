@@ -19,70 +19,22 @@ static var _cache := {}
 ## Puts the slim mesh on every skinned mesh under [param root] that has a sleeve surface.
 ## [param fore_scale] is the forearm bone's pose scale.
 static func apply(root: Node, skeleton: Skeleton3D, fore_scale: float) -> void:
-	for node in root.find_children("*", "MeshInstance3D", true, false):
-		var mi := node as MeshInstance3D
-		if mi.mesh is ArrayMesh and mi.skin != null:
-			mi.mesh = slim(mi.mesh as ArrayMesh, mi.skin, skeleton, fore_scale)
+	GSSimRigHooks.arm_slim(root, skeleton, fore_scale)
 
 
 ## The slimmed copy of [param mesh] (cached by source and scale); the source itself when its bones are not found.
 static func slim(mesh: ArrayMesh, skin: Skin, skeleton: Skeleton3D, fore_scale: float) -> ArrayMesh:
-	var a := _bone_at(skin, skeleton, "upper_arm")
-	var b := _bone_at(skin, skeleton, "forearm")
-	var c := _bone_at(skin, skeleton, "hand")
-	if is_nan(a.x) or is_nan(b.x) or is_nan(c.x):
-		return mesh
-	var key := "%d:%.3f" % [mesh.get_instance_id(), fore_scale]
-	if _cache.has(key):
-		return _cache[key]
-	var out := ArrayMesh.new()
-	out.resource_name = mesh.resource_name
-	for s in mesh.get_surface_count():
-		var arrays := mesh.surface_get_arrays(s)
-		var material := mesh.surface_get_material(s)
-		if material != null and material.resource_name == SLEEVE:
-			_slim_arrays(arrays, a, b, c, fore_scale)
-		var flags := mesh.surface_get_format(s) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
-		out.add_surface_from_arrays(mesh.surface_get_primitive_type(s), arrays, [], {}, flags)
-		out.surface_set_material(s, material)
-		out.surface_set_name(s, mesh.surface_get_name(s))
-	_cache[key] = out
-	return out
+	return GSSimRigHooks.slim_mesh(mesh, skin, skeleton, fore_scale)
 
 
 ## Moves each vertex toward its nearest point on shoulder [param a] - elbow [param b] - wrist [param c],
 ## and turns its normal the way that radial squeeze turns a surface.
 static func _slim_arrays(arrays: Array, a: Vector3, b: Vector3, c: Vector3, fore_scale: float) -> void:
-	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
-	var ab := b - a
-	var bc := c - b
-	for i in verts.size():
-		var v := verts[i]
-		var t1 := clampf((v - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
-		var t2 := clampf((v - b).dot(bc) / bc.length_squared(), 0.0, 1.0)
-		var p1 := a + ab * t1
-		var p2 := b + bc * t2
-		var on_fore := v.distance_squared_to(p2) < v.distance_squared_to(p1)
-		var p := p2 if on_fore else p1
-		var axis := bc.normalized() if on_fore else ab.normalized()
-		var k := lerpf(ELBOW, WRIST, smoothstep(0.0, 1.0, t2)) / fore_scale if on_fore \
-			else lerpf(UPPER, UPPER_ELBOW, smoothstep(0.3, 1.0, t1))
-		verts[i] = p + (v - p) * k
-		if i < normals.size():
-			var n := normals[i]
-			var along := axis * n.dot(axis)
-			normals[i] = ((n - along) / k + along).normalized()
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	if not normals.is_empty():
-		arrays[Mesh.ARRAY_NORMAL] = normals
+	GSSimRigHooks.slim_verts(arrays, a, b, c, fore_scale)
 
 
 ## A bone's rest position in the mesh's own space (from the skin's bind pose); NAN when it is not bound.
 static func _bone_at(skin: Skin, skeleton: Skeleton3D, bone_name: String) -> Vector3:
-	for i in skin.get_bind_count():
-		var bound := skin.get_bind_bone(i)
-		var named := skin.get_bind_name(i)
-		if (bound >= 0 and skeleton.get_bone_name(bound) == bone_name) or String(named) == bone_name:
-			return skin.get_bind_pose(i).affine_inverse().origin
-	return Vector3(NAN, NAN, NAN)
+	return GSSimRigHooks.slim_bone(skin, skeleton, bone_name)
+
+

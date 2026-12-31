@@ -18,25 +18,11 @@ static var _cache: Texture2D
 
 ## The tone of the pixel at [param x], [param y]: pure, so a suite can read the pattern without an image.
 static func tone(x: int, y: int) -> float:
-	var v := LIT if ((x + y) & 3) < 2 else SHADED
-	if x % RIPSTOP == 0 or y % RIPSTOP == 0:
-		v = RIP
-	elif (x + 2 * y) % 32 == 0:
-		v = SEAM
-	# Grain: a hash of the cell, a few percent either way.
-	var h := float(((x * 73856093) ^ (y * 19349663)) & 255) / 255.0
-	return clampf(v * (0.94 + h * 0.12), 0.0, 1.0)
+	return GSSimRigHooks.sleeve_tone(x, y)
 
 
 ## The cloth as a mipmapped texture, built once.
 static func texture() -> Texture2D:
-	if _cache != null:
-		return _cache
-	var image := Image.create(SIDE, SIDE, true, Image.FORMAT_RGB8)
-	for y in SIDE:
-		for x in SIDE:
-			var t := tone(x, y)
-			image.set_pixel(x, y, Color(t, t, t))
-	image.generate_mipmaps()
-	_cache = ImageTexture.create_from_image(image)
-	return _cache
+	return GSSimRigHooks.sleeve_cloth()
+
+
