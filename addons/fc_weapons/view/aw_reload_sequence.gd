@@ -92,63 +92,7 @@ static func anchors_for(grip: Vector3, fore: Vector3, muzzle: Vector3, well: Var
 ## of the reload before the first round arrives, for a reload by the round (the arsenal's own timing); 0 otherwise.
 ## [param seconds] is how long the reload runs: a short one (a shotgun's single shell) turns the gun less, never faster.
 func compose(art: AwWeaponVisual, anchors: Dictionary, magazine: int, left: int, start_share: float = 0.0, seconds: float = 0.0) -> void:
-	_recompose()
-	_seconds = maxf(seconds, 0.0)
-	_spec = art.reload if art != null else {}
-	_anchors = anchors
-	_grip = anchors.get(&"grip", Vector3.ZERO)
-	style = style_of(art)
-	magazine = maxi(magazine, 1)
-	left = clampi(left, 0, magazine)
-	empty = left == 0
-	var missing := maxi(magazine - left, 1)
-	var spent := magazine - left
-	var length: float = anchors.get(&"length", 0.5)
-	# A row whose parts are built in metres like its gun (`prop_real`, the launchers' rounds) draws them at the gun
-	# model's own scale, so the round fits the bore it was built for; the others guess from the hands' span.
-	if _spec.get("prop_real", false) and anchors.has(&"model_scale"):
-		prop_scale = float(anchors[&"model_scale"]) * float(_spec.get("prop_scale", 1.0))
-	else:
-		prop_scale = clampf(length / float(REAL_LENGTH.get(style, 0.8)), 0.3, 3.0) * float(_spec.get("prop_scale", 1.0))
-	var part: StringName = PART.get(style, &"box_magazine")
-	if art != null and art.magazine_part != &"":
-		part = art.magazine_part
-	part = StringName(str(_spec.get("part", part)))
-	var eject := str(_spec.get("eject", "spent"))
-	match style:
-		&"magazine", &"pistol", &"cell":
-			_magazine(part, style == &"pistol")
-		&"revolver":
-			ejected = {"none": 0, "all": magazine}.get(eject, spent)
-			_revolver(ejected, missing)
-		&"launcher":
-			ejected = {"none": 0, "all": magazine}.get(eject, spent)
-			loaded = magazine if eject == "all" else missing
-			_launcher(ejected, loaded)
-		&"rocket_muzzle":
-			ejected = 0
-			loaded = missing
-			_rocket_muzzle(loaded)
-		&"rear_tube":
-			ejected = 0
-			loaded = missing
-			Tubes.rear_tube(self, loaded, magazine - loaded)
-		&"cylinder":
-			ejected = {"none": 0, "all": magazine}.get(eject, spent)
-			loaded = magazine if eject == "all" else missing
-			Tubes.cylinder(self, ejected, loaded)
-		&"tube":
-			loaded = missing
-			_tube(loaded, start_share)
-		&"bolt":
-			ejected = 1 if empty else 0
-			loaded = missing
-			_bolt(maxi(1, ceili(float(missing) / float(maxi(1, int(_spec.get("clip", 5)))))), part)
-		&"belt":
-			_belt(left > 0)
-		_:
-			return
-	_finish()
+	GSSimRigHooks.reload_compose(self, art, anchors, magazine, left, start_share, seconds, false)
 
 
 func _magazine(part: StringName, pistol: bool) -> void:
@@ -414,11 +358,7 @@ func _eject_cases(part: StringName, count: int, phase: StringName, from: StringN
 
 
 func _add(name: StringName, weight: float, gun: StringName, left_at: StringName, left_off := Vector3.ZERO, right_at: StringName = &"grip", right_off := Vector3.ZERO) -> void:
-	var w := float((_spec.get("weights", {}) as Dictionary).get(String(name), weight))
-	var hands: Dictionary = (_spec.get("hands", {}) as Dictionary).get(String(name), {})
-	var left := _point(hands.get("left", null), left_at, left_off)
-	var right := _point(hands.get("right", null), right_at, right_off) - _grip
-	phases.append({"name": name, "w": maxf(w, 0.0), "gun": gun, "left": left, "right": right})
+	GSSimRigHooks.reload_add(self, name, weight, gun, left_at, left_off, right_at, right_off)
 
 
 func _point(row: Variant, anchor: StringName, offset: Vector3) -> Vector3:
@@ -430,45 +370,7 @@ func _point(row: Variant, anchor: StringName, offset: Vector3) -> Vector3:
 
 ## Weights to times, then the keys. Props were written against the cumulative weights, so they are rescaled too.
 func _finish() -> void:
-	var total := 0.0
-	for p: Dictionary in phases:
-		total += float(p.w)
-	total = maxf(total, 0.0001)
-	var t := 0.0
-	var fore: Vector3 = _anchors.get(&"fore", Vector3.ZERO)
-	left_keys = [[0.0, fore, Vector3.ZERO]]
-	right_keys = [[0.0, Vector3.ZERO, Vector3.ZERO]]
-	gun_keys = [[0.0, Vector3.ZERO, Vector3.ZERO]]
-	# A row's `poses` moves the gun its own way in a phase the style shares: `{level: [[x, y, z], [pitch, yaw, roll]]}`.
-	var own: Dictionary = _spec.get("poses", {})
-	for p: Dictionary in phases:
-		p.t0 = t / total
-		t += float(p.w)
-		p.t1 = t / total
-		if p.t1 - float(left_keys.back()[0]) < 0.004:
-			continue
-		var g: Array = _pose_of(own[String(p.gun)]) if own.has(String(p.gun)) else GUN.get(p.gun, GUN[&"rest"])  # perf-lint: allow untyped_array a row of the pose table
-		var gs := float(_spec.get("gun_scale", 1.0))
-		left_keys.append([p.t1, p.left, Vector3.ZERO])
-		right_keys.append([p.t1, p.right, Vector3.ZERO])
-		gun_keys.append([p.t1, (g[0] as Vector3) * gs, (g[1] as Vector3) * gs])
-	if float(left_keys.back()[0]) < 1.0:
-		left_keys.append([1.0, fore, Vector3.ZERO])
-		right_keys.append([1.0, Vector3.ZERO, Vector3.ZERO])
-		gun_keys.append([1.0, Vector3.ZERO, Vector3.ZERO])
-	_drop_held_keys()
-	_bound_turns()
-	for prop: Dictionary in props:
-		for s: Array in prop.segments:
-			s[0] = clampf(float(s[0]) / total, 0.0, 1.0)
-			s[1] = clampf(float(s[1]) / total, 0.0, 1.0)
-	for k: Array in drum_keys:
-		k[0] = float(k[0]) / total
-	if own_out.size() == 2:
-		own_out = [float(own_out[0]) / total, float(own_out[1]) / total]
-	_loaded_from = _t1(&"seat") if not _phase(&"seat").is_empty() else 1.0
-	_seated_at = seated_at()
-	_send()
+	GSSimRigHooks.reload_finish(self, false)
 
 
 ## A row's pose (plain numbers) as a [constant GUN] one.

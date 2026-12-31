@@ -88,24 +88,7 @@ func _recompose() -> void:
 
 
 func _send() -> void:
-	var base: Script = load(SEQUENCE_PATH)
-	# gs-core is optional; without it any subclass counts as overriding.
-	_own_samplers = get_script() != base and (not ResourceLoader.exists(HOOKS_PATH) \
-			or load(HOOKS_PATH).overridden(self, base, HOOKS, "reload sequence"))
-	var times := PackedFloat64Array()
-	for p: Dictionary in phases:
-		times.append_array([KINDS.get(p.name, 0.0), float(p.get("t0", 0.0)), float(p.get("t1", 0.0))])
-	var drum := PackedFloat64Array()
-	for k: Array in drum_keys:
-		drum.append_array([float(k[0]), float(k[1])])
-	var parts := PackedFloat64Array()
-	var segments := PackedFloat64Array()
-	for k in props.size():
-		var prop: Dictionary = props[k]
-		parts.append_array([float(prop.get("own", false)), float(prop.get("size", 1.0))])
-		for s: Array in prop.segments:
-			segments.append_array(_segment_row(k, s))
-	_composed = set_rows(_head(), times, _key_rows(left_keys), _key_rows(right_keys), drum, parts, segments)
+	GSSimRigHooks.reload_send(self, false)
 
 
 # hot-script: once per composed reload
