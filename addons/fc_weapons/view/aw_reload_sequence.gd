@@ -100,188 +100,32 @@ func _magazine(part: StringName, pistol: bool) -> void:
 
 
 func _revolver(eject: int, missing: int) -> void:
-	_add(&"open", 0.12, &"open", &"cylinder")
-	_add(&"dump", 0.12, &"dump", &"cylinder", Vector3(0.0, 0.02, 0.0))
-	var single := str(_spec.get("loader", "speedloader")) == "single"
-	if single:
-		loaded = missing
-		for i in missing:
-			_add(StringName("fetch_%d" % i), 0.30 / missing, &"open", &"near" if i > 0 else &"pouch")
-			_add(StringName("load_%d" % i), 0.24 / missing, &"open", &"cylinder", Vector3(0.0, 0.02, 0.03))
-	else:
-		loaded = missing
-		_add(&"fetch", 0.16, &"open", &"pouch")
-		_add(&"load", 0.16, &"open", &"cylinder", Vector3(0.0, 0.03, 0.04))
-		_add(&"twist", 0.06, &"open", &"cylinder", Vector3(0.0, 0.025, 0.035))
-	_add(&"close", 0.10, &"cant", &"cylinder", Vector3(0.03, 0.0, 0.0))
-	_add(&"return", 0.10, &"settle", &"fore")
-	_add(&"rest", 0.05, &"rest", &"fore")
-	_eject_cases(&"casing", eject, &"dump", &"cylinder")
-	if single:
-		for i in missing:
-			props.append({"part": &"round", "segments": [[_mid(StringName("fetch_%d" % i)), _t1(StringName("load_%d" % i)), "hand", Vector3.ZERO, 0]]})
-	else:
-		# The loader leaves with the hand at the twist: dropped at the cylinder it read as a second cylinder beside the gun's own.
-		props.append({"part": &"speedloader", "segments": [[_mid(&"fetch"), _t1(&"twist"), "hand", Vector3.ZERO, 0]]})
-	# A gun with a `drum` swings its cylinder out on the crane (`swing` degrees about the drum's axis) and shuts it at the close.
-	if _spec.has("drum"):
-		var swing := float((_spec.drum as Dictionary).get("swing", 90.0))
-		drum_keys = [[_t0(&"open"), 0.0], [_t1(&"open"), swing], [_t0(&"close"), swing], [_t1(&"close"), 0.0]]
+	GSSimRigHooks.reload_revolver(self, eject, missing, false)
 
 
 func _launcher(eject: int, count: int) -> void:
-	_add(&"open", 0.10, &"break", &"breech")
-	_add(&"eject", 0.08 + 0.02 * eject, &"break", &"breech", Vector3(0.0, 0.03, 0.03))
-	for i in count:
-		_add(StringName("fetch_%d" % i), 0.34 / count, &"break", &"pouch" if i == 0 else &"near")
-		_add(StringName("load_%d" % i), 0.26 / count, &"break", &"breech", Vector3(0.0, 0.01, 0.02))
-	_add(&"close", 0.10, &"cant", &"breech", Vector3(0.0, 0.05, 0.0))
-	_add(&"return", 0.08, &"settle", &"fore")
-	_add(&"rest", 0.04, &"rest", &"fore")
-	# Barrels that break open (`drum` with a `hinge`) tip up with the hand and shut with it.
-	if _spec.has("drum"):
-		drum_keys = [[_t0(&"open"), 0.0], [_t1(&"open"), _spec.drum.swing], [_t0(&"close"), _spec.drum.swing], [_t1(&"close"), 0.0]]
-	_eject_cases(StringName(str(_spec.get("case", "grenade_case"))), eject, &"eject", &"breech")
-	for i in count:
-		props.append({"part": StringName(str(_spec.get("round", "grenade"))), "segments": [[_mid(StringName("fetch_%d" % i)), _t1(StringName("load_%d" % i)), "hand", Vector3.ZERO, 0]]})
+	GSSimRigHooks.reload_launcher(self, eject, count, false)
 
 
 ## A muzzle-loaded rocket: gun level at the shoulder, the support hand carries a round from the pouch tail first and pushes it in.
 ## It shows only once the hand is at the pouch (off screen), else it pops in beside the grip. The seat ends at 0.92, near when the
 ## arsenal counts the round, so the HUD count does not lag a second behind the round going home.
 func _rocket_muzzle(count: int) -> void:
-	var clear := Vector3(0.0, 0.0, -ROCKET_HOLD * prop_scale - 0.03)
-	var home := Vector3(0.0, 0.0, (ROCKET_INSET - ROCKET_HOLD) * prop_scale)
-	var hold := -CARRY + Vector3(0.0, 0.0, ROCKET_HOLD * prop_scale)
-	var out := Vector3(-90.0, 0.0, 0.0)
-	_add(&"level", 0.08, &"level", &"fore")
-	for i in count:
-		_add(StringName("fetch_%d" % i), 0.24 / count, &"level", &"pouch" if i == 0 else &"near")  # perf-lint: allow all once per reload compose
-		_add(StringName("present_%d" % i), 0.12 / count, &"level", &"muzzle", clear + Vector3(-0.10, -0.03, 0.02))  # perf-lint: allow all once per reload compose
-		_add(StringName("align_%d" % i), 0.05 / count, &"level", &"muzzle", clear)  # perf-lint: allow all once per reload compose
-		_add(StringName("bore_%d" % i), 0.03 / count, &"level", &"muzzle", clear)  # perf-lint: allow all once per reload compose
-		_add(StringName("load_%d" % i), 0.22 / count, &"level", &"muzzle", home + Vector3(0.0, 0.0, -0.04))  # perf-lint: allow all once per reload compose
-	_add(&"seat", 0.18, &"level", &"muzzle", home)  # perf-lint: allow all once per reload compose
-	# Still on the bore: turning for home at the end of the seat swung the round sideways inside the tube.
-	_add(&"let_go", 0.02, &"level", &"muzzle", home)
-	_add(&"return", 0.05, &"settle", &"fore")
-	_add(&"rest", 0.01, &"rest", &"fore")
-	for i in count:
-		var until := _t1(&"seat") if i == count - 1 else _t1(StringName("load_%d" % i))  # perf-lint: allow all once per reload compose
-		props.append({"part": StringName(str(_spec.get("round", "rocket"))), "segments": [[_t1(StringName("fetch_%d" % i)), until, "hand", hold, 0, out, out]]})  # perf-lint: allow all once per reload compose
+	GSSimRigHooks.reload_rocket(self, count)
 
 
 func _tube(count: int, start_share: float) -> void:
-	if start_share > 0.0:
-		_tube_timed(count, start_share)
-		return
-	var per := 0.6 / float(count)
-	_add(&"roll", 0.14, &"roll", &"under", Vector3(0.0, -0.04, 0.02))
-	for i in count:
-		var share := per * (0.55 if empty and i == count - 1 else 1.0)
-		_add(StringName("fetch_%d" % i), share * 0.5, &"roll", &"pouch" if i == 0 else &"near")
-		_add(StringName("push_%d" % i), share * 0.5, &"roll", &"under", Vector3(0.0, -0.01, -0.03))
-	if empty:
-		_add(&"pump_back", per * 0.2, &"cant", &"fore", Vector3(0.0, 0.0, 0.10))
-		_add(&"pump", per * 0.15, &"cant", &"fore")
-		_add(&"rest", per * 0.1, &"rest", &"fore")
-	else:
-		_add(&"rest", 0.001, &"rest", &"fore")
-	_tube_props(count)
-
-
-## A tube reload timed by the arsenal ([param start_share] is where its first round lands): the rounds land in step
-## with it, and the gun comes home over a tail inside the reload, since the reload ending ends the motion.
-func _tube_timed(count: int, start_share: float) -> void:
-	start_share = clampf(start_share, 0.0, 1.0)
-	var round_share := (1.0 - start_share) / float(count - 1) if count > 1 else 0.0
-	# Long enough to roll the gun back over a few frames, short of a round time.
-	var tail := 0.35 if count == 1 else clampf(0.6 * round_share, 0.06, 0.3)
-	var squeeze := 1.0 - tail
-	var first := start_share * squeeze
-	# The first round lands early (a shotgun's by half a second): the roll is a small turn, the hand's two long runs get the time,
-	# or it crosses the pouch to the tube in three frames.
-	_add(&"roll", first * 0.25, &"roll", &"under", Vector3(0.0, -0.04, 0.02))
-	_add(&"fetch_0", first * 0.4, &"roll", &"pouch")
-	_add(&"push_0", first * 0.35, &"roll", &"under", Vector3(0.0, -0.01, -0.03))
-	for i in range(1, count):
-		_add(StringName("fetch_%d" % i), round_share * squeeze * 0.5, &"roll", &"near")
-		_add(StringName("push_%d" % i), round_share * squeeze * 0.5, &"roll", &"under", Vector3(0.0, -0.01, -0.03))
-	if empty:
-		_add(&"pump_back", tail * 0.3, &"cant", &"fore", Vector3(0.0, 0.0, 0.10))
-		_add(&"pump", tail * 0.25, &"cant", &"fore")
-		_add(&"rest", tail * 0.45, &"rest", &"fore")
-	else:
-		_add(&"return", tail * 0.6, &"settle", &"fore")
-		_add(&"rest", tail * 0.4, &"rest", &"fore")
-	_tube_props(count)
-
-
-func _tube_props(count: int) -> void:
-	for i in count:
-		props.append({"part": StringName(str(_spec.get("round", "shell"))), "segments": [[_mid(StringName("fetch_%d" % i)), _t1(StringName("push_%d" % i)), "hand", Vector3.ZERO, 0]]})
+	GSSimRigHooks.reload_tube(self, count, start_share, false)
 
 
 ## [param part] is what the hand carries in (the row's `part`): a stripper [code]clip[/code] stood in the guides over the port
 ## and stripped down, or a single round ([code]cartridge[/code], [code]round[/code]) laid into the open port and thumbed down.
 func _bolt(clips: int, part: StringName = &"clip") -> void:
-	var single := part != &"clip"
-	var at: StringName = &"port" if single else &"clip"
-	var set_at := Vector3(0.0, 0.014, 0.0) if single else Vector3.ZERO
-	var seat_at := Vector3(0.0, 0.006, 0.0) if single else Vector3.ZERO
-	var press_at := Vector3(0.0, -0.010, 0.0) if single else Vector3(0.0, -0.025, 0.0)
-	_add(&"lift", 0.08, &"port", &"fore", Vector3.ZERO, &"bolt")
-	_add(&"bolt_up", 0.06, &"port", &"fore", Vector3.ZERO, &"bolt", Vector3(0.0, 0.03, 0.0))
-	_add(&"bolt_back", 0.08, &"port", &"fore", Vector3.ZERO, &"bolt", Vector3(0.0, 0.03, 0.09))
-	for c in clips:
-		# The first round comes from the pouch and the hand rises to the loops beside the receiver; the next ones come
-		# from those loops, a short reach, so five single rounds never whip the hand a hand's length a frame.
-		if c == 0:
-			_add(&"fetch_0", 0.08 + 0.16 / clips, &"port", &"pouch", Vector3.ZERO, &"bolt", Vector3(0.0, 0.03, 0.09))
-			_add(&"rise_0", 0.06, &"port", &"port", LOOPS, &"bolt", Vector3(0.0, 0.03, 0.09))
-		else:
-			_add(StringName("fetch_%d" % c), 0.16 / clips, &"port", &"port", LOOPS, &"bolt", Vector3(0.0, 0.03, 0.09))
-		# The hand comes up the support side of the receiver before it turns in over the port, so the round travels round
-		# the gun (and under a scope) instead of jumping from below the stock to above the sight in one key.
-		_add(StringName("side_%d" % c), 0.10 / clips, &"port", &"port", Vector3(-0.08, -0.02, 0.02), &"bolt", Vector3(0.0, 0.03, 0.09))
-		# The hand sets the clip in its guides (or the round in the port), holds it there a beat, then the thumb presses
-		# the rounds down into the magazine.
-		_add(StringName("clip_%d" % c), 0.10 / clips, &"port", at, set_at - CARRY, &"bolt", Vector3(0.0, 0.03, 0.09))
-		_add(StringName("seat_%d" % c), 0.05 / clips, &"port", at, seat_at - CARRY, &"bolt", Vector3(0.0, 0.03, 0.09))
-		_add(StringName("press_%d" % c), 0.10 / clips, &"port", at, press_at - CARRY, &"bolt", Vector3(0.0, 0.03, 0.09))
-	_add(&"bolt_fwd", 0.08, &"port", &"fore", Vector3.ZERO, &"bolt", Vector3(0.0, 0.03, 0.0))
-	_add(&"bolt_down", 0.05, &"port", &"fore", Vector3.ZERO, &"bolt")
-	_add(&"return", 0.06, &"settle", &"fore")
-	_add(&"rest", 0.05, &"rest", &"fore")
-	_eject_cases(&"casing", ejected, &"bolt_back", &"port")
-	for c in clips:
-		props.append({"part": part, "segments": [[_mid(StringName("fetch_%d" % c)), _t1(StringName("press_%d" % c)), "hand", Vector3.ZERO, 0]]})
+	GSSimRigHooks.reload_bolt(self, clips, part, false)
 
 
 func _belt(stub: bool) -> void:
-	var held := StringName(str(_spec.get("held", "heavy")))
-	_add(&"lift", 0.07, held, &"cover")
-	_add(&"cover_open", 0.07, held, &"cover", Vector3(0.0, 0.09, -0.02))
-	_add(&"box_grab", 0.06, held, &"well", Vector3(0.0, -0.02, 0.0))
-	_add(&"box_out", 0.09, held, &"below")
-	_add(&"fetch", 0.13, held, &"pouch")
-	_add(&"box_in", 0.11, held, &"well", Vector3(0.0, -0.03, 0.0))
-	_add(&"belt_lay", 0.10, held, &"cover", Vector3(0.0, 0.02, 0.0))
-	_add(&"cover_close", 0.08, held, &"cover", Vector3(0.0, 0.10, -0.02))
-	_add(&"slap", 0.05, held, &"cover")
-	if empty:
-		# The left hand takes the gun back before the right one lets go of the grip: a gun this heavy is never held by neither.
-		_add(&"hold", 0.05, &"cant", &"fore")
-		_add(&"charge", 0.07, &"cant", &"fore", Vector3.ZERO, &"bolt")
-		_add(&"charge_back", 0.06, &"cant", &"fore", Vector3.ZERO, &"bolt", Vector3(0.0, 0.0, 0.09))
-	_add(&"return", 0.08, &"settle", &"fore")
-	_add(&"rest", 0.05, &"rest", &"fore")
-	own_out = [_t0(&"box_out"), _t1(&"box_in")]
-	props.append({"part": &"ammo_box", "own": true, "segments": [[_t0(&"box_out"), _t1(&"box_out") + 0.06, "fall", _anchors[&"well"], 0]]})
-	props.append({"part": &"ammo_box", "own": true, "segments": [[_mid(&"fetch"), _t1(&"box_in"), "hand", Vector3.ZERO, 0]]})
-	props.append({"part": &"belt", "segments": [[_t1(&"box_in"), _t1(&"belt_lay"), "hand", Vector3.ZERO, 0], [_t1(&"belt_lay"), _t1(&"slap"), "at", _anchors[&"cover"], 0]]})
-	if stub:
-		props.append({"part": &"belt", "segments": [[_t1(&"cover_open"), _t1(&"cover_open") + 0.08, "fall", _anchors[&"cover"], 0]]})
+	GSSimRigHooks.reload_belt(self, stub, false)
 
 
 ## [param count] cases thrown from [param from] through phase [param phase], each a little after the last.
