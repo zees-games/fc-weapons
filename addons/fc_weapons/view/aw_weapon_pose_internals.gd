@@ -3,19 +3,6 @@ extends "aw_weapon_pose_state.gd"
 ## [AwWeaponPose]'s sway, strafe, bob, kick, landing and windup springs, split out to keep each file small.
 
 
-## The recoil spring's natural frequency for this weapon.
-func _omega() -> float:
-	var rate := 1.0
-	if fire_interval > 0.0:
-		rate = clampf(tunables.kick_rate_ref / fire_interval, 1.0, maxf(1.0, tunables.kick_rate_max))
-	return maxf(1.0, tunables.kick_response) * rate / sqrt(clampf(weight, 0.5, 4.0))
-
-
-## The recoil curve: linear for small recoil, flattening for large.
-func _compress(r: float) -> float:
-	return r / (1.0 + r * maxf(0.0, tunables.kick_knee))
-
-
 func describe() -> Dictionary:
 	return {
 		"sway": _sway,

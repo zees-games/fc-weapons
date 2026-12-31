@@ -34,9 +34,6 @@ func advance(
 ) -> void:
 	if _frame != null:
 		_frame.advance(self, delta, look_delta, speed, on_floor, crouched, strafe)  # perf-lint: allow dynamic_call one native call does the whole step
-	elif is_finite(delta) and delta > 0.0:
-		_action = 1.0  # nothing moves without the library, so no action or inspect may stay half played
-		_inspect = 1.0
 
 
 ## Adds recoil. [param recoil] is the pitch and yaw in degrees a behaviour asked for.
@@ -56,35 +53,7 @@ func advance(
 ## and a held trigger walked it steadily off to one side.
 ## With [param signed_yaw] (the outcome's `recoil_signed`, from gs-weapon's recoil rules) the sign of [code]recoil.y[/code] is the side, so the view agrees with the server's bullet.
 func punch(recoil: Vector2, signed_yaw: bool = false) -> void:
-	if not is_finite(recoil.x) or not is_finite(recoil.y):
-		return
-	cancel_inspect()
-
-	var scale := maxf(0.0, feel)
-	var climb := kick_degrees(recoil.x) * scale
-	var side := _compress(absf(recoil.y)) * tunables.kick_yaw * scale
-	if signed_yaw:
-		side *= -1.0 if recoil.y < 0.0 else 1.0
-	else:
-		side *= -1.0 if _rng.randf() < 0.5 else 1.0
-
-	var omega := _omega()
-	var to_velocity := omega * exp(1.0)
-
-	_kick_rotation_velocity += Vector3(
-		climb, side, side * tunables.kick_roll
-	) * to_velocity
-	_kick_velocity += minf(
-		climb * tunables.kick_back, tunables.kick_back_max
-	) * omega * 1.3 * exp(1.0)
-
-	if recoil.x > 0.0 and tunables.kick_min > 0.0:
-		var lacking := maxf(0.0, tunables.kick_min * scale - climb)
-		_extra_pitch_velocity += lacking * to_velocity
-		_extra_back_velocity += lacking * tunables.kick_min_back * omega * 1.3 * exp(1.0)
-	elif is_zero_approx(recoil.x) and tunables.stream_kick > 0.0:
-		_extra_pitch_velocity += _rng.randf_range(-1.0, 1.0) * tunables.stream_kick * scale * to_velocity
-		_extra_back_velocity += tunables.stream_back * scale * to_velocity
+	GSSimAwPose.punch(self, recoil, signed_yaw)
 
 
 ## Plays a melee swing ([member Tunables.swing_keys]) from its start. A swing pressed during a
@@ -102,11 +71,7 @@ func throw() -> void:
 
 ## Plays a catch ([member Tunables.catch_keys]): the hand snaps forward to meet a returning weapon and gives with it.
 func catch() -> void:
-	_windup_target = -1.0
-	_windup_w = 0.0
-	_windup_f = 0.0
-	_windup_hold = 0.0
-	_start_action(tunables.catch_keys, tunables.catch_seconds)
+	GSSimAwPose.catch(self)
 
 
 ## A throw's meter, 0 to 1 while it winds up and below 0 when not: the hand draws back past the ear, further
@@ -144,20 +109,13 @@ func thrown_out() -> bool:
 ## Starts looking the weapon over ([member Tunables.inspect_keys]). Refused (false) while it is not
 ## resting in the hand: mid-switch, reloading, aiming, sprinting, swinging, or inspecting or easing out of one.
 func inspect() -> bool:
-	# Not while one is still easing out either: starting again from 0 there would jump.
-	if tunables.inspect_keys.size() < 2 or not _at_rest_for_inspect() or _inspect < 1.0:
-		return false
-	_inspect = 0.0
-	_inspect_weight = 1.0
-	return true
+	return GSSimAwPose.inspect(self)
 
 
 ## Stops an inspect: it eases back into the hand over [member Tunables.inspect_cancel_seconds].
 ## A shot, an aim, a reload, a sprint, a swing or a switch call it (see [method advance]).
 func cancel_inspect() -> void:
-	if _inspect < 1.0:
-		_inspect = maxf(_inspect, 0.0)
-		_inspect_weight = minf(_inspect_weight, 0.999)
+	GSSimAwPose.cancel_inspect(self)
 
 
 ## Whether an inspect is playing (not cancelled and not finished).
@@ -170,24 +128,6 @@ func inspect_fraction() -> float:
 	return _inspect
 
 
-func _at_rest_for_inspect() -> bool:
-	return _deploy >= 1.0 and _reload <= 0.0 and _aim <= 0.0 and _sprint <= 0.05 and _action >= 1.0
-
-
-func _start_action(keys: Array, seconds: float, out: Vector2 = Vector2.ZERO) -> void:
-	if keys.size() < 2:
-		return
-	_action_keys = keys
-	_throw_out = out  # a throw's out-of-hand window; none for anything else
-	_action_seconds = seconds if is_finite(seconds) and seconds > 0.0 else 0.36
-	_action = 0.0
-
-
-## The muzzle climb, in degrees, a recoil of [param pitch] produces before [member feel].
-func kick_degrees(pitch: float) -> float:
-	return _compress(maxf(0.0, pitch)) * tunables.kick_pitch
-
-
 ## How far the camera should be turned this frame by recoil, in degrees: x pitch up, y yaw.
 ##
 ## [b]Presentation, and the caller must keep it that way.[/b] Add it to the camera after
@@ -195,7 +135,7 @@ func kick_degrees(pitch: float) -> float:
 ## spring as the weapon's own kick, so the two can never disagree about when a shot went
 ## off.
 func view_punch() -> Vector2:
-	return Vector2(_kick_rotation.x, _kick_rotation.y) * tunables.camera_share
+	return GSSimAwPose.view_punch(self)
 
 
 ## A landing, with [param impact] the downward speed in metres a second.
@@ -210,53 +150,37 @@ func land(impact: float) -> void:
 ## Where the switch is: 1 fully in hand, 0 fully out of frame.
 ## Leaving 1 plays [member Tunables.holster_keys], leaving 0 plays the draw's.
 func set_deploy(fraction: float) -> void:
-	if not is_finite(fraction):
-		return
-	var next := clampf(fraction, 0.0, 1.0)
-	if next < _deploy and _deploy >= 1.0:
-		_holstering = true
-	elif next > _deploy and _deploy <= 0.0:
-		_holstering = false
-	_deploy = next
-	if _deploy < 1.0:
-		cancel_inspect()
+	GSSimAwPose.set_deploy(self, fraction)
 
 
 ## How far into aiming, 0 to 1. The view model eases it; the pose only applies it.
 ## The sprint carry's blend, 0 (hip) to 1 (lowered, barrel to the side). Eased by the caller.
 func set_sprint(fraction: float) -> void:
-	_sprint = clampf(fraction, 0.0, 1.0) if is_finite(fraction) else 0.0
+	GSSimAwPose.share(self, &"_sprint", fraction, 0.0)
 
 
 func set_aim(fraction: float) -> void:
-	_aim = clampf(fraction, 0.0, 1.0) if is_finite(fraction) else 0.0
+	GSSimAwPose.share(self, &"_aim", fraction, 0.0)
 
 
 ## How far through a reload, 0 to 1: the raw fraction, which the reload keys shape.
 func set_reload(fraction: float) -> void:
-	_reload = clampf(fraction, 0.0, 1.0) if is_finite(fraction) else _reload
+	GSSimAwPose.share(self, &"_reload", fraction, _reload)
 
 
 ## A charged weapon's draw, 0 to 1. A draw shows at once; a release eases out in [method advance].
 func set_charge(fraction: float) -> void:
-	_charge_target = clampf(fraction, 0.0, 1.0) if is_finite(fraction) else _charge_target
-	_charge = maxf(_charge, _charge_target)
+	GSSimAwPose.set_charge(self, fraction)
 
 
 ## A held charge's nearness to letting go, 0 to 1; 0 stills the weapon at once.
 func set_strain(fraction: float) -> void:
-	_strain = clampf(fraction, 0.0, 1.0) if is_finite(fraction) else 0.0
+	GSSimAwPose.share(self, &"_strain", fraction, 0.0)
 
 
 ## The shake of a held charge now, in metres. Zero when nothing is held.
 func strain_shake() -> Vector3:
-	var t := _strain_time
-	var moved := Vector3(sin(t * 47.0) + 0.5 * sin(t * 83.0), sin(t * 59.0) + 0.5 * sin(t * 97.0), 0.0)
-	return moved * (tunables.strain_shake * _strain_amount() / 1.5)
-
-
-func _strain_amount() -> float:
-	return pow(_strain, 1.7) * lerpf(1.0, 0.4, _aim) * clampf(feel, 0.0, 1.0)
+	return GSSimAwPose.strain_shake(self)
 
 
 ## Drops every spring to rest. For a respawn, a teleport and a correction.
@@ -265,31 +189,7 @@ func _strain_amount() -> float:
 ## this frame; a teleport moves it a hundred and eighty degrees in one frame, and
 ## without this the weapon swings right across the screen on arrival.
 func reset() -> void:
-	_sway = Vector2.ZERO
-	_roll = 0.0
-	_strafe = 0.0
-	_bob_amount = 0.0
-	_run_shown = 0.0
-	_kick = 0.0
-	_kick_velocity = 0.0
-	_kick_rotation = Vector3.ZERO
-	_kick_rotation_velocity = Vector3.ZERO
-	_extra_pitch = 0.0
-	_extra_pitch_velocity = 0.0
-	_extra_back = 0.0
-	_extra_back_velocity = 0.0
-	_landing = 0.0
-	_charge = 0.0
-	_charge_target = 0.0
-	_strain = 0.0
-	_aim = 0.0
-	_action = 1.0
-	_inspect = 1.0
-	_inspect_weight = 0.0
-	_windup_target = -1.0
-	_windup_f = 0.0
-	_windup_w = 0.0
-	_windup_hold = 0.0
+	GSSimAwPose.reset(self)
 
 
 # --- The result -------------------------------------------------------------
@@ -322,16 +222,10 @@ func scope_offset() -> Vector2:
 	return _frame.scope_offset(self) if _frame != null else Vector2.ZERO  # perf-lint: allow dynamic_call one native call does the whole step
 
 
-## The slow idle breath, each axis in [-1, 1] (x right, y up) ([method Breath.wave]); zero while [member breathing] is off.
-func breath() -> Vector2:
-	return Breath.wave(_breath_time) if breathing else Vector2.ZERO
-
-
 ## The breath as a turn of the scoped view, in degrees (x yaw, y pitch), for the camera to add on top of the aim: presentation only, the server's aim never sees it.
 ## [param strength] scales it (the scope fraction); sway rules scale it like the rest of the hands' motion.
 func view_breath(strength: float) -> Vector2:
-	var out := breath() * Breath.VIEW_DEGREES * clampf(strength, 0.0, 1.0) * clampf(rules.scope_sway, 0.0, 2.0) * maxf(0.0, feel)
-	return out if out.is_finite() else Vector2.ZERO
+	return GSSimAwPose.view_breath(self, strength)
 
 
 ## The deploy fraction, for a caller that wants to hide the model entirely at zero.

@@ -4,8 +4,6 @@ extends "aw_weapon_pose_keys.gd"
 
 ## How the springs behave: [AwWeaponPoseTunables], kept under this name for the scripts that read it here.
 const Tunables := preload("aw_weapon_pose_tunables.gd")
-## The idle breath's arithmetic (aw_pose_breath.gd).
-const Breath := preload("aw_pose_breath.gd")
 
 
 # Configuration
