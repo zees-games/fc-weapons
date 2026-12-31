@@ -45,28 +45,7 @@ const DOT_RED := Color(3.0, 0.1, 0.05)
 
 ## A laser for a part whose emitter face is at [param at] in the part's space.
 static func make(at: Vector3) -> Node3D:
-	var laser: Node3D = (load("res://addons/fc_weapons/view/aw_laser_sight.gd") as GDScript).new()
-	laser.name = "LaserSight"
-	laser.position = at
-	return laser
-
-
-func _enter_tree() -> void:
-	var up := get_parent()
-	_first_person = false
-	_camera = null
-	while up != null:
-		if up is AwViewModel:
-			_first_person = true
-			_camera = up.get_parent() as Camera3D
-			break
-		up = up.get_parent()
-
-
-## Builds the beam and dot once, deferred to the end of the frame that added the laser, so the view model's material and layer
-## pass over the part's meshes has run (it would put the first-person dot on the view model's layer) and no frame builds anything.
-func _ready() -> void:
-	build.call_deferred()
+	return GSSimLaserSight.create(at)
 
 
 ## Draws the beam from [param from] along [param forward] for [param distance] metres and, on a hit, the dot there facing [param normal].
@@ -79,95 +58,4 @@ func place(from: Vector3, forward: Vector3, distance: float, normal: Vector3, la
 
 ## Makes the beam, the dot and the ray query; once (later calls do nothing).
 func build() -> void:
-	if _beam != null:
-		return
-	_shared()
-	var layers := _part_layers()
-	_beam = MeshInstance3D.new()
-	_beam.name = "Beam"
-	_beam.mesh = _beam_mesh
-	_beam.material_override = _beam_material
-	_dot = MeshInstance3D.new()
-	_dot.name = "Dot"
-	_dot.mesh = _dot_mesh
-	_dot.material_override = _dot_material
-	_hang(_beam, layers)
-	_hang(_dot, world_layers if _first_person else layers)
-	var query := PhysicsRayQueryParameters3D.new()
-	query.collision_mask = mask
-	query.collide_with_areas = false
-	query.hit_from_inside = false
-	if _drawn != null:
-		_drawn.call(&"hold", _beam, _dot, query)  # perf-lint: allow dynamic_call optional native class, once per laser
-
-
-func _hang(node: MeshInstance3D, layers: int) -> void:
-	node.top_level = true
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	node.layers = layers
-	node.sorting_offset = 100.0
-	# Hidden until [method place]: top-level and unplaced it is a 2 m red quad at the world's origin.
-	node.visible = false
-	add_child(node)
-
-
-## The render layers of the laser part's own meshes (1 when it has none): who sees the part sees the beam.
-func _part_layers() -> int:
-	var part := get_parent()
-	if part != null:
-		for child in part.find_children("*", "MeshInstance3D", true, false):
-			if child != _beam and child != _dot:
-				return (child as MeshInstance3D).layers
-	return 1
-
-
-static func _shared() -> void:
-	if _beam_mesh != null:
-		return
-	# Two crossed ribbons along -Z from 0 to 1, bright at the gun and fading to a third at the far end.
-	var verts := PackedVector3Array()
-	var colours := PackedColorArray()
-	var near := Color(1, 1, 1, 0.9)
-	var far := Color(1, 1, 1, 0.3)
-	for across: Vector3 in [Vector3.RIGHT, Vector3.UP]:
-		verts.append_array([-across, across, across + Vector3.FORWARD, -across, across + Vector3.FORWARD, -across + Vector3.FORWARD])
-		colours.append_array([near, near, far, near, far, far])
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arrays[Mesh.ARRAY_COLOR] = colours
-	_beam_mesh = ArrayMesh.new()
-	_beam_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	_beam_material = _glow()
-	_beam_material.vertex_color_use_as_albedo = true
-	_dot_mesh = QuadMesh.new()
-	_dot_mesh.size = Vector2.ONE
-	_dot_material = _glow()
-	_dot_material.albedo_color = DOT_RED
-	_dot_material.albedo_texture = _dot_texture()
-
-
-static func _glow() -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.albedo_color = RED
-	m.disable_receive_shadows = true
-	return m
-
-
-## A soft round spot with a white-hot core.
-static func _dot_texture() -> Texture2D:
-	var ramp := Gradient.new()
-	ramp.offsets = PackedFloat32Array([0.0, 0.25, 0.6, 1.0])
-	ramp.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 0.6, 0.5, 0.95), Color(1, 0.2, 0.1, 0.35), Color(1, 0, 0, 0)])
-	var tex := GradientTexture2D.new()
-	tex.gradient = ramp
-	tex.fill = GradientTexture2D.FILL_RADIAL
-	tex.fill_from = Vector2(0.5, 0.5)
-	tex.fill_to = Vector2(1.0, 0.5)
-	tex.width = 64
-	tex.height = 64
-	return tex
+	GSSimLaserSight.build_node(self)
