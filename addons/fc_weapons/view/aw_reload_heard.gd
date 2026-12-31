@@ -30,14 +30,6 @@ func _shot_fx() -> AwShotFx:
 
 
 static func _plan_for(id: StringName, art: AwWeaponVisual, magazine: int, seconds: float) -> Array:
-	if _plans.has(id):
-		return _plans[id]
-	var plan: Array = []
-	if art != null and ReloadSequence.style_of(art) != &"generic":
-		# Only the phases' times are read, so a stand-in gun's points will do.
-		var seq := ReloadSequence.new()
-		seq.compose(art, ReloadSequence.anchors_for(Vector3.ZERO, Vector3(0.0, 0.0, -0.3), Vector3(0.0, 0.0, -0.6), null,
-			art.reload.get("anchors", {}), Transform3D.IDENTITY), magazine, 1, 0.0, seconds)
-		plan = ReloadCues.plan(seq)
-	_plans[id] = plan
-	return plan
+	return GSSimRigHooks.aw_audio_plan(id, art, magazine, seconds)
+
+
