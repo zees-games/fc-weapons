@@ -66,12 +66,7 @@ func _show_scope_housing() -> void:
 
 ## Follows a carrier's replicated [code]net_fitted[/code] [param code]; needs [member attachments] to decode it.
 func on_fitted(code: int) -> void:
-	if code == _fit_code or attachments == null or _id == &"":
-		return
-	_fit_code = code
-	var base := AwWeaponCatalogue.shared().get_def(_id)
-	if base != null and attachments.code_bits(base) <= GSWeaponNetSync.FITTED_BITS:
-		set_fitting(attachments.decode(base, code))
+	GSSimWeaponPull.show_attachment(self, code)
 
 
 ## Where the spent case leaves this gun in the world: the same port the first-person rig throws from. Effects only.

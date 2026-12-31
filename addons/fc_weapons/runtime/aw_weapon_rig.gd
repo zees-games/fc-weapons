@@ -170,16 +170,7 @@ func _weapon_shown(id: StringName, def: GSWeaponDef) -> void:
 
 ## Tells both models what is fitted to the weapon in hand, when that changes.
 func _show_fitting() -> void:
-	if _world != null:
-		_world.attachments = arsenal.attachments
-	var fitting := arsenal.fitting_at(arsenal.current_slot())
-	if fitting.key() == _shown_fit:
-		return
-	_shown_fit = fitting.key()
-	if _view != null:
-		_view.set_fitting(fitting)
-	if _world != null:
-		_world.set_fitting(fitting)
+	GSSimRigHooks.show_fitting(self, arsenal)
 
 
 ## Drives the view model's sway and bob from the carrier's motion.
