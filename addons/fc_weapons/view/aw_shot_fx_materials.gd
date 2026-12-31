@@ -431,17 +431,7 @@ static var _over_shaders: Dictionary = {}
 ## so a depth-tested flash hides behind the revolver and the big guns. One copy per shader, built under the load gate by [method warm].
 ## Null for null; the shader itself when it names no render mode.
 static func over_shader(shader: Shader) -> Shader:
-	if shader == null:
-		return null
-	if _over_shaders.has(shader):
-		return _over_shaders[shader]
-	var own := shader
-	if shader.code.contains("render_mode "):
-		own = Shader.new()
-		own.code = shader.code.replace("render_mode ", "render_mode depth_test_disabled, ")
-	_over_shaders[shader] = own
-	_over_shaders[own] = own
-	return own
+	return GSSimRigHooks.aw_over_shader(shader)
 
 
 ## One material per pack flash shader, drawn over the gun, for the load gate to draw once. Empty without gs-fx.

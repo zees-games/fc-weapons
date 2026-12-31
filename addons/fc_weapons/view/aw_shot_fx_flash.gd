@@ -126,23 +126,7 @@ var _unfaded: Dictionary = {}
 ## of the depth behind it, which in first person is the gun's own barrel, so only the core quad showed. The art's materials are shared by every copy, so this flash gets
 ## its own copies (one per original, shared by its pool) with the fade off, drawn over the gun ([method over_shader]) so the receiver does not hide them either.
 func _unfade(flash: Node) -> void:
-	for node: Node in flash.find_children("*", "GeometryInstance3D", true, false):
-		var geo := node as GeometryInstance3D
-		var mat := geo.material_override as ShaderMaterial
-		if mat == null:
-			continue
-		if not _unfaded.has(mat):
-			var own := mat.duplicate() as ShaderMaterial
-			own.shader = over_shader(mat.shader)
-			# Set again after the shader swap, so no value of the art's is lost with it.
-			for u: Dictionary in mat.shader.get_shader_uniform_list():
-				own.set_shader_parameter(u["name"], mat.get_shader_parameter(u["name"]))
-			own.set_shader_parameter("proximity_fade", false)
-			# Over the core quad and petals (priority 1), so the art's shape reads on top of the glow.
-			own.render_priority = 2
-			_unfaded[mat] = own
-			_unfaded[own] = own
-		geo.material_override = _unfaded[mat]
+	GSSimRigHooks.aw_unfade(self, flash)
 
 
 ## True when every shader material under a first-person [param flash] draws without the proximity fade and over the
