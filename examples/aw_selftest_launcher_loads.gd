@@ -3,7 +3,8 @@ extends RefCounted
 ## Each launcher's reload, measured in the gun's own space against the bores its model has: every round is brought in the hand from
 ## out of the picture, goes in along a bore, one round to a bore, and stops inside it. The same for the round a watcher sees.
 
-const CARRY := preload("../addons/fc_weapons/view/aw_reload_sequence.gd").CARRY
+## A short round is held in the fingers this far over the palm (gs-sim draws it there).
+const CARRY := Vector3(0.0, 0.035, 0.0)
 const Launchers := preload("aw_selftest_launchers.gd")
 const STEPS := 480
 ## The most the palm is off the body of the round it moves, and a round off the bore it goes into (metres of the gun's own space).

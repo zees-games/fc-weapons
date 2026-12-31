@@ -14,6 +14,16 @@ func _init(host: Node) -> void:
 	suite = host
 
 
+func _collect_bounds(node: Node, at: Transform3D, into: Array[AABB]) -> void:
+	var here := at
+	if node is Node3D:
+		here = at * (node as Node3D).transform
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		into.append(here * (node as MeshInstance3D).mesh.get_aabb())
+	for child in node.get_children():
+		_collect_bounds(child, here, into)
+
+
 func run(path: String) -> void:
 	var was := AwModelCache.shrink_textures_headless
 	var cached := AwViewArms.albedo_cache
@@ -26,7 +36,7 @@ func run(path: String) -> void:
 	if whole != null:
 		before = AwViewArms.surface_albedos(whole)
 		var boxes: Array[AABB] = []
-		AwModelCache._collect_bounds(whole, Transform3D.IDENTITY, boxes)
+		_collect_bounds(whole, Transform3D.IDENTITY, boxes)
 		for b in boxes:
 			box = b if box.size == Vector3.ZERO else box.merge(b)
 	suite._check("the file itself has whole textures", whole != null and _largest_texture(whole) > 4)
@@ -51,6 +61,15 @@ func run(path: String) -> void:
 	AwViewArms.albedo_cache = cached
 	AwModelCache.clear()
 	_trim(path)
+
+
+## Every mesh's box under [param node], in the root's space.
+static func _collect_bounds(node: Node, at: Transform3D, boxes: Array[AABB]) -> void:
+	var here := at * (node as Node3D).transform if node is Node3D else at
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		boxes.append(here * (node as MeshInstance3D).mesh.get_aabb())
+	for child in node.get_children():
+		_collect_bounds(child, here, boxes)
 
 
 ## [method AwModelCache.trim]: past [member AwModelCache.keep_scenes] the least recently used scene and its view materials go.

@@ -27,7 +27,7 @@ func _init(host: Node) -> void:
 
 
 func run() -> void:
-	if not ClassDB.class_exists(ReloadNative.NATIVE_CLASS):
+	if not ClassDB.class_exists(&"GSSimReloadSequence"):
 		return
 	suite._begin(SECTION)
 	var rows := AwWeaponArt.weapon_rows("")

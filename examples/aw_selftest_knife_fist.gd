@@ -10,6 +10,30 @@ func _init(host: Node) -> void:
 	suite = host
 
 
+func _collect_vertices(node: Node, at: Transform3D, into: Array[PackedVector3Array]) -> void:
+	var here := at
+	if node is Node3D:
+		here = at * (node as Node3D).transform
+	if node is MeshInstance3D and (node as MeshInstance3D).visible and (node as MeshInstance3D).mesh != null:
+		var mesh := (node as MeshInstance3D).mesh
+		for s in mesh.get_surface_count():
+			var vertices: PackedVector3Array = mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
+			into.append(here * vertices)
+	for child in node.get_children():
+		_collect_vertices(child, here, into)
+
+
+## Every surface's vertices under [param node], in the root's space.
+static func _collect_vertices(node: Node, at: Transform3D, points: Array[PackedVector3Array]) -> void:
+	var here := at * (node as Node3D).transform if node is Node3D else at
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		var mesh := (node as MeshInstance3D).mesh
+		for s in mesh.get_surface_count():
+			points.append(here * (mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array))
+	for child in node.get_children():
+		_collect_vertices(child, here, points)
+
+
 ## The knife's fist closes round its handle (FC knife judge D2: the fist sat on the guard, a hand's width up from an
 ## origin that is mid-handle, closed round the model's +Y while the handle rakes 30 degrees, and the handle stuck out of
 ## its bottom). Measured from the mesh: the centres of a slab at the butt and one under the guard give the handle's line.
@@ -20,7 +44,7 @@ func run() -> void:
 	if node == null:
 		return
 	var points: Array[PackedVector3Array] = []
-	AwModelCache._collect_vertices(node, Transform3D.IDENTITY, points)
+	_collect_vertices(node, Transform3D.IDENTITY, points)
 	node.free()
 	var lo := Vector3.ZERO
 	var hi := Vector3.ZERO

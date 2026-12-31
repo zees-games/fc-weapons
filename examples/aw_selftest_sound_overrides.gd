@@ -47,10 +47,27 @@ func run() -> void:
 	suite._check("and the pack's own frag is unchanged", AwGrenadeSound.count(&"frag") == stock and AwGrenadeSound.stream(&"frag", 0) != take)
 	AwGrenadeSound.set_takes(ID, [])
 	suite._check("removed, it uses the host's explosion again", AwGrenadeSound.count(ID) == 0)
-	suite._check("no fire loop without one", AwGrenadeFx._burn(holder, holder.get_tree(), ID, Vector3.ZERO, 0.1) == null)
+	suite._check("no fire loop without one", _burning(holder) == null)
 	AwGrenadeSound.set_fire_loop(ID, take)
-	var voice := AwGrenadeFx._burn(holder, holder.get_tree(), ID, Vector3.ZERO, 0.1)
+	var voice := _burning(holder)
 	suite._check("a fire burns with the pack's loop", voice != null and voice.stream == take)
 	AwGrenadeSound.set_fire_loop(ID, null)
 	holder.free()
 	suite._end()
+
+
+## Shows a fire of [constant ID] through an effects host of its own; the loop playing where it burns, or null.
+func _burning(holder: Node3D) -> AudioStreamPlayer3D:
+	var fx := GSFxManager.new()
+	fx.catalogue = GSFxCatalogue.new()
+	AwGrenadeFx.add_defs(fx.catalogue)
+	holder.add_child(fx)
+	var _ok := fx.setup()
+	var cloud := AwGrenadeFx.show(fx, holder.get_tree(), {"fx": GSUtilityZones.Fx.FIRE, "seconds": 0.1, "radius": 1.0,
+			"position": Vector3.ZERO, "victim": 0, "weapon": ID}, 0)
+	if cloud == null:
+		return null
+	for child in cloud.get_parent().get_children():
+		if child is AudioStreamPlayer3D:
+			return child
+	return null

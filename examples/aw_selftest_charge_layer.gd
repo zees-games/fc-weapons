@@ -4,6 +4,10 @@ extends RefCounted
 ## enlarged, a pale blue blob in the Rail Rifle's lower lens.
 ## Split out of aw_selftest_fx.gd for file size; reports through the suite's `_check`, inside the section that calls it.
 
+const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
+
+const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
+
 var suite: Node
 
 

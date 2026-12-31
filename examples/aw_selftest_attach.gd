@@ -185,12 +185,32 @@ func _reach_by_row() -> void:
 		var model := AwModelCache.instantiate(art.model_path)
 		if model == null or model.find_child("socket_muzzle", true, false) != null:
 			wrong.append("%s (own socket or no model)" % art.id)
-		elif Dress._measure_reach(art, path, "test", true) != Dress._measure_reach(art, path, "test", false):
+		elif _reach_on(art, path, true) != _reach_on(art, path, false):
 			wrong.append(String(art.id))
 		if model != null:
 			model.free()
-	Dress._reach_cache.erase("test")
 	_check("a gun's socket row gives the reach its model gives, on %d guns (%s)" % [asked, ", ".join(wrong)], asked > 5 and wrong.is_empty())
+
+
+## The reach of the muzzle part at [param path] on [param art]'s gun: placed by its socket row alone ([param by_row]) or on its loaded model.
+func _reach_on(art: AwWeaponVisual, path: String, by_row: bool) -> float:
+	var weapon: Node3D
+	if by_row:
+		weapon = Node3D.new()
+		weapon.scene_file_path = art.model_path
+	else:
+		weapon = AwModelCache.instantiate(art.model_path)
+	if weapon == null:
+		return 0.0
+	AwAttachmentSockets.ensure(weapon)
+	var socket := weapon.find_child(String(AwAttachmentArt.socket_name(GSWeaponAttachment.MOUNT_MUZZLE)), true, false)
+	var part: Node3D = AwModelCache.instantiate(path) if socket != null else null
+	var reach := 0.0
+	if part != null:
+		socket.add_child(part)
+		reach = Dress.muzzle_reach_in(weapon, part, art.model_forward)
+	weapon.free()
+	return reach
 
 
 ## Every optic's sight line on [param gun] runs along the bore.
