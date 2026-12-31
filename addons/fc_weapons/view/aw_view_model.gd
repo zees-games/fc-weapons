@@ -52,96 +52,13 @@ var _charge_fx: Node3D = null
 
 ## Draws [param art]'s weapon, replacing whatever was in hand; a model built before is put back from the kept ones ([member cache_equips]); every model in the tree is culled per player, so the old one leaves the tree rather than hiding.
 func equip(art: AwWeaponVisual) -> GSResult:
-	_forget_mesh_walks()
-	_late_art = null
-	var head := _equip_head(art, true)
-	# Drawn while a late group streams: the model may be missing, or a stand-in under this id; look again after the mount.
-	if art != null and AwModelCache.late_pending():
-		_late_art = art
-		_late_failed = not head.ok
-	if not head.ok or head.value_or(null) == null:
-		return head
-	if not _reused:
-		for stage in EQUIP_STAGES:
-			_equip_stage(_art, stage)
-		_note_built(_art)
-	model_ready.emit(_id, _weapon)
-	return GSResult.success(null)
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"view_equip", self, art, false)
 
 
 ## The part of [method equip] before its stages: the pose, the holder and the model load. Its value is the weapon node, or null for fists.
 ## With [param reuse], a weapon kept from an earlier equip of the same art is put back whole ([member _reused]), its stages already run.
 func _equip_head(art: AwWeaponVisual, reuse: bool = false) -> GSResult:
-	_build_structure()
-
-	if art == null:
-		clear()
-		return GSResult.fail(GSError.CODE_INVALID, "No art to equip.")
-
-	_clear_models()
-
-	_end_sequence()
-	_source_art = art
-	var lens := fit_lens()
-	_art = HipHold.sized(art, ads_rules, lens.y, lens.x)
-	art = _art
-	_worked = art.cycle_node
-	_set_view_tints(art)
-	_id = art.id
-	_pose.weight = art.weight
-	_pose.rules = feel_rules
-	_pose.feel = maxf(0.0, feel)
-	# A weapon with its own draw holsters along it; the shared draw has its own holster.
-	var own_draw := not art.draw_keys.is_empty()
-	_pose.tunables.draw_keys = art.draw_keys if own_draw else AwWeaponPose.DRAW_KEYS
-	_pose.tunables.holster_keys = art.draw_keys if own_draw else AwWeaponPose.HOLSTER_KEYS
-	_pose.tunables.reload_keys = _default_reload_keys()
-	var carry := AwWeaponArtTable.sprint_view(art.pose)
-	_pose.tunables.sprint_offset = art.sprint_offset if art.sprint_offset.is_finite() else carry[0]
-	_pose.tunables.sprint_rotation = art.sprint_rotation if art.sprint_rotation.is_finite() else carry[1]
-	var bob := AwWeaponArtTable.sprint_bob(art.pose)
-	_pose.tunables.sprint_bob = bob.x
-	_pose.tunables.sprint_bob_roll = bob.y
-	_pose.tunables.sprint_pump = AwWeaponArtTable.sprint_pump(art.pose)
-	AwReadyHold.apply(_pose.tunables, art.pose)
-	_reload_fraction = 0.0
-
-	_holder.transform = art.view_transform()
-	_pose.pivot = _holder.transform.origin  # the kick turns about the grip
-	_pose.aim_shift = Vector3.ZERO  # aim is the Aim node's (_apply_aim); a new weapon starts at the hip
-	_aim_fraction = 0.0
-	_aim_node.transform = Transform3D.IDENTITY
-	_zoom_level = 0
-
-	if _arms != null:
-		_arms.set_pose(art.pose)
-
-	if not art.has_model():
-		# The fists: hands and no object. Not a failure, not worth a log line.
-		_muzzle = Vector3.ZERO
-		_reach_for(art)
-		model_ready.emit(_id, null)
-		return GSResult.success(null)
-
-	_reused = reuse and cache_equips and _unstow(_equip_key(art))
-	if _reused:
-		_show_own_scope()
-		_pin.bind(_weapon if art.pose == AwWeaponArtTable.POSE_THROWN else null)  # perf-lint: allow dynamic_call AwGrenadePin.bind, a typed method (not Callable.bind), once per equip
-		return GSResult.success(_weapon)
-
-	_weapon = AwModelCache.instantiate(art.model_path)
-
-	if _weapon == null:
-		return GSResult.fail(
-			GSError.CODE_IO, Describe.no_model_message(art.id), art.model_path
-		)
-
-	_weapon.name = "Weapon"
-	_drop_parts(art)
-	_pin.bind(_weapon if art.pose == AwWeaponArtTable.POSE_THROWN else null)  # perf-lint: allow dynamic_call AwGrenadePin.bind, a typed method (not Callable.bind), once per equip
-	_holder.add_child(_weapon)
-	_set_on_top(_weapon)
-	return GSResult.success(_weapon)
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_equip_head", self, art, reuse)
 
 
 ## Frees the parts [member AwWeaponVisual.view_drop] names from the first-person model, before anything measures or cuts it.
