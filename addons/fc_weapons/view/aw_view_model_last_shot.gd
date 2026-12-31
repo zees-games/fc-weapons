@@ -58,10 +58,7 @@ func _clear_models() -> void:
 
 
 func on_reload_begin(left: int, magazine: int, start_share: float = 0.0, seconds: float = 0.0) -> void:
-	# A reload begun on the tick of the last shot comes before that tick's round count.
-	if _art != null and not _art.last_shot.is_empty() and _seq == null:
-		set_rounds_in(left)
-	super(left, magazine, start_share, seconds)
+	GSSimRigHooks.reload_begin(self, left, magazine, start_share, seconds, false)
 
 
 func _end_sequence() -> void:

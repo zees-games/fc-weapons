@@ -117,34 +117,7 @@ static func all_cues() -> Array[StringName]:
 ## The plan for [param seq]: [code][{t, cue, db, phase}][/code] sorted by [code]t[/code] (a fraction of the reload, 0 to 1).
 ## Empty for a style without a table or a sequence without phases.
 static func plan(seq: RefCounted) -> Array:
-	var out: Array = []
-	if seq == null or not seq.get(&"phases") is Array:
-		return out
-	var style: StringName = seq.get(&"style")
-	var table: Dictionary = TABLE.get(style, {})
-	var numbered: Dictionary = NUMBERED.get(style, {})
-	var empty: bool = bool(seq.get(&"empty"))
-	var has_drop := false
-	for p: Dictionary in seq.phases:
-		has_drop = has_drop or p.name == &"drop"
-	for p: Dictionary in seq.phases:
-		var name: StringName = p.name
-		var rows: Array = table.get(name, [])
-		for k: StringName in numbered:
-			if String(name).begins_with(String(k)):
-				rows = [numbered[k]]
-		if style == &"magazine" or style == &"pistol":
-			if name == &"drop" or (empty and name == &"mag_out" and not has_drop):
-				rows = rows + [DROP]
-		for e: Array in rows:
-			var t0 := float(p.t0)
-			var t1 := float(p.t1)
-			out.append({"t": clampf(lerpf(t0, t1, float(e[0])), 0.0, 1.0), "cue": e[1], "db": float(e[2]), "phase": name})
-		if name == &"seat" and seq.get(&"held_open") and BOLT_HOME.has(style):
-			# A bolt standing open runs home by itself once the magazine is in.
-			out.append({"t": float(p.t1), "cue": BOLT_HOME[style], "db": -2.0, "phase": name})
-	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.t) < float(b.t))
-	return out
+	return GSSimRigHooks.reload_cues(seq)
 
 
 ## The cues of [param cue_plan] due at reload fraction [param f] that have not played (those at index [param next] on).
