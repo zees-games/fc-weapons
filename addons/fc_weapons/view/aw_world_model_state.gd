@@ -83,7 +83,6 @@ var _fx: AwShotFx = null
 var _kick: float = 0.0
 
 ## The swing or throw playing: its keys, its length, and how far through it is (1 is none).
-var _action_keys: Array = []
 var _action_seconds: float = SWING_SECONDS
 var _action: float = 1.0
 var _action_hides: bool = false

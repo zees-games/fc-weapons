@@ -31,15 +31,6 @@ func _know_wall_carrier() -> void:
 	_wall_carrier = (body as CollisionObject3D).get_rid() if body is CollisionObject3D else RID()
 
 
-## Gives [param slot]'s wall probe to the library, which casts it from then on.
-func _open_wall_probe(native: Object, slot: int, person: Object) -> void:
-	if not wall_response:
-		return
-	_know_wall_carrier()
-	native.call(&"set_wall_probe", slot, person if person is Node3D else self, _wall_carrier, wall_mask, wall_max_pull,  # perf-lint: allow dynamic_call optional in the library; once as a gun joins it
-		_muzzle_local())
-
-
 ## The pull-back now, for a suite and a tool.
 func wall_amount() -> float:
 	_pull_awake()
@@ -159,24 +150,6 @@ var _arm_bones := PackedInt32Array()
 var _arm_rest := 0.0
 
 
-func _arm_reach(person: Object) -> float:
-	if not person.has_method(&"skeleton"):
-		return 0.0
-	var sk := person.call(&"skeleton") as Skeleton3D  # perf-lint: allow dynamic_call cached per skeleton below
-	if sk == null:
-		return 0.0
-	if sk != _arm_skeleton:
-		_arm_skeleton = sk
-		_arm_bones = PackedInt32Array([sk.find_bone(SHOULDER_BONE), sk.find_bone(WRIST_BONE)])
-		_arm_rest = 0.0
-		if _arm_bones[0] >= 0 and _arm_bones[1] >= 0:
-			var at := _arm_bones[1]
-			while at >= 0 and at != _arm_bones[0]:
-				_arm_rest += sk.get_bone_rest(at).origin.length()
-				at = sk.get_bone_parent(at)
-	return _arm_rest * REACH_STRETCH * REACH_MARGIN * sk.global_transform.basis.get_scale().x
-
-
 ## [param point] pulled back along the gun toward the hand holding it until the support arm reaches it: a hand on the fore-end
 ## when it can be, on the receiver or handguard when the fore-end is out of reach, never in the air past the gun.
 func _reachable(point: Vector3, person: Object) -> Vector3:
@@ -204,20 +177,6 @@ func _reachable(point: Vector3, person: Object) -> Vector3:
 
 ## Finds a separable `bipod` mesh node (marksman) and gives it to the library, which swings its legs back about its top
 ## over the middle half of the sprint blend. A non-mesh node has no hinge and is scaled to zero.
-func _open_bipod(native: Object, slot: int) -> void:
-	if _bipod_for != _weapon:
-		_bipod_for = _weapon
-		_bipod = _weapon.find_child("bipod", true, false) as Node3D
-		_bipod_rest = _bipod.transform if _bipod != null else Transform3D.IDENTITY
-		var mesh := _bipod as MeshInstance3D
-		_bipod_hinge = Vector3.INF
-		if mesh != null and mesh.mesh != null:
-			var box := mesh.mesh.get_aabb()
-			_bipod_hinge = _bipod_rest * (box.position + Vector3(box.size.x * 0.5, box.size.y, box.size.z * 0.5))
-	if _bipod != null:
-		native.call(&"set_bipod", slot, _bipod, _bipod_rest, _bipod_hinge)  # perf-lint: allow dynamic_call optional in the library; once as a gun joins it
-
-
 var _bipod_for: Node3D = null
 var _bipod: Node3D = null
 var _bipod_rest := Transform3D.IDENTITY
@@ -317,15 +276,6 @@ func set_spent(spent: bool) -> void:
 		_show_in_hand(not spent)
 
 
-func _show_in_hand(shown: bool) -> void:
-	shown = shown and not _spent
-	if _weapon != null and _weapon.visible != shown:
-		_weapon.visible = shown
-	for part in _attachments:
-		if part.visible != shown:
-			part.visible = shown
-
-
 # Internals
 
 ## The effects node, taken from [AwFxPool] the first time this hand fires, or built then
@@ -408,30 +358,6 @@ func muzzle_transform() -> Transform3D:
 	return ClassDB.class_call_static(&"GSSimRigHooks", &"world_muzzle", self)
 
 
-## The person this hand belongs to: the nearest node above it that answers both `swing(which)` and `set_hold(kind)`, which gs-player-char's figure does.
-## Asked for a throw only, and duck-typed for [method attach_to]'s reason: every game already plays the slash on a swing itself, and the figure has no throw clip,
-## so empty-handed arms are what a thrown weapon is held with.
-func _person() -> Object:
-	if _owner_ok and person_cache and is_instance_valid(_owner_cache):
-		return _owner_cache
-	if _owner_cache != null and is_instance_valid(_owner_cache) and _owner_cache is Node and (_owner_cache as Node).is_ancestor_of(self):
-		_owner_ok = true
-		return _owner_cache
-	_owner_cache = null
-	_owner_ok = false
-	var node := get_parent()
-	var depth := 0
-	while node != null and depth < 10:
-		if node.has_method(&"swing") and node.has_method(&"set_hold"):
-			_owner_cache = node
-			_owner_ok = true
-			_person_grips = node.has_method(&"set_support_grip")  # perf-lint: allow dynamic_call once per owner, cached
-			return node
-		node = node.get_parent()
-		depth += 1
-	return null
-
-
 ## How far into the watcher's reload, 0 to 1 per cycle; -1 when none is showing.
 # native-twin: GSSimWorldAwake.reload_fraction
 func reload_fraction() -> float:
@@ -472,22 +398,6 @@ func describe() -> Dictionary:
 
 
 # On the ticker's list (see aw_world_model_settle.gd)
-
-
-## Whether every later frame of this gun would do nothing: it lies in nobody's hand (a dropped weapon), probes for no wall
-## and waits for no model. It needs no library: no frame runs at all until [method _wake].
-func _lies_idle() -> bool:
-	return _carry == null and not wall_response and not _deferred and not _waits_late() and _person() == null
-
-
-## The rest of a slot either library loop is given: the support arm, and the person's sprint to listen for.
-func _open_arm(native: Object, slot: int, person: Object, two: bool) -> void:
-	if two and person != null and _arm_reach(person) > 0.0:
-		native.call(&"set_arm", slot, _arm_skeleton, _arm_bones[0], _arm_rest)  # perf-lint: allow dynamic_call the library's classes are optional (ClassDB); once as a gun joins one
-	_open_wall_probe(native, slot, person)
-	if person != null and person.has_signal(&"sprint_shown_changed") \
-			and not person.is_connected(&"sprint_shown_changed", _on_person_sprint):
-		person.connect(&"sprint_shown_changed", _on_person_sprint)
 
 
 func _on_person_sprint(shown: bool) -> void:

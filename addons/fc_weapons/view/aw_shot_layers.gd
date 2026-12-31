@@ -1,5 +1,5 @@
 class_name AwShotLayers
-extends Node
+extends GSSimAwLayersNode
 
 ## gs-audio's layered, room-aware shot (GSShotPlayer) for AwShotFx. Duck-typed by script path so a project without gs-audio, or a class with no stock shot, falls back to AwShotFx's single sound.
 
@@ -34,7 +34,6 @@ const OWN_LIFT_DB := 5.0
 const ROOM_FROM := {&"mpistol": &"smg", &"derringer": &"light", &"carbine": &"rifle", &"battle": &"heavy",
 	&"marksman": &"heavy", &"lmg": &"rifle", &"autoshot": &"shotgun", &"grenade": &"launcher", &"rail": &"charge"}
 
-static var _frame: Object = GSNativeHooks.make(&"GSSimShotFrame", "a shot's tail does not follow the room")
 
 ## Steps the room probe itself from the viewport's camera, for one shared by many shooters ([AwFxPool]); off, the owner calls [method probe].
 var follow_camera: bool = false:
@@ -197,11 +196,6 @@ func _register_gun(gun: StringName) -> void:
 		_guns[gun] = true
 	else:
 		GSLog.warn(CHANNEL, "a gun's own shot did not register", {"gun": gun, "cause": str(res)})
-
-
-# native-twin: GSSimShotFrame.layers
-func _process(delta: float) -> void:
-	_frame.layers(self, delta)
 
 
 ## Measures the room around [param listener] for the tail; call every frame.

@@ -150,11 +150,3 @@ func sequence_share() -> float:
 	if _seq_slot < 0 or not is_instance_valid(_seq_driver):
 		return -1.0
 	return float(_seq_driver.core.call(&"share", _seq_slot))
-
-
-## A gun that starts to animate in the middle of a reload leaves the hand to it.
-func _open_awake(native: Object) -> int:
-	var slot := super(native)
-	if _seq_slot >= 0:
-		native.call(&"set_reload_hand", slot, true)
-	return slot

@@ -1,4 +1,4 @@
-extends Node
+extends GSSimAwCrowdNode
 
 ## Draws and steps every shot of a viewport, the player's own and everyone else's: one GSSimShotCrowd call a shot (flash,
 ## light, rays, streaks or beam, impacts and marks) and one a frame for all of them. [method AwFxPool.make_shot_crowd] makes it.
@@ -92,13 +92,6 @@ static func _load_impact_takes(sound: StringName) -> Array[AudioStream]:
 			return takes
 	takes.append(AwWeaponSound.stream(AwWeaponSound.IMPACT))
 	return takes
-
-
-# native-twin: GSSimShotCrowd.advance
-func _process(delta: float) -> void:
-	var riding: int = _crowd.call(&"advance", delta, AwShotFx.MARK_LIFE)  # perf-lint: allow dynamic_call GSSimShotCrowd is made through ClassDB (optional library)
-	if riding < 0:
-		set_process(false)
 
 
 ## Ages [param fx]'s shots alone, for one stepped by hand ([method AwShotFx.advance]).

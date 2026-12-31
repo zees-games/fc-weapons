@@ -1,4 +1,4 @@
-extends Node3D
+extends GSSimAwShotNode
 
 ## Shared meshes and materials of AwShotFx, built once; split out for file size.
 

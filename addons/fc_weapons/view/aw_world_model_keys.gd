@@ -1,5 +1,5 @@
 @tool
-extends Node3D
+extends GSSimAwWorldModelNode
 
 ## Authored motion keys of AwWorldModel, split out for file size.
 

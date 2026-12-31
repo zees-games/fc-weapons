@@ -1,4 +1,4 @@
-extends Node3D
+extends GSSimAwLaserNode
 
 ## A fitted laser: a ray along the emitter's -Z each frame, a glowing beam to the hit and a dot there (preloaded by path).
 ## [AwAttachmentDress] hangs it on a laser part (row's `beam` point). First person: a short fading beam and the dot; others see
@@ -67,11 +67,6 @@ func _enter_tree() -> void:
 ## pass over the part's meshes has run (it would put the first-person dot on the view model's layer) and no frame builds anything.
 func _ready() -> void:
 	build.call_deferred()
-
-
-func _process(_delta: float) -> void:
-	if _beam != null and _drawn != null:
-		_drawn.call(&"step", self, _camera, _first_person)  # perf-lint: allow dynamic_call optional native class, one call per laser a frame
 
 
 ## Draws the beam from [param from] along [param forward] for [param distance] metres and, on a hit, the dot there facing [param normal].

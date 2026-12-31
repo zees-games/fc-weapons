@@ -1,4 +1,4 @@
-extends Node
+extends GSSimAwSmokeNode
 
 ## Barrel smoke for every [AwShotFx] that shares this node: a puff a shot, and a wisp off a barrel fired hot that hangs on
 ## after the trigger is let go; a barrel fired very hot glows red. GSSimBarrelSmoke counts the heat, moves the puffs and writes both draws; one call a shot (GSSimShotFrame.smoke_on) and
@@ -75,8 +75,3 @@ func heat(gun: Node3D) -> float:  # native-twin: GSSimBarrelSmoke.heat
 func clear() -> void:  # native-twin: GSSimBarrelSmoke.clear
 	_smoke.call(&"clear")  # perf-lint: allow dynamic_call GSSimBarrelSmoke is made through ClassDB (optional library)
 	set_process(false)
-
-
-func _process(delta: float) -> void:  # native-twin: GSSimBarrelSmoke.frame
-	if _smoke.call(&"frame", delta, get_viewport().get_camera_3d()) == 0:  # perf-lint: allow dynamic_call GSSimBarrelSmoke is made through ClassDB (optional library)
-		set_process(false)

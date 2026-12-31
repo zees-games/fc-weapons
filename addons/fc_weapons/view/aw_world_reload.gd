@@ -1,4 +1,4 @@
-extends Node
+extends GSSimAwReloadNode
 
 ## Steps gs-sim's [code]GSSimWorldReload[/code], which plays every third-person reload, once a frame. One node under the
 ## tree's root; aw_world_model_reload.gd opens and closes the guns.
@@ -23,7 +23,3 @@ static func shared(tree: SceneTree) -> Node:
 	tree.root.add_child.call_deferred(made)
 	_shared = made
 	return _shared
-
-
-func _process(delta: float) -> void:  # native-twin: GSSimWorldReload.step
-	core.call(&"step", delta)

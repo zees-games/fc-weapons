@@ -8,6 +8,7 @@ extends "aw_world_model_fit.gd"
 static var central_tick := false
 
 const WorldTicks := preload("aw_world_ticks.gd")
+var _ticker_type: GDScript = WorldTicks
 const TICKS_META := &"fc_weapons_world_ticks"
 
 ## Whether this gun should be ticked (see [method set_ticking]), whether the ticker holds it, and the process frame it
@@ -44,13 +45,6 @@ func _unpark() -> void:
 		ticks.join(self)
 
 
-## Whether a gun [method set_ticking] stopped runs its frame all the same, until this is false again;
-## [code]aw_world_model_awake.gd[/code] answers it.
-# hot-script: answers which loop owns the gun; no arithmetic to move
-func _runs_stopped() -> bool:
-	return false
-
-
 ## Starts the frame of a stopped gun that has a reason to run it (see [method _runs_stopped]).
 # hot-script: runs once as a reload is told of, only a list membership
 func _run_stopped() -> void:
@@ -65,64 +59,6 @@ func _run_stopped() -> void:
 ## Whether this gun's frame runs, by [method set_ticking] or by `set_process` while it ticks itself.
 func is_ticking() -> bool:
 	return (_tick_wanted or _runs_stopped()) if _central else is_processing()
-
-
-# hot-script: runs once, a gun's first frame puts it on the ticker's list
-func _process(_delta: float) -> void:
-	if Engine.is_editor_hint():
-		return
-	if _tick_wanted or _runs_stopped():
-		_join_central()
-	else:
-		set_process(false)
-
-
-## Hands this gun to the tree's ticker and stops its own `_process`. Someone calling
-## `set_process(true)` later just brings it back here for a frame.
-func _join_central() -> void:
-	var ticks := _world_ticks()
-	if ticks == null:
-		return
-	set_process(false)
-	if not _central:
-		_central = true
-		ticks.join(self)
-
-
-## The ticker's call until the library has the gun: false drops it from the list.
-# hot-script: hands the gun to its loop once; the animation is GSSimWorldAwake
-func _central_step(frame: int) -> bool:
-	if not _central or _awake_by != null:
-		return false
-	if not _tick_wanted and not _runs_stopped():
-		_parked = true
-		return false
-	if not is_inside_tree():
-		return not _go_idle()  # a pooled drop: entering the tree wakes it
-	if not can_process():
-		return true
-	_ticked_frame = frame
-	return _wants_central(_world_ticks())
-
-
-## Tells the library everything this gun's frames need; false while its model is still being built.
-func _wants_central(_ticks: Node) -> bool:
-	return false
-
-
-## Tells the ticker this gun has no frame to run until [method _wake].
-func _go_idle() -> bool:
-	var ticks := _world_ticks()
-	if ticks == null:
-		return false
-	_idle_by = ticks
-	ticks.rest_idle(self)
-	return true
-
-
-## Whether the model still waits for a late addon group; [code]aw_world_model_awake.gd[/code] answers it.
-func _waits_late() -> bool:
-	return false
 
 
 ## The tree's ticker, made and parented at the end of the root on first use.

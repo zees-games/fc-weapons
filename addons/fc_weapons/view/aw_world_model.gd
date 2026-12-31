@@ -185,6 +185,7 @@ func _build_model(art: AwWeaponVisual) -> GSResult:
 	_apply_matte(art)
 	_support_local = _support_point_for(art)
 	_place_fore_end()
+	_cache_motion()
 	_support_changed()
 	if not spared:
 		_budget_spent += Time.get_ticks_usec() - started
@@ -327,11 +328,11 @@ func action_fraction() -> float:
 
 
 func _start_action(keys: Array, seconds: float, hides: bool) -> void:
+	_action_keys_native = _key_rows(keys)
 	if _awake_by != null:
-		_awake_by.awake.call(&"start_action", _awake_slot, _key_rows(keys), seconds, hides)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); once per action
+		_awake_by.awake.call(&"start_action", _awake_slot, _action_keys_native, seconds, hides)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); once per action
 	else:
 		_wake()
-	_action_keys = keys
 	_action_seconds = seconds
 	_action_hides = hides
 	_action_release = THROW_RELEASE
@@ -431,45 +432,14 @@ func _make_by_hand() -> void:
 	add_child(_by_hand, false, Node.INTERNAL_MODE_BACK)
 
 
-## A gun still waiting for its late addon group: built again once that has settled.
-func _finish_parts(ticks: Node) -> void:
-	if _late_wait and AwModelCache.late_pending():
-		ticks.post(self)
-	elif _late_wait:
-		_late_wait = false
-		var fresh := AwWeaponArtTable.upgraded(_art)
-		if fresh != null:
-			equip(fresh)
-		elif _late_failed:
-			_deferred = _art != null
-
-
-## The shared frame ([param ticks]) lists the gun again while its build waits.
-func _wants_central(ticks: Node) -> bool:
-	return not _tick(ticks)
-
-
-## Gives the gun to the library ([param ticks] holds it from here), or to rest. True once no frame of it is left to run
-## in script; false while a build waits for its frame.
-func _tick(ticks: Node) -> bool:
-	_finish_parts(ticks)
-	if _deferred:
-		_build_deferred()
-		if _deferred:
-			return false
-	if not _built or _holder == null or _weapon == null:
-		return _go_idle()
-	var person := _person()
-	if person != null:
-		_tell_carry(person)
-	else:
-		_carry = null
-	if _lies_idle():
-		return _go_idle()
-	if ticks.take_awake(self):
-		return true
-	_holder.transform = _rest()
-	return _go_idle()
+## A late mount finished. Only the art change needs to re-enter the loader.
+func _finish_late_mount() -> void:
+	_late_wait = false
+	var fresh := AwWeaponArtTable.upgraded(_art)
+	if fresh != null:
+		equip(fresh)
+	elif _late_failed:
+		_deferred = _art != null
 
 
 ## The art said it changed ([signal Resource.changed]; an edit that should show live calls its
@@ -478,6 +448,7 @@ func _on_art_changed() -> void:
 	if _weapon == null:
 		_wake()
 	else:
+		_cache_motion()
 		_support_changed()
 
 

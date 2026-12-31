@@ -15,16 +15,6 @@ var _awake_by: Object = null
 var _awake_slot := -1
 
 
-## Something about the gun changed: it is handed over anew.
-func _wake() -> void:
-	_leave_awake()
-	if _idle_by != null:
-		var idle_ticks: Variant = _idle_by
-		_idle_by = null
-		if is_instance_valid(idle_ticks):
-			idle_ticks.unrest(self)
-
-
 ## Takes the animation state back from the library, for a change it is not told about on its own.
 func _leave_awake() -> void:
 	if _awake_by == null:

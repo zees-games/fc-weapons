@@ -1,4 +1,4 @@
-extends Node3D
+extends GSSimAwChargeNode
 ## The energy ball a charging weapon builds at its muzzle: grows with the draw, pulses at 100%,
 ## collapses on release, fizzles on an early one. One node per model, built on first charge.
 
@@ -87,19 +87,8 @@ func is_fizzling() -> bool:
 	return _drawn != null and bool(_drawn.call(&"is_fizzling"))  # perf-lint: allow dynamic_call optional native class, read on an event
 
 
-func _process(delta: float) -> void:
-	advance(delta)
-
-
 func advance(delta: float) -> void:
-	if _drawn == null:
-		set_process(false)
-		return
-	var said := int(_drawn.call(&"step", self, delta, follow, with_light, dark_when))  # perf-lint: allow dynamic_call optional native class, one call per ball a frame
-	if said & 1 != 0:
-		became_ready.emit()
-	if said & 2 != 0:
-		set_process(false)
+	advance_charge(delta)
 
 
 ## Whether the whine is sounding, for a suite.

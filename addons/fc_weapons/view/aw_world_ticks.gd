@@ -1,4 +1,4 @@
-extends Node
+extends GSSimAwWorldTicks
 
 ## The one node every held gun is run from, hung at the root on main-loop metadata (docs/gdscript-hazards.md).
 ## GameSpice Sim's `GSSimWorldAwake` runs them all in one call a frame and calls a gun only as something about it changes;
@@ -17,6 +17,7 @@ var _idle: Dictionary[int, bool] = {}
 var _late: Array[Node] = []
 ## A ticker stepped with a delta of the caller's ([method advance_all]) and never by the tree.
 var by_hand := false
+var _spares: GDScript = AwModelSpares
 
 
 func _init() -> void:
@@ -54,35 +55,8 @@ func post(model: Node) -> void:
 		_late.append(model)
 
 
-## Every gun that waited for its late addon group.
-func _wake_all() -> void:
-	for model: Variant in _late:
-		if is_instance_valid(model):
-			model._wake()
-
-
-## Hands [param model]'s animation state to the library; false without it.
-func take_awake(model: Node) -> bool:
-	if awake == null:
-		return false
-	var held: Variant = model
-	if _waking.is_empty():
-		awake.call(&"set_shared_keys", held._key_rows(held.RELOAD_SUPPORT_KEYS), held._key_rows(held.INSPECT_KEYS))  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); once
-	var slot: int = held._open_awake(awake)
-	if slot >= _waking.size():
-		_waking.resize(slot + 1)
-	_waking[slot] = model
-	_waking_count += 1
-	held._awake_by = self
-	held._awake_slot = slot
-	held._tell_parts()
-	return true
-
-
-## Writes the library's animation state of the gun in [param slot] back onto [param model]; [param left] ends its hold.
-func pull_awake(model: Node, slot: int, left := false) -> void:
-	var held: Variant = model
-	held._take_state(awake.call(&"state", slot), awake.call(&"support_sent", slot), left)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); as a gun leaves, rests or is asked
+func pull_awake(model: Node3D, slot: int, left := false) -> void:
+	read_awake(model, slot, left)
 
 
 ## Takes a gun back from the library, to be handed over again on its next frame.
@@ -93,13 +67,6 @@ func leave_awake(model: Variant, slot: int) -> void:
 		model.set_process(true)
 	else:
 		unrest(model)
-
-
-func _drop_awake(model: Node, slot: int) -> void:
-	pull_awake(model, slot, true)
-	awake.call(&"close", slot)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); once as a gun leaves
-	_waking[slot] = null
-	_waking_count -= 1
 
 
 ## [code]AwWorldModel.set_ticking[/code] for a gun the library animates.
@@ -133,39 +100,5 @@ func waking() -> int:
 ## Runs [param models]' frame with a delta of the caller's, outside the tree's: for a bench and a suite.
 func advance_all(models: Array, delta: float) -> void:  # perf-lint: allow untyped_array bench and suite entry, not the frame
 	for model: Variant in models:
-		if model._awake_by != self:
-			model._wake()
-			model._tick(self)
-	if awake != null:
-		awake.call(&"frame", delta)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); bench and suite entry
-
-
-# native-twin: GSSimWorldAwake.frame
-func _process(delta: float) -> void:
-	if not _late.is_empty() and not AwModelCache.late_pending():
-		_wake_all()
-		_late.clear()
-	# Handing over first: a gun the library gave back last frame loses no pose.
-	if not _models.is_empty():
-		_step_resting()
-	if AwModelSpares.wanted and AwModelSpares.built_frame != Engine.get_process_frames():
-		var _topped := AwModelSpares.pump()
-	if awake != null:
-		awake.call(&"frame", delta)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); one call a frame for every gun animating
-
-
-## Hands every listed gun to the library; one whose model is still being built stays listed.
-func _step_resting() -> void:
-	var frame := Engine.get_process_frames()
-	var kept := 0
-	var listed := _models.size()
-	for i in listed:
-		var model: Variant = _models[i]
-		if is_instance_valid(model) and model._central_step(frame):
-			_models[kept] = model
-			kept += 1
-	# A gun that joined during the loop stands past the ones it visited.
-	for i in range(listed, _models.size()):
-		_models[kept] = _models[i]
-		kept += 1
-	_models.resize(kept)
+		hand_step(model)
+	advance_awake(delta)

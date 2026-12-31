@@ -64,6 +64,9 @@ var carrier: Node3D
 var _last_body_at := Vector3.INF
 var _last_body_msec: int = -100000
 
+var _shot_driver: Object = _frame
+
+
 func _ready() -> void:
 	# Born asleep: nothing is showing, and every effect, mark, shell or own layered player wakes it with
 	# set_process(true). A fresh node otherwise kept the flag until its first frame ran, and a parked one
@@ -283,12 +286,7 @@ func play_impact(
 
 # --- The frame --------------------------------------------------------------
 
-# native-twin: GSSimShotFrame.effects
-func _process(delta: float) -> void:
-	_frame.effects(self, delta, true)
-
-
-## Moves every effect on by [param delta] seconds. [method _process] calls it; a capture that
+## Moves every effect on by [param delta] seconds. A capture that
 ## steps time by hand (the range's contact sheet) calls it instead.
 # native-twin: GSSimShotFrame.effects
 func advance(delta: float) -> void:

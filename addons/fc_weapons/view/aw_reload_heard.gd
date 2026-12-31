@@ -1,4 +1,4 @@
-extends Node
+extends GSSimAwHeardNode
 
 ## The reload of somebody else's gun, heard from the gun ([member AwWorldModel.reload_heard]). Rounds left are not
 ## replicated, so a magazine reload is voiced as one with a round still chambered.
@@ -8,7 +8,6 @@ const ReloadSequence := preload("aw_reload_sequence.gd")
 
 ## Cue plans by weapon id: composing a reload's phases is not free and they do not change.
 static var _plans := {}
-static var _frame: Object = GSNativeHooks.make(&"GSSimShotFrame", "other people's reloads are silent")
 
 var _gun: Node3D = null
 var _id: StringName = &""
@@ -45,11 +44,6 @@ func begin(gun: Node3D, id: StringName, art: AwWeaponVisual) -> void:
 	if _plan.is_empty():
 		_shot_fx().play_reload(AwWeaponSound.RELOAD_OUT, _gun.global_position, _id)
 		_in_at = _seconds * 0.9
-
-
-# native-twin: GSSimShotFrame.reload
-func _process(delta: float) -> void:
-	_frame.reload(self, delta)
 
 
 func _shot_fx() -> AwShotFx:
