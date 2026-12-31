@@ -16,14 +16,7 @@ var _shot_rounds := -1
 
 
 func set_rounds_in(rounds: int) -> void:
-	super(rounds)
-	if rounds == _shot_rounds or rounds < 0:
-		return
-	var last := _shot_rounds > 0 and rounds == 0
-	_shot_rounds = rounds
-	# During a reload its own phases draw the parts; its end settles them.
-	if _art != null and not _art.last_shot.is_empty() and _seq == null:
-		_settle_last_shot(last)
+	GSSimRigHooks.aw_set_rounds(self, rounds)
 
 
 ## Draws the gun as its round count leaves it; [param live] when the last round leaves now, false for a gun drawn empty.
@@ -56,14 +49,7 @@ func _throw_magazine(own: Node3D, row: Dictionary) -> void:
 
 ## Leaves the gun in hand whole before another is drawn: a kept gun comes back as it was put away.
 func _forget_last_shot() -> void:
-	rig_told = false
-	if _art != null and _shot_rounds == 0 and not _art.last_shot.is_empty() and is_instance_valid(_weapon):
-		_end_sequence()
-		_shot_rounds = 1
-		_settle_last_shot(false)
-	_shot_rounds = -1
-	_mag_gone = false
-	_bolt_hold = 0.0
+	GSSimRigHooks.aw_forget_shot(self)
 
 
 func _clear_models() -> void:
@@ -79,6 +65,6 @@ func on_reload_begin(left: int, magazine: int, start_share: float = 0.0, seconds
 
 
 func _end_sequence() -> void:
-	super()
-	if _art != null and _shot_rounds >= 0 and not _art.last_shot.is_empty() and is_instance_valid(_weapon):
-		_settle_last_shot(false)
+	GSSimRigHooks.aw_end_sequence(self)
+
+

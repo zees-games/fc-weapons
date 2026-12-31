@@ -64,44 +64,13 @@ func loaded_round() -> Node3D:
 
 
 func _build_loaded_round(art: AwWeaponVisual) -> void:
-	_loaded_round = null
-	if art == null or _weapon == null:
-		return
-	if ReloadSequence.style_of(art) == &"rear_tube":
-		_build_empty_bores(art)
-		return
-	if ReloadSequence.style_of(art) != &"rocket_muzzle":
-		return
-	var rocket := preload("aw_reload_parts.gd").loaded_round(StringName(str(art.reload.get("round", "rocket"))))
-	if rocket == null:
-		return
-	# Built along its own +Y with the nozzle at the origin: turned to point out of the muzzle (-Z), and set back so the
-	# warhead's base cone fills the tube's mouth (3.1 cm out at 22 cm up) and the rest of it stands out. The gun is modelled in metres (`prop_real`).
-	rocket.transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), _muzzle + Vector3(0.0, 0.0, ReloadSequence.ROCKET_INSET))
-	_weapon.add_child(rocket)
-	# Built after the gun was dressed onto the view layer, as the belt is: left on layer 1, other cameras saw it.
-	if view_layer > 0:
-		for node in rocket.find_children("*", "VisualInstance3D", true, false):
-			(node as VisualInstance3D).layers = 1 << (view_layer - 1)
-	_loaded_round = rocket
-	_show_loaded_round()
+	GSSimRigHooks.aw_loaded_round(self, art)
 
 
 ## The dark mouths of a tube cluster's spent tubes, one per bore of its row (`rear_tube`): the model's own tubes are capped
 ## with loaded rockets, so without them the launcher looked full at 0. Null for any other gun; kept with the gun over a switch.
 func _build_empty_bores(art: AwWeaponVisual) -> void:
-	var root := Node3D.new()
-	root.name = "EmptyBores"
-	for at: Array in art.reload.get("bores", []):  # perf-lint: allow untyped_array a row of the art table
-		var bore := ReloadSequence.ReloadParts.build(&"open_bore")
-		var mouth := Vector3(float(at[0]), float(at[1]), float(at[2]) + Tubes.BORE_LIFT)
-		bore.transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5).scaled(Vector3.ONE * Tubes.TUBE_BORE / ReloadSequence.ReloadParts.OPEN_BORE), mouth)
-		root.add_child(bore)
-	_weapon.add_child(root)
-	if view_layer > 0:
-		for node in root.find_children("*", "VisualInstance3D", true, false):
-			(node as VisualInstance3D).layers = 1 << (view_layer - 1)
-	_show_loaded_round()
+	GSSimRigHooks.aw_empty_bores(self, art)
 
 
 ## Drawn while the gun holds a round and no reload is carrying one: in a reload, from the moment the hand has seated it. The
@@ -257,4 +226,6 @@ func _end_sequence() -> void:
 
 
 func _default_reload_keys() -> Array:
-	return _art.reload_keys if not _art.reload_keys.is_empty() else AwWeaponArtTable.reload_keys(_art.pose)
+	return GSSimRigHooks.default_reload_keys(self, false)
+
+
