@@ -45,11 +45,6 @@ const ROUND_DEFAULT := {"width": 0.004, "length": 1.0, "hit": 1.0}
 ## Stock impact per surface (gs-audio's [code]surface_of_collider[/code] names it); others play [code]impact[/code].
 const SURFACE_IMPACTS := {&"metal": &"impact_metal", &"wood": &"impact_wood"}
 
-## Read by path, so the pack needs no gs-audio; without it every surface sounds the same.
-const SURFACE_PROBE := "res://addons/gs_audio/runtime/gs_audio_footsteps.gd"
-## The names that probe reads, for the native crowd.
-const SURFACE_NAMES := "res://addons/gs_audio/core/gs_audio_stock.gd"
-
 
 ## Whether a shot landing on [param collider] draws an impact at all: not on the sky (a node in
 ## [constant NO_IMPACT_GROUP] or one whose meta hull_kind is "sky"). Only the picture: the shot hit.
@@ -65,18 +60,3 @@ static func draws_impact(collider: Object) -> bool:
 ## The tracer and impact sizes of [param weapon_class] (an AwWeaponSound class): [constant ROUNDS], else the rifle's.
 static func round_profile(weapon_class: StringName) -> Dictionary:
 	return ROUNDS.get(weapon_class, ROUND_DEFAULT)
-
-
-## gs-audio's reading of a node name as a surface, or an invalid Callable without gs-audio.
-static func make_surface_lookup() -> Callable:
-	if not ResourceLoader.exists(SURFACE_NAMES):
-		return Callable()
-	return Callable(load(SURFACE_NAMES) as Script, &"surface_of")
-
-
-## What [param collider] is made of as gs-audio names it (metal, wood, ...), empty without gs-audio or a tag.
-static func surface_of(collider: Object, shape: int = -1) -> StringName:
-	if collider == null or not is_instance_valid(collider) or not ResourceLoader.exists(SURFACE_PROBE):
-		return &""
-	var probe: Script = load(SURFACE_PROBE)
-	return StringName(probe.call(&"surface_of_collider", collider, shape))
