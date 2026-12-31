@@ -3,7 +3,7 @@ extends Resource
 
 ## Aiming down sights, as a server owner sets it: one default profile and overrides by weapon id, assigned as `rig.ads_rules = AwAdsRules.load_config()`.
 ## Spread and move speed apply in [AwWeaponRig] from the command's aim bit (server and prediction alike); time, zoom, sway and toggle are the view model's.
-## Layered through [GSAddonConfig] (`cfg/addons/fc_weapons/*.yml`, env, argv); shape: `ads: {default: {zoom: 0.0}, weapons: {sniper: {zoom: 0.25}}}`.
+## Layered through [GSAddonConfig] (`cfg/addon/fc_weapons/*.yml`, env, argv); shape: `ads: {default: {zoom: 0.0}, weapons: {sniper: {zoom: 0.25}}}`.
 
 const ScopeView := preload("res://addons/gs_weapon/view/gs_weapon_scope_view.gd")
 

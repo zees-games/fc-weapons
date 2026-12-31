@@ -47,7 +47,7 @@ static func spawn_entries() -> Array[Dictionary]:
 		var full := id_prefix + String(id)
 		out.append({
 			"category": CATEGORY, "id": full, "name": str(names.get(id, String(id).capitalize())),
-			"icon": "", "kind": "weapon", "spawn": {"weapon": full}, "cfg_hint": "cfg/addons/fc_weapons/weapon/%s.yml" % id,
+			"icon": "", "kind": "weapon", "spawn": {"weapon": full}, "cfg_hint": "cfg/addon/fc_weapons/weapon/%s.yml" % id,
 		})
 
 	return out
