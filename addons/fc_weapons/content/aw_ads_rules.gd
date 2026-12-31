@@ -251,22 +251,7 @@ func _seed_def_row(id: StringName) -> void:
 
 ## Takes a weapon def's `params["ads"]` as that weapon's profile-owned values; keys out of range or unknown are dropped.
 func set_def_row(id: StringName, row: Variant) -> void:
-	# The rig calls this every firing tick with the same row: checking it again built a whole AwAdsRules each time.
-	var key_id := String(id)
-	if _def_row_from.has(key_id) and _def_row_from[key_id] == row:
-		return
-	_def_row_from[key_id] = row.duplicate(true) if row is Dictionary else row
-	var clean := {}
-	if row is Dictionary:
-		var scratch := AwAdsRules.new()
-		for key: String in (row as Dictionary):
-			if scratch.set_value(&"x", key, (row as Dictionary)[key]):
-				clean[key] = scratch.weapons["x"][key]
-	if clean.is_empty():
-		def_rows.erase(String(id))
-	else:
-		def_rows[String(id)] = clean
-	revision += 1
+	GSSimWeaponViewHooks.set_def_row(self, id, row)
 
 
 func enabled_for(id: StringName) -> bool:
