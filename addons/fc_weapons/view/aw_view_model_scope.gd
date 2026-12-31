@@ -89,15 +89,7 @@ func scope_zoom_scale() -> float:
 ## The camera multipliers of the equipped scope's zoom levels, widest first; empty when it has one zoom.
 # hot-script: a few lookups on the fitted optic of the one local view model
 func zoom_scales() -> PackedFloat32Array:
-	if _art == null:
-		return PackedFloat32Array()
-	# A fitted optic has its own steps (multipliers as they are), or none: the gun's built-in scope is off the gun.
-	if float(_dressed.get("zoom", 0.0)) > 0.0:  # perf-lint: allow dynamic_call Dictionary.get (_dressed is the fitted optic's row)
-		return PackedFloat32Array(_dressed.get("zooms", []))  # perf-lint: allow all the few zoom steps of the fitted optic
-	var levels: Array = _art.aim_zoom_levels
-	if ads_rules != null:
-		levels = ads_rules.zoom_levels_for(_art.id, levels)
-	return ScopeView.level_scales(levels)
+	return GSSimWeaponViewHooks.zoom_scales(self)
 
 
 ## The zoom level now looked through (0 the widest).

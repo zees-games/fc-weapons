@@ -119,6 +119,7 @@ const SPECS := {
 
 ## The profile every weapon without an override uses.
 var base: Dictionary = defaults()
+var _specs: Dictionary = SPECS
 ## Weapon id (String) -> only the keys that weapon changes.
 var weapons: Dictionary = {}
 ## Weapon id (String) -> keys a weapon's own profile sets (`extra: params: ads:`); below the server's `weapons`, above the default.
@@ -481,40 +482,21 @@ func wall_shot_for(id: StringName) -> bool:
 ## push (back, with approach speed), nudge (up and sideways, slow), max (m), floor_look (degrees down before the floor counts), lean (strength of the tilt toward or away from where the gun meets the wall), spread (m, how far above, below and beside the muzzle the lean probes sample) lean_rate (1/s, how fast the lean eases), cast (m, radius of the sphere swept along the gun; 0 = rays only) and impulse (how far walking into the wall and strafing along it shove the gun).
 ## Kept per [member revision] and weapon: callers read it and must not change it.
 func wall_for(id: StringName) -> Dictionary:
-	if cache_values and _cache_rev == revision and _wall_cache.has(id):
-		return _wall_cache[id]
-	var out := {}
-	for i in _WALL_KEYS.size():
-		out[_WALL_KEYS[i]] = float(value_for(id, _WALL_FIELDS[i]))
-	if cache_values:
-		_wall_cache[id] = out
-	return out
+	return GSSimWeaponViewHooks.wall_row(self, id)
 
 
 ## What a tick of a rig reads for [param id], for gs-sim's [code]GSSimRigTurn[/code]: `[numbers, wall]` with the numbers
 ## enabled, aim time (0 = the art's), move speed, spread, recoil, quickscope fire minimum, view scale and wall shot, and
 ## [method wall_for]. Kept per [member revision] and weapon: callers read it and must not change it.
 func aim_row_for(id: StringName) -> Array:
-	if cache_values and _cache_rev == revision and _aim_rows.has(id):
-		return _aim_rows[id]
-	var numbers := PackedFloat64Array([float(enabled_for(id)), aim_time_for(id, 0.0), move_speed_for(id), spread_for(id),
-		recoil_for(id), quickscope_fire_min_for(id), view_scale_for(id), float(wall_shot_for(id))])
-	var out := [numbers, wall_for(id)]
-	if cache_values:
-		_aim_rows[id] = out
-	return out
+	return GSSimWeaponViewHooks.aim_row(self, id)
 
 
 ## What a frame of a view reads for [param id], for gs-sim's [code]GSSimViewAim[/code]: `[numbers, strafe]` with the numbers
 ## aim time (0 = the art's), sway and where the scope's picture starts, and [method strafe_for]. Kept as [method aim_row_for]'s is.
 # native-twin: GSSimWeaponViewHooks.view_row
 func view_row_for(id: StringName) -> Array:
-	return ClassDB.class_call_static(&"GSSimWeaponViewHooks", &"view_row", self, id)
-
-
-const _WALL_KEYS: Array[String] = ["reach", "margin", "stiffness", "damping", "push", "nudge", "max", "floor_look", "lean", "spread", "lean_rate", "cast", "impulse"]
-const _WALL_FIELDS: Array[String] = ["wall_reach", "wall_margin", "wall_stiffness", "wall_damping", "wall_push", "wall_nudge", "wall_max",
-	"wall_floor_look", "wall_lean", "wall_spread", "wall_lean_rate", "wall_cast", "wall_impulse"]
+	return GSSimWeaponViewHooks.view_row(self, id)
 
 
 ## This gun's strafe sway: tilt, yaw, aimed and response multipliers that its profile sets; a key left at -1 is absent, so the server's `mp_vm_strafe_*` value applies.
