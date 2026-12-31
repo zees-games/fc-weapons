@@ -395,19 +395,6 @@ func _note_built(art: AwWeaponVisual) -> void:
 	ClassDB.class_call_static(&"GSSimRigHooks", &"equip_cache_note_built", self, art)
 
 
-## Ends a prewarm: the finished build goes to [member prewarmed] under the key a real view would look it up by, or is dropped
-## when [member keep_prewarmed] is off or the build is not whole. The view is left empty either way.
-func _keep_prewarm() -> void:
-	if keep_prewarmed and cache_equips and _weapon != null and is_instance_valid(_weapon) and _fitting == null:
-		_build_key = _equip_key(_art)
-		_build_shape = EquipCache.snapshot(_stow_roots())
-		var key := _build_key
-		_stow()
-		_build_key = ""
-		prewarmed.put(key, _equip_cache.take(key))
-	clear()
-
-
 ## The nodes of the weapon in hand that sit under the holder, in draw order.
 func _stow_roots() -> Array:
 	var wanted: Array = [_weapon, _magazine, _sight]

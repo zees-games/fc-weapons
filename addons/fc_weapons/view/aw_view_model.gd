@@ -351,36 +351,7 @@ var _slices := Slices.new()
 
 
 func _equip_stage(art: AwWeaponVisual, stage: int) -> void:
-	match stage:
-		0:
-			_dress()
-			_muzzle = _measure_muzzle(art)
-		1:
-			_build_belt(art)
-			_build_loaded_round(art)
-		2:
-			_fit_sight_line(art)
-		3:
-			_cut_sight(art)
-		4:
-			if art.has_magazine():
-				if art.magazine_path != "":
-					_magazine = _add_part(art.magazine_path, art.magazine_transform())
-				else:
-					_magazine = _add_built(ReloadParts.build(art.magazine_part), art.magazine_transform())
-		5:
-			GSSimRigHooks.mount_first(self, art)
-		6:
-			# The hand reach's mesh spans and the glove's texture means are cached by what they measure, so each is its own stage
-			# and [method _reach_for] after them reads both back: together they were a 50-90 ms frame for a rifle.
-			HandReach.measure(art, _weapon, _holder)
-		7:
-			if _weapon != null:
-				ArmsColour.surface_albedos(_weapon)
-		8:
-			_reach_for(art)
-		CARVE_STAGE:
-			_carve_magazine(art)
+	GSSimRigHooks.warm_stage(self, art, stage)
 
 
 static var _parts_warmed := false
@@ -405,109 +376,20 @@ var _prewarm_art: AwWeaponVisual = null
 ## Where loader threads run beside the frame, a model not yet cached is read on one, and the head waits for it in the steps.
 ## Returns false when there is nothing to step (no art, no model, or the load failed); the weapon is then already as warm as it gets.
 func prewarm_begin(art: AwWeaponVisual) -> bool:
-	_prewarm_stage = -1
-	_prewarm_art = null
-	_slices.reset()
-	if not _parts_left.is_empty():
-		_warm_parts()
-	if art != null and art.has_model() and AwModelCache.request(art.model_path):
-		_prewarm_art = art
-		_prewarm_stage = LOAD_STAGE
-		return true
-	return _prewarm_head(art)
-
-
-## [method prewarm_begin]'s head once the model is at hand: true when there are stages to step.
-func _prewarm_head(art: AwWeaponVisual) -> bool:
-	var head := _equip_head(art)
-	if head.ok and head.value_or(null) != null:
-		_prewarm_stage = 0
-		return true
-	clear()
-	_warm_parts()
-	return false
+	return GSSimRigHooks.warm_begin(self, art)
 
 
 ## One more stage of the weapon begun by [method prewarm_begin]. True while more remain; after the last the weapon is dropped again, as [method prewarm] leaves it.
 ## The first weapon stepped in a process then warms the reload parts, one part a call: all of them at once were a 593 ms frame.
 func prewarm_step() -> bool:
-	if not _parts_left.is_empty():
-		# The rocket's model is read on a loader thread first, a call each while it reads (in one it was a 142 ms call).
-		if _parts_left.front() == &"rocket" and AwModelCache.request(ReloadParts.ROCKET_MODEL) and AwModelCache.reading(ReloadParts.ROCKET_MODEL):
-			return true
-		_warm_part(_parts_left.pop_front())
-		return not _parts_left.is_empty()
-	if _prewarm_stage == LOAD_STAGE and _prewarm_art != null:
-		if AwModelCache.reading(_prewarm_art.model_path):
-			return true
-		var art := _prewarm_art
-		_prewarm_art = null
-		return _prewarm_head(art)
-	if _prewarm_stage < 0 or _art == null:
-		_prewarm_stage = -1
-		return false
-	if _prewarm_stage == FIT_STAGE:
-		if not _slices.fit(self, _art):
-			return true
-	elif _prewarm_stage == CUT_STAGE:
-		if not _slices.cut(self, _art):
-			return true
-	elif _prewarm_stage == REACH_STAGE and not _slices.reach(self, _art):
-		return true
-	elif _prewarm_stage == CARVE_STAGE:
-		if not _slices.carve(self, _art):
-			return true
-	else:
-		_equip_stage(_art, _prewarm_stage)
-	_prewarm_stage += 1
-	if _prewarm_stage < EQUIP_STAGES:
-		return true
-	_prewarm_stage = -1
-	model_ready.emit(_id, _weapon)
-	_keep_prewarm()
-	if not _parts_warmed:
-		_parts_warmed = true
-		_parts_left = WARM_KINDS + ReloadParts.part_names()
-		return true
-	return false
+	return GSSimRigHooks.warm_step(self)
 
 
 ## Builds [param art]'s view of the weapon once and drops it again, so the model is loaded,
 ## its materials made and its hand spans measured before the weapon is first drawn in play.
 ## Call it on a spare view model under a loading cover, one weapon a frame.
 func prewarm(art: AwWeaponVisual) -> void:
-	_prewarming = true
-	var _r := equip(art)
-	_prewarming = false
-	_keep_prewarm()
-	_warm_parts()
-
-
-## Every reload part not yet warmed (all of them the first time in a process), now.
-func _warm_parts() -> void:
-	if not _parts_warmed:
-		_parts_warmed = true
-		_parts_left = WARM_KINDS + ReloadParts.part_names()
-	while not _parts_left.is_empty():
-		_warm_part(_parts_left.pop_front())
-
-
-func _warm_part(part: StringName) -> void:
-	match part:
-		&"kind_plain", &"kind_glow":
-			_kinds_held.append(ReloadParts.material_kind(part == &"kind_glow"))
-			return
-		&"kind_plain_view", &"kind_glow_view":
-			var sample := ReloadParts.sample(_kinds_held.back())
-			_set_on_top(sample)
-			sample.free()
-			return
-	var node := ReloadParts.build(part)
-	if node != null:
-		_set_on_top(node)
-		node.free()
-	if _parts_left.is_empty():
-		_kinds_held.clear()
+	GSSimRigHooks.warm_model(self, art)
 
 
 func describe() -> Dictionary:
