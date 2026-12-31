@@ -340,13 +340,13 @@ const _PLAYED_ONLY: PackedStringArray = ["reload_keys"]
 
 ## What the built weapon depends on besides its art: the art itself, the rules read at build and the finish. A build is reused only under the same key.
 func _equip_key(art: AwWeaponVisual) -> String:
-	return ClassDB.class_call_static(&"GSSimRigHooks", &"equip_cache_equip_key", self, art)
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"equip_cache_key", self, art)
 
 
 ## Notes that the weapon in hand is built through (every stage run): from here on it can be put away and kept.
 ## Not for a prewarm, which builds on a spare rig only to warm what the real one reads.
 func _note_built(art: AwWeaponVisual) -> void:
-	ClassDB.class_call_static(&"GSSimRigHooks", &"equip_cache_note_built", self, art)
+	ClassDB.class_call_static(&"GSSimRigHooks", &"equip_cache_note", self, art)
 
 
 ## Ends a reload or action in flight; AwViewModel's reload layer does the work.
