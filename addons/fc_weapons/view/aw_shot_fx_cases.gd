@@ -39,29 +39,7 @@ func _add_shell(shell: Dictionary) -> void:
 ## where it stands; [param port] is the gun's case port (+X out, +Y up), which [param velocity] (metres a second) and the
 ## turn [param spin] (radians a second) are given in; [param size_scale] is the gun's draw scale, as in [method AwShotFx.play_eject].
 func _throw_part(part: Node3D, port: Transform3D, velocity: Vector3, spin: Vector3, size_scale: float) -> void:
-	if not is_inside_tree() or not is_instance_valid(part) \
-			or not part.is_inside_tree() or _too_far(part.global_position, rules.light_distance):
-		return
-	var middle := PartBounds.bounds_in(part, part).get_center()
-	var at := part.global_transform
-	var holder := MeshInstance3D.new()
-	holder.set_meta(PART, true)
-	holder.top_level = true
-	var copy := part.duplicate(0) as Node3D
-	copy.transform = Transform3D(Basis.IDENTITY, -middle)
-	copy.visible = true
-	holder.add_child(copy)
-	holder.visible = false
-	add_child(holder)
-	if first_person:
-		_on_view_layer(holder)
-	set_process(true)
-	var drawn := clampf(size_scale, 0.25, 2.0)
-	_add_shell({
-		"node": holder, "pos": at * middle, "gravity": 9.8 * drawn, "vel": port.basis.orthonormalized() * velocity * drawn,
-		"spin": spin, "age": 0.0, "delay": 0.0, "basis": at.basis.orthonormalized(), "drawn": drawn,
-		"life_size": at.basis.get_scale() / drawn,
-	})
+	GSSimRigHooks.throw_part(self, part, port, velocity, spin, size_scale)
 
 
 func _clear_native_shells() -> void:

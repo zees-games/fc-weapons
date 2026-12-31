@@ -233,8 +233,7 @@ func shell_count() -> int:
 ## A part thrown off a gun (an emptied clip) leaves the port as a case does; see [method _throw_part].
 # hot-script: once per thrown part, a guard over _throw_part
 func play_part(part: Node3D, port: Transform3D, velocity: Vector3, spin: Vector3, size_scale: float = 1.0) -> void:
-	if visuals and eject_shells and max_shells > 0:
-		_throw_part(part, port, velocity, spin, size_scale)
+	GSSimRigHooks.play_part(self, part, port, velocity, spin, size_scale)
 
 
 ## The profile of a gun that throws no case.

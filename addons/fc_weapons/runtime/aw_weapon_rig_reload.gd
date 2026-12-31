@@ -69,19 +69,12 @@ func _reload_sound(stage: StringName, weapon_id: StringName = &"") -> void:
 ## hangs beside the head at first-person size.
 # hot-script: once per shot, engine visibility only
 func draws_shots() -> bool:
-	if _fx == null or _view == null:
-		return false
-	if _view.is_visible_in_tree():
-		return true
-	return _view.has_method(&"is_scoped") and _view.is_scoped()  # perf-lint: allow dynamic_call once per shot, as the scope check below
+	return GSSimRigHooks.draws_shots(self)
 
 
 ## The gun in the hands threw its own magazine (an emptied clip): it flies while this rig draws its shots.
 func _on_part_thrown(part: Node3D, velocity: Vector3, spin: Vector3) -> void:
-	if _replaying or _fx == null or not draws_shots():
-		return
-	_fx.first_person_layer = _view.view_layer
-	_fx.play_part(part, _view.eject_transform(), velocity, spin, _view.eject_scale())
+	GSSimRigHooks.part_stock(self, part, velocity, spin)
 
 
 ## Whether an empty hand shows bare hands: [member empty_hand_view] and weapons still carried (a thrown boomerang out).

@@ -107,8 +107,6 @@ func _resolve_presentation() -> void:
 		if view.ok and view.value is Node3D and view.value.has_method(&"on_landed"):  # perf-lint: allow dynamic_call once per rig build
 			_view = view.value
 			_view.ads_rules = ads_rules
-			if not _view.part_thrown.is_connected(_on_part_thrown):
-				_view.part_thrown.connect(_on_part_thrown)
 			# Cvars bound before the view model existed keep their object.
 			if _standalone_feel != null:
 				_view.feel_rules = _standalone_feel
