@@ -63,15 +63,8 @@ var _view_regions: Dictionary[String, Array] = {}
 
 ## Takes [param art]'s `view_tints` into the typed [member _view_tints].
 func _set_view_tints(art: AwWeaponVisual) -> void:
-	_view_tints.clear()
-	for tint_name: Variant in art.view_tints:
-		_view_tints[String(tint_name)] = art.view_tints[tint_name]
-	_view_regions.clear()
-	for region_name: Variant in art.view_regions:
-		_view_regions[String(region_name)] = art.view_regions[region_name]
-	_view_parts.clear()
-	for part_name: Variant in art.view_parts:
-		_view_parts[String(part_name)] = art.view_parts[part_name]
+	ClassDB.class_call_static(&"GSSimRigHooks", &"aw_tints", self, art)
+
 
 ## The held art's `view_parts` (mesh node name -> Color drawn in place of its texture); set with the tints.
 var _view_parts: Dictionary[String, Color] = {}
@@ -120,75 +113,15 @@ static var _reveal_on: bool = false
 ## Depth testing stays ON: `no_depth_test` stops a wall clipping but lets the arms and gun paint over each other. A sorting offset biases the order instead.
 ## It can still clip a wall the player is pressed against; AwViewOverlay draws the layer again, wall-free, while the wall response is active.
 func _set_on_top(root: Node) -> void:
-	for mesh in HandReach.meshes(root):
-		mesh.sorting_offset = 100.0
+	ClassDB.class_call_static(&"GSSimRigHooks", &"model_top", self, root, false)
 
-		# Drawn at full detail: a view model fills a third of the frame, and an automatic level of detail that is right in
-		# outline still slides the texture across the seams of a gun whose faces each own their texels (drum_shotgun).
-		mesh.lod_bias = VIEW_LOD_BIAS
-
-		# A view model casts no shadow: it is drawn half a metre from the camera at under life size, so its shadow
-		# would be a large dark smear ahead of the player with no object; the world model casts the shadow others see.
-		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-		# Each surface is its own material (one override flattened a rifle to a tan plank), duplicated from the imported one
-		# because a fresh StandardMaterial3D turns flat white and the import is shared with the third-person copy.
-		# It receives no shadow (the world's shadow map darkened it whenever the head was in shade); sun, ambient and key light still shade it.
-		if mesh.mesh != null and mesh.material_override == null:
-			var part: Color = _view_parts.get(String(mesh.name), Color(0, 0, 0, 0))
-			for surface in mesh.mesh.get_surface_count():
-				var view := _view_material(mesh.get_active_material(surface))
-				mesh.set_surface_override_material(surface, _part_material(view, part, finish_wood_grain if finish_materials else 0.0) if part.a > 0.0 else view)
-		elif mesh.material_override is BaseMaterial3D:
-			(mesh.material_override as BaseMaterial3D).disable_receive_shadows = true
-
-		if view_layer > 0:
-			mesh.layers = 1 << (view_layer - 1)
 
 ## The view copy of [param source], made once per source and finish and kept for good.
 ## Kept for good: when the last copy dies the engine drops its shader, and recompiling it stalled 60 ms per switch.
 ## A magazine carved out of the held gun arrives already wearing one: tinted again it was several times paler than its gun.
 func _view_material(source: Material) -> Material:
-	if source != null and _view_made.has(source):
-		return source
-	var source_name := String(source.resource_name) if source != null else ""
-	var tint: Color = _view_tints.get(source_name, Color(0, 0, 0, 0))
-	var regions: Array = _view_regions.get(source_name, [])  # perf-lint: allow untyped_array the row's plain data
-	var key := "%d|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s" % [source.get_instance_id() if source != null else 0, finish_materials,  # perf-lint: allow string_build once per surface, on equip
-		finish_metal, finish_metal_roughness, finish_polymer_roughness, finish_wood_roughness, finish_lift, _reveal, tint.to_html(), regions,
-		finish_grain, finish_grain_scale, finish_detail, finish_detail_scale]
-	if _view_materials.has(key):
-		return _view_materials[key]
-	var material: Material = null
-	if source is ShaderMaterial:
-		# A shader of its own (an optic's glass) is kept as it is; on the web the glass gets the wall pass too.
-		material = source
-		if _reveal and OpticMaterials.is_window(source):
-			material = OpticMaterials.revealed(source as ShaderMaterial)
-			var behind := material.get_meta(&"hidden_pass") as Material
-			_reveal_passes[material] = behind
-			material.next_pass = behind if _reveal_on else null
-	else:
-		material = (source as StandardMaterial3D).duplicate() if source is StandardMaterial3D else StandardMaterial3D.new()
-	if material is BaseMaterial3D:
-		var base := material as BaseMaterial3D
-		base.disable_receive_shadows = true
-		SightFit.sharpen(base)
-		if finish_materials:
-			AwWeaponFinish.apply(base, finish_metal, finish_metal_roughness,
-				finish_polymer_roughness, finish_wood_roughness, finish_lift)
-			AwWeaponFinish.grain(base, finish_grain, finish_grain_scale)
-			AwWeaponFinish.detail(base, finish_detail, finish_detail_scale)
-		AwWeaponFinish.tint(base, tint)
-		AwWeaponFinish.paint_regions(base, regions)
-		TextureTiers.register(base)
-		if _reveal and base.next_pass == null:
-			_add_reveal_pass(base)
-	_view_materials[key] = material
-	_view_made[material] = true
-	# The source is pinned with its copy: an id of a freed material could be handed to another.
-	_view_sources.append(source)
-	return material
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"model_material", self, source, false)
+
 
 ## Drops the view copies made from [param sources] (a model [method AwModelCache.trim] is dropping), and the copies painted
 ## from their textures, so both are freed once no built gun uses them.
