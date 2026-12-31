@@ -31,116 +31,7 @@ const THROWN_WRAP := 0.25
 
 ## Grip, fore-end, their axes and the grip radius for [param art] on [param weapon], in [param holder]'s space (grip and fore before the holder's transform).
 static func measure(art: AwWeaponVisual, weapon: Node3D, holder: Node3D) -> Dictionary:
-	var forward := art.model_forward.normalized()
-	var up := Vector3.UP if absf(forward.dot(Vector3.UP)) < 0.9 else Vector3.BACK
-	var grip := Vector3.ZERO
-	var fore := forward * 0.4
-	# Where the support hand goes at full aim: the fore point before its raise onto the handguard.
-	var fore_aimed := Vector3.INF
-	var grip_axis := up
-	var fore_axis := forward
-	var radius := 0.0
-	# Half the gun's width across its side: the most the fore-end's own section may count as.
-	var half_width := 0.0
-	if weapon != null:
-		var box := bounds_in(holder, weapon)
-		if box.size != Vector3.ZERO:
-			half_width = box.size.x * 0.5
-			var t_min := INF
-			var t_max := -INF
-			for i in 8:
-				var t := box.get_endpoint(i).dot(forward)
-				t_min = minf(t_min, t)
-				t_max = maxf(t_max, t)
-			var centre := box.get_center()
-			var on_axis := centre - forward * centre.dot(forward)
-			match art.pose:
-				&"melee":
-					# Round the handle, a hand's width up from its butt (the origin).
-					grip = forward * minf(0.055, (t_max - t_min) * 0.3)
-					grip_axis = art.hand_axis.normalized() if art.hand_axis.length() > 0.001 else forward
-					radius = minf(box.size.x, box.size.z) * 0.38
-				&"thrown":
-					grip = centre
-					grip_axis = forward
-					radius = minf(box.size.x, box.size.z) * THROWN_WRAP
-				_:
-					# Under the body: the grip and fore-end are below the bore, so the hands
-					# sit a third and a half of the way up from the bottom of the model.
-					var low := box.position.y
-					var tall := box.size.y
-					grip = on_axis + forward * lerpf(t_min, t_max, art.grip_along)
-					grip.y = low + tall * art.grip_up
-					fore = on_axis + forward * lerpf(t_min, t_max, art.fore_along)
-					fore.y = low + tall * art.fore_up
-					# A scope on top or a magazine below inflates the bounds' height; the hand
-					# takes the body at its own station, never higher than a hand's span.
-					var spans := spans_for(art, weapon, holder, forward)
-					var under: Dictionary = spans[0]
-					if not under.is_empty():
-						var cap := float(under.low) + float(under.length) * REACH
-						# The magazine deepens the bounds too: a fore point under the fore-end's underside held air, so it rises to its middle, within the span.
-						# Not a pistol's: its support hand cups the firing one under the frame (raised, the revolver's sleeve crossed the view).
-						# Aimed, a raised hand puts the upper arm's sleeve into the near plane, so aiming keeps it low.
-						fore_aimed = fore
-						fore_aimed.y = minf(fore_aimed.y, cap)
-						if art.pose != &"pistol" and fore.y < float(under.low):
-							fore.y = (float(under.low) + float(under.high)) * 0.5
-							fore_aimed.y = lerpf(fore_aimed.y, minf(fore.y, cap), AIM_RAISE)
-						fore.y = minf(fore.y, cap)
-					var rear: Dictionary = spans[1]
-					if not rear.is_empty():
-						grip.y = minf(grip.y, float(rear.low) + float(rear.length) * REACH * 1.6)
-					# A pistol grip rakes: its top is forward of its bottom.
-					grip_axis = (up + forward * 0.3).normalized()
-					radius = box.size.x * 0.3
-
-	return _settle(art, weapon, holder, {"grip": grip, "fore": fore, "fore_aimed": fore_aimed, "grip_axis": grip_axis,
-		"fore_axis": fore_axis, "radius": radius, "half_width": half_width, "fore_radius": 0.0,
-		"fore_flank": Vector2(half_width, half_width), "fore_lift": INF})
-
-
-## [method measure]'s points [param m] with the profile's sockets applied and the hands' wrap radii measured off the mesh.
-static func _settle(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, m: Dictionary) -> Dictionary:  # perf-lint: allow untyped_array measure's mixed record (points, axes, radii)
-	if weapon != null:
-		# A profile's sockets, in the model's own space, replace what the mesh bounds gave.
-		if art.grip_socket.is_finite():
-			m.grip = weapon.transform * art.grip_socket
-		if art.support_grip.is_finite():
-			m.fore = weapon.transform * art.support_grip
-			m.fore_aimed = m.fore
-		var gun := art.pose not in [&"melee", &"thrown"] and float(m.radius) > 0.0
-		# The radius is the mesh's own width, sliced square to the grip at the hand, not the bounds' width (that wraps the
-		# fingers round air). A socket off the grip's middle would leave half the fingers in the air, so the hand closes on
-		# the section's middle.
-		if gun:
-			var at_grip := grip_across(art, weapon, holder, m.grip, m.grip_axis, GRIP_SLICE_REACH)
-			if at_grip.is_finite():
-				m.radius = clampf((at_grip.y - at_grip.x) * 0.5, MIN_GRIP_RADIUS, float(m.radius))
-				var centred: Vector3 = m.grip
-				centred.x = (at_grip.x + at_grip.y) * 0.5
-				m.grip = centred
-		# The support hand wraps the fore-end: its own width, sliced square to the barrel at the hand, the middle where the row
-		# or bounds put it (the hip flank hold moves only within this section). Whole-gun bounds put the hand 0.03-0.06 m out
-		# in the air beside a narrow fore-end (quad launcher tubes, drum shotgun drum).
-		if gun and art.pose != &"pistol":
-			var fore: Vector3 = m.fore
-			var at_fore := section_box(art, weapon, holder, fore, m.fore_axis, FORE_SLICE_REACH)
-			if at_fore.position.is_finite():
-				m.fore_radius = clampf(at_fore.size.x * 0.5, MIN_GRIP_RADIUS, float(m.half_width))
-				# Room from the point to each flank (+x, -x), and up to the section's upper quarter: the palm on the flank, the
-				# fingers over the top. Capped at the middle, the drum shotgun's thin tube left only its thumb near the gun.
-				m.fore_flank = Vector2(maxf(at_fore.end.x - fore.x, 0.0), maxf(fore.x - at_fore.position.x, 0.0))
-				m.fore_lift = maxf(at_fore.position.y + at_fore.size.y * FORE_LIFT_SHARE - fore.y, 0.0)
-		# A grenade has no fore-end: its fore radius is its body's true half width at the hand, for arms with real fingers
-		# ([method AwViewModel.art_hand_grip]); its wrap radius keeps [constant THROWN_WRAP]'s share for the mitts.
-		if art.pose == &"thrown":
-			var at_body := grip_across(art, weapon, holder, m.grip, m.grip_axis, FORE_SLICE_REACH)
-			if at_body.is_finite():
-				m.fore_radius = minf((at_body.y - at_body.x) * 0.5, float(m.radius) * 0.5 / THROWN_WRAP)
-	if not (m.fore_aimed as Vector3).is_finite():
-		m.fore_aimed = m.fore
-	return m
+	return GSSimRigHooks.hand_measure(art, weapon, holder, false)
 
 
 ## The bounds of every mesh under [param node], in [param space]'s own coordinates.
@@ -214,36 +105,7 @@ static func section_across(faces: PackedVector3Array, point: Vector3, axis: Vect
 ## [method section_across]'s section as its extent across (x) and up (y); its position is [code]Vector2.INF[/code] when
 ## nothing is cut there.
 static func section_rect(faces: PackedVector3Array, point: Vector3, axis: Vector3, reach: float) -> Rect2:
-	var n := axis.normalized()
-	var lo := INF
-	var hi := -INF
-	var low := INF
-	var high := -INF
-	var reach2 := reach * reach
-	for i in range(0, faces.size() - 2, 3):
-		var a := faces[i]
-		var b := faces[i + 1]
-		var c := faces[i + 2]
-		var da := (a - point).dot(n)
-		var db := (b - point).dot(n)
-		var dc := (c - point).dot(n)
-		if (da > 0.0 and db > 0.0 and dc > 0.0) or (da < 0.0 and db < 0.0 and dc < 0.0):
-			continue
-		for k in 3:
-			var p0 := a if k == 0 else (b if k == 1 else c)
-			var p1 := b if k == 0 else (c if k == 1 else a)
-			var d0 := da if k == 0 else (db if k == 1 else dc)
-			var d1 := db if k == 0 else (dc if k == 1 else da)
-			if (d0 > 0.0) == (d1 > 0.0) or d0 == d1:
-				continue
-			var p := p0.lerp(p1, d0 / (d0 - d1))
-			if p.distance_squared_to(point) > reach2:
-				continue
-			lo = minf(lo, p.x)
-			hi = maxf(hi, p.x)
-			low = minf(low, p.y)
-			high = maxf(high, p.y)
-	return Rect2(lo, low, hi - lo, high - low) if hi > lo else Rect2(Vector2.INF, Vector2.ZERO)
+	return GSSimRigHooks.hand_section(faces, point, axis, reach)
 
 
 static func spans_for(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, forward: Vector3) -> Array:
@@ -268,6 +130,4 @@ static func spans_store(art: AwWeaponVisual, holder: Node3D, job: RefCounted) ->
 
 
 static func _span_key(art: AwWeaponVisual, holder: Node3D, forward: Vector3) -> String:
-	# Not the art's instance id: `HipHold.sized` makes a new art per equip, and that id is reused.
-	# The holder's scale and origin are the art's fit; its rotation is idle sway that differs a hair between the prewarm's spare view and the real one, which made the real view miss and re-walk the mesh (~70 ms on the first equip after a map change). Rotation is left out of the key.
-	return "%s|%s|%s|%s|%s|%s" % [art.id, art.model_path, (holder.transform.basis.get_scale() * 1000.0).round(), (holder.transform.origin * 1000.0).round(), forward, art.fore_along]
+	return GSSimRigHooks.hand_span_key(art, holder, forward)
