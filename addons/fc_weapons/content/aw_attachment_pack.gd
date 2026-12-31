@@ -144,15 +144,7 @@ static func art_path(id: StringName) -> String:
 
 ## [AwAttachmentArt]'s entry for [param id]: `{path, hides, aim, zoom}`, `zooms` for a magnification toggle and, for a laser, `beam` (its emitter's face in the part's space, from tools/make_attachments.gd), empty for an id this pack does not draw.
 static func art_of(id: StringName) -> Dictionary:
-	var path := art_path(id)
-	if path == "":
-		return {}
-	var row: Dictionary = ROWS[id]
-	var out := {"path": path, "hides": row.get("hides", []), "aim": row.get("aim", &""), "zoom": float(row.get("zoom", 0.0))}
-	for key: String in ["beam", "zooms", "true_size", "overlap", "whole_barrel"]:
-		if row.has(key):
-			out[key] = row[key]
-	return out
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"arena_attachment", id) as Dictionary
 
 
 ## Gives [param def] the class tags the parts' fit lists read (`shotgun`, `smg`, `lmg`, `sniper`). A weapon declaring
