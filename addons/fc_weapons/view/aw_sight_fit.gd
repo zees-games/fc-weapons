@@ -72,48 +72,13 @@ static func fit(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, dressed_lin
 ## Grows a fitted optic about the aim point [param rear] until its lens reads [constant WINDOW_DEGREES] from the eye of
 ## [param aim]: a gun with a small `view_scale` shrinks its optic with it. Grown from the part's own size, so a refit is safe.
 static func _grow_window(weapon: Node3D, holder: Node3D, rear: Vector3, aim: Transform3D) -> void:
-	var socket := weapon.find_child(String(AwAttachmentArt.socket_name(GSWeaponAttachment.MOUNT_OPTIC)), true, false)
-	if socket == null:
-		return
-	for found: Node in socket.find_children("*_glass", "MeshInstance3D", true, false):
-		var glass := found as MeshInstance3D
-		var part: Node = glass
-		while part.get_parent() != socket:
-			part = part.get_parent()
-		if glass.mesh == null or not (part is Node3D):
-			continue
-		var node := part as Node3D
-		if not node.has_meta(FITTED_SIZE):
-			node.set_meta(FITTED_SIZE, node.transform)
-		node.transform = node.get_meta(FITTED_SIZE)
-		var box := Cut.to_space_of(glass.get_parent() as Node3D, holder) * (glass.transform * glass.mesh.get_aabb())
-		# In the eye's own space, as the lens is seen.
-		var seen := aim * box
-		var half := minf(seen.size.x, seen.size.y) * 0.5
-		var t := tan(deg_to_rad(WINDOW_DEGREES))
-		var at := -(aim * rear).z
-		# Growing about the aim point also moves a lens off it (the magnifier's) farther from the eye.
-		var grow := clampf(t * at / maxf(half - t * (-seen.get_center().z - at), 0.0001), 1.0, 2.2)
-		var about := Transform3D(Basis.from_scale(Vector3.ONE * grow), rear * (1.0 - grow))
-		var up := Cut.to_space_of(node.get_parent() as Node3D, holder)
-		node.transform = up.affine_inverse() * about * up * node.transform
-		return
+	GSSimRigHooks.sight_window(weapon, holder, rear, aim)
 
 
 ## Widens a fitted optic's `reticle` dot about its own centre until it fills [constant DOT_DEGREES] from the eye of
 ## [param aim]: the models' millimetre dots were a pixel or two across on a long gun. Set, not multiplied, so a refit is safe.
 static func _grow_dot(weapon: Node3D, holder: Node3D, aim: Transform3D) -> void:
-	var eye := aim.affine_inverse().origin
-	for found: Node in weapon.find_children("reticle", "MeshInstance3D", true, false):
-		var dot := found as MeshInstance3D
-		if dot.mesh == null or not (dot.get_parent() is Node3D):
-			continue
-		var own := dot.mesh.get_aabb()
-		var box := Cut.to_space_of(dot.get_parent() as Node3D, holder) * own
-		var seen := rad_to_deg(2.0 * atan(minf(box.size.x, box.size.y) * 0.5 / maxf(box.get_center().distance_to(eye), 0.001)))
-		var grow := clampf(DOT_DEGREES / maxf(seen, 0.001), 1.0, 4.0)
-		var basis := Basis.from_scale(Vector3(grow, grow, 1.0))
-		dot.transform = Transform3D(basis, own.get_center() - basis * own.get_center())
+	GSSimRigHooks.sight_reticle(weapon, holder, aim)
 
 
 ## The built ring and post's line measure [method fit] would run for [param art] (gs-weapon's `IronSight.measure_job`), to `step(usec)`
@@ -153,35 +118,12 @@ static func marked_line(weapon: Node, space: Node3D, forward: Vector3) -> Dictio
 
 ## The cache key of [method _measure_line] for this model where it sits under [param holder], or "" when it cannot be cached.
 static func _line_key(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, basis: Basis) -> String:
-	if not line_cache or art.model_path == "" or not weapon.is_inside_tree() or not holder.is_inside_tree():
-		return ""
-	# Local transforms only: through the globals, a view out in the world or kicked by recoil rounds differently and misses the prewarmed line.
-	var placed := Cut.to_space_of(weapon, holder)
-	return "%s|%s|%s|%s|%s|%s|%s|%s" % [art.model_path, art.model_forward, placed, basis, art.aim_eye_relief,
-		art.aim_offset, art.sight_own, art.iron_sight]
+	return GSSimRigHooks.sight_key(art, weapon, holder, basis)
 
 
 ## A glowing dot of [param radius] (model metres) just behind the post's tip on [param line], its top on the line.
 static func _dot(line: Dictionary, forward: Vector3, radius: float) -> Node3D:
-	var root := Node3D.new()
-	root.name = "OwnSight"
-	var dot := MeshInstance3D.new()
-	dot.name = GLOW_NODE_NAME
-	var sphere := SphereMesh.new()
-	sphere.radius = radius
-	sphere.height = radius * 2.0
-	sphere.radial_segments = 12
-	sphere.rings = 6
-	dot.mesh = sphere
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = Color(DOT_COLOR, 0.0)
-	dot.material_override = material
-	dot.position = (line.front as Vector3) - forward.normalized() * radius * 1.2 - Vector3.UP * radius
-	dot.visible = false
-	root.add_child(dot)
-	return root
+	return GSSimRigHooks.sight_dot(line, forward, radius)
 
 
 ## Cuts the see-through hole of [method cone_for] out of [param roots]; a red-dot sight returns its dot, lens and rim to add under the holder, else null.
