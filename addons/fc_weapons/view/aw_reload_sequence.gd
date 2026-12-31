@@ -96,71 +96,7 @@ func compose(art: AwWeaponVisual, anchors: Dictionary, magazine: int, left: int,
 
 
 func _magazine(part: StringName, pistol: bool) -> void:
-	var gun := &"lift" if pistol else &"tilt"
-	# The old magazine leaves on its own when dropped (any reload under `drop_always`, else only an empty one), or goes to the pouch.
-	dropped = (empty or drop_always) and not mag_gone
-	# How far the magazine rocks about its front lug on the way out and in (degrees, bottom forward); 0 for a straight well.
-	var rock := Vector3(float(_spec.get("rock", 0.0)), 0.0, 0.0)
-	# A magazine lying on top of the gun (`top_fed`) is taken and seated from above.
-	var side := -1.0 if _spec.get("top_fed", false) else 1.0
-	_add(&"tilt", 0.09, gun, &"fore")
-	if not mag_gone:
-		_add(&"grab", 0.07, gun, &"well", Vector3(0.0, -0.03 * side, 0.0))
-		_add(&"mag_out", 0.11, gun, &"below")
-	if dropped:
-		# The hand lets go and flicks clear: the magazine falls from where the hand was.
-		_add(&"drop", 0.06, gun, &"below", Vector3(0.0, -0.05, 0.06))
-	_add(&"pouch", 0.12, gun, &"pouch")
-	# The fresh one comes up beside the receiver and is held there a beat, broadside, before it is hooked in: raised straight under
-	# the gun it was hidden by the receiver and the glove, and no first-person frame showed a magazine (rm14 smg D2, rifle D2).
-	# Upright again from the show on, not from the rise: rolled back while still rising, the eased turn kinked (smg selftest 0.069).
-	var back := &"lift" if pistol else &"present"
-	_add(&"rise", 0.10, gun, &"show", Vector3(0.0, -0.04, 0.02))
-	_add(&"show", 0.08, back, &"show")
-	_add(&"mag_in", 0.08, back, &"well", Vector3(0.0, -0.09 * side, 0.0))
-	_add(&"seat", 0.06, back, &"well", Vector3(0.0, -0.025 * side, 0.0))
-	charged = style != &"cell" and (empty or charge_always) and not held_open
-	if held_open and empty and _spec.has("release"):
-		# The bolt (slide) stands open on its catch: the hand goes to the release and presses it, and the bolt runs home then.
-		var at := &"slide" if pistol else &"release"
-		_add(&"release_reach", 0.07, &"cant", at)
-		_add(&"release", 0.05, &"cant", at, Vector3(0.012, 0.0, 0.0))
-	if charged:
-		if pistol:
-			_add(&"slide", 0.08, &"cant", &"slide", Vector3(0.0, 0.02, 0.0))
-			_add(&"slide_back", 0.07, &"cant", &"slide", Vector3(0.0, 0.02, 0.07))
-		else:
-			_add(&"charge", 0.08, &"cant", &"fore", Vector3.ZERO, &"bolt")
-			_add(&"charge_back", 0.07, &"cant", &"fore", Vector3.ZERO, &"bolt", Vector3(0.0, 0.0, 0.08))
-		if not empty:
-			# Working the action over a chambered round throws that round out of the port.
-			_eject_cases(&"round", 1, &"slide_back" if pistol else &"charge_back", &"port")
-			ejected = 1
-	# Short: the rounds count up when the reload ends, so a long return read as hands at idle beside an empty count (rm15 smg D1).
-	_add(&"return", 0.06, &"settle", &"fore")
-	_add(&"rest", 0.03, &"rest", &"fore")
-	var well: Vector3 = _anchors[&"well"]
-	own_out = [0.0 if mag_gone else _t0(&"mag_out"), _t1(&"seat")]
-	if not mag_gone:
-		# Out: rocked about its lug while the hand draws it down, then dropped from the hand or carried to the pouch.
-		var old_track: Array = [[_t0(&"mag_out"), _t1(&"mag_out"), "from", well, 0, Vector3.ZERO, rock]]  # perf-lint: allow untyped_array key rows mix time, position and rotation
-		if dropped:
-			old_track.append([_t0(&"drop"), minf(_t0(&"drop") + 0.12, _mid(&"pouch")), "drop", Vector3.ZERO, 0, rock, rock])
-		else:
-			old_track.append([_t1(&"mag_out"), _mid(&"pouch"), "hand", Vector3.ZERO, 0, rock, rock])
-		props.append({"part": part, "own": true, "segments": old_track})
-	# In: fetched, raised nose first, hooked into the well and rocked home so it ends where it sits. A thin magazine seen from
-	# behind is only its back edge (a sliver in the hand): `show_turn` holds it turned and unwinds it before the well.
-	var st: Array = _spec.get("show_turn", [0.0, 0.0, 0.0])  # perf-lint: allow untyped_array key rows mix time, position and rotation
-	var show := rock + Vector3(float(st[0]), float(st[1]), float(st[2]))
-	# Lined up clear of the well first, then pushed home along it: eased straight from the hand into the mouth, it slid in sideways
-	# through the receiver wall (footage-1228).
-	var low := well + Vector3(0.0, -0.075 * side, 0.0)
-	props.append({"part": part, "own": true, "segments": [
-		[_mid(&"pouch") + 0.02, _t1(&"rise"), "hand", Vector3.ZERO, 0, show, show],
-		[_t0(&"show"), _t1(&"show"), "hand", Vector3.ZERO, 0, show, rock],
-		[_t0(&"mag_in"), _t1(&"mag_in"), "into", low, 0, rock, rock * 0.5],
-		[_t0(&"seat"), _t1(&"seat"), "line", low, 0, rock * 0.5, Vector3.ZERO, well]]})
+	GSSimRigHooks.reload_magazine(self, part, pistol, false)
 
 
 func _revolver(eject: int, missing: int) -> void:
