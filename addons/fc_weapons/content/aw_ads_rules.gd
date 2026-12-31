@@ -220,20 +220,6 @@ func build_key(id: StringName) -> String:
 	return GSSimRigHooks.ads_build_key(self, id)
 
 
-const _NO_ROW: Dictionary = {}  # perf-lint: allow untyped_array a row holds any spec's value
-
-
-func _value_now(id: StringName, key: String) -> Variant:
-	var name := String(id)
-	if not _def_row_from.has(name):
-		_seed_def_row(id)
-	var row: Dictionary = weapons.get(name, _NO_ROW)  # perf-lint: allow untyped_array a row holds any spec's value
-	if row.has(key):
-		return row[key]
-	var own: Dictionary = def_rows.get(name, _NO_ROW)  # perf-lint: allow untyped_array a row holds any spec's value
-	return own.get(key, base.get(key, SPECS[key]["default"]))
-
-
 ## Weapon id (String) -> the row [method set_def_row] last cleaned for it, as given.
 var _def_row_from: Dictionary = {}
 
@@ -270,19 +256,6 @@ func zoom_for(id: StringName, art_zoom: float) -> float:
 	return z if z > 0.0 else art_zoom
 
 
-## The scope's zoom levels in degrees: the art's [param art_levels], each replaced by the profile's `zoom_level_1` and `zoom_level_2` when above 0.
-func zoom_levels_for(id: StringName, art_levels: Array) -> Array:
-	var out := art_levels.duplicate()
-	for i in 2:
-		var d := float(value_for(id, "zoom_level_%d" % (i + 1)))
-		if d <= 0.0:
-			continue
-		while out.size() <= i:
-			out.append(d)
-		out[i] = d
-	return out
-
-
 ## The walk speed multiplier while aiming (1 when this weapon cannot aim).
 func move_speed_for(id: StringName) -> float:
 	return float(value_for(id, "move_speed_multiplier")) if enabled_for(id) else 1.0
@@ -295,11 +268,6 @@ func spread_for(id: StringName) -> float:
 ## What is left of the recoil kick at full aim.
 func recoil_for(id: StringName) -> float:
 	return float(value_for(id, "recoil_multiplier"))
-
-
-## What is left of the sway and bob at full aim, on top of `mp_vm_aim_steadiness`.
-func sway_for(id: StringName) -> float:
-	return float(value_for(id, "sway_multiplier"))
 
 
 ## How much bigger than the art's own hip scale the gun is drawn (aimed, the sight still lines up).
@@ -345,29 +313,11 @@ func scope_lens_min_for(id: StringName) -> float:
 	return float(value_for(id, "scope_lens_min"))
 
 
-## Metres the longest side of a thrown weapon's model is drawn at, so a small model and a large one fill the same share of the screen.
-func thrown_span_for(id: StringName) -> float:
-	return float(value_for(id, "thrown_span"))
-
-
-## Metres out at which the hip barrel crosses the screen's centre; 0 stands it up by `hip_lean` instead.
-func hip_zero_for(id: StringName) -> float:
-	return float(value_for(id, "hip_zero"))
-
-
 ## Where across the screen [param id]'s hip muzzle is drawn (the grip slides to put it there); 0 when off or when the row
 ## writes its own `hip_fit_grip_x`, in the config's rows or the weapon def's own `ads` row (see `hip_fit_muzzle_x` in
 ## [constant SPECS]); a config row's written `hip_fit_muzzle_x` still wins over the def row's grip.
 func hip_fit_muzzle_x_for(id: StringName) -> float:
-	var name := String(id)
-	var row: Dictionary = weapons.get(name, _NO_ROW)  # perf-lint: allow untyped_array a row holds any spec's value
-	if row.has("hip_fit_grip_x"):
-		return 0.0
-	if not _def_row_from.has(name):
-		_seed_def_row(id)
-	if not row.has("hip_fit_muzzle_x") and def_rows.get(name, _NO_ROW).has("hip_fit_grip_x"):
-		return 0.0
-	return float(value_for(id, "hip_fit_muzzle_x"))
+	return GSSimWeaponViewHooks.aw_hip_muzzle_x(self, id)
 
 
 ## The most of the frame (width, height) [param id]'s fitted gun covers at the hip; 0 = no limit (see `hip_cover_*` in [constant SPECS]).

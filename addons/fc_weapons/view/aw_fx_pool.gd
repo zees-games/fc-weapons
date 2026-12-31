@@ -84,14 +84,12 @@ static func current() -> AwFxPool:
 
 ## A parked effects node, out of the tree and ready to be added to a hand. Null with none left.
 static func take_shot_fx() -> AwShotFx:
-	var pool := current()
-	return pool._take_shot() if pool != null else null
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_take_shot")
 
 
 ## A parked charge ball, out of the tree, built without a light. Null with none left.
 static func take_charge_fx() -> Node3D:
-	var pool := current()
-	return pool._take_charge() if pool != null else null
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_take_charge")
 
 
 ## The layered shot the pool shares with remote shooters on [param bus] in [param fx]'s viewport, or null (no pool,
@@ -256,28 +254,6 @@ func _park_charge() -> void:
 	_parked.add_child(fx)
 	fx.call("prewarm")
 	_charges.append(fx)
-
-
-func _take_shot() -> AwShotFx:
-	while not _shots.is_empty():
-		var fx: AwShotFx = _shots.pop_back()
-		if is_instance_valid(fx):
-			_parked.remove_child(fx)
-			handed += 1
-			return fx
-	missed += 1
-	return null
-
-
-func _take_charge() -> Node3D:
-	while not _charges.is_empty():
-		var fx: Node3D = _charges.pop_back()
-		if is_instance_valid(fx):
-			_parked.remove_child(fx)
-			handed += 1
-			return fx
-	missed += 1
-	return null
 
 
 func _drop_freed() -> void:
