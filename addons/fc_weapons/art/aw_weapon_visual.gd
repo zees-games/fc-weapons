@@ -376,7 +376,7 @@ func with_overrides(row: Variant) -> AwWeaponVisual:
 
 
 func view_transform() -> Transform3D:
-	return _transform(view_offset, view_rotation, view_scale)
+	return GSSimRigHooks.art_hold(self, "view", false)
 
 
 ## The muzzle at the hip in view space, from the art alone (no scene needed beyond the measured bounds), so a server places it where the view model does; a muzzle attachment in [param fitting] lengthens it as it does there.
@@ -395,16 +395,16 @@ func hip_muzzle(fitting: GSWeaponFitting = null) -> Vector3:
 
 ## The third-person transform, relative to the hand it hangs off.
 func world_transform() -> Transform3D:
-	return _transform(world_offset, world_rotation, world_scale)
+	return GSSimRigHooks.art_hold(self, "world", false)
 
 
 ## The first-person transform at full aim.
 func aim_transform() -> Transform3D:
-	return _transform(aim_offset, aim_rotation, view_scale)
+	return GSSimRigHooks.art_hold(self, "aim", false)
 
 
 func magazine_transform() -> Transform3D:
-	return _transform(magazine_offset, magazine_rotation, magazine_scale)
+	return GSSimRigHooks.art_hold(self, "magazine", false)
 
 
 ## The rotation that turns [member model_forward] into Godot's -Z. Derived, not authored, so a table states only which way the

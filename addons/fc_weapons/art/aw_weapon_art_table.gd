@@ -87,25 +87,13 @@ static func sprint_view(pose: StringName) -> Array:
 
 ## The sprint stride in first person, [bob multiplier, roll degrees]: a long gun swings heavier than a pistol or a blade.
 static func sprint_bob(pose: StringName) -> Vector2:
-	match pose:
-		POSE_PISTOL:
-			return Vector2(2.2, 3.0)
-		POSE_MELEE, POSE_THROWN:
-			return Vector2(1.8, 2.0)
-		POSE_HEAVY:
-			return Vector2(2.6, 5.0)
-		_:
-			return Vector2(2.6, 4.0)
+	return GSSimRigHooks.sprint_bob(pose)
 
 
 ## The sprint's pump in first person, metres up (y) and forward (z) each way with the stride: a one-handed blade or
 ## throwable swings with the running arm; a gun is carried still.
 static func sprint_pump(pose: StringName) -> Vector3:
-	match pose:
-		POSE_MELEE, POSE_THROWN:
-			return Vector3(0.0, 0.03, 0.06)
-		_:
-			return Vector3.ZERO
+	return GSSimRigHooks.sprint_pump(pose)
 
 
 const SPRINT_WORLD_LONG_PITCH := 12.0

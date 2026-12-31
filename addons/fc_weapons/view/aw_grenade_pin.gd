@@ -11,18 +11,7 @@ var _native: Object = GSNativeHooks.make(&"GSSimGrenadePin", "grenade pins stay 
 
 ## Finds the pin's parts on [param model] (none on a grenade without a pin) and puts them back in.
 func bind(model: Node3D) -> void:
-	_native.clear()
-	if model == null:
-		return
-	for part: StringName in PARTS:
-		var node := model.find_child(String(part), true, false) as Node3D
-		if node == null:
-			continue
-		# A kept model may come back mid-pull: its rest is the one first seen on it.
-		if not node.has_meta(&"pin_rest"):
-			node.set_meta(&"pin_rest", node.transform)
-		_native.add(node, node.get_meta(&"pin_rest"))
-	reset()
+	GSSimRigHooks.pin_parts(self, model)
 
 
 ## Starts the pull, once per grenade.

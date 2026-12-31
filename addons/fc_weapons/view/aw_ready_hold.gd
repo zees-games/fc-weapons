@@ -16,7 +16,6 @@ const MELEE_BREATH := 3.0
 
 ## Sets [param tunables]' ready hold for a weapon of [param pose] (zero and 1 for every pose but a blade's).
 static func apply(tunables: AwWeaponPoseTunables, pose: StringName) -> void:
-	var blade := pose == &"melee"
-	tunables.ready_offset = MELEE_OFFSET if blade else Vector3.ZERO
-	tunables.ready_rotation = MELEE_ROTATION if blade else Vector3.ZERO
-	tunables.ready_breath = MELEE_BREATH if blade else 1.0
+	GSSimRigHooks.ready_hold(tunables, pose)
+
+
