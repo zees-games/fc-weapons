@@ -162,10 +162,7 @@ func _reach_for(art: AwWeaponVisual) -> void:
 
 ## Removes whatever is in hand.
 func clear() -> void:
-	_clear_models()
-	_art = null
-	_id = &""
-	_muzzle = Vector3.ZERO
+	GSSimRigHooks.clear_hand(self, false)
 
 
 ## The multiple of the default speed this weapon's cases leave at ([member AwWeaponVisual.eject_speed]).
