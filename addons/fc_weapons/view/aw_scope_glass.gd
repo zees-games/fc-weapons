@@ -111,53 +111,7 @@ static var _env_lens: Environment = null
 ## The glass for [param style] (a weapon's scope style: its `ocular` [x, y, z, radius]) in the model's space, or null headless / without an ocular.
 ## [param view_layer] is the render layer the gun is on (1 to 20, 0 for none): the lens camera leaves it out.
 static func build(style: Dictionary, view_layer: int) -> Node3D:
-	Optics.ensure_rain()
-	var ocular: Variant = style.get("ocular", null)
-	if DisplayServer.get_name() == "headless" or not (ocular is Array) or (ocular as Array).size() < 4 or float(ocular[3]) <= 0.0:
-		return null
-	var radius := float(ocular[3])
-	var root := Node3D.new()
-	root.name = "ScopeGlass"
-	root.position = Vector3(float(ocular[0]), float(ocular[1]), float(ocular[2]))
-
-	var port := SubViewport.new()
-	port.name = "Port"
-	port.size = Vector2i(RESOLUTION, RESOLUTION)
-	port.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	port.transparent_bg = false
-	port.msaa_3d = Viewport.MSAA_2X
-	# No omni or spot shadows in the lens: its own shadow atlas would redraw every lit caster for a picture this size.
-	port.positional_shadow_atlas_size = 0
-	root.add_child(port)
-	root.set_meta(&"radius", radius)
-
-	var camera := Camera3D.new()
-	camera.name = "Lens"
-	camera.near = 0.05
-	camera.far = 2000.0
-	camera.keep_aspect = Camera3D.KEEP_HEIGHT
-	if view_layer > 0:
-		camera.cull_mask = 0xFFFFF & ~(1 << (view_layer - 1))
-	port.add_child(camera)
-
-	var disc := MeshInstance3D.new()
-	disc.name = "Disc"
-	disc.mesh = _disc(radius)
-	disc.position = Vector3(0.0, 0.0, DISC_LIFT)
-	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if _shader == null:
-		_shader = Shader.new()
-		_shader.code = SHADER
-	var material := ShaderMaterial.new()
-	material.shader = _shader
-	material.set_shader_parameter("picture", port.get_texture())
-	material.set_shader_parameter("radius", radius)
-	disc.material_override = material
-	if view_layer > 0:
-		disc.layers = 1 << (view_layer - 1)
-	disc.sorting_offset = 100.0
-	root.add_child(disc)
-	return root
+	return GSSimRigHooks.scope_glass(style, view_layer)
 
 
 ## Whether the lens renders the scene at [param aim] (0 at the hip, 1 aimed): from [member live_from] on.
@@ -247,35 +201,11 @@ static func _lens_environment(main: Camera3D) -> Environment:
 ## The baked placeholders (see [constant BAKED]) of [param model], hidden: the live glass and housing take their place. With [param glass]
 ## (built by [method build]) they are kept on it, and [method update] shows them again whenever the lens is not live.
 static func hide_baked(model: Node, glass: Node3D = null) -> void:
-	var found: Array[Node3D] = []
-	for named in BAKED:
-		var node := model.find_child(String(named), true, false) as Node3D
-		if node != null:
-			node.visible = false
-			found.append(node)
-	if glass != null:
-		glass.set_meta(&"baked", found)
+	GSSimRigHooks.scope_hide_baked(model, glass)
 
 
 ## A disc of [param radius] facing +Z (toward the eye), UVs mapped across it.
 static func _disc(radius: float) -> ArrayMesh:
-	var verts := PackedVector3Array([Vector3.ZERO])
-	var uvs := PackedVector2Array([Vector2(0.5, 0.5)])
-	var normals := PackedVector3Array([Vector3.BACK])
-	var indices := PackedInt32Array()
-	for i in SIDES:
-		var dir := Vector2.from_angle(TAU * float(i) / float(SIDES))
-		verts.append(Vector3(dir.x * radius, dir.y * radius, 0.0))
-		uvs.append(Vector2(0.5 + dir.x * 0.5, 0.5 - dir.y * 0.5))
-		normals.append(Vector3.BACK)
-	for i in SIDES:
-		indices.append_array([0, 1 + i, 1 + (i + 1) % SIDES])
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_TEX_UV] = uvs
-	arrays[Mesh.ARRAY_INDEX] = indices
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return mesh
+	return GSSimRigHooks.scope_disc(radius)
+
+

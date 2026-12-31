@@ -38,18 +38,7 @@ static var _materials: Dictionary = {}
 static func hide_baked_body(holder: Node, style: Dictionary = {}) -> void:  # perf-lint: allow untyped_array the scope style row is a mixed art dictionary
 	var body := holder.find_child("scope", true, false) as Node3D
 	if body != null:
-		body.visible = false
-	var names := PackedStringArray(style.get("baked_glass", BAKED_GLASS))  # perf-lint: allow dynamic_call Dictionary.get (the scope style row)
-	if names.is_empty():
-		return
-	for node: Node in holder.find_children("*", "MeshInstance3D", true, false):  # perf-lint: allow node_lookup once per equip, never per frame
-		var mi := node as MeshInstance3D
-		if mi.mesh == null:
-			continue
-		for i in mi.mesh.get_surface_count():
-			var own := mi.mesh.surface_get_material(i)
-			if own != null and names.has(own.resource_name):
-				mi.set_surface_override_material(i, _clear())
+	GSSimRigHooks.scope_hide_body(holder, style)
 
 
 ## Draws nothing: a fully transparent, unshaded surface that writes no depth.
@@ -67,33 +56,7 @@ static func _clear() -> StandardMaterial3D:
 
 ## The housing for [param style] (a weapon's scope style), placed in the model's space; null without `housing` and `ocular`.
 static func build(style: Dictionary) -> Node3D:
-	var wanted: Variant = style.get("housing", null)
-	var ocular: Variant = style.get("ocular", null)
-	if not (wanted is Array or (wanted is bool and wanted)) or not (ocular is Array) or (ocular as Array).size() < 4 or float(ocular[3]) <= 0.0:
-		return null
-	var profile: Array = wanted if wanted is Array else PROFILE
-	if profile.size() < 2:
-		push_error("AwScopeHousing: a housing profile needs two points or more, got %d." % profile.size())
-		return null
-	var sides := int(style.get("housing_sides", SIDES))
-	if sides < 3:
-		push_error("AwScopeHousing: housing_sides must be 3 or more, got %d." % sides)
-		return null
-	var root := Node3D.new()
-	root.name = "ScopeHousing"
-	root.set_meta(TAG, true)
-	root.position = origin(style)
-	var mesh_node := MeshInstance3D.new()
-	mesh_node.name = "Body"
-	mesh_node.mesh = turn(profile, float(ocular[3]), sides)
-	var matte := bool(style.get("housing_matte", false))
-	if matte:
-		for i in mesh_node.mesh.get_surface_count():
-			var lip := mesh_node.mesh.surface_get_material(i) == _material(true)
-			mesh_node.set_surface_override_material(i, _matte(lip))
-	root.add_child(mesh_node)
-	_add_fittings(root, style, float(ocular[3]), sides, matte)
-	return root
+	return GSSimRigHooks.scope_housing(style)
 
 
 ## The style's `mounts` and `turrets` (see the script's notes), as children of [param root]; [param radius] is the ocular's.
@@ -144,25 +107,7 @@ static func origin(style: Dictionary) -> Vector3:
 ## The mesh turned from [param profile] (see the script's notes) scaled by [param radius], [param sides] round:
 ## surface 0 the body, surface 1 the lip. Each profile step is its own band, so a corner stays sharp and a band smooth round.
 static func turn(profile: Array, radius: float, sides: int) -> ArrayMesh:
-	var bands: Array = [[], []]
-	var total := 0.0
-	for i in range(1, profile.size()):
-		total += Vector2(float(profile[i][0]) - float(profile[i - 1][0]), float(profile[i][1]) - float(profile[i - 1][1])).length()
-	var run := 0.0
-	for i in range(1, profile.size()):
-		var a := Vector2(float(profile[i - 1][0]), float(profile[i - 1][1])) * radius
-		var b := Vector2(float(profile[i][0]), float(profile[i][1])) * radius
-		var step := (b - a).length() / radius
-		var lip := (profile[i] as Array).size() > 2 and int(profile[i][2]) != 0
-		bands[1 if lip else 0].append([a, b, run / maxf(total, 0.0001), (run + step) / maxf(total, 0.0001)])
-		run += step
-	var mesh := ArrayMesh.new()
-	for kind in 2:
-		if (bands[kind] as Array).is_empty():
-			continue
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _band_arrays(bands[kind], sides))
-		mesh.surface_set_material(mesh.get_surface_count() - 1, _material(kind == 1))
-	return mesh
+	return GSSimRigHooks.scope_turn(profile, radius, sides)
 
 
 ## Vertex arrays for [param bands] (each `[from, to, u_from, u_to]`, a profile point as (along, radius)) turned [param sides] round.
