@@ -129,8 +129,7 @@ func spin_playing() -> bool:
 
 ## The case landing, a little after it left the port (GSSimShotFrame.eject asks for it).
 func _play_casing(at: Vector3) -> void:
-	if is_inside_tree():
-		_play(AwWeaponSound.stream(AwWeaponSound.CASING), at - Vector3(0.0, 1.2, 0.0), -2.0, &"handling")
+	ClassDB.class_call_static(&"GSSimRigHooks", &"aw_casing", self, at)
 
 
 ## Builds the layered shot's audio manager, room and player now (what the first layered shot would, about 60 ms on a

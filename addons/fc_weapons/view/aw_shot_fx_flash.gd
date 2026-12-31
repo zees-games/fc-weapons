@@ -175,20 +175,7 @@ var _reseat_queued: bool = false
 
 
 func _mesh(mesh: Mesh, material: Material) -> MeshInstance3D:
-	if _meshes == null:
-		var plain := MeshInstance3D.new()
-		plain.mesh = mesh
-		plain.material_override = material
-		plain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		plain.top_level = true
-		add_child(plain)
-		return plain
-	var node := _meshes.acquire(mesh, Transform3D.IDENTITY, material)
-	node.top_level = true
-	node.transparency = 0.0
-	# A quad the view layer had (a first-person flash or smoke) is back on the world's: reused for an impact it drew only in the view.
-	node.layers = 1
-	return node
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_mesh", self, mesh, material)
 
 
 ## Gives a finished effect node back: a pooled quad or light is reused, anything else is freed.
