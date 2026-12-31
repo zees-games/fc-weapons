@@ -67,14 +67,6 @@ static func round_profile(weapon_class: StringName) -> Dictionary:
 	return ROUNDS.get(weapon_class, ROUND_DEFAULT)
 
 
-## The stock impact for what [param kind] and [param collider] are made of, or null without gs-audio.
-static func impact_stream(kind: StringName, collider: Object = null, shape: int = -1) -> AudioStream:
-	var sound: StringName = &"impact_flesh" if kind == IMPACT_BODY \
-		else SURFACE_IMPACTS.get(surface_of(collider, shape), &"impact")
-	var picked := GSWeaponSound.pick(sound, randi())
-	return picked if picked != null else GSWeaponSound.pick(&"impact", randi())
-
-
 ## gs-audio's reading of a node name as a surface, or an invalid Callable without gs-audio.
 static func make_surface_lookup() -> Callable:
 	if not ResourceLoader.exists(SURFACE_NAMES):

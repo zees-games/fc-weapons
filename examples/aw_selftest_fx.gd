@@ -431,14 +431,6 @@ func _shot_fx_rounds(holder: Node3D) -> void:
 	var ends: PackedVector3Array = streak[Mesh.ARRAY_VERTEX]
 	_check("a tracer fades from its bright head to nothing at the tail, one unit long", shades[0].a < 0.01 and shades[shades.size() - 8].a > 0.95
 		and is_equal_approx(ends[0].z, -0.5) and is_equal_approx(ends[ends.size() - 1].z, 0.5) and AwShotFx._tracer_mat().vertex_color_use_as_albedo)
-	var metal := StaticBody3D.new()
-	metal.set_meta(&"surface", "steel")
-	holder.add_child(metal)
-	var linked := GSWeaponSound.count(&"impact_metal") > 0 and GSWeaponSound.count(&"impact_flesh") > 0
-	var on_metal := AwShotFx.impact_stream(AwShotFx.IMPACT_WORLD, metal)
-	var on_body := AwShotFx.impact_stream(AwShotFx.IMPACT_BODY)
-	_check("a shot on steel sounds of metal and one on a body of flesh, with gs-audio linked",
-		not linked or (on_metal.resource_path.contains("impact_metal") and on_body.resource_path.contains("impact_flesh")))
 	var reloader := AwShotFx.new()
 	var shooter := AwShotFx.new()
 	for one: AwShotFx in [reloader, shooter]:
