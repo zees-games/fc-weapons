@@ -64,44 +64,7 @@ static func apply(
 	material: BaseMaterial3D, metal_amount: float, metal_rough: float,
 	polymer_rough: float, wood_rough: float, lift: float
 ) -> bool:
-	var kind := kind_of(material.resource_name)
-	if kind == &"" and material.metallic_texture != null:
-		kind = MAPPED
-	if kind == &"":
-		return false
-
-	match kind:
-		METAL:
-			material.metallic = clampf(metal_amount, 0.0, 1.0)
-			material.roughness = clampf(metal_rough, 0.0, 1.0)
-			material.metallic_specular = 0.7
-		POLYMER:
-			material.metallic = 0.0
-			material.roughness = clampf(polymer_rough, 0.0, 1.0)
-		WOOD:
-			material.metallic = 0.0
-			material.roughness = clampf(wood_rough, 0.0, 1.0)
-		GLASS:
-			material.metallic = 0.2
-			material.roughness = 0.08
-		MAPPED:
-			# Only capped: the map keeps telling bare steel from the grip, and the painted albedo is not lifted.
-			material.metallic = minf(material.metallic, clampf(metal_amount, 0.0, 1.0) * MAPPED_METAL_SCALE)
-			material.metallic_specular = minf(material.metallic_specular, 0.4)
-			# Its own roughness map, stretched into [MAPPED_ROUGH_LOW, MAPPED_ROUGH_HIGH]: dropped for one constant, every
-			# judged gun drew as one even matte slab (FC judge rm14, "flat-shaded prototype"); kept raw it drew mirror chrome.
-			var rough := material.roughness_texture
-			var channel := material.roughness_texture_channel
-			var remapped := _remapped_roughness(rough, channel)
-			material.roughness_texture = TextureTiers.derived(remapped, rough, _remapped_roughness.bind(channel))
-			material.roughness = 1.0 if remapped != null else MAPPED_ROUGH
-			return true
-
-	if kind != GLASS and lift != 1.0:
-		var c := material.albedo_color
-		material.albedo_color = Color(
-			minf(1.0, c.r * lift), minf(1.0, c.g * lift), minf(1.0, c.b * lift), c.a)
-	return true
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"finish_apply", material, metal_amount, metal_rough, polymer_rough, wood_rough, lift, false)
 
 
 ## The shared grain maps [method grain] lays on bare metal and wood: a roughness map whose texels stay in
@@ -120,23 +83,7 @@ const POLYMER_GRAIN := 0.6
 ## strength; [param scale]: repeats per model unit. Triplanar (no usable UVs), so only on a material without a base texture,
 ## since triplanar moves every UV1 texture. True when changed.
 static func grain(material: BaseMaterial3D, amount: float, scale: float) -> bool:
-	if amount <= 0.0 or material.albedo_texture != null or material.roughness_texture != null or material.normal_enabled:
-		return false
-	var kind := kind_of(material.resource_name)
-	if kind != METAL and kind != WOOD and kind != POLYMER:
-		return false
-	# Moulded polymer is finer and duller than steel, but not one constant: a flat-black revolver grip read as a cut-out (FC judge rm14).
-	var drawn := amount * (POLYMER_GRAIN if kind == POLYMER else 1.0)
-	material.roughness_texture = _grain_roughness(drawn)
-	material.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
-	material.normal_enabled = true
-	material.normal_texture = _grain_normal_map()
-	material.normal_scale = clampf(drawn, 0.0, 1.0)
-	material.uv1_triplanar = true
-	material.uv1_world_triplanar = false
-	material.uv1_scale = Vector3.ONE * maxf(scale, 0.01)
-	material.uv1_triplanar_sharpness = 4.0
-	return true
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"finish_grain", material, amount, scale, false)
 
 
 static func _grain_noise() -> FastNoiseLite:
@@ -201,16 +148,7 @@ const WOOD_STRETCH := 12.0
 ## normals, grime in the base colour, so surfaces are not flat slabs. [param amount] (0 = none) is the layer's weight,
 ## [param scale] repeats per model unit. Glass and unknown materials are left. True when laid.
 static func detail(material: BaseMaterial3D, amount: float, scale: float) -> bool:
-	if amount <= 0.0:
-		return false
-	var kind := kind_of(material.resource_name)
-	if kind == &"" and material.metallic_texture != null:
-		kind = MAPPED
-	if kind == &"" or kind == GLASS:
-		return false
-	_lay_detail(material, _detail_albedo_map(amount), _detail_normal_map(), Vector3.ONE * maxf(scale, 0.01),
-		BaseMaterial3D.BLEND_MODE_MIX)
-	return true
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"finish_detail", material, amount, scale, false)
 
 
 ## Draws [param material] (a view part recoloured flat, `view_parts`) as oiled wood: dark and light grain running along the
@@ -391,10 +329,7 @@ static func _percentile(counts: PackedInt32Array, below: int) -> int:
 ## Multiplies [param by] (alpha 0 = none) into [param material]'s base colour, its texture kept: the view model's per-row
 ## tint (`view_tints`).
 static func tint(material: BaseMaterial3D, by: Color) -> void:
-	if by.a <= 0.0:
-		return
-	var c := material.albedo_color
-	material.albedo_color = Color(c.r * by.r, c.g * by.g, c.b * by.b, c.a)
+	ClassDB.class_call_static(&"GSSimRigHooks", &"finish_tint", material, by)
 
 
 ## The painted copies [method paint_regions] made, by source texture and regions; kept for good, as the view materials are.
