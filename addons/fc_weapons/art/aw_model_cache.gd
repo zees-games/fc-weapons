@@ -310,30 +310,7 @@ static func warm(paths: Array) -> int:
 ## A fresh instance of the model at [param path], or null. A missing mesh must not stop the weapon working (invisible is a
 ## visual bug, not a simulation one), so it is only logged, once per path, at WARN.
 static func instantiate(path: String) -> Node3D:
-	var res := scene(path)
-
-	if not res.ok:
-		if not _complained.has(path):
-			_complained[path] = true
-			GSLog.warn(
-				CHANNEL,
-				"could not load a weapon model; the weapon will be invisible",
-				{"path": path, "why": res.error.message}
-			)
-		return null
-
-	var made: Node = (res.value as PackedScene).instantiate()
-
-	if made is Node3D:
-		return OpticMaterials.make_restyled(made)
-
-	# A .glb always instantiates as a Node3D. A .tscn a game substituted might not, and
-	# adding a Control to a 3D rig is a crash several frames later rather than here.
-	made.queue_free()
-	GSLog.warn(
-		CHANNEL, "a weapon model is not a Node3D and was discarded", {"path": path}
-	)
-	return null
+	return GSSimRigHooks.model_instance(path, false)
 
 
 ## A copy of the model at [param path] with mesh parts merged by material, or null as [method instantiate]. Same look, one draw
@@ -475,108 +452,20 @@ static func _shown_under(node: Node, top: Node) -> bool:
 ## Measured once per path.
 ## An empty box for a model that could not be loaded (not remembered, so the model's late-mounted group is measured once it is there).
 static func bounds(path: String) -> AABB:
-	if _bounds.has(path):
-		return _bounds[path]
-
-	var box := AABB()
-	var node := instantiate(path)
-
-	if node != null:
-		var boxes: Array[AABB] = []
-		_collect_bounds(node, Transform3D.IDENTITY, boxes)
-		for i in range(boxes.size()):
-			box = boxes[i] if i == 0 else box.merge(boxes[i])
-		node.queue_free()
-		_bounds[path] = box
-
-	# A model that could not be loaded is not remembered: a late addon group may mount it a moment from now.
-	return box
+	return GSSimRigHooks.model_bounds(path, false)
 
 
 ## Metres from the model origin to the far end of the mesh along [param forward]: the end of the barrel. Uses the furthest
 ## bounding box corner, so it holds for a centred origin and for one at the stock.
 static func muzzle_distance(path: String, forward: Vector3) -> float:
-	var box := bounds(path)
-
-	if box.size.length_squared() <= 0.0:
-		return 0.0
-
-	var axis := forward.normalized()
-	var best := -INF
-
-	for i in range(8):
-		var corner := box.get_endpoint(i)
-		best = maxf(best, corner.dot(axis))
-
-	return maxf(0.0, best)
+	return GSSimRigHooks.model_distance(path, forward, false)
 
 
 ## Where the bore leaves the mesh, off the forward axis: the centre of the mesh within [member muzzle_face_depth] of its far end
 ## along [param forward], forward part removed (model space, m). Needed because origins sit at the grip, 2-17 cm below the
 ## bore, which would put flash and tracer under the barrel. Measured once per model; zero with no model or no mesh there.
 static func muzzle_bore(path: String, forward: Vector3) -> Vector3:
-	var axis := forward.normalized()
-	if muzzle_face_depth <= 0.0 or not axis.is_normalized():
-		return Vector3.ZERO
-	var key := "%s|%s|%s" % [path, axis, muzzle_face_depth]
-	if _bores.has(key):
-		return _bores[key]
-	var out := Vector3.ZERO
-	var node := instantiate(path)
-	if node != null:
-		# A model whose far end is not its bore (the quad launcher's hanging guard juts past its tubes) marks the bore
-		# with a `muzzle_bore` empty.
-		var mark := node.find_child("muzzle_bore", true, false) as Node3D
-		if mark != null:
-			var at := mark.transform
-			var up := mark.get_parent()
-			while up != node and up is Node3D:
-				at = (up as Node3D).transform * at
-				up = up.get_parent()
-			node.queue_free()
-			out = at.origin - axis * at.origin.dot(axis)
-			_bores[key] = out
-			return out
-		# Sight parts (tools/add_sights.py: front_*, rear_*) stand on top near the muzzle and are not the bore.
-		for pattern in ["front_*", "rear_*"]:
-			for part in node.find_children(pattern, "", true, false):
-				part.get_parent().remove_child(part)
-				part.free()
-		var points: Array[PackedVector3Array] = []
-		_collect_vertices(node, Transform3D.IDENTITY, points)
-		node.queue_free()
-		var far := -INF
-		for vs in points:
-			for p in vs:
-				far = maxf(far, p.dot(axis))
-		var face := AABB()
-		var seeded := false
-		for vs in points:
-			for p in vs:
-				if p.dot(axis) >= far - muzzle_face_depth:
-					face = AABB(p, Vector3.ZERO) if not seeded else face.expand(p)
-					seeded = true
-		if seeded:
-			var c := face.get_center()
-			out = c - axis * c.dot(axis)
-	_bores[key] = out
-	return out
-
-
-## Every mesh surface's vertices under [param node], in the root's space.
-static func _collect_vertices(node: Node, at: Transform3D, into: Array[PackedVector3Array]) -> void:
-	var here := at
-	if node is Node3D:
-		here = at * (node as Node3D).transform
-	if node is MeshInstance3D and (node as MeshInstance3D).visible:
-		var mesh := (node as MeshInstance3D).mesh
-		if mesh != null:
-			for s in mesh.get_surface_count():
-				var arrays := mesh.surface_get_arrays(s)
-				if arrays.size() > Mesh.ARRAY_VERTEX and arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
-					into.append(here * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array))
-	for child in node.get_children():
-		_collect_vertices(child, here, into)
+	return GSSimRigHooks.model_bore(path, forward)
 
 
 ## Drops everything. For a test, and for a game unmounting content it will not remount.

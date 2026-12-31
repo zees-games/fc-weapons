@@ -140,20 +140,13 @@ static var _reach_cache: Dictionary = {}
 
 ## The muzzle attachment's reach on [param art] for [param fitting], measured once per model and attachment (a server draws nothing).
 static func muzzle_reach(art: AwWeaponVisual, fitting: GSWeaponFitting) -> float:
-	if art == null or fitting == null or not fitting.mounts().has(GSWeaponAttachment.MOUNT_MUZZLE):
-		return 0.0
-	return reach_of_part(art, str(AwAttachmentArt.of(fitting.attachment_on(GSWeaponAttachment.MOUNT_MUZZLE)).get("path", "")))
+	return GSSimRigHooks.muzzle_reach(art, fitting)
 
 
 ## [method muzzle_reach] for the attachment model at [param path].
 # hot-script: one lookup in a cache filled before the match
 static func reach_of_part(art: AwWeaponVisual, path: String) -> float:
-	if path == "":
-		return 0.0
-	var key := "%s|%s|%s" % [art.model_path, path, art.model_forward]  # perf-lint: allow string_build the cache's key, one a call as before the split
-	if _reach_cache.has(key):
-		return _reach_cache[key]
-	return _measure_reach(art, path, key, shipped_socket(art.model_path))
+	return GSSimRigHooks.reach_of_part(art, path)
 
 
 ## True when [param model_path] is one of this addon's own models. None ships its own `socket_muzzle` (examples/aw_selftest_attach.gd),
@@ -166,30 +159,6 @@ static func shipped_socket(model_path: String) -> bool:
 ## Measures one pair and caches it. [param by_row] stands a bare node in for the gun: only the socket's place counts, and reading
 ## a gun's file inside a server tick was a hitch of up to a second.
 # hot-script: loads and measures a model once a pair, before the match; engine nodes only
-static func _measure_reach(art: AwWeaponVisual, path: String, key: String, by_row: bool) -> float:
-	var weapon: Node3D
-	if by_row:
-		weapon = Node3D.new()
-		weapon.scene_file_path = art.model_path
-	else:
-		weapon = AwModelCache.instantiate(art.model_path)
-	if weapon == null:
-		return 0.0  # not cached: the load may succeed later (asset root set after the first call)
-	AwAttachmentSockets.ensure(weapon)
-	var socket := weapon.find_child(String(AwAttachmentArt.socket_name(GSWeaponAttachment.MOUNT_MUZZLE)), true, false) as Node3D
-	var reach := 0.0
-	var settled := socket == null  # a gun with no muzzle mount stays without one; asked again, it loaded the gun every call
-	var part := AwModelCache.instantiate(path) if socket != null else null
-	if part != null:
-		socket.add_child(part)
-		reach = muzzle_reach_in(weapon, part, art.model_forward)
-		settled = true
-	weapon.free()
-	if settled:
-		_reach_cache[key] = reach
-	return reach
-
-
 ## Measures every gun in the art table with every muzzle attachment in [param ids], so no pair is first met inside a tick.
 ## Returns how many pairs are cached. Guns placed by their own `muzzle_socket` never ask.
 # hot-script: runs once, before the match
