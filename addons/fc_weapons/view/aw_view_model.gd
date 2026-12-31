@@ -297,36 +297,17 @@ func _aim_target() -> Transform3D:
 
 ## Fits [param art]'s sight on the mesh just built (see aw_sight_fit.gd) and keeps the aim hold that puts it through the eye.
 func _fit_sight(art: AwWeaponVisual) -> void:
-	_fit_sight_line(art)
-	_cut_sight(art)
+	ClassDB.class_call_static(&"GSSimRigHooks", &"model_sight", self, art, false)
 
 
 ## The first half of [method _fit_sight]: the sight line, the aim hold and the fitted sight. [method prewarm_step] runs the halves in separate frames.
 func _fit_sight_line(art: AwWeaponVisual) -> void:
-	_sight_line = {}
-	_ring_fade = -1.0
-	_rear_rings.clear()
-	_ads_stock = AdsStock.split(_weapon, art.ads_cut)
-	if _reveal and _ads_stock != null:
-		_reveal_caps(_weapon)
-	var camera := get_parent() as Camera3D
-	var near := (camera.near if camera != null else 0.05) + NEAR_MARGIN
-	var dot := ads_rules.sight_dot_for(art.id) if ads_rules != null else float(AwAdsRules.SPECS["sight_dot"]["default"])
-	var fitted := SightFit.fit(art, _weapon, _holder, _dressed.get("line", {}), near, dot)
-	if not fitted.is_empty():
-		_sight_line = fitted.line
-		_sight_aim = fitted.aim
-		_sight = fitted.sight
-		# A built iron sight's rear notch and front ring float over the line, above a gun whose top is lower than its
-		# sight line (the quad's ring at the hip), so both show only near the sights.
-		# A model's own rear ring is part of the gun and always drawn.
-		_rear_rings.append_array(Describe.iron_sight_pieces(_sight))
+	ClassDB.class_call_static(&"GSSimRigHooks", &"model_sight_line", self, art)
 
 
 ## The second half of [method _fit_sight]: the red dot cut for the line, and the sight put in the holder.
 func _cut_sight(art: AwWeaponVisual) -> void:
-	var red := SightFit.cut(art, ads_rules, _cut_roots(), _holder, _aim_target(), _sight_line)
-	_place_sight(red)
+	ClassDB.class_call_static(&"GSSimRigHooks", &"model_sight_cut", self, art)
 
 
 func _cut_roots() -> Array:

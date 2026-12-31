@@ -66,54 +66,7 @@ static var sight_job := _job_from_cmdline()
 ## A fitted optic's non-scope [param dressed_line] is always the sight line (`line.fitted`), on a gun with no sight of its own and on a scoped gun whose scope it replaces,
 ## else the reticle hangs degrees off the screen centre.
 static func fit(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, dressed_line: Dictionary, near: float, dot_degrees: float) -> Dictionary:
-	var fitted: bool = not dressed_line.is_empty() and not dressed_line.get("scoped", false)
-	if not art.aim_enabled or weapon == null or (not fitted and (art.aim_scoped or not (art.iron_sight or art.sight_own))):
-		return {}
-	var basis := art.orientation().scaled(Vector3.ONE * art.view_scale)
-	var key := _line_key(art, weapon, holder, basis)
-	var found: Array = _lines[key] if key != "" and _lines.has(key) else _measure_line(art, weapon, holder, basis)
-	if key != "":
-		_lines[key] = found
-	var line: Dictionary = (found[0] as Dictionary).duplicate()
-	var built: bool = found[1]
-	if line.get("marked", false):
-		line.merge(dressed_line, true)
-	elif not dressed_line.is_empty() and not line.is_empty():
-		# A fitted optic is the sight: aim through its glass, and draw no built notch and ring (or dot) floating over the
-		# gun beside it, which read as a detached grey frame above the receiver.
-		line.merge(dressed_line, true)
-		line.post = false
-		built = false
-	if fitted:
-		if line.is_empty():
-			line = dressed_line.duplicate()
-			var f := art.model_forward.normalized()
-			var back_t := minf((line.rear as Vector3).dot(f), Extent.range_along(IronSight.faces_of(weapon, holder), f).x)
-			line.back = (line.rear as Vector3) + f * (back_t - (line.rear as Vector3).dot(f))
-			built = false
-		line.fitted = true
-	if line.is_empty():
-		return {}
-	# The eye stands back far enough to keep the gun's back end past the near plane (a clip plane slices).
-	var behind := maxf(0.0, (basis * AdsStock.aimed_back(line.back as Vector3, art.ads_cut)).z - (basis * (line.rear as Vector3)).z)
-	var stand := art.aim_eye_relief
-	if fitted:  # a gun's own long relief would shrink the fitted optic's window past reading
-		stand = art.fitted_eye_relief if art.fitted_eye_relief > 0.0 else minf(stand, FITTED_RELIEF_MOST)
-	var relief := maxf(stand, behind + near)
-	# The ring is sized to how far out it ends up, so a toy blaster and a real-sized rifle read alike.
-	var span := absf((basis * (line.front as Vector3)).z - (basis * (line.rear as Vector3)).z)
-	var sight: Node3D = null
-	if built:
-		var ring := (relief + span) * tan(deg_to_rad(IronSight.RING_DEGREES)) / art.view_scale
-		line = IronSight.with_ring(line, clampf(ring, IronSight.RING_FIT_MIN, IronSight.RING_FIT_MAX))
-		sight = IronSight.build(line, art.model_forward)
-	elif line.get("post", false) and dot_degrees > 0.0:
-		sight = _dot(line, art.model_forward, (relief + span) * tan(deg_to_rad(dot_degrees)) / art.view_scale)
-	var aim := Transform3D(basis, Vector3(0.0, 0.0, -relief) - basis * (line.rear as Vector3))
-	if fitted:
-		_grow_window(weapon, holder, line.rear as Vector3, aim)
-		_grow_dot(weapon, holder, aim)
-	return {"line": line, "aim": aim, "sight": sight}
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"fit_sight", art, weapon, holder, dressed_line, near, dot_degrees, false)
 
 
 ## Grows a fitted optic about the aim point [param rear] until its lens reads [constant WINDOW_DEGREES] from the eye of
