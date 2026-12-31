@@ -14,16 +14,6 @@ func _init(host: Node) -> void:
 	suite = host
 
 
-func _collect_bounds(node: Node, at: Transform3D, into: Array[AABB]) -> void:
-	var here := at
-	if node is Node3D:
-		here = at * (node as Node3D).transform
-	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
-		into.append(here * (node as MeshInstance3D).mesh.get_aabb())
-	for child in node.get_children():
-		_collect_bounds(child, here, into)
-
-
 func run(path: String) -> void:
 	var was := AwModelCache.shrink_textures_headless
 	var cached := AwViewArms.albedo_cache

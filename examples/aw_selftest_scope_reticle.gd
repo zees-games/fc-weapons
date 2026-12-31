@@ -29,7 +29,7 @@ func _init(host: Node) -> void:
 func run() -> void:
 	suite._begin("scope reticle: a pale edge round the dark cross, overlay and glass")
 	var overlay := PassLog.new()
-	overlay._draw_reticle(Vector2.ZERO, 100.0, 1.0)
+	GSSimScopeLens.draw_reticle(overlay, Vector2.ZERO, 100.0, 1.0)
 	var last: Array = overlay.passes[-1]
 	suite._check("overlay: the dark reticle is drawn last, in place", (last[0] as Vector2) == Vector2.ZERO and (last[1] as Color).get_luminance() < 0.2)
 	var pale := 0

@@ -64,7 +64,7 @@ func _scope_body() -> void:
 	overlay.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	overlay.size = get_viewport().get_visible_rect().size
 	overlay.follow(view)
-	var lens := overlay._body_lens()
+	var lens := GSSimScopeLens.body_lens(overlay)
 	var want := minf(overlay.size.x, overlay.size.y) * float(view.scope_style().get("lens_circle", 0.46)) * 0.5
 	_check("body: the ocular is the lens circle's size on screen", not lens.is_empty() and absf(float(lens.get("radius", 0.0)) / want - 1.0) < 0.05)
 	_check("body: the lens sits on the ocular, not shifted by the drawn motion", overlay.motion == Vector2.ZERO and (lens.get("centre", Vector2.ZERO) as Vector2).distance_to(overlay.size * 0.5) < want * 0.1)
@@ -75,7 +75,7 @@ func _scope_body() -> void:
 	view.scope_body = false
 	view._process(0.02)
 	overlay.follow(view)
-	_check("body off: the flat lens as before", not view._animated.visible and overlay._body_lens().is_empty())
+	_check("body off: the flat lens as before", not view._animated.visible and GSSimScopeLens.body_lens(overlay).is_empty())
 	overlay.queue_free()
 	camera.queue_free()
 	_end()
@@ -728,7 +728,7 @@ func _scope_align() -> void:
 				overlay.set_anchors_preset(Control.PRESET_TOP_LEFT)
 				overlay.size = Vector2(win) * canvas_scale
 				overlay.follow(view)
-				var lens := overlay._body_lens()
+				var lens := GSSimScopeLens.body_lens(overlay)
 				var want := minf(overlay.size.x, overlay.size.y) * float(view.scope_style().get("lens_circle", 0.46)) * 0.5
 				var centre_error := ((lens.get("centre", Vector2(-9999, -9999)) as Vector2) - overlay.size * 0.5).length() / overlay.size.y
 				var radius_error := absf(float(lens.get("radius", 0.0)) / want - 1.0)

@@ -213,12 +213,12 @@ func _utility() -> void:
 	var flash := GSGrenade.from_spawn(GSWeaponSpawn.make(&"aw_flash", Vector3.ZERO, Vector3.ZERO, 7), _def(defs, &"aw_flash"), z.rules)
 	var _fev := z.detonate(flash, _def(defs, &"aw_flash"))
 	var blinds := seen.filter(func(i: Dictionary) -> bool: return int(i["fx"]) == GSUtilityZones.Fx.BLIND)
-	_check("a flash blinds the one facing it and the ledger holds the blind", blinds.any(func(i: Dictionary) -> bool: return int(i["victim"]) == 2) and z.ledger.is_blind(2) and not z.ledger.is_blind(3))
+	_check("a flash blinds the one facing it and the ledger holds the blind", blinds.any(func(i: Dictionary) -> bool: return int(i["victim"]) == 2) and z.ledger.remaining(2) > 0.0 and z.ledger.remaining(3) == 0.0)
 	var before := z.ledger.remaining(2)
 	z.tick(1.0)
 	_check("the blind ticks down with the clock", is_equal_approx(z.ledger.remaining(2), before - 1.0))
 	z.tick(60.0)
-	_check("and ends", not z.ledger.is_blind(2) and z.ledger.count() == 0)
+	_check("and ends", z.ledger.remaining(2) == 0.0 and z.ledger.count() == 0)
 
 	var l := GSBlindLedger.new()
 	var _a := l.blind(1, 3.0)
@@ -229,7 +229,7 @@ func _utility() -> void:
 	var _d := l.blind(2, 999.0)
 	_check("no blind passes the cap", is_equal_approx(l.remaining(2), l.max_seconds))
 	l.clear_victim(2)
-	_check("a victim's blind can be lifted", not l.is_blind(2) and l.is_blind(1))
+	_check("a victim's blind can be lifted", l.remaining(2) == 0.0 and l.remaining(1) > 0.0)
 
 	z.apply_blast_damage = true
 	hits.clear()
@@ -240,9 +240,9 @@ func _utility() -> void:
 	var _w := l.blind(5, 2.0, 0.4)
 	var _w2 := l.blind(5, 1.0, 0.9)
 	var _w3 := l.blind(5, 1.0, 0.2)
-	_check("the ledger keeps the strongest strength of a stretch", is_equal_approx(l.strength(5), 0.9) and is_equal_approx(l.strength(1), 1.0))
+	_check("the ledger keeps the strongest strength of a stretch", is_equal_approx(float(l._strengths.get(5, 0.0)), 0.9) and is_equal_approx(float(l._strengths.get(1, 0.0)), 1.0))
 	l.tick(99.0)
-	_check("strength is 0 once the blind ends, and a new blind starts fresh", l.strength(5) == 0.0 and is_equal_approx((l.blind(5, 1.0, 0.3) * 0.0) + l.strength(5), 0.3))
+	_check("strength is 0 once the blind ends, and a new blind starts fresh", float(l._strengths.get(5, 0.0)) == 0.0 and is_equal_approx((l.blind(5, 1.0, 0.3) * 0.0) + float(l._strengths.get(5, 0.0)), 0.3))
 	_check("a blind event carries strength, and a flash at the edge or side is weaker",
 		blinds.any(func(i: Dictionary) -> bool: return int(i["victim"]) == 2 and float(i["strength"]) > 0.0 and float(i["strength"]) <= 1.0))
 	_utility_fx()

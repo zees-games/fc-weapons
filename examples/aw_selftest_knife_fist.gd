@@ -10,19 +10,6 @@ func _init(host: Node) -> void:
 	suite = host
 
 
-func _collect_vertices(node: Node, at: Transform3D, into: Array[PackedVector3Array]) -> void:
-	var here := at
-	if node is Node3D:
-		here = at * (node as Node3D).transform
-	if node is MeshInstance3D and (node as MeshInstance3D).visible and (node as MeshInstance3D).mesh != null:
-		var mesh := (node as MeshInstance3D).mesh
-		for s in mesh.get_surface_count():
-			var vertices: PackedVector3Array = mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
-			into.append(here * vertices)
-	for child in node.get_children():
-		_collect_vertices(child, here, into)
-
-
 ## Every surface's vertices under [param node], in the root's space.
 static func _collect_vertices(node: Node, at: Transform3D, points: Array[PackedVector3Array]) -> void:
 	var here := at * (node as Node3D).transform if node is Node3D else at

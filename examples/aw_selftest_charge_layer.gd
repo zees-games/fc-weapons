@@ -6,8 +6,6 @@ extends RefCounted
 
 const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
 
-const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
-
 var suite: Node
 
 

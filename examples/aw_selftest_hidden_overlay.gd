@@ -183,7 +183,7 @@ func _ports() -> void:
 	a.update(true, camera)
 	suite._check("cap 0 is no cap: both ports are full-size", a.is_active() and b._viewport.size == full and a._viewport.size == full)
 	a.size_scale = 0.5
-	a._shrink()
+	a._drawn.shrink()
 	a.update(true, camera)
 	suite._check("a scaled port is smaller (%s of %s)" % [a._viewport.size, full], a._viewport.size == Vector2i(160, 100))
 	AwViewOverlay.max_full_ports = saved_cap

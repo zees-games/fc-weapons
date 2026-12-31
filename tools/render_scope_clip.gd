@@ -102,7 +102,7 @@ func _gun_check(id: StringName) -> void:
 		print("RESULT scope gun %s skipped: not scoped at full aim (no zoom levels)" % id)
 		return
 	var body := _view.scope_body_active()
-	var lens := _overlay._body_lens()
+	var lens := GSSimScopeLens.body_lens(_overlay)
 	var to_image := float(H) / _overlay.size.y  # canvas units to the saved frame's pixels
 	var centre: Vector2 = lens["centre"] * to_image if not lens.is_empty() else Vector2(W, H) * 0.5
 	var radius: float = lens["radius"] * to_image if not lens.is_empty() else float(H) * float(_view.scope_style().get("lens_circle", 0.46)) * 0.5
@@ -176,7 +176,7 @@ func _ring_colour(name: String) -> Color:
 	var img := root.get_texture().get_image()
 	img.convert(Image.FORMAT_RGB8)
 	img.save_png("%s/%s.png" % [_dir, name])
-	var lens := _overlay._body_lens()
+	var lens := GSSimScopeLens.body_lens(_overlay)
 	var to_image := float(H) / _overlay.size.y
 	var centre: Vector2 = lens["centre"] * to_image if not lens.is_empty() else Vector2(W, H) * 0.5
 	var radius: float = lens["radius"] * to_image if not lens.is_empty() else float(H) * 0.25
