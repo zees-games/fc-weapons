@@ -36,30 +36,19 @@ static var _warned: Dictionary = {}
 ## The cut for an aim hold [param aim] (the holder's transform at full aim): `{eye, axis, tan, stop, start}` in the holder's space.
 ## [param degrees] is the hole's angular radius; [param front] the front post (holder space) the hole stops short of, or null.
 static func cone(aim: Transform3D, degrees: float, front: Variant = null) -> Dictionary:
-	if degrees <= 0.0:
-		return {}
-	var inv := aim.affine_inverse()
-	var eye := inv * Vector3.ZERO
-	var axis := (inv.basis * Vector3.FORWARD).normalized()
-	var stop := INF
-	if front is Vector3:
-		stop = ((front as Vector3) - eye).dot(axis) * (1.0 - POST_CLEAR)
-	return {"eye": eye, "axis": axis, "tan": tan(deg_to_rad(degrees)), "stop": stop, "start": 0.0}
+	return GSSimRigHooks.sight_cone(aim, degrees, front, false)
 
 
 ## Gives every mesh under [param roots] the cut copy for [param cut] (from [method cone]) in [param space].
 ## Returns `{removed, near, far}`: triangles touched and the axial range of what was taken away (0 when nothing).
 static func apply(roots: Array, space: Node3D, cut: Dictionary) -> Dictionary:
-	# Loaded here, not preloaded: the job preloads this script, and a preload cycle is refused.
-	return load("res://addons/fc_weapons/view/aw_sight_cut_job.gd").new(roots, space, cut).run()
+	return GSSimRigHooks.sight_apply(roots, space, cut, false)
 
 
 ## [param cut] stopped short of the first thing its axis meets in the front part of [param node] (past [param from] of its length
 ## along the axis): a front post the mesh reading missed. Unchanged when the axis meets nothing there.
 static func short_of_front(cut: Dictionary, node: Node, space: Node3D, from: float = 0.55) -> Dictionary:
-	var job := front_job(cut, node, space, from)
-	job.run()
-	return job.result
+	return GSSimRigHooks.sight_front(cut, node, space, from)
 
 
 ## [method short_of_front] as a job: [code]step(usec)[/code] it a frame at a time, then read its `result`.
@@ -99,12 +88,7 @@ static func plug(part: MeshInstance3D, mesh: Mesh) -> void:
 
 ## Every plug under [param roots].
 static func plugs(roots: Array) -> Array[MeshInstance3D]:
-	var out: Array[MeshInstance3D] = []
-	for root: Variant in roots:
-		if root is Node:
-			for node: Node in (root as Node).find_children(String(PLUG_NAME), "MeshInstance3D", true, false):
-				out.append(node as MeshInstance3D)
-	return out
+	return GSSimRigHooks.sight_plugs(roots)
 
 
 ## The cut kept under [param key] (moved to most recently used), or `{}`.

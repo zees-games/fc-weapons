@@ -128,31 +128,13 @@ static func _dot(line: Dictionary, forward: Vector3, radius: float) -> Node3D:
 
 ## Cuts the see-through hole of [method cone_for] out of [param roots]; a red-dot sight returns its dot, lens and rim to add under the holder, else null.
 static func cut(art: AwWeaponVisual, rules: AwAdsRules, roots: Array, holder: Node3D, aim: Transform3D, line: Dictionary) -> Node3D:
-	var cone := cone_for(art, rules, roots, holder, aim, line)
-	if cone.is_empty():
-		return null
-	var job: RefCounted = begin(roots, holder, cone)
-	job.run()
-	return finish(art, rules, cone, job)
+	return GSSimRigHooks.sight_aperture(art, rules, roots, holder, aim, line, false)
 
 
 ## What a view model cuts: its gun and fitted parts. With a scoped optic nothing, and the gun gets back the meshes an earlier
 ## cut (the bare gun's own red dot, a previous optic) took out of it: the scoped optic sits on the whole gun.
 static func roots(weapon: Node3D, dressed: Dictionary) -> Array:
-	if not bool(dressed.get("scoped", false)):
-		return [weapon] + (dressed.get("parts", []) as Array)
-	if weapon != null:
-		for mesh: MeshInstance3D in weapon.find_children("*", "MeshInstance3D", true, false):
-			var whole := Cut.source_of(mesh.mesh)
-			if whole == mesh.mesh:
-				continue
-			var overrides: Array[Material] = []
-			for s in mesh.get_surface_override_material_count():
-				overrides.append(mesh.get_surface_override_material(s))
-			mesh.mesh = whole
-			for s in mini(overrides.size(), whole.get_surface_count()):
-				mesh.set_surface_override_material(s, overrides[s])
-	return []
+	return GSSimRigHooks.sight_roots(weapon, dressed)
 
 
 ## A cut in progress for [param cone] (from [method cone_for], not empty): [code]step(usec)[/code] it a frame at a time until it reports
@@ -246,179 +228,16 @@ static func _red(art: AwWeaponVisual, rules: AwAdsRules) -> Dictionary:
 
 ## The dot, its lens, rim and housing at [param depth] along [param cone]'s axis; [method track] keeps the dot on the axis from wherever the eye is.
 static func _red_dot(cone: Dictionary, depth: float, red: Dictionary) -> Node3D:
-	var root := Node3D.new()
-	root.name = RED_DOT_NAME
-	var axis: Vector3 = cone.axis
-	var centre: Vector3 = (cone.eye as Vector3) + axis * depth
-	var window := depth * float(cone.tan)
-	root.transform = Transform3D(Basis(Quaternion(Vector3.UP, axis)), centre)
-	root.set_meta(&"axis", axis)
-	root.set_meta(&"window", window)
-	root.set_meta(&"hip", bool(red.get("hip", true)))
-	var lens := MeshInstance3D.new()
-	lens.name = LENS_NAME
-	lens.mesh = _part("lens")
-	lens.scale = Vector3.ONE * window
-	# Real glass: the disc lies across the aim (+Y), its eye side -Y, the root's +Z up.
-	lens.material_override = OpticMaterials.make_window(AABB(Vector3(-1.0, 0.0, -1.0), Vector3(2.0, 0.0, 2.0)),
-		OpticMaterials.Reticle.NONE, 0.03, Vector3.DOWN, Vector3.BACK, false)
-	root.add_child(lens)
-	var rim := MeshInstance3D.new()
-	rim.name = "Rim"
-	rim.mesh = _part("rim")
-	rim.scale = Vector3.ONE * window
-	rim.material_override = _part("rim_material")
-	root.add_child(rim)
-	root.add_child(_housing(window))
-	var dot := MeshInstance3D.new()
-	dot.name = RETICLE_NAME
-	dot.mesh = _part("dot")
-	dot.scale = Vector3.ONE * (depth * tan(deg_to_rad(float(red.size))))
-	var glow_color: Color = (red.color as Color) * maxf(1.0, float(red.brightness) * 0.25)
-	glow_color.a = 1.0
-	dot.material_override = _glow(glow_color)
-	dot.set_meta(&"glow", float(red.brightness))
-	var halo := MeshInstance3D.new()
-	halo.name = "Halo"
-	halo.mesh = dot.mesh
-	halo.scale = Vector3.ONE * HALO_SIZE
-	if _halo_shader == null:
-		_halo_shader = Shader.new()
-		_halo_shader.code = OpticMaterials.HALO_CODE
-	var soft := ShaderMaterial.new()
-	soft.shader = _halo_shader
-	soft.set_shader_parameter(&"colour", red.color as Color)
-	soft.render_priority = Material.RENDER_PRIORITY_MAX
-	halo.material_override = soft
-	dot.add_child(halo)
-	root.add_child(dot)
-	return root
-
-
-## The housing round a red dot's window of radius [param window]: in the root's frame +Y runs down the aim, +Z is up and
-## +X right, so the tube runs along Y behind the window, the mount sits under it and the turrets on its top and right.
-static func _housing(window: float) -> Node3D:
-	var housing := Node3D.new()
-	housing.name = HOUSING_NAME
-	housing.scale = Vector3.ONE * window
-	var outer := 1.0 + HOUSING_WALL
-	var mid := (HOUSING_FRONT - HOUSING_BACK) * 0.5
-	var pieces := [
-		["Tube", "housing_tube", Vector3.ZERO, Vector3.ZERO, Vector3.ONE],
-		# Mount: a riser under the tube and a wider rail clamp under that.
-		["Mount", "housing_box", Vector3(0.0, mid, -outer - 0.2), Vector3.ZERO, Vector3(0.9, HOUSING_BACK * 0.8, 0.45)],
-		["Clamp", "housing_box", Vector3(0.0, mid, -outer - 0.5), Vector3.ZERO, Vector3(1.5, HOUSING_BACK * 0.9, 0.2)],
-		# Elevation cap on top and brightness turret on the right, just behind the window.
-		["TurretTop", "housing_cap", Vector3(0.0, -0.7, outer + 0.12), Vector3(PI * 0.5, 0.0, 0.0), Vector3(0.38, 0.32, 0.38)],
-		["TurretSide", "housing_cap", Vector3(outer + 0.12, -0.7, 0.0), Vector3(0.0, 0.0, PI * 0.5), Vector3(0.42, 0.32, 0.42)],
-	]
-	for piece: Array in pieces:
-		var mesh := MeshInstance3D.new()
-		mesh.name = piece[0]
-		mesh.mesh = _part(piece[1])
-		mesh.material_override = _part("housing_material")
-		mesh.position = piece[2]
-		mesh.rotation = piece[3]
-		mesh.scale = piece[4]
-		housing.add_child(mesh)
-	return housing
-
-
-## The housing's tube: a hollow cylinder of inner radius 1 along +Y, from [constant HOUSING_BACK] behind the window to
-## [constant HOUSING_FRONT] past it, its ends closed by flat rings.
-static func _tube_mesh() -> ArrayMesh:
-	var outer := 1.0 + HOUSING_WALL
-	var back := -HOUSING_BACK
-	var front := HOUSING_FRONT
-	# Each wall: radius and y at its start, radius and y at its end, and its normal as (radial, y).
-	var walls := [
-		[outer, back, outer, front, Vector2(1.0, 0.0)],
-		[outer, front, 1.0, front, Vector2(0.0, 1.0)],
-		[1.0, front, 1.0, back, Vector2(-1.0, 0.0)],
-		[1.0, back, outer, back, Vector2(0.0, -1.0)],
-	]
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for wall: Array in walls:
-		var n: Vector2 = wall[4]
-		for i in HOUSING_SIDES:
-			var quad: Array[Vector3] = []
-			var normals: Array[Vector3] = []
-			for corner: Array in [[i, 0], [i + 1, 0], [i + 1, 2], [i, 2]]:
-				var angle := TAU * float(corner[0]) / HOUSING_SIDES
-				var at: int = corner[1]
-				var r: float = wall[at]
-				quad.append(Vector3(r * cos(angle), float(wall[at + 1]), r * sin(angle)))
-				normals.append(Vector3(n.x * cos(angle), n.y, n.x * sin(angle)))
-			for k: int in [0, 2, 1, 0, 3, 2]:
-				st.set_normal(normals[k])
-				st.add_vertex(quad[k])
-	return st.commit()
+	return GSSimRigHooks.red_dot(cone, depth, red, false)
 
 
 ## A unit-size part of the red dot (scaled per gun), built once: building the cylinder, torus and sphere and their materials per equip cost 110 ms on a cold gun.
 static func _part(part: String) -> Resource:
-	if not _parts.has(part):
-		match part:
-			"lens":
-				var disc := CylinderMesh.new()
-				disc.top_radius = 1.0
-				disc.bottom_radius = 1.0
-				disc.height = 0.01
-				disc.radial_segments = 32
-				disc.rings = 1
-				disc.cap_bottom = false
-				_parts[part] = disc
-			"rim":
-				var ring := TorusMesh.new()
-				ring.inner_radius = 1.0
-				ring.outer_radius = 1.0 + RIM_SHARE
-				ring.rings = 48
-				ring.ring_segments = 6
-				_parts[part] = ring
-			"dot":
-				var sphere := SphereMesh.new()
-				sphere.radius = 1.0
-				sphere.height = 2.0
-				sphere.radial_segments = 12
-				sphere.rings = 6
-				_parts[part] = sphere
-			"rim_material":
-				_parts[part] = _flat(RIM_COLOR, false)
-			"housing_tube":
-				_parts[part] = _tube_mesh()
-			"housing_box":
-				var box := BoxMesh.new()
-				box.size = Vector3.ONE
-				_parts[part] = box
-			"housing_cap":
-				var cap := CylinderMesh.new()
-				cap.top_radius = 1.0
-				cap.bottom_radius = 1.0
-				cap.height = 1.0
-				cap.radial_segments = 20
-				cap.rings = 1
-				_parts[part] = cap
-			"housing_material":
-				var anodised := StandardMaterial3D.new()
-				anodised.albedo_color = HOUSING_COLOR
-				anodised.metallic = 0.6
-				anodised.roughness = 0.45
-				anodised.disable_receive_shadows = true
-				_parts[part] = anodised
-	return _parts[part]
+	return GSSimRigHooks.red_part(part, false)
 
 
 static func _glow(color: Color) -> StandardMaterial3D:
-	var key := "glow|%s" % color
-	if not _parts.has(key):
-		var glow := StandardMaterial3D.new()
-		glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		glow.albedo_color = color
-		glow.no_depth_test = true
-		glow.render_priority = Material.RENDER_PRIORITY_MAX
-		_parts[key] = glow
-	return _parts[key]
+	return GSSimRigHooks.red_glow(color, false)
 
 
 static func _flat(color: Color, see_through: bool) -> StandardMaterial3D:
