@@ -278,13 +278,7 @@ func world_pull_share() -> float:
 
 ## The glove now worn: [member glove_color], or the light one when the held gun [param weapon] is as dark as it.
 func fit_glove_to(weapon: Node) -> Color:
-	var glove := glove_color
-	if glove_contrast and weapon != null:
-		glove = glove_for(surface_albedos(weapon), glove_color, glove_light_color, glove_contrast_min)
-	for arm in [_left, _right]:
-		if arm is AwRiggedArm:
-			(arm as AwRiggedArm).set_colors(glove, sleeve_color)
-	return glove
+	return GSSimRigHooks.glove_fit(self, weapon, false)
 
 
 func _build_rigged() -> bool:
