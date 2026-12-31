@@ -119,7 +119,7 @@ func _hands_apart(view: Node) -> void:
 	suite._check("the Rail Rifle's support hand is on the fore-end, a forearm ahead of the grip (%.3f m)" % along, along >= 0.18)
 	# At the middle of the 11 cm-tall fore-end the fingers arch over its top as thin ribbons with nothing held from below:
 	# the hand cups the underside, in the lower quarter of the body there.
-	var under: Dictionary = preload("res://addons/fc_weapons/view/aw_hand_reach.gd").spans_for(art, view.get("_weapon"), view.get("_holder"), art.model_forward.normalized())[0]
+	var under: Dictionary = IronSight.spans(IronSight.faces_of(view.get("_weapon"), view.get("_holder")), art.model_forward.normalized(), [art.fore_along, 0.30])[0]
 	var tall := maxf(float(under.high) - float(under.low), 0.001)
 	var up := ((r.fore as Vector3).y - float(under.low)) / tall
 	var up_aimed := ((r.fore_aimed as Vector3).y - float(under.low)) / tall

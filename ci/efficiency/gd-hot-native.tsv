@@ -3,13 +3,8 @@
 addons/fc_weapons/aw_grenade_fx.gd::_pool_from_cmdline::hot_gdscript	5
 addons/fc_weapons/aw_grenade_fx.gd::_set_pooled::hot_gdscript	2
 addons/fc_weapons/aw_grenade_fx.gd::add_defs::hot_gdscript	2
-addons/fc_weapons/aw_grenade_fx.gd::flash_decay_ms::hot_gdscript	1
 addons/fc_weapons/aw_grenade_fx.gd::is_pooled::hot_gdscript	1
 addons/fc_weapons/aw_grenade_fx.gd::own_dir::hot_gdscript	2
-addons/fc_weapons/aw_rocket_jump.gd::_unit::hot_gdscript	1
-addons/fc_weapons/aw_rocket_jump.gd::is_rocketjump::hot_gdscript	1
-addons/fc_weapons/aw_rocket_jump.gd::launch_velocity::hot_gdscript	18
-addons/fc_weapons/aw_rocket_jump.gd::self_damage_scale::hot_gdscript	1
 addons/fc_weapons/aw_rocket_rules.gd::prefix::hot_gdscript	1
 addons/fc_weapons/aw_weapon_groups.gd::all_groups::hot_gdscript	1
 addons/fc_weapons/behaviour/aw_weapon_bash.gd::_shot_id::hot_gdscript	1
@@ -69,7 +64,6 @@ addons/fc_weapons/spawn_provider.gd::sound_class_for::hot_gdscript	1
 addons/fc_weapons/spawn_provider.gd::sound_classes::hot_gdscript	1
 addons/fc_weapons/spawn_provider.gd::weapon_defs::hot_gdscript	1
 addons/fc_weapons/view/aw_attachment_dress.gd::_far_end::hot_gdscript	4
-addons/fc_weapons/view/aw_attachment_dress.gd::_near_end::hot_gdscript	4
 addons/fc_weapons/view/aw_attachment_dress.gd::light_reticles::hot_gdscript	11
 addons/fc_weapons/view/aw_attachment_dress.gd::muzzle_reach::hot_gdscript	3
 addons/fc_weapons/view/aw_attachment_dress.gd::muzzle_reach_in::hot_gdscript	1
@@ -78,7 +72,6 @@ addons/fc_weapons/view/aw_attachment_dress.gd::reticle_material::hot_gdscript	11
 addons/fc_weapons/view/aw_attachment_dress.gd::tone_to_gun::hot_gdscript	18
 addons/fc_weapons/view/aw_belt_feed.gd::step::hot_gdscript	3
 addons/fc_weapons/view/aw_belt_feed.gd::travelled::hot_gdscript	1
-addons/fc_weapons/view/aw_carry_class.gd::of::hot_gdscript	25
 addons/fc_weapons/view/aw_charge_fx.gd::_glow_mesh::hot_gdscript	14
 addons/fc_weapons/view/aw_charge_fx.gd::_process::hot_gdscript	1
 addons/fc_weapons/view/aw_charge_fx.gd::advance::hot_gdscript	8
@@ -94,7 +87,6 @@ addons/fc_weapons/view/aw_charge_fx.gd::whining::hot_gdscript	1
 addons/fc_weapons/view/aw_equip_cache.gd::has::hot_gdscript	1
 addons/fc_weapons/view/aw_equip_cache.gd::size::hot_gdscript	1
 addons/fc_weapons/view/aw_equip_cache.gd::spill_all::hot_gdscript	3
-addons/fc_weapons/view/aw_face_extent.gd::range_along::hot_gdscript	5
 addons/fc_weapons/view/aw_fx_pool.gd::_layers_built::hot_gdscript	1
 addons/fc_weapons/view/aw_fx_pool.gd::_park_charge::hot_gdscript	5
 addons/fc_weapons/view/aw_fx_pool.gd::_park_shot::hot_gdscript	4
@@ -111,13 +103,9 @@ addons/fc_weapons/view/aw_fx_pool.gd::spare_shots::hot_gdscript	1
 addons/fc_weapons/view/aw_fx_pool.gd::take_charge_fx::hot_gdscript	2
 addons/fc_weapons/view/aw_fx_pool.gd::take_shot_fx::hot_gdscript	2
 addons/fc_weapons/view/aw_glove_mesh.gd::flat::hot_gdscript	4
-addons/fc_weapons/view/aw_glove_mesh.gd::tube::hot_gdscript	13
 addons/fc_weapons/view/aw_gun_cues.gd::cut_path::hot_gdscript	6
-addons/fc_weapons/view/aw_hand_reach.gd::_port_on::hot_gdscript	30
-addons/fc_weapons/view/aw_hand_reach.gd::_settle::hot_gdscript	28
 addons/fc_weapons/view/aw_hand_reach.gd::bounds_in::hot_gdscript	15
 addons/fc_weapons/view/aw_hand_reach.gd::eject_local::hot_gdscript	10
-addons/fc_weapons/view/aw_hand_reach.gd::section_across::hot_gdscript	2
 addons/fc_weapons/view/aw_hand_reach.gd::section_rect::hot_gdscript	30
 addons/fc_weapons/view/aw_hand_reach.gd::spans_store::hot_gdscript	1
 addons/fc_weapons/view/aw_hands_frame.gd::life_scale::hot_gdscript	7
@@ -147,8 +135,6 @@ addons/fc_weapons/view/aw_mag_carve_job.gd::_work::hot_gdscript	5
 addons/fc_weapons/view/aw_mag_carve_job.gd::step::hot_gdscript	9
 addons/fc_weapons/view/aw_own_sight.gd::_profile::hot_gdscript	1
 addons/fc_weapons/view/aw_own_sight.gd::cache_key_of::hot_gdscript	1
-addons/fc_weapons/view/aw_pose_breath.gd::hip::hot_gdscript	1
-addons/fc_weapons/view/aw_pose_breath.gd::wave::hot_gdscript	3
 addons/fc_weapons/view/aw_reload_heard.gd::_shot_fx::hot_gdscript	1
 addons/fc_weapons/view/aw_reload_parts.gd::_box::hot_gdscript	7
 addons/fc_weapons/view/aw_reload_parts.gd::_brass::hot_gdscript	1
@@ -203,10 +189,6 @@ addons/fc_weapons/view/aw_rigged_arm.gd::reach_length::hot_gdscript	1
 addons/fc_weapons/view/aw_rigged_arm.gd::set_colors::hot_gdscript	4
 addons/fc_weapons/view/aw_scope_glass.gd::live_at::hot_gdscript	1
 addons/fc_weapons/view/aw_scope_glass.gd::shown_with::hot_gdscript	1
-addons/fc_weapons/view/aw_scope_housing.gd::_material::hot_gdscript	14
-addons/fc_weapons/view/aw_scope_housing.gd::_rings::hot_gdscript	11
-addons/fc_weapons/view/aw_scope_housing.gd::hide_baked_body::hot_gdscript	14
-addons/fc_weapons/view/aw_scope_housing.gd::origin::hot_gdscript	4
 addons/fc_weapons/view/aw_scope_housing.gd::turn::hot_gdscript	19
 addons/fc_weapons/view/aw_scope_overlay.gd::_body_lens::hot_gdscript	8
 addons/fc_weapons/view/aw_scope_overlay.gd::_draw::hot_gdscript	18

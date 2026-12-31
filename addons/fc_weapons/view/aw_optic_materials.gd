@@ -254,11 +254,6 @@ static func revealed(source: ShaderMaterial) -> ShaderMaterial:
 	return GSSimRigHooks.optic_reveal(source)
 
 
-## Whether [param material] is a pane of [method window].
-static func is_window(material: Material) -> bool:
-	return material is ShaderMaterial and (material as ShaderMaterial).shader == _shaders.get("")
-
-
 ## Drops what was made from [param source] and returns its restyled copy, or null.
 static func clear_source(source: Material) -> Material:
 	var made: Material = _restyled.get(source)

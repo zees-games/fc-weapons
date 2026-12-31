@@ -267,7 +267,6 @@ func _utility_fx() -> void:
 
 	var fx_defs := AwGrenadeFx.defs("res://fx")
 	_check("three fx defs: two clouds from the game's folder and a screen flash", fx_defs.size() == 3 and fx_defs[0].scene_path == "res://fx/smoke_cloud.tscn" and fx_defs[2].kind == GSFxDef.Kind.SCREEN)
-	_check("the flash decay follows the blind, clamped", AwGrenadeFx.flash_decay_ms(0.01) == AwGrenadeFx.BLIND_MIN_MS and AwGrenadeFx.flash_decay_ms(3.0) == 3000 and AwGrenadeFx.flash_decay_ms(99.0) == AwGrenadeFx.BLIND_MAX_MS)
 	_check("showing with no fx host is a no-op", AwGrenadeFx.show(null, null, {"fx": GSUtilityZones.Fx.SMOKE, "seconds": 1.0, "radius": 1.0, "position": Vector3.ZERO, "victim": 0}, 0) == null)
 	_cloud_pool()
 	_clouds_fade_near_the_eye(own_defs)
@@ -372,7 +371,7 @@ func _rockets() -> void:
 	var res := AwAttachmentPack.catalogue(weak).apply(single, fit)
 	var rj: GSWeaponDef = res.value if res.ok else null
 	var rb: GSWeaponBallistics = rj.tuning as GSWeaponBallistics if rj != null else null
-	_check("the Rocketjump fits the launcher and cuts its damage by sv_rocket_jump_damage_scale", rb != null and AwRocketJump.is_rocketjump(rj) and is_equal_approx(rb.splash_damage, sb.splash_damage * 0.25) and not AwRocketJump.is_rocketjump(single))
+	_check("the Rocketjump fits the launcher and cuts its damage by sv_rocket_jump_damage_scale", rb != null and bool(rj.params.get(AwRocketJump.PARAM, false)) and is_equal_approx(rb.splash_damage, sb.splash_damage * 0.25) and not bool(single.params.get(AwRocketJump.PARAM, false)))
 	var choices := AwSpawnProvider.attachment_defs().choices_for(_def(defs, &"aw_rifle"))
 	_check("no other gun is offered it", not choices.values().any(func(ids: Array) -> bool: return ids.has(AwRocketJump.ID)))
 
@@ -395,8 +394,7 @@ func _rockets() -> void:
 	var _c := fast.set_cvar("sv_rocket_jump_max_speed", "0")
 	var free := AwRocketJump.launch_velocity(rj, fast, still, body, feet, false, fwd)
 	_check("sv_rocket_jump_max_speed holds the launch; 0 lifts it (%.1f, %.1f m/s)" % [capped.length(), free.length()], is_equal_approx(capped.length(), 24.0) and free.length() > 100.0)
-	var _p := jr.set_cvar("sv_rocket_jump_self_damage_scale", "0.5")
-	_check("sv_rocket_jump_self_damage_scale scales the shooter's own hurt; a plain missile's is whole", is_equal_approx(AwRocketJump.self_damage_scale(rj, jr), 0.5) and AwRocketJump.self_damage_scale(single, jr) == 1.0 and AwRocketRules.new().jump_self_damage_scale == 0.0)
+	_check("the shooter's own hurt is off by default", AwRocketRules.new().jump_self_damage_scale == 0.0)
 
 	_rocket_art()
 	_end()

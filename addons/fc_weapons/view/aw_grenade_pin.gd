@@ -2,7 +2,7 @@ extends RefCounted
 
 ## A grenade's pin pulled out of its fuze in the view model: pin, legs, eye and ring (the models' own parts, by name) slide
 ## along the pin's axis, ring first, twist off and vanish. Pulled when the cook starts, put back with the next grenade.
-## Preloaded by path, like aw_carry_class.gd: no global name for a helper.
+## Preloaded by path, like aw_hand_reach.gd: no global name for a helper.
 
 const PARTS := [&"pin", &"pin_leg_a", &"pin_leg_b", &"pin_eye", &"pull_ring"]
 ## The pin's parts and their way out, in GameSpice Sim.

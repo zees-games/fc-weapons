@@ -41,12 +41,9 @@ addons/fc_weapons/view/aw_grenade_sound.gd::<members>::untyped_array	1
 addons/fc_weapons/view/aw_grenade_sound.gd::count::string_build	1
 addons/fc_weapons/view/aw_gun_cues.gd::<members>::untyped_array	1
 addons/fc_weapons/view/aw_hand_reach.gd::measure::untyped_array	3
-addons/fc_weapons/view/aw_hand_reach.gd::spans_for::untyped_array	1
 addons/fc_weapons/view/aw_own_sight.gd::<members>::untyped_array	1
 addons/fc_weapons/view/aw_own_sight.gd::_profile::untyped_array	1
 addons/fc_weapons/view/aw_own_sight.gd::measure::untyped_array	2
-addons/fc_weapons/view/aw_pose_breath.gd::hip::alloc	1
-addons/fc_weapons/view/aw_pose_breath.gd::hip::untyped_array	1
 addons/fc_weapons/view/aw_reload_cues.gd::due::untyped_array	2
 addons/fc_weapons/view/aw_reload_cues.gd::plan::untyped_array	5
 addons/fc_weapons/view/aw_reload_parts.gd::part_names::untyped_array	1
@@ -71,9 +68,7 @@ addons/fc_weapons/view/aw_rigged_arm.gd::_curl_fingers::untyped_array	1
 addons/fc_weapons/view/aw_scope_glass.gd::build::untyped_array	1
 addons/fc_weapons/view/aw_scope_glass.gd::update::node_lookup	3
 addons/fc_weapons/view/aw_scope_housing.gd::<members>::untyped_array	1
-addons/fc_weapons/view/aw_scope_housing.gd::_band_arrays::untyped_array	1
 addons/fc_weapons/view/aw_scope_housing.gd::build::untyped_array	2
-addons/fc_weapons/view/aw_scope_housing.gd::origin::untyped_array	1
 addons/fc_weapons/view/aw_scope_housing.gd::turn::alloc	2
 addons/fc_weapons/view/aw_scope_housing.gd::turn::untyped_array	2
 addons/fc_weapons/view/aw_scope_overlay.gd::<members>::untyped_array	1

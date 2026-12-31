@@ -4,7 +4,6 @@ extends Node3D
 ## (PALM_SEAT of the way from the wrist to the middle knuckle) ends within REACH of the gun's support grip point, the point the figure was told to reach.
 ## Run: godot --headless --path . res://examples/aw_selftest_tp_support.tscn
 
-const CarryClass := preload("res://addons/fc_weapons/view/aw_carry_class.gd")
 const STEP := 1.0 / 60.0
 const REACH := 0.06
 const CHOKE := 0.25
@@ -90,7 +89,7 @@ func _ready() -> void:
 	for id: StringName in ids:
 		var art := AwWeaponVisual.make(id)
 		AwArtDress.apply(art, AwWeaponArt.row_of(id))
-		var kind: Variant = CarryClass.of(art)
+		var kind: Variant = AwWorldModel.carry_class(art)
 		if kind == &"sniper" or kind == &"launcher":
 			for optic: StringName in ([&"", &"scope_6x", &"prism_3x"] if kind == &"sniper" else [&""]):
 				var hits: int = await _face_hits(id, optic)

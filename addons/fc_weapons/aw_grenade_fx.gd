@@ -7,8 +7,6 @@ extends RefCounted
 const SMOKE_ID := &"smoke_cloud"
 const FIRE_ID := &"fire_cloud"
 const BLIND_ID := &"blind_flash"
-const BLIND_MIN_MS := 250
-const BLIND_MAX_MS := 10000
 ## Where this script lives, so the cloud scenes are found wherever the addon is linked.
 const FX_DIR := "res://addons/fc_weapons/fx"
 ## A cloud's lifetime on the old path, where a timer frees it sooner.
@@ -56,11 +54,6 @@ static func own_dir() -> String:
 static func add_defs(catalogue: GSFxCatalogue, fx_dir: String = "") -> void:
 	for def in defs(fx_dir):
 		catalogue.add(def)
-
-
-## How long the white takes to fade for a blind of [param seconds].
-static func flash_decay_ms(seconds: float) -> int:
-	return clampi(int(seconds * 1000.0), BLIND_MIN_MS, BLIND_MAX_MS)
 
 
 ## `cl_fx_pool`: [param on] pools the clouds of [param fx]'s catalogue; off builds and frees each as before and drops

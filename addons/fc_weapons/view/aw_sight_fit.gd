@@ -6,7 +6,6 @@ extends RefCounted
 const IronSight := preload("res://addons/gs_weapon/view/gs_weapon_iron_sight.gd")
 const GSWeaponApi := preload("res://addons/gs_weapon/gs_weapon_api.gd")
 const OwnSight := preload("aw_own_sight.gd")
-const Extent := preload("aw_face_extent.gd")
 const AdsStock := preload("aw_ads_stock.gd")
 const Cut := preload("aw_sight_cut.gd")
 

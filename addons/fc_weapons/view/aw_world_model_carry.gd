@@ -146,7 +146,7 @@ func _drop_carry_wall() -> void:
 	ClassDB.class_call_static(&"GSSimRigHooks", &"aw_drop_carry_wall", self)
 
 
-## The carry class (gs-player-char's `GSHumanoidCarry.CLASSES`) [param art] is held as; see [code]aw_carry_class.gd[/code].
+## The carry class (gs-player-char's `GSHumanoidCarry.CLASSES`) [param art] is held as.
 static func carry_class(art: AwWeaponVisual) -> Variant:
 	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_carry_class", art)
 

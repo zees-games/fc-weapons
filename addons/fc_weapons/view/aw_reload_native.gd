@@ -81,31 +81,3 @@ func show_in(view: Node3D, f: float) -> bool:
 
 func _send() -> void:
 	GSSimRigHooks.reload_send(self, false)
-
-
-# hot-script: once per composed reload
-func _head() -> PackedFloat64Array:
-	var out := own_out.size() == 2
-	var drum: Dictionary = _spec.get("drum", {})
-	var turns := drum.has("axis")
-	var right: Vector3 = _anchors.get(&"right", Vector3.RIGHT)
-	var aim: Transform3D = _anchors.get(&"to_aim", Transform3D.IDENTITY)
-	var b := aim.basis
-	return PackedFloat64Array([
-		float(style == &"bolt"), float(style == &"magazine" or style == &"pistol" or style == &"cell"),
-		float(out), float(own_out[0]) if out else 0.0, float(own_out[1]) if out else 0.0,
-		float(turns), float(drum.axis[0]) if turns else 0.0, float(drum.axis[1]) if turns else 0.0,
-		_grip.x, _grip.y, _grip.z, right.x, right.y, right.z,
-		b.x.x, b.y.x, b.z.x, b.x.y, b.y.y, b.z.y, b.x.z, b.y.z, b.z.z,
-		aim.origin.x, aim.origin.y, aim.origin.z, 0.0,
-	])
-
-
-# hot-script: once per composed reload
-static func _key_rows(keys: Array) -> PackedFloat64Array:  # perf-lint: allow untyped_array key rows mix time, position and rotation
-	var rows := PackedFloat64Array()
-	for key: Array in keys:
-		var at: Vector3 = key[1]
-		var turn: Vector3 = key[2]
-		rows.append_array([float(key[0]), at.x, at.y, at.z, turn.x, turn.y, turn.z])
-	return rows

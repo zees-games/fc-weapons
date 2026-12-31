@@ -121,9 +121,3 @@ static func gun_shot_id(weapon_id: StringName) -> StringName:
 
 func _register_gun(gun: StringName) -> void:
 	ClassDB.class_call_static(&"GSSimRigHooks", &"aw_register_gun", self, gun)
-
-
-## Measures the room around [param listener] for the tail; call every frame.
-func probe(delta: float, listener: Vector3, space: PhysicsDirectSpaceState3D) -> void:
-	if _ready_ok:
-		enclosure.call(&"step", delta, listener, space)

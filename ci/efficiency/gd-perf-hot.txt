@@ -16,10 +16,8 @@ addons/fc_weapons/runtime/aw_weapon_rig_state.gd
 addons/fc_weapons/spawn_provider.gd
 addons/fc_weapons/view/aw_attachment_dress.gd
 addons/fc_weapons/view/aw_belt_feed.gd
-addons/fc_weapons/view/aw_carry_class.gd
 addons/fc_weapons/view/aw_charge_fx.gd
 addons/fc_weapons/view/aw_equip_cache.gd
-addons/fc_weapons/view/aw_face_extent.gd
 addons/fc_weapons/view/aw_fx_pool.gd
 addons/fc_weapons/view/aw_glove_mesh.gd
 addons/fc_weapons/view/aw_grenade_sound.gd
@@ -28,7 +26,6 @@ addons/fc_weapons/view/aw_hand_reach.gd
 addons/fc_weapons/view/aw_hands_frame.gd
 addons/fc_weapons/view/aw_hip_hold.gd
 addons/fc_weapons/view/aw_own_sight.gd
-addons/fc_weapons/view/aw_pose_breath.gd
 addons/fc_weapons/view/aw_reload_cues.gd
 addons/fc_weapons/view/aw_reload_parts.gd
 addons/fc_weapons/view/aw_reload_props.gd

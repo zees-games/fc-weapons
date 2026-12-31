@@ -23,17 +23,6 @@ static func apply(weapon: Node3D, fitting: GSWeaponFitting, forward: Vector3, be
 	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_dress", weapon, fitting, forward, before)
 
 
-## The magazine a reload carries on a gun dressed as [param state]: [param own], or when the fitting hid that one the fitted
-## magazine in its place (null when nothing stands in for it).
-# hot-script: asked when a reload starts or a part is fitted, not per frame while a reload has its props
-static func carried_magazine(own: Node3D, state: Dictionary) -> Node3D:  # perf-lint: allow untyped_array the state mixes nodes, numbers and lists
-	var hidden: Variant = state.get("hidden")
-	if own == null or hidden == null or not own in hidden:
-		return own
-	var fitted: Variant = state.get("magazine")
-	return fitted as Node3D if is_instance_valid(fitted) else null
-
-
 ## The radius of a scope glass [param box] across [param f]: half its narrower width, the eye end the lens circle is filled with.
 static func ocular_radius(box: AABB, f: Vector3) -> float:
 	var across := box.size - (box.size * f).abs()

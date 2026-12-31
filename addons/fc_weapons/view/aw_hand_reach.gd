@@ -11,7 +11,7 @@ const AIM_RAISE := 0.25
 
 # The two ray-cast spans cost a triangle walk of the whole mesh each; a weapon's art does not change, so a re-equip reuses them.
 static var _span_cache: Dictionary[String, Array] = {}
-# A section's extent across and up, by art, fit, point, axis and reach ([method section_box]).
+# A section's extent across and up, by art, fit, point, axis and reach ([method section_rect]).
 static var _width_cache: Dictionary[String, Rect2] = {}
 ## How far from the hand the grip's slice counts, in the model's metres: a hand's width, so the receiver beside it is not the grip.
 const GRIP_SLICE_REACH := 0.04
@@ -73,49 +73,14 @@ static func meshes(node: Node) -> Array[MeshInstance3D]:
 	return out
 
 
-## The grip's extent across (the holder's X, as Vector2(least, most)), sliced square to [param grip_axis] near the hand,
-## cached like the spans; [code]Vector2.INF[/code] when the slice is empty.
-static func grip_across(
-	art: AwWeaponVisual, weapon: Node3D, holder: Node3D, grip: Vector3, grip_axis: Vector3, reach: float = GRIP_SLICE_REACH
-) -> Vector2:
-	var box := section_box(art, weapon, holder, grip, grip_axis, reach)
-	return Vector2(box.position.x, box.end.x) if box.position.is_finite() else Vector2.INF
-
-
-## The section of [param weapon]'s mesh by the plane through [param point] square to [param axis], within [param reach] of the
-## point, as its extent across (x) and up (y) in [param holder]'s space; cached by art and fit. Its position is
-## [code]Vector2.INF[/code] when nothing is cut there.
-static func section_box(
-	art: AwWeaponVisual, weapon: Node3D, holder: Node3D, point: Vector3, axis: Vector3, reach: float
-) -> Rect2:
-	var key := "%s|%s|%s|%s" % [_span_key(art, holder, art.model_forward.normalized()), (point * 1000.0).round(), (axis * 1000.0).round(), reach]  # perf-lint: allow string_build the cache key, once per equip
-	if not _width_cache.has(key):
-		_width_cache[key] = section_rect(IronSight.faces_of(weapon, holder), point, axis, reach)
-	return _width_cache[key]
-
-
-## The extent across X (Vector2(least, most)) of the section of [param faces] by the plane through [param point] square
-## to [param axis], counting only the section within [param reach] of the point; [code]Vector2.INF[/code] when nothing is
-## cut there.
-static func section_across(faces: PackedVector3Array, point: Vector3, axis: Vector3, reach: float) -> Vector2:
-	var box := section_rect(faces, point, axis, reach)
-	return Vector2(box.position.x, box.end.x) if box.position.is_finite() else Vector2.INF
-
-
-## [method section_across]'s section as its extent across (x) and up (y); its position is [code]Vector2.INF[/code] when
+## The section of [param faces] by the plane through [param point] square to [param axis], within [param reach] of the
+## point, as its extent across (x) and up (y); its position is [code]Vector2.INF[/code] when
 ## nothing is cut there.
 static func section_rect(faces: PackedVector3Array, point: Vector3, axis: Vector3, reach: float) -> Rect2:
 	return GSSimRigHooks.hand_section(faces, point, axis, reach)
 
 
-static func spans_for(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, forward: Vector3) -> Array:
-	var key := _span_key(art, holder, forward)
-	if not _span_cache.has(key):
-		_span_cache[key] = IronSight.spans(IronSight.faces_of(weapon, holder), forward, [art.fore_along, 0.30])
-	return _span_cache[key]
-
-
-## [method spans_for]'s walk of the mesh as a job to `step(usec)` a frame at a time, then [method spans_store]; null when the spans are
+## The spans' walk of the mesh as a job to `step(usec)` a frame at a time, then [method spans_store]; null when the spans are
 ## cached already. The first [method measure] after the store reads them back, so the stage that measures costs nothing extra.
 static func spans_job(art: AwWeaponVisual, weapon: Node3D, holder: Node3D) -> RefCounted:
 	var forward := art.model_forward.normalized()

@@ -73,7 +73,6 @@ var _wall_was: bool = false
 ## True while [member _art]'s model waits for a frame with [member equip_budget_usec] to spare.
 var _deferred: bool = false
 const ChargeFx := preload("aw_charge_fx.gd")
-const CarryClass := preload("aw_carry_class.gd")
 var _charge_fx: Node3D = null
 var _last_charge := 0.0
 
