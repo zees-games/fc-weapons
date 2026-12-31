@@ -215,11 +215,6 @@ const PUFF_SHAPES := 3
 const PUFF_PIXELS := 64
 
 
-## A cloud: noise eaten into a disc from the rim inward, white with the shape in its alpha. Drawn once, under the load gate.
-static func _ragged_puff(index: int) -> ImageTexture:
-	return GSSimRigHooks.aw_puff(index)
-
-
 ## A soft dark disc laid on the surface, not a billboard. Mixed, not added: added black is
 ## nothing at all.
 static func _mark_mat() -> StandardMaterial3D:

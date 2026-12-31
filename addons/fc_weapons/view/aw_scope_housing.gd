@@ -32,15 +32,6 @@ const BAKED_GLASS: Array[String] = ["Glass"]
 static var _materials: Dictionary = {}
 
 
-## The housing is the scope tube, so the model's own scope body is hidden. A one-mesh model names its glass materials in the
-## style's `baked_glass` (default [constant BAKED_GLASS]); those surfaces are drawn clear, else the open eye end looks down
-## translucent glass as a light-blue ring round the overlay's lens.
-static func hide_baked_body(holder: Node, style: Dictionary = {}) -> void:  # perf-lint: allow untyped_array the scope style row is a mixed art dictionary
-	var body := holder.find_child("scope", true, false) as Node3D
-	if body != null:
-	GSSimRigHooks.scope_hide_body(holder, style)
-
-
 ## Draws nothing: a fully transparent, unshaded surface that writes no depth.
 static func _clear() -> StandardMaterial3D:
 	var mat := _materials.get(&"clear") as StandardMaterial3D
@@ -57,32 +48,6 @@ static func _clear() -> StandardMaterial3D:
 ## The housing for [param style] (a weapon's scope style), placed in the model's space; null without `housing` and `ocular`.
 static func build(style: Dictionary) -> Node3D:
 	return GSSimRigHooks.scope_housing(style)
-
-
-## The style's `mounts` and `turrets` (see the script's notes), as children of [param root]; [param radius] is the ocular's.
-# hot-script: built once per equip, never per frame
-static func _add_fittings(root: Node3D, style: Dictionary, radius: float, sides: int, matte: bool) -> void:  # perf-lint: allow untyped_array the scope style row is a mixed art dictionary
-	var trim: Material = _matte(true) if matte else _material(true)
-	for mount: Array in style.get("mounts", []):  # perf-lint: allow all once per equip (Dictionary.get on the scope style row)
-		var along := float(mount[0])
-		var drop := float(mount[1])
-		var ring := turn([[along - 0.3, 1.1], [along - 0.3, 1.36], [along + 0.3, 1.36], [along + 0.3, 1.1]], radius, sides)  # perf-lint: allow alloc once per equip
-		_part(root, "Ring", ring, trim, Transform3D.IDENTITY)
-		var foot := BoxMesh.new()
-		foot.size = Vector3(1.1, drop - 0.9, 0.7) * radius
-		_part(root, "Foot", foot, trim, Transform3D(Basis.IDENTITY, Vector3(0.0, -(drop + 0.9) * 0.5, along) * radius))
-	if not style.has("turrets"):
-		return
-	var at := float(style["turrets"])
-	var knob := CylinderMesh.new()
-	knob.top_radius = 0.5 * radius
-	knob.bottom_radius = 0.5 * radius
-	knob.height = 0.8 * radius
-	knob.radial_segments = 24
-	knob.rings = 1
-	for spoke: Vector3 in [Vector3.UP, Vector3.RIGHT, Vector3.LEFT]:  # perf-lint: allow alloc once per equip
-		var basis := Basis.IDENTITY if spoke == Vector3.UP else Basis(Vector3.BACK, PI * 0.5)
-		_part(root, "Turret", knob, trim, Transform3D(basis, (spoke * 1.45 + Vector3(0.0, 0.0, at)) * radius))
 
 
 # hot-script: built once per equip, never per frame
@@ -108,45 +73,6 @@ static func origin(style: Dictionary) -> Vector3:
 ## surface 0 the body, surface 1 the lip. Each profile step is its own band, so a corner stays sharp and a band smooth round.
 static func turn(profile: Array, radius: float, sides: int) -> ArrayMesh:
 	return GSSimRigHooks.scope_turn(profile, radius, sides)
-
-
-## Vertex arrays for [param bands] (each `[from, to, u_from, u_to]`, a profile point as (along, radius)) turned [param sides] round.
-static func _band_arrays(bands: Array, sides: int) -> Array:
-	var points := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var uvs := PackedVector2Array()
-	var indices := PackedInt32Array()
-	for band: Array in bands:
-		var a: Vector2 = band[0]
-		var b: Vector2 = band[1]
-		if a.is_equal_approx(b):
-			continue
-		# The outward normal of the step from a to b in the (along, radius) plane, turned so it faces away from the axis
-		# on a tube and toward the eye on the eyecup's back face (the step there runs outward with along falling or fixed).
-		var d := (b - a).normalized()
-		var n2 := Vector2(d.y, -d.x)
-		var base := points.size()
-		for s in sides + 1:
-			var angle := TAU * float(s) / float(sides)
-			var spoke := Vector2(cos(angle), sin(angle))
-			for end in 2:
-				var p: Vector2 = a if end == 0 else b
-				points.append(Vector3(spoke.x * p.y, spoke.y * p.y, p.x))
-				normals.append(Vector3(spoke.x * n2.y, spoke.y * n2.y, n2.x).normalized())
-				uvs.append(Vector2(float(band[2 + end]), float(s) / float(sides) * 8.0))
-		for s in sides:
-			var i0 := base + s * 2
-			var i1 := i0 + 2
-			# Clockwise seen from the side the normals point to (Godot's front). The other way round, the unculled material
-			# flips the normals and the muzzle flash lights the ring that faces the eye.
-			indices.append_array([i0, i1, i0 + 1, i1, i1 + 1, i0 + 1])
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = points
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_TEX_UV] = uvs
-	arrays[Mesh.ARRAY_INDEX] = indices
-	return arrays
 
 
 ## The body's or the lip's material, made once; the body carries the machining rings as a small texture.

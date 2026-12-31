@@ -69,18 +69,6 @@ static func fit(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, dressed_lin
 	return ClassDB.class_call_static(&"GSSimRigHooks", &"fit_sight", art, weapon, holder, dressed_line, near, dot_degrees, false)
 
 
-## Grows a fitted optic about the aim point [param rear] until its lens reads [constant WINDOW_DEGREES] from the eye of
-## [param aim]: a gun with a small `view_scale` shrinks its optic with it. Grown from the part's own size, so a refit is safe.
-static func _grow_window(weapon: Node3D, holder: Node3D, rear: Vector3, aim: Transform3D) -> void:
-	GSSimRigHooks.sight_window(weapon, holder, rear, aim)
-
-
-## Widens a fitted optic's `reticle` dot about its own centre until it fills [constant DOT_DEGREES] from the eye of
-## [param aim]: the models' millimetre dots were a pixel or two across on a long gun. Set, not multiplied, so a refit is safe.
-static func _grow_dot(weapon: Node3D, holder: Node3D, aim: Transform3D) -> void:
-	GSSimRigHooks.sight_reticle(weapon, holder, aim)
-
-
 ## The built ring and post's line measure [method fit] would run for [param art] (gs-weapon's `IronSight.measure_job`), to `step(usec)`
 ## a frame at a time, then [method iron_store]; null when fit would not measure it (no iron sight, marked, an own sight found,
 ## the line cached already, [member sight_job] off or gs-weapon older than [constant IRON_JOB_LEVEL]).
@@ -274,15 +262,6 @@ static func red_of(sight: Node3D) -> Node3D:
 static func fade(sight: Node3D, f: float) -> void:
 	if _shown != null:
 		_shown.call(&"fade_sight", sight, f)  # perf-lint: allow dynamic_call one native call does the whole step
-
-
-## Sharpens a view material's textures at a grazing angle (a sight's top seen edge-on), keeping its filter's kind.
-static func sharpen(material: BaseMaterial3D) -> void:
-	match material.texture_filter:
-		BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS:
-			material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-		BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS:
-			material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS_ANISOTROPIC
 
 
 ## The model's own sight line for [param art] (cached by model path after the first sweep).

@@ -70,16 +70,6 @@ static func _brass() -> StandardMaterial3D:
 	return _material(Color(0.85, 0.62, 0.22), 0.6, 0.35)
 
 
-## A pistol or rifle cartridge standing on its base; a spent one has no bullet.
-static func _cartridge(radius: float, tall: float, live: bool) -> Node3D:
-	var root := Node3D.new()
-	root.name = "Round" if live else "Casing"
-	_cylinder(root, radius, tall, Vector3(0.0, tall * 0.5, 0.0), _brass())
-	if live:
-		_cylinder(root, radius * 0.8, tall * 0.4, Vector3(0.0, tall * 1.2, 0.0), _material(Color(0.55, 0.36, 0.24), 0.5, 0.4))
-	return root
-
-
 ## A red shotgun shell with a brass head, 7 cm: bright enough to read in a moving hand.
 static func _shell() -> Node3D:
 	var root := Node3D.new()
@@ -119,18 +109,6 @@ static func _ogive(root: Node3D) -> void:
 	node.mesh = tip
 	node.position = Vector3(0.0, 0.086, 0.0)
 	root.add_child(node)
-
-
-## The 40 mm grenade as it flies, along its own +Y: only the projectile leaves the case, and it reads round from any side
-## (a flat-ended cased round draws as a small cube). An olive ball body (6 cm, a little longer than wide), yellow band, dark cap.
-static func _grenade_shot() -> Node3D:
-	var root := Node3D.new()
-	root.name = "GrenadeShot"
-	var olive := _material(Color(0.36, 0.40, 0.24), 0.1, 0.6)
-	_sphere(root, 0.03, 0.068, Vector3(0.0, 0.034, 0.0), olive)
-	_cylinder(root, 0.0302, 0.008, Vector3(0.0, 0.030, 0.0), _material(Color(0.95, 0.80, 0.15), 0.0, 0.5))
-	_sphere(root, 0.016, 0.02, Vector3(0.0, 0.064, 0.0), _material(Color(0.22, 0.24, 0.16), 0.2, 0.5))
-	return root
 
 
 static func _sphere(root: Node3D, radius: float, height: float, at: Vector3, material: Material) -> void:
@@ -254,17 +232,6 @@ static func _cone(root: Node3D, bottom: float, top: float, height: float, at: Ve
 	root.add_child(node)
 
 
-## A speedloader: a dark ring with six rounds standing in it.
-static func _speedloader() -> Node3D:
-	var root := Node3D.new()
-	root.name = "Speedloader"
-	_cylinder(root, 0.022, 0.014, Vector3(0.0, 0.007, 0.0), _material(Color(0.12, 0.13, 0.16), 0.3, 0.6))
-	for i in 6:
-		var a := TAU * float(i) / 6.0
-		_cylinder(root, 0.0055, 0.03, Vector3(cos(a) * 0.014, 0.028, sin(a) * 0.014), _brass())
-	return root
-
-
 ## A stripper clip of five full-power rifle rounds (71 mm, 12 mm across the head) stacked one above the other as the clip stands
 ## in its guides: bullets forward (-Z), the steel strip gripping the rims at the back. Origin at the middle of the bottom round.
 static func _clip() -> Node3D:
@@ -284,14 +251,6 @@ static func _clip() -> Node3D:
 		_box(root, Vector3(0.0030, tall, 0.0012), Vector3(0.0054 * side, mid, 0.0302), steel)
 		# A thumb notch near the top of each wall and a stop tab at the bottom.
 		_box(root, Vector3(0.0016, 0.004, 0.004), Vector3(0.0074 * side, -0.003, 0.034), steel)
-	return root
-
-
-## One rifle round lying along -Z (bullet forward), origin on its axis at the shoulder.
-static func _cartridge_lying() -> Node3D:
-	var root := Node3D.new()
-	root.name = "Cartridge"
-	_lying_round(root, Vector3.ZERO)
 	return root
 
 

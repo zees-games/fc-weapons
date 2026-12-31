@@ -29,11 +29,6 @@ func join(model: Node) -> void:
 	_models.append(model)
 
 
-## Takes [param model], which has nothing to do, off the list until [method unrest].
-func rest_idle(model: Node) -> void:
-	_idle[model.get_instance_id()] = true
-
-
 ## Puts an idle [param model] back on the list, or parks it when [code]set_ticking[/code] has it stopped.
 func unrest(model: Node) -> void:
 	forget(model.get_instance_id())

@@ -14,14 +14,3 @@ static var _cache: Dictionary = {}
 ## Calling it again returns the node it made.
 static func split(root: Node, cut: Dictionary) -> MeshInstance3D:
 	return GSSimRigHooks.split_stock(root, cut)
-
-
-## The gun's back end as the aimed eye meets it: [param back], or the cut plane when the eye may stand past it.
-static func aimed_back(back: Vector3, cut: Dictionary) -> Vector3:
-	return Vector3(back.x, back.y, minf(back.z, float(cut.get("z", 0.0)))) if cut.has("past") else back
-
-
-## [front mesh, stock mesh] of [param mesh]; the stock is null when no triangle lies behind [param z]. What is below [param grip_y] and ahead of
-## [param grip_z] stays on the front; what is below [param drop] does not.
-static func _deal(mesh: Mesh, z: float, clip: bool, grip_y: float, grip_z: float, tube: bool, drop: float) -> Array:
-	return GSSimRigHooks.stock_mesh(mesh, z, clip, Vector2(grip_y, grip_z), tube, drop)

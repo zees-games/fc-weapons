@@ -156,21 +156,8 @@ static func world_override(art: AwWeaponVisual, part: String, source: Material) 
 	return ClassDB.class_call_static(&"GSSimRigHooks", &"world_override", art, part, source)
 
 
-## A matte copy of [param source], or null when it is already as matte, untinted, unlifted and has no occlusion map;
-## [param tint] (alpha 0 = none) replaces its base colour. The occlusion map goes: it scales the ambient light, which is all
-## a gun in the shade has, and most of these maps are near 0 over whole parts, so the gun was a black cut-out there.
-# hot-script: builds each material once when a model is dressed, cached; nothing here runs per tick or frame
-static func _matte_of(source: Material, metal: float, rough: float, specular: float = 0.3, tint := Color(0, 0, 0, 0), lift := 0.0) -> Material:
-	return ClassDB.class_call_static(&"GSSimRigHooks", &"matte_of", source, metal, rough, specular, tint, lift)
-
-
 ## The flat grey the detail layer mixes in at weight [param lift], by weight in 1/255.
 static var _lift_maps: Dictionary[int, ImageTexture] = {}
-
-
-# hot-script: one 4x4 texture per weight, made once
-static func _lift_map(lift: float) -> ImageTexture:
-	return ClassDB.class_call_static(&"GSSimRigHooks", &"lift_map", lift)
 
 
 func _meshes(node: Node) -> Array[MeshInstance3D]:

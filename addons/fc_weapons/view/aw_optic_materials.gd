@@ -227,15 +227,6 @@ static var _markers: Dictionary[Material, StandardMaterial3D] = {}
 static var _restyled: Dictionary[Material, Material] = {}
 
 
-static func _load_shader(extra: String) -> Shader:
-	if not _shaders.has(extra):
-		var shader := Shader.new()
-		ensure_rain()
-		shader.code = _HEAD + extra + RAIN_CODE + _BODY
-		_shaders[extra] = shader
-	return _shaders[extra]
-
-
 static var _rain_ready := false
 
 
@@ -283,18 +274,6 @@ static func make_restyled(root: Node3D) -> Node3D:
 	return GSSimRigHooks.optic_restyle(root)
 
 
-static func _make_over(source: Material, named: String) -> Material:
-	if named == "sight_bead":
-		if not source is StandardMaterial3D:
-			return source
-		return make_lit(source, (source as StandardMaterial3D).albedo_color, 0.45)
-	# Under its own name: the scope housing and the lens tests find baked glass by it.
-	var pane := make_window(AABB(), Reticle.NONE, 0.14).duplicate() as ShaderMaterial
-	pane.resource_name = named
-	pane.set_shader_parameter(&"one_sided", false)
-	return pane
-
-
 ## A tritium bead, a laser's aperture or a lamp's lens: [param source] (when a standard material) with a glow of [param colour].
 static func make_lit(source: Material, colour: Color, energy: float) -> StandardMaterial3D:
 	var material: StandardMaterial3D = (source as StandardMaterial3D).duplicate() if source is StandardMaterial3D else StandardMaterial3D.new()
@@ -328,5 +307,3 @@ static func glaze(part: Node3D, model: String, aim: StringName, sighted: MeshIns
 # hot-script: only when a part is fitted or its gun equipped (apply), never per frame
 static func light_lamps(part: Node3D, model: String) -> void:
 	GSSimRigHooks.optic_lamps(part, model)
-
-

@@ -350,29 +350,9 @@ func thrown_span_for(id: StringName) -> float:
 	return float(value_for(id, "thrown_span"))
 
 
-## How much of the art's hip roll is kept: 1 is the table's full cant, 0 holds the gun upright.
-func hip_cant_for(id: StringName) -> float:
-	return float(value_for(id, "hip_cant"))
-
-
-## Degrees the barrel leans toward the screen's middle at the hip, as drawn. The view model turns the gun to it.
-func hip_lean_for(id: StringName) -> float:
-	return float(value_for(id, "hip_lean"))
-
-
 ## Metres out at which the hip barrel crosses the screen's centre; 0 stands it up by `hip_lean` instead.
 func hip_zero_for(id: StringName) -> float:
 	return float(value_for(id, "hip_zero"))
-
-
-## Whether [param id]'s hip place is fitted by where it is drawn (see `hip_fit` in [constant SPECS]).
-func hip_fit_for(id: StringName) -> bool:
-	return bool(value_for(id, "hip_fit"))
-
-
-## [param id]'s hip place as (grip x, grip y, muzzle y) on a 0..1 screen, y down (see `hip_fit_*` in [constant SPECS]).
-func hip_fit_place_for(id: StringName) -> Vector3:
-	return Vector3(float(value_for(id, "hip_fit_grip_x")), float(value_for(id, "hip_fit_grip_y")), float(value_for(id, "hip_fit_muzzle_y")))
 
 
 ## Where across the screen [param id]'s hip muzzle is drawn (the grip slides to put it there); 0 when off or when the row
@@ -395,22 +375,6 @@ func hip_cover_for(id: StringName) -> Vector2:
 	return Vector2(float(value_for(id, "hip_cover_w")), float(value_for(id, "hip_cover_h")))
 
 
-## The size every gun is brought up to at the hip, see `hip_mag` in [constant SPECS].
-# hot-script: rules one setting looked up by weapon id
-func hip_mag_for(id: StringName) -> float:
-	return float(value_for(id, "hip_mag"))
-
-
-## The furthest right and down [param id]'s firing hand is drawn at the hip; 0 = no limit (see `hip_grip_most_*` in [constant SPECS]).
-func hip_grip_most_for(id: StringName) -> Vector2:
-	return Vector2(float(value_for(id, "hip_grip_most_x")), float(value_for(id, "hip_grip_most_y")))
-
-
-## How far in front of the eye [param id]'s fitted box stays (see `hip_fit_clear` in [constant SPECS]).
-func hip_fit_clear_for(id: StringName) -> float:
-	return float(value_for(id, "hip_fit_clear"))
-
-
 ## The hands' lens the authored view-model setting draws at, vertical degrees (see `hands_fov` in [constant SPECS]); 0 rules give the 90-degree reference.
 func hands_fov() -> float:
 	return lens_of(float(value_for(&"", "hands_fov")))
@@ -426,19 +390,9 @@ static func lens_of(value: float) -> float:
 	return value if value >= 1.0 else GSViewLens.REFERENCE_FOV
 
 
-## The hip place with no rules at all: the [constant SPECS] defaults.
-static func default_hip_fit_place() -> Vector3:
-	return Vector3(float(SPECS["hip_fit_grip_x"]["default"]), float(SPECS["hip_fit_grip_y"]["default"]), float(SPECS["hip_fit_muzzle_y"]["default"]))
-
-
 ## How much a hit shakes the view and wobbles the aim while this weapon is held, on top of the server's `sv_hit_*` numbers: 0 steady, 1 as set.
 func hit_flinch_for(id: StringName) -> float:
 	return float(value_for(id, "hit_flinch_multiplier"))
-
-
-## Degrees of the glowing dot on a model's own front post when aimed; 0 draws none.
-func sight_dot_for(id: StringName) -> float:
-	return float(value_for(id, "sight_dot"))
 
 
 ## Degrees of the see-through hole cut along the aim line through the gun's own rear sight or housing; 0 cuts none.
@@ -494,12 +448,6 @@ func strafe_for(id: StringName, into: Variant = null) -> Dictionary:
 
 const _STRAFE_KEYS: Array[String] = ["tilt", "yaw", "aimed", "response"]
 const _STRAFE_FIELDS: Array[String] = ["strafe_tilt", "strafe_yaw", "strafe_aimed", "strafe_response"]
-
-
-## Metres added to the art's hip place (view space: +X right, +Y up, +Z toward the eye).
-func view_shift_for(id: StringName) -> Vector3:
-	return Vector3(float(value_for(id, "view_shift_x")), float(value_for(id, "view_shift_y")),
-		float(value_for(id, "view_shift_z")))
 
 
 ## The simulation-side numbers as one canonical JSON line, for a replicated cvar or a handshake.

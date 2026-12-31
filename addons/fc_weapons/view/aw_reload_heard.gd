@@ -27,9 +27,3 @@ func begin(gun: Node3D, id: StringName, art: AwWeaponVisual) -> void:
 
 func _shot_fx() -> AwShotFx:
 	return _gun.call(&"_shot_fx")
-
-
-static func _plan_for(id: StringName, art: AwWeaponVisual, magazine: int, seconds: float) -> Array:
-	return GSSimRigHooks.aw_audio_plan(id, art, magazine, seconds)
-
-

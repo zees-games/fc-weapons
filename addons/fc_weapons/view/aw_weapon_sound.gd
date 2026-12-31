@@ -392,11 +392,6 @@ static func charge_whine() -> AudioStream:
 	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_charge_whine")
 
 
-## A one-pole low-pass coefficient for a cutoff of [param hz].
-static func _pole(hz: float) -> float:
-	return 1.0 - exp(-TAU * clampf(hz, 1.0, RATE * 0.45) / float(RATE))
-
-
 ## Forgets every bake. For a suite measuring the cost of one.
 static func clear_cache() -> void:
 	_baked.clear()

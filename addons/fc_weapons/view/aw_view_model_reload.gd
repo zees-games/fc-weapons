@@ -81,14 +81,6 @@ func _show_loaded_round() -> void:
 		_reload_step.call(&"rounds", self)  # perf-lint: allow dynamic_call optional native class, one call per round count
 
 
-## One step of the reload at the share [param f]: its rounds, cover, drum, magazine and sounds.
-func _apply_reload(f: float) -> void:
-	if _reload_step != null:
-		_reload_step.call(&"step", self, f)  # perf-lint: allow dynamic_call one native call does the whole step
-	else:
-		_reload_fraction = f
-
-
 ## True while a reload plays its handling sounds from the animation: the rig then leaves the two fixed reload sounds out.
 func has_reload_cues() -> bool:
 	return not _cue_plan.is_empty()
@@ -227,5 +219,3 @@ func _end_sequence() -> void:
 
 func _default_reload_keys() -> Array:
 	return GSSimRigHooks.default_reload_keys(self, false)
-
-

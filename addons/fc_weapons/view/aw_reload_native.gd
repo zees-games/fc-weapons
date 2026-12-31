@@ -79,14 +79,6 @@ func show_in(view: Node3D, f: float) -> bool:
 	return true
 
 
-## A new composition starts: nothing sent before counts.
-func _recompose() -> void:
-	_composed = false
-	_own_samplers = false
-	_seated_at = -1.0
-	reset_sequence()
-
-
 func _send() -> void:
 	GSSimRigHooks.reload_send(self, false)
 
@@ -117,17 +109,3 @@ static func _key_rows(keys: Array) -> PackedFloat64Array:  # perf-lint: allow un
 		var turn: Vector3 = key[2]
 		rows.append_array([float(key[0]), at.x, at.y, at.z, turn.x, turn.y, turn.z])
 	return rows
-
-
-# hot-script: once per composed reload
-static func _segment_row(part: int, s: Array) -> PackedFloat64Array:  # perf-lint: allow untyped_array a segment mixes times, a mode and Vectors
-	var a: Vector3 = s[3]
-	var turns := s.size() >= 7
-	var from: Vector3 = s[5] if turns else Vector3.ZERO
-	var to: Vector3 = s[6] if turns else Vector3.ZERO
-	var ends := s.size() >= 8
-	var end: Vector3 = s[7] if ends else Vector3.ZERO
-	return PackedFloat64Array([
-		part, float(s[0]), float(s[1]), MODES.get(str(s[2]), 0.0), a.x, a.y, a.z, float(int(s[4])) if s.size() > 4 else 0.0,
-		float(turns), from.x, from.y, from.z, to.x, to.y, to.z, float(ends), end.x, end.y, end.z,
-	])

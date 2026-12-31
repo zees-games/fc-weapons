@@ -307,12 +307,6 @@ static func trim(in_use: String = "") -> int:
 	return gone
 
 
-## [param source]'s visible mesh parts merged into one mesh per shadow setting and layer mask, one surface per material,
-## in a new tree named as [param source] (see [method instantiate_merged]); [param source] is left as it was.
-static func merge_by_material(source: Node3D) -> Node3D:
-	return GSSimRigHooks.merge_weapon(source)
-
-
 ## The merged bounding box of every mesh in the model, in the model's own space.
 ## Measured once per path.
 ## An empty box for a model that could not be loaded (not remembered, so the model's late-mounted group is measured once it is there).

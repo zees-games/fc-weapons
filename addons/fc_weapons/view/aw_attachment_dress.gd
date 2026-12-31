@@ -87,37 +87,6 @@ static func clear_toned(source: Material) -> void:
 
 
 
-## A darker copy of [param mat]; the copy holds [param mat] so its instance id (the cache key) is never reused.
-static func _toned_copy(mat: StandardMaterial3D) -> StandardMaterial3D:
-	var copy := mat.duplicate() as StandardMaterial3D
-	var kind := AwWeaponFinish.kind_of(copy.resource_name)
-	if kind == &"":
-		_seat_plain(copy)
-		copy.set_meta(&"src", mat)
-		return copy
-	var metal := kind == AwWeaponFinish.METAL
-	copy.albedo_color = copy.albedo_color.darkened(1.0 - (SEAT_TONE_METAL if metal and copy.albedo_texture != null else SEAT_TONE))
-	# The view finish reads the name: bare "metal" gets a metallic factor that mirrors the sky, so a red dot housing or a scope tube
-	# showed as a pale glossy ice block beside the gun's blued steel. A seated attachment is finished as satin polymer instead.
-	if metal:
-		copy.resource_name = "polymer"
-	copy.set_meta(&"src", mat)
-	return copy
-
-
-## Seats [param copy], a material whose name the finish does not know: no lighter than the guns, never darkened below them, and no bare metal.
-# hot-script: once per source material, then cached
-static func _seat_plain(copy: StandardMaterial3D) -> void:
-	var paint := AwWeaponFinish.mean_paint(copy)
-	var kept := clampf(GUN_PAINT / maxf(paint, 0.001), SEAT_TONE, 1.0)
-	copy.albedo_color = copy.albedo_color.darkened(1.0 - kept)
-	copy.set_meta(&"kept", kept)
-	if copy.metallic_texture == null:
-		copy.metallic = minf(copy.metallic, PLAIN_METAL)
-		copy.roughness = maxf(copy.roughness, PLAIN_ROUGH)
-		copy.metallic_specular = minf(copy.metallic_specular, PLAIN_SPECULAR)
-
-
 ## The paint of [param toned] at the full [constant SEAT_TONE]: third person draws its guns darker than first person does, so a
 ## part that kept its own paint in [method _seat_plain] stood out pale beside them.
 # hot-script: one multiply, once per surface when a third-person gun is dressed
@@ -188,12 +157,6 @@ static func clear(state: Dictionary) -> void:
 			node.visible = true
 
 
-static func _glass_of(root: Node) -> MeshInstance3D:
-	for child in root.find_children("*_glass", "MeshInstance3D", true, false):
-		return child as MeshInstance3D
-	return null
-
-
 ## The bounds of [param node]'s meshes in [param space]'s local space, walking the parents' own transforms (no tree needed).
 static func _bounds(node: Node, space: Node3D) -> AABB:
 	var box := AABB()
@@ -220,11 +183,4 @@ static func _far_end(box: AABB, f: Vector3) -> float:
 	var t := -INF
 	for i in 8:
 		t = maxf(t, box.get_endpoint(i).dot(f))
-	return t
-
-
-static func _near_end(box: AABB, f: Vector3) -> float:
-	var t := INF
-	for i in 8:
-		t = minf(t, box.get_endpoint(i).dot(f))
 	return t

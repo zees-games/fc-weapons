@@ -22,10 +22,3 @@ static func surface_albedos(root: Node) -> Array[Color]:
 static var albedo_cache := true
 ## texture instance id -> [WeakRef, mean]
 static var _means: Dictionary = {}
-
-
-## The mean colour of [param tex] from a 4x4 downsample, or white when it cannot be read.
-static func texture_mean(tex: Texture2D) -> Color:
-	return GSSimRigHooks.glove_mean(tex)
-
-

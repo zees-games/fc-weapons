@@ -86,14 +86,6 @@ static func grain(material: BaseMaterial3D, amount: float, scale: float) -> bool
 	return ClassDB.class_call_static(&"GSSimRigHooks", &"finish_grain", material, amount, scale, false)
 
 
-static func _grain_roughness(amount: float) -> NoiseTexture2D:
-	return GSSimRigHooks.finish_map("grain", amount, false)
-
-
-static func _grain_normal_map() -> NoiseTexture2D:
-	return GSSimRigHooks.finish_map("grain_normal", 0.0, false)
-
-
 ## The detail layer's maps [method detail] lays on, by amount; and [method wood]'s grain.
 static var _detail_albedo: Dictionary[int, NoiseTexture2D] = {}
 static var _detail_normal: NoiseTexture2D = null
@@ -134,35 +126,8 @@ static func is_wood_colour(colour: Color) -> bool:
 	return GSSimRigHooks.wood_colour(colour)
 
 
-static func _detail_albedo_map(amount: float) -> NoiseTexture2D:
-	return GSSimRigHooks.finish_map("wear", amount, false)
-
-
-static func _detail_normal_map() -> NoiseTexture2D:
-	return GSSimRigHooks.finish_map("wear_normal", 0.0, false)
-
-
-static func _wood_albedo_map() -> NoiseTexture2D:
-	return GSSimRigHooks.finish_map("wood", 0.0, false)
-
-
-static func _wood_normal_map() -> NoiseTexture2D:
-	return GSSimRigHooks.finish_map("wood_normal", 0.0, false)
-
-
 ## The stretched copies [method _remapped_roughness] made, by source texture and channel (null: not readable).
 static var _remapped: Dictionary[String, Texture2D] = {}
-
-
-## [param source]'s [param channel] read back, its 10th to 90th percentile stretched into [constant MAPPED_ROUGH_LOW] to
-## [constant MAPPED_ROUGH_HIGH], as a copy made once per texture, the same channel holding it; null without one or when it cannot be read.
-# hot-script: hook texture tier change, once per copy on model load or a settings change
-static func _remapped_roughness(source: Texture2D, channel: int) -> Texture2D:
-	return GSSimRigHooks.finish_remap(source, channel)
-
-
-static func _remapped_copy(source: Texture2D, channel: int, side: int) -> Texture2D:
-	return GSSimRigHooks.finish_remap_copy(source, channel, side)
 
 
 ## The mean luminance (sRGB, 0 to 1) [param material]'s base colour is painted at, its texture included; the colour alone when
@@ -194,20 +159,3 @@ static func paint_regions(material: BaseMaterial3D, regions: Array) -> void:  # 
 	var source := material.albedo_texture
 	if regions.is_empty() or source == null:
 	GSSimRigHooks.finish_regions(material, regions)
-
-
-# hot-script: hook texture tier change, once per copy on model load or a settings change
-static func _painted_of(source: Texture2D, regions: Array) -> Texture2D:  # perf-lint: allow untyped_array the row's plain data
-	var side := TextureTiers.copy_side(PAINT_SIZE_MAX)
-	var key := "%d|%s|%d" % [source.get_instance_id(), regions, side]  # perf-lint: allow string_build once per surface and tier
-	if not _painted.has(key):
-	return GSSimRigHooks.finish_painted(source, regions)
-
-
-## [param source] with [param regions] blended over it, or null when it cannot be read back.
-static func _painted_copy(source: Texture2D, regions: Array, limit: int) -> Texture2D:  # perf-lint: allow untyped_array the row's plain data
-	var read := source.get_image()
-	if read == null or read.is_empty():
-	return GSSimRigHooks.finish_painted_copy(source, regions, limit)
-
-

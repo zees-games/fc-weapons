@@ -128,15 +128,6 @@ func _belt(stub: bool) -> void:
 	GSSimRigHooks.reload_belt(self, stub, false)
 
 
-## [param count] cases thrown from [param from] through phase [param phase], each a little after the last.
-func _eject_cases(part: StringName, count: int, phase: StringName, from: StringName) -> void:
-	var t0 := _t0(phase)
-	var span := maxf(_t1(phase) - t0, 0.02)
-	for i in count:
-		var start := t0 + span * 0.6 * float(i) / float(maxi(count, 1))
-		props.append({"part": part, "segments": [[start, minf(start + 0.10, 1.0), "eject", _anchors.get(from, _grip), i]]})
-
-
 func _add(name: StringName, weight: float, gun: StringName, left_at: StringName, left_off := Vector3.ZERO, right_at: StringName = &"grip", right_off := Vector3.ZERO) -> void:
 	GSSimRigHooks.reload_add(self, name, weight, gun, left_at, left_off, right_at, right_off)
 
@@ -159,30 +150,6 @@ static func _pose_of(row: Array) -> Array:  # perf-lint: allow untyped_array a r
 	var at: Array = row[0]  # perf-lint: allow untyped_array a row of the art table
 	var turn: Array = row[1]  # perf-lint: allow untyped_array a row of the art table
 	return [Vector3(float(at[0]), float(at[1]), float(at[2])), Vector3(float(turn[0]), float(turn[1]), float(turn[2]))]  # perf-lint: allow alloc once per reload, as its curves are built
-
-
-## A run of phases that hold one gun pose writes one key per phase, and the curve through those equal keys slows to nothing at each
-## (the smg's gun eased up, dipped and sped again around 0.3 s). Only the first and last key of a run are kept: the gun arrives, stays,
-## and leaves, and the phases' own times (rounds, props, hands) are untouched, being in their own key lists.
-func _drop_held_keys() -> void:
-	for i in range(gun_keys.size() - 2, 0, -1):
-		var k: Array = gun_keys[i]  # perf-lint: allow untyped_array key rows mix time, position and rotation
-		var before: Array = gun_keys[i - 1]  # perf-lint: allow untyped_array key rows mix time, position and rotation
-		var after: Array = gun_keys[i + 1]  # perf-lint: allow untyped_array key rows mix time, position and rotation
-		if k[1] == before[1] and k[2] == before[2] and k[1] == after[1] and k[2] == after[2]:
-			gun_keys.remove_at(i)
-
-
-## With the reload's length known, a key the gun cannot reach at [constant TURN_RATE] is drawn back toward the key
-## before it (position with it), so a short reload tips the gun less instead of snapping it; the keys keep their times,
-## so rounds and props stay in step. The last key (home) never moves, so a pass back pulls the keys before it in.
-func _bound_turns() -> void:
-	if _seconds <= 0.0 or gun_keys.size() < 3:
-		return
-	for i in range(1, gun_keys.size() - 1):
-		_reach(gun_keys[i - 1], gun_keys[i])
-	for i in range(gun_keys.size() - 2, 0, -1):
-		_reach(gun_keys[i + 1], gun_keys[i])
 
 
 ## Draws key [param to] toward key [param from] until the turn between them fits the time between them.

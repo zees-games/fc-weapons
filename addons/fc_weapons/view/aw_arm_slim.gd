@@ -27,14 +27,6 @@ static func slim(mesh: ArrayMesh, skin: Skin, skeleton: Skeleton3D, fore_scale: 
 	return GSSimRigHooks.slim_mesh(mesh, skin, skeleton, fore_scale)
 
 
-## Moves each vertex toward its nearest point on shoulder [param a] - elbow [param b] - wrist [param c],
-## and turns its normal the way that radial squeeze turns a surface.
-static func _slim_arrays(arrays: Array, a: Vector3, b: Vector3, c: Vector3, fore_scale: float) -> void:
-	GSSimRigHooks.slim_verts(arrays, a, b, c, fore_scale)
-
-
 ## A bone's rest position in the mesh's own space (from the skin's bind pose); NAN when it is not bound.
 static func _bone_at(skin: Skin, skeleton: Skeleton3D, bone_name: String) -> Vector3:
 	return GSSimRigHooks.slim_bone(skin, skeleton, bone_name)
-
-

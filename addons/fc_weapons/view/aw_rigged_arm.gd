@@ -59,11 +59,6 @@ func is_ready() -> bool:
 	return _ready_ok
 
 
-## The arm's full length from shoulder to wrist, in the file's own units (metres).
-func reach_length() -> float:
-	return _l_upper + _l_fore
-
-
 func _measure_rest() -> void:
 	GSSimRigHooks.rigged_measure(self)
 
@@ -92,5 +87,3 @@ func _paint(root: Node, layer: int) -> void:
 ## A tileable noise, as a normal map or as a tone near white (so the colour stays the material's).
 static func _noise(as_normal: bool, bump: float) -> Texture2D:
 	return GSSimRigHooks.rigged_noise(as_normal, bump, false)
-
-
