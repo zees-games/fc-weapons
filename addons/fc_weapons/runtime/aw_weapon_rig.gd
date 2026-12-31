@@ -253,13 +253,7 @@ func world_model() -> Node3D:
 ## Where the muzzle is, for an effect. Never for a shot — see
 ## [method AwViewModel.muzzle_transform]. The world model's while the view model is hidden (see [method draws_shots]).
 func muzzle_transform() -> Transform3D:
-	if _view != null and (_world == null or _view.is_visible_in_tree()):
-		return _view.muzzle_transform()
-
-	if _world != null:
-		return _world.muzzle_transform()
-
-	return Transform3D.IDENTITY
+	return GSSimRigHooks.muzzle_transform(self)
 
 
 ## How far the weapon is up, 0 to 1: down through a holster, back up through a deploy, 1 at rest.

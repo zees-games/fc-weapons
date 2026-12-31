@@ -90,39 +90,14 @@ func punch(recoil: Vector2, signed_yaw: bool = false) -> void:
 ## Plays a melee swing ([member Tunables.swing_keys]) from its start. A swing pressed during a
 ## swing starts again from the top, which is what a second press looks like.
 func swing() -> void:
-	_start_action(tunables.swing_keys, tunables.swing_seconds)
+	GSSimRigHooks.swing_action(self)
 
 
 ## Plays a throw ([member Tunables.throw_keys]). From a windup it starts where the windup has the hand and
 ## plays [member Tunables.throw_release_keys], so the release never jumps back to rest first.
 ## Either one starts from the hand as drawn, an earlier throw still playing included: a tap mid-release does not snap it.
 func throw() -> void:
-	var cocked := _windup_sample()
-	var from_pos: Vector3 = cocked[0]
-	var from_rot: Vector3 = cocked[1]
-	if _action < 1.0:
-		from_pos += sample_field(_action_keys, _action, 1)
-		from_rot += sample_field(_action_keys, _action, 2)
-	var shown := _windup_shown()
-	_windup_target = -1.0
-	_windup_w = 0.0
-	_windup_f = 0.0
-	_windup_hold = 0.0
-	if shown > 0.05 and tunables.throw_release_keys.size() >= 1:
-		var keys: Array = [[0.0, from_pos, from_rot]]
-		keys.append_array(tunables.throw_release_keys)
-		_start_action(keys, tunables.throw_release_seconds, THROW_RELEASE_OUT)
-		return
-	_start_action(_tap_keys(from_pos, from_rot), tunables.throw_seconds, THROW_OUT)
-
-
-## The tap throw's keys, the first one replaced by the hand as drawn when it is not at rest.
-func _tap_keys(from_pos: Vector3, from_rot: Vector3) -> Array:  # perf-lint: allow untyped_array key rows are mixed
-	var tap: Array = tunables.throw_keys  # perf-lint: allow untyped_array Tunables.throw_keys is a row table
-	if tap.size() >= 2 and (from_pos != Vector3.ZERO or from_rot != Vector3.ZERO):
-		tap = tap.duplicate()  # perf-lint: allow alloc once per throw
-		tap[0] = [0.0, from_pos, from_rot]  # perf-lint: allow alloc once per throw
-	return tap
+	GSSimRigHooks.throw_action(self)
 
 
 ## Plays a catch ([member Tunables.catch_keys]): the hand snaps forward to meet a returning weapon and gives with it.
