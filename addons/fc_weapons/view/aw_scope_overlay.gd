@@ -52,6 +52,7 @@ var _body_view: Object = null
 var _shade_clear := 0.0
 ## The glass's drawn-frame clock, and its count when the lens picture was last allocated (-1 while the lens is off).
 const _Glass := preload("aw_scope_glass.gd")
+var _native_glass := _Glass
 var _lens_armed := -1
 
 # The full aim's picture size from the first frame, and no shadow atlas: the lens would redraw every lit caster into
@@ -71,68 +72,6 @@ func bind_camera(camera: Camera3D, hide_layers: int = 0) -> void:
 ## spreads the zoomed camera's whole frame over the lens, which on screen is barely bigger than the hip view.
 func follow(view: Object) -> void:
 	GSSimScopeLens.follow_arena(self, view)
-
-
-## The lens's picture, or null until the target it is in has been rendered: before that it shows whatever the memory held.
-# hot-script: hands out a viewport texture, nothing to compute natively
-func lens_picture() -> Texture2D:
-	if _port == null or not lens_active() or _lens_armed < 0 or _Glass.drawn_frame() <= _lens_armed:
-		return null
-	return _port.get_texture()
-
-
-## Where the glass is on this overlay this frame: centre x, y and radius, in the overlay's units; zero radius with no scope
-## up. For a game effect that belongs inside the sight only (a thermal picture).
-# hot-script: hud one circle for the one local scope
-func glass_circle() -> Vector3:
-	if fraction <= 0.0:
-		return Vector3.ZERO
-	var body := _body_lens() if mode == 1 else {}
-	if not body.is_empty():
-		return Vector3(body["centre"].x, body["centre"].y, body["radius"])
-	var share := lens_circle if mode == 1 else circle
-	var base := minf(size.x, size.y) * 0.5 * lens_scale
-	var centre := size * 0.5 + motion * base * share
-	return Vector3(centre.x, centre.y, base * share)
-
-
-## The shared flat lens, drawn here so it waits for its picture too.
-# hot-script: one canvas draw call
-func _draw_lens() -> void:
-	_draw_lens_at(size * 0.5, minf(size.x, size.y) * lens_circle * 0.5 * lens_scale)
-
-
-## The shared drawing, shifted by [member motion]: lens, rim and reticle move as one, as a scope
-## tube does in the hands. A full-screen scope's surround is widened so no edge shows through.
-func _draw() -> void:
-	var body := _body_lens() if mode == 1 else {}
-	if not body.is_empty():
-		_draw_shade(body["centre"], body["radius"], BODY_SHADE_REACH)
-		_draw_lens_at(body["centre"], body["radius"])
-		return
-	var shift := motion * minf(size.x, size.y) * 0.5 * lens_scale * (lens_circle if mode == 1 else circle)
-	if mode == 1:
-		_draw_shade(size * 0.5 + shift, minf(size.x, size.y) * lens_circle * 0.5 * lens_scale, 1.0)
-	if shift.is_zero_approx() or fraction <= 0.0 or clear >= 1.0:
-		super._draw()
-		return
-	if mode == 2:
-		var surround := Color(surround_colour, surround_colour.a * fraction * (1.0 - clear))
-		draw_rect(Rect2(0.0 if shift.x > 0.0 else size.x + shift.x, 0.0, absf(shift.x), size.y), surround)
-		draw_rect(Rect2(0.0, 0.0 if shift.y > 0.0 else size.y + shift.y, size.x, absf(shift.y)), surround)
-	draw_set_transform(shift)
-	super._draw()
-	draw_set_transform(Vector2.ZERO)
-
-
-## The [member shade] outside the lens at [param centre]: from clear (body, [param reach] above 1) or full (flat lens,
-## reach 1) at [param radius] out to every corner of the screen.
-func _draw_shade(centre: Vector2, radius: float, reach: float) -> void:
-	var alpha := shade * fraction * (1.0 - _shade_clear)
-	if alpha <= 0.0 or radius <= 0.5:
-		return
-	var mesh: Dictionary[String, Variant] = shade_mesh(centre, radius, reach, size, alpha)
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), mesh["indices"], mesh["points"], mesh["colors"])
 
 
 ## The shade's triangles, {points, colors, indices}: a ramp ring from [param radius] to [param reach] radii and a solid
@@ -163,66 +102,3 @@ static func lens_fov_share(fov: float, zoom: float, share: float) -> float:
 		return zoom
 	var half := tan(deg_to_rad(fov) * 0.5) * zoom * share
 	return rad_to_deg(2.0 * atan(half)) / fov
-
-
-## The scope body's ocular on screen this frame, {centre, radius} in pixels, from the view's 3D points through the
-## bound camera; empty for the flat lens. Read at draw time too, so the circle sits on the housing drawn in the same frame.
-func _body_lens() -> Dictionary:
-	if _body_view == null or not is_instance_valid(_body_view) or not is_instance_valid(_source) or not _source.is_inside_tree():
-		return {}
-	var points: Dictionary = _body_view.scope_ocular_points()
-	if points.is_empty() or _source.is_position_behind(points["centre"]):
-		return {}
-	var centre := _to_overlay(_source.unproject_position(points["centre"]))
-	var radius := maxf(centre.distance_to(_to_overlay(_source.unproject_position(points["edge"]))), size.y * body_min_radius)
-	return {"centre": centre, "radius": radius} if radius > 0.5 else {}
-
-
-## A point of the camera's viewport (what unproject_position gives, in window pixels) in this overlay's own units. They differ
-## when the canvas is stretched (a window under the base size draws a 1280-wide canvas scaled down), so the point goes by its
-## share of the viewport, which holds at any window size, DPI scale or live resize.
-func _to_overlay(viewport_point: Vector2) -> Vector2:
-	var view := _source.get_viewport().get_visible_rect().size
-	if view.x <= 0.0 or view.y <= 0.0:
-		return viewport_point
-	return viewport_point / view * size
-
-
-## The pale edge at four diagonals first, then the dark reticle on top, in place.
-func _draw_reticle(centre: Vector2, radius: float, unit: float) -> void:
-	var dark := reticle_colour
-	var reach := maxf(1.0, reticle_halo_width * unit)
-	for corner in 4:
-		var offset := Vector2(-reach if corner % 2 == 0 else reach, -reach if corner < 2 else reach)
-		_draw_reticle_pass(centre + offset, radius, unit, reticle_halo)
-	_draw_reticle_pass(centre, radius, unit, dark)
-	reticle_colour = dark
-
-
-## One drawing of the shared reticle in [param colour].
-func _draw_reticle_pass(centre: Vector2, radius: float, unit: float, colour: Color) -> void:
-	reticle_colour = colour
-	super._draw_reticle(centre, radius, unit)
-
-
-## The lens view's drawing (gs-weapon's _draw_lens) at [param centre] with [param radius] pixels: the scope body's ocular.
-func _draw_lens_at(centre: Vector2, radius: float) -> void:
-	var unit := size.y / 1080.0
-	var alpha := _shown()
-	var points := PackedVector2Array()
-	var uvs := PackedVector2Array()
-	var steps := 72
-	for i in range(steps):
-		var dir := Vector2.from_angle(TAU * float(i) / float(steps))
-		points.append(centre + dir * radius)
-		uvs.append(Vector2(0.5, 0.5) + dir * 0.5)
-	if lens_picture() != null:
-		draw_colored_polygon(points, Color(1.0, 1.0, 1.0, alpha), uvs, lens_picture())
-	elif not lens_active():
-		draw_colored_polygon(points, Color(0.02, 0.03, 0.03, 0.55 * alpha))
-	if glass_tint.a > 0.0:
-		draw_circle(centre, radius, Color(glass_tint, glass_tint.a * alpha), true, -1.0, true)
-	if vignette > 0.0:
-		_draw_edge_shadow(centre, radius, alpha)
-	_draw_rim(centre, radius, unit)
-	_draw_reticle(centre, radius, unit)
