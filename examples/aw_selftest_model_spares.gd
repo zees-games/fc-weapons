@@ -26,11 +26,15 @@ func run() -> void:
 		spare != null and spare.get_parent() == null and AwModelSpares.count(path) == 0)
 	if spare != null:
 		spare.free()
-	suite._check("the take marked the path wanted, so pump refills it", AwModelSpares.pump() and AwModelSpares.count(path) == 1)
-	suite._check("and only once a frame", not AwModelSpares.pump())
+	suite._check("the take marked the path wanted, so pump refills it", _pump() and AwModelSpares.count(path) == 1)
+	suite._check("and only once a frame", not _pump())
 	AwModelSpares.enabled = false
 	suite._check("off, take gives null and has is false", AwModelSpares.take(path) == null and not AwModelSpares.has(path))
 	AwModelSpares.enabled = true
 	AwModelCache.clear()
 	suite._check("clearing the model cache frees the spares", AwModelSpares.total() == 0)
 	suite._end()
+
+
+func _pump() -> bool:
+	return ClassDB.class_call_static(&"GSSimModelSpares", &"pump", AwModelSpares)

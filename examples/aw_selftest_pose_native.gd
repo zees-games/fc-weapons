@@ -22,8 +22,8 @@ func run() -> void:
 		return
 	suite._begin(SECTION)
 	var pose := AwWeaponPose.make(1.3)
-	suite._check("the native pose was the one asked", pose._twin() != null)
 	var worst := _run_frames(pose)
+	suite._check("the native pose was the one asked", pose._native != null)
 	suite._check("%d frames of the pose stay finite and in reach (%.3f m)" % [FRAMES, worst[0]], worst[0] <= REACH)
 	suite._check("the recoil's share is the pose with it against the pose without (%.6f)" % worst[1],
 			worst[1] <= TOLERANCE)

@@ -3,7 +3,7 @@ extends RefCounted
 
 ## Built weapon models waiting outside the tree, so an equip on another player's hand does not instantiate inside a frame
 ## (first equip 33-72 ms). Always fresh copies: a model a hand has dressed, carved or fitted is freed, never returned.
-## Filled under the loading cover by [method stock]; [method pump] tops up one a frame, only if the equip budget is unspent.
+## Filled under the loading cover by [method stock]; gs-sim's GSSimAwWorldTicks tops up one a frame, only if the equip budget is unspent.
 
 ## False builds at equip as before (the fallback for a suspect spare).
 static var enabled := true
@@ -55,32 +55,7 @@ static func take(path: String) -> Node3D:
 
 ## Builds one spare of [param path] when fewer than [param want] wait. True when it built one.
 static func stock(path: String, want: int = 1) -> bool:
-	if not enabled or path.is_empty() or count(path) >= want:
-		return false
-	if max_total > 0 and total() >= max_total:
-		return false
-	var made := AwModelCache.instantiate(path)
-	if made == null:
-		return false
-	_hook_exit()
-	var list: Array = _spares.get(path, [])
-	list.append(made)
-	_spares[path] = list
-	_built += 1
-	return true
-
-
-## Tops up one path taken from, at most one build a call and one a frame. Call once a frame from anything that ticks.
-static func pump() -> bool:
-	wanted = enabled and not _wanted.is_empty()
-	if not wanted or Engine.get_process_frames() == _pumped_frame:
-		return false
-	_pumped_frame = Engine.get_process_frames()
-	for path: String in _wanted.keys():
-		_wanted.erase(path)
-		if stock(path, depth):
-			return true
-	return false
+	return ClassDB.class_call_static(&"GSSimModelSpares", &"stock", AwModelSpares, path, want)
 
 
 ## Frees [param path]'s spares, for a model the cache is dropping.
@@ -104,14 +79,3 @@ static func clear() -> void:
 
 static func describe() -> Dictionary:
 	return {"enabled": enabled, "paths": _spares.size(), "spares": total(), "built": _built}
-
-
-## Spares sit outside the tree: free them when the root leaves at quit, or they leak.
-static func _hook_exit() -> void:
-	if _hooked:
-		return
-	var tree := Engine.get_main_loop() as SceneTree
-	if tree == null or tree.root == null:
-		return
-	_hooked = true
-	tree.root.tree_exiting.connect(clear, CONNECT_ONE_SHOT)

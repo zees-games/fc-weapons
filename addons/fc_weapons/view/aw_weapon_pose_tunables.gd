@@ -354,24 +354,6 @@ const KICK_PARAMS := {
 }
 
 
-## The numbers gs-sim's [code]GSSimWeaponPose[/code] keeps, in its order.
-# hot-script: runs only when a number changed
-func row() -> PackedFloat64Array:
-	return PackedFloat64Array([  # perf-lint: allow alloc only when a number changed
-		sway_amount, sway_reference, sway_response, sway_roll, strafe_reference, strafe_response,
-		strafe_roll, strafe_yaw, strafe_slide, bob_amount, bob_lateral, bob_reference,
-		bob_walk_curve, bob_pitch, bob_roll, bob_per_metre, bob_max_rate, bob_response,
-		kick_max, kick_response, kick_rate_ref, kick_rate_max, inspect_seconds, inspect_cancel_seconds,
-		sprint_bob, sprint_bob_roll, ready_breath, windup_start, windup_in_seconds, windup_hold_seconds,
-		windup_out_seconds, charge_pull, strain_shake, strain_shake_degrees, charge_release, landing_response,
-		sprint_offset.x, sprint_offset.y, sprint_offset.z,
-		sprint_rotation.x, sprint_rotation.y, sprint_rotation.z,
-		ready_offset.x, ready_offset.y, ready_offset.z,
-		ready_rotation.x, ready_rotation.y, ready_rotation.z,
-		sprint_pump.x, sprint_pump.y, sprint_pump.z,
-	])
-
-
 ## The builders' kick numbers as profile params: the defaults above, so a profile that sets none changes nothing.
 static func kick_defaults() -> Dictionary:
 	var base := AwWeaponPoseTunables.new()
