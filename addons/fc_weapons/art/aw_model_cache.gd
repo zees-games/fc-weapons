@@ -211,51 +211,7 @@ static var shrink_textures_headless := true
 ## Shrinks the textures of [param packed]'s materials in place (they are shared by every instance)
 ## and measures its bounds while the instance is at hand.
 static func _shrink(packed: PackedScene, path: String) -> void:
-	var node := packed.instantiate()
-	var small := {}
-	var stack: Array[Node] = [node]
-	while not stack.is_empty():
-		var n: Node = stack.pop_back()
-		stack.append_array(n.get_children())
-		var mi := n as MeshInstance3D
-		if mi == null:
-			continue
-		var mats: Array[Material] = [mi.material_override, mi.material_overlay]
-		for i in mi.get_surface_override_material_count():
-			mats.append(mi.get_surface_override_material(i))
-		if mi.mesh != null:
-			for s in mi.mesh.get_surface_count():
-				mats.append(mi.mesh.surface_get_material(s))
-		for mat in mats:
-			while mat != null:
-				_shrink_material(mat, small)
-				mat = mat.next_pass
-	if node is Node3D and not _bounds.has(path):
-		var boxes: Array[AABB] = []
-		_collect_bounds(node, Transform3D.IDENTITY, boxes)
-		var box := AABB()
-		for i in range(boxes.size()):
-			box = boxes[i] if i == 0 else box.merge(boxes[i])
-		_bounds[path] = box
-	node.free()
-
-
-static func _shrink_material(mat: Material, small: Dictionary) -> void:
-	for prop in mat.get_property_list():
-		if prop["type"] != TYPE_OBJECT:
-			continue
-		var tex := mat.get(prop["name"]) as Texture2D
-		if tex == null or (tex.get_width() <= 4 and tex.get_height() <= 4):
-			continue
-		var key := tex.get_instance_id()
-		if not small.has(key):
-			var img := tex.get_image()
-			if img == null or img.is_empty() or (img.is_compressed() and img.decompress() != OK):
-				small[key] = tex
-			else:
-				img.resize(4, 4, Image.INTERPOLATE_BILINEAR)
-				small[key] = ImageTexture.create_from_image(img)
-		mat.set(prop["name"], small[key])
+	GSSimRigHooks.weapon_shrink(packed, path)
 
 
 ## True when [method scene] would find a file for [param path], here or under a fallback root.
@@ -317,19 +273,7 @@ static func instantiate(path: String) -> Node3D:
 ## per material instead of per part (30 players with sights: 1000 draw calls a frame against 630). Parts matching
 ## [constant KEEP_SEPARATE], or with children, a skin or blend shapes, stay their own nodes. Merged once per path, meshes shared.
 static func instantiate_merged(path: String) -> Node3D:
-	if not _merged.has(path):
-		var source := instantiate(path)
-		if source == null:
-			return null
-		var merged := merge_by_material(source)
-		source.free()
-		var packed := PackedScene.new()
-		if packed.pack(merged) != OK:
-			merged.free()
-			return instantiate(path)
-		merged.free()
-		_merged[path] = packed
-	return (_merged[path] as PackedScene).instantiate() as Node3D
+	return GSSimRigHooks.merged_weapon(path)
 
 
 ## Drops the scenes held longest ago beyond [member keep_scenes], with their merged copies, spares and view materials,
@@ -366,86 +310,7 @@ static func trim(in_use: String = "") -> int:
 ## [param source]'s visible mesh parts merged into one mesh per shadow setting and layer mask, one surface per material,
 ## in a new tree named as [param source] (see [method instantiate_merged]); [param source] is left as it was.
 static func merge_by_material(source: Node3D) -> Node3D:
-	var root := Node3D.new()
-	root.name = source.name
-	root.transform = source.transform
-	var tools := {}
-	var looks := {}
-	for node in source.find_children("*", "MeshInstance3D", true, false):
-		var part := node as MeshInstance3D
-		if part.mesh == null or not _shown_under(part, source):
-			continue
-		var to_root := _transform_under(part, source)
-		if _keeps_own_node(part):
-			var copy := part.duplicate() as MeshInstance3D
-			copy.transform = to_root
-			root.add_child(copy)
-			copy.owner = root
-			for inner in copy.find_children("*", "", true, false):
-				inner.owner = root
-			continue
-		var look := "%d|%d" % [part.cast_shadow, part.layers]
-		looks[look] = part
-		for s in part.mesh.get_surface_count():
-			if part.mesh.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
-				continue
-			var material := part.get_active_material(s)
-			var key := "%s|%d" % [look, material.get_instance_id() if material != null else 0]
-			if not tools.has(key):
-				var st := SurfaceTool.new()
-				tools[key] = [st, material, look]
-			(tools[key][0] as SurfaceTool).append_from(part.mesh, s, to_root)
-	var meshes := {}
-	for key: String in tools:
-		var row: Array = tools[key]
-		var look: String = row[2]
-		if not meshes.has(look):
-			meshes[look] = ArrayMesh.new()
-		var mesh: ArrayMesh = meshes[look]
-		(row[0] as SurfaceTool).commit(mesh)
-		mesh.surface_set_material(mesh.get_surface_count() - 1, row[1])
-	var n := 0
-	for look: String in meshes:
-		var like: MeshInstance3D = looks[look]
-		var merged := MeshInstance3D.new()
-		merged.name = "Merged%d" % n if n > 0 else "Merged"
-		merged.mesh = meshes[look]
-		merged.cast_shadow = like.cast_shadow
-		merged.layers = like.layers
-		merged.gi_mode = like.gi_mode
-		root.add_child(merged)
-		merged.owner = root
-		n += 1
-	return root
-
-
-static func _keeps_own_node(part: MeshInstance3D) -> bool:
-	if part.get_child_count() > 0 or part.skin != null or part.mesh.get_blend_shape_count() > 0:
-		return true
-	for pattern: String in KEEP_SEPARATE:
-		if String(part.name).match(pattern):
-			return true
-	return false
-
-
-## [param node]'s transform in [param top]'s space, walking the parents (no tree needed).
-static func _transform_under(node: Node3D, top: Node) -> Transform3D:
-	var t := Transform3D.IDENTITY
-	var up: Node = node
-	while up != null and up != top:
-		if up is Node3D:
-			t = (up as Node3D).transform * t
-		up = up.get_parent()
-	return t
-
-
-static func _shown_under(node: Node, top: Node) -> bool:
-	var up: Node = node
-	while up != null and up != top:
-		if up is Node3D and not (up as Node3D).visible:
-			return false
-		up = up.get_parent()
-	return true
+	return GSSimRigHooks.merge_weapon(source)
 
 
 ## The merged bounding box of every mesh in the model, in the model's own space.
@@ -486,20 +351,3 @@ static func describe() -> Dictionary:
 		"missing": _complained.keys().size(),
 		"fallback_roots": _fallback_roots.size(),
 	}
-
-
-## Every mesh's bounding box in the root's space, for the caller to merge starting from the first real box: merging into a
-## default [AABB] stretches it to the origin, which puts an off-centre model's muzzle at the wrong end.
-static func _collect_bounds(node: Node, at: Transform3D, into: Array[AABB]) -> void:
-	var here := at
-
-	if node is Node3D:
-		here = at * (node as Node3D).transform
-
-	if node is MeshInstance3D:
-		var mesh := (node as MeshInstance3D).mesh
-		if mesh != null:
-			into.append(here * mesh.get_aabb())
-
-	for child in node.get_children():
-		_collect_bounds(child, here, into)
