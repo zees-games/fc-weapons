@@ -148,27 +148,7 @@ static func iron_store(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, job:
 ## [method IronSight.from_marks] with the back end read natively ([Extent]) instead of by a script walk over every triangle (50-100 ms for a rifle):
 ## the same line, the corners walked from the same faces.
 static func marked_line(weapon: Node, space: Node3D, forward: Vector3) -> Dictionary:
-	var rear := weapon.find_child(IronSight.MARK_REAR, true, false) as Node3D
-	var front := weapon.find_child(IronSight.MARK_FRONT, true, false) as Node3D
-	if rear == null or front == null:
-		return {}
-	var to_space := space.global_transform.affine_inverse()
-	var r := to_space * rear.global_transform.origin
-	var fr := to_space * front.global_transform.origin
-	var f := forward.normalized()
-	var back_t := minf(r.dot(f), Extent.range_along(IronSight.faces_of(weapon, space), f).x)
-	return {"rear": r, "front": fr, "back": r + f * (back_t - r.dot(f)), "marked": true}
-
-
-## `[line, built]` read off [param weapon]: the marked line, else its own sight, else the measured line for a built ring and post ([] line when none).
-static func _measure_line(art: AwWeaponVisual, weapon: Node3D, holder: Node3D, basis: Basis) -> Array:
-	# Marks a modeller placed win over anything read off the mesh.
-	var line := marked_line(weapon, holder, art.model_forward)
-	if line.is_empty() and art.sight_own:
-		line = _own_line(art, weapon, holder, basis)
-	if line.is_empty() and art.iron_sight:
-		return [IronSight.measure(weapon, holder, art.model_forward), true]
-	return [line, false]
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"iron_marks", weapon, space, forward)
 
 
 ## The cache key of [method _measure_line] for this model where it sits under [param holder], or "" when it cannot be cached.
