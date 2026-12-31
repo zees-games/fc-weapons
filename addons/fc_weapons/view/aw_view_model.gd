@@ -158,21 +158,7 @@ func _drop_parts(art: AwWeaponVisual) -> void:
 
 ## Draws [param fitting]'s attachments on the weapon in hand, and moves the muzzle and the sight line to suit.
 func set_fitting(fitting: GSWeaponFitting) -> void:
-	_fitting = fitting.duplicate_fitting() if fitting != null else null
-	if _weapon == null:
-		return
-	# The build in hand already wears this fitting (none on a fresh or kept build, and the rig tells every switch): nothing to redraw or refit.
-	if _fitting_key() == _worn_key:
-		return
-	# The kept build is of the fitting it was made with: refitted in hand, it is no longer one to keep.
-	_build_key = "" if _equip_key(_art) != _build_key else _build_key
-	_dress()
-	_muzzle = _measure_muzzle(_art)
-	if _sight != null:
-		_sight.queue_free()
-		_sight = null
-	_fit_sight(_art)
-	_apply_aim(_ease(_aim_fraction))
+	ClassDB.class_call_static(&"GSSimRigHooks", &"aw_fitting", self, fitting, false)
 
 
 func _fitting_key() -> String:

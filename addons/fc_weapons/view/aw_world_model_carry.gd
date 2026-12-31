@@ -65,17 +65,7 @@ const ATTACHMENT_LIFT := 0.5
 
 
 func set_fitting(fitting: GSWeaponFitting) -> void:
-	super(fitting)
-	if _weapon == null or _art == null:
-		return
-	_lift_attachments()
-	# A fitted foregrip takes the support hand; without one it goes back to the gun's own point.
-	var grip := _foregrip_point()
-	var at := grip if grip.is_finite() else _support_point_for(_art)
-	if at != _support_local:
-		_support_local = at
-		_place_fore_end()
-		_support_changed()
+	ClassDB.class_call_static(&"GSSimRigHooks", &"aw_fitting", self, fitting, true)
 
 
 ## The middle of the fitted underbarrel grip in the holder's space; INF with none.

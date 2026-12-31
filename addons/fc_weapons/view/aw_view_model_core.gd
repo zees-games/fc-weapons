@@ -524,16 +524,7 @@ func art_max_lean() -> float:
 
 ## Measures the muzzle, honouring an override on the art.
 func _measure_muzzle(art: AwWeaponVisual) -> Vector3:
-	if art.muzzle_socket.is_finite():
-		return art.muzzle_socket
-
-	var distance := art.muzzle_distance
-
-	if distance <= 0.0:
-		distance = AwModelCache.muzzle_distance(art.model_path, art.model_forward)
-
-	distance = maxf(distance, float(_dressed.get("reach", 0.0)))
-	return art.model_forward.normalized() * distance + art.muzzle_offset
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_measure_muzzle", self, art)
 
 
 func _clear_models() -> void:
