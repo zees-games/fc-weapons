@@ -31,31 +31,12 @@ func has(key: String) -> bool:
 
 ## The slot for [param key], now owned by the caller; an empty Dictionary when none is kept.
 func take(key: String) -> Dictionary:
-	if not _slots.has(key):
-		return {}
-	var slot: Dictionary = _slots[key]
-	_slots.erase(key)
-	return slot
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"equip_cache_take", self, key)
 
 
 ## Keeps [param slot] under [param key] (a key already kept is freed first), then frees the oldest beyond [member limit].
 func put(key: String, slot: Dictionary) -> void:
-	if _slots.has(key):
-		free_slot(_slots[key])
-		_slots.erase(key)
-	_slots[key] = slot
-	while limit > 0 and _slots.size() > limit:
-		var oldest := ""
-		for k: String in _slots:
-			var slot_id: StringName = (_slots[k] as Dictionary).get("id", &"")
-			if not pinned.has(slot_id):
-				oldest = k
-				break
-		if oldest.is_empty():
-			break
-		var gone: Dictionary = _slots[oldest]  # perf-lint: allow untyped_array a slot is a mixed record (roots, nodes, state); callers build it untyped
-		_slots.erase(oldest)
-		_drop(oldest, gone)
+	ClassDB.class_call_static(&"GSSimRigHooks", &"equip_cache_put", self, key, slot)
 
 
 ## Hands everything kept to [member spill] (frees it without one): for a view that is going away.
@@ -97,30 +78,16 @@ func clear() -> void:
 
 ## Frees the nodes of [param slot] (all of them are outside the tree).
 static func free_slot(slot: Dictionary) -> void:
-	for node: Variant in slot.get("roots", []):
-		if is_instance_valid(node) and not (node as Node).is_inside_tree():
-			(node as Node).free()
+	ClassDB.class_call_static(&"GSSimRigHooks", &"equip_cache_free", slot)
 
 
 ## What a fresh build looks like, to put right after a reuse: every Node3D's visibility and transform under [param roots].
 static func snapshot(roots: Array) -> Dictionary:
-	var out := {}
-	var stack: Array = roots.duplicate()
-	while not stack.is_empty():
-		var node: Node = stack.pop_back()
-		if node == null or not is_instance_valid(node):
-			continue
-		stack.append_array(node.get_children())
-		if node is Node3D:
-			out[node] = [(node as Node3D).visible, (node as Node3D).transform]
-	return out
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"equip_cache_snapshot", roots)
 
 
 static func restore(shape: Dictionary) -> void:
-	for node: Variant in shape:
-		if is_instance_valid(node):
-			(node as Node3D).visible = shape[node][0]
-			(node as Node3D).transform = shape[node][1]
+	ClassDB.class_call_static(&"GSSimRigHooks", &"equip_cache_restore", shape)
 
 
 ## A string of an object's script variables, for a key: two objects that would build the same weapon give the same string.

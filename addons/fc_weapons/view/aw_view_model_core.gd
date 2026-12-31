@@ -572,20 +572,13 @@ const _PLAYED_ONLY: PackedStringArray = ["reload_keys"]
 
 ## What the built weapon depends on besides its art: the art itself, the rules read at build and the finish. A build is reused only under the same key.
 func _equip_key(art: AwWeaponVisual) -> String:
-	return "|".join([EquipCache.describe_object(art, _PLAYED_ONLY), AwModelCache.resolve(art.model_path),
-		"null" if ads_rules == null else ads_rules.build_key(art.id), EquipCache.describe_object(feel_rules), str(view_layer), str(_reveal),
-		str(finish_materials), str(finish_metal), str(finish_metal_roughness), str(finish_polymer_roughness),
-		str(finish_wood_roughness), str(finish_lift), "" if _fitting == null else _fitting.key()])
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"equip_cache_equip_key", self, art)
 
 
 ## Notes that the weapon in hand is built through (every stage run): from here on it can be put away and kept.
 ## Not for a prewarm, which builds on a spare rig only to warm what the real one reads.
 func _note_built(art: AwWeaponVisual) -> void:
-	if not cache_equips or _prewarming:
-		_build_key = ""
-		return
-	_build_key = _equip_key(art)
-	_build_shape = EquipCache.snapshot(_stow_roots())
+	ClassDB.class_call_static(&"GSSimRigHooks", &"equip_cache_note_built", self, art)
 
 
 ## Ends a prewarm: the finished build goes to [member prewarmed] under the key a real view would look it up by, or is dropped
@@ -619,72 +612,12 @@ func _end_sequence() -> void:
 
 ## Takes the weapon in hand out of the holder and keeps it, as it was just built: no fitting, no reload in flight.
 func _stow() -> void:
-	_end_sequence()
-	DressUndo.clear(_dressed)
-	var roots := _stow_roots()
-	for node: Node in roots:
-		_holder.remove_child(node)
-	for node: Variant in _attachments:
-		if node is Node3D and (node as Node3D).name == &"ScopeGlass":
-			_StowGlass.release(node)
-	# A build pushed out of this view's own cache goes to the shared store (aw_equip_cache.gd spill), not the bin.
-	_equip_cache.spill = prewarmed
-	if is_inside_tree():
-		EquipCache.free_at_exit(get_tree(), prewarmed)
-	_equip_cache.put(_build_key, {
-		"id": _id, "roots": roots, "shape": _build_shape,
-		"weapon": _weapon, "magazine": _magazine, "sight": _sight, "belt": _belt, "carved": _carved,
-		"attachments": _attachments.duplicate(), "rear_rings": _rear_rings.duplicate(),
-		"ads_stock": _ads_stock, "sight_plugs": _sight_plugs.duplicate(),
-		"sight_line": _sight_line, "sight_aim": _sight_aim, "muzzle": _muzzle, "reach": _reach_state(),
-	})
-	_weapon = null
-	_magazine = null
-	_sight = null
-	_belt = null
-	_carved = null
-	_attachments.clear()
-	_scope_glass = null
-	_rear_rings.clear()
-	_ads_stock = null
-	_sight_plugs.clear()
+	ClassDB.class_call_static(&"GSSimRigHooks", &"equip_cache_stow", self)
 
 
 ## Puts back the weapon kept under [param key], as [method equip]'s stages left it; false when none is kept.
 func _unstow(key: String) -> bool:
-	var slot := _equip_cache.take(key)
-	if slot.is_empty():
-		slot = prewarmed.take(key)
-	if slot.is_empty():
-		return false
-	for node: Node in slot.roots:
-		_holder.add_child(node)
-	EquipCache.restore(slot.shape)
-	_weapon = slot.weapon
-	_magazine = slot.magazine
-	_sight = slot.sight
-	_belt = slot.belt
-	_carved = slot.carved
-	_attachments.clear()
-	_scope_glass = null
-	_attachments.append_array(slot.attachments)
-	# The kept glass is driven again: left without updates it would hold whatever render mode it was stowed in.
-	for node: Variant in slot.attachments:
-		if node is Node3D and (node as Node3D).name == &"ScopeGlass":
-			_scope_glass = node
-	_rear_rings.clear()
-	_rear_rings.append_array(slot.rear_rings)
-	_ring_fade = -1.0
-	_ads_stock = slot.ads_stock
-	_sight_plugs.assign(slot.sight_plugs)
-	_sight_line = slot.sight_line
-	_sight_aim = slot.sight_aim
-	_muzzle = slot.muzzle
-	_set_reach_state(slot.reach)
-	_worn_key = ""
-	_build_key = key
-	_build_shape = slot.shape
-	return true
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"equip_cache_unstow", self, key)
 
 
 ## What [method _reach_for] works out from the model (kept, so a reuse does not measure it again).
