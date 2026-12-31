@@ -156,6 +156,6 @@ const PAINT_SIZE_MAX := 1024
 ## [param material]'s base texture, on a copy made once per texture and regions: the view model's `view_regions`. A
 ## texture that cannot be read back (a compressed format this platform cannot decompress) is left as it is.
 static func paint_regions(material: BaseMaterial3D, regions: Array) -> void:  # perf-lint: allow untyped_array the row's plain data
-	var source := material.albedo_texture
-	if regions.is_empty() or source == null:
+	if regions.is_empty() or material.albedo_texture == null:
+		return
 	GSSimRigHooks.finish_regions(material, regions)

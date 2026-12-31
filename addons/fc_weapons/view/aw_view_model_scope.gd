@@ -168,8 +168,6 @@ var _ocular_points: Dictionary[String, Vector3] = {"centre": Vector3.ZERO, "edge
 ## [method AwViewDescribe.scope_ocular] of [method scope_style], read again only when the style is another dictionary
 ## (the view asked three times a frame, each a new array).
 func _scope_ocular() -> Array:  # perf-lint: allow untyped_array Describe.scope_ocular's rows
-	var style := scope_style()
-	if not is_same(style, _ocular_style):
 	return GSSimWeaponViewHooks.scope_ocular(self)
 
 
