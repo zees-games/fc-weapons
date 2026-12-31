@@ -8,49 +8,7 @@ extends RefCounted
 ## view model's own Z, the lens's pull-in, and [param fov] the hands' lens (vertical degrees) it is drawn at. Null rules keep the
 ## art's size but still turn the barrel and fit its place by the default hip place.
 static func sized(art: AwWeaponVisual, rules: AwAdsRules, depth: float, fov: float = FIT_FOV) -> AwWeaponVisual:
-	# A knife or a grenade sized like a rifle is a fist round a log: a grenade has its own span, a knife none.
-	if art.pose == AwWeaponArtTable.POSE_THROWN:
-		return sized_thrown(art, rules)
-	if not art.model_forward.is_equal_approx(Vector3.FORWARD):
-		return art
-	var out := art.duplicate() as AwWeaponVisual
-	var lean: float = AwAdsRules.SPECS["hip_lean"]["default"]
-	var cant: float = AwAdsRules.SPECS["hip_cant"]["default"]
-	var zero: float = AwAdsRules.SPECS["hip_zero"]["default"]
-	if rules != null:
-		out.view_scale = art.view_scale * rules.view_scale_for(art.id)
-		out.view_offset = art.view_offset + rules.view_shift_for(art.id)
-		lean = rules.hip_lean_for(art.id)
-		cant = rules.hip_cant_for(art.id)
-		zero = rules.hip_zero_for(art.id)
-		var back := float(rules.value_for(art.id, "aim_relief")) - art.aim_eye_relief
-		if back > 0.0:  # the offset moves with it: the sight fit reads the authored line from the two together
-			out.aim_eye_relief += back
-			out.aim_offset.z -= back
-	var roll := art.view_rotation.z * cant
-	out.view_rotation = turned(out, roll, zero, lean, depth)
-	# Null rules still fit, by the SPECS defaults: every caller (the game, the lab, a kill view) draws the same hip place.
-	var fits: bool = rules.hip_fit_for(art.id) if rules != null else bool(AwAdsRules.SPECS["hip_fit"]["default"])
-	if fits and art.model_path != "":
-		var want := rules.hip_fit_place_for(art.id) if rules != null else AwAdsRules.default_hip_fit_place()
-		var clear: float = rules.hip_fit_clear_for(art.id) if rules != null else float(AwAdsRules.SPECS["hip_fit_clear"]["default"])
-		var box := AwModelCache.bounds(art.model_path)
-		var across: float = rules.hip_fit_muzzle_x_for(art.id) if rules != null else float(AwAdsRules.SPECS["hip_fit_muzzle_x"]["default"])
-		fit(out, box, Vector2(want.x, want.y), want.z, clear, roll, zero, lean, depth, fov, across)
-		var cover := rules.hip_cover_for(art.id) if rules != null else Vector2(float(AwAdsRules.SPECS["hip_cover_w"]["default"]), float(AwAdsRules.SPECS["hip_cover_h"]["default"]))
-		covered(out, box, cover, depth, fov, across)
-		var keep := rules.hip_grip_most_for(art.id) if rules != null else Vector2(float(AwAdsRules.SPECS["hip_grip_most_x"]["default"]), float(AwAdsRules.SPECS["hip_grip_most_y"]["default"]))
-		var hands: Array[Vector3] = [hand_point(art, box)]
-		if art.support_grip.is_finite():
-			hands.append(art.support_grip)
-		grip_kept(out, hands, keep, depth, fov)
-		nearer(out, GRIP_FAR, depth)  # a long gun the grip limit never shrank was left past the arm's reach
-		var mag: float = rules.hip_mag_for(art.id) if rules != null else float(AwAdsRules.SPECS["hip_mag"]["default"])
-		configure_even_size(out, box, hands[0], mag, cover, clear, depth, fov)
-	# A written aim hold grows and shrinks about the eye with the gun, by whatever the rules AND the fits above made of it:
-	# left at the rules' size over a gun the fit drew smaller, the aimed minigun stood at twice its eye relief, past the arms' reach.
-	out.aim_offset = art.aim_offset * (out.view_scale / art.view_scale)
-	return out
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"hip_hold", art, rules, depth, fov, false)
 
 
 ## Where [param art]'s firing hand closes, in the model's own space: its grip socket, else the point
