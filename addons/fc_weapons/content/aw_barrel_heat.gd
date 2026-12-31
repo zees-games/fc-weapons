@@ -35,17 +35,12 @@ const LAUNCHERS: Dictionary[StringName, StringName] = {
 
 ## The class [param def] heats as, or empty: a blade, a thrown thing and an energy gun burn no powder.
 static func class_for(def: GSWeaponDef) -> StringName:
-	if def == null:
-		return &""
-	var id := StringName(String(def.id).trim_prefix(Ballistics.PREFIX))
-	if LAUNCHERS.has(id):
-		return LAUNCHERS[id]
-	return Ballistics.class_of(def) if Ballistics.fires_bullets(def) else &""
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_heat_class", def)
 
 
 ## [method class_for] as a row number of [method figures], -1 for a gun that does not smoke.
 static func index_for(def: GSWeaponDef) -> int:
-	return CLASSES.keys().find(class_for(def))
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_heat_index", def)
 
 
 ## Every class's smoke columns in one array, for GSSimBarrelSmoke.configure.
@@ -60,10 +55,6 @@ static func figures() -> PackedFloat64Array:
 ## The shove a shot of [param def] gives the figure holding it, as [strength, roll in degrees, seconds to settle], from the
 ## recoil the bullets have: a sniper throws the shoulder and is slow to come back, an SMG shivers.
 static func shove(def: GSWeaponDef) -> Array[float]:
-	var b := def.tuning as GSWeaponBallistics if def != null else null
-	if b == null:
-		return [1.0, 0.0, 0.18]
-	var recoil := maxf(b.recoil_pitch, 0.0)
-	var kind := class_for(def)
-	var weight: float = CLASSES[kind][WEIGHT] if kind != &"" else 1.0
-	return [(0.9 + 0.2 * recoil) * weight, 0.4 + 0.7 * recoil, 0.14 + 0.05 * recoil]
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_shove", def)
+
+

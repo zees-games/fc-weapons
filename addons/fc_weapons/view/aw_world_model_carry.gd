@@ -4,9 +4,6 @@ extends "aw_world_model_state.gd"
 ## [AwWorldModel]'s wall pull-back, sprint carry, support hand and carrier handling, split out to keep each file small.
 
 
-const BarrelHeat := preload("../content/aw_barrel_heat.gd")
-
-
 ## Metres the gun must be pulled back for a wall [param hit] away from a ray that starts [param arm] behind the hand (INF for none).
 static func wall_pull(hit: float, gun_length: float, arm: float = WALL_ARM, margin: float = WALL_MARGIN, max_pull: float = 0.3) -> float:
 	if not is_finite(hit) or not is_finite(gun_length):
@@ -54,24 +51,12 @@ var _two_art := false
 
 ## Tells the person where the support hand goes, once: the library does it every frame of a gun it holds.
 func _follow_person() -> void:
-	var person := _person()
-	if person == null:
-		_carry = null
-		return
-	_tell_carry(person)
-	if _seq_slot >= 0 or not _person_grips:  # The library's reload has the hand.
-		return
-	if not (_two_art and _weapon != null and visible and _weapon.visible):
-		_send_support(false)
-		return
-	person.call(&"set_support_grip", _reachable(_support_world(), person) if _arm_reach(person) > 0.0 else _support_world())
-	_support_sent = true
+	ClassDB.class_call_static(&"GSSimRigHooks", &"aw_follow", self)
 
 
 ## Stopped while hidden or before its model came, a gun had told the person "no foregrip", so a far body's hand stayed open beside it.
 func _rest_support() -> void:
-	if visible and _built and _holder != null and is_inside_tree():
-		_follow_person()
+	ClassDB.class_call_static(&"GSSimRigHooks", &"aw_rest_support", self)
 
 
 ## How far a third-person attachment's seat tone is mixed back toward the guns' grey: the tone was made for the first
@@ -153,26 +138,7 @@ var _arm_rest := 0.0
 ## [param point] pulled back along the gun toward the hand holding it until the support arm reaches it: a hand on the fore-end
 ## when it can be, on the receiver or handguard when the fore-end is out of reach, never in the air past the gun.
 func _reachable(point: Vector3, person: Object) -> Vector3:
-	var reach := _arm_reach(person)
-	if reach <= 0.0 or not point.is_finite():
-		return point
-	var shoulder := _arm_skeleton.global_transform * _arm_skeleton.get_bone_global_pose(_arm_bones[0]).origin
-	var over := point.distance_to(shoulder) - reach
-	if over <= 0.0:
-		return point
-	var hand := _holder.global_position
-	if hand.distance_to(shoulder) > reach:
-		# Even the gripping hand is out of reach (a heavy gun held far out): the nearest the arm gets, toward it.
-		return shoulder + (hand - shoulder).normalized() * reach
-	var low := 0.0
-	var high := 1.0
-	for _step in 8:
-		var mid := (low + high) * 0.5
-		if point.lerp(hand, mid).distance_to(shoulder) > reach:
-			low = mid
-		else:
-			high = mid
-	return point.lerp(hand, high)
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_limit", self, point, person)
 
 
 ## Finds a separable `bipod` mesh node (marksman) and gives it to the library, which swings its legs back about its top
@@ -185,85 +151,32 @@ var _bipod_hinge := Vector3.INF
 
 ## The support hand's point in the world: on the fore-end, or on the reload's path (well, belt) while one shows.
 func _support_world() -> Vector3:
-	var fore := _holder.global_transform * _support_local
-	if _reload_blend <= 0.0:
-		return fore
-	var well := _holder.global_transform * (_support_local * 0.45)
-	var belt := well + Vector3.DOWN * 0.28
-	var at: Vector3 = AwWeaponPose.sample_field(RELOAD_SUPPORT_KEYS, _reload_at(), 1)
-	var path := fore.lerp(well, clampf(at.x, 0.0, 1.0)).lerp(belt, clampf(at.y, 0.0, 1.0))
-	return fore.lerp(path, smoothstep(0.0, 1.0, _reload_blend))
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_support_point", self)
 
 
 ## The person's carry, if it has one and [member person_carry] is on (or [param any]): an object answering `fired`
 ## and `set_class` on its `carry` property.
 func _person_carry(any: bool = false, known: Object = null) -> Object:
-	var person := known if known != null else _person()
-	if person == null or not (person_carry or any):
-		return null
-	var carry: Variant = person.get(&"carry")
-	if not (carry is Object):
-		return null
-	if not person_cache or not is_same(carry, _carry_seen):
-		_carry_seen = carry
-		_carry_seen_ok = (carry as Object).has_method(&"fired") and (carry as Object).has_method(&"set_class")
-	return carry if _carry_seen_ok else null
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_person_carry", self, any, known)
 
 
 ## Gives the person's carry the class of the gun in hand when either changes, and the reload and switch flags.
 func _tell_carry(person: Object = null) -> void:
-	var carry := _person_carry(true, person)
-	if carry != null and not person_carry:
-		if _carry_for != &"off":
-			carry.call(&"set_class", null)
-			_carry_for = &"off"
-		carry = null
-	if _awake_by != null and (carry == null or carry != _carry or _carry_for != _id):
-		_wake()
-	if carry == null:
-		_drop_carry_wall()
-		_carry = null
-		return
-	if carry != _carry or _carry_for != _id:
-		_drop_carry_wall()
-		_carry = carry
-		_carry_for = _id
-		_told_reloading = -1
-		_told_switching = -1
-		carry.call(&"set_class", carry_class(_art))
-		if carry.has_method(&"set_kick"):
-			# The figure's shove is this gun's own, from its recoil; an older gs-player-char keeps the class's.
-			carry.callv(&"set_kick", BarrelHeat.shove(AwWeaponCatalogue.shared().get_def(_id) if _id != &"" else null))
-	# Written when they change: nothing else writes them, and two property sets by name a frame per gun added up.
-	var reloading := int(_reloading)
-	if reloading != _told_reloading or not person_cache:
-		_told_reloading = reloading
-		carry.set(&"reloading", _reloading)
-	var switching := int(_switching)
-	if switching != _told_switching or not person_cache:
-		_told_switching = switching
-		carry.set(&"switching", _switching)
+	ClassDB.class_call_static(&"GSSimRigHooks", &"aw_tell_carry", self, person)
 
 
 ## Lets the carry's wall pull go when the carry or the gun changes, so a figure never keeps a stale draw-back.
 func _drop_carry_wall() -> void:
-	if _carry_wall > 0.0 and _carry != null:
-		_carry.set(&"wall_pull", 0.0)
-	_carry_wall = 0.0
+	ClassDB.class_call_static(&"GSSimRigHooks", &"aw_drop_carry_wall", self)
 
 
 ## The carry class (gs-player-char's `GSHumanoidCarry.CLASSES`) [param art] is held as; see [code]aw_carry_class.gd[/code].
 static func carry_class(art: AwWeaponVisual) -> Variant:
-	return CarryClass.of(art)
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_carry_class", art)
 
 
 func _send_support(_on: bool) -> void:
-	if not _support_sent:
-		return
-	_support_sent = false
-	var person := _person()
-	if person != null and person.has_method(&"set_support_grip"):
-		person.call(&"set_support_grip", Vector3.INF)
+	ClassDB.class_call_static(&"GSSimRigHooks", &"aw_clear_support", self)
 
 
 var _spent := false
@@ -281,35 +194,13 @@ func set_spent(spent: bool) -> void:
 ## The effects node, taken from [AwFxPool] the first time this hand fires, or built then
 ## when no pool has one parked.
 func _shot_fx() -> AwShotFx:
-	if _fx != null and is_instance_valid(_fx):
-		# Read every shot, not only at creation: a game that turns sounds off after the
-		# first shot (a settings change) would otherwise keep hearing them.
-		_fx.sounds = sounds
-		return _fx
-
-	_fx = AwFxPool.take_shot_fx()
-	if _fx == null:
-		_fx = AwShotFx.new()
-	_fx.name = "ShotFx"
-	_fx.sounds = sounds
-	add_child(_fx)
-	_fx.exclude_carrier(_carrier_body())
-	return _fx
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_shot_fx", self)
 
 
 ## The nearest physics body above this hand: the character carrying it, whose own capsule
 ## the barrel starts inside.
 func _carrier_body() -> Node:
-	var node := get_parent()
-	var depth := 0
-
-	while node != null and depth < 8:
-		if node is CollisionObject3D:
-			return node
-		node = node.get_parent()
-		depth += 1
-
-	return null
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_carrier_body", self)
 
 
 ## Whether a first-person rig with effects carries this hand here: asked of the tree, not configured (a forgotten world model

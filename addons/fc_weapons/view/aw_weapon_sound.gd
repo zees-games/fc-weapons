@@ -297,19 +297,7 @@ static func far_for(id: StringName, kind: StringName) -> AudioStream:
 ## [b]The kind wins for melee and throws.[/b] Every blaster can bash, and a bash from a
 ## sniper must not sound like a sniper going off.
 static func class_for(id: StringName, kind: StringName) -> StringName:
-	match kind:
-		GSWeaponOutcome.KIND_SWING:
-			return SWING
-		GSWeaponOutcome.KIND_THROW:
-			return THROW
-		GSWeaponOutcome.KIND_BEAM:
-			return BEAM
-
-	if _classes.has(id):
-		return _classes[id]
-
-	var own := AwWeaponPack.Modern.resolve(id)
-	return WEAPONS.get(own, LAUNCHER if kind == GSWeaponOutcome.KIND_SPAWN else RIFLE)
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_sound_class", id, kind)
 
 
 ## The selector click for weapon [param id]: light for pistols, rifle for submachine guns and rifles, heavy for the rest.

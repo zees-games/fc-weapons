@@ -68,23 +68,7 @@ static func shot_class(weapon_class: StringName) -> StringName:
 
 ## The pack gun [param weapon_id] names, a host's prefix stripped (the longest name it ends in), or empty.
 static func gun_of(weapon_id: StringName) -> StringName:
-	if AwWeaponPack.SOUND_CLASSES.has(weapon_id) or PackGuns.dirs.has(weapon_id) or ModernCues.CUES.has(weapon_id):
-		return weapon_id
-	# A host's "fc_ak12" is the modern ak12; looked up before the stand-in, whose sounds it no longer borrows.
-	var best := &""
-	for gun: StringName in ModernCues.CUES:
-		if String(weapon_id).ends_with("_" + String(gun)) and String(gun).length() > String(best).length():
-			best = gun
-	if best != &"":
-		return best
-	# A gun with no sounds of its own fires its stand-in's.
-	weapon_id = AwWeaponPack.Modern.resolve(weapon_id)
-	if AwWeaponPack.SOUND_CLASSES.has(weapon_id):
-		return weapon_id
-	for gun: StringName in AwWeaponPack.SOUND_CLASSES:
-		if String(weapon_id).ends_with("_" + String(gun)) and String(gun).length() > String(best).length():
-			best = gun
-	return best
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_gun", weapon_id)
 
 
 ## True when [param gun] (a [method gun_of] name) is registered at its first report rather than at setup.
@@ -102,8 +86,7 @@ static func has_suppressed_sound(weapon_id: StringName) -> bool:
 
 ## True when [param weapon_id]'s gun ships its own layered shot.
 static func has_gun_sound(weapon_id: StringName) -> bool:
-	var gun := gun_of(weapon_id)
-	return gun != &"" and ResourceLoader.exists(PackGuns.dirs.get(gun, GUN_SOUNDS + String(gun) + "/") + "attack_0.ogg")
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_has_gun_sound", weapon_id)
 
 
 func _ready() -> void:
