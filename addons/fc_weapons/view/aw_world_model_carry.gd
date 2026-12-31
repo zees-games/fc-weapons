@@ -91,17 +91,7 @@ func _foregrip_point() -> Vector3:
 
 
 func _lift_attachments() -> void:
-	for socket: Node in _weapon.find_children("socket_*", "Node3D", true, false):
-		for mi: MeshInstance3D in socket.find_children("*", "MeshInstance3D", true, false):
-			if mi.mesh == null:
-				continue
-			for surface in mi.mesh.get_surface_count():
-				var toned := mi.get_surface_override_material(surface) as BaseMaterial3D
-				if toned == null or not toned.has_meta(&"src"):
-					continue
-				var lifted := _matte_of(toned, 0.2, 0.6, 0.3, Dress.full_tone(toned), ATTACHMENT_LIFT)
-				if lifted != null:
-					mi.set_surface_override_material(surface, lifted)
+	GSSimRigHooks.lift_attachments(self)
 
 
 ## After a build: the art's support hand is looked up again, and told at once by a gun with no frame of its own.

@@ -10,16 +10,7 @@ const Laser := preload("res://addons/fc_weapons/view/aw_laser_sight.gd")
 
 ## Draws [param art]'s own extra models (its `attachments` rows) on [param parent].
 static func art_parts(art: AwWeaponVisual, parent: Node3D) -> Array[Node3D]:
-	var out: Array[Node3D] = []
-	for entry in art.attachments:
-		var part := AwModelCache.instantiate_merged(str(entry.get("path", "")))
-		if part == null:
-			continue
-		var turn: Vector3 = entry.get("rotation", Vector3.ZERO)
-		parent.add_child(part)
-		part.transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(turn.x), deg_to_rad(turn.y), deg_to_rad(turn.z))), entry.get("offset", Vector3.ZERO))
-		out.append(part)
-	return out
+	return GSSimRigHooks.art_parts(art, parent, false)
 
 
 ## The narrowest eye end a fitted scope is given, in model metres: its real one is the glass's radius (built-ins: 0.0145 to

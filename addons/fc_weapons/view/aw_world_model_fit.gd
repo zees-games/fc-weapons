@@ -59,9 +59,7 @@ func set_fitting(fitting: GSWeaponFitting) -> void:
 
 ## The model's own third-person scope tube (`world_scope`) goes while a fitted optic replaces the gun's scope.
 func _show_scope_housing() -> void:
-	for node: Node3D in _attachments:
-		if node.has_meta(Housing.TAG):
-			node.visible = not bool(_dressed.get("replaced", false))
+	GSSimRigHooks.scope_visibility(self, true)
 
 
 ## Follows a carrier's replicated [code]net_fitted[/code] [param code]; needs [member attachments] to decode it.

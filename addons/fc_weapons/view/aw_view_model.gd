@@ -369,22 +369,7 @@ func _equip_stage(art: AwWeaponVisual, stage: int) -> void:
 				else:
 					_magazine = _add_built(ReloadParts.build(art.magazine_part), art.magazine_transform())
 		5:
-			for part in Dress.art_parts(art, _holder):
-				_set_on_top(part)
-				_attachments.append(part)
-			# A clean tube round the baked scope, which the scope body view brings up to fill the screen.
-			var housing := _add_built(ScopeHousing.build(art.scope_style), Transform3D(Basis.IDENTITY, ScopeHousing.origin(art.scope_style)))
-			if housing != null:
-				_attachments.append(housing)
-				ScopeHousing.hide_baked_body(_holder, art.scope_style)
-			# Real glass in the lens, live while the scope is raised; the model's baked placeholders show the rest of the time.
-			var glass := ScopeGlass.build(art.scope_style, view_layer) if art.aim_scoped else null
-			if glass != null:
-				_holder.add_child(glass)
-				_attachments.append(glass)
-				_scope_glass = glass
-				ScopeGlass.hide_baked(_holder, glass)
-			_show_own_scope()
+			GSSimRigHooks.mount_first(self, art)
 		6:
 			# The hand reach's mesh spans and the glove's texture means are cached by what they measure, so each is its own stage
 			# and [method _reach_for] after them reads both back: together they were a 50-90 ms frame for a rifle.

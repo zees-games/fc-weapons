@@ -222,12 +222,7 @@ const _Housing := preload("aw_scope_housing.gd")
 ## Shows or hides what is built in code round the model's own scope (its housing and live glass) as the fitting left that scope:
 ## a fitted optic that replaced it (aw_attachment_dress.gd hid its meshes) takes them too, or the sniper wore two scopes.
 func _show_own_scope() -> void:
-	_own_scope_off = bool(_dressed.get("replaced", false))  # perf-lint: allow dynamic_call Dictionary.get (_dressed is the fitted optic's row), once per fitting
-	for node in _attachments:
-		if is_instance_valid(node) and node.has_meta(_Housing.TAG):
-			node.visible = not _own_scope_off
-	if _scope_glass != null and _own_scope_off:
-		_scope_glass.visible = false
+	GSSimRigHooks.scope_visibility(self, false)
 
 
 ## Whether a melee swing is playing: the HUD's tiles over the raised blade step aside for it.

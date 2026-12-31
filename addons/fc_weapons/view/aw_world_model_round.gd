@@ -72,17 +72,7 @@ func _ensure_round() -> bool:
 
 ## Builds the round in the tube's mouth, on the holder and never under the weapon (a spare is reused).
 func _build_seated(art: AwWeaponVisual) -> void:
-	if RoundStyle.style_of(art) != &"rocket_muzzle":
-		return
-	_seated = RoundParts.loaded_round(StringName(str(art.reload.get("round", "rocket"))))
-	if _seated == null:
-		return
-	var reach := art.muzzle_distance if art.muzzle_distance > 0.0 else AwModelCache.muzzle_distance(art.model_path, art.model_forward)
-	var forward := art.model_forward.normalized()
-	_seated.transform = _weapon.transform * Transform3D(Basis(Quaternion(Vector3.UP, forward)),
-		forward * (reach - RoundStyle.ROCKET_INSET) + art.muzzle_offset)
-	_seated.visible = _seated_in
-	_holder.add_child(_seated)
+	GSSimRigHooks.seated_rocket(self, art)
 
 
 func _set_seated(there: bool) -> void:
