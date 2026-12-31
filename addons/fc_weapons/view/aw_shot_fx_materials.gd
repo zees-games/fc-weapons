@@ -53,80 +53,24 @@ const STREAK_RINGS: Array[Vector3] = [Vector3(-0.5, 0.1, 0.0), Vector3(-0.1, 0.3
 
 
 static func _streak_mesh() -> ArrayMesh:
-	if _streak == null:
-		var points := PackedVector3Array()
-		var shades := PackedColorArray()
-		var order := PackedInt32Array()
-		for ring in STREAK_RINGS.size():
-			var at := STREAK_RINGS[ring]  # x along the round, y half its width there, z how bright
-			for side in 4:
-				var turn := TAU * (float(side) + 0.5) / 4.0
-				points.append(Vector3(cos(turn) * at.y * sqrt(2.0), sin(turn) * at.y * sqrt(2.0), at.x))
-				shades.append(Color(1.0, 1.0, 1.0, at.z))
-				if ring > 0:
-					var here := ring * 4 + side
-					var next := ring * 4 + (side + 1) % 4
-					for corner: int in [here - 4, here, next, here - 4, next, next - 4]:  # perf-lint: allow alloc made once, then reused
-						order.append(corner)
-		var arrays := []  # perf-lint: allow alloc made once, then reused
-		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = points
-		arrays[Mesh.ARRAY_COLOR] = shades
-		arrays[Mesh.ARRAY_INDEX] = order
-		_streak = ArrayMesh.new()
-		_streak.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return _streak
+	return GSSimRigHooks.aw_shot_asset("_streak")
 
 
 static func _quad_mesh() -> QuadMesh:
-	if _quad == null:
-		_quad = QuadMesh.new()
-		_quad.size = Vector2.ONE
-	return _quad
+	return GSSimRigHooks.aw_shot_asset("_quad")
 
 
 ## A white disc fading to nothing at its edge, made once.
 static func _soft_disc() -> GradientTexture2D:
-	if _soft == null:
-		var gradient := Gradient.new()
-		gradient.set_color(0, Color(1.0, 1.0, 1.0, 1.0))
-		gradient.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
-		gradient.add_point(0.35, Color(1.0, 1.0, 1.0, 0.75))
-		_soft = GradientTexture2D.new()
-		_soft.gradient = gradient
-		_soft.fill = GradientTexture2D.FILL_RADIAL
-		_soft.fill_from = Vector2(0.5, 0.5)
-		_soft.fill_to = Vector2(1.0, 0.5)
-		_soft.width = 64
-		_soft.height = 64
-	return _soft
+	return GSSimRigHooks.aw_shot_asset("_soft")
 
 
 static func _glow(colour: Color, billboard: bool, additive: bool) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if additive else BaseMaterial3D.BLEND_MODE_MIX
-	m.albedo_color = colour
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	if billboard:
-		# A quad with no texture is a square, and a square of light reads as a rendering
-		# fault rather than as a flash. The soft disc is what makes it a glow.
-		m.albedo_texture = _soft_disc()
-	m.no_depth_test = false
-	if billboard:
-		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-		# Without it a billboard ignores its node's scale, and every flash, spark and puff
-		# is drawn one metre across whatever size it was given.
-		m.billboard_keep_scale = true
-	return m
+	return GSSimRigHooks.aw_shot_glow(colour, billboard, additive)
 
 
 static func _tracer_mat() -> StandardMaterial3D:
-	if _tracer_material == null:
-		_tracer_material = _glow(Color(1.0, 0.86, 0.52, 0.95), false, true)
-		_tracer_material.vertex_color_use_as_albedo = true
-	return _tracer_material
+	return GSSimRigHooks.aw_shot_asset("_tracer_material")
 
 
 static func _shell_mesh_unit() -> CylinderMesh:
@@ -150,30 +94,18 @@ static func _hull_mat() -> StandardMaterial3D:
 
 ## The held beam: the Rail Rifle's ribbon ([constant RAIL_SHADER]), wider and bluer. A flat cyan box was "a flat cyan line" to the judge.
 static func _beam_mat() -> ShaderMaterial:
-	if _beam_material == null:
-		_beam_material = ShaderMaterial.new()
-		_beam_material.shader = _rail_mat().shader
-		_beam_material.set_shader_parameter(&"glow_colour", Color(0.16, 0.55, 1.0))
-		_beam_material.set_shader_parameter(&"min_px", 7.0)
-		_beam_material.set_shader_parameter(&"max_px", 26.0)
-	return _beam_material
+	return GSSimRigHooks.aw_shot_asset("_beam_material")
 
 
 ## The soft light at the held beam's emitter and where it lands.
 static func _beam_glow_mat() -> StandardMaterial3D:
-	if _beam_glow_material == null:
-		_beam_glow_material = _glow(Color(0.42, 0.78, 1.0, 1.0), true, true)
-	return _beam_glow_material
+	return GSSimRigHooks.aw_shot_asset("_beam_glow_material")
 
 
 ## The light where the held beam lands, its depth drawn 8% nearer the eye: a camera-facing disc centred on a floor seen at a
 ## slant has its lower half under the floor, and was cut in a straight line there.
 static func _beam_hit_mat() -> StandardMaterial3D:
-	if _beam_hit_material == null:
-		_beam_hit_material = _glow(Color(0.42, 0.78, 1.0, 1.0), true, true)
-		_beam_hit_material.use_z_clip_scale = true
-		_beam_hit_material.z_clip_scale = 0.92
-	return _beam_hit_material
+	return GSSimRigHooks.aw_shot_asset("_beam_hit_material")
 
 
 ## The Rail Rifle's beam: a camera-facing ribbon (node x scale = width in m, held to 4-12 px at 1080 lines), a white core in a
@@ -226,145 +158,57 @@ void fragment() {
 
 
 static func _rail_mat() -> ShaderMaterial:
-	if _rail_material == null:
-		var shader := Shader.new()
-		shader.code = RAIL_SHADER
-		_rail_material = ShaderMaterial.new()
-		_rail_material.shader = shader
-	return _rail_material
+	return GSSimRigHooks.aw_shot_asset("_rail_material")
 
 
 ## [param through] (first person) draws over the gun; false (another player's gun) is depth-tested, so a wall hides it.
 static func _flash_mat(through: bool = true) -> StandardMaterial3D:
-	if not through:
-		if _flash_world_material == null:
-			_flash_world_material = _glow(Color(1.0, 0.74, 0.32, 1.0), true, true)
-			_flash_world_material.albedo_texture = _ragged_puff(1)
-		return _flash_world_material
-	if _flash_material == null:
-		_flash_material = _glow(Color(1.0, 0.74, 0.32, 1.0), true, true)
-		_flash_material.albedo_texture = _ragged_puff(1)
-		# The flash sits a few centimetres past the muzzle, inside the depth the barrel
-		# has already written in first person. Tested against it, half the flash is cut
-		# off by the gun that made it.
-		_flash_material.no_depth_test = true
-		_flash_material.render_priority = 1
-	return _flash_material
+	return GSSimRigHooks.aw_shot_asset("_flash_material" if through else "_flash_world_material")
 
 
 static func _spark_mat() -> StandardMaterial3D:
-	if _spark_material == null:
-		_spark_material = _glow(Color(1.0, 0.9, 0.6, 1.0), true, true)
-		# Thin rays off a small hot point: any round disc, hard or soft, read as a lit ball on the wall.
-		_spark_material.albedo_texture = _spark_burst()
-	return _spark_material
+	return GSSimRigHooks.aw_shot_asset("_spark_material")
 
 
 ## A strike's burst: a hot point with uneven rays that taper to nothing, drawn once for every spark.
 static func _spark_burst() -> ImageTexture:
-	if _spark_burst_tex == null:
-		var side := 64
-		var image := Image.create_empty(side, side, true, Image.FORMAT_RGBA8)
-		var middle := Vector2.ONE * (side - 1) * 0.5
-		for y in side:
-			for x in side:
-				var from := (Vector2(x, y) - middle) / (side * 0.5)
-				var out := from.length()
-				var alpha := clampf(1.0 - out / 0.16, 0.0, 1.0)
-				for ray in SPARK_RAYS.size():
-					var along := from.dot(Vector2.from_angle(SPARK_RAYS[ray].x))
-					if along <= 0.0 or along >= SPARK_RAYS[ray].y:
-						continue
-					var left := 1.0 - along / SPARK_RAYS[ray].y
-					var off := sqrt(maxf(out * out - along * along, 0.0))
-					alpha = maxf(alpha, left * clampf(1.0 - off / (0.02 + 0.05 * left), 0.0, 1.0))
-				image.set_pixel(x, y, Color(1.0, 1.0, 1.0, alpha))
-		image.generate_mipmaps()
-		_spark_burst_tex = ImageTexture.create_from_image(image)
-	return _spark_burst_tex
+	return GSSimRigHooks.aw_shot_asset("_spark_burst_tex")
 
 
 static func _puff_mat() -> StandardMaterial3D:
-	if _puff_material == null:
-		# Darker and warmer than the pale grey it was: grey dust on a grey wall was invisible on
-		# every frame of the contact sheet after the spark had gone.
-		_puff_material = _glow(Color(0.36, 0.32, 0.27, 0.8), true, false)
-		_puff_material.albedo_texture = _ragged_puff(2)
-	return _puff_material
+	return GSSimRigHooks.aw_shot_asset("_puff_material")
 
 
 ## The flash's petals: additive like the flash and, like it, drawn over the barrel that made it.
 static func _petal_mat(through: bool = true) -> StandardMaterial3D:
-	if not through:
-		if _petal_world_material == null:
-			_petal_world_material = _glow(Color(1.0, 0.62, 0.22, 0.95), false, true)
-			_petal_world_material.albedo_texture = _flame_tongue()
-		return _petal_world_material
-	if _petal_material == null:
-		_petal_material = _glow(Color(1.0, 0.62, 0.22, 0.95), false, true)
-		_petal_material.albedo_texture = _flame_tongue()
-		_petal_material.no_depth_test = true
-		_petal_material.render_priority = 1
-	return _petal_material
+	return GSSimRigHooks.aw_shot_asset("_petal_material" if through else "_petal_world_material")
 
 
 ## A flame tongue for a petal: narrow and white at the muzzle (the quad's foot), fullest a third of the way out, then drawn to a
 ## torn orange tip. Drawn once; a stretched disc read as a flat orange leaf.
 static func _flame_tongue() -> ImageTexture:
-	if _flame_tex == null:
-		var noise := FastNoiseLite.new()
-		noise.seed = 5
-		noise.frequency = 0.09
-		var image := Image.create_empty(32, 64, true, Image.FORMAT_RGBA8)
-		for y in 64:
-			var out := 1.0 - (y + 0.5) / 64.0
-			var wide := lerpf(0.35, 0.8, smoothstep(0.0, 0.3, out)) * (1.0 - smoothstep(0.3, 1.0, out))
-			for x in 32:
-				var n := noise.get_noise_2d(x, y)
-				var off := absf((x + 0.5) / 16.0 - 1.0 + n * 0.5 * out)
-				var solid := clampf(1.0 - off / maxf(wide, 0.001), 0.0, 1.0)
-				solid = smoothstep(0.0, 0.6, solid) * smoothstep(0.0, 0.06, out) * clampf(1.15 - out + n * 0.5 * out, 0.0, 1.0)
-				image.set_pixel(x, y, Color(1.0, lerpf(1.0, 0.75, out), lerpf(1.0, 0.5, out), solid))
-		image.generate_mipmaps()
-		_flame_tex = ImageTexture.create_from_image(image)
-	return _flame_tex
+	return GSSimRigHooks.aw_shot_asset("_flame_tex")
 
 
 static func _hit_mat() -> StandardMaterial3D:
-	if _hit_material == null:
-		_hit_material = _glow(Color(0.85, 0.05, 0.04, 0.95), true, false)
-		_hit_material.albedo_texture = _ragged_puff(1)
-	return _hit_material
+	return GSSimRigHooks.aw_shot_asset("_hit_material")
 
 
 static func _mist_mat() -> StandardMaterial3D:
-	if _mist_material == null:
-		_mist_material = _glow(Color(0.45, 0.02, 0.03, 0.6), true, false)
-		_mist_material.albedo_texture = _ragged_puff(0)
-	return _mist_material
+	return GSSimRigHooks.aw_shot_asset("_mist_material")
 
 
 ## Barrel smoke: a pale grey, mixed (smoke hides what is behind it, it does not glow). GSSimBarrelSmoke turns every puff to
 ## the eye itself and fades it by its instance's colour.
 # hot-script: built once, then a getter
 static func _smoke_mat() -> StandardMaterial3D:
-	if _smoke_material == null:
-		_smoke_material = _glow(Color(0.82, 0.81, 0.78, 0.7), false, false)
-		_smoke_material.vertex_color_use_as_albedo = true
-		# A torn edge: any smooth disc, hard or soft, reads as a white ball beside the gun.
-		_smoke_material.albedo_texture = _ragged_puff(0)
-	return _smoke_material
+	return GSSimRigHooks.aw_shot_asset("_smoke_material")
 
 
 ## A rocket's backblast: denser and darker than the muzzle smoke, which at its alpha is not seen from beside the shooter.
 ## One of [constant PUFF_SHAPES] by [param index], so a string of puffs is not one shape repeated.
 static func _backblast_mat(index: int = 0) -> StandardMaterial3D:
-	if _backblast_materials.is_empty():
-		for i in PUFF_SHAPES:
-			var made := _glow(Color(0.5, 0.48, 0.45, 0.6), true, false)
-			made.albedo_texture = _ragged_puff(i)
-			_backblast_materials.append(made)
-	return _backblast_materials[index % PUFF_SHAPES]
+	return GSSimRigHooks.aw_backblast(index)
 
 
 const PUFF_SHAPES := 3
@@ -373,38 +217,13 @@ const PUFF_PIXELS := 64
 
 ## A cloud: noise eaten into a disc from the rim inward, white with the shape in its alpha. Drawn once, under the load gate.
 static func _ragged_puff(index: int) -> ImageTexture:
-	if _ragged_textures.is_empty():
-		var noise := FastNoiseLite.new()
-		noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-		noise.frequency = 0.045
-		noise.fractal_octaves = 4
-		var half := PUFF_PIXELS * 0.5
-		for i in PUFF_SHAPES:
-			noise.seed = 11 + i * 37
-			var image := Image.create_empty(PUFF_PIXELS, PUFF_PIXELS, true, Image.FORMAT_RGBA8)
-			for y in PUFF_PIXELS:
-				for x in PUFF_PIXELS:
-					var rim := Vector2(x + 0.5 - half, y + 0.5 - half).length() / half
-					var n := noise.get_noise_2d(x, y)
-					var solid := smoothstep(0.0, 0.7, 1.0 - rim + n * 0.7) * smoothstep(1.0, 0.8, rim)
-					var shade := clampf(0.86 + n * 0.35, 0.0, 1.0)
-					image.set_pixel(x, y, Color(shade, shade, shade, solid))
-			image.generate_mipmaps()
-			_ragged_textures.append(ImageTexture.create_from_image(image))
-	return _ragged_textures[index % PUFF_SHAPES]
+	return GSSimRigHooks.aw_puff(index)
 
 
 ## A soft dark disc laid on the surface, not a billboard. Mixed, not added: added black is
 ## nothing at all.
 static func _mark_mat() -> StandardMaterial3D:
-	if _mark_material == null:
-		_mark_material = _glow(Color(0.05, 0.045, 0.04, 0.85), false, false)
-		_mark_material.albedo_texture = _soft_disc()
-		# Drawn over the surface it sits on, a few millimetres off it: without the offset it
-		# flickers in and out of the wall (z-fighting), and depth-tested it still hides behind
-		# whatever stands in front of the wall.
-		_mark_material.render_priority = -1
-	return _mark_material
+	return GSSimRigHooks.aw_shot_asset("_mark_material")
 
 
 ## Builds every shared mesh, texture and material now and returns them for a draw under the load

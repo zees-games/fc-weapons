@@ -48,14 +48,7 @@ func _build_rows() -> void:
 ## each look and [param lights] ahead.
 # native-twin: GSSimShotCrowd.set_looks
 func dress(fx: AwShotFx, trim_secs: float, quads: int, lights: int) -> void:
-	var looks := [fx._flash_mat(false), fx._petal_mat(false), fx._tracer_mat(), fx._spark_mat(), fx._puff_mat(),  # perf-lint: allow untyped_array GSSimShotCrowd takes a plain array
-			fx._hit_mat(), fx._mist_mat(), fx._mark_mat(), fx._flash_mat(true), fx._petal_mat(true),
-			fx._backblast_mat(0), fx._backblast_mat(1), fx._backblast_mat(2),
-			fx._beam_mat(), fx._beam_glow_mat(), fx._beam_hit_mat(), fx._rail_mat()]
-	_crowd.call(&"set_looks", self, fx._quad_mesh(), fx._streak_mesh(), looks, GSFxLightBudget.try_take.bind(LIGHT_SECS), trim_secs)  # perf-lint: allow dynamic_call GSSimShotCrowd is made through ClassDB (optional library)
-	_crowd.call(&"warm", quads, lights)  # perf-lint: allow dynamic_call GSSimShotCrowd is made through ClassDB (optional library)
-	_crowd.call(&"set_limits", AwShotFx.rules, PackedFloat64Array([AwShotFx.MAX_LIVE, AwShotFx.MAX_MARKS, AwShotFx.MAX_VOICES, 1.0 if AwShotFx.ogg_starts_slow() else 0.0]))  # perf-lint: allow dynamic_call GSSimShotCrowd is made through ClassDB (optional library)
-	_crowd.call(&"set_impacts", _load_impact_takes, AwShotFx.make_surface_lookup(), AwShotFx._pcm_of, AwShotFx.load_pcm_headroom_db())  # perf-lint: allow dynamic_call GSSimShotCrowd is made through ClassDB (optional library)
+	GSSimRigHooks.aw_dress_crowd(self, fx, trim_secs, quads, lights)
 
 
 ## One use of [param fx] from [param muzzle]: [param rays] are where each ray starts and its way, in pairs, [param kind] what
