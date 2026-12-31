@@ -101,11 +101,7 @@ func set_hands_fov_at_4_3(horizontal: float) -> void:
 ## its own [member hands_fov] it is the same under any camera, so a rig equipped parked under none (kill view spares) fits
 ## as it draws once mounted. Only a camera-lens rig (0) needs its camera.
 func fit_lens() -> Vector2:
-	if hands_fov > 1.0 and hands_fov < 179.0:
-		var size := GSViewLens.lens_scale(GSViewLens.REFERENCE_FOV, hands_fov)
-		return Vector2(hands_fov, -maxf((size - 1.0) * GSViewLens.REFERENCE_DEPTH * hands_depth_comp, -GSViewLens.MAX_PULL_IN))
-	var camera := get_parent() as Camera3D
-	return Vector2(camera.fov if camera != null else REFERENCE_FOV, 0.0)
+	return GSSimRigHooks.hand_lens(self)
 
 
 ## The `viewmodel_fov` setting (horizontal at 4:3) that draws the holds as tuned: gs-menu's default.
@@ -309,25 +305,7 @@ func belt_feed() -> Node3D:
 
 
 func _build_belt(art: AwWeaponVisual) -> void:
-	_belt = null
-	if not art.belt_feed or _weapon == null:
-		return
-	var box := HandReach.bounds_in(_weapon, _weapon)
-	if box.size == Vector3.ZERO:
-		return
-	var tray := Vector3(box.position.x * 0.8, box.position.y + box.size.y * 0.62, box.position.z + box.size.z * 0.5) + art.belt_offset
-	# The run comes up from under the receiver (where the box hangs) to the tray on its left side: started out past the
-	# side instead, it is a row of rounds hanging in the air beside the gun.
-	var from := Vector3(box.position.x * 0.35, box.position.y + box.size.y * 0.2, tray.z - art.belt_offset.z) + art.belt_offset
-	_belt = BeltFeed.new()
-	_belt.name = "BeltFeed"
-	_weapon.add_child(_belt)
-	_belt.build(from, tray)
-	# Built after the gun was dressed onto the view layer: left on layer 1, the other cameras saw a belt hanging in the air.
-	if view_layer > 0:
-		for node in _belt.get_children():
-			if node is VisualInstance3D:
-				(node as VisualInstance3D).layers = 1 << (view_layer - 1)
+	GSSimRigHooks.belt_build(self, art, false)
 
 
 ## True when the weapon in hand throws a spent case ([member AwWeaponVisual.ejects]).
@@ -463,18 +441,7 @@ func drive(look: Vector2, speed: float, on_floor: bool, crouched: bool = false, 
 
 
 func _add_part(path: String, at: Transform3D) -> Node3D:
-	if path == "":
-		return null
-
-	var part := AwModelCache.instantiate(path)
-
-	if part == null:
-		return null
-
-	_holder.add_child(part)
-	part.transform = at
-	_set_on_top(part)
-	return part
+	return GSSimRigHooks.hand_load(self, path, at, false)
 
 
 ## The held weapon art's first-person hand size, 0 when it keeps the arms' own.

@@ -64,13 +64,7 @@ func _equip_head(art: AwWeaponVisual, reuse: bool = false) -> GSResult:
 ## Frees the parts [member AwWeaponVisual.view_drop] names from the first-person model, before anything measures or cuts it.
 ## A name the model lacks is an error in the art row, so it says so.
 func _drop_parts(art: AwWeaponVisual) -> void:
-	for part: String in art.view_drop:
-		var node := _weapon.find_child(part, true, false)
-		if node == null:
-			push_error(Describe.missing_drop_message(art.id, part))
-			continue
-		node.get_parent().remove_child(node)
-		node.free()
+	GSSimRigHooks.hand_drop(self, art)
 
 
 ## Draws [param fitting]'s attachments on the weapon in hand, and moves the muzzle and the sight line to suit.
@@ -337,12 +331,7 @@ func sight_points() -> Dictionary:
 
 ## Puts a part built in code ([method _add_part]'s other half) on the weapon.
 func _add_built(part: Node3D, at: Transform3D) -> Node3D:
-	if part == null:
-		return null
-	_holder.add_child(part)
-	part.transform = at
-	_set_on_top(part)
-	return part
+	return GSSimRigHooks.hand_attach(self, part, at, false)
 
 
 ## The stages the tail of [method equip] runs in, after the model is in the holder; [method prewarm_step] runs them one a call.
