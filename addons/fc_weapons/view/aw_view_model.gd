@@ -26,6 +26,7 @@ signal model_ready(id: StringName, weapon: Node3D)
 @export_group("Behaviour")
 
 const ChargeFx := preload("aw_charge_fx.gd")
+var _charge_type: Script = ChargeFx
 var _charge_fx: Node3D = null
 
 
@@ -279,21 +280,7 @@ func scope_breath_angles() -> Vector2:
 
 ## A charged weapon's draw, 0 to 1; [param strain] is how near it is to letting go, and the gun shakes harder the nearer.
 func on_charge(fraction: float, strain: float = 0.0) -> void:
-	_pose.set_strain(0.0 if _art != null and _art.pose == AwWeaponArtTable.POSE_THROWN else strain)
-	if _art != null and _art.pose == AwWeaponArtTable.POSE_THROWN:  # its charge is the cook: a windup, with no charge ball
-		_cook_windup = minf(fraction / COOK_COCKED_AT, 1.0) if is_finite(fraction) and fraction > 0.0 else -1.0
-		if _cook_windup > 0.0:
-			_pin.pull()  # the pin comes out as the cook starts, once per grenade
-		_pose.set_windup(maxf(_cook_windup, _game_windup))
-		return
-	_pose.set_charge(fraction)
-	if fraction > 0.0 and _charge_fx == null and _built:
-		_charge_fx = ChargeFx.new(view_layer, is_scoped)  # view layer: not in the lens; dark through a scope
-		_charge_fx.name = "ChargeFx"
-		_charge_fx.follow = muzzle_transform
-		add_child(_charge_fx)
-	if _charge_fx != null:
-		_charge_fx.set_charge(fraction)
+	GSSimRigPicture.charge_view(self, fraction, strain)
 
 
 ## A throw's meter (gs-weapon's `charge_of`): 0 to 1 while it winds up, below 0 when not. The hand draws back past the

@@ -459,11 +459,7 @@ func sprint_fraction() -> float:
 ## [param look] is absolute yaw and pitch in degrees (the rig takes the difference itself, so sway is computed once);
 ## [param strafe] is sideways ground speed in m/s, positive right; left out, measured from this node's own movement.
 func drive(look: Vector2, speed: float, on_floor: bool, crouched: bool = false, strafe: float = NAN) -> void:
-	_strafe_given = strafe
-	_look = look
-	_speed = speed
-	_on_floor = on_floor
-	_crouched = crouched
+	GSSimRigPicture.drive_model(self, look, speed, on_floor, crouched, strafe)
 
 
 func _add_part(path: String, at: Transform3D) -> Node3D:

@@ -15,11 +15,7 @@ signal reload_cue(cue: StringName, db: float)
 ## the frames between (see [method smooth]) so 66 Hz drawn at 60 fps does not double-step the hands. [param rounds]
 ## is the rig's rounds-in-gun count (see [method set_rounds_in]); -1 leaves it.
 func on_reload(fraction: float, per_tick: float = 0.0, rounds: int = -1) -> void:
-	if rounds >= 0:
-		set_rounds_in(rounds)
-	_reload_base = clampf(fraction, 0.0, 1.0) if is_finite(fraction) else 0.0
-	_reload_per_tick = maxf(per_tick, 0.0) if is_finite(per_tick) else 0.0
-	_apply_reload(_reload_base)
+	GSSimRigPicture.reload_view(self, fraction, per_tick, rounds)
 
 
 ## Once a frame (not from a tool that steps the view by hand): the reload and the switch the simulation set, plus the share of
@@ -33,9 +29,7 @@ func smooth() -> void:
 ## How far through a switch, 1 fully in hand and 0 fully out of frame. [param per_tick] is how far one simulation tick moves it
 ## (negative for a holster); the frames in between play the part of a tick that has passed, as a reload does.
 func on_deploy(fraction: float, per_tick: float = 0.0) -> void:
-	_deploy_base = fraction if is_finite(fraction) else 1.0
-	_deploy_per_tick = per_tick if is_finite(per_tick) else 0.0
-	_pose.set_deploy(_deploy_base)
+	GSSimRigPicture.deploy_view(self, fraction, per_tick)
 
 
 ## The round loaded in a muzzle-loaded launcher (style `rocket_muzzle`), its booster in the tube and its warhead out of

@@ -46,13 +46,7 @@ func _ready() -> void:
 
 ## The weapon's draw, 0 to 1. Called every frame while the weapon is held.
 func set_charge(fraction: float) -> void:
-	if _drawn == null:
-		return
-	if fraction > 0.0:
-		_build()
-		set_process(true)
-	if bool(_drawn.call(&"charge_to", self, fraction, follow)):  # perf-lint: allow dynamic_call optional native class, one call per charging gun
-		fizzled.emit()
+	GSSimRigPicture.set_charge(self, fraction)
 
 
 ## Everything off, for a respawn or a switch.

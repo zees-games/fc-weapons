@@ -346,10 +346,7 @@ func _start_action(keys: Array, seconds: float, hides: bool) -> void:
 
 ## Whether the character is mid-switch. Hides the model while they are, if asked to.
 func on_switching(switching: bool) -> void:
-	_switching = switching
-	_tell_carry()
-	if hide_while_switching:
-		visible = not switching
+	GSSimRigPicture.world_switching(self, switching)
 
 
 ## Whether the character is aiming down the sights: the person's carry shoulders the gun while it is on.
@@ -361,29 +358,7 @@ func on_aiming(aiming: bool) -> void:
 
 ## Whether the character is reloading (the replicated flag): plays the watcher's reload while it is on.
 func on_reloading(reloading: bool) -> void:
-	if _reloading and not reloading:
-		_pull_awake()  # how far it got
-	_seat_on_reload(reloading)
-	if reloading and not _reloading:
-		_reload_time = 0.0
-		_reload_period = _cycle_seconds()
-		_detach_magazine()
-		var _sequenced := _open_sequence()
-		if reload_heard:
-			_hear_reload()
-	elif _reloading and not reloading and _seq_slot >= 0:
-		_close_sequence()
-		_rest_support()
-	if reloading != _reloading:
-		if _awake_by != null:
-			_awake_by.awake.call(&"set_reloading", _awake_slot, reloading, _reload_period)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); as a reload starts or ends
-		else:
-			_wake()
-	_reloading = reloading
-	_run_stopped()
-	if _awake_by != null:
-		_tell_parts()
-	_tell_carry()
+	GSSimRigPicture.world_reloading(self, reloading)
 
 
 func _hear_reload() -> void:

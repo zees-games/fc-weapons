@@ -15,6 +15,9 @@ func current_def() -> GSWeaponDef:
 	return arsenal.current_def() if arsenal != null else null
 
 
+var _art_table: Script = AwWeaponArtTable
+
+
 func current_art() -> AwWeaponVisual:
 	var def := current_def()
 	return AwWeaponArtTable.table().get(def.id, null) if def != null else null

@@ -186,10 +186,7 @@ func _show_fitting() -> void:
 ## Called on a render frame, not a tick, so sway is not quantised to the tick rate.
 ## [param strafe] is sideways speed in m/s, positive right; left out, the view model measures it.
 func drive_view(look: Vector2, speed: float, on_floor: bool, crouched: bool, strafe: float = NAN) -> void:
-	if not is_nan(strafe):
-		_drive_strafe = strafe
-	if _view != null:
-		_view.drive(look, speed, on_floor, crouched, strafe)
+	GSSimRigPicture.drive_view(self, look, speed, on_floor, crouched, strafe)
 
 
 ## The amounts for the view model's motion, and the `mp_vm_*` cvars: `feel_rules().bind_cvars(

@@ -91,14 +91,6 @@ func _set_seated(there: bool) -> void:
 		_seated.visible = there
 
 
-## A reload empties the tube, if the shot was not seen; one that ended with its round pushed in leaves it loaded.
-func _seat_on_reload(reloading: bool) -> void:
-	if reloading and not _reloading:
-		_set_seated(false)
-	elif _reloading and not reloading and _reload_time >= ROUND_TO * _reload_period:
-		_set_seated(true)
-
-
 ## Where round [param i] goes into this gun, in the world: the bore's end for a muzzle loader, else the row's own mouth of that tube.
 func round_mouth(i: int = 0) -> Vector3:
 	return _carrier.call(&"mouth", self, i) if _carrier != null else muzzle_transform().origin  # perf-lint: allow dynamic_call one native call does the whole step
