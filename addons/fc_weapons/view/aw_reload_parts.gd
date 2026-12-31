@@ -47,47 +47,7 @@ static func part_names() -> Array:
 
 ## The part named [param part] (tagged with it as the `part` meta), or null for a name this file does not know.
 static func build(part: StringName) -> Node3D:
-	var node: Node3D = null
-	match part:
-		CELL:
-			node = cell()
-		AMMO_BOX:
-			node = ammo_box()
-		BOX_MAGAZINE:
-			node = box_magazine()
-		DRUM_MAGAZINE:
-			node = drum_magazine()
-		&"casing":
-			node = _cartridge(0.006, 0.026, false)
-		&"round":
-			node = _cartridge(0.006, 0.030, true)
-		&"shell":
-			node = _shell()
-		&"grenade":
-			node = _grenade(true)
-		&"grenade_case":
-			node = _grenade(false)
-		&"grenade_shot":
-			node = _grenade_shot()
-		&"rocket":
-			node = _rocket()
-		&"open_bore":
-			node = Node3D.new()
-			_cylinder(node, OPEN_BORE, 0.0005, Vector3.ZERO, _material(Color(0.015, 0.015, 0.017), 0.0, 1.0))
-		&"speedloader":
-			node = _speedloader()
-		&"clip":
-			node = _clip()
-		&"cartridge":
-			node = _cartridge_lying()
-		&"belt":
-			node = _belt()
-		_:
-			if AwMissileArt.is_model(part):
-				node = _rocket(String(part))
-	if node != null:
-		node.set_meta(&"part", part)
-	return node
+	return GSSimRigHooks.reload_part(part, false)
 
 
 ## A new material of one of the parts' two kinds, lit ([param glow], the cell's charge) or plain: each kind is
@@ -211,23 +171,7 @@ static func _baked(model: Node, paint := true) -> Node3D:
 ## A launcher's round as it sits in the gun: the warhead alone, opaque and matte. The booster is inside the tube, where its
 ## fins (4.2 cm out) came through a wall 3.1 cm out, and the bare steel read as glass against the sky.
 static func loaded_round(part: StringName) -> Node3D:
-	var model: Node3D = null
-	var path := ROCKET_MODEL if part == &"rocket" else String(part)
-	if AwMissileArt.is_rocket(part) and ResourceLoader.exists(path):
-		model = AwModelCache.instantiate(path)
-	var root := Node3D.new() if model != null else build(part)
-	if root == null:
-		return null
-	if model != null:
-		root.add_child(model)
-		var motor := model.find_child("motor", true, false)
-		if motor != null:
-			motor.free()
-	root.name = "LoadedRound"
-	make_matte(root)
-	if model != null and part == &"rocket":
-		_paint(root)
-	return root
+	return GSSimRigHooks.reload_loaded(part)
 
 
 ## Copy for a carried or loaded round: every surface made opaque and matte. The baked steel is fully metallic, and a

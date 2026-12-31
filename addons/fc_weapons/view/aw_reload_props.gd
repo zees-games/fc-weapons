@@ -53,7 +53,7 @@ func show_at(seq: RefCounted, f: float, to_holder: Transform3D, size: float) -> 
 ## The part of track [param index], for the native side the first time it is in sight.
 # hot-script: builds a part once
 func _build(index: int) -> Node3D:
-	return _part(index, tracks[index].part)
+	return GSSimRigHooks.reload_track(self, index, false)
 
 
 ## Moves the gun's own magazine to [param at] of this node; false when that is nowhere.
