@@ -47,8 +47,7 @@ static func is_rocket(part: StringName) -> bool:
 
 ## Whether [param id] fires a rocket: this pack's, or a registered pack's own.
 static func fires_rocket(id: StringName) -> bool:
-	var row := round_of(id)
-	return not row.is_empty() and is_rocket(row[0])
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_rocket", id)
 
 
 ## [code][part, scale][/code] for [param weapon_id], or empty when it flies nothing of its own.

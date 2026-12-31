@@ -137,28 +137,7 @@ func _play_casing(at: Vector3) -> void:
 ## GPU box), so a game can do it under its loading cover. True when layered shots are on and ready; safe to call again.
 ## Somebody else's gun takes [AwFxPool]'s shared one when a pool is in the tree.
 func prewarm_layers() -> bool:
-	if not layered_shots or not is_inside_tree():
-		return false
-	if _layers != null and is_instance_valid(_layers):
-		return _layers.is_ready()
-	_layers = null
-	if not AwShotLayers.available():
-		layered_shots = false
-		return false
-	_layers_shared = false
-	if not first_person:
-		var shared: AwShotLayers = _fx_pool().shared_layers(self, bus)
-		if shared != null:
-			_layers = shared
-			_layers_shared = true
-			return true
-	_layers = AwShotLayers.new()
-	add_child(_layers)
-	set_process(true)
-	if not _layers.setup(bus, first_person):
-		layered_shots = false
-		return false
-	return true
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_warm", self)
 
 
 ## True when this is somebody else's gun and [param at] is farther than [param limit] metres from the camera (0 never).

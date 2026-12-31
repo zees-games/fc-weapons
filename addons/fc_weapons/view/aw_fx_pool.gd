@@ -116,56 +116,14 @@ static func shared_pools(fx: AwShotFx) -> Array:
 ## [param fx] keeps one of its own. Built by [method fill], or on the first ask.
 # hot-script: asked once a shot, a look-up after the first
 static func barrel_smoke(fx: Node) -> BarrelSmoke:
-	if not ClassDB.class_exists(BarrelSmoke.NATIVE):
-		return null
-	var pool := current()
-	if pool == null or not pool.can_process() or fx.get_viewport() != pool.get_viewport():
-		var own := fx.get_node_or_null(^"BarrelSmoke") as BarrelSmoke  # perf-lint: allow node_lookup only a scene with no pool, once a shot
-		return own if own != null else _smoke_node(fx)
-	if pool._barrel_smoke == null:
-		pool._barrel_smoke = _smoke_node(pool)
-	return pool._barrel_smoke
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_smoke", fx)
 
 
 # hot-script: once a viewport, under the loading cover
-static func _smoke_node(host: Node) -> BarrelSmoke:
-	var out := BarrelSmoke.new()
-	out.name = "BarrelSmoke"
-	host.add_child(out)
-	return out
-
-
-static var _told_no_crowd := false
-
-
 ## The node drawing every shot in [param fx]'s viewport, or null without the library's class. With no pool there [param fx]
 ## keeps one of its own. Built on the first ask.
 static func make_shot_crowd(fx: AwShotFx) -> ShotCrowd:
-	if not ClassDB.class_has_method(&"GSSimShotCrowd", &"fire"):
-		if not _told_no_crowd:
-			_told_no_crowd = true
-			GSLog.warn(CHANNEL, "no gs-sim with GSSimShotCrowd.fire is loaded, so no shot is drawn")
-		return null
-	var pool := current()
-	if pool != null and pool.can_process() and fx.is_inside_tree() and fx.get_viewport() == pool.get_viewport():
-		pool._build_shot_crowd(fx)
-		return pool._shot_crowd
-	var own := fx.get_node_or_null(^"ShotCrowd") as ShotCrowd
-	return own if own != null else _make_shot_node(fx, fx, 30.0, 2, 1)
-
-
-static func _make_shot_node(host: Node, fx: AwShotFx, trim_secs: float, quads: int, lights: int) -> ShotCrowd:
-	var out := ShotCrowd.new()
-	out.name = "ShotCrowd"
-	host.add_child(out)
-	out.dress(fx, trim_secs, quads, lights)
-	return out
-
-
-## Makes the shot crowd once, with [member shared_meshes] quads over its looks and [member shared_lights] lights ready.
-func _build_shot_crowd(fx: AwShotFx) -> void:
-	if _shot_crowd == null:
-		_shot_crowd = _make_shot_node(self, fx, shared_trim_secs, ceili(shared_meshes / float(ShotCrowd.LOOKS)), shared_lights)
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_crowd", fx)
 
 
 func _shared_fx_pools(fx: AwShotFx) -> Array:
@@ -219,18 +177,7 @@ func _layers_built() -> bool:
 
 
 func _shared_layers(bus: StringName) -> AwShotLayers:
-	var held: Variant = _layers.get(bus)
-	if held != null and is_instance_valid(held):
-		var kept: AwShotLayers = held
-		return kept if kept.is_ready() else null
-	if not is_inside_tree() or not AwShotLayers.available():
-		_layers[bus] = null
-		return null
-	var layers := AwShotLayers.new()
-	layers.follow_camera = true
-	add_child(layers)
-	_layers[bus] = layers
-	return layers if layers.setup(bus) else null
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_shared_layers", self, bus)
 
 
 ## Builds [param each] shared flashes per size the [param categories] draw (default: every class's).

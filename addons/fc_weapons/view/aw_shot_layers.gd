@@ -104,64 +104,13 @@ func is_ready() -> bool:
 
 ## Builds the manager, player and enclosure once. False when gs-audio is missing or a stock shot fails to register.
 func setup(send_bus: StringName, own_gun := false) -> bool:
-	if _ready_ok:
-		return true
-	if not available():
-		return false
-	_stock = load(SHOT_STOCK)
-	manager = (load(MANAGER) as GDScript).new()
-	manager.set(&"catalogue", (load(CATALOGUE) as GDScript).new())
-	manager.set(&"register_as_service", false)
-	manager.set(&"apply_mixer_to_buses", false)
-	manager.set(&"limit_master", false)
-	add_child(manager)
-	var made: GSResult = manager.call(&"setup")
-	if not made.ok:
-		GSLog.warn(CHANNEL, "the audio manager did not start", {"cause": str(made)})
-		return false
-	enclosure = (load(ENCLOSURE) as GDScript).new()
-	enclosure.set(&"send_bus", send_bus)
-	add_child(enclosure)
-	player = (load(PLAYER) as GDScript).new()
-	player.set(&"manager", manager)
-	player.set(&"min_lift_db", OWN_LIFT_DB if own_gun else 0.0)  # the local gun over everybody else's
-	player.set(&"enclosure", enclosure)
-	add_child(player)
-	for weapon_class in STOCK_CLASSES:
-		var res: GSResult = player.call(&"register", _stock.call(&"shot", weapon_class))
-		if not res.ok:
-			GSLog.warn(CHANNEL, "a stock shot did not register", {"class": weapon_class, "cause": str(res)})
-			return false
-	for gun: StringName in AwWeaponPack.SOUND_CLASSES:
-		_register_gun(gun)
-	for gun: StringName in PackGuns.dirs:
-		_register_gun(gun)
-	_ready_ok = true
-	_sleep_unless_following()
-	return true
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_setup_layers", self, send_bus, own_gun)
 
 
 ## [param gun]'s shot definition for a GSShotPlayer: its class's stock (room tails, suppressed set, gain) with the
 ## gun's own layers over it, registered as [method gun_shot_id]. Null when the gun has none or gs-audio is missing.
 static func gun_shot(gun: StringName) -> Resource:
-	var weapon_class: StringName = PackGuns.classes.get(gun,
-			AwWeaponPack.SOUND_CLASSES.get(AwWeaponPack.Modern.resolve(gun) if ModernCues.CUES.has(gun) else gun, &""))
-	if weapon_class == &"" or not has_gun_sound(gun) or not available():
-		return null
-	var base: Resource = (load(SHOT_STOCK) as GDScript).call(&"shot", ROOM_FROM.get(weapon_class, shot_class(weapon_class)))
-	if base == null:
-		return null
-	var def := base.duplicate()
-	def.set(&"id", StringName(GUN_PREFIX + String(gun)))
-	var dir: String = PackGuns.dirs.get(gun, GUN_SOUNDS + String(gun) + "/")
-	for layer in GUN_LAYERS + SUPPRESSED_LAYERS:
-		var paths := PackedStringArray()
-		while ResourceLoader.exists("%s%s_%d.ogg" % [dir, layer, paths.size()]):
-			paths.append("%s%s_%d.ogg" % [dir, layer, paths.size()])
-		if not paths.is_empty():
-			def.set(layer, paths)
-	def.set(&"lift_db", LOUDER.get(gun, LOUDER.get(weapon_class, 0.0)))  # nothing on a gs-audio under API level 36
-	return def
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_gun_shot", gun)
 
 
 ## The id [method gun_shot] registers [param weapon_id]'s own shot under (a host's prefix stripped), or empty.
@@ -171,14 +120,7 @@ static func gun_shot_id(weapon_id: StringName) -> StringName:
 
 
 func _register_gun(gun: StringName) -> void:
-	var def := gun_shot(gun)
-	if def == null:
-		return
-	var res: GSResult = player.call(&"register", def)
-	if res.ok:
-		_guns[gun] = true
-	else:
-		GSLog.warn(CHANNEL, "a gun's own shot did not register", {"gun": gun, "cause": str(res)})
+	ClassDB.class_call_static(&"GSSimRigHooks", &"aw_register_gun", self, gun)
 
 
 ## Measures the room around [param listener] for the tail; call every frame.

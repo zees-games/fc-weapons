@@ -88,7 +88,7 @@ var _meshes: GSFxMeshPool = null
 
 ## Whether [param id] fires a rocket, whose motor blows out of the tube's rear; a grenade launcher shares the launcher's report but not its blast.
 static func fires_rocket(id: StringName) -> bool:
-	return AwMissileArt.fires_rocket(id)
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_rocket", id)
 
 
 ## Puts [param node] and everything under it that draws on [member first_person_layer] (nothing when it is 0).
