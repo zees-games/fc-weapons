@@ -28,6 +28,7 @@ var _drive_strafe: float = 0.0
 
 
 ## The rotation (view space) a wall puts on the held gun's barrel for an eye at [param origin] looking along [param direction].
+# hot-script: hook the world looks at the wall itself; asks this only for a weapon without a wall row. Per-tick work here: WRITE IT IN RUST.
 func wall_barrel(origin: Vector3, direction: Vector3, art: AwWeaponVisual, speed: float, aim: float, strafe: float = 0.0) -> Basis:
 	if _turn == null or art == null:
 		return Basis.IDENTITY

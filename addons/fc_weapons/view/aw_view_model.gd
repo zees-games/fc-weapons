@@ -376,6 +376,7 @@ func prewarm_begin(art: AwWeaponVisual) -> bool:
 
 ## One more stage of the weapon begun by [method prewarm_begin]. True while more remain; after the last the weapon is dropped again, as [method prewarm] leaves it.
 ## The first weapon stepped in a process then warms the reload parts, one part a call: all of them at once were a 593 ms frame.
+# hot-script: rules built once per weapon or effect. Per-tick work here: WRITE IT IN RUST.
 func prewarm_step() -> bool:
 	return GSSimRigHooks.warm_step(self)
 

@@ -175,6 +175,7 @@ func _layers_built() -> bool:
 	return layers_bus == &"" or _layers.has(layers_bus)
 
 
+# hot-script: rules built once per weapon or effect. Per-tick work here: WRITE IT IN RUST.
 func _shared_layers(bus: StringName) -> AwShotLayers:
 	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_shared_layers", self, bus)
 

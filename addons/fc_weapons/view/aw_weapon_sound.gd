@@ -296,7 +296,7 @@ static func far_for(id: StringName, kind: StringName) -> AudioStream:
 ##
 ## [b]The kind wins for melee and throws.[/b] Every blaster can bash, and a bash from a
 ## sniper must not sound like a sniper going off.
-static func class_for(id: StringName, kind: StringName) -> StringName:
+static func class_for(id: StringName, kind: StringName) -> StringName:  # hot-script: rules built once per model or sound. Per-tick work here: WRITE IT IN RUST.
 	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_sound_class", id, kind)
 
 
@@ -314,6 +314,7 @@ static func mode_click_for(id: StringName) -> StringName:
 
 ## The stream to play for [param id] using [param kind]: an override if a game set one,
 ## otherwise the class's bake.
+# hot-script: hook asked only for a subclass that overrides it. Per-tick work here: WRITE IT IN RUST.
 static func stream_for(id: StringName, kind: StringName) -> AudioStream:
 	if _overrides.has(id):
 		return _overrides[id]
@@ -355,6 +356,7 @@ static func _feel(id: StringName, stage: StringName) -> AudioStream:
 
 
 ## One class's stream: an override, else a stock recording (a different variant each call), else the bake.
+# hot-script: rules built once per model or sound. Per-tick work here: WRITE IT IN RUST.
 static func stream(sound_class: StringName) -> AudioStream:
 	return GSSimShotFrame.shot_stream(sound_class, false)
 

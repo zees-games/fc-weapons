@@ -377,6 +377,7 @@ func with_overrides(row: Variant) -> AwWeaponVisual:
 	return ClassDB.class_call_static(&"GSSimRigHooks", &"art_overrides", self, row)
 
 
+# hot-script: hook the stock view is drawn in Rust; asked only for a view that overrides it. Per-tick work here: WRITE IT IN RUST.
 func view_transform() -> Transform3D:
 	return GSSimRigHooks.art_hold(self, "view", false)
 

@@ -87,6 +87,7 @@ func scope_zoom_scale() -> float:
 
 
 ## The camera multipliers of the equipped scope's zoom levels, widest first; empty when it has one zoom.
+# hot-script: hook asked only for a subclass that overrides it. Per-tick work here: WRITE IT IN RUST.
 func zoom_scales() -> PackedFloat32Array:
 	return GSSimWeaponViewHooks.zoom_scales(self)
 
@@ -145,6 +146,7 @@ func has_scope() -> bool:
 
 ## The weapon's overrides of the default scope look, applied by [method AwScopeOverlay.follow].
 ## A fitted scoped optic brings its own `ocular`, so the gun stays up behind it as behind a built-in scope.
+# hot-script: hook the stock lens is native; asked only for a view that overrides the style. Per-tick work here: WRITE IT IN RUST.
 func scope_style() -> Dictionary:
 	return GSSimWeaponViewHooks.scope_style(self)
 

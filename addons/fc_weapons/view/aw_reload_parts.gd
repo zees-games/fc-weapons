@@ -59,6 +59,7 @@ static func material_kind(glow: bool) -> StandardMaterial3D:
 
 
 ## A bare cylinder in [param material], for the view model to warm its dressing of that material.
+# hot-script: rules built once per model or sound. Per-tick work here: WRITE IT IN RUST.
 static func sample(material: Material) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Sample"
@@ -425,6 +426,7 @@ static func _material(colour: Color, metal: float, rough: float, glow: float = 0
 	return m
 
 
+# hot-script: rules built once per model or sound. Per-tick work here: WRITE IT IN RUST.
 static func _cylinder(root: Node3D, radius: float, height: float, at: Vector3,
 		material: Material, basis: Basis = Basis.IDENTITY) -> void:
 	var mesh := CylinderMesh.new()

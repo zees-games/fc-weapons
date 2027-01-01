@@ -15,6 +15,7 @@ func bind(model: Node3D) -> void:
 
 
 ## Starts the pull, once per grenade.
+# hot-script: rules runs when a pin is pulled. Per-tick work here: WRITE IT IN RUST.
 func pull() -> void:
 	_native.pull()
 

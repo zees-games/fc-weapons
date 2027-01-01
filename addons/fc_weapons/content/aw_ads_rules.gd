@@ -232,6 +232,7 @@ func _seed_def_row(id: StringName) -> void:
 
 
 ## Takes a weapon def's `params["ads"]` as that weapon's profile-owned values; keys out of range or unknown are dropped.
+# hot-script: rules built once per weapon or effect. Per-tick work here: WRITE IT IN RUST.
 func set_def_row(id: StringName, row: Variant) -> void:
 	GSSimWeaponViewHooks.set_def_row(self, id, row)
 
@@ -374,7 +375,7 @@ func wall_shot_for(id: StringName) -> bool:
 ## The wall response's numbers for [param id]: reach (share of the gun's real length), margin (m), stiffness, damping,
 ## push (back, with approach speed), nudge (up and sideways, slow), max (m), floor_look (degrees down before the floor counts), lean (strength of the tilt toward or away from where the gun meets the wall), spread (m, how far above, below and beside the muzzle the lean probes sample) lean_rate (1/s, how fast the lean eases), cast (m, radius of the sphere swept along the gun; 0 = rays only) and impulse (how far walking into the wall and strafing along it shove the gun).
 ## Kept per [member revision] and weapon: callers read it and must not change it.
-func wall_for(id: StringName) -> Dictionary:
+func wall_for(id: StringName) -> Dictionary:  # hot-script: hook asked only for a rig that overrides it. Per-tick work here: WRITE IT IN RUST.
 	return GSSimWeaponViewHooks.wall_row(self, id)
 
 

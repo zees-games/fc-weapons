@@ -21,6 +21,7 @@ static func weight(deploy: float) -> float:
 	return native.stow_weight(deploy) if native != null else 0.0  # perf-lint: allow dynamic_call the optional library has no script type
 
 
+# hot-script: rules built once per model or sound. Per-tick work here: WRITE IT IN RUST.
 static func pose() -> Transform3D:
 	var r := DEGREES * (PI / 180.0)
 	return Transform3D(Basis.from_euler(r), ORIGIN)

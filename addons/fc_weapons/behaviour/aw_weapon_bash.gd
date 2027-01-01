@@ -69,7 +69,7 @@ func cooldown_for(weapon: GSWeaponDef) -> int:
 ## giving it a second, worse swing on another button is two buttons doing one thing.
 ## A weapon with no `bash_damage` in its parameters is one this pack did not mean to
 ## give a bash to, which is exactly the melee weapons and the grenades.
-static func can_bash(weapon: GSWeaponDef) -> bool:
+static func can_bash(weapon: GSWeaponDef) -> bool:  # hot-script: rules built once per weapon or effect. Per-tick work here: WRITE IT IN RUST.
 	if weapon == null:
 		return false
 	return weapon.param_float(&"bash_damage", 0.0) > 0.0
