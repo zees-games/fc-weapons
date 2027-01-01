@@ -240,8 +240,13 @@ extends RefCounted
 #     GSSimRigHooks.record_use where it called super.
 # 122: AwWorldModel.on_fired, on_fired_at, shot_transform and muzzle_transform run in gs-sim, and AwShotFx's spent cases fly
 #     there (GSSimShotFrame.fly_shells); AwShotFx._advance_shells and AwWorldModel.RECOIL_SHARE are gone.
-const LEVEL := 122
-const OLDEST := 56
+# 123: Gone with the move into GameSpice Sim (needs 1129): aw_carry_class, aw_face_extent, aw_pose_breath, aw_rigged_hold,
+#      aw_sight_cut_job and aw_sight_front_job; the per-gun lookups of AwAdsRules (zoom, sway, hip, sight dot, view shift);
+#      AwRocketJump.is_rocketjump and self_damage_scale, AwRiggedArm.reach_length, AwShotLayers.probe,
+#      AwWeaponPose.kick_degrees and breath, AwModelCache.merge_by_material, AwModelSpares.pump,
+#      AwGrenadeFx.flash_decay_ms, AwWeaponPoseTunables.row, and the script steps of the hip hold, sight cut and sight fit.
+const LEVEL := 123
+const OLDEST := 123
 
 ## Oldest addons this pack runs on: gs-weapon is checked by AwWeaponRig.setup(); gs-sim is optional (older than GS_SIM_MIN keeps the spread tick in GDScript).
 ## 91 is what the games ship (gs-weapon v0.1.86); keep it at or below, and ask newer levels by has_method (the Rail Rifle's max hold, 93) or setup() refuses and no weapon draws.
