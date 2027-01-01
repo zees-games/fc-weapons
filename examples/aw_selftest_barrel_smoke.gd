@@ -92,7 +92,7 @@ func _hold(smoke: Smoke, id: StringName, gun: Node3D, shots: int, layer: int) ->
 	for i in shots * every:
 		if i % every == 0:
 			AwShotFx._frame.smoke_on(smoke, d, gun, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -1.0)), layer, 1.0, true)
-		smoke._process(FRAME)
+		_step(smoke)
 
 
 ## The puffs on the view's draw a moment after one shot of [param id].
@@ -112,9 +112,15 @@ func _opacity(smoke: Smoke) -> float:
 	return most * AwShotFx._smoke_mat().albedo_color.a
 
 
+## One frame of [param smoke] as its node runs it, [constant FRAME] long.
+func _step(smoke: Smoke) -> void:
+	if smoke._smoke.frame(FRAME, smoke.get_viewport().get_camera_3d()) == 0:
+		smoke.set_process(false)
+
+
 func _wait(smoke: Smoke, seconds: float) -> void:
 	for _i in roundi(seconds / FRAME):
-		smoke._process(FRAME)
+		_step(smoke)
 
 
 func _smoke() -> void:

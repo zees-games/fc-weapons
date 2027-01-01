@@ -75,7 +75,7 @@ func _kick(id: StringName) -> void:
 	view.fire_interval = interval
 	view.equip(suite._dressed(id))
 	for _i in 80:
-		view._process(0.02)
+		view._frame.frame(view, 0.02)
 	var rest := view.muzzle_transform().origin
 	var outcome := GSWeaponOutcome.new()
 	outcome.used = true
@@ -84,7 +84,7 @@ func _kick(id: StringName) -> void:
 	view.on_used(outcome)
 	var moved := 0.0
 	for _i in 15:
-		view._process(1.0 / 60.0)
+		view._frame.frame(view, 1.0 / 60.0)
 		moved = maxf(moved, view.muzzle_transform().origin.distance_to(rest))
 	camera.free()
 	print("  %s kick: gun %.2f deg, back %.3f m, camera %.2f deg, drawn muzzle %.3f m" % [id, trace[1], trace[2], trace[0], moved])

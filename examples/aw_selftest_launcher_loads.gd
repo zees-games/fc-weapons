@@ -67,7 +67,7 @@ func _first_person(id: StringName, gun: Dictionary) -> void:
 	camera.add_child(view)
 	view.equip(suite._dressed(id))
 	for _i in 80:
-		view._process(0.02)
+		view._frame.frame(view, 0.02)
 	view.on_reload_begin(0, int(gun.mag), 0.0, 3.0)
 	var seq: RefCounted = view.reload_sequence()
 	var tracks: Dictionary = {}
@@ -80,7 +80,7 @@ func _first_person(id: StringName, gun: Dictionary) -> void:
 	for k in range(1, STEPS):
 		var f := float(k) / STEPS
 		view.on_reload(f)
-		view._process(0.0)
+		view._frame.frame(view, 0.0)
 		bores_open = maxi(bores_open, view.reload_parts_shown(&"open_bore"))
 		var to_gun: Transform3D = view._weapon.global_transform.affine_inverse()
 		# A long round goes through the fist, on the hand's own point; a short one is held in the fingers over it.
@@ -123,7 +123,7 @@ func _first_person(id: StringName, gun: Dictionary) -> void:
 		for i in int(gun.mag):
 			var span: Vector2 = seq._span(StringName("load_%d" % i))
 			view.on_reload((span.x + span.y) * 0.5)
-			view._process(0.0)
+			view._frame.frame(view, 0.0)
 			var muzzle := camera.global_transform.basis.inverse() * view._weapon.global_transform.basis * Vector3.FORWARD
 			aside = minf(aside, muzzle.normalized().x)
 		suite._check("the %s is turned side on while it is loaded (muzzle %.2f to the right)" % [id, aside], aside >= SIDE_ON)

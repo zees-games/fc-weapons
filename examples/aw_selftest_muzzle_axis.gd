@@ -42,7 +42,7 @@ func run() -> void:
 		AwArtDress.apply(art, row)
 		view.equip(art)
 		for _i in 80:
-			view._process(0.02)
+			view._frame.frame(view, 0.02)
 		var to_camera := camera.global_transform.affine_inverse()
 		var muzzle: Vector3 = to_camera * view.muzzle_transform().origin
 		var bore: Vector3 = (to_camera.basis * view._holder.global_transform.basis * Vector3(0, 0, -1)).normalized()

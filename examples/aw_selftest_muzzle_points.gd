@@ -75,7 +75,7 @@ func run() -> void:
 			view.equip(art)
 			view.set_fitting(fitting)
 			for _i in 40:
-				view._process(0.02)
+				view._frame.frame(view, 0.02)
 			var world := AwWorldModel.new()
 			suite.add_child(world)
 			world.equip(art)

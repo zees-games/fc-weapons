@@ -121,10 +121,10 @@ func _throws_a_part() -> void:
 	var flying: Array[Node] = fx.get_children().filter(func(n: Node) -> bool: return n.has_meta(fx.PART))
 	suite._check("a thrown part is drawn", flying.size() == 1)
 	if flying.size() == 1:
-		fx._process(0.1)
+		fx._shot_driver.effects(fx, 0.1, true)
 		suite._check("a thrown part flies up", (flying[0] as Node3D).global_position.y > 0.05)
 		for _i in 200:
-			fx._process(0.1)
+			fx._shot_driver.effects(fx, 0.1, true)
 		suite._check("a thrown part is freed when it is done", flying[0].is_queued_for_deletion())
 	part.free()
 	fx.free()

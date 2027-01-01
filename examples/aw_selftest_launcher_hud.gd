@@ -49,7 +49,7 @@ func _rocket_off_hud() -> void:
 	view.on_reload_begin(0, 1, 0.0, 3.0)
 	for k in STEPS + 1:
 		view.on_reload(float(k) / STEPS)
-		view._process(0.0)
+		view._frame.frame(view, 0.0)
 		var share := hud_share(camera, view._weapon)
 		for name: String in worst:
 			worst[name] = maxf(worst[name], share[name])
@@ -67,7 +67,7 @@ func _quad_empties() -> void:
 		suite._check("the quad launcher with %d rounds in shows %d open tubes (%d)" % [rounds, 4 - rounds, open], open == 4 - rounds)
 	view.on_reload_begin(0, 4, 0.0, 3.0)
 	view.on_reload(0.5)
-	view._process(0.0)
+	view._frame.frame(view, 0.0)
 	suite._check("the quad launcher's reload draws its own tubes", open_tubes(view) == 0)
 	view.get_parent().free()
 
@@ -101,7 +101,7 @@ static func arm_over(host: Node, art: AwWeaponVisual) -> float:
 	var worst := 0.0
 	for k in range(1, STEPS):
 		view.on_reload(float(k) / STEPS)
-		view._process(0.0)
+		view._frame.frame(view, 0.0)
 		var arms := view._arms as AwViewArms
 		var hand: Vector3 = eye * arms.global_transform * (arms.last_hands["left"] as Vector3)
 		var shoulder: Vector3 = eye * arms.global_transform * (arms.last_hands["left_shoulder"] as Vector3)
@@ -170,7 +170,7 @@ static func held(host: Node, art: AwWeaponVisual, own: Dictionary = {}, arms: bo
 	camera.add_child(view)
 	view.equip(art)
 	for _i in 80:
-		view._process(0.02)
+		view._frame.frame(view, 0.02)
 	return view
 
 

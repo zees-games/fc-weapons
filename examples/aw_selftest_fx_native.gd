@@ -131,7 +131,7 @@ class OwnWay extends AwShotFx:
 
 	func trace_ray(eye: Vector3, dir: Vector3, reach: float) -> Dictionary:
 		traced += 1
-		return _on_target(eye, dir, reach)
+		return {"position": HIT, "normal": Vector3.BACK, "collider": null, "shape": -1}
 
 	func play_impact(at: Vector3, normal: Vector3, collider: Object, weapon_class: StringName = &"", shape: int = -1) -> void:
 		landed += 1

@@ -214,11 +214,11 @@ func _check_opening(id: StringName, node: String) -> void:
 	var rest := part.transform.basis if part != null else Basis.IDENTITY
 	var most := 0.0
 	for _i in 80:
-		view._process(0.02)
+		view._frame.frame(view, 0.02)
 	view.on_reload_begin(0, 2 if id == &"derringer" else 6, 0.0, 2.0)
 	for i in 21:
 		view.on_reload(i / 20.0)
-		view._process(1.0 / 60.0)
+		view._frame.frame(view, 1.0 / 60.0)
 		if part != null:
 			most = maxf(most, rad_to_deg((rest.inverse() * part.transform.basis).get_rotation_quaternion().get_angle()))
 	var home := part != null and part.transform.basis.is_equal_approx(rest)

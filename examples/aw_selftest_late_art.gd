@@ -92,11 +92,11 @@ func _run_models() -> void:
 	world.equip(AwWeaponArtTable.get_art(&"aw_late_gun"))
 	suite._check("pending, both hold the stand-in model", view._art.model_path == stand and world._art.model_path == stand)
 	mounted[0] = true
-	view._process(0.0)
+	view.notification(Node.NOTIFICATION_PROCESS)
 	suite._check("still pending, the view keeps the stand-in", view._art.model_path == stand)
 	ProjectSettings.set_setting(AwModelCache.LATE_PENDING, false)
 	suite._check("upgraded() offers the real row once mounted", AwWeaponArtTable.upgraded(stand_art) == real_art)
-	view._process(0.0)
+	view.notification(Node.NOTIFICATION_PROCESS)
 	# Every body re-equips in the frame the group mounts; with the frame's budget already spent the world model must keep
 	# its stand-in gun showing (not go empty-handed) until a later frame builds the real one.
 	var shown_before := world._weapon

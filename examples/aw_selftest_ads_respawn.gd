@@ -32,19 +32,19 @@ func _aimed(id: StringName, others: Array[StringName], keep: Array, setting: flo
 		view.equip(_art(id))
 		view.aim(true)
 		for _i in 10:
-			view._process(0.02)
+			view._frame.frame(view, 0.02)
 		view.aim(false)
 	view.set_hands_fov_at_4_3(setting)
 	for other in others:
 		view.equip(_art(other))
 		view.aim(true)
 		for _i in 10:
-			view._process(0.02)
+			view._frame.frame(view, 0.02)
 		view.aim(false)
 	view.equip(_art(id))
 	view.aim(true)
 	for _i in 80:
-		view._process(0.02)
+		view._frame.frame(view, 0.02)
 	var seen: Transform3D = camera.global_transform.affine_inverse() * view._holder.global_transform
 	keep.append(port)
 	return seen
@@ -167,7 +167,7 @@ func _carried(id: StringName, aimed: bool, sprint: bool, keep: Array) -> Transfo
 	view.aim(aimed)
 	view.set_sprinting(sprint)
 	for _i in 80:
-		view._process(0.02)
+		view._frame.frame(view, 0.02)
 	keep.append(port)
 	return camera.global_transform.affine_inverse() * view._holder.global_transform
 
@@ -203,7 +203,7 @@ func _wide(id: StringName, setting: float, mode: String, keep: Array) -> Transfo
 	view.equip(art)
 	view.aim(true)
 	for _i in 80:
-		view._process(0.02)
+		view._frame.frame(view, 0.02)
 	var seen: Transform3D = camera.global_transform.affine_inverse() * view._holder.global_transform
 	keep.append(port)
 	return seen

@@ -318,7 +318,7 @@ func _laser_checks() -> void:
 	var long := other.find_child("Beam", false, false) as MeshInstance3D
 	suite._check("in third person the beam runs all the way to the dot", long != null and absf(long.global_basis.z.length() - 7.0) < 0.001 and long.visible)
 	third.visible = false
-	other.call(&"_process", 0.0)
+	other.notification(Node.NOTIFICATION_PROCESS)
 	suite._check("a hidden laser hides its beam until placed again, so a body shown late in a frame draws no stale one", long != null and not long.visible)
 	third.queue_free()
 	view.queue_free()
@@ -341,14 +341,14 @@ func _laser_aim_checks() -> void:
 	var reach: float = laser.get(&"reach")
 	var under_crosshair := camera.global_position + Vector3.FORWARD * reach
 	laser.global_rotation = Vector3(deg_to_rad(4.0), deg_to_rad(6.0), 0.0)
-	laser.call(&"_process", 0.0)
+	laser.notification(Node.NOTIFICATION_PROCESS)
 	var beam := laser.find_child("Beam", false, false) as MeshInstance3D
 	var drawn := -beam.global_basis.z.normalized()
 	var wanted := laser.global_position.direction_to(under_crosshair)
 	suite._check("a canted first-person laser heads for the point under the crosshair (%.2f degrees off)" % rad_to_deg(drawn.angle_to(wanted)),
 		beam.visible and drawn.angle_to(wanted) < deg_to_rad(0.1))
 	laser.global_rotation = Vector3(0.0, deg_to_rad(60.0), 0.0)
-	laser.call(&"_process", 0.0)
+	laser.notification(Node.NOTIFICATION_PROCESS)
 	suite._check("a laser turned far off the aim follows its barrel", (-beam.global_basis.z.normalized()).angle_to(-laser.global_basis.z.normalized()) < deg_to_rad(0.1))
 	camera.queue_free()
 

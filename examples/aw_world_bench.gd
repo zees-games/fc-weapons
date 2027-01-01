@@ -94,7 +94,7 @@ func _run_dropped() -> void:
 	for _frame in FRAMES:
 		await get_tree().process_frame
 		var t := Time.get_ticks_usec()
-		ticks._process(STEP)
+		ticks.notification(Node.NOTIFICATION_PROCESS)
 		spent += Time.get_ticks_usec() - t
 	ticks.set_process(true)
 	print("aw_world_bench: dropped        %7.2f us/gun/frame (%d of %d idle)" % [float(spent) / float(GUNS * FRAMES), ticks.idle(), GUNS])
