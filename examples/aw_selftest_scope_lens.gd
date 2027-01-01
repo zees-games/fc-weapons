@@ -18,7 +18,6 @@ class LiveLens:
 	extends AwScopeOverlay
 
 	@warning_ignore("native_method_override")
-	@warning_ignore("native_method_override")
 	func lens_active() -> bool:
 		return mode == 1 and fraction > 0.0 and is_instance_valid(_source)
 
