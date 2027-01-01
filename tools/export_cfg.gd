@@ -1,10 +1,10 @@
 extends SceneTree
-## Writes cfg/addons/fc_weapons/weapon/<id>.yml from AwWeaponPack's builders: every stat of every weapon, for an
+## Writes cfg/addon/fc_weapons/weapon/<id>.yml from AwWeaponPack's builders: every stat of every weapon, for an
 ## operator to copy into a game's cfg/ and tune. `godot --headless --path . --script res://tools/export_cfg.gd`
 
 
 func _initialize() -> void:
-	var dir := "res://cfg/addons/%s/weapon" % AwWeaponPack.ADDON
+	var dir := "res://cfg/addon/%s/weapon" % AwWeaponPack.ADDON
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
 	var n := 0
 

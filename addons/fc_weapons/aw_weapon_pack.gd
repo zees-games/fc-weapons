@@ -2,7 +2,7 @@ class_name AwWeaponPack
 extends RefCounted
 
 ## Fatal Contact's whole gun set as [GSWeaponDef]s: this pack's own numbers, built from gs-weapon alone, so a host needs no other weapon pack.
-## Durations are ticks at [constant TICK_RATE]; every number can be overridden per weapon in `cfg/addons/fc_weapons/weapon/<id>.yml`.
+## Durations are ticks at [constant TICK_RATE]; every number can be overridden per weapon in `cfg/addon/fc_weapons/weapon/<id>.yml`.
 
 const Ballistics := preload("content/aw_ballistics.gd")
 const TICK_RATE := 64

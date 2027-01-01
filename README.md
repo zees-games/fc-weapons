@@ -5,7 +5,7 @@ Seventy-four weapons for [Fatal Contact](https://github.com/zees-games/game-fata
 ### In GameSpice and Fatal Contact
 
 - **[GameSpice](https://gamespice.net)**: the pack is published to the Workshop as `gamemann/fc-weapons`. Fatal Contact servers load it through the pack overlay, so players get it with the server and there is nothing to install. Other games and servers add it to their pack list to get the same weapons.
-- **Fatal Contact:** FC requires this pack and loads it by default. Its weapons fill the melee, sidearm, primary, heavy and thrown slots, and server owners retune them in `cfg/addons/fc_weapons/weapon/<id>.yml`.
+- **Fatal Contact:** FC requires this pack and loads it by default. Its weapons fill the melee, sidearm, primary, heavy and thrown slots, and server owners retune them in `cfg/addon/fc_weapons/weapon/<id>.yml`.
 - **Your own Godot game:** link or copy `addons/fc_weapons` beside gs-weapon and use the code in [Using it](#using-it).
 
 The pack holds the weapon definitions (stats, ammunition, reloads, view and aim holds), 3D models, sounds and the runtime that draws and fires them in first and third person.
@@ -50,7 +50,7 @@ Pack id: `gamemann/fc-weapons`. The addon directory is `addons/fc_weapons` and i
 
 ## Download / Getting started
 
-This is a content pack for a GameSpice game, not a standalone download. Install [Godot 4.7](https://godotengine.org/download), then let [gs-bootstrap](https://github.com/gamespice-platform/bootstrap) clone the game and link this pack into it:
+This is a content pack for a GameSpice game, not a standalone download. Install [Godot 4.7+](https://godotengine.org/download), then let [gs-bootstrap](https://github.com/gamespice-platform/bootstrap) clone the game and link this pack into it:
 
 ```bash
 git clone https://github.com/gamespice-platform/bootstrap.git
@@ -92,7 +92,7 @@ Models for ammo boxes, extra grenades and rounds also ship, for a game's pickups
 
 ## Settings
 
-Every stat of every weapon is tunable in `cfg/addons/fc_weapons/weapon/<id>.yml` (through gs-weapon's `GSWeaponProfiles`). Nothing is fixed in code: set a value in the file to change it.
+Every stat of every weapon is tunable in `cfg/addon/fc_weapons/weapon/<id>.yml` (through gs-weapon's `GSWeaponProfiles`). Nothing is fixed in code: set a value in the file to change it.
 
 Bullet flight (`muzzle_velocity`, drag, drop, falloff, penetration, tracers) comes from `content/aw_ballistics.gd`, for this pack's guns and any other registered pack's. It applies only with `sv_ballistics_enabled` on; the rail rifle stays instant.
 

@@ -7,7 +7,7 @@ extends RefCounted
 
 # 1: role skins (role_art, art_rows, spawn_entries, credits) and the aw_* weapon clones.
 # 2: AwWeaponPack owns 24 weapon definitions with plain ids (set_id_prefix, weapon_defs), 14 new
-#    models, cfg/addons/fc_weapons/weapon/<id>.yml tuning, aims that keep the stock clear of the eye.
+#    models, cfg/addon/fc_weapons/weapon/<id>.yml tuning, aims that keep the stock clear of the eye.
 # 3: flash, smoke and incendiary weapons; AwGrenade (flight, bounce, stick, fuse), AwGrenadeBlast (falloff, blind, smoke,
 #    fire events) and AwGrenadeRules (sv_grenade_* cvars).
 # 4: AwUtilityZones (victims/line-of-sight adapter, fire-zone ticker, blast events to effects), AwBlindLedger (per-victim
@@ -58,7 +58,7 @@ extends RefCounted
 # 30: AwShotFxRules.crowd_frame (cl_shotfx_crowd_frame): most other shooters' shots drawn in one frame across the crowd.
 # 31: AwWeaponRig.native_spread (and native_spread_active()): the hitscan spread tick in gs-sim's native class or in
 #     GDScript, bit-exact either way; GS_WEAPON_MIN, which AwWeaponRig.setup() checks and fails on.
-# 32: the addon directory is addons/fc_weapons (was addons/fc_weapons) and its cfg cfg/addons/fc_weapons;
+# 32: the addon directory is addons/fc_weapons (was addons/fc_weapons) and its cfg cfg/addon/fc_weapons;
 #     this file is fc_weapons_api.gd. Nothing a game calls changed meaning, so OLDEST stays.
 # 33: AwWeaponRig.simulate_idle_row(command, tick, row, still): simulate_idle with the idle posture as a packed row and the
 #     carrier's stillness as a bool, one native call per idle weapon on gs-weapon API 44 (else simulate_idle). Additive.

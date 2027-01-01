@@ -12,7 +12,7 @@
 
 ## Remaining
 
-**Migration:** operator overrides under `cfg/addons/zee_weapons/` are ignored now; move them to `cfg/addons/fc_weapons/`.
+**Migration:** operator overrides under `cfg/addon/zee_weapons/` are ignored now; move them to `cfg/addon/fc_weapons/`.
 
 0. **Done: `headless_viewarms` 221/0 on the Aw runtime.** The 219/2 was not weapon order (the two failures reproduced alone and in any order): gs-menu declared `viewmodel_fov` only when a `ZeeViewModel` class existed, so without zee linked `AwViewModel` kept its 90-degree `hands_fov` instead of the 54-degree setting. gs-menu 7f65e7d counts `AwViewModel` too (`GSMenuStock.VIEW_MODEL_CLASSES`); game-fatal-contact needs a gs-menu with it, so lock gs-menu past 7f65e7d in step 1.
 1. **Tag and lock.** fc-weapons and game-fatal-contact need a tag and an `addons.lock` bump: the deployed shell pins fc-weapons v1.4.22, which predates level 8. After that, republish the FC packs to dev and prod and rebuild and upload the web shell.
