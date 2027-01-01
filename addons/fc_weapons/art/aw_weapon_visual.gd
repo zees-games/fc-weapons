@@ -346,6 +346,7 @@ static var _dress_script: Script = null
 @export var attachments: Array[Dictionary] = []
 
 
+# hot-script: rules runs once at load or setup: built when weapons, art or parts load. Per-tick work here: WRITE IT IN RUST.
 static func make(p_id: StringName, p_model: String = "") -> AwWeaponVisual:
 	var art := AwWeaponVisual.new()
 	art.id = p_id
@@ -362,6 +363,7 @@ func with_attachment(
 
 
 ## Sets the magazine and returns self.
+# hot-script: rules runs once at load or setup: built when weapons, art or parts load. Per-tick work here: WRITE IT IN RUST.
 func with_magazine(path: String, offset: Vector3 = Vector3.ZERO) -> AwWeaponVisual:
 	magazine_path = path
 	magazine_offset = offset
@@ -380,6 +382,7 @@ func view_transform() -> Transform3D:
 
 
 ## The muzzle at the hip in view space, from the art alone (no scene needed beyond the measured bounds), so a server places it where the view model does; a muzzle attachment in [param fitting] lengthens it as it does there.
+# hot-script: hook a game may override it: Rust calls it only when a script overrides it. Per-tick work here: WRITE IT IN RUST.
 func hip_muzzle(fitting: GSWeaponFitting = null) -> Vector3:
 	var local: Vector3
 	if muzzle_socket.is_finite():

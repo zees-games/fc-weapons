@@ -22,6 +22,7 @@ static var _looked: bool = false
 
 
 ## gs-fx's module, or null in a build whose gs-fx has none.
+# hot-script: rules runs once at load or setup: per model load. Per-tick work here: WRITE IT IN RUST.
 static func module() -> Script:
 	if not _looked:
 		_looked = true
@@ -72,6 +73,7 @@ static func copy_side(base: int) -> int:
 
 
 ## Every material of a freshly loaded model, and the settings and cloud services as soon as they exist.
+# hot-script: rules runs once at load or setup: per model load. Per-tick work here: WRITE IT IN RUST.
 static func follow(root: Node) -> void:
 	var tiers := module()
 	if tiers == null:

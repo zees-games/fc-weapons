@@ -170,6 +170,7 @@ func fill(shots: int, charges: int, budget_msec: float = 2.0) -> bool:
 	return true
 
 
+# hot-script: rules runs once at load or setup: loading cover only. Per-tick work here: WRITE IT IN RUST.
 func _layers_built() -> bool:
 	return layers_bus == &"" or _layers.has(layers_bus)
 
@@ -241,6 +242,7 @@ func flash_count() -> int:
 	return count
 
 
+# hot-script: rules runs once at load or setup: loading cover only. Per-tick work here: WRITE IT IN RUST.
 func _park_shot() -> void:
 	var fx := AwShotFx.new()
 	_parked.add_child(fx)
@@ -248,6 +250,7 @@ func _park_shot() -> void:
 	_shots.append(fx)
 
 
+# hot-script: rules runs once at load or setup: loading cover only. Per-tick work here: WRITE IT IN RUST.
 func _park_charge() -> void:
 	var fx: Node3D = ChargeFx.new()
 	fx.set("with_light", false)

@@ -51,6 +51,7 @@ func _build() -> void:
 
 ## Hangs this model off [param character]'s [member mount] point. Returning false is not an error: a dedicated server has no character model and a 2D game
 ## has no hand, and a rig that treats "nowhere to attach" as a failure cannot run headless, which this family insists on being able to do.
+# hot-script: rules runs once at load or setup: attach. Per-tick work here: WRITE IT IN RUST.
 func attach_to(character: Object) -> bool:
 	if character == null or not character.has_method("attachment"):
 		return false

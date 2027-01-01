@@ -236,6 +236,7 @@ func set_def_row(id: StringName, row: Variant) -> void:
 	GSSimWeaponViewHooks.set_def_row(self, id, row)
 
 
+# hot-script: hook a game may override it: row built once at setup. Per-tick work here: WRITE IT IN RUST.
 func enabled_for(id: StringName) -> bool:
 	return bool(value_for(id, "enabled"))
 
@@ -245,6 +246,7 @@ func toggle_for(id: StringName) -> bool:
 
 
 ## Seconds from hip to sight; [param art_time] is the weapon's own, used when the profile says 0.
+# hot-script: hook a game may override it: row built once at setup. Per-tick work here: WRITE IT IN RUST.
 func aim_time_for(id: StringName, art_time: float) -> float:
 	var t := float(value_for(id, "aim_time"))
 	return t if t > 0.0 else art_time
@@ -257,20 +259,24 @@ func zoom_for(id: StringName, art_zoom: float) -> float:
 
 
 ## The walk speed multiplier while aiming (1 when this weapon cannot aim).
+# hot-script: hook a game may override it: row built once at setup. Per-tick work here: WRITE IT IN RUST.
 func move_speed_for(id: StringName) -> float:
 	return float(value_for(id, "move_speed_multiplier")) if enabled_for(id) else 1.0
 
 
+# hot-script: hook a game may override it: row built once at setup. Per-tick work here: WRITE IT IN RUST.
 func spread_for(id: StringName) -> float:
 	return float(value_for(id, "spread_multiplier")) if enabled_for(id) else 1.0
 
 
 ## What is left of the recoil kick at full aim.
+# hot-script: hook a game may override it: row built once at setup. Per-tick work here: WRITE IT IN RUST.
 func recoil_for(id: StringName) -> float:
 	return float(value_for(id, "recoil_multiplier"))
 
 
 ## How much bigger than the art's own hip scale the gun is drawn (aimed, the sight still lines up).
+# hot-script: hook a game may override it: row built once at setup. Per-tick work here: WRITE IT IN RUST.
 func view_scale_for(id: StringName) -> float:
 	return float(value_for(id, "view_scale"))
 
@@ -288,6 +294,7 @@ func aim_arms_for(id: StringName) -> bool:
 
 
 ## How far into the aim-in (0 to 1) the weapon may fire: 0 fires at any moment (a quick scope), 1 only once fully aimed.
+# hot-script: hook a game may override it: row built once at setup. Per-tick work here: WRITE IT IN RUST.
 func quickscope_fire_min_for(id: StringName) -> float:
 	return float(value_for(id, "quickscope_fire_min"))
 
@@ -359,6 +366,7 @@ func red_dot_for(id: StringName) -> Dictionary:
 
 
 ## Whether a shot leaves along the barrel the wall has pushed (server rule; false keeps it on the crosshair).
+# hot-script: hook a game may override it: row built once at setup. Per-tick work here: WRITE IT IN RUST.
 func wall_shot_for(id: StringName) -> bool:
 	return bool(value_for(id, "wall_shot"))
 

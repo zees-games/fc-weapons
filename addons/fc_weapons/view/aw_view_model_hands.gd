@@ -178,5 +178,6 @@ func barrel_node() -> Node3D:
 
 ## 0 at the hip to 1 at full aim: how far the gun is along its aim-in, eased as the gun moves. A game's arms size their
 ## hands by it; on the raw timer they kept moving 4 cm a frame after the gun had slowed, then stopped dead (charge_rifle ads #14).
+# hot-script: hook a game may override it: Rust calls it only when a script overrides it. Per-tick work here: WRITE IT IN RUST.
 func aim_fraction() -> float:
 	return smoothstep(0.0, 1.0, _aim_fraction)

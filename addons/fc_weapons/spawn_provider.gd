@@ -22,6 +22,7 @@ static func weapon_defs(types: Dictionary = {}) -> Array[GSWeaponDef]:
 
 
 ## id -> {model, muzzle, motion, view} for [method weapon_defs]'s weapons.
+# hot-script: rules runs once at load or setup: built when weapons, art or parts load. Per-tick work here: WRITE IT IN RUST.
 static func art_rows() -> Dictionary:
 	return AwWeaponArt.weapon_rows(id_prefix)
 

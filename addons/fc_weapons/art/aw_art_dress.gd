@@ -14,6 +14,7 @@ const SIGHT_RELIEF := 0.32
 const AUTHORED_DEPTH := 0.55
 
 ## The bolt and cycle fields of [param row] onto [param art].
+# hot-script: rules runs once at load or setup: dresses rows when the art table is built. Per-tick work here: WRITE IT IN RUST.
 static func _bolt(art: AwWeaponVisual, row: Dictionary) -> void:
 	art.bolt_node = StringName(str(row.get("bolt_node", "")))
 	art.bolt_travel = float(row.get("bolt_travel", 0.0))
@@ -29,6 +30,7 @@ static func _bolt(art: AwWeaponVisual, row: Dictionary) -> void:
 
 
 ## Applies [param row] to [param art]; a row with no readable model changes nothing.
+# hot-script: rules runs once at load or setup: dresses rows when the art table is built. Per-tick work here: WRITE IT IN RUST.
 static func apply(art: AwWeaponVisual, row: Dictionary) -> void:
 	var model := str(row.get("model", ""))
 	if not AwModelCache.exists(model):
@@ -114,7 +116,7 @@ static func apply(art: AwWeaponVisual, row: Dictionary) -> void:
 ## A row whose model the pack cannot supply. Loud: a silent return left a stand-in (the low-poly launcher on a sniper) in the
 ## player's hands. Except while a web shell is still streaming the late addon groups (the model's "weapon-<id>" group): the
 ## table was built pending and is rebuilt, re-dressing this row, once they are mounted; a model still missing then warns.
-static func _missing(art: AwWeaponVisual, model: String) -> void:
+static func _missing(art: AwWeaponVisual, model: String) -> void:  # hot-script: rules runs once at load or setup: dresses rows when the art table is built. Per-tick work here: WRITE IT IN RUST.
 	if model != "" and not AwModelCache.late_pending():
 		fallbacks[String(art.id)] = model
 		GSLog.warn(AwModelCache.CHANNEL, "weapon model is not in the pack; the stand-in is drawn", {"model": model, "weapon": String(art.id)})
@@ -123,7 +125,7 @@ static func _missing(art: AwWeaponVisual, model: String) -> void:
 ## The third-person look from the row: the hold off the grip for a gun whose stock runs into the body (`world_offset`, metres
 ## in the hand's frame) or that the carry holds nose-down (`world_rotation`, degrees), none being the bare grip; the world
 ## scope; and `world_matte` (metallic cap, -1 = the model's own) with its roughness floor, specular cap and material tints.
-static func _world(art: AwWeaponVisual, row: Dictionary) -> void:
+static func _world(art: AwWeaponVisual, row: Dictionary) -> void:  # hot-script: rules runs once at load or setup: dresses rows when the art table is built. Per-tick work here: WRITE IT IN RUST.
 	art.world_offset = _vec(row.get("world_offset"), Vector3.ZERO)
 	art.world_rotation = _vec(row.get("world_rotation"), Vector3.ZERO)
 	art.world_scope = (row.get("world_scope", {}) as Dictionary).duplicate(true)
@@ -135,6 +137,7 @@ static func _world(art: AwWeaponVisual, row: Dictionary) -> void:
 
 
 ## The row's zoom, scope look, arc on the way to the sight and own draw, from its `view`.
+# hot-script: rules runs once at load or setup: dresses rows when the art table is built. Per-tick work here: WRITE IT IN RUST.
 static func _aim_view(art: AwWeaponVisual, view: Dictionary) -> void:
 	if view.has("zoom"):
 		art.aim_zoom = float(view["zoom"])
@@ -153,6 +156,7 @@ static func _aim_view(art: AwWeaponVisual, view: Dictionary) -> void:
 
 
 ## [param v] as a vector (a Vector3 or a 3-number array), else [param fallback].
+# hot-script: rules runs once at load or setup: dresses rows when the art table is built. Per-tick work here: WRITE IT IN RUST.
 static func _vec(v: Variant, fallback: Vector3) -> Vector3:
 	if v is Vector3:
 		return v
@@ -162,6 +166,7 @@ static func _vec(v: Variant, fallback: Vector3) -> Vector3:
 
 
 ## A melee or thrown row's own hip hold (`hold`, `rot`, `scale`), over the stand-in's shared one; a row without them keeps the stand-in's.
+# hot-script: rules runs once at load or setup: dresses rows when the art table is built. Per-tick work here: WRITE IT IN RUST.
 static func _loose_hold(art: AwWeaponVisual, view: Dictionary) -> void:
 	if view.has("rot"):
 		art.view_rotation = view["rot"]
@@ -173,6 +178,7 @@ static func _loose_hold(art: AwWeaponVisual, view: Dictionary) -> void:
 
 ## The row's third-person finish: `world_matte` (the metallic cap, -1 = the model's own), its roughness floor, specular cap
 ## and per-material tints.
+# hot-script: rules runs once at load or setup: dresses rows when the art table is built. Per-tick work here: WRITE IT IN RUST.
 static func _matte(art: AwWeaponVisual, row: Dictionary) -> void:
 	art.world_matte = float(row.get("world_matte", -1.0))
 	art.world_matte_rough = float(row.get("world_matte_rough", 0.75))

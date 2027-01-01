@@ -22,7 +22,7 @@ const Listing := preload("aw_art_listing.gd")
 ## shrinking the weapon, which produces the same angular size.
 ##
 ## See [method pose_scale] for the other half of the same decision.
-static func pose_offset(pose: StringName) -> Vector3:
+static func pose_offset(pose: StringName) -> Vector3:  # hot-script: rules runs once at load or setup: only while the art table is built. Per-tick work here: WRITE IT IN RUST.
 	match pose:
 		POSE_PISTOL:
 			return Vector3(0.15, -0.20, -0.34)
@@ -49,7 +49,7 @@ static func pose_offset(pose: StringName) -> Vector3:
 ## carries a straight barrel toward the screen's centre; the yaw adds to that, and the cant
 ## is what turns the right side (the side with the detail) toward the eye. At this distance a
 ## right side needs about thirty degrees of cant before it faces the camera at all.
-static func pose_rotation(pose: StringName) -> Vector3:
+static func pose_rotation(pose: StringName) -> Vector3:  # hot-script: rules runs once at load or setup: only while the art table is built. Per-tick work here: WRITE IT IN RUST.
 	match pose:
 		POSE_PISTOL:
 			return Vector3(0.0, 8.0, 22.0)
@@ -119,7 +119,7 @@ static func sprint_world(pose: StringName) -> Array:
 ## the gun being enormous rather than as the camera being wide. Halving it puts a rifle
 ## at about a third of the screen height, which is where this genre has settled. A heavy
 ## weapon is shrunk a little further because it is longer to begin with.
-static func pose_scale(pose: StringName) -> float:
+static func pose_scale(pose: StringName) -> float:  # hot-script: rules runs once at load or setup: only while the art table is built. Per-tick work here: WRITE IT IN RUST.
 	match pose:
 		POSE_PISTOL:
 			return 0.72
@@ -170,6 +170,7 @@ static func effective_reload_keys(art: AwWeaponVisual) -> Array:
 
 
 ## How much a weapon of each pose sways, before its own [member AwWeaponVisual.weight].
+# hot-script: rules runs once at load or setup: only while the art table is built. Per-tick work here: WRITE IT IN RUST.
 static func pose_weight(pose: StringName) -> float:
 	match pose:
 		POSE_PISTOL:
@@ -297,12 +298,14 @@ static func upgraded(art: AwWeaponVisual) -> AwWeaponVisual:
 # wrong would point the blade at the player's own face, which is the kind of thing that
 # is obvious in a picture and invisible in every assertion.
 
+# hot-script: rules runs once at load or setup: only while the art table is built. Per-tick work here: WRITE IT IN RUST.
 static func knife() -> AwWeaponVisual:
 	return _melee(AwWeaponIds.KNIFE, MELEE + "knife_sharp.glb")
 
 
 # --- Sidearms ---------------------------------------------------------------
 
+# hot-script: rules runs once at load or setup: only while the art table is built. Per-tick work here: WRITE IT IN RUST.
 static func pistol() -> AwWeaponVisual:
 	var art := _gun(AwWeaponIds.PISTOL, "pistol", POSE_PISTOL).with_magazine(
 		GUNS + "pistol_magazine.glb", Vector3(0.0, -0.0504, 0.1522)
@@ -313,6 +316,7 @@ static func pistol() -> AwWeaponVisual:
 
 # --- Primaries --------------------------------------------------------------
 
+# hot-script: rules runs once at load or setup: only while the art table is built. Per-tick work here: WRITE IT IN RUST.
 static func rifle() -> AwWeaponVisual:
 	var art := _gun(AwWeaponIds.RIFLE, "rifle", POSE_RIFLE).with_magazine(
 		GUNS + "rifle_magazine.glb", Vector3(0.0, -0.078, 0.011)
@@ -326,6 +330,7 @@ static func rifle() -> AwWeaponVisual:
 
 ## A shoulder-fired recoilless tube (art-src/guns): loaded at the muzzle, so nothing in the mesh
 ## stands in the bore that the round being carried in would have to pass through.
+# hot-script: rules runs once at load or setup: only while the art table is built. Per-tick work here: WRITE IT IN RUST.
 static func launcher() -> AwWeaponVisual:
 	var art := _gun(AwWeaponIds.LAUNCHER, "launcher", POSE_HEAVY)
 	art.weight = 1.6
@@ -342,6 +347,7 @@ static func launcher() -> AwWeaponVisual:
 # The grenades stand on their base with the origin at the bottom, the same as the melee
 # tools, so they take the same forward axis.
 
+# hot-script: rules runs once at load or setup: only while the art table is built. Per-tick work here: WRITE IT IN RUST.
 static func frag() -> AwWeaponVisual:
 	return _thrown(AwWeaponIds.FRAG, FRAG_GRENADE)
 
@@ -358,7 +364,7 @@ static func frag() -> AwWeaponVisual:
 ## marker on +Z settled it: the marker is on the stock of all eighteen (docs/history.md).
 ## A gun fed by hand: [param path] is the round the support hand carries in, delivered at
 ## [param offset] (model space). Nothing drops out and nothing shows at rest.
-static func _loose(art: AwWeaponVisual, path: String, offset: Vector3) -> AwWeaponVisual:
+static func _loose(art: AwWeaponVisual, path: String, offset: Vector3) -> AwWeaponVisual:  # hot-script: rules runs once at load or setup: only while the art table is built. Per-tick work here: WRITE IT IN RUST.
 	var _with := art.with_magazine(path, offset)
 	art.magazine_loose = true
 	return art
@@ -367,7 +373,7 @@ static func _loose(art: AwWeaponVisual, path: String, offset: Vector3) -> AwWeap
 ## A gun fed by hand from somewhere in sight: [param from] (model space, from the seat) is where
 ## each round's push starts, [param count] rounds, drawn at [param scale] (a real round at half
 ## size is a few pixels in a fist).
-static func _fed(art: AwWeaponVisual, from: Vector3, count: int, scale: float) -> AwWeaponVisual:
+static func _fed(art: AwWeaponVisual, from: Vector3, count: int, scale: float) -> AwWeaponVisual:  # hot-script: rules runs once at load or setup: only while the art table is built. Per-tick work here: WRITE IT IN RUST.
 	art.load_from = from
 	art.load_count = count
 	art.magazine_scale = scale
@@ -375,6 +381,7 @@ static func _fed(art: AwWeaponVisual, from: Vector3, count: int, scale: float) -
 
 
 ## A real-world gun from [constant GUNS]: placed like a blaster (the same poses, the same -Z muzzle).
+# hot-script: rules runs once at load or setup: only while the art table is built. Per-tick work here: WRITE IT IN RUST.
 static func _gun(id: StringName, model: String, pose: StringName) -> AwWeaponVisual:
 	var art := _blaster(id, "", pose)
 	art.model_path = GUNS + model + ".glb"
@@ -382,6 +389,7 @@ static func _gun(id: StringName, model: String, pose: StringName) -> AwWeaponVis
 	return art
 
 
+# hot-script: rules runs once at load or setup: only while the art table is built. Per-tick work here: WRITE IT IN RUST.
 static func _blaster(id: StringName, model: String, pose: StringName) -> AwWeaponVisual:
 	var art := AwWeaponVisual.make(id, model)
 	art.model_forward = Vector3.FORWARD
@@ -425,6 +433,7 @@ static func _melee(id: StringName, model: String) -> AwWeaponVisual:
 	return art
 
 
+# hot-script: rules runs once at load or setup: only while the art table is built. Per-tick work here: WRITE IT IN RUST.
 static func _thrown(id: StringName, model: String) -> AwWeaponVisual:
 	var art := AwWeaponVisual.make(id, model)
 	art.model_forward = Vector3.UP

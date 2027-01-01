@@ -195,6 +195,7 @@ static func wall_row(id: StringName) -> Dictionary:
 const ROLE_OF := [&"pistol", &"smg", &"carbine", &"rifle", &"shotgun", &"sniper", &"launcher", &"frag"]
 
 
+# hot-script: rules runs once at load or setup: built when weapons, art or parts load. Per-tick work here: WRITE IT IN RUST.
 static func model_path(file: String) -> String:
 	return MODEL_DIR.path_join(file + ".glb")
 
@@ -207,6 +208,7 @@ const HAND_SCALE := 0.45
 const HAND_SIZE_FLOOR := 1.0
 
 ## One row with its model path resolved and its tier's hold filled in.
+# hot-script: rules runs once at load or setup: built when weapons, art or parts load. Per-tick work here: WRITE IT IN RUST.
 static func row_of(id: StringName) -> Dictionary:
 	var src: Dictionary = WEAPONS[id]
 	var out := src.duplicate(true)

@@ -10,6 +10,7 @@ const CHANNEL := "aw.damage"
 
 ## Foam darts, what most blasters fire. Falloff from 30 m to 70 m discourages cross-map plinking; the 0.6 floor keeps a long
 ## shot worth taking (a zero floor is an invisible range limit that reads as a broken gun).
+# hot-script: rules runs once at load or setup: built when weapons, art or parts load. Per-tick work here: WRITE IT IN RUST.
 static func dart() -> GSDamageType:
 	var type := GSDamageType.make(AwWeaponIds.DAMAGE_DART, "Dart")
 	type.armour_share = 0.5
@@ -24,6 +25,7 @@ static func dart() -> GSDamageType:
 
 
 ## Explosions: the launcher, the rocket, both grenades.
+# hot-script: rules runs once at load or setup: built when weapons, art or parts load. Per-tick work here: WRITE IT IN RUST.
 static func blast() -> GSDamageType:
 	var type := GSDamageType.make(AwWeaponIds.DAMAGE_BLAST, "Blast")
 	type.armour_share = 0.75
@@ -41,6 +43,7 @@ static func blast() -> GSDamageType:
 
 
 ## Melee. Armour barely helps and there is no falloff: it already has the shortest range, so distance is not charged twice.
+# hot-script: rules runs once at load or setup: built when weapons, art or parts load. Per-tick work here: WRITE IT IN RUST.
 static func strike() -> GSDamageType:
 	var type := GSDamageType.make(AwWeaponIds.DAMAGE_STRIKE, "Strike")
 	type.armour_share = 0.15
@@ -51,6 +54,7 @@ static func strike() -> GSDamageType:
 
 ## The beam and the charge rifle: the dart's armour behaviour and no falloff, since the player cannot see a distance number
 ## and the beam already pays by having to be held on target.
+# hot-script: rules runs once at load or setup: built when weapons, art or parts load. Per-tick work here: WRITE IT IN RUST.
 static func energy() -> GSDamageType:
 	var type := GSDamageType.make(AwWeaponIds.DAMAGE_ENERGY, "Energy")
 	type.armour_share = 0.5
@@ -73,7 +77,7 @@ static func fire() -> GSDamageType:
 ## Every type, keyed by id, built once.
 ##
 ## What [method AwWeaponCatalogue.catalogue] takes, and what a game overrides an entry of.
-static func table() -> Dictionary:
+static func table() -> Dictionary:  # hot-script: rules runs once at load or setup: built when weapons, art or parts load. Per-tick work here: WRITE IT IN RUST.
 	return {
 		AwWeaponIds.DAMAGE_DART: dart(),
 		AwWeaponIds.DAMAGE_BLAST: blast(),

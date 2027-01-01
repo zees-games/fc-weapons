@@ -111,6 +111,7 @@ static func use_thrown_before_heavy(on: bool = true) -> void:
 
 
 ## The slot of the remaining specials (minigun, beamer, rail rifle).
+# hot-script: rules runs once at load or setup: thin setup getter. Per-tick work here: WRITE IT IN RUST.
 static func heavy_slot() -> int:
 	return SLOT_THROWN if _thrown_before_heavy else SLOT_HEAVY
 
