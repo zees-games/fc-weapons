@@ -112,7 +112,7 @@ static func shared_pools(fx: AwShotFx) -> Array:
 
 ## The node drawing every barrel's smoke in [param fx]'s viewport, or null without the library's class. With no pool there
 ## [param fx] keeps one of its own. Built by [method fill], or on the first ask.
-# hot-script: asked once a shot, a look-up after the first
+# hot-script: rules runs while the pool warms; the shot path is native. Per-tick work here: WRITE IT IN RUST.
 static func barrel_smoke(fx: Node) -> BarrelSmoke:
 	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_smoke", fx)
 
