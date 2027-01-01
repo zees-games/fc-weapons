@@ -1,8 +1,5 @@
 # gd-native-strict
 # Baselines only shrink: scripts/<gate> --update lowers or drops entries and refuses to add.
-addons/fc_weapons/art/aw_art_dress.gd::_matte::unported_gdscript	5
-addons/fc_weapons/art/aw_art_dress.gd::_vec::unported_gdscript	5
-addons/fc_weapons/art/aw_art_dress.gd::_world::unported_gdscript	7
 addons/fc_weapons/art/aw_attachment_art.gd::models::unported_gdscript	6
 addons/fc_weapons/art/aw_model_cache.gd::_imported::unported_gdscript	7
 addons/fc_weapons/art/aw_model_cache.gd::_keep::unported_gdscript	7
@@ -18,18 +15,14 @@ addons/fc_weapons/art/aw_model_cache.gd::resolve::unported_gdscript	3
 addons/fc_weapons/art/aw_model_cache.gd::scene::unported_gdscript	27
 addons/fc_weapons/art/aw_model_spares.gd::total::unported_gdscript	4
 addons/fc_weapons/art/aw_texture_tiers.gd::_declare::unported_gdscript	8
-addons/fc_weapons/art/aw_texture_tiers.gd::module::unported_gdscript	6
 addons/fc_weapons/art/aw_weapon_art_table.gd::all::unported_gdscript	11
 addons/fc_weapons/art/aw_weapon_art_table.gd::get_art::unported_gdscript	1
 addons/fc_weapons/art/aw_weapon_art_table.gd::table::unported_gdscript	14
 addons/fc_weapons/art/aw_weapon_art_table.gd::upgraded::unported_gdscript	6
 addons/fc_weapons/art/aw_weapon_visual.gd::aim_transform::unported_gdscript	1
-addons/fc_weapons/art/aw_weapon_visual.gd::hip_muzzle::unported_gdscript	10
 addons/fc_weapons/art/aw_weapon_visual.gd::view_transform::unported_gdscript	1
 addons/fc_weapons/aw_grenade_fx.gd::show::unported_gdscript	1
-addons/fc_weapons/aw_weapon_art.gd::model_path::unported_gdscript	1
 addons/fc_weapons/aw_weapon_art.gd::role_rows::unported_gdscript	4
-addons/fc_weapons/aw_weapon_art.gd::row_of::unported_gdscript	17
 addons/fc_weapons/aw_weapon_art.gd::weapon_rows::unported_gdscript	4
 addons/fc_weapons/aw_weapon_groups.gd::group_of::unported_gdscript	2
 addons/fc_weapons/aw_weapon_pack.gd::_art::unported_gdscript	1
@@ -39,17 +32,11 @@ addons/fc_weapons/aw_weapon_pack.gd::_type::unported_gdscript	2
 addons/fc_weapons/aw_weapon_pack.gd::flash::unported_gdscript	7
 addons/fc_weapons/aw_weapon_pack.gd::sec_ticks::unported_gdscript	1
 addons/fc_weapons/content/aw_ads_rules.gd::default_hands_fov::unported_gdscript	1
-addons/fc_weapons/content/aw_ads_rules.gd::enabled_for::unported_gdscript	1
 addons/fc_weapons/content/aw_ads_rules.gd::hands_fov::unported_gdscript	1
 addons/fc_weapons/content/aw_ads_rules.gd::lens_of::unported_gdscript	1
 addons/fc_weapons/content/aw_ads_rules.gd::wall_for::unported_gdscript	1
 addons/fc_weapons/content/aw_ballistics.gd::_class_of::unported_gdscript	17
-addons/fc_weapons/content/aw_weapon_damage.gd::blast::unported_gdscript	7
-addons/fc_weapons/content/aw_weapon_damage.gd::dart::unported_gdscript	8
-addons/fc_weapons/content/aw_weapon_damage.gd::energy::unported_gdscript	5
 addons/fc_weapons/content/aw_weapon_damage.gd::from::unported_gdscript	9
-addons/fc_weapons/content/aw_weapon_damage.gd::strike::unported_gdscript	5
-addons/fc_weapons/content/aw_weapon_damage.gd::table::unported_gdscript	7
 addons/fc_weapons/content/aw_weapon_ids.gd::thrown_slot::unported_gdscript	1
 addons/fc_weapons/modern/aw_modern.gd::ids::unported_gdscript	1
 addons/fc_weapons/modern/aw_modern.gd::rows::unported_gdscript	9

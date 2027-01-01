@@ -56,7 +56,6 @@ addons/fc_weapons/runtime/aw_weapon_rig_setup.gd::_connect_arsenal::hot_gdscript
 addons/fc_weapons/runtime/aw_weapon_rig_setup.gd::_posture_now::hot_gdscript	3
 addons/fc_weapons/runtime/aw_weapon_rig_setup.gd::_resolve_arsenal::hot_gdscript	9
 addons/fc_weapons/runtime/aw_weapon_rig_setup.gd::_resolve_carrier::hot_gdscript	10
-addons/fc_weapons/spawn_provider.gd::art_rows::hot_gdscript	1
 addons/fc_weapons/spawn_provider.gd::role_art::hot_gdscript	1
 addons/fc_weapons/spawn_provider.gd::set_id_prefix::hot_gdscript	1
 addons/fc_weapons/spawn_provider.gd::sound_class_for::hot_gdscript	1
@@ -84,9 +83,6 @@ addons/fc_weapons/view/aw_charge_fx.gd::whining::hot_gdscript	1
 addons/fc_weapons/view/aw_equip_cache.gd::has::hot_gdscript	1
 addons/fc_weapons/view/aw_equip_cache.gd::size::hot_gdscript	1
 addons/fc_weapons/view/aw_equip_cache.gd::spill_all::hot_gdscript	3
-addons/fc_weapons/view/aw_fx_pool.gd::_layers_built::hot_gdscript	1
-addons/fc_weapons/view/aw_fx_pool.gd::_park_charge::hot_gdscript	5
-addons/fc_weapons/view/aw_fx_pool.gd::_park_shot::hot_gdscript	4
 addons/fc_weapons/view/aw_fx_pool.gd::_shared_layers::hot_gdscript	1
 addons/fc_weapons/view/aw_fx_pool.gd::current::hot_gdscript	1
 addons/fc_weapons/view/aw_fx_pool.gd::flash_count::hot_gdscript	4
@@ -291,7 +287,6 @@ addons/fc_weapons/view/aw_view_model_core.gd::sprint_fraction::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_core.gd::vertical_from_horizontal_4_3::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_cycle.gd::_end_cycle::hot_gdscript	6
 addons/fc_weapons/view/aw_view_model_cycle.gd::_start_cycle::hot_gdscript	11
-addons/fc_weapons/view/aw_view_model_hands.gd::aim_fraction::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_hands.gd::bolt_grip_amount::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_hands.gd::bolt_hand_forward::hot_gdscript	1
 addons/fc_weapons/view/aw_view_model_hands.gd::bolt_hand_up::hot_gdscript	1
