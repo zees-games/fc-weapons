@@ -101,7 +101,7 @@ const SPRINT_WORLD_LONG_YAW := 20.0
 
 
 ## The sprint carry in a person's hand (third person), same units, in the hand's frame (-Z the way the person faces).
-static func sprint_world(pose: StringName) -> Array:
+static func sprint_world(pose: StringName) -> Array:  # hot-script: rules not on a traced tick path (events, setup or a script override). Per-tick work here: WRITE IT IN RUST.
 	match pose:
 		POSE_PISTOL:
 			return [Vector3.ZERO, Vector3(30.0, 15.0, 0.0)]

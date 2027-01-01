@@ -77,7 +77,7 @@ func _clear_magazine() -> void:
 
 
 ## The art's sprint carry at full blend: its own offset and degrees, or its pose's. Needs [member _art].
-func _sprint_world() -> Array[Vector3]:
+func _sprint_world() -> Array[Vector3]:  # hot-script: rules not on a traced tick path (events, setup or a script override). Per-tick work here: WRITE IT IN RUST.
 	var own_offset := _art.sprint_world_offset.is_finite()
 	var own_turn := _art.sprint_world_rotation.is_finite()
 	var base: Array = AwWeaponArtTable.sprint_world(_art.pose) if not (own_offset and own_turn) else _NO_SPRINT  # perf-lint: allow untyped_array AwWeaponArtTable.sprint_world's row

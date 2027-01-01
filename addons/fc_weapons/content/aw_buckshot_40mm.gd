@@ -8,7 +8,7 @@ const SPREAD := 4.5
 const RANGE := 35.0
 
 
-func apply_to(def: GSWeaponDef) -> GSResult:
+func apply_to(def: GSWeaponDef) -> GSResult:  # hot-script: rules not on a traced tick path (events, setup or a script override). Per-tick work here: WRITE IT IN RUST.
 	var res := super.apply_to(def)
 	if not res.ok or not (def.tuning is GSWeaponBallistics):
 		return res
