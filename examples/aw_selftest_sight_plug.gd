@@ -53,14 +53,14 @@ func _equip(view: AwViewModel, role: StringName) -> void:
 	AwArtDress.apply(art, AwWeaponArt.weapon_rows("")[role])
 	view.aim(false)
 	for _i in 60:
-		view._process(0.02)
+		view._frame.frame(view, 0.02)
 	view.equip(art)
 
 
 func _aim(view: AwViewModel) -> void:
 	view.aim(true)
 	for _i in 60:
-		view._process(0.02)
+		view._frame.frame(view, 0.02)
 
 
 func _parts(view: AwViewModel) -> Array[MeshInstance3D]:

@@ -605,7 +605,7 @@ func _idle_sleep() -> void:
 	var shots := AwShotFx.new()
 	shots.sounds = false
 	holder.add_child(shots)
-	shots._process(0.1)
+	shots._shot_driver.effects(shots, 0.1, true)
 	_check("a shooter with nothing showing stops processing", not shots.is_processing() and shots.shown_nodes().is_empty())
 	shots.play_impact(Vector3(0.0, 0.0, -10.0), Vector3.BACK, wall)
 	_check("an impact is the crowd's to step (%d marks, %d live)" % [shots.mark_count(), shots.live_count()],
@@ -615,12 +615,12 @@ func _idle_sleep() -> void:
 
 	var charge := preload("res://addons/fc_weapons/view/aw_charge_fx.gd").new()
 	holder.add_child(charge)
-	charge._process(0.1)
+	charge.advance_charge(0.1)
 	_check("a hidden charge ball stops processing", not charge.is_processing())
 	charge.note_fired()
-	charge._process(0.1)
+	charge.advance_charge(0.1)
 	_check("a shot keeps it counting through the fizzle window", charge.is_processing())
-	charge._process(0.2)
+	charge.advance_charge(0.2)
 	_check("past the window it sleeps again", not charge.is_processing())
 	charge.set_charge(0.5)
 	_check("a draw wakes it", charge.is_processing() and charge.visible)

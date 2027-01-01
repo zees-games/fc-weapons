@@ -16,13 +16,13 @@ func _scope_hides_gun() -> void:
 	var art := AwWeaponVisual.make(&"sniper")
 	AwArtDress.apply(art, row)
 	view.equip(art)
-	view._process(0.02)
+	view._frame.frame(view, 0.02)
 	_check("hip: gun drawn, no scope picture", view._animated.visible and not view.scope_picture_up())
 	view.aim(true)
 	var hid_early := false
 	var shown_late := false
 	for _i in 80:
-		view._process(0.02)
+		view._frame.frame(view, 0.02)
 		var up := view.scope_picture_up()
 		if up and view._animated.visible:
 			hid_early = true
@@ -50,13 +50,13 @@ func _scope_body() -> void:
 	view.equip(art)
 	view.aim(true)
 	for _i in 80:
-		view._process(0.02)
+		view._frame.frame(view, 0.02)
 	_check("body: active on the sniper through the lens", view.scope_body_active() and view.is_scoped())
 	_check("body: the gun is drawn at full aim", view._animated.visible)
 	var eye_space: Vector3 = camera.global_transform.affine_inverse() * (view.scope_ocular_points().get("centre", Vector3.ZERO) as Vector3)
 	_check("body: the ocular is centred at the eye relief", Vector2(eye_space.x, eye_space.y).length() < 0.01 and absf(eye_space.z + view.scope_body_relief) < 0.01)
 	view._pull = 0.6
-	view._process(0.02)
+	view._frame.frame(view, 0.02)
 	_check("body: the world pull never shrinks the grown scope (a pinhole lens); the view reports its growth", is_equal_approx(view._pull_drawn, 1.0) and view.world_pull_share() > 1.5 and is_equal_approx(view.world_pull_share(), view._aim_node.transform.basis.get_scale().x))
 	var overlay := AwScopeOverlay.new()
 	add_child(overlay)
@@ -69,11 +69,11 @@ func _scope_body() -> void:
 	_check("body: the ocular is the lens circle's size on screen", not lens.is_empty() and absf(float(lens.get("radius", 0.0)) / want - 1.0) < 0.05)
 	_check("body: the lens sits on the ocular, not shifted by the drawn motion", overlay.motion == Vector2.ZERO and (lens.get("centre", Vector2.ZERO) as Vector2).distance_to(overlay.size * 0.5) < want * 0.1)
 	view.scope_mode = AwViewModel.SCOPE_FULL
-	view._process(0.02)
+	view._frame.frame(view, 0.02)
 	_check("body: the full-screen view still hides the gun", not view.scope_body_active() and not view._animated.visible)
 	view.scope_mode = AwViewModel.SCOPE_LENS
 	view.scope_body = false
-	view._process(0.02)
+	view._frame.frame(view, 0.02)
 	overlay.follow(view)
 	_check("body off: the flat lens as before", not view._animated.visible and GSSimScopeLens.body_lens(overlay).is_empty())
 	overlay.queue_free()
@@ -93,13 +93,13 @@ func _scope_modes() -> void:
 	view.aim(true)
 	for _i in 80:
 		view.drive(Vector2.ZERO, 0.0, true)
-		view._process(0.02)
+		view._frame.frame(view, 0.02)
 	_check("lens: the camera keeps the hip field of view", is_equal_approx(view.view_fov_scale(), 1.0))
 	_check("lens: the scope still zooms", view.aim_fov_scale() < 0.9)
 	_check("lens: the gun is hidden so it does not cover the glass", not view._animated.visible)
 	_check("standing, the picture is solid", view.scope_clear() < 0.01)
 	view.drive(Vector2.ZERO, 6.0, true)
-	view._process(0.02)
+	view._frame.frame(view, 0.02)
 	_check("running, the picture goes part clear", view.scope_clear() > 0.4 and view.scope_clear() < 1.0)
 	view.scope_walk_clear = 0.0
 	_check("a clear of 0 keeps it solid at a run", view.scope_clear() == 0.0)
@@ -113,21 +113,21 @@ func _scope_modes() -> void:
 	view.aim(true)
 	for _i in 80:
 		view.drive(Vector2.ZERO, 0.0, true)
-		view._process(0.02)
+		view._frame.frame(view, 0.02)
 	view.cycle_zoom()
 	_check("zoom: an ADS rule replaces a level", is_equal_approx(view.aim_fov_scale(), 5.0 / 90.0))
 	view.aim(false)
 	for _i in 80:
-		view._process(0.02)
+		view._frame.frame(view, 0.02)
 	_check("zoom: lowering the scope resets to the widest level", view.zoom_level() == 0)
 	view.ads_rules = null
 	view.aim(true)
 	for _i in 80:
 		view.drive(Vector2.ZERO, 0.0, true)
-		view._process(0.02)
+		view._frame.frame(view, 0.02)
 	view.scope_walk_clear = 0.0
 	view.scope_mode = AwViewModel.SCOPE_FULL
-	view._process(0.02)
+	view._frame.frame(view, 0.02)
 	_check("full: the camera takes the whole zoom", is_equal_approx(view.view_fov_scale(), view.aim_fov_scale()))
 	_check("full: the gun is hidden behind the scope", not view._animated.visible)
 
@@ -223,7 +223,7 @@ func _own_sights() -> void:
 		view.equip(art)
 		view.aim(true)
 		for _i in 40:
-			view._process(0.02)
+			view._frame.frame(view, 0.02)
 		if view.find_child("Sight", true, false) != null and not (row["view"] as Dictionary).get("iron", false):
 			built.append(role)
 		_aim_clear(view, role, blocked)
@@ -721,7 +721,7 @@ func _scope_align() -> void:
 				view.equip(art)
 				view.aim(true)
 				for _i in 80:
-					view._process(0.02)
+					view._frame.frame(view, 0.02)
 				var overlay := AwScopeOverlay.new()
 				port.add_child(overlay)
 				overlay.bind_camera(camera)

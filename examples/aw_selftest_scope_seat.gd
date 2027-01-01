@@ -87,7 +87,7 @@ func _one(roleid: StringName, row: Dictionary) -> void:
 	suite._check("%s: the ocular sits in the model's own scope tube (wall on all four sides %s)" % [roleid, str(sides)], not sides.has(0))
 	view.aim(true)
 	for _i in 80:
-		view._process(0.02)
+		view._frame.frame(view, 0.02)
 	if view.is_scoped():
 		suite._check("%s: the scope body is on through the lens" % roleid, view.scope_body_active())
 		suite._check("%s: the gun is drawn at full aim through the lens" % roleid, view._animated.visible)

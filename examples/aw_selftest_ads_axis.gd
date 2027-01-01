@@ -34,7 +34,7 @@ func run() -> void:
 		view.equip(art)
 		view.aim(true)
 		for _i in 80:
-			view._process(0.02)
+			view._frame.frame(view, 0.02)
 		var points := view.scope_ocular_points()
 		var to_camera := camera.global_transform.affine_inverse()
 		var centre: Vector3 = to_camera * (points.get("centre", Vector3(0, 0, -1)) as Vector3)
@@ -105,7 +105,7 @@ func _aimed(camera: Camera3D, role: StringName) -> AwViewModel:
 	view.equip(art)
 	view.aim(true)
 	for _i in 80:
-		view._process(0.02)
+		view._frame.frame(view, 0.02)
 	return view
 
 
@@ -160,14 +160,14 @@ func _nearest(view: AwViewModel, camera: Camera3D) -> float:
 ## the travel itself is long and eased, and a pop is one frame that moves unlike its neighbours.
 func _biggest_jump(view: AwViewModel) -> float:
 	for _i in 60:
-		view._process(1.0 / 60.0)
+		view._frame.frame(view, 1.0 / 60.0)
 	var step := 0.0
 	for up: bool in [false, true]:
 		view.aim(up)
 		var last: Vector3 = view._weapon.global_position
 		var before := Vector3.ZERO
 		for _i in 60:
-			view._process(1.0 / 60.0)
+			view._frame.frame(view, 1.0 / 60.0)
 			var moved: Vector3 = view._weapon.global_position - last
 			step = maxf(step, moved.distance_to(before))
 			before = moved

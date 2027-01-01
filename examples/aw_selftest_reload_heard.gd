@@ -50,7 +50,7 @@ func _reload(id: StringName, heard: bool, cancel_at: float = INF) -> Array:
 			gun.on_reloading(false)
 		for child in gun.get_children():
 			if child != fx and child.has_method(&"begin") and child.is_processing():
-				child.call(&"_process", 0.05)
+				AwShotFx._frame.reload(child, 0.05)
 	fx.heard.disconnect(_keep)
 	gun.free()
 	return _streams
