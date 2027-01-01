@@ -407,6 +407,7 @@ static func _blaster(id: StringName, model: String, pose: StringName) -> AwWeapo
 
 
 ## A melee weapon or a tool: points along +Y with the grip on the origin.
+# hot-script: rules runs when a weapon, its art or its effects are built, picked or used. Per-tick work here: WRITE IT IN RUST.
 static func _melee(id: StringName, model: String) -> AwWeaponVisual:
 	var art := AwWeaponVisual.make(id, model)
 	art.model_forward = Vector3.UP

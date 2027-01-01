@@ -91,6 +91,7 @@ var _sprint_world_out: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 
 
 ## Action keys as the kernels take them: seven floats a key (time, position, degrees).
+# hot-script: rules runs when the weapon model or its keys are built. Per-tick work here: WRITE IT IN RUST.
 static func _key_rows(keys: Array) -> PackedFloat64Array:  # perf-lint: allow untyped_array key rows mix a float and Vectors
 	var rows := PackedFloat64Array()
 	rows.resize(keys.size() * 7)

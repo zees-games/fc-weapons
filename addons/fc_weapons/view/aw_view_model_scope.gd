@@ -99,11 +99,13 @@ func zoom_level() -> int:
 
 ## Steps the sight in hand: the optic's next zoom level (a scope, an LPVO, a magnifier), then the canted sight when one is
 ## fitted, then back to the first. Returns the zoom level. Does nothing when [method can_cycle_sight] is false.
+# hot-script: rules runs on the zoom key. Per-tick work here: WRITE IT IN RUST.
 func cycle_zoom() -> int:
 	return GSSimWeaponViewHooks.stock_cycle_zoom(self)
 
 
 ## Whether [method cycle_zoom] has something to step: a scope, an optic with zoom steps, or a canted sight.
+# hot-script: rules runs on the zoom key. Per-tick work here: WRITE IT IN RUST.
 func can_cycle_sight() -> bool:
 	return GSSimWeaponViewHooks.stock_can_cycle_sight(self)
 

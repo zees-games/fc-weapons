@@ -78,6 +78,7 @@ func clear() -> void:
 
 
 ## Frees the nodes of [param slot] (all of them are outside the tree).
+# hot-script: rules runs when a weapon, its art or its effects are built, picked or used. Per-tick work here: WRITE IT IN RUST.
 static func free_slot(slot: Dictionary) -> void:
 	ClassDB.class_call_static(&"GSSimRigHooks", &"equip_cache_free", slot)
 

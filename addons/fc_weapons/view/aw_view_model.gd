@@ -241,6 +241,7 @@ var _late_art: AwWeaponVisual = null
 var _late_failed := false
 
 
+# hot-script: rules runs when the weapon model or its keys are built. Per-tick work here: WRITE IT IN RUST.
 func _finish_late_art(again: AwWeaponVisual) -> void:
 	var fresh := AwWeaponArtTable.upgraded(again)
 	if fresh != null or _late_failed:

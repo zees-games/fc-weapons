@@ -261,6 +261,7 @@ func play_body_hit(at: Vector3, direction: Vector3 = Vector3.ZERO) -> void:
 ## The effects of a shot landing at [param at] on [param collider], facing [param normal]: what a
 ## presentation ray would draw. Public for a suite and for a game that traces its own shots.
 ## [param weapon_class] sizes it ([constant ROUNDS]); [param shape] is the hit's shape index, for its surface.
+# hot-script: hook the native tick asks it only where a game overrides it. Per-tick work here: WRITE IT IN RUST.
 func play_impact(
 	at: Vector3, normal: Vector3, collider: Object, weapon_class: StringName = &"", shape: int = -1
 ) -> void:

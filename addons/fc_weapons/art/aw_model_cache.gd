@@ -330,6 +330,7 @@ static func muzzle_distance(path: String, forward: Vector3) -> float:
 ## Where the bore leaves the mesh, off the forward axis: the centre of the mesh within [member muzzle_face_depth] of its far end
 ## along [param forward], forward part removed (model space, m). Needed because origins sit at the grip, 2-17 cm below the
 ## bore, which would put flash and tracer under the barrel. Measured once per model; zero with no model or no mesh there.
+# hot-script: rules runs when a weapon, its art or its effects are built, picked or used. Per-tick work here: WRITE IT IN RUST.
 static func muzzle_bore(path: String, forward: Vector3) -> Vector3:
 	return GSSimRigHooks.model_bore(path, forward)
 

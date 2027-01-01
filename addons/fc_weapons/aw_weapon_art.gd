@@ -182,6 +182,7 @@ const WALL_BY_TIER := {
 ## The ADS keys for [param id]: its tier's wall keys, over-ridden by the row's own `wall` and `ads`; empty for the sidearm, whose defaults suit it.
 ## A row's own `wall` beats its tier's: the smg, short and drawn near the eye, stops at 0.35 (a long gun's 0.7
 ## pulled it into the eye running into a wall, both forearms 0.14 m into its receiver's box; 0.35 leaves 0.1 for a frame).
+# hot-script: rules runs when a weapon, its art or its effects are built, picked or used. Per-tick work here: WRITE IT IN RUST.
 static func wall_row(id: StringName) -> Dictionary:
 	if not WEAPONS.has(id):
 		return {}

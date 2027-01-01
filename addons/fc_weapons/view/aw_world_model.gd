@@ -263,6 +263,7 @@ func _make_by_hand() -> void:
 
 
 ## A late mount finished. Only the art change needs to re-enter the loader.
+# hot-script: rules runs when the weapon model or its keys are built. Per-tick work here: WRITE IT IN RUST.
 func _finish_late_mount() -> void:
 	ClassDB.class_call_static(&"GSSimRigHooks", &"aw_late", self)
 

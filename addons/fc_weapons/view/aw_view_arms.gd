@@ -146,6 +146,7 @@ var last_hands: Dictionary = {}
 ## (most of them shift along their length) was held a hand's width from its grip, and when
 ## the poses were moved the arms stayed where they were, across the gun. Reaching makes
 ## the hands meet the weapon wherever its art puts it.
+# hot-script: hook the native view or weapon tick owns the frame; the script is for an override or a state change. Per-tick work here: WRITE IT IN RUST.
 func reach(
 	grip: Vector3, fore: Vector3, pose: StringName,
 	grip_axis: Vector3 = Vector3.UP, fore_axis: Vector3 = Vector3.FORWARD,

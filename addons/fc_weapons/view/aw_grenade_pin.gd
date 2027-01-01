@@ -20,6 +20,7 @@ func pull() -> void:
 	_native.pull()
 
 
+# hot-script: hook the native view or weapon tick owns the frame; the script is for an override or a state change. Per-tick work here: WRITE IT IN RUST.
 func pulled() -> bool:
 	return _native.pulled()
 

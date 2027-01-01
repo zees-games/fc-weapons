@@ -42,6 +42,7 @@ static func remove_source(name: StringName) -> void:
 
 
 ## The first pack's entry for [param id], or empty when no pack draws it.
+# hot-script: rules runs when a weapon, its art or its effects are built, picked or used. Per-tick work here: WRITE IT IN RUST.
 static func of(id: StringName) -> Dictionary:
 	for name: StringName in _sources:
 		var source: Callable = _sources[name]

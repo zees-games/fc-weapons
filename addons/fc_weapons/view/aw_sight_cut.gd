@@ -57,6 +57,7 @@ static func plugs(roots: Array) -> Array[MeshInstance3D]:
 
 
 ## Drops the built cuts of the meshes read from [param path], which hold their textures; [member geometry] stays.
+# hot-script: rules runs when a weapon, its art or its effects are built, picked or used. Per-tick work here: WRITE IT IN RUST.
 static func let_go(path: String) -> void:
 	var prefix := path + "::"
 	for key: String in cache.keys():

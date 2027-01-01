@@ -80,7 +80,7 @@ func is_active() -> bool:
 	return _canvas != null and _canvas.visible
 
 ## Turns the pass on or off and, while on, copies [param source]'s view into it. Only the camera the screen is drawn from gets one.
-# native-twin: GSSimViewOverlay.update
+# native-twin: GSSimViewOverlay.update_driver
 func update(active: bool, source: Camera3D) -> void:
 	GSSimViewOverlay.update_driver(self, active, source)
 

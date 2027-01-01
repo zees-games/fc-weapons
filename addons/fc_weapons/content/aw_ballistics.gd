@@ -111,6 +111,7 @@ static func fires_bullets(def: GSWeaponDef) -> bool:
 
 
 ## The row for [param def]: its id's, else its class from the id or a tag, else what its shape suggests.
+# hot-script: rules runs when a weapon, its art or its effects are built, picked or used. Per-tick work here: WRITE IT IN RUST.
 static func row(def: GSWeaponDef) -> Array:
 	var id := StringName(String(def.id).trim_prefix(PREFIX))
 	if IDS.has(id):
