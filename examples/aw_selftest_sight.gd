@@ -151,7 +151,7 @@ func _scope_overlay(view: AwViewModel, art: AwWeaponVisual) -> void:
 	var overlay := AwScopeOverlay.new()
 	add_child(overlay)
 	overlay.fraction = 1.0
-	_check("the overlay is headless-safe in lens mode", not overlay.lens_active() and overlay.mode == 1)
+	_check("the overlay is headless-safe in lens mode", not overlay.call(&"lens_active") and overlay.mode == 1)
 	overlay.follow(view)
 	_check("the overlay takes mode and clear from the view", overlay.mode == AwViewModel.SCOPE_FULL and overlay.clear == 0.0)
 	_check("the sniper row brings its own lens size", is_equal_approx(overlay.lens_circle, float(art.scope_style.get("lens_circle", -1.0))))
