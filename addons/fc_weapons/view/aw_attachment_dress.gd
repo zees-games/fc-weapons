@@ -114,9 +114,6 @@ static func shipped_socket(model_path: String) -> bool:
 	return model_path.begins_with(AwModelCache.ASSETS_BASE)
 
 
-## Measures one pair and caches it. [param by_row] stands a bare node in for the gun: only the socket's place counts, and reading
-## a gun's file inside a server tick was a hitch of up to a second.
-# hot-script: loads and measures a model once a pair, before the match; engine nodes only
 ## Measures every gun in the art table with every muzzle attachment in [param ids], so no pair is first met inside a tick.
 ## Returns how many pairs are cached. Guns placed by their own `muzzle_socket` never ask.
 # hot-script: runs once, before the match

@@ -76,7 +76,6 @@ func equip(art: AwWeaponVisual) -> GSResult:
 	return ClassDB.class_call_static(&"GSSimRigHooks", &"aw_equip", self, art)
 
 
-## Leaves the model for a later frame, starting a stopped gun's frame to build it.
 # hot-script: runs once as a build is put off, only a flag and a list membership
 ## Builds a model [method equip] left for a later frame, and dresses it with the fitting set meanwhile.
 func _build_deferred() -> void:
