@@ -95,6 +95,7 @@ static func fallback_roots() -> PackedStringArray:
 
 ## [param path], under [method set_asset_root] when it names the shipped art. A path that
 ## is already under the root, or names anything else, comes back unchanged.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func resolve(path: String) -> String:
 	if _asset_root == "res://" or not path.begins_with("res://assets/"):
 		return path
@@ -107,11 +108,13 @@ const LATE_PENDING := "gs_cloud/late_groups/pending"
 
 ## True while a web shell is still fetching the addon groups it left out of the first overlay (project setting set by gs-cloud's
 ## GSCloudAddonSet.mark_late_pending, off otherwise). A view that finds its model missing then tries again once it is false.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func late_pending() -> bool:
 	return bool(ProjectSettings.get_setting(LATE_PENDING, false))
 
 
 ## The scene at [param path], loaded at most once.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func scene(path: String) -> GSResult:
 	if path == "":
 		return GSResult.fail(GSError.CODE_INVALID, "No model path.")
@@ -152,6 +155,7 @@ static func scene(path: String) -> GSResult:
 
 
 ## Caches [param packed] as [param path]'s scene.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func _keep(path: String, packed: PackedScene) -> void:
 	_scenes[path] = packed
 	if shrink_textures_headless and DisplayServer.get_name() == "headless":
@@ -187,6 +191,7 @@ static func request(path: String) -> bool:
 
 ## True while [param path]'s read from [method request] is still running. Once it is done the scene is cached; a read that failed
 ## leaves nothing cached, and [method scene] then tries the file itself and reports. [param wait] blocks until the read ends.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func reading(path: String, wait: bool = false) -> bool:
 	if not _reading.has(path):
 		return false
@@ -215,6 +220,7 @@ static func _shrink(packed: PackedScene, path: String) -> void:
 
 
 ## True when [method scene] would find a file for [param path], here or under a fallback root.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func exists(path: String) -> bool:
 	if path == "":
 		return false
@@ -236,6 +242,7 @@ static func _imported(real: String) -> bool:
 
 
 ## [param real], or the same file under a fallback root when the build lacks it.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func _locate(real: String) -> String:
 	if _fallback_roots.is_empty() or not real.begins_with(ASSETS_BASE) or (ResourceLoader.exists(real) and _imported(real)):
 		return real

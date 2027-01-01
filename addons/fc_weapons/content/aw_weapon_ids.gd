@@ -116,6 +116,7 @@ static func heavy_slot() -> int:
 	return SLOT_THROWN if _thrown_before_heavy else SLOT_HEAVY
 
 
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func thrown_slot() -> int:
 	return SLOT_HEAVY if _thrown_before_heavy else SLOT_THROWN
 

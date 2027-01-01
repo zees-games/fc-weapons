@@ -89,6 +89,7 @@ const VIEW_LIGHT_GROUP := &"aw_view_light"
 ## Sets [member hands_fov] from a horizontal FOV on a 4:3 frame, the convention of a game's `field_of_view` setting.
 ## [constant SETTING_AUTHORED] (menu default) gives [AwAdsRules]' `hands_fov` (51 degrees vertical); others scale by the
 ## half-angle tangent. The hip place is fitted under the drawn lens ([method fit_lens]), so a narrow lens only flattens.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func set_hands_fov_at_4_3(horizontal: float) -> void:
 	var lens := ads_rules.hands_fov() if ads_rules != null else AwAdsRules.default_hands_fov()
 	var widen := tan(deg_to_rad(lens) * 0.5) / tan(deg_to_rad(vertical_from_horizontal_4_3(SETTING_AUTHORED)) * 0.5)
@@ -108,6 +109,7 @@ const SETTING_AUTHORED := 54.0
 
 
 ## The vertical field of view that is [param horizontal] degrees across a 4:3 frame.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func vertical_from_horizontal_4_3(horizontal: float) -> float:
 	return GSViewLens.vertical_from_horizontal_4_3(horizontal)
 

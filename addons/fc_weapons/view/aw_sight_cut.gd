@@ -43,6 +43,7 @@ static func short_of_front(cut: Dictionary, node: Node, space: Node3D, from: flo
 
 
 ## The mesh [param mesh] was cut from, or [param mesh] itself when it is no cut copy.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func source_of(mesh: Mesh) -> Mesh:
 	if mesh == null or not mesh.has_meta(SOURCE_META):
 		return mesh

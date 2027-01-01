@@ -334,16 +334,19 @@ func hip_cover_for(id: StringName) -> Vector2:
 
 
 ## The hands' lens the authored view-model setting draws at, vertical degrees (see `hands_fov` in [constant SPECS]); 0 rules give the 90-degree reference.
+# hot-script: hook asked by gs-sim only where a game overrides it. Per-tick work here: WRITE IT IN RUST.
 func hands_fov() -> float:
 	return lens_of(float(value_for(&"", "hands_fov")))
 
 
 ## The same with no rules at all.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func default_hands_fov() -> float:
 	return lens_of(float(SPECS["hands_fov"]["default"]))
 
 
 ## A `hands_fov` value as a lens: 0 (or less than a degree) is the 90-degree reference the poses were first written under.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func lens_of(value: float) -> float:
 	return value if value >= 1.0 else GSViewLens.REFERENCE_FOV
 

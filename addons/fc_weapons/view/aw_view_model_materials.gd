@@ -156,6 +156,7 @@ static func clear_sources(sources: Dictionary[Material, bool]) -> void:
 
 ## Every view material made so far, for a loading cover to draw once so their shaders compile
 ## under it.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func prepared_materials() -> Array:
 	return _view_materials.values() + _reveal_passes.values() + _part_materials.values()
 

@@ -33,6 +33,7 @@ static func module() -> Script:
 
 
 ## A game that declared its own packs for a tier keeps them.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func _declare(tiers: Script) -> void:
 	var packs: Dictionary = tiers.get(&"packs")
 	for tier: String in PACKS:

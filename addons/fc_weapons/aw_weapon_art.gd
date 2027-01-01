@@ -244,6 +244,7 @@ static func role_rows() -> Dictionary:
 
 
 ## <prefix><id> -> row, for the weapons this pack defines ([method AwWeaponPack.weapons] with the same prefix).
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func weapon_rows(prefix: String = ID_PREFIX) -> Dictionary:
 	var out := {}
 	for id: StringName in WEAPONS:

@@ -70,6 +70,7 @@ static func free_at_exit(tree: SceneTree, store: RefCounted) -> void:
 
 
 ## Frees everything kept.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func clear() -> void:
 	for key: String in _slots.keys():
 		free_slot(_slots[key])

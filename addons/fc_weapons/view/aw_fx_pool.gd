@@ -217,6 +217,7 @@ func fill_flashes(each: int = 8, categories: PackedStringArray = PackedStringArr
 
 
 ## Whether every shared flash has finished building.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func flashes_ready() -> bool:
 	for ring: Array in _rings.values():
 		for flash: Node3D in ring:

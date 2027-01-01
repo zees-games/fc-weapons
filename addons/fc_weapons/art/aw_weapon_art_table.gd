@@ -222,6 +222,7 @@ static func drop_cache() -> void:
 
 
 ## Every registered source's art, built fresh; the first source to bring an id keeps it.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func all() -> Array[AwWeaponVisual]:
 	var out: Array[AwWeaponVisual] = []
 	var taken := {}

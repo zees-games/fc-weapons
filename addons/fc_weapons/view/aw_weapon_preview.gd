@@ -52,6 +52,7 @@ func warm_msec() -> float:
 
 
 ## Whether [method warm] still has ids to resolve.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func is_warming() -> bool:
 	return not _queue.is_empty() or _rendering != &""
 
