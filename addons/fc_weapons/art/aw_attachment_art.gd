@@ -44,13 +44,7 @@ static func remove_source(name: StringName) -> void:
 ## The first pack's entry for [param id], or empty when no pack draws it.
 # hot-script: rules runs when a weapon, its art or its effects are built, picked or used. Per-tick work here: WRITE IT IN RUST.
 static func of(id: StringName) -> Dictionary:
-	for name: StringName in _sources:
-		var source: Callable = _sources[name]
-		if source.is_valid():
-			var entry: Dictionary = source.call(id)
-			if not entry.is_empty():
-				return entry
-	return {}
+	return GSSimWeaponArt.attachment(_sources, id)
 
 
 ## The node of a gun's model an attachment on [param mount] is parented to.

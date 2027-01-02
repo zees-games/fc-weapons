@@ -186,7 +186,7 @@ func action_fraction() -> float:
 
 
 func _start_action(keys: Array, seconds: float, hides: bool) -> void:
-	_action_keys_native = _key_rows(keys)
+	_action_keys_native = GSSimWeaponArt.key_rows(keys)
 	if _awake_by != null:
 		_awake_by.awake.call(&"start_action", _awake_slot, _action_keys_native, seconds, hides)  # perf-lint: allow dynamic_call GSSimWorldAwake is optional (ClassDB); once per action
 	else:

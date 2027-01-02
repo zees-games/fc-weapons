@@ -50,8 +50,8 @@ func _carries_round() -> bool:
 
 
 ## Art and authored motion change on equip, never while the ticker advances.
-var _support_keys_native := _key_rows(RELOAD_SUPPORT_KEYS)
-var _inspect_keys_native := _key_rows(INSPECT_KEYS)
+var _support_keys_native := GSSimWeaponArt.key_rows(RELOAD_SUPPORT_KEYS)
+var _inspect_keys_native := GSSimWeaponArt.key_rows(INSPECT_KEYS)
 var _action_keys_native := PackedFloat64Array()
 var _rest_native := Transform3D.IDENTITY
 var _muzzle_native := Vector3.ZERO
@@ -88,23 +88,3 @@ func _sprint_world() -> Array[Vector3]:  # hot-script: rules not on a traced tic
 
 ## [method _sprint_world]'s answer, refilled each call: [offset, degrees]. Read it before the next call.
 var _sprint_world_out: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
-
-
-## Action keys as the kernels take them: seven floats a key (time, position, degrees).
-# hot-script: rules runs when the weapon model or its keys are built. Per-tick work here: WRITE IT IN RUST.
-static func _key_rows(keys: Array) -> PackedFloat64Array:  # perf-lint: allow untyped_array key rows mix a float and Vectors
-	var rows := PackedFloat64Array()
-	rows.resize(keys.size() * 7)
-	var i := 0
-	for key: Array in keys:  # perf-lint: allow untyped_array key rows mix a float and Vectors
-		var pos: Vector3 = key[1]
-		var rot: Vector3 = key[2]
-		rows[i] = float(key[0])
-		rows[i + 1] = pos.x
-		rows[i + 2] = pos.y
-		rows[i + 3] = pos.z
-		rows[i + 4] = rot.x
-		rows[i + 5] = rot.y
-		rows[i + 6] = rot.z
-		i += 7
-	return rows
